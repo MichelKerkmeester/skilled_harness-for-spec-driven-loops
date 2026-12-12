@@ -96,12 +96,11 @@ fn spans_of(
     spans
 }
 
-/// Whether a content line draws as a dashed rule: on a ruled look, the blank line just above the
-/// question and the one just below it, so the asked text stands between two faint rules the way a
-/// permission prompt sets off its command. Every other blank stays blank, and a boxed look keeps
-/// both.
-fn dashed(look: &Look, line: &ContentLine, at: usize, question: (usize, usize)) -> bool {
-    look.ruled() && line.runs.is_empty() && (at + 1 == question.0 || at == question.1)
+/// Whether a content line draws as a dashed rule: the blank line just above the question and the
+/// one just below it, so the asked text stands between two faint rules the way a permission prompt
+/// sets off its command. Every other blank stays blank.
+fn dashed(_look: &Look, line: &ContentLine, at: usize, question: (usize, usize)) -> bool {
+    line.runs.is_empty() && (at + 1 == question.0 || at == question.1)
 }
 
 /// A dashed rule across the panel's width, in the faint role a prompt's inner rules take, or in

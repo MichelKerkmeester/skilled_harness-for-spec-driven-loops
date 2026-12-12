@@ -20,24 +20,16 @@ mod common;
 mod dl_04;
 #[path = "panes/dl_05.rs"]
 mod dl_05;
-#[path = "panes/dl_06.rs"]
-mod dl_06;
 #[path = "panes/dl_07.rs"]
 mod dl_07;
 #[path = "panes/dl_08.rs"]
 mod dl_08;
 #[path = "panes/dl_09.rs"]
 mod dl_09;
-#[path = "panes/dl_10.rs"]
-mod dl_10;
 #[path = "panes/dl_11.rs"]
 mod dl_11;
-#[path = "panes/dl_12.rs"]
-mod dl_12;
 #[path = "panes/dl_15.rs"]
 mod dl_15;
-#[path = "panes/dl_16.rs"]
-mod dl_16;
 #[path = "panes/dl_17.rs"]
 mod dl_17;
 #[path = "panes/filter.rs"]
@@ -46,8 +38,6 @@ mod filter;
 mod first_run;
 #[path = "panes/fold.rs"]
 mod fold;
-#[path = "panes/ground.rs"]
-mod ground;
 #[path = "panes/inbox.rs"]
 mod inbox;
 #[path = "panes/markers.rs"]
@@ -306,28 +296,11 @@ fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     assert_eq!(drawn[row + 1].trim_end(), bottom, "the bottom rule");
 }
 
-/// In a body of nine rows or more the composer sits in a rounded frame whose top edge names the
-/// bot after its corner, on the boxed light page. The frame stands in the pane's text columns, so the draft's prompt stands
-/// two cells in from the frame's side.
+/// Under --ascii the composer's two rules draw with the fallback glyph and no byte at or above
+/// 0x80, and a body of four rows keeps the bare row and draws no rule.
 #[test]
-fn ui_25_the_composer_sits_in_a_rounded_frame_titled_with_the_bot() {
+fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
     let state = composer_state(80, 24);
-    let drawn = draw_frame(&state, 80, 24, boxed());
-    let row = draft_row(&drawn);
-    assert!(
-        drawn[row].starts_with("   \u{2502} \u{276f} zq7"),
-        "the composer row does not start with the frame's side and the prompt: {:?}",
-        drawn[row]
-    );
-    let top = format!(
-        "   \u{256d}\u{2500} hello {}\u{256e}",
-        "\u{2500}".repeat(64)
-    );
-    assert_eq!(drawn[row - 1].trim_end(), top, "the top edge");
-    let bottom = format!("   \u{2570}{}\u{256f}", "\u{2500}".repeat(72));
-    assert_eq!(drawn[row + 1].trim_end(), bottom, "the bottom edge");
-
-    // Under --ascii the same three rows draw with the fallback glyph and no byte at or above 0x80.
     let ascii = Options {
         ascii: true,
         ..boxed()
@@ -335,8 +308,8 @@ fn ui_25_the_composer_sits_in_a_rounded_frame_titled_with_the_bot() {
     let drawn = draw_frame(&state, 80, 24, ascii);
     let row = draft_row(&drawn);
     assert!(
-        drawn[row - 1].trim().starts_with("+- hello -") && drawn[row - 1].trim().ends_with('+'),
-        "the ascii top edge: {:?}",
+        drawn[row - 1].trim().starts_with("-- hello -"),
+        "the ascii top rule: {:?}",
         drawn[row - 1]
     );
     for line in &drawn[row - 1..=row + 1] {
@@ -346,7 +319,6 @@ fn ui_25_the_composer_sits_in_a_rounded_frame_titled_with_the_bot() {
         );
     }
 
-    // A body of four rows keeps the bare row and draws no frame.
     let state = composer_state(24, 8);
     let drawn = draw_frame(&state, 24, 8, boxed());
     let row = draft_row(&drawn);
@@ -357,7 +329,7 @@ fn ui_25_the_composer_sits_in_a_rounded_frame_titled_with_the_bot() {
     );
 }
 
-/// The composer's frame starts at a body of nine rows, so a body of eight keeps the bare row.
+/// The composer's rules start at a body of nine rows, so a body of eight keeps the bare row.
 #[test]
 fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     // The body is the terminal's rows less the two strips and the pane's top and bottom rows.
@@ -376,13 +348,13 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     let drawn = draw_frame(&state, 80, 13, boxed());
     let row = draft_row(&drawn);
     assert!(
-        drawn[row].starts_with("   \u{2502} \u{276f} zq7"),
-        "a body of nine rows does not frame the composer: {:?}",
+        drawn[row].starts_with("     \u{276f} zq7"),
+        "a body of nine rows does not stand the composer between its rules: {:?}",
         drawn[row]
     );
     assert!(
-        drawn[row - 1].trim().starts_with("\u{256d}\u{2500} hello "),
-        "the row above the composer is not the titled top edge: {:?}",
+        drawn[row - 1].trim().starts_with("\u{2500}\u{2500} hello "),
+        "the row above the composer is not the titled top rule: {:?}",
         drawn[row - 1]
     );
 }
@@ -525,9 +497,6 @@ use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::Terminal;
 
-/// The label the top bar gives the tab a frame shows, which the rule is drawn under.
-const ACTIVE_LABEL: &str = "1 Activity";
-
 /// Draws one whole frame and returns its cells, so a case reads their glyphs and their styles.
 fn drawn_cells(state: &State, cols: u16, rows: u16, opts: &Options) -> Buffer {
     let mut terminal =
@@ -605,80 +574,6 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
     }
 }
 
-/// The tab a frame shows stands on a solid chip on the boxed light page, and a screen with no
-/// colour still names it by the weight of its label alone.
-#[test]
-fn vr_03_top_bar_marks_the_active_tab_with_glyphs_alone() {
-    for (cols, rows) in [(140u16, 40u16), (100, 30), (46, 36), (24, 8)] {
-        let state = light(frame_state("Shell, Activity tab, rows", cols, rows));
-        let cells = drawn_cells(&state, cols, rows, &boxed());
-        let top = row_at(&cells, 0, cols);
-        // The active tab stands on its chip, which the label's run fills from the blank before
-        // the digit to the blank after the word, and no other run of the strip carries that fill.
-        let start = column_of(&top, ACTIVE_LABEL);
-        let label = u16::try_from(ACTIVE_LABEL.chars().count()).expect("the label fits a column");
-        let colour = Options {
-            tier: Tier::Rgb,
-            ..boxed()
-        };
-        let cells = drawn_cells(&state, cols, rows, &colour);
-        let chip = cells[(start, 0)].bg;
-        assert_ne!(
-            chip,
-            Color::Reset,
-            "the active tab draws no chip at {cols}x{rows}"
-        );
-        for x in start.saturating_sub(1)..start + label + 1 {
-            assert_eq!(
-                cells[(x, 0)].bg,
-                chip,
-                "the chip at {cols}x{rows} column {x}"
-            );
-        }
-        for x in (0..cols).filter(|x| *x + 1 < start || *x > start + label) {
-            assert_ne!(
-                cells[(x, 0)].bg,
-                chip,
-                "the chip's fill at {cols}x{rows} column {x}"
-            );
-        }
-
-        // Mono drops every colour, so the label's weight and the rule's glyph are all that is left.
-        // The richer tier is drawn too, because the 16-colour inks are the terminal's own colours
-        // and would hide a colour a mono frame let through.
-        for tier in [Tier::C16, Tier::Rgb] {
-            let mono = Options {
-                mono: true,
-                tier,
-                ..boxed()
-            };
-            let cells = drawn_cells(&state, cols, rows, &mono);
-            let top = row_at(&cells, 0, cols);
-            for y in 0..=0u16 {
-                for x in 0..cols {
-                    assert_eq!(
-                        cells[(x, y)].fg,
-                        Color::Reset,
-                        "a foreground survives mono at {cols}x{rows} ({x},{y})"
-                    );
-                    assert_eq!(
-                        cells[(x, y)].bg,
-                        Color::Reset,
-                        "a background survives mono at {cols}x{rows} ({x},{y})"
-                    );
-                }
-            }
-            let word = column_of(&top, "Activity");
-            for x in word..word + 8 {
-                assert!(
-                    cells[(x, 0)].modifier.contains(Modifier::BOLD),
-                    "the active label loses its weight at {cols}x{rows} column {x}"
-                );
-            }
-        }
-    }
-}
-
 /// On the dark page the active tab stands on a soft grey pill in the text's own ink and bold, a
 /// blank on each side of its word, and no other cell of the strip but the Inbox badge carries a
 /// fill.
@@ -733,36 +628,28 @@ fn vr_04_the_activity_title_holds_the_counts_the_bar_drops() {
     assert!(!row.contains("working"), "{row:?}");
 }
 
-/// The tab strip names the age of the screen's read at its right end, so a read past the
+/// While anything waits on you the strip gives its right end to it, and the status bar names the
+/// age of the screen's read at its right end, after every key it draws, so a read past the
 /// freshness window says how old it is rather than leaving the counts to stand for now.
 #[test]
 fn vr_04_the_strip_gives_the_age_of_an_old_activity_read() {
-    // The dark strip names what waits on you while anything does, so the age is read on the
-    // light page, whose strip keeps it.
-    let mut state = light(landed_state(100, 30, Tab::Activity));
+    let mut state = landed_state(100, 30, Tab::Activity);
     let at = state.activity.last_ok_at.expect("the activity read landed");
 
+    let row = strip_row(&state, 100, 30);
+    assert!(row.trim_end().ends_with("? 2 need you"), "{row:?}");
+    assert!(!row.contains("read"), "{row:?}");
+    let row = status_row(&state, 100, 30);
+    assert!(row.trim_end().ends_with("read 0s ago"), "{row:?}");
+    assert!(row.contains("Ctrl+D exit"), "{row:?}");
+
     state.now = at + 31_000;
-    let row = row_at(&drawn_cells(&state, 100, 30, &boxed()), 0, 100);
+    let row = status_row(&state, 100, 30);
     assert!(row.trim_end().ends_with("read 31s ago"), "{row:?}");
 
     state.now = at + 29_000;
-    let row = row_at(&drawn_cells(&state, 100, 30, &boxed()), 0, 100);
+    let row = status_row(&state, 100, 30);
     assert!(row.trim_end().ends_with("read 29s ago"), "{row:?}");
-
-    // The status bar names no read age, so the age is said once, on the strip.
-    let row = row_at(&drawn_cells(&state, 100, 30, &boxed()), 29, 100);
-    assert!(!row.contains("read"), "{row:?}");
-
-    // The dark strip gives its right end to what waits on you while anything does, and the status
-    // bar takes the age over at its right end, after every key it draws.
-    let dark = landed_state(100, 30, Tab::Activity);
-    let row = strip_row(&dark, 100, 30);
-    assert!(row.trim_end().ends_with("? 2 need you"), "{row:?}");
-    assert!(!row.contains("read"), "{row:?}");
-    let row = status_row(&dark, 100, 30);
-    assert!(row.trim_end().ends_with("read 0s ago"), "{row:?}");
-    assert!(row.contains("Ctrl+D exit"), "{row:?}");
 }
 
 /// One cell draws in the style a role resolves to, so a case names a role and never a value.
@@ -910,18 +797,30 @@ fn plus_hour(_: i64) -> i64 {
     3_600
 }
 
-/// The page one frame draws beside its list: the title on the detail pane's top rule, then every
-/// text row inside that pane's rule.
+/// The page one frame stacks under its list: every text row between the detail's top rule and
+/// the pane's bottom rule, read right of the bots column's divider, its title first.
 fn page(drawn: &[String], cols: u16, rows: u16) -> String {
     let body = bands(Rect::new(0, 0, cols, rows)).body;
-    let top = &drawn[usize::from(body.top())];
-    let mut text = top
-        .rfind('\u{256d}')
-        .map(|at| top[at..].to_string())
-        .unwrap_or_default();
-    text.push('\n');
-    for row in &drawn[usize::from(body.top()) + 1..usize::from(body.bottom()) - 1] {
-        text.push_str(in_last_pane(row).trim_start());
+    let main = |row: &str| -> String {
+        let text = row.rsplit('\u{2502}').next().unwrap_or(row);
+        text.trim().to_string()
+    };
+    let rule = |row: &str| {
+        let text = main(row);
+        !text.is_empty() && text.chars().all(|c| c == '\u{2500}')
+    };
+    let rows: Vec<&String> = drawn[usize::from(body.top())..usize::from(body.bottom())]
+        .iter()
+        .collect();
+    let Some(top) = rows.iter().skip(1).position(|row| rule(row)) else {
+        return String::new();
+    };
+    let mut text = String::new();
+    for row in rows.iter().skip(top + 2) {
+        if rule(row) {
+            break;
+        }
+        text.push_str(&main(row));
         text.push('\n');
     }
     text
@@ -961,8 +860,8 @@ fn routine_of(bot: &str) -> Routine {
     }
 }
 
-/// The page is plain text inside its own rule: no text row frames an edge or names a field, an id
-/// or a path, so what stands beside the rows reads as the bot's own page rather than as a table.
+/// The page is plain text under its own rule: no text row frames an edge or names a field, an id
+/// or a path, so what stands under the rows reads as the bot's own page rather than as a table.
 #[test]
 fn vr_07_detail_is_text_with_no_border() {
     let (cols, rows) = (120u16, 40u16);
@@ -984,64 +883,11 @@ fn vr_07_detail_is_text_with_no_border() {
         }
     }
 
-    // The page names the bot and what it does now on its own rule, and opens on the ask.
-    let mut lines = text.lines();
+    // The page names the bot and what it does now on its first line, and opens on the ask.
+    let mut lines = text.lines().filter(|line| !line.is_empty());
     let title = lines.next().unwrap_or_default();
-    assert!(title.contains(" hello \u{b7} 1 needs you "), "{title:?}");
+    assert_eq!(title, "hello \u{b7} 1 needs you", "{text:?}");
     assert_eq!(lines.next().unwrap_or_default(), "Ship the release?");
-}
-
-/// The page stands in a pane of its own one blank column past the list's from a hundred
-/// columns, and a body one column short of that width draws the list alone.
-#[test]
-fn vr_07_detail_sits_beside_the_list_from_100_columns() {
-    let (narrow, rows) = (99u16, 30u16);
-    let state = frame_state("Shell, Activity tab, rows", narrow, rows);
-    let drawn = draw_frame(&state, narrow, rows, boxed());
-    let body = bands(Rect::new(0, 0, narrow, rows)).body;
-    assert_eq!(
-        drawn[usize::from(body.top())].matches('\u{256d}').count(),
-        1,
-        "a body below the split draws a second pane: {:?}",
-        drawn[usize::from(body.top())]
-    );
-    for y in body.top()..body.bottom() {
-        assert!(
-            !drawn[usize::from(y)].contains("asked "),
-            "a body below the split draws a page at row {y}: {:?}",
-            drawn[usize::from(y)]
-        );
-    }
-
-    for cols in [100u16, 120] {
-        let state = frame_state("Shell, Activity tab, rows", cols, rows);
-        let drawn = draw_frame(&state, cols, rows, boxed());
-        let body = bands(Rect::new(0, 0, cols, rows)).body;
-        let top: Vec<char> = drawn[usize::from(body.top())].chars().collect();
-        let corner = top
-            .iter()
-            .rposition(|glyph| *glyph == '\u{256d}')
-            .expect("the page draws its own rule");
-        assert!(
-            corner > 2,
-            "the page's rule opens the body at {cols} columns"
-        );
-        assert_eq!(
-            top[corner - 1],
-            ' ',
-            "the gap before the page at {cols} columns"
-        );
-        assert_eq!(
-            top[corner - 2],
-            '\u{256e}',
-            "the list's corner at {cols} columns"
-        );
-        let title: String = top[corner..].iter().collect();
-        assert!(
-            title.contains(" hello \u{b7} 1 needs you "),
-            "the page at {cols} columns: {title:?}"
-        );
-    }
 }
 
 /// Every time a page draws is an age and the local date, so a reader sees how long ago a thing
@@ -1144,8 +990,9 @@ use std::ops::Range;
 
 use bots_tui::model::StatusPayload;
 
-/// The frame row a body's first row draws on, under the tab strip and the pane's top rule.
-const BODY_TOP: u16 = 2;
+/// The frame row a body's first row draws on at 80 by 24, under the tab strip, the frame's rule and
+/// the pane's title row.
+const BODY_TOP: u16 = 3;
 
 /// The frame column a pane's text starts in: the body's margin, the pane's rule and its padding.
 const TEXT_LEFT: u16 = 3;
@@ -1153,7 +1000,9 @@ const TEXT_LEFT: u16 = 3;
 /// The body band's rows at one size, so a page is read inside its band rather than off the top bar.
 fn body_band(cols: u16, rows: u16) -> Range<u16> {
     let body = bands(Rect::new(0, 0, cols, rows)).body;
-    body.top() + 1..body.bottom() - 1
+    // A frame tall enough for titles gives the pane's title a row of its own above its text.
+    let titled = u16::from(bots_tui::style::metrics::titles_rows(rows));
+    body.top() + 1 + titled..body.bottom() - 1
 }
 
 /// A state on one tab whose status read landed and names no bot, which draws the first-run page.
@@ -1373,20 +1222,17 @@ const NESTED: char = '\u{23bf}';
 /// The mark a selected row and an armed menu row open with, which the panel's cursor repeats.
 const FOCUS: char = '\u{276f}';
 
-/// The rounded corners and the side of the rule a pane stands in.
-const PANE_CORNERS: [char; 4] = ['\u{256d}', '\u{256e}', '\u{2570}', '\u{256f}'];
+/// The rule a pane stands between and the divider beside the bots column.
+const PANE_RULE: char = '\u{2500}';
 const PANE_SIDE: char = '\u{2502}';
 
 /// The glyphs the redesign draws, each with the stand-in an ASCII terminal draws instead. The
 /// reply's dot is left out: it is the needs-you mark's glyph too, with another stand-in, so a cell's
 /// symbol alone cannot name which of the two stand-ins it owes. The gallery proves each key's
 /// stand-in reaches a cell.
-const STAND_INS: [(char, char); 7] = [
+const STAND_INS: [(char, char); 4] = [
     (FOCUS, '>'),
-    (PANE_CORNERS[0], '+'),
-    (PANE_CORNERS[1], '+'),
-    (PANE_CORNERS[2], '+'),
-    (PANE_CORNERS[3], '+'),
+    (PANE_RULE, '-'),
     (PANE_SIDE, '|'),
     (NESTED, '\\'),
 ];
@@ -1688,7 +1534,6 @@ fn vr_10_ascii_draws_a_stand_in_for_every_new_glyph() {
     let mut seen = [0usize; STAND_INS.len()];
     for (name, state) in cases {
         let (cols, rows) = (state.size.cols, state.size.rows);
-        // The boxed light page draws every corner and side the stand-ins cover.
         let ascii = Options {
             ascii: true,
             ..boxed()
@@ -2224,7 +2069,6 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
 // MODULE: Themes
 // ───────────────────────────────────────────────────────────────────
 
-use bots_tui::keys::Key as ThemeKey;
 use bots_tui::style::look::ThemeName;
 
 /// The Activity tab with every list landed and a chat with the operator's banded turn.
@@ -2256,19 +2100,19 @@ fn colours(buffer: &Buffer) -> Vec<Color> {
         .collect()
 }
 
-/// The arguments a start with `--theme light` parses to.
-fn light_args() -> bots_tui::Args {
-    let argv: Vec<String> = ["--repo", "r", "--skilled-tree", "s", "--theme", "light"]
+/// The arguments a start with `--theme dark` parses to.
+fn dark_args() -> bots_tui::Args {
+    let argv: Vec<String> = ["--repo", "r", "--skilled-tree", "s", "--theme", "dark"]
         .iter()
         .map(|word| (*word).to_string())
         .collect();
-    bots_tui::parse_args(&argv).expect("the light start parses")
+    bots_tui::parse_args(&argv).expect("the dark start parses")
 }
 
-/// `--theme` takes the four themes, opens on `system` without it, and refuses any other value or
-/// a missing one.
+/// `--theme` takes the three themes, opens on `system` without it, draws dark for the theme the
+/// screen no longer draws, and refuses any other value or a missing one.
 #[test]
-fn tx_17_the_theme_flag_takes_four_values_and_defaults_to_system() {
+fn tx_17_the_theme_flag_takes_three_values_and_defaults_to_system() {
     let args = |extra: &[&str]| {
         let argv: Vec<String> = ["--repo", "r", "--skilled-tree", "s"]
             .iter()
@@ -2281,7 +2125,7 @@ fn tx_17_the_theme_flag_takes_four_values_and_defaults_to_system() {
     for (word, name) in [
         ("system", ThemeName::System),
         ("dark", ThemeName::Dark),
-        ("light", ThemeName::Light),
+        (bots_tui::REMOVED_THEME, ThemeName::Dark),
         ("mono", ThemeName::Mono),
     ] {
         assert_eq!(
@@ -2295,51 +2139,15 @@ fn tx_17_the_theme_flag_takes_four_values_and_defaults_to_system() {
     assert!(args(&["--theme"]).is_err(), "a missing value is refused");
 }
 
-/// The light theme draws no cell in DarkGray at any tier, draws its quiet text in black at the
-/// 16-colour tier and gives the picked row's band its light pair at the 256-colour tier.
-#[test]
-fn tx_17_light_draws_no_dark_gray_and_takes_its_own_quiet_ink() {
-    for tab in [Tab::Activity, Tab::Chat] {
-        let state = themed_state(tab);
-        for tier in [Tier::C16, Tier::C256, Tier::Rgb] {
-            let options = Options {
-                tier,
-                theme: ThemeName::Light,
-                ..Options::default()
-            };
-            let drawn = colours(&themed_buffer(&state, &options));
-            assert!(
-                !drawn.contains(&Color::DarkGray),
-                "{tab:?} at {tier:?} drew DarkGray"
-            );
-        }
-    }
-    let activity = themed_state(Tab::Activity);
-    let light16 = Options {
-        theme: ThemeName::Light,
-        ..Options::default()
-    };
-    assert!(colours(&themed_buffer(&activity, &light16)).contains(&Color::Black));
-    let light256 = Options {
-        tier: Tier::C256,
-        theme: ThemeName::Light,
-        ..Options::default()
-    };
-    let drawn = colours(&themed_buffer(&activity, &light256));
-    // The picked row's quiet ink is the light selection pair's own, which no dark sheet draws.
-    assert!(drawn.contains(&Color::Indexed(238)), "the light band");
-    assert!(!drawn.contains(&Color::Indexed(250)), "the dark band");
-}
-
-/// `NO_COLOR=1` with `--theme light` draws no cell with a colour, at the richest tier too.
+/// `NO_COLOR=1` with `--theme dark` draws no cell with a colour, at the richest tier too.
 #[test]
 fn tx_17_no_color_beats_theme() {
-    let options = light_args()
+    let options = dark_args()
         .with_env_mono(Some(std::ffi::OsStr::new("1")), None)
         .with_tty_mono(true)
         .with_env_tier(Some(std::ffi::OsStr::new("truecolor")), None)
         .options();
-    assert_eq!(options.theme, ThemeName::Light);
+    assert_eq!(options.theme, ThemeName::Dark);
     for tab in [Tab::Activity, Tab::Chat] {
         let drawn = colours(&themed_buffer(&themed_state(tab), &options));
         assert!(
@@ -2349,135 +2157,20 @@ fn tx_17_no_color_beats_theme() {
     }
 }
 
-/// `TERM=dumb` and a stdout that is not a terminal each beat `--theme light` the same way, and a
-/// theme picked from the list never puts colour back.
+/// `TERM=dumb` and a stdout that is not a terminal each beat `--theme dark` the same way.
 #[test]
-fn tx_17_term_dumb_and_a_pipe_beat_the_theme_and_the_list() {
-    let dumb = light_args()
+fn tx_17_term_dumb_and_a_pipe_beat_the_theme() {
+    let dumb = dark_args()
         .with_env_mono(None, Some(std::ffi::OsStr::new("dumb")))
         .with_tty_mono(true)
         .options();
-    let piped = light_args().with_tty_mono(false).options();
+    let piped = dark_args().with_tty_mono(false).options();
     for options in [dumb, piped] {
-        let mut state = themed_state(Tab::Activity);
-        state.colour_off = options.mono;
-        assert!(colours(&themed_buffer(&state, &options))
-            .iter()
-            .all(|colour| *colour == Color::Reset));
-        press(&mut state, ThemeKey::Alt('t'));
-        assert_eq!(
-            bots_tui::state::theme_choices(&state),
-            &[ThemeName::Mono],
-            "the list offers Mono alone"
-        );
-        state.theme = Some(ThemeName::Light);
+        let state = themed_state(Tab::Activity);
         assert!(colours(&themed_buffer(&state, &options))
             .iter()
             .all(|colour| *colour == Color::Reset));
     }
-}
-
-/// `Alt+T` opens the theme list on the theme the screen draws, each arrow previews the theme
-/// under the cursor on the whole frame, `Esc` puts back the theme it opened on and `Enter` keeps
-/// the preview. The footer names the three keys.
-#[test]
-fn tx_17_alt_t_previews_each_theme_and_esc_restores() {
-    let mut state = themed_state(Tab::Activity);
-    let options = Options::default();
-    let system = colours(&themed_buffer(&state, &options));
-    press(&mut state, ThemeKey::Alt('t'));
-    let list = state.themes.expect("Alt+T opened the list");
-    assert_eq!(list.selected, 0);
-    let drawn: Vec<String> = draw_frame(&state, 80, 24, options);
-    // The status bar names the list's keys, each with its label.
-    let bar = drawn.last().expect("the frame draws a status bar");
-    assert!(
-        bar.contains("↑↓ preview") && bar.contains("Enter keep") && bar.contains("Esc restore"),
-        "{}",
-        drawn.join("\n")
-    );
-    assert!(drawn.iter().any(|row| row.trim() == "\u{276f} System"));
-
-    press(&mut state, ThemeKey::Down);
-    press(&mut state, ThemeKey::Down);
-    assert_eq!(state.theme, Some(ThemeName::Light));
-    let light = colours(&themed_buffer(&state, &options));
-    assert_ne!(light, system, "the preview changed no colour");
-    assert!(light.contains(&Color::Black));
-
-    press(&mut state, ThemeKey::Esc);
-    assert_eq!(state.themes, None);
-    assert_eq!(state.theme, None, "Esc put back the theme it opened on");
-    assert_eq!(colours(&themed_buffer(&state, &options)), system);
-
-    press(&mut state, ThemeKey::Alt('t'));
-    press(&mut state, ThemeKey::Down);
-    press(&mut state, ThemeKey::Enter);
-    assert_eq!(state.themes, None);
-    assert_eq!(state.theme, Some(ThemeName::Dark), "Enter kept the preview");
-    press(&mut state, ThemeKey::Alt('t'));
-    press(&mut state, ThemeKey::Up);
-    press(&mut state, ThemeKey::Esc);
-    assert_eq!(
-        state.theme,
-        Some(ThemeName::Dark),
-        "Esc restores the kept one"
-    );
-}
-
-/// `Alt+T` opens the theme list on the Inbox tab as it does on the other tabs, and the Inbox
-/// command menu lists the key so the list is reachable from the menu too.
-#[test]
-fn alt_t_opens_the_theme_list_on_inbox() {
-    let mut state = themed_state(Tab::Inbox);
-    let listed: Vec<&str> = bots_tui::state::palette_listed(&state)
-        .iter()
-        .map(|entry| entry.command.name())
-        .collect();
-    assert!(
-        listed.contains(&"Alt+T theme"),
-        "the Inbox menu does not list the theme key: {listed:?}"
-    );
-    assert_eq!(state.themes, None);
-    press(&mut state, ThemeKey::Alt('t'));
-    assert!(
-        state.themes.is_some(),
-        "Alt+T opened no theme list on Inbox"
-    );
-}
-
-/// A theme picked while a reply is on its way keeps the working line and the composer, and the
-/// list under `--ascii` marks its cursor with the ASCII stand-in.
-#[test]
-fn tx_17_a_switch_while_a_reply_is_sending_keeps_the_working_line() {
-    let mut state = themed_state(Tab::Chat);
-    state.chat_view.mode = ChatMode::Main;
-    state.chat_view.sending = Some(ChatSending {
-        bot: BotId("hello".to_string()),
-        text: "is the release ready?".to_string(),
-        removed: 0,
-        started_at: now() - 3_000,
-    });
-    let before = draw_frame(&state, 80, 24, Options::default());
-    press(&mut state, ThemeKey::Alt('t'));
-    press(&mut state, ThemeKey::Down);
-    press(&mut state, ThemeKey::Enter);
-    assert_eq!(state.theme, Some(ThemeName::Dark));
-    let after = draw_frame(&state, 80, 24, Options::default());
-    assert_eq!(before, after, "the switch moved a glyph or a word");
-
-    press(&mut state, ThemeKey::Alt('t'));
-    let ascii = Options {
-        ascii: true,
-        ..Options::default()
-    };
-    let drawn = draw_frame(&state, 80, 24, ascii);
-    assert!(
-        drawn.iter().any(|row| row.trim() == "> Dark"),
-        "{}",
-        drawn.join("\n")
-    );
-    assert!(drawn.join("").is_ascii());
 }
 
 /// The dark theme draws its two quiet steps in soft greys: a closed row in the secondary grey and a
@@ -2509,23 +2202,7 @@ fn tx_17_dark_draws_its_quiet_inks_in_soft_grey() {
     }
 }
 
-/// The light theme draws its accent and its working mark in blue and a stale reading in magenta.
-#[test]
-fn tx_17_light_takes_blue_for_accent_and_working_and_magenta_for_stale() {
-    let options = Options {
-        theme: ThemeName::Light,
-        ..Options::default()
-    };
-    let look = bots_tui::style::Theme::new(&options).look();
-    assert_eq!(
-        look.role(|roles| roles.pane_rule_focus).fg,
-        Some(Color::Blue)
-    );
-    assert_eq!(look.role(|roles| roles.mark_working).fg, Some(Color::Blue));
-    assert_eq!(look.role(|roles| roles.flag_stale).fg, Some(Color::Magenta));
-}
-
-/// `--theme mono` and a Mono picked from the list each draw every cell without a colour.
+/// `--theme mono` draws every cell without a colour, where the default draws some.
 #[test]
 fn tx_17_the_mono_theme_draws_no_colour() {
     let mono = Options {
@@ -2542,43 +2219,8 @@ fn tx_17_the_mono_theme_draws_no_colour() {
         assert!(colours(&themed_buffer(&state, &mono))
             .iter()
             .all(|colour| *colour == Color::Reset));
-        let mut picked = themed_state(tab);
-        picked.theme = Some(ThemeName::Mono);
-        assert!(colours(&themed_buffer(&picked, &rich))
-            .iter()
-            .all(|colour| *colour == Color::Reset));
         assert!(colours(&themed_buffer(&state, &rich))
             .iter()
             .any(|colour| *colour != Color::Reset));
     }
-}
-
-/// The open theme list takes its rows from the pane above it, so the pane ends where the list
-/// starts.
-#[test]
-fn tx_17_the_open_list_takes_its_rows_from_the_pane() {
-    let mut state = themed_state(Tab::Activity);
-    let main = ratatui::layout::Rect::new(0, 1, 80, 20);
-    assert_eq!(bots_tui::layout::palette::pane(&state, main).height, 20);
-    press(&mut state, ThemeKey::Alt('t'));
-    let list = bots_tui::layout::palette::themes(&state, main);
-    let pane = bots_tui::layout::palette::pane(&state, main);
-    assert!(pane.height < 20, "the pane kept every row");
-    assert_eq!(pane.y + pane.height, list.y);
-}
-
-/// `Ctrl+D` in the theme list is the exit key, so a second press quits.
-#[test]
-fn tx_17_ctrl_d_twice_in_the_list_quits() {
-    let mut state = themed_state(Tab::Activity);
-    press(&mut state, ThemeKey::Alt('t'));
-    assert!(state.themes.is_some());
-    let first = bots_tui::update::update(&mut state, Msg::Key(ThemeKey::Ctrl('d')));
-    assert!(!first
-        .iter()
-        .any(|effect| matches!(effect, bots_tui::state::Effect::Quit { .. })));
-    let second = bots_tui::update::update(&mut state, Msg::Key(ThemeKey::Ctrl('d')));
-    assert!(second
-        .iter()
-        .any(|effect| matches!(effect, bots_tui::state::Effect::Quit { .. })));
 }

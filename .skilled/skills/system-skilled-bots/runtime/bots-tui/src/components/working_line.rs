@@ -163,16 +163,12 @@ mod tests {
         assert_eq!(line.spans[3].style, look.role(|roles| roles.hint));
     }
 
-    /// On the dark page the step takes the spinner's orange, as Claude Code's verb does, and on the
-    /// light page it stays as muted as the words around it.
+    /// The step takes the spinner's ink, as Claude Code's verb does.
     #[test]
-    fn the_step_takes_the_spinner_ink_on_the_dark_page_alone() {
+    fn the_step_takes_the_spinner_ink() {
         let dark = Look::new(&SHEET, Tier::C256, false, false);
         let line_dark = line(&state(), &dark, &BotId("hello".to_string()), 80);
         assert_eq!(line_dark.spans[2].style.fg, line_dark.spans[0].style.fg);
-        let light = Look::new(&crate::style::sheet::LIGHT, Tier::C256, false, false);
-        let line_light = line(&state(), &light, &BotId("hello".to_string()), 80);
-        assert_eq!(line_light.spans[2].style, line_light.spans[1].style);
     }
 
     /// The step the send last reported stands where `working` stood, beside the seconds.

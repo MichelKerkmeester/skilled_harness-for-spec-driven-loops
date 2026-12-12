@@ -29,7 +29,7 @@ use bots_tui::state::{
     Size, Source, State, StatusLine,
 };
 use bots_tui::style::look::{Look, Tier};
-use bots_tui::style::sheet::{LIGHT, SHEET};
+use bots_tui::style::sheet::SHEET;
 use bots_tui::style::Theme;
 use bots_tui::update::update;
 use bots_tui::Options;
@@ -188,24 +188,6 @@ fn pane_row(state: &State, frame: &[String], row: usize) -> String {
     let start = usize::from(body_rect(state).x);
     let cells: String = frame[row].chars().skip(start).collect();
     support::inner(&cells)
-}
-
-/// On the light page the operator's turn is plain text at every tier and under mono: no cell of
-/// the turn carries a background, so the bar alone names it. A band that came back at a rich tier
-/// would pass a case that read the words alone.
-#[test]
-fn vr_09_operator_turn_is_plain_text_on_the_page() {
-    let state = chat_state_at(80, 24, fresh_transcript());
-    for (tier, mono) in [(Tier::Rgb, false), (Tier::C256, false), (Tier::C256, true)] {
-        let look = Look::new(&LIGHT, tier, mono, false);
-        let cells = drawn_line(turn_line_marked(&state, &look, "\u{258e} "), 80);
-        for cell in 0..80u16 {
-            assert!(
-                cells[(cell, 0)].bg == Color::Reset,
-                "the turn draws a background at {cell} at {tier:?} with mono {mono}"
-            );
-        }
-    }
 }
 
 /// On the dark page the operator's turn stands on the message band across the whole line, as
@@ -1767,23 +1749,6 @@ fn held_composer_case(reason: &str, cols: u16, rows: u16) {
         .unwrap_or_else(|| panic!("{cols}x{rows} drew no composer:\n{}", drawn.join("\n")));
     assert!(composer.contains("hello"), "{composer}");
     assert!(!composer.contains("Enter to type"), "{composer}");
-}
-
-/// The theme list is exclusive, so a wheel step under it scrolls no transcript and moves nothing.
-#[test]
-fn tx_17_the_wheel_does_nothing_under_the_theme_list() {
-    let mut state = chat_state_at(80, 24, ten_turns());
-    state.active_tab = Tab::Chat;
-    state.mouse = true;
-    state.chat_view.bot = Some(BotId("hello".into()));
-    assert!(bots_tui::layout::chat::chat_max_scroll(&state) >= 2);
-    update(&mut state, Msg::Key(Key::Alt('t')));
-    assert!(state.themes.is_some(), "Alt+T opened the list");
-    let open = state.clone();
-    update(&mut state, Msg::Wheel { up: true });
-    update(&mut state, Msg::Wheel { up: true });
-    assert_eq!(state.chat_view.scroll_from_bottom, 0);
-    assert_eq!(state, open, "a wheel step moved the screen under the list");
 }
 
 /// Under the flag a wheel step over the transcript scrolls it one step each way, and while a

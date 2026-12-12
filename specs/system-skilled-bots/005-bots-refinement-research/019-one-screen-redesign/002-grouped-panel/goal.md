@@ -75,10 +75,14 @@ and findings belong here.
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
 | Light removal added | Done | 2026-12-12: the operator dropped the light theme (parent D009); the light snapshot task became the removal, listed first |
+| Baselines recorded | Done | baseline at `f5f7317da10` before any removal: cargo 1354 passed, 0 failed, 1 ignored; vitest 1989 passed, 1 failed (`ui-release.vitest.ts`, a `gh` timeout under load), 106 files; light sweep 596 lines |
+| Light removal built | Done | cargo 1262 passed, 0 failed, 1 ignored; vitest 1991 passed, 0 failed, 106 files; fmt and clippy clean; the amended AC-003 sweep and the `find` print nothing; `write-frames.sh` refused an 11-frame change |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| AC-003 filter amended | The written filter still matched words that name no theme: `daylight`, `lightningcss` in the lock file, the runtime's `light` vitest project and its light verbs, ratatui's `Color::Light*` and `light_` method names, and the diagram palette marker `skin=light`, which `sk-design` scripts read. The amended filter in AC-003, AC-008 and AC-011 adds exactly those words |
+| Compact bots column removed | The six-column compact bots column drew only on the boxed light frame, so it went with the light theme, with its two playbook scenarios (BOT-122, BOT-127) and the compact half of BOT-170 |
+| Packet design copies | `mockups.md` and `chat-mockups.md` lost their light lines in the crate, so their packet copies under `003-openbot-parity-build` were copied over to keep the CI diff step equal |
 <!-- /ANCHOR:log -->

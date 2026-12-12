@@ -14,15 +14,12 @@ mod lists;
 mod overlay;
 /// The shell's rows.
 mod shell;
-/// The theme list's rows.
-mod theme;
 
 pub use chat::CHAT_ROWS;
 pub use health::HEALTH_ROWS;
 pub use lists::LIST_ROWS;
 pub use overlay::OVERLAY_ROWS;
 pub use shell::SHELL_ROWS;
-pub use theme::THEME_ROWS;
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -140,8 +137,6 @@ pub enum Context {
     Help,
     /// The selected list row's detail, open over the body.
     Detail,
-    /// The theme list, open over the body.
-    Themes,
     /// The health page, open.
     Health,
 }
@@ -328,16 +323,6 @@ pub enum Action {
     Redraw,
     /// Turn the colouring of a reply's code blocks off or back on.
     ToggleHighlight,
-    /// Open the theme list.
-    OpenThemes,
-    /// Move the theme list's cursor up and preview that theme.
-    ThemeUp,
-    /// Move the theme list's cursor down and preview that theme.
-    ThemeDown,
-    /// Keep the previewed theme and close the list.
-    ThemeKeep,
-    /// Put back the theme the list opened on and close it.
-    ThemeRestore,
     /// Suspend the screen to the shell.
     Suspend,
     /// Drill into the selected Activity or Routines row.
@@ -509,7 +494,6 @@ pub fn rows() -> impl Iterator<Item = &'static Row> {
         .chain(SHELL_ROWS[SHELL_SPLIT..].iter())
         .chain(LIST_ROWS)
         .chain(OVERLAY_ROWS)
-        .chain(THEME_ROWS)
         .chain(HEALTH_ROWS)
 }
 

@@ -191,7 +191,6 @@ type Laid = (Vec<Run>, (u16, u16));
 /// laid out only when asked for.
 fn layout(state: &State, form: Form, crumb: bool) -> Laid {
     let count = open_count(state);
-    let ruled = state.ruled();
     let mut runs: Vec<Run> = Vec::new();
     let mut active = (0, 0);
     let mut at = MARGIN;
@@ -224,9 +223,9 @@ fn layout(state: &State, form: Form, crumb: bool) -> Laid {
             true => RoleName::Tab,
             false => RoleName::TabActive,
         };
-        // The ruled look's full row names each tab by its label alone, as the agent apps it
-        // follows do, and leaves the keys to the status bar and the help.
-        let labelled = ruled && form.full();
+        // The full row names each tab by its label alone, as the agent apps it follows do, and
+        // leaves the keys to the status bar and the help.
+        let labelled = form.full();
         let digit_at = at;
         if !labelled {
             let text = digit(tab).to_string();
@@ -264,7 +263,7 @@ fn layout(state: &State, form: Form, crumb: bool) -> Laid {
             },
         });
         at += text_width(label);
-        // The ruled pill covers the label alone, so a badge beside it keeps its own fill.
+        // The pill covers the label alone, so a badge beside it keeps its own fill.
         let label_end = at;
         if open > 0 && labelled && tab == Tab::Inbox {
             // The Inbox count is a badge: the count with a blank inside each end of its fill, one
@@ -408,18 +407,13 @@ mod tests {
                 ..Remote::default()
             },
             now: NOW,
-            // The forms these tests pin are the boxed light strip's, which keeps the digits.
-            launch_theme: crate::style::look::ThemeName::Light,
             ..State::default()
         }
     }
 
-    /// The same state on the ruled dark strip.
+    /// The same state, named for the strip the cases below read.
     fn ruled(active: Tab, bots: usize, open: usize) -> State {
-        State {
-            launch_theme: crate::style::look::ThemeName::System,
-            ..state(active, bots, open)
-        }
+        state(active, bots, open)
     }
 
     /// The ruled full form drops the digits, sets the Inbox count one column clear of its label as
@@ -468,19 +462,6 @@ mod tests {
         line
     }
 
-    /// The bar reads no colour, so the cases below compare the words and the columns only.
-    #[test]
-    fn full_form_labels_every_tab_and_ends_with_the_read_age() {
-        let row = row(&state(Tab::Activity, 4, 2), 100);
-        assert_eq!(row.form, Form::Full);
-        assert_eq!(
-            drawn(&row),
-            " bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat"
-        );
-        assert_eq!(row.right, Some(87));
-        assert_eq!(row.active, (7, 19));
-    }
-
     /// The full form keeps the read age at the right edge one column in, so the row ends in a blank.
     #[test]
     fn full_form_holds_the_right_edge_at_every_wide_row() {
@@ -517,59 +498,12 @@ mod tests {
         assert_eq!(chat.right, None);
     }
 
-    /// A compact strip still counts what waits beside the Inbox digit, because the status bar
-    /// leaves that count to the tab and a coloured digit alone says nothing under mono.
-    #[test]
-    fn a_compact_strip_keeps_the_inbox_count_beside_its_digit() {
-        let chat = row(&state(Tab::Chat, 4, 2), 46);
-        assert_eq!(chat.form, Form::Compact);
-        assert_eq!(drawn(&chat), " 1  2 (2)  3  4 Chat");
-        let clear = row(&state(Tab::Chat, 4, 0), 46);
-        assert_eq!(drawn(&clear), " 1  2  3  4 Chat");
-        assert_eq!(tab_at(&state(Tab::Chat, 4, 2), 46, 6), Some(Tab::Inbox));
-    }
-
-    /// The count is drawn only while the inbox holds an open item, on any tab.
-    #[test]
-    fn inbox_count_shows_only_while_items_are_open() {
-        let open = row(&state(Tab::Chat, 4, 2), 100);
-        assert!(drawn(&open).contains("2 Inbox (2)"));
-
-        let clear = row(&state(Tab::Chat, 4, 0), 100);
-        assert!(drawn(&clear).contains("2 Inbox  "), "{}", drawn(&clear));
-        assert!(!drawn(&clear).contains('('));
-    }
-
     /// The right-hand text is the age of the newest read, whatever the bot count, because the
     /// bots column already counts the bots.
     #[test]
     fn the_right_hand_text_is_the_read_age() {
         assert_eq!(right_text(&state(Tab::Activity, 1, 0)).0, "read 12s ago");
         assert_eq!(right_text(&state(Tab::Activity, 4, 0)).0, "read 12s ago");
-    }
-
-    /// The underline covers the active tab with one cell on each side, so the form decides it.
-    #[test]
-    fn underline_covers_the_active_tab_with_one_cell_each_side() {
-        let cases = [
-            (Tab::Activity, 100, (7, 12)),
-            (Tab::Inbox, 100, (20, 13)),
-            (Tab::Chat, 100, (47, 8)),
-            (Tab::Activity, 46, (0, 12)),
-            (Tab::Inbox, 46, (3, 13)),
-            (Tab::Chat, 46, (13, 8)),
-            (Tab::Activity, 24, (0, 12)),
-            (Tab::Inbox, 24, (3, 13)),
-            (Tab::Chat, 24, (13, 8)),
-        ];
-        for (tab, width, expected) in cases {
-            let state = state(tab, 4, 2);
-            assert_eq!(
-                underline_span(&state, width),
-                expected,
-                "{tab:?} at {width}"
-            );
-        }
     }
 
     /// The underline never reaches past the row, so a rule drawn from it cannot wrap or panic.

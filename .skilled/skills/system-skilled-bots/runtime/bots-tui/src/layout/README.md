@@ -1,6 +1,6 @@
 ---
 title: "bots-tui src/layout: where things go on the screen"
-description: "The geometry of the bots-ui frame: the three bands, the body split beside the bots pane, a pane's rule, list, detail pane and dock, the answer panel's docked rows and the menu, help panel, health page and theme list docks."
+description: "The geometry of the bots-ui frame: the three bands, the body split beside the bots pane, a pane's rule, list, detail pane and dock, the answer panel's docked rows and the menu, help panel and health page docks."
 trigger_phrases:
   - "bots-tui layout geometry"
   - "frame bands and pane geometry"
@@ -30,7 +30,7 @@ layout/
 ├── frame.rs    # the three bands, the body split and the body rectangle
 ├── pane.rs     # a pane's geometry by kind and the blank rows between groups
 ├── overlay.rs  # the answer panel's dock, lines, rows, mark and view
-├── palette.rs  # the menu, the help panel, the health page and the theme list, their windows and the confirm line
+├── palette.rs  # the menu, the help panel and the health page, their windows and the confirm line
 ├── chat.rs     # the transcript's lines, rows, windows and scroll steps, and the viewer's sizes
 └── README.md
 ```
@@ -45,7 +45,7 @@ layout/
 | `frame.rs` | `Bands`, `BodySplit`, `bands`, `split_body`, `body_rect` |
 | `pane.rs` | `PaneKind`, `Geometry`, `geometry`, `rhythm` |
 | `overlay.rs` | `Ink`, `Run`, `ContentLine`, `Content`, `ListLayout`, `rule_rows`, `dock`, `split`, `content`, `ask_shown`, `status_text`, `grant_confirm_text`, `answer_value`, `view_size`, `layout` |
-| `palette.rs` | `Menu`, `HelpRow`, `Help`, `HealthPage`, `menu`, `help`, `health`, `health_page_rows`, `themes`, `panels_main`, `above_input`, `chat_input_drawn`, `menu_entry_at`, `theme_row_at`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `confirm_view`, `palette_confirm_shown` |
+| `palette.rs` | `Menu`, `HelpRow`, `Help`, `HealthPage`, `menu`, `help`, `health`, `health_page_rows`, `panels_main`, `above_input`, `chat_input_drawn`, `menu_entry_at`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `confirm_view`, `palette_confirm_shown` |
 | `chat.rs` | `TextLine`, `ChatLine`, `ChatScroll`, `viewer_lines`, `viewer_width`, `viewer_rows`, `viewer_max`, `chat_width`, `chat_composer_framed`, `chat_transcript_rows`, `chat_window_rows`, `chat_draft_width`, `chat_draft_rows`, `chat_draft_drawn_rows`, `chat_text_lines`, `chat_turn_lines`, `chat_lines`, `transcript_matches`, `chat_window`, `chat_max_scroll`, `chat_scroll` |
 
 `mod.rs` declares the five modules and holds no code of its own.
@@ -130,7 +130,7 @@ A list row wraps its label at the width left after the number column and the ind
 
 `health(state, main)` returns a `HealthPage` the same way: the page's own rectangle, every row under its title wrapped to the panel's width, a detail indented under its bot and the fix command deeper still, and the rows it shows at once under the kept title. `health_page_rows` is that wrap, so the scroll counts the rows the page draws.
 
-`pane(state, main)` returns the rows of the main pane the pane above keeps while a panel is open. The answer panel is already taken off the rectangle the caller passes. The command menu, the help panel, the health page and the theme list dock to the bottom of what is left, and the help panel draws over the menu, so the one that starts higher decides where the pane's own rows end.
+`pane(state, main)` returns the rows of the main pane the pane above keeps while a panel is open. The answer panel is already taken off the rectangle the caller passes. The command menu, the help panel and the health page dock to the bottom of what is left, and the help panel draws over the menu, so the one that starts higher decides where the pane's own rows end.
 
 `help_rows(state, width)` lays the key list out with one section name before the keys it heads and one blank row between two sections. A row holds one key in a cell of `HELP_CELL` (24) columns with its description beside it, or the description on the rows under it where fewer than `HELP_DESCRIPTION_MIN` (16) columns are left beside the cell, so no word is cut.
 
@@ -150,7 +150,7 @@ A list row wraps its label at the width left after the number column and the ind
 | Style | The only style name is `style::metrics`, for the sizes the frame, the key logic and the layout share. No file names a colour, a weight, a border or a glyph. |
 | Imports | The crate modules this folder may name are `ids`, `model`, `state`, `text` and `style`, and the import table in `tests/architecture.rs` narrows `style` to `style::metrics`. From `ratatui` it takes only `layout::Rect`, and `overlay.rs` and `chat.rs` measure text with `unicode_width::UnicodeWidthStr`. |
 | State | Every function reads a `&State` or a rectangle and returns a value. Nothing here changes the state. |
-| Shared measurement | `update/overlay.rs` imports `layout::overlay::ListLayout` and calls `layout::overlay::layout`, and `update/shell.rs` calls `layout::palette::palette_confirm_shown`. In the other direction `overlay.rs` calls `state::list_rows`, `state::row_label`, `state::grant_expiry` and `state::bot_name_with_id`, and `palette.rs` calls `state::palette_listed`, `state::bot_name_with_id`, `state::theme_choices`, `state::help_groups` and `state::help_key_rows`. The reducer and the frame therefore page and draw from one measurement. |
+| Shared measurement | `update/overlay.rs` imports `layout::overlay::ListLayout` and calls `layout::overlay::layout`, and `update/shell.rs` calls `layout::palette::palette_confirm_shown`. In the other direction `overlay.rs` calls `state::list_rows`, `state::row_label`, `state::grant_expiry` and `state::bot_name_with_id`, and `palette.rs` calls `state::palette_listed`, `state::bot_name_with_id`, `state::help_groups` and `state::help_key_rows`. The reducer and the frame therefore page and draw from one measurement. |
 | Ownership | The row labels and the entry list belong to `state/` and the wrapped lines to `text/`. The colours, the glyphs and the cells belong to `style/` and to the component that draws. |
 
 `overlay.rs` reads the inbox payload through `model::parse_utc`, `InboxItem` and `ItemState`, and it calls `text::age::age_label` for the facts beside the question and `text::age::short_date` for the grant sentence. `text::head_within`, `text::printable` and `text::tail_within` measure the typed line.

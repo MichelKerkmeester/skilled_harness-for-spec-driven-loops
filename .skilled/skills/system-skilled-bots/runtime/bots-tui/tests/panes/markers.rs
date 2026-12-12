@@ -40,7 +40,7 @@ fn cell(line: &str, column: usize) -> String {
 /// Every run state draws its own ASCII marker in the marker column.
 #[test]
 fn panes_draw_the_ascii_markers() {
-    let mut state = base(80, 24, Tab::Activity);
+    let mut state = base(80, 60, Tab::Activity);
     let raws = [
         "working",
         "done",
@@ -53,11 +53,11 @@ fn panes_draw_the_ascii_markers() {
     ];
     land(&mut state, Payload::Activity(groups_of(&raws)));
     // Each group takes its heading, its row and the blank row after it, so the markers land three
-    // lines apart from the first text row under the pane's rule.
+    // lines apart from the first text row under the pane's title.
     let (drawn, _) = draw_body(
         &state,
         80,
-        40,
+        60,
         Options {
             mono: false,
             ascii: true,
@@ -66,33 +66,33 @@ fn panes_draw_the_ascii_markers() {
     );
     let marks = ["*", "+", "x", "!", "-", "o", "r", "?"];
     for (i, mark) in marks.iter().enumerate() {
-        let row = 3 + 3 * i;
+        let row = 4 + 3 * i;
         assert_eq!(cell(&drawn[row], MARKER_COLUMN), *mark, "row {row}");
     }
-    assert!(in_pane(&drawn[3]).starts_with(" > "), "{}", drawn[3]);
+    assert!(in_pane(&drawn[4]).starts_with(" > "), "{}", drawn[4]);
 }
 
 /// The scheduled, recurring and unknown states keep their own glyph, and an empty state reads
-/// missing on the page beside the list, the row holding no column for the word.
+/// missing on the page under the list, the row holding no column for the word.
 #[test]
 fn scheduled_recurring_and_unknown_carry_their_own_glyph() {
     let mut state = base(80, 24, Tab::Activity);
     let raws = ["scheduled", "recurring", "some-new-state", ""];
     land(&mut state, Payload::Activity(groups_of(&raws)));
     let (drawn, _) = draw_body(&state, 80, 24, boxed());
-    let marks = ["\u{25cc}", "\u{21bb}", "?", "?"];
+    let marks = ["\u{25cc}", "\u{21bb}", "\u{25c7}", "\u{25c7}"];
     // The heading, the row and the blank row after it put one group every three lines.
     for (i, mark) in marks.iter().enumerate() {
-        let row = 3 + 3 * i;
+        let row = 4 + 3 * i;
         assert_eq!(cell(&drawn[row], MARKER_COLUMN), *mark, "row {row}");
     }
-    assert!(drawn[9].contains("b2"), "{}", drawn[9]);
-    assert!(drawn[12].contains("b3"), "{}", drawn[12]);
+    assert!(drawn[10].contains("b2"), "{}", drawn[10]);
+    assert!(drawn[13].contains("b3"), "{}", drawn[13]);
 
     // The page of the empty state names the word the row can no longer carry.
     let mut state = base(120, 40, Tab::Activity);
     land(&mut state, Payload::Activity(groups_of(&[""])));
     let (drawn, _) = draw_body(&state, 120, 40, boxed());
-    let page: String = drawn[2..].iter().map(|row| in_second_pane(row)).collect();
+    let page: String = drawn[2..].join("\n");
     assert!(page.contains("missing"), "{page:?}");
 }

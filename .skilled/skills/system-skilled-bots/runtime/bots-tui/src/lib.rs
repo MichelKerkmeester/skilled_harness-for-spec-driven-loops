@@ -58,11 +58,9 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::event::Swallow;
 use crate::ids::EpochMs;
 use crate::keys::SelectKey;
-use crate::style::look::{polarity_of, Ground, ThemeName, Tier};
-use crate::terminal::QueryEnd;
+use crate::style::look::{ThemeName, Tier};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -70,6 +68,13 @@ use crate::terminal::QueryEnd;
 
 /// The payload contract major this binary reads.
 pub const CONTRACT: u32 = 1;
+
+/// The `--theme` value of the theme the screen no longer draws. An old launch line or shell alias
+/// may still pass it, so it draws dark behind one notice rather than failing.
+pub const REMOVED_THEME: &str = "light";
+
+/// The one line an old `--theme` value prints on stderr.
+pub const REMOVED_THEME_NOTICE: &str = "the light theme was removed; drawing dark";
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
@@ -87,8 +92,6 @@ pub struct Env<'a> {
     pub colorterm: Option<&'a OsStr>,
     /// `TERM_PROGRAM`, which names the key the terminal selects text with.
     pub term_program: Option<&'a OsStr>,
-    /// `BOTS_NO_BG_QUERY`, which asks the start not to query the terminal's background.
-    pub no_bg_query: Option<&'a OsStr>,
     /// `BOTS_NO_MOTION`, which asks the screen to draw the working mark still.
     pub no_motion: Option<&'a OsStr>,
 }
@@ -117,8 +120,6 @@ pub struct Args {
     pub select: SelectKey,
     /// The terminal is known to read an OSC 8 hyperlink pair, so a web link may carry one.
     pub links: bool,
-    /// Leave the start-up background query unsent, so the screen draws from the fixed greys.
-    pub no_bg_query: bool,
     /// Draw the working mark still and keep the loop on its one-second clock, for a slow link or a
     /// screen reader, where each spinner step is a redraw.
     pub no_motion: bool,
@@ -126,6 +127,8 @@ pub struct Args {
     pub nerd_font: bool,
     /// The theme the screen opens in.
     pub theme: ThemeName,
+    /// The command line named the removed theme, so the start prints its notice once.
+    pub removed_theme: bool,
     /// Print the version line and leave.
     pub version: bool,
 }
@@ -147,8 +150,6 @@ pub struct Options {
     pub links: bool,
     /// The theme the screen opens in. A forced mono still wins over it.
     pub theme: ThemeName,
-    /// What the terminal reported about its background at start.
-    pub ground: Ground,
     /// The working mark stands still and the loop never ticks faster for it.
     pub no_motion: bool,
     /// The terminal has a Nerd Font, so the marks that carry an icon draw it.
@@ -170,7 +171,6 @@ impl Args {
             select: self.select,
             links: self.links,
             theme: self.theme,
-            ground: Ground::default(),
             no_motion: self.no_motion,
             nerd_font: self.nerd_font,
         }
@@ -203,17 +203,9 @@ impl Args {
 
     /// Turns motion off when the environment asks for it, keeping a `--no-motion` already parsed.
     ///
-    /// The value has to be exactly `1`, as for the background query switch.
+    /// The value has to be exactly `1`, so an empty variable and a `0` both leave the motion on.
     pub fn with_env_no_motion(mut self, value: Option<&OsStr>) -> Args {
         self.no_motion = self.no_motion || value == Some(OsStr::new("1"));
-        self
-    }
-
-    /// Turns the start-up background query off when the environment asks for it.
-    ///
-    /// The value has to be exactly `1`, so an empty variable and a `0` both leave the query on.
-    pub fn with_env_no_bg_query(mut self, value: Option<&OsStr>) -> Args {
-        self.no_bg_query = value == Some(OsStr::new("1"));
         self
     }
 
@@ -337,9 +329,13 @@ pub fn parse_args(argv: &[String]) -> Result<Args, String> {
             "--no-mouse" => args.mouse = false,
             "--theme" => {
                 let value = next_value(&mut rest, "--theme")?;
-                args.theme = ThemeName::parse(value).ok_or_else(|| {
-                    format!("unknown theme: {value} (system, dark, light or mono)")
-                })?;
+                args.removed_theme = value == REMOVED_THEME;
+                args.theme = if args.removed_theme {
+                    ThemeName::Dark
+                } else {
+                    ThemeName::parse(value)
+                        .ok_or_else(|| format!("unknown theme: {value} (system, dark or mono)"))?
+                };
             }
             "--version" => args.version = true,
             other => return Err(format!("unknown option: {other}")),
@@ -390,33 +386,6 @@ pub fn local_offset(at: EpochMs) -> i64 {
     }
 }
 
-/// Whether the start can ask the terminal for its background colour.
-///
-/// The query costs a wait and leaves an answer that may arrive late, so it only goes out where its
-/// answer can change a frame and where silence is harmless: a screen that draws colour from the
-/// terminal's own theme, at a tier that reads the page, on a terminal at both ends that can reply.
-pub fn should_query(stdin_tty: bool, stdout_tty: bool, args: &Args) -> bool {
-    stdin_tty
-        && stdout_tty
-        && !args.mono
-        && !args.ascii
-        && args.tier != Tier::C16
-        && !args.no_bg_query
-        && args.theme == ThemeName::System
-}
-
-/// How the background read ended picks the rule the key loop starts under.
-///
-/// A window that ended inside a reply must start the rule already open, because the reply's
-/// opener was read in the window and never reaches the key loop.
-fn swallow_for(end: QueryEnd) -> Swallow {
-    match end {
-        QueryEnd::Answered => Swallow::Off,
-        QueryEnd::TimedOut => Swallow::Armed,
-        QueryEnd::TimedOutInsideReply => Swallow::Open,
-    }
-}
-
 /// Runs the screen and returns its exit code.
 ///
 /// The guard restores the terminal however the loop leaves, so it outlives the terminal and
@@ -432,34 +401,23 @@ pub fn run(args: Args) -> i32 {
     let _ = std::thread::Builder::new()
         .name("bots-ui-sweep".to_string())
         .spawn(move || external_editor::sweep_stale_drafts(&temp));
-    // A screen that may ask the terminal for its background also follows its colour-scheme
-    // reports, so a switch between light and dark redraws the frame at once. A terminal that never
-    // reports keeps the start-up reading.
-    let wants_follow = should_query(
-        std::io::stdin().is_terminal(),
-        std::io::stdout().is_terminal(),
-        &args,
-    );
     // A colour-scheme report must never reach crossterm's reader, which would hold it and lose
     // every key after it, so a pseudo-terminal goes in front of that reader before its first read
-    // and before the guard sets raw mode, which then lands on the pseudo-terminal. It goes in
-    // whenever stdin is a terminal, so even a report the screen never asked for costs no key. A screen that
-    // cannot put it in does not turn the reports on. It is declared before the guard, so it is
-    // uninstalled after the guard has turned every mode off.
+    // and before the guard sets raw mode, which then lands on the pseudo-terminal. The screen never
+    // asks for the reports, but a terminal or a multiplexer can still send one, so it goes in
+    // whenever stdin is a terminal and such a report costs no key. It is declared before the
+    // guard, so it is uninstalled after the guard has turned every mode off.
     let interposer = if std::io::stdin().is_terminal() {
         input::install().ok()
     } else {
         None
     };
-    let follow = wants_follow && interposer.is_some();
-    input::set_following(follow);
     // Focus reports are always asked for: they decide when a run counts as seen and when a notice
     // is worth posting, and a terminal that never sends one keeps the screen's behaviour unchanged.
     let guard = match terminal::Guard::install_reporting(
         Arc::new(terminal::CrosstermModes),
         args.mouse,
         true,
-        follow,
     ) {
         Ok(guard) => guard,
         Err(error) => {
@@ -468,24 +426,8 @@ pub fn run(args: Args) -> i32 {
         }
     };
 
-    // The query goes out once the guard holds the terminal, so the answer is read before the loop
-    // reads a key. A terminal that answers lets the look derive its fills from the page it draws
-    // on, and one that stays silent keeps the fixed greys.
-    let (ground, swallow) = if follow {
-        let reply = terminal::query_background(terminal::BG_WINDOW);
-        let ground = Ground {
-            polarity: reply.page.map(polarity_of).unwrap_or_default(),
-            page: reply.page,
-        };
-        // An answer that misses the window reaches the loop as key presses, so the loop holds what
-        // could be that answer and drops only what proves to be it.
-        (ground, swallow_for(reply.end))
-    } else {
-        (Ground::default(), Swallow::Off)
-    };
-    // The copy thread starts only after the query, so the answer the query read off the real
-    // terminal never reaches the pseudo-terminal. A thread that cannot start leaves the key loop
-    // with no input at all, so the screen stops here rather than draw a frame that takes no key.
+    // A copy thread that cannot start leaves the key loop with no input at all, so the screen stops
+    // here rather than draw a frame that takes no key.
     if interposer.is_some() {
         if let Err(error) = input::start() {
             drop(guard);
@@ -508,12 +450,9 @@ pub fn run(args: Args) -> i32 {
 
     let exit = app::run_to_exit(
         &mut terminal,
-        Box::new(event::TerminalEvents::new(Box::new(event::SystemClock)).with_swallow(swallow)),
+        Box::new(event::TerminalEvents::new(Box::new(event::SystemClock))),
         cli::Program::production(&args.skilled_tree, &args.repo),
-        Options {
-            ground,
-            ..args.options()
-        },
+        args.options(),
         app::Bell {
             items: args.bell,
             failed: args.bell_failed,
@@ -550,6 +489,14 @@ pub fn print_conversation(text: &str, out: &mut dyn Write, err: &mut dyn Write) 
     let _ = out.flush();
 }
 
+/// Writes the one notice an old `--theme` value earns, and nothing for any other theme, so a
+/// launch line that still names the removed theme keeps working and says why the screen is dark.
+pub fn write_removed_theme_notice(args: &Args, err: &mut dyn Write) {
+    if args.removed_theme {
+        let _ = writeln!(err, "bots-ui: {REMOVED_THEME_NOTICE}");
+    }
+}
+
 /// The whole binary, from argv to exit code.
 pub fn main_with(argv: &[String]) -> i32 {
     main_with_env(argv, &Env::default())
@@ -559,8 +506,7 @@ pub fn main_with(argv: &[String]) -> i32 {
 ///
 /// The environment is passed in rather than read here, so a test can name it. It can only add
 /// mono, it also picks the colour tier, and both apply on the path that runs the screen alone.
-/// A stdout that is not a terminal adds mono as well. `BOTS_NO_BG_QUERY=1` keeps the start-up
-/// background query off.
+/// A stdout that is not a terminal adds mono as well.
 pub fn main_with_env(argv: &[String], env: &Env) -> i32 {
     match parse_args(argv) {
         Ok(args) => {
@@ -570,6 +516,7 @@ pub fn main_with_env(argv: &[String], env: &Env) -> i32 {
                 let _ = writeln!(std::io::stdout(), "{}", version_line());
                 0
             } else {
+                write_removed_theme_notice(&args, &mut std::io::stderr());
                 run(args
                     .with_env_mono(env.no_color, env.term)
                     .with_tty_mono(std::io::stdout().is_terminal())
@@ -581,14 +528,13 @@ pub fn main_with_env(argv: &[String], env: &Env) -> i32 {
                     )
                     .with_env_select(env.term_program)
                     .with_env_links(env.term_program)
-                    .with_env_no_bg_query(env.no_bg_query)
                     .with_env_no_motion(env.no_motion))
             }
         }
         Err(message) => {
             eprintln!("bots-ui: {message}");
             eprintln!(
-                "usage: bots-ui --repo <path> --skilled-tree <path> [--mono] [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--nerd-font] [--theme system|dark|light|mono] | --version"
+                "usage: bots-ui --repo <path> --skilled-tree <path> [--mono] [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--nerd-font] [--theme system|dark|mono] | --version"
             );
             2
         }
@@ -846,51 +792,44 @@ mod args {
         );
     }
 
-    /// The start-up background query costs a wait, so it goes out only where the screen can draw
-    /// the answer and the terminal can give one: any single condition below is enough to skip it.
+    /// An old launch line that names the removed theme draws dark behind one notice line, the
+    /// system theme draws dark with no notice, and dark and mono parse as they always did.
     #[test]
-    fn dl_02_the_query_is_gated() {
-        let args = |extra: &[&str]| {
-            let mut argv = vec!["--repo", "/r", "--skilled-tree", "/s"];
-            argv.extend_from_slice(extra);
-            parse_args(&strings(&argv))
-                .expect("the flags parse")
-                .with_env_tier(None, Some(OsStr::new("xterm-256color")))
+    fn removed_theme_draws_dark_with_one_notice() {
+        let parse = |theme: &str| {
+            parse_args(&strings(&[
+                "--repo",
+                "/r",
+                "--skilled-tree",
+                "/s",
+                "--theme",
+                theme,
+            ]))
+            .expect("the theme parses")
         };
-        let c16 = args(&[]).with_env_tier(None, Some(OsStr::new("xterm")));
-        let off = args(&[]).with_env_no_bg_query(Some(OsStr::new("1")));
-        let cases = [
-            (true, true, args(&[]), true),
-            (false, true, args(&[]), false),
-            (true, false, args(&[]), false),
-            (true, true, args(&["--mono"]), false),
-            (true, true, args(&["--ascii"]), false),
-            (true, true, c16, false),
-            (true, true, off, false),
-            (true, true, args(&["--theme", "light"]), false),
-            (true, true, args(&["--theme", "dark"]), false),
-            (true, true, args(&["--theme", "mono"]), false),
-        ];
-        for (stdin_tty, stdout_tty, parsed, want) in cases {
-            assert_eq!(
-                should_query(stdin_tty, stdout_tty, &parsed),
-                want,
-                "stdin {stdin_tty} stdout {stdout_tty}: {parsed:?}"
-            );
+        let notice = |args: &Args| {
+            let mut err = Vec::new();
+            write_removed_theme_notice(args, &mut err);
+            String::from_utf8(err).expect("the notice is UTF-8")
+        };
+        let removed = parse(REMOVED_THEME);
+        assert_eq!(removed.theme, ThemeName::Dark);
+        assert_eq!(
+            notice(&removed),
+            format!("bots-ui: {REMOVED_THEME_NOTICE}\n")
+        );
+        for (value, want) in [
+            ("system", ThemeName::System),
+            ("dark", ThemeName::Dark),
+            ("mono", ThemeName::Mono),
+        ] {
+            let parsed = parse(value);
+            assert_eq!(parsed.theme, want, "--theme {value}");
+            assert_eq!(notice(&parsed), "", "--theme {value} prints no notice");
         }
-
-        let asked = |value: &str| Args::default().with_env_no_bg_query(Some(OsStr::new(value)));
-        assert!(asked("1").no_bg_query);
-        assert!(!asked("0").no_bg_query);
-        assert!(!Args::default().with_env_no_bg_query(None).no_bg_query);
-    }
-
-    /// Only a window that ended inside a reply starts the rule open, and each other end keeps its
-    /// own rule, so a change to the map reaches a test rather than passing unseen.
-    #[test]
-    fn dl_02_each_window_end_picks_its_swallow() {
-        assert_eq!(swallow_for(QueryEnd::Answered), Swallow::Off);
-        assert_eq!(swallow_for(QueryEnd::TimedOut), Swallow::Armed);
-        assert_eq!(swallow_for(QueryEnd::TimedOutInsideReply), Swallow::Open);
+        assert_eq!(
+            parse_args(&strings(&["--theme", "pink"])),
+            Err("unknown theme: pink (system, dark or mono)".to_string())
+        );
     }
 }

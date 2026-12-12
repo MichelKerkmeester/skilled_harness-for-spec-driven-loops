@@ -2,10 +2,8 @@
 // MODULE: Bots Column Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The column of bots: on the ruled dark page a full column from 100 columns that grows with the
-//! width; on the boxed light page the full pane from 132 columns, the one-line compact column from
-//! 107 and no column below that; and every bot the checkout defines listed, a bot that never ran last with
-//! its idle mark.
+//! The column of bots: a full column from 100 columns that grows with the width, and every bot
+//! the checkout defines listed, a bot that never ran last with its idle mark.
 
 use super::support::*;
 use bots_tui::ids::Tab;
@@ -35,27 +33,6 @@ fn status_defining_a_new_bot() -> bots_tui::model::StatusPayload {
         ..CheckoutScope::default()
     });
     status
-}
-
-/// On the boxed light page, from 107 columns to 131 the column draws in its one-line form: a pane
-/// six columns wide, its box included, holding each bot's tile and its state glyph, the bot that
-/// waits first.
-#[test]
-fn from_107_columns_the_compact_column_draws() {
-    for cols in [107u16, 120, 131] {
-        let state = light(landed(cols, 30));
-        let drawn = draw_frame(&state, cols, 30, boxed());
-        let first: String = drawn[2].chars().skip(1).take(6).collect();
-        assert!(first.contains("H"), "{cols}: {drawn:#?}");
-        assert!(first.contains('\u{25cf}'), "{cols}: {drawn:#?}");
-        let second: String = drawn[3].chars().skip(1).take(6).collect();
-        assert!(second.contains('D'), "{cols}: {drawn:#?}");
-        // The detail pane still stands beside the list, so the column costs no detail.
-        assert!(
-            drawn[1].contains(" hello \u{b7} 1 needs you "),
-            "{cols}: the detail pane is gone: {drawn:#?}"
-        );
-    }
 }
 
 /// The ruled dark page draws its full column from 100 columns, a quarter of the width between 25
@@ -130,82 +107,4 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         column.iter().any(|row| row.contains("No run yet")),
         "{drawn:#?}"
     );
-}
-
-/// A click on a bot's tile in the compact column shows that bot, as a click on its name does in
-/// the full column.
-#[test]
-fn a_click_on_a_compact_tile_shows_its_bot() {
-    let mut state = light(landed(120, 30));
-    state.mouse = true;
-    // The second line of the column is digest's, the bot that waits second.
-    bots_tui::update::update(
-        &mut state,
-        bots_tui::state::Msg::Click { column: 3, row: 3 },
-    );
-    assert_eq!(bots_tui::state::shown_bot(&state), Some("digest"));
-}
-
-/// The status fixture with a checkout whose bots share leading letters: two bots whose first
-/// letters match but whose second words differ, and two whose first two letters match too.
-fn status_with_shared_letters() -> bots_tui::model::StatusPayload {
-    let mut status = status_fixture();
-    status.checkout = Some(CheckoutScope {
-        identity: Some("skilled-scratch/hello".to_string()),
-        bots: [
-            "archive",
-            "aria",
-            "digest",
-            "hello",
-            "nightly-report",
-            "pb-alpha",
-            "pb-beta",
-        ]
-        .iter()
-        .map(|bot| bot.to_string())
-        .collect(),
-        last_bot: None,
-        ..CheckoutScope::default()
-    });
-    status
-}
-
-/// The four cells inside the compact column on each row, its rule dropped.
-fn compact_cells(drawn: &[String], rows: usize) -> Vec<String> {
-    drawn
-        .iter()
-        .skip(2)
-        .take(rows)
-        .map(|row| row.chars().skip(2).take(4).collect())
-        .collect()
-}
-
-/// A tile names its bot by the shortest leading part no other listed bot shares: one letter where
-/// the first letter is the bot's alone, the first letters of the first two words where those tell
-/// two bots apart, and the first letter with a digit where no two cells can.
-#[test]
-fn a_compact_tile_reads_the_shortest_unique_leading_part() {
-    let mut state = light(landed(120, 30));
-    land(&mut state, Payload::Status(status_with_shared_letters()));
-    let drawn = draw_frame(&state, 120, 30, boxed());
-    let cells = compact_cells(&drawn, 7);
-    let tiles: Vec<String> = cells
-        .iter()
-        .map(|cell| {
-            cell.trim_matches(|c: char| !c.is_alphanumeric())
-                .chars()
-                .filter(|c| c.is_alphanumeric())
-                .collect()
-        })
-        .collect();
-    for expected in ["PA", "PB", "A1", "A2", "D", "H", "N"] {
-        assert!(
-            tiles.iter().any(|tile| tile == expected),
-            "no {expected} tile: {cells:#?}"
-        );
-    }
-    // Every tile still leaves the state glyph its own last cell.
-    for cell in &cells {
-        assert_eq!(cell.chars().count(), 4, "{cells:#?}");
-    }
 }

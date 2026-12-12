@@ -453,14 +453,10 @@ pub fn assert_body(heading: &str) {
     }
 }
 
-/// The options a case draws with when it reads a pane's text by the rule at each side: the boxed
-/// light theme, which keeps the geometry the dark page draws and marks each pane's edges with a
-/// side rule, where the ruled dark page leaves those columns blank.
+/// The options a case draws with when it reads a pane's text: the screen's own, so a case reads
+/// the frame the operator sees.
 pub fn boxed() -> Options {
-    Options {
-        theme: bots_tui::style::look::ThemeName::Light,
-        ..Options::default()
-    }
+    Options::default()
 }
 
 /// The text one frame row draws inside the first pane it crosses: everything after that pane's
@@ -473,8 +469,11 @@ pub fn in_pane(row: &str) -> String {
     } else {
         '|'
     };
+    // A pane with no side rule keeps the frame's margin and the rule's own column blank, so the
+    // row reads from the column after them, where a side rule would leave it.
     let Some(start) = row.find(side) else {
-        return row.trim_end().to_string();
+        let row = row.trim_end();
+        return row.strip_prefix("  ").unwrap_or(row).to_string();
     };
     let rest = &row[start + side.len_utf8()..];
     let inside = match rest.find(side) {
@@ -512,11 +511,4 @@ pub fn in_second_pane(row: &str) -> String {
         }
     }
     String::new()
-}
-
-/// The state a boxed case reads: the same state told it draws the boxed light theme, so the rows
-/// and columns the keys measure are the ones the light frame draws.
-pub fn light(mut state: State) -> State {
-    state.launch_theme = bots_tui::style::look::ThemeName::Light;
-    state
 }

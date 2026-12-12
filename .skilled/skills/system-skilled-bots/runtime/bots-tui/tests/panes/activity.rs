@@ -41,7 +41,7 @@ fn blank_rows(drawn: &[String], rows: RangeInclusive<usize>) -> Vec<usize> {
 /// The activity pane draws its groups in payload order and leaves an empty group out.
 #[test]
 fn activity_groups_draw_in_payload_order() {
-    let mut state = base(120, 40, Tab::Activity);
+    let mut state = base(120, 60, Tab::Activity);
     let mut groups = activity_fixture();
     groups.insert(
         1,
@@ -52,16 +52,16 @@ fn activity_groups_draw_in_payload_order() {
         },
     );
     land(&mut state, Payload::Activity(groups));
-    let (drawn, _) = draw_body(&state, 120, 40, boxed());
+    let (drawn, _) = draw_body(&state, 120, 60, boxed());
 
-    // The counts stand in the pane's title on its top rule.
+    // The counts stand in the pane's title on its own row.
     assert!(
-        drawn[1].contains(" Activity \u{b7} 2 need you \u{b7} 1 working \u{b7} 1 failed "),
+        drawn[2].contains("Activity \u{b7} 2 need you \u{b7} 1 working \u{b7} 1 failed"),
         "{}",
-        drawn[1]
+        drawn[2]
     );
 
-    // The whole list fits the 36 rows, so no group folds.
+    // The whole list fits the rows above the stacked detail, so no group folds.
     let headings = [
         "Needs you 2",
         "Working 1",
@@ -73,7 +73,7 @@ fn activity_groups_draw_in_payload_order() {
     ];
     let mut positions: Vec<usize> = Vec::new();
     for heading in headings {
-        let found = (2..40).find(|row| left(&drawn[*row]).trim() == heading);
+        let found = (2..60).find(|row| left(&drawn[*row]).trim() == heading);
         positions.push(found.unwrap_or_else(|| panic!("the heading {heading} is not drawn")));
     }
     assert!(
@@ -88,7 +88,7 @@ fn activity_groups_draw_in_payload_order() {
     // Every row is drawn inside its own group's block, in payload order.
     for (index, group) in activity_fixture().into_iter().enumerate() {
         let from = positions[index] + 1;
-        let to = positions.get(index + 1).copied().unwrap_or(40);
+        let to = positions.get(index + 1).copied().unwrap_or(60);
         let mut at = from;
         for row in &group.rows {
             let found = (at..to).find(|line| left(&drawn[*line]).contains(&row.bot_id));
@@ -99,19 +99,19 @@ fn activity_groups_draw_in_payload_order() {
     }
 }
 
-/// The 80x24 body is each group's heading over its own rows, with the question under a needs-you
+/// The 80x24 list is each group's heading over its own rows, with the question under a needs-you
 /// row, every age at the list's right end, the working run counting how long it has worked, and
-/// the quiet groups folded to their headings.
+/// the quiet groups folded to their headings above the stacked detail.
 #[test]
 fn activity_body_reads_the_counts_over_its_rows() {
-    let state = light(frame_state("Shell, Activity tab, rows", 80, 24));
-    assert_eq!(state.body_rows(), 20, "80x24 leaves a body of 20 rows");
+    let state = frame_state("Shell, Activity tab, rows", 80, 24);
+    assert_eq!(state.body_rows(), 19, "80x24 leaves a body of 19 rows");
     let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let expected = vec![
         " Needs you 2".to_string(),
-        row_with_age(" \u{276f} \u{25cf} hello", "2m ago"),
+        row_with_age(" \u{276f} ? hello", "2m ago"),
         "     Ship the release?".to_string(),
-        row_with_age("   \u{25cf} digest", "9m ago"),
+        row_with_age("   ? digest", "9m ago"),
         "     Which channel?".to_string(),
         String::new(),
         " Working 1".to_string(),
@@ -120,51 +120,33 @@ fn activity_body_reads_the_counts_over_its_rows() {
         " \u{25b8} Scheduled 2".to_string(),
         " \u{25b8} Done 1".to_string(),
         " \u{25b8} Stopped 1".to_string(),
-        String::new(),
-        " Failed 1".to_string(),
-        row_with_age("   \u{2717} nightly-report", "4m ago"),
-        String::new(),
-        " \u{25b8} Recurring 2".to_string(),
-        String::new(),
-        String::new(),
-        String::new(),
     ];
-    assert_eq!(body(&drawn, 2..=21), expected);
+    assert_eq!(body(&drawn, 3..=14), expected);
 }
 
-/// The blank rows between blocks stand after every group, so a 26-row body spaces every group and
-/// so does a 32-row phone body, whose last six rows hold the docked detail of the selected row.
-/// Folded headings that follow one another take no blank row between them. A window whose last
-/// line lands on a heading draws that line blank rather than a heading with no row under it.
+/// The blank rows between blocks stand after every group above the stacked detail. Folded
+/// headings that follow one another take no blank row between them. A window whose last line lands
+/// on a heading draws that line blank rather than a heading with no row under it.
 #[test]
 fn activity_blank_rows_follow_the_blocks_that_fit() {
-    let state = light(frame_state("Shell, Activity tab, rows", 100, 30));
-    assert_eq!(state.body_rows(), 26, "100x30 leaves a body of 26 rows");
+    let state = frame_state("Shell, Activity tab, rows", 100, 30);
+    assert_eq!(state.body_rows(), 25, "100x30 leaves a body of 25 rows");
     let (drawn, _) = draw_body(&state, 100, 30, boxed());
-    assert_eq!(blank_rows(&drawn, 2..=27), vec![7, 10, 14, 17, 20, 23, 27]);
+    assert_eq!(blank_rows(&drawn, 3..=17), vec![8, 11, 15]);
 
-    let state = light(frame_state("Shell, Activity tab, rows", 46, 36));
-    assert_eq!(state.body_rows(), 32, "46x36 leaves a body of 32 rows");
+    let state = frame_state("Shell, Activity tab, rows", 46, 36);
+    assert_eq!(state.body_rows(), 31, "46x36 leaves a body of 31 rows");
     let (drawn, _) = draw_body(&state, 46, 36, boxed());
-    assert_eq!(
-        blank_rows(&drawn, 2..=33),
-        vec![7, 10, 14, 17, 20, 23, 27, 33]
-    );
+    assert_eq!(blank_rows(&drawn, 3..=21), vec![8, 11, 15, 18, 20, 21]);
 
-    // At 20 body rows the list folds, and the three folded headings that follow Working stand
-    // together with no blank row between them.
-    let state = frame_state("Shell, Activity tab, rows", 80, 24);
-    let (drawn, _) = draw_body(&state, 80, 24, boxed());
-    assert_eq!(blank_rows(&drawn, 2..=21), vec![7, 10, 14, 17, 19, 20, 21]);
-
-    // At 14 body rows the window's last line falls on the Failed heading, so the heading gives way
-    // to a blank line rather than naming a group whose rows the window hides.
+    // At 14 body rows the window's last line falls on the Working heading, so the heading gives
+    // way to a blank line rather than naming a group whose rows the window hides.
     let state = frame_state("Shell, Activity tab, rows", 80, 18);
     assert_eq!(state.body_rows(), 14, "80x18 leaves a body of 14 rows");
     let (drawn, _) = draw_body(&state, 80, 18, boxed());
-    assert_eq!(blank_rows(&drawn, 2..=15), vec![7, 10, 14, 15]);
+    assert_eq!(blank_rows(&drawn, 2..=8), vec![7, 8]);
     assert!(
-        !drawn.iter().any(|row| row.contains("Failed")),
+        !drawn.iter().any(|row| row.contains("Working")),
         "the heading under the window's last line is drawn"
     );
 }
@@ -177,9 +159,9 @@ fn activity_scrolls_the_heading_off_the_top() {
     assert_eq!(state.body_rows(), 4, "24x8 leaves a body of four rows");
     let (drawn, _) = draw_body(&state, 24, 8, boxed());
     let rows: Vec<String> = drawn[2..=5].iter().map(|row| in_pane(row)).collect();
-    assert!(rows[1].starts_with(" \u{276f} \u{25cf} hello"), "{rows:?}");
+    assert!(rows[1].starts_with(" \u{276f} ? hello"), "{rows:?}");
     assert!(rows[2].starts_with("     Ship the rele"), "{rows:?}");
-    assert!(rows[3].starts_with("   \u{25cf} digest"), "{rows:?}");
+    assert!(rows[3].starts_with("   ? digest"), "{rows:?}");
     assert_eq!(
         rows.iter().filter(|row| row.contains('\u{276f}')).count(),
         1,
@@ -187,46 +169,22 @@ fn activity_scrolls_the_heading_off_the_top() {
     );
 }
 
-/// Down moves the mark to the next row and the page beside the list follows it.
+/// Down moves the mark to the next row and the detail stacked under the list follows it.
 #[test]
 fn down_moves_the_mark_and_the_detail() {
     let mut state = frame_state("Shell, Activity tab, rows", 120, 40);
     update(&mut state, Msg::Key(Key::Down));
     let (drawn, _) = draw_body(&state, 120, 40, boxed());
     assert!(
-        in_pane(&drawn[5]).starts_with(" \u{276f} \u{25cf} digest"),
+        drawn[6].trim_start().starts_with("\u{276f} ? digest"),
         "{}",
-        drawn[5]
+        drawn[6]
     );
-    assert!(
-        in_pane(&drawn[3]).starts_with("   \u{25cf} hello"),
-        "{}",
-        drawn[3]
-    );
-    // The detail pane names the bot on its own rule and opens on the ask.
-    assert!(
-        drawn[1].contains(" digest \u{b7} 1 needs you "),
-        "{}",
-        drawn[1]
-    );
-    assert_eq!(in_second_pane(&drawn[2]).trim(), "Which channel?");
-}
-
-/// The dock is measured in the text rows inside the pane's rules, as every other row threshold
-/// is, so a 30-row terminal, 26 text rows, draws the list alone and a 32-row one, 28 text rows,
-/// docks the selected row's detail.
-#[test]
-fn the_dock_counts_the_text_rows_inside_the_rules() {
-    let docked = |rows: u16| {
-        let state = frame_state("Shell, Activity tab, rows", 90, rows);
-        let (drawn, _) = draw_body(&state, 90, rows, boxed());
-        drawn.iter().any(|row| {
-            let inside = in_pane(row);
-            let rule = inside.trim();
-            !rule.is_empty() && rule.chars().all(|c| c == '\u{2500}')
-        })
-    };
-    assert!(!docked(30), "90x30 docks the detail");
-    assert!(!docked(31), "90x31 docks the detail");
-    assert!(docked(32), "90x32 draws no dock");
+    assert!(drawn[4].trim_start().starts_with("? hello"), "{}", drawn[4]);
+    // The detail under the list names the bot on its first line and opens on the ask.
+    let rule = (3..40)
+        .find(|row| drawn[*row].trim().starts_with('\u{2500}'))
+        .expect("the detail stands under a rule");
+    assert_eq!(drawn[rule + 1].trim(), "digest \u{b7} 1 needs you");
+    assert_eq!(drawn[rule + 3].trim(), "Which channel?");
 }

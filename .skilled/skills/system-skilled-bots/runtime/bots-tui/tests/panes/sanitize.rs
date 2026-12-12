@@ -39,11 +39,11 @@ fn evil_inbox() -> Vec<InboxItem> {
     }]
 }
 
-/// The detail text of a wide body, read inside the detail pane's rule, every row joined by a newline.
+/// The detail text stacked under the list, every row joined by a newline.
 fn detail_column(rows: &[String]) -> String {
     let mut text = String::new();
     for row in rows {
-        text.push_str(&in_second_pane(row));
+        text.push_str(row.trim());
         text.push('\n');
     }
     text
@@ -78,11 +78,10 @@ fn control_characters_never_reach_the_buffer() {
         "the activity heading draws its title with the bell replaced: {drawn:?}"
     );
     let detail = detail_column(&drawn);
-    // The page names the bot on its own rule, so the title is read from the rule's row.
+    // The page names the bot on its own first line.
     assert!(
-        drawn[1].contains(" evil?[2J "),
-        "the page names the bot with the escape replaced: {:?}",
-        drawn[1]
+        detail.lines().any(|line| line == "evil?[2J"),
+        "the page names the bot with the escape replaced: {detail:?}"
     );
     assert!(
         detail.contains("by a?b"),

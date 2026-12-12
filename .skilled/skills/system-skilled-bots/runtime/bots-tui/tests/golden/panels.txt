@@ -4613,7 +4613,6 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   r refresh               Read the tab's data again now
   Ctrl+C exit             Press twice to leave the screen
   Ctrl+L redraw           Clear the terminal and draw the whole screen again
-  Alt+T theme             Pick a theme from a list that previews each one
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
   Alt+N next waiting      Open the next question waiting on you
   Alt+J/K bots            Show the next or the previous bot in the column
@@ -4622,6 +4621,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Enter open              Open the selected row
 
   Command menu
+  ↑↓ select               Select the row above or below in the list
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-16 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4630,7 +4630,7 @@ style 0:27-34 fg=Reset bg=Reset mod=DIM
 style 0:38-41 fg=Reset bg=Reset mod=DIM
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:2-77 fg=Blue bg=Reset mod=BOLD
-style 22:2-13 fg=Reset bg=Reset mod=BOLD
+style 21:2-13 fg=Reset bg=Reset mod=BOLD
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:13-17 fg=Reset bg=Reset mod=DIM
@@ -4653,7 +4653,6 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   r refresh               Read the tab's data again now
   Ctrl+C exit             Press twice to leave the screen
   Ctrl+L redraw           Clear the terminal and draw the whole screen again
-  Alt+T theme             Pick a theme from a list that previews each one
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
   Alt+N next waiting      Open the next question waiting on you
   Alt+J/K bots            Show the next or the previous bot in the column
@@ -4662,6 +4661,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Enter open              Open the selected row
 
   Command menu
+  ↑↓ select               Select the row above or below in the list
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-16 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4670,7 +4670,7 @@ style 0:27-34 fg=Reset bg=Reset mod=DIM
 style 0:38-41 fg=Reset bg=Reset mod=DIM
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:2-77 fg=Reset bg=Reset mod=BOLD
-style 22:2-13 fg=Reset bg=Reset mod=BOLD
+style 21:2-13 fg=Reset bg=Reset mod=BOLD
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:13-17 fg=Reset bg=Reset mod=DIM
 style 23:27-32 fg=Reset bg=Reset mod=DIM
@@ -4690,7 +4690,6 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   r refresh               Read the tab's data again now
   Ctrl+C exit             Press twice to leave the screen
   Ctrl+L redraw           Clear the terminal and draw the whole screen again
-  Alt+T theme             Pick a theme from a list that previews each one
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
   Alt+N next waiting      Open the next question waiting on you
   Alt+J/K bots            Show the next or the previous bot in the column
@@ -4699,6 +4698,7 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   Enter open              Open the selected row
 
   Command menu
+  ^v select               Select the row above or below in the list
  ^v scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-16 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -4707,7 +4707,7 @@ style 0:27-34 fg=Reset bg=Reset mod=DIM
 style 0:38-41 fg=Reset bg=Reset mod=DIM
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:2-77 fg=Blue bg=Reset mod=BOLD
-style 22:2-13 fg=Reset bg=Reset mod=BOLD
+style 21:2-13 fg=Reset bg=Reset mod=BOLD
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:13-17 fg=Reset bg=Reset mod=DIM
@@ -4877,7 +4877,7 @@ style 23:21-25 fg=DarkGray bg=Reset mod=NONE
 === chat: the menu docks above the input on a short body 92x12 color
  bots   Activity   Inbox   Routines   Chat                                      read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────
-  Commands                                                                         1 of 21
+  Commands                                                                         1 of 20
 
   /
 
@@ -4920,7 +4920,7 @@ style 11:77-81 fg=DarkGray bg=Reset mod=NONE
 === chat: the menu docks above the input on a short body 80x10 color
  bots   Activity   Inbox   Routines   Chat                          read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 21
+  Commands                                                             1 of 20
 
   /
 
@@ -5026,8 +5026,8 @@ style 9:33-37 fg=DarkGray bg=Reset mod=NONE
   ? help                  Open this list of keys for the tab you are on
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
-  Alt+T theme             Pick a theme from a list that previews each one
   [ ] cycle               Go to the previous or the next tab
+  Ctrl+P commands         Open the command menu for the tab you are on
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5054,7 +5054,6 @@ style 11:33-37 fg=DarkGray bg=Reset mod=NONE
   ? help                  Open this list of keys for the tab you are on
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
-  Alt+T theme             Pick a theme from a list that previews each one
   [ ] cycle               Go to the previous or the next tab
   Ctrl+P commands         Open the command menu for the tab you are on
   r refresh               Read the tab's data again now
@@ -5067,6 +5066,7 @@ style 11:33-37 fg=DarkGray bg=Reset mod=NONE
   PgUp/PgDn page          Move up or down one page
 
   Answering a prompt
+  ↑↓ move                 Move the highlight to the row above or below
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5076,7 +5076,7 @@ style 0:38-41 fg=Reset bg=Reset mod=DIM
 style 0:68-78 fg=Reset bg=Reset mod=DIM
 style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:2-77 fg=Reset bg=Reset mod=BOLD
-style 22:2-19 fg=Reset bg=Reset mod=BOLD
+style 21:2-19 fg=Reset bg=Reset mod=BOLD
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:13-17 fg=Reset bg=Reset mod=DIM
 style 23:27-32 fg=Reset bg=Reset mod=DIM
@@ -5092,7 +5092,6 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   ? help                  Open this list of keys for the tab you are on
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
-  Alt+T theme             Pick a theme from a list that previews each one
   [ ] cycle               Go to the previous or the next tab
   Ctrl+P commands         Open the command menu for the tab you are on
   r refresh               Read the tab's data again now
@@ -5105,6 +5104,7 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   PgUp/PgDn page          Move up or down one page
 
   Answering a prompt
+  ^v move                 Move the highlight to the row above or below
  ^v scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5114,7 +5114,7 @@ style 0:38-41 fg=Reset bg=Reset mod=DIM
 style 0:68-78 fg=Reset bg=Reset mod=DIM
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 2:2-77 fg=Blue bg=Reset mod=BOLD
-style 22:2-19 fg=Reset bg=Reset mod=BOLD
+style 21:2-19 fg=Reset bg=Reset mod=BOLD
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:13-17 fg=Reset bg=Reset mod=DIM
@@ -5126,7 +5126,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
  bots   Activity   Inbox   Routines   Chat                          read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 16
+  Commands                                                             1 of 15
 
   /
 
@@ -5141,11 +5141,11 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
     ? help             Open this list of keys for the tab you are on
     r refresh          Read the tab's data again now
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
-    Alt+T theme        Pick a theme from a list that previews each one
     Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
     Alt+N next waiting Open the next question waiting on you
     Alt+S health       Open the health page: what each bot needs from you
     Enter open         Open the selected row
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5169,11 +5169,11 @@ style 14:23-55 fg=DarkGray bg=Reset mod=NONE
 style 15:23-67 fg=DarkGray bg=Reset mod=NONE
 style 16:23-51 fg=DarkGray bg=Reset mod=NONE
 style 17:23-72 fg=DarkGray bg=Reset mod=NONE
-style 18:23-69 fg=DarkGray bg=Reset mod=NONE
-style 19:23-72 fg=DarkGray bg=Reset mod=NONE
-style 20:23-59 fg=DarkGray bg=Reset mod=NONE
-style 21:23-72 fg=DarkGray bg=Reset mod=NONE
-style 22:23-43 fg=DarkGray bg=Reset mod=NONE
+style 18:23-72 fg=DarkGray bg=Reset mod=NONE
+style 19:23-59 fg=DarkGray bg=Reset mod=NONE
+style 20:23-72 fg=DarkGray bg=Reset mod=NONE
+style 21:23-43 fg=DarkGray bg=Reset mod=NONE
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM
@@ -5191,7 +5191,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots   Activity   Inbox   Routines   Chat                          read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 16
+  Commands                                                             1 of 15
 
   /
 
@@ -5206,11 +5206,11 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     ? help             Open this list of keys for the tab you are on
     r refresh          Read the tab's data again now
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
-    Alt+T theme        Pick a theme from a list that previews each one
     Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
     Alt+N next waiting Open the next question waiting on you
     Alt+S health       Open the health page: what each bot needs from you
     Enter open         Open the selected row
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5222,6 +5222,7 @@ style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:2-77 fg=Reset bg=Reset mod=BOLD
 style 3:2-9 fg=Reset bg=Reset mod=BOLD
 style 7:2-3 fg=Reset bg=Reset mod=BOLD
+style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:12-15 fg=Reset bg=Reset mod=DIM
 style 23:28-31 fg=Reset bg=Reset mod=DIM
@@ -5233,7 +5234,7 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
  bots   Activity   Inbox   Routines   Chat                          read 0s ago
 --------------------------------------------------------------------------------
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 16
+  Commands                                                             1 of 15
 
   /
 
@@ -5248,11 +5249,11 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     ? help             Open this list of keys for the tab you are on
     r refresh          Read the tab's data again now
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
-    Alt+T theme        Pick a theme from a list that previews each one
     Ctrl+Z suspend     Suspend the screen to the shell, fg brings it back
     Alt+N next waiting Open the next question waiting on you
     Alt+S health       Open the health page: what each bot needs from you
     Enter open         Open the selected row
+--------------------------------------------------------------------------------
  ^v select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5276,11 +5277,11 @@ style 14:23-55 fg=DarkGray bg=Reset mod=NONE
 style 15:23-67 fg=DarkGray bg=Reset mod=NONE
 style 16:23-51 fg=DarkGray bg=Reset mod=NONE
 style 17:23-72 fg=DarkGray bg=Reset mod=NONE
-style 18:23-69 fg=DarkGray bg=Reset mod=NONE
-style 19:23-72 fg=DarkGray bg=Reset mod=NONE
-style 20:23-59 fg=DarkGray bg=Reset mod=NONE
-style 21:23-72 fg=DarkGray bg=Reset mod=NONE
-style 22:23-43 fg=DarkGray bg=Reset mod=NONE
+style 18:23-72 fg=DarkGray bg=Reset mod=NONE
+style 19:23-59 fg=DarkGray bg=Reset mod=NONE
+style 20:23-72 fg=DarkGray bg=Reset mod=NONE
+style 21:23-43 fg=DarkGray bg=Reset mod=NONE
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM
@@ -5454,7 +5455,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots   Activity   Inbox  1    Routines   Chat                     ? 1 need you
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 16
+  Commands                                                             1 of 15
 
   /
 
@@ -5466,7 +5467,6 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     disable            bots disable -- hello
     filter             rows whose bot id contains <text>
     answer             hello: Ship the release?
-    Alt+T theme        Pick a theme from a list that previews each one
     ? help             Open this list of keys for the tab you are on
     r refresh          Read the tab's data again now
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
@@ -5474,6 +5474,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     Alt+N next waiting Open the next question waiting on you
     Alt+S health       Open the health page: what each bot needs from you
     Enter open         Open the selected row
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5495,14 +5496,14 @@ style 11:23-42 fg=DarkGray bg=Reset mod=NONE
 style 12:23-43 fg=DarkGray bg=Reset mod=NONE
 style 13:23-55 fg=DarkGray bg=Reset mod=NONE
 style 14:23-46 fg=DarkGray bg=Reset mod=NONE
-style 15:23-69 fg=DarkGray bg=Reset mod=NONE
-style 16:23-67 fg=DarkGray bg=Reset mod=NONE
-style 17:23-51 fg=DarkGray bg=Reset mod=NONE
+style 15:23-67 fg=DarkGray bg=Reset mod=NONE
+style 16:23-51 fg=DarkGray bg=Reset mod=NONE
+style 17:23-72 fg=DarkGray bg=Reset mod=NONE
 style 18:23-72 fg=DarkGray bg=Reset mod=NONE
-style 19:23-72 fg=DarkGray bg=Reset mod=NONE
-style 20:23-59 fg=DarkGray bg=Reset mod=NONE
-style 21:23-72 fg=DarkGray bg=Reset mod=NONE
-style 22:23-43 fg=DarkGray bg=Reset mod=NONE
+style 19:23-59 fg=DarkGray bg=Reset mod=NONE
+style 20:23-72 fg=DarkGray bg=Reset mod=NONE
+style 21:23-43 fg=DarkGray bg=Reset mod=NONE
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM
@@ -5520,7 +5521,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots   Activity   Inbox  1    Routines   Chat                     ? 1 need you
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 16
+  Commands                                                             1 of 15
 
   /
 
@@ -5532,7 +5533,6 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     disable            bots disable -- hello
     filter             rows whose bot id contains <text>
     answer             hello: Ship the release?
-    Alt+T theme        Pick a theme from a list that previews each one
     ? help             Open this list of keys for the tab you are on
     r refresh          Read the tab's data again now
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
@@ -5540,6 +5540,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     Alt+N next waiting Open the next question waiting on you
     Alt+S health       Open the health page: what each bot needs from you
     Enter open         Open the selected row
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5552,6 +5553,7 @@ style 1:0-79 fg=Reset bg=Reset mod=DIM
 style 2:2-77 fg=Reset bg=Reset mod=BOLD
 style 3:2-9 fg=Reset bg=Reset mod=BOLD
 style 7:2-3 fg=Reset bg=Reset mod=BOLD
+style 22:0-79 fg=Reset bg=Reset mod=DIM
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:12-15 fg=Reset bg=Reset mod=DIM
 style 23:28-31 fg=Reset bg=Reset mod=DIM
@@ -5563,7 +5565,7 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
  bots   Activity   Inbox  1    Routines   Chat                     ? 1 need you
 --------------------------------------------------------------------------------
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 16
+  Commands                                                             1 of 15
 
   /
 
@@ -5575,7 +5577,6 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     disable            bots disable -- hello
     filter             rows whose bot id contains <text>
     answer             hello: Ship the release?
-    Alt+T theme        Pick a theme from a list that previews each one
     ? help             Open this list of keys for the tab you are on
     r refresh          Read the tab's data again now
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
@@ -5583,6 +5584,7 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     Alt+N next waiting Open the next question waiting on you
     Alt+S health       Open the health page: what each bot needs from you
     Enter open         Open the selected row
+--------------------------------------------------------------------------------
  ^v select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:8-15 fg=Reset bg=Reset mod=DIM
@@ -5604,14 +5606,14 @@ style 11:23-42 fg=DarkGray bg=Reset mod=NONE
 style 12:23-43 fg=DarkGray bg=Reset mod=NONE
 style 13:23-55 fg=DarkGray bg=Reset mod=NONE
 style 14:23-46 fg=DarkGray bg=Reset mod=NONE
-style 15:23-69 fg=DarkGray bg=Reset mod=NONE
-style 16:23-67 fg=DarkGray bg=Reset mod=NONE
-style 17:23-51 fg=DarkGray bg=Reset mod=NONE
+style 15:23-67 fg=DarkGray bg=Reset mod=NONE
+style 16:23-51 fg=DarkGray bg=Reset mod=NONE
+style 17:23-72 fg=DarkGray bg=Reset mod=NONE
 style 18:23-72 fg=DarkGray bg=Reset mod=NONE
-style 19:23-72 fg=DarkGray bg=Reset mod=NONE
-style 20:23-59 fg=DarkGray bg=Reset mod=NONE
-style 21:23-72 fg=DarkGray bg=Reset mod=NONE
-style 22:23-43 fg=DarkGray bg=Reset mod=NONE
+style 19:23-59 fg=DarkGray bg=Reset mod=NONE
+style 20:23-72 fg=DarkGray bg=Reset mod=NONE
+style 21:23-43 fg=DarkGray bg=Reset mod=NONE
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM

@@ -20,7 +20,7 @@ version: 1.1.0.0
 
 The dark page draws near-white `#f0f0f0` text on the terminal's own background and frames the screen with rules alone. Two full-width `#3f3f46` rules hold the body between the tab strip and the footer, a `│` in the same grey parts the bots column from the right column, and a rule across the right column parts the list from the detail under it. Colour is rationed: Claude orange `#d77757` marks what waits on your answer, its glyph and its words alike, and the Inbox count as a solid badge; yellow `#facc15` marks a run at work, emerald `#10b981` a finished one and a red dot `#ef4444` a failed one. Secondary words take `#acacac` and times, meta and footer words the fainter `#8f8f8f`. The picked row stands on a soft `#2a2726` band with its name in bold and no mark in front of it, and the active tab stands on a `#403e3d` pill. No ink draws in the terminal's cyan or magenta, so nothing drifts toward purple.
 
-This document covers the dark sheet only: `SHEET` in [`../src/style/sheet.rs`](../src/style/sheet.rs), which the dark theme, the system theme on a dark page and the mono theme draw from. The light sheet, `LIGHT` in the same file, keeps its own boxed look and is not described here.
+This document covers the one sheet: `SHEET` in [`../src/style/sheet.rs`](../src/style/sheet.rs), which the system, dark and mono themes draw from.
 
 The [`design_md`](../tests/design_md.rs) test reads the token table in section 2 and fails, naming the drifting ink, when a dark ink in `sheet.rs` and its row here disagree on hex, 256 index or 16-colour word, or when either side adds or drops an ink. Change both together.
 
@@ -42,11 +42,8 @@ Each row is one ink of the dark sheet. **Ink** is the field name in `Inks`. **He
 | Scheduled Faint | `scheduled` | `#8f8f8f` | 245 | DARK_GRAY | A scheduled run |
 | Done Emerald | `done` | `#10b981` | 36 | GREEN | A finished run |
 | Stopped Faint | `stopped` | `#8f8f8f` | 245 | DARK_GRAY | A stopped run |
-| Failed Red | `failed` | `#ff6568` | 203 | RED | A failed run's words |
 | Recurring Faint | `recurring` | `#8f8f8f` | 245 | DARK_GRAY | A recurring routine |
 | Unknown Ink | `unknown` | default | default | DEFAULT | A state the screen does not know |
-| Tile White | `tile_ink` | `#ffffff` | 231 | BLACK | Kept for a sheet that bands the bot tile; the ruled page draws no tile band |
-| Tile Band | `tile_band` | `#505050` | 239 | DEFAULT | Kept for a sheet that bands the bot tile; the ruled page draws no tile band |
 | Code Text | `code` | `#f0f0f0` | 255 | DEFAULT | Inline code, on the faint `hover` fill |
 | Keyword Text | `keyword` | `#f0f0f0` | 255 | DEFAULT | Code keywords, in bold |
 | Literal Green | `literal` | `#86efac` | 121 | GREEN | Code strings |
@@ -95,7 +92,6 @@ Each row names an element, the role in `Roles` it draws with, its ink and its we
 | Row | `row` | `text` | regular |
 | Row facts and times | `row_meta` | `faint` | regular |
 | Selected row | `row_selected`, `row_picked` | the row's own ink on the selection band | bold name, no mark |
-| Picked bot tile | `tile_selected` | `text` | bold, on the selection band |
 | Needs-you mark | `mark_needs_you` | `needs_you` | `?`, bold at 16 colours |
 | Working mark and verb | `mark_working`, `working_verb` | `working` | regular |
 | Done mark | `mark_done` | `done` | regular |
@@ -150,7 +146,6 @@ Where the match is not one to one:
 
 - The read age leaves the tab strip only while something waits; with nothing waiting the strip still names it, and the footer stays free for news.
 - The 16-colour tier keeps the `❯` mark, since it draws no band.
-- The light page keeps its boxed look unchanged.
 
 ---
 

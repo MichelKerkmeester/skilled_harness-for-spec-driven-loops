@@ -39,9 +39,8 @@ use crate::keys::{self, Action, Context, Key};
 use crate::layout::chat::{chat_max_scroll, viewer_max};
 use crate::state::{
     activity_keys, cond, context_stack, detail_open, filtered_view, first_run, history_preview,
-    inbox_keys, routine_keys, selected_row, theme_choices, ChatMode, Effect, ExitHint,
-    HistorySearch, Msg, NoticeKey, PickerRow, Size, State, ThemeList, Toast, TranscriptSearch,
-    EXIT_HINT_MS, TOAST_MS,
+    inbox_keys, routine_keys, selected_row, ChatMode, Effect, ExitHint, HistorySearch, Msg,
+    NoticeKey, PickerRow, Size, State, Toast, TranscriptSearch, EXIT_HINT_MS, TOAST_MS,
 };
 use crate::text::draft::{byte_at, draft_byte, line_end};
 
@@ -289,14 +288,6 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             on_resize(state, cols, rows);
             Vec::new()
         }
-        // A theme named at start is the operator's choice, so a reported scheme changes nothing
-        // under it.
-        Msg::ColorScheme { dark } => {
-            if state.launch_theme == crate::style::look::ThemeName::System {
-                state.live_dark = Some(dark);
-            }
-            Vec::new()
-        }
         // A report changes only what the screen knows of the operator's attention, so it starts no
         // read and moves no selection. `update` marks the shown run seen after it, which is how a
         // return of focus catches up on what landed while the terminal was away.
@@ -466,8 +457,7 @@ pub fn on_key(state: &mut State, key: Key) -> Vec<Effect> {
 /// the operator is reading there. The open detail has nothing to scroll. Without `--mouse` the
 /// wheel is unbound, so a report from a terminal another program left in mouse mode moves nothing.
 fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
-    // The theme list is exclusive, so the wheel moves nothing under it.
-    if !state.mouse || state.too_small() || detail_open(state) || state.themes.is_some() {
+    if !state.mouse || state.too_small() || detail_open(state) {
         return Vec::new();
     }
     let step = if up { Action::MoveUp } else { Action::MoveDown };
@@ -543,7 +533,6 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     let bare = state.palette.is_none()
         && state.help.is_none()
         && state.health.is_none()
-        && state.themes.is_none()
         && state.overlay.is_none()
         && state.rename.is_none()
         && !state.chat_detail;
@@ -586,19 +575,11 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
 fn sidebar_bot_at(state: &State, column: u16, row: u16) -> Option<String> {
     let body = crate::layout::frame::state_bands(state).body;
     let pane = crate::layout::frame::split_body(body, state.column_width()).sidebar?;
-    let compact = state.compact_column();
-    let rect = if compact {
-        crate::layout::pane::compact_inset(pane)
-    } else {
-        crate::layout::pane::inset(pane)
-    };
+    let rect = crate::layout::pane::inset(pane);
     if !rect.contains(ratatui::layout::Position::new(column, row)) {
         return None;
     }
     let (rows, index) = (usize::from(rect.height), usize::from(row - rect.y));
-    if compact {
-        return crate::components::sidebar::compact_bot_at(state, rows, index);
-    }
     crate::components::sidebar::bot_at(state, rows, index)
 }
 
@@ -723,23 +704,13 @@ fn on_multi_click(state: &mut State, column: u16, row: u16, count: u8) {
 }
 
 /// A click on an open panel's own row: a command menu entry runs as `Enter` on it would, through
-/// its confirm line where the entry has one, and a theme list row is kept as `Enter` keeps it.
+/// its confirm line where the entry has one.
 ///
 /// Absent when no such row is under the pointer, so the caller's guards decide the rest. The
 /// menu waits on its confirm line, so while that line is drawn an entry click does nothing.
 fn click_panel(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
     if state.help.is_some() || state.health.is_some() {
         return None;
-    }
-    if state.themes.is_some() {
-        let at = crate::layout::palette::theme_row_at(state, column, row)?;
-        let steps = at as isize - state.themes.as_ref().map_or(0, |list| list.selected) as isize;
-        // The arrows preview each theme they pass, so the click walks there the same way.
-        let key = if steps < 0 { Key::Up } else { Key::Down };
-        for _ in 0..steps.unsigned_abs() {
-            update(state, Msg::Key(key));
-        }
-        return Some(update(state, Msg::Key(Key::Enter)));
     }
     if state
         .palette
@@ -913,40 +884,6 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         Action::Redraw => vec![Effect::Redraw],
         Action::ToggleHighlight => {
             state.chat_view.highlight_off = !state.chat_view.highlight_off;
-            Vec::new()
-        }
-        Action::OpenThemes => {
-            // The cursor opens on the theme the screen draws, so the first frame previews nothing new.
-            let choices = theme_choices(state);
-            let shown = state.theme.unwrap_or(state.launch_theme);
-            let selected = choices.iter().position(|name| *name == shown).unwrap_or(0);
-            state.themes = Some(ThemeList {
-                selected,
-                opened_with: state.theme,
-            });
-            Vec::new()
-        }
-        Action::ThemeUp | Action::ThemeDown => {
-            let choices = theme_choices(state);
-            if let Some(list) = state.themes.as_mut() {
-                list.selected = if action == Action::ThemeUp {
-                    list.selected.saturating_sub(1)
-                } else {
-                    (list.selected + 1).min(choices.len() - 1)
-                };
-                // Each move previews the theme under the cursor on the whole screen.
-                state.theme = choices.get(list.selected).copied();
-            }
-            Vec::new()
-        }
-        Action::ThemeKeep => {
-            state.themes = None;
-            Vec::new()
-        }
-        Action::ThemeRestore => {
-            if let Some(list) = state.themes.take() {
-                state.theme = list.opened_with;
-            }
             Vec::new()
         }
         // The loop stops the process and reads again on return, so no field of the state moves.

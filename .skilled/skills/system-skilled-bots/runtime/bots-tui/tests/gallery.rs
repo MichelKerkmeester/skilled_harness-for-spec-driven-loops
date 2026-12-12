@@ -47,10 +47,9 @@ use ratatui::Frame;
 use ratatui::Terminal;
 
 use bots_tui::style::look::{
-    idx, BorderKind, Borders, Colour, Glyph, Glyphs, Inks, Look, Role, Roles, Sheet, Spacing,
-    Structure, Tier,
+    idx, BorderKind, Borders, Colour, Glyph, Glyphs, Inks, Look, Role, Roles, Sheet, Spacing, Tier,
 };
-use bots_tui::style::sheet::{LIGHT, SHEET};
+use bots_tui::style::sheet::SHEET;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CONSTANTS
@@ -60,7 +59,7 @@ use bots_tui::style::sheet::{LIGHT, SHEET};
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
 /// number of gallery entries it holds. The counts add up to the library's 161 states.
-const STATES: [(&str, usize); 36] = [
+const STATES: [(&str, usize); 35] = [
     ("activity_row", 12),
     ("chat_status", 3),
     ("composer", 7),
@@ -88,11 +87,10 @@ const STATES: [(&str, usize); 36] = [
     ("rule", 3),
     ("scroll_marker", 6),
     ("selection_mark", 1),
-    ("sidebar", 6),
+    ("sidebar", 4),
     ("status_line", 7),
     ("status_mark", 8),
     ("tab_bar", 4),
-    ("theme_list", 2),
     ("too_small", 1),
     ("turn", 8),
     ("welcome", 5),
@@ -282,7 +280,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-fn every_ink() -> [Line<Colour, Inks>; 29] {
+fn every_ink() -> [Line<Colour, Inks>; 26] {
     let Inks {
         text,
         dim,
@@ -294,11 +292,8 @@ fn every_ink() -> [Line<Colour, Inks>; 29] {
         scheduled,
         done,
         stopped,
-        failed,
         recurring,
         unknown,
-        tile_ink,
-        tile_band,
         code,
         keyword,
         literal,
@@ -314,7 +309,7 @@ fn every_ink() -> [Line<Colour, Inks>; 29] {
         badge_ink,
         hover,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 29] = [
+    let lines: [Line<Colour, Inks>; 26] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -325,11 +320,8 @@ fn every_ink() -> [Line<Colour, Inks>; 29] {
         ("scheduled", scheduled, |inks| &mut inks.scheduled),
         ("done", done, |inks| &mut inks.done),
         ("stopped", stopped, |inks| &mut inks.stopped),
-        ("failed", failed, |inks| &mut inks.failed),
         ("recurring", recurring, |inks| &mut inks.recurring),
         ("unknown", unknown, |inks| &mut inks.unknown),
-        ("tile_ink", tile_ink, |inks| &mut inks.tile_ink),
-        ("tile_band", tile_band, |inks| &mut inks.tile_band),
         ("code", code, |inks| &mut inks.code),
         ("keyword", keyword, |inks| &mut inks.keyword),
         ("literal", literal, |inks| &mut inks.literal),
@@ -350,7 +342,7 @@ fn every_ink() -> [Line<Colour, Inks>; 29] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 64] {
+fn every_role() -> [Line<Role, Roles>; 63] {
     let Roles {
         app_title,
         flag_failed,
@@ -363,7 +355,6 @@ fn every_role() -> [Line<Role, Roles>; 64] {
         pane_rule_focus,
         pane_title_focus,
         footer_key,
-        tile_selected,
         pane_title,
         divider,
         group_heading,
@@ -417,7 +408,7 @@ fn every_role() -> [Line<Role, Roles>; 64] {
         panel_dash,
         working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 64] = [
+    let lines: [Line<Role, Roles>; 63] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -433,9 +424,6 @@ fn every_role() -> [Line<Role, Roles>; 64] {
             &mut roles.pane_title_focus
         }),
         ("footer_key", footer_key, |roles| &mut roles.footer_key),
-        ("tile_selected", tile_selected, |roles| {
-            &mut roles.tile_selected
-        }),
         ("pane_title", pane_title, |roles| &mut roles.pane_title),
         ("divider", divider, |roles| &mut roles.divider),
         ("group_heading", group_heading, |roles| {
@@ -532,7 +520,7 @@ fn every_role() -> [Line<Role, Roles>; 64] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 33] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
     let Glyphs {
         needs_you,
         working,
@@ -559,16 +547,12 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 33] {
         idle,
         fold_closed,
         fold_open,
-        corner_top_left,
-        corner_top_right,
-        corner_bottom_left,
-        corner_bottom_right,
         bot,
         branch,
         turn_mark,
         dash,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 33] = [
+    let lines: [Line<Glyph, Glyphs>; 29] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -598,18 +582,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 33] {
         ("idle", idle, |glyphs| &mut glyphs.idle),
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),
         ("fold_open", fold_open, |glyphs| &mut glyphs.fold_open),
-        ("corner_top_left", corner_top_left, |glyphs| {
-            &mut glyphs.corner_top_left
-        }),
-        ("corner_top_right", corner_top_right, |glyphs| {
-            &mut glyphs.corner_top_right
-        }),
-        ("corner_bottom_left", corner_bottom_left, |glyphs| {
-            &mut glyphs.corner_bottom_left
-        }),
-        ("corner_bottom_right", corner_bottom_right, |glyphs| {
-            &mut glyphs.corner_bottom_right
-        }),
         ("bot", bot, |glyphs| &mut glyphs.bot),
         ("branch", branch, |glyphs| &mut glyphs.branch),
         ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
@@ -704,12 +676,6 @@ fn every_key(base: Sheet) -> Vec<Key> {
     let Borders { panel } = SHEET.borders;
     match panel {
         BorderKind::Plain => {}
-    }
-    // The two frames are proved apart by the two bases the key sweep draws, the ruled dark sheet
-    // and the boxed light one, so neither needs a copy here. The match names both, so a third
-    // frame does not compile until it is drawn.
-    match SHEET.structure {
-        Structure::Boxed | Structure::Ruled => {}
     }
 
     keys
@@ -883,42 +849,37 @@ fn every_state_draws() {
 /// The three tiers are swept because a value can be resolved at one and hidden at another: the
 /// 16-colour tier leaves the tile's band to the terminal and draws the stand-in beside it, so a
 /// role that only the richer tiers resolve would read as a key nothing draws.
-///
-/// The keys are moved on both frames, the ruled dark sheet and the boxed light one, because each
-/// frame reads keys the other never draws: a corner exists only on a box and the band behind the
-/// operator's turn only on the ruled page. A key reaches a cell when either frame draws it.
 #[test]
 fn every_key_reaches_a_cell() {
     let entries = all();
     let mut reached: Vec<String> = Vec::new();
     let mut names: Vec<String> = Vec::new();
-    for base in [&SHEET, &LIGHT] {
-        let plain: Vec<Vec<Buffer>> = TIERS
-            .iter()
-            .map(|tier| draw_all(&entries, &Look::new(base, *tier, false, false)))
-            .collect();
-        let ascii: Vec<Vec<Buffer>> = TIERS
-            .iter()
-            .map(|tier| draw_all(&entries, &Look::new(base, *tier, false, true)))
-            .collect();
-        for key in every_key(*base) {
-            if !names.contains(&key.name) {
-                names.push(key.name.clone());
-            }
-            if reached.contains(&key.name) {
-                continue;
-            }
-            let moved = TIERS.iter().enumerate().any(|(at, tier)| {
-                let look = Look::new(Box::leak(Box::new(key.sheet)), *tier, false, key.ascii);
-                let before = if key.ascii { &ascii[at] } else { &plain[at] };
-                entries
-                    .iter()
-                    .enumerate()
-                    .any(|(index, entry)| draw_entry(entry, &look) != before[index])
-            });
-            if moved {
-                reached.push(key.name);
-            }
+    let base = &SHEET;
+    let plain: Vec<Vec<Buffer>> = TIERS
+        .iter()
+        .map(|tier| draw_all(&entries, &Look::new(base, *tier, false, false)))
+        .collect();
+    let ascii: Vec<Vec<Buffer>> = TIERS
+        .iter()
+        .map(|tier| draw_all(&entries, &Look::new(base, *tier, false, true)))
+        .collect();
+    for key in every_key(*base) {
+        if !names.contains(&key.name) {
+            names.push(key.name.clone());
+        }
+        if reached.contains(&key.name) {
+            continue;
+        }
+        let moved = TIERS.iter().enumerate().any(|(at, tier)| {
+            let look = Look::new(Box::leak(Box::new(key.sheet)), *tier, false, key.ascii);
+            let before = if key.ascii { &ascii[at] } else { &plain[at] };
+            entries
+                .iter()
+                .enumerate()
+                .any(|(index, entry)| draw_entry(entry, &look) != before[index])
+        });
+        if moved {
+            reached.push(key.name);
         }
     }
     let missing: Vec<String> = names
@@ -1094,7 +1055,7 @@ fn surrounding_state(case: &str, cols: u16, rows: u16) -> bots_tui::state::State
 /// folded ask, the notice row and the queued line above it, the transcript and the working line
 /// above them, the
 /// status row and the footer below it,
-/// and the fields panel, the command menu, help and the theme list docked under it. At four sizes
+/// and the fields panel, the command menu and help docked under it. At four sizes
 /// each neighbour keeps its order, none shares the composer's row, the prompt row is drawn and,
 /// while typing, the cursor stands on it.
 #[test]
@@ -1240,7 +1201,6 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             ("fields", vec![Key::Char('d')]),
             ("command menu", vec![Key::Char('/')]),
             ("help", vec![Key::Char('?')]),
-            ("theme list", vec![Key::Alt('t')]),
         ] {
             let mut state = surrounding_state("rows", cols, rows);
             for key in keys {

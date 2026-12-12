@@ -44,11 +44,8 @@ use ratatui::layout::Rect;
 
 use crate::ids::{BotId, EpochMs, ItemId, Tab};
 use crate::model::{ActivityGroup, InboxItem, Routine, StatusPayload, Transcript};
-use crate::style::look::ThemeName;
 use crate::style::metrics::{
-    BODY_MARGIN, CHROME_ROWS, COMPACT_COLUMN_FROM, COMPACT_COLUMN_WIDTH, DETAIL_FROM, MIN_COLS,
-    MIN_ROWS, RULED_SIDEBAR_FROM, RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN, SIDEBAR_FROM,
-    SIDEBAR_WIDTH, WIDE,
+    CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM, RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN, WIDE,
 };
 
 pub use attention::{
@@ -93,8 +90,7 @@ pub use overlay::{
 };
 
 pub use palette::{
-    initials_at, menu_bot, palette_armed, palette_listed, theme_choices, Command, MenuEntry,
-    Palette, ThemeList,
+    initials_at, menu_bot, palette_armed, palette_listed, Command, MenuEntry, Palette,
 };
 
 pub(crate) use palette::palette_keys;
@@ -284,21 +280,6 @@ pub struct State {
     pub rename: Option<RenamePrompt>,
     /// How many file lists have opened, so a listing that lands after its list closed is dropped.
     pub file_lists_opened: u64,
-    /// The theme picked from the theme list, absent while the screen draws the one it opened with.
-    pub theme: Option<ThemeName>,
-    /// The theme `--theme` opened the screen in, which the theme list opens on until one is picked.
-    pub launch_theme: ThemeName,
-    /// Whether the colour scheme the terminal last reported while the screen runs is dark, absent
-    /// until a report arrives, so the start-up reading stands until then.
-    pub live_dark: Option<bool>,
-    /// Whether the terminal reported a light background at start, so the keys measure the frame
-    /// the theme draws on that page until a live report replaces the reading.
-    pub light_page: bool,
-    /// Colour is off whatever the theme, by `NO_COLOR`, `TERM=dumb`, a piped stdout or `--mono`,
-    /// so the theme list offers Mono alone.
-    pub colour_off: bool,
-    /// The theme list, absent while it is closed.
-    pub themes: Option<ThemeList>,
     /// The row filter of each list tab.
     pub filters: RowFilters,
     /// What the status row draws, the newest failure or warning.
@@ -407,12 +388,6 @@ impl Default for State {
             file_list: None,
             rename: None,
             file_lists_opened: 0,
-            theme: None,
-            launch_theme: ThemeName::System,
-            live_dark: None,
-            light_page: false,
-            colour_off: false,
-            themes: None,
             filters: Default::default(),
             last_error: Default::default(),
             finished: Default::default(),
@@ -532,55 +507,24 @@ impl State {
     /// Whether the frame gives each pane a title row of its own under a rule beneath the tab
     /// strip, which costs the body one row.
     pub fn title_row(&self) -> bool {
-        crate::style::metrics::titles_rows(self.ruled(), self.size.rows)
+        crate::style::metrics::titles_rows(self.size.rows)
     }
 
     /// The list rows a pane can draw, at least one.
     pub fn page_rows(&self) -> usize {
-        // A ruled list gives the rows under it to the selected row's detail, so a page is the
-        // rows the list keeps above that detail.
+        // A list gives the rows under it to the selected row's detail, so a page is the rows the
+        // list keeps above that detail.
         let body = self.body_rows();
-        let detail = match self.ruled() {
-            true => crate::style::metrics::stack_rows(u16::try_from(body).unwrap_or(u16::MAX))
-                .map_or(0, usize::from),
-            false => 0,
-        };
+        let detail = crate::style::metrics::stack_rows(u16::try_from(body).unwrap_or(u16::MAX))
+            .map_or(0, usize::from);
         body.saturating_sub(detail).max(1)
     }
 
-    /// Whether a list body draws the detail column beside its rows, beside the sidebar or from
-    /// the width the column needs.
+    /// Whether a list body draws the selected row's detail, which stands under the list wherever
+    /// the body has the rows for it.
     pub fn detail_column(&self) -> bool {
-        // The ruled look draws the detail under the list wherever the body has the rows for it.
-        if self.ruled() {
-            let rows = u16::try_from(self.body_rows()).unwrap_or(u16::MAX);
-            return crate::style::metrics::stack_rows(rows).is_some();
-        }
-        // The pane split reads the main region, which is the terminal less the body's margins, so
-        // the key logic reads the same width rather than the terminal's.
-        let column = match self.column_width() {
-            0 => 0,
-            width => width + 1,
-        };
-        self.sidebar()
-            || self
-                .size
-                .cols
-                .saturating_sub(BODY_MARGIN * 2)
-                .saturating_sub(column)
-                >= DETAIL_FROM
-    }
-
-    /// Whether the frame draws the ruled dark look rather than the boxed light one, read from the
-    /// same theme and page the drawing picks its sheet from, so the keys measure the rows and the
-    /// columns that look draws.
-    pub fn ruled(&self) -> bool {
-        let name = self.theme.unwrap_or(self.launch_theme);
-        let light_page = self.live_dark.map_or(self.light_page, |dark| !dark);
-        !matches!(
-            (name, light_page),
-            (ThemeName::Light, _) | (ThemeName::System, true)
-        )
+        let rows = u16::try_from(self.body_rows()).unwrap_or(u16::MAX);
+        crate::style::metrics::stack_rows(rows).is_some()
     }
 
     /// Whether the terminal is wide enough for the detail column.
@@ -589,35 +533,18 @@ impl State {
     }
 
     /// Whether the frame draws the bots sidebar, which takes the body's left columns from
-    /// `SIDEBAR_FROM` once a status read names a bot to draw in it.
+    /// `RULED_SIDEBAR_FROM` once a status read names a bot to draw in it.
     pub fn sidebar(&self) -> bool {
-        let from = match self.ruled() {
-            true => RULED_SIDEBAR_FROM,
-            false => SIDEBAR_FROM,
-        };
-        self.size.cols >= from && self.has_bots()
-    }
-
-    /// Whether the frame draws the bots column in its one-line compact form, from
-    /// `COMPACT_COLUMN_FROM` up to the full column's width, once a status read names a bot.
-    pub fn compact_column(&self) -> bool {
-        // The ruled look draws its full column from a narrower width and no compact one.
-        !self.ruled()
-            && (COMPACT_COLUMN_FROM..SIDEBAR_FROM).contains(&self.size.cols)
-            && self.has_bots()
+        self.size.cols >= RULED_SIDEBAR_FROM && self.has_bots()
     }
 
     /// The columns the bots column takes at the body's left edge, its rule included, and 0 where
     /// the frame draws no column.
     pub fn column_width(&self) -> u16 {
-        if self.sidebar() && self.ruled() {
-            // The ruled column grows with the terminal, a quarter of its width between its two
-            // bounds, so the names stay whole on a wide screen without starving the list.
+        if self.sidebar() {
+            // The column grows with the terminal, a quarter of its width between its two bounds,
+            // so the names stay whole on a wide screen without starving the list.
             (self.size.cols / 4).clamp(RULED_SIDEBAR_MIN, RULED_SIDEBAR_MAX)
-        } else if self.sidebar() {
-            SIDEBAR_WIDTH
-        } else if self.compact_column() {
-            COMPACT_COLUMN_WIDTH
         } else {
             0
         }

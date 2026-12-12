@@ -233,7 +233,7 @@ pub fn without_speaker(parts: Vec<(String, Style)>, room: usize) -> Vec<(String,
 /// still fits whole; a narrower bar keeps its keys and drops the age.
 fn read_parts(state: &State, look: &Look, width: usize) -> Option<Vec<(String, Style)>> {
     let label = read_label(state);
-    let held = !state.ruled() || label.is_empty() || right_text(state).0 == label;
+    let held = label.is_empty() || right_text(state).0 == label;
     if held {
         return None;
     }
@@ -373,23 +373,12 @@ mod tests {
         assert_eq!(status_text(&escaped, &look()), "bots: bad?[2Jvalue");
     }
 
-    /// The bar end names no working count and no notice for the items that wait, because the tab
-    /// strip and the pane titles carry those, and it is blank until something happens.
-    #[test]
-    fn the_bar_end_holds_no_count_and_no_notice() {
-        let mut state = with_open(state_read(vec![working("hello")], 0), 2);
-        state.launch_theme = crate::style::look::ThemeName::Light;
-        assert_eq!(status_text(&state, &look()), "");
-        assert_eq!(row_of(100, &state, None), "");
-    }
-
-    /// The ruled strip gives its right end to what waits, so the bar end names the read age in
+    /// The strip gives its right end to what waits, so the bar end names the read age in
     /// the footer's ink, gives it back once nothing waits and the strip carries it again, and
     /// drops it where it would cost a key.
     #[test]
     fn the_ruled_bar_end_carries_the_read_age_the_strip_gave_up() {
         let state = with_open(state_read(vec![working("hello")], 31_000), 2);
-        assert!(state.ruled());
         let parts = bar_parts(&state, &look(), 100, None);
         assert_eq!(
             parts,

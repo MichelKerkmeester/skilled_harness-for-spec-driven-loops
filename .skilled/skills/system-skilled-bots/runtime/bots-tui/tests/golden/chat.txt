@@ -9186,66 +9186,6 @@ style 23:51-51 fg=Reset bg=Reset mod=DIM
 style 23:59-59 fg=Reset bg=Reset mod=DIM
 style 23:66-71 fg=Reset bg=Reset mod=DIM
 
-=== chat: the theme list open on a Light preview 80x24 color
- bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
-   hello · 4 messages
-
-
-
-
-   ▎ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-   ╭─ hello ────────────────────────────────────────────────────────────────╮
-   │ ❯ Enter to type                                                        │
-   ╰────────────────────────────────────────────────────────────────────────╯
-     4 messages                                            ● 2 waiting on you
-
-  ────────────────────────────────────────────────────────────────────────────
-  Theme
-    System
-    Dark
-  ❯ Light
-    Mono
-
- ↑↓ preview   Enter keep   Esc restore   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:8-8 fg=Black bg=Reset mod=DIM
-style 0:10-17 fg=Black bg=Reset mod=DIM
-style 0:21-21 fg=Black bg=Reset mod=DIM
-style 0:23-27 fg=Black bg=Reset mod=DIM
-style 0:28-31 fg=Yellow bg=Reset mod=BOLD
-style 0:35-35 fg=Black bg=Reset mod=DIM
-style 0:37-44 fg=Black bg=Reset mod=DIM
-style 0:47-47 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 0:48-48 fg=Reset bg=Reset mod=BOLD | DIM | REVERSED
-style 0:49-54 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 0:68-78 fg=Black bg=Reset mod=DIM
-style 6:3-4 fg=Blue bg=Reset mod=NONE
-style 7:3-25 fg=Black bg=Reset mod=DIM
-style 10:3-19 fg=Black bg=Reset mod=DIM
-style 11:3-4 fg=Blue bg=Reset mod=NONE
-style 11:5-11 fg=Blue bg=Reset mod=BOLD
-style 11:12-76 fg=Blue bg=Reset mod=NONE
-style 12:3-4 fg=Blue bg=Reset mod=NONE
-style 12:5-19 fg=Black bg=Reset mod=DIM
-style 12:75-76 fg=Blue bg=Reset mod=NONE
-style 13:3-76 fg=Blue bg=Reset mod=NONE
-style 14:3-14 fg=Black bg=Reset mod=DIM
-style 14:59-76 fg=Yellow bg=Reset mod=BOLD
-style 16:2-77 fg=Blue bg=Reset mod=BOLD
-style 20:2-8 fg=Reset bg=Reset mod=BOLD
-style 23:1-2 fg=Blue bg=Reset mod=BOLD
-style 23:3-10 fg=Black bg=Reset mod=DIM
-style 23:14-18 fg=Blue bg=Reset mod=BOLD
-style 23:19-23 fg=Black bg=Reset mod=DIM
-style 23:27-29 fg=Blue bg=Reset mod=BOLD
-style 23:30-37 fg=Black bg=Reset mod=DIM
-style 23:41-46 fg=Blue bg=Reset mod=BOLD
-style 23:47-51 fg=Black bg=Reset mod=DIM
-
 === chat: typing an empty draft 80x24 color
  bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
 ────────────────────────────────────────────────────────────────────────────────

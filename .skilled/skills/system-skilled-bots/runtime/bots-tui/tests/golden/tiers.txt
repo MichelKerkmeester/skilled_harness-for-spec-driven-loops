@@ -6246,7 +6246,6 @@ style 39:77-81 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
   r refresh               Read the tab's data again now
   Ctrl+C exit             Press twice to leave the screen
   Ctrl+L redraw           Clear the terminal and draw the whole screen again
-  Alt+T theme             Pick a theme from a list that previews each one
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
   Alt+N next waiting      Open the next question waiting on you
   Alt+J/K bots            Show the next or the previous bot in the column
@@ -6255,6 +6254,7 @@ style 39:77-81 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
   Enter open              Open the selected row
 
   Command menu
+  ↑↓ select               Select the row above or below in the list
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 0:7-16 fg=Indexed(255) bg=Indexed(237) mod=BOLD
@@ -6274,14 +6274,14 @@ style 10:2-69 fg=Indexed(255) bg=Reset mod=NONE
 style 11:2-54 fg=Indexed(255) bg=Reset mod=NONE
 style 12:2-56 fg=Indexed(255) bg=Reset mod=NONE
 style 13:2-75 fg=Indexed(255) bg=Reset mod=NONE
-style 14:2-72 fg=Indexed(255) bg=Reset mod=NONE
-style 15:2-75 fg=Indexed(255) bg=Reset mod=NONE
-style 16:2-62 fg=Indexed(255) bg=Reset mod=NONE
-style 17:2-72 fg=Indexed(255) bg=Reset mod=NONE
-style 18:2-75 fg=Indexed(255) bg=Reset mod=NONE
-style 19:2-49 fg=Indexed(255) bg=Reset mod=NONE
-style 20:2-46 fg=Indexed(255) bg=Reset mod=NONE
-style 22:2-13 fg=Indexed(255) bg=Reset mod=BOLD
+style 14:2-75 fg=Indexed(255) bg=Reset mod=NONE
+style 15:2-62 fg=Indexed(255) bg=Reset mod=NONE
+style 16:2-72 fg=Indexed(255) bg=Reset mod=NONE
+style 17:2-75 fg=Indexed(255) bg=Reset mod=NONE
+style 18:2-49 fg=Indexed(255) bg=Reset mod=NONE
+style 19:2-46 fg=Indexed(255) bg=Reset mod=NONE
+style 21:2-13 fg=Indexed(255) bg=Reset mod=BOLD
+style 22:2-66 fg=Indexed(255) bg=Reset mod=NONE
 style 23:1-2 fg=Indexed(145) bg=Reset mod=NONE
 style 23:3-9 fg=Indexed(245) bg=Reset mod=NONE
 style 23:13-17 fg=Indexed(145) bg=Reset mod=NONE
@@ -6299,18 +6299,18 @@ style 23:33-37 fg=Indexed(245) bg=Reset mod=NONE
         ○                     │
        No run yet             │
                               │
-        ○                     │  ─────────────────────────────────────────────────────────────────────────────────────
-       No run yet             │  Alt+1..4 tabs           Go straight to Activity, Inbox, Routines or Chat
-                              │  ↑↓ select               Select the row above or below in the list
-        ○                     │  / commands              Open the command menu for the tab you are on
-       No run yet             │  ? help                  Open this list of keys for the tab you are on
+        ○                     │
+       No run yet             │  ─────────────────────────────────────────────────────────────────────────────────────
+                              │  Alt+1..4 tabs           Go straight to Activity, Inbox, Routines or Chat
+        ○                     │  ↑↓ select               Select the row above or below in the list
+       No run yet             │  / commands              Open the command menu for the tab you are on
+                              │  ? help                  Open this list of keys for the tab you are on
                               │  Ctrl+D exit             Press twice to leave the screen, the second press quits
                               │  [ ] cycle               Go to the previous or the next tab
                               │  Ctrl+P commands         Open the command menu for the tab you are on
                               │  r refresh               Read the tab's data again now
                               │  Ctrl+C exit             Press twice to leave the screen
                               │  Ctrl+L redraw           Clear the terminal and draw the whole screen again
-                              │  Alt+T theme             Pick a theme from a list that previews each one
                               │  Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
                               │  Alt+N next waiting      Open the next question waiting on you
                               │  Alt+J/K bots            Show the next or the previous bot in the column
@@ -6355,33 +6355,32 @@ style 8:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 9:3-5 fg=Indexed(145) bg=Reset mod=NONE
 style 9:8-8 fg=Indexed(245) bg=Reset mod=NONE
 style 9:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 9:33-117 fg=Indexed(33) bg=Reset mod=BOLD
 style 10:7-16 fg=Indexed(245) bg=Reset mod=NONE
 style 10:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 10:33-104 fg=Indexed(255) bg=Reset mod=NONE
+style 10:33-117 fg=Indexed(33) bg=Reset mod=BOLD
 style 11:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 11:33-97 fg=Indexed(255) bg=Reset mod=NONE
+style 11:33-104 fg=Indexed(255) bg=Reset mod=NONE
 style 12:3-5 fg=Indexed(145) bg=Reset mod=NONE
 style 12:8-8 fg=Indexed(245) bg=Reset mod=NONE
 style 12:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 12:33-100 fg=Indexed(255) bg=Reset mod=NONE
+style 12:33-97 fg=Indexed(255) bg=Reset mod=NONE
 style 13:7-16 fg=Indexed(245) bg=Reset mod=NONE
 style 13:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 13:33-101 fg=Indexed(255) bg=Reset mod=NONE
+style 13:33-100 fg=Indexed(255) bg=Reset mod=NONE
 style 14:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 14:33-111 fg=Indexed(255) bg=Reset mod=NONE
+style 14:33-101 fg=Indexed(255) bg=Reset mod=NONE
 style 15:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 15:33-90 fg=Indexed(255) bg=Reset mod=NONE
+style 15:33-111 fg=Indexed(255) bg=Reset mod=NONE
 style 16:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 16:33-100 fg=Indexed(255) bg=Reset mod=NONE
+style 16:33-90 fg=Indexed(255) bg=Reset mod=NONE
 style 17:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 17:33-85 fg=Indexed(255) bg=Reset mod=NONE
+style 17:33-100 fg=Indexed(255) bg=Reset mod=NONE
 style 18:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 18:33-87 fg=Indexed(255) bg=Reset mod=NONE
+style 18:33-85 fg=Indexed(255) bg=Reset mod=NONE
 style 19:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 19:33-106 fg=Indexed(255) bg=Reset mod=NONE
+style 19:33-87 fg=Indexed(255) bg=Reset mod=NONE
 style 20:30-30 fg=Indexed(238) bg=Reset mod=NONE
-style 20:33-103 fg=Indexed(255) bg=Reset mod=NONE
+style 20:33-106 fg=Indexed(255) bg=Reset mod=NONE
 style 21:30-30 fg=Indexed(238) bg=Reset mod=NONE
 style 21:33-106 fg=Indexed(255) bg=Reset mod=NONE
 style 22:30-30 fg=Indexed(238) bg=Reset mod=NONE
@@ -6438,7 +6437,6 @@ style 39:33-37 fg=Indexed(245) bg=Reset mod=NONE
   r refresh               Read the tab's data again now
   Ctrl+C exit             Press twice to leave the screen
   Ctrl+L redraw           Clear the terminal and draw the whole screen again
-  Alt+T theme             Pick a theme from a list that previews each one
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
   Alt+N next waiting      Open the next question waiting on you
   Alt+J/K bots            Show the next or the previous bot in the column
@@ -6447,6 +6445,7 @@ style 39:33-37 fg=Indexed(245) bg=Reset mod=NONE
   Enter open              Open the selected row
 
   Command menu
+  ↑↓ select               Select the row above or below in the list
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 0:7-16 fg=Rgb(240, 240, 240) bg=Rgb(64, 62, 61) mod=BOLD
@@ -6466,14 +6465,14 @@ style 10:2-69 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 11:2-54 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 12:2-56 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:2-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 14:2-72 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 15:2-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 16:2-62 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 17:2-72 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 18:2-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 19:2-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 20:2-46 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 22:2-13 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 14:2-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 15:2-62 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 16:2-72 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 17:2-75 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 18:2-49 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 19:2-46 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 21:2-13 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
+style 22:2-66 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 23:1-2 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 23:3-9 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 23:13-17 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
@@ -6491,18 +6490,18 @@ style 23:33-37 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
         ○                     │
        No run yet             │
                               │
-        ○                     │  ─────────────────────────────────────────────────────────────────────────────────────
-       No run yet             │  Alt+1..4 tabs           Go straight to Activity, Inbox, Routines or Chat
-                              │  ↑↓ select               Select the row above or below in the list
-        ○                     │  / commands              Open the command menu for the tab you are on
-       No run yet             │  ? help                  Open this list of keys for the tab you are on
+        ○                     │
+       No run yet             │  ─────────────────────────────────────────────────────────────────────────────────────
+                              │  Alt+1..4 tabs           Go straight to Activity, Inbox, Routines or Chat
+        ○                     │  ↑↓ select               Select the row above or below in the list
+       No run yet             │  / commands              Open the command menu for the tab you are on
+                              │  ? help                  Open this list of keys for the tab you are on
                               │  Ctrl+D exit             Press twice to leave the screen, the second press quits
                               │  [ ] cycle               Go to the previous or the next tab
                               │  Ctrl+P commands         Open the command menu for the tab you are on
                               │  r refresh               Read the tab's data again now
                               │  Ctrl+C exit             Press twice to leave the screen
                               │  Ctrl+L redraw           Clear the terminal and draw the whole screen again
-                              │  Alt+T theme             Pick a theme from a list that previews each one
                               │  Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
                               │  Alt+N next waiting      Open the next question waiting on you
                               │  Alt+J/K bots            Show the next or the previous bot in the column
@@ -6547,33 +6546,32 @@ style 8:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 9:3-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 9:8-8 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 9:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 9:33-117 fg=Rgb(68, 147, 248) bg=Reset mod=BOLD
 style 10:7-16 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 10:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 10:33-104 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 10:33-117 fg=Rgb(68, 147, 248) bg=Reset mod=BOLD
 style 11:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 11:33-97 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 11:33-104 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 12:3-5 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 12:8-8 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 12:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 12:33-100 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 12:33-97 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 13:7-16 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 13:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 13:33-101 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 13:33-100 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 14:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 14:33-111 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 14:33-101 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 15:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 15:33-90 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 15:33-111 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 16:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 16:33-100 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 16:33-90 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 17:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 17:33-85 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 17:33-100 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 18:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 18:33-87 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 18:33-85 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 19:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 19:33-106 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 19:33-87 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 20:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 20:33-103 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 20:33-106 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 21:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 21:33-106 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 22:30-30 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -6614,400 +6612,6 @@ style 39:13-17 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 39:18-23 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
 style 39:27-32 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
 style 39:33-37 fg=Rgb(143, 143, 143) bg=Reset mod=NONE
-
-=== tiers: theme list 80x24 c256
- bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
-   hello · 4 messages
-
-
-
-
-   ▎ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-   ╭─ hello ────────────────────────────────────────────────────────────────╮
-   │ ❯ Enter to type                                                        │
-   ╰────────────────────────────────────────────────────────────────────────╯
-     4 messages                                            ● 2 waiting on you
-
-  ────────────────────────────────────────────────────────────────────────────
-  Theme
-    System
-    Dark
-  ❯ Light
-    Mono
-
- ↑↓ preview   Enter keep   Esc restore   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:8-8 fg=Indexed(242) bg=Reset mod=NONE
-style 0:10-17 fg=Indexed(242) bg=Reset mod=NONE
-style 0:21-21 fg=Indexed(242) bg=Reset mod=NONE
-style 0:23-27 fg=Indexed(242) bg=Reset mod=NONE
-style 0:28-31 fg=Indexed(130) bg=Reset mod=BOLD
-style 0:35-35 fg=Indexed(242) bg=Reset mod=NONE
-style 0:37-44 fg=Indexed(242) bg=Reset mod=NONE
-style 0:47-54 fg=Indexed(233) bg=Indexed(254) mod=BOLD
-style 0:68-78 fg=Indexed(242) bg=Reset mod=NONE
-style 6:3-4 fg=Indexed(233) bg=Reset mod=NONE
-style 7:3-25 fg=Indexed(242) bg=Reset mod=NONE
-style 10:3-19 fg=Indexed(242) bg=Reset mod=NONE
-style 11:3-4 fg=Indexed(233) bg=Reset mod=NONE
-style 11:5-11 fg=Indexed(233) bg=Reset mod=BOLD
-style 11:12-76 fg=Indexed(233) bg=Reset mod=NONE
-style 12:3-4 fg=Indexed(233) bg=Reset mod=NONE
-style 12:5-19 fg=Indexed(242) bg=Reset mod=NONE
-style 12:75-76 fg=Indexed(233) bg=Reset mod=NONE
-style 13:3-76 fg=Indexed(233) bg=Reset mod=NONE
-style 14:3-14 fg=Indexed(242) bg=Reset mod=NONE
-style 14:59-76 fg=Indexed(130) bg=Reset mod=NONE
-style 16:2-77 fg=Indexed(233) bg=Reset mod=BOLD
-style 17:2-6 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 17:7-77 fg=Reset bg=Indexed(254) mod=NONE
-style 18:2-9 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 18:10-77 fg=Reset bg=Indexed(254) mod=NONE
-style 19:2-7 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 19:8-77 fg=Reset bg=Indexed(254) mod=NONE
-style 20:2-8 fg=Indexed(234) bg=Indexed(254) mod=BOLD
-style 20:9-77 fg=Reset bg=Indexed(254) mod=NONE
-style 21:2-7 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 21:8-77 fg=Reset bg=Indexed(254) mod=NONE
-style 22:2-77 fg=Reset bg=Indexed(254) mod=NONE
-style 23:1-2 fg=Indexed(233) bg=Reset mod=BOLD
-style 23:3-10 fg=Indexed(242) bg=Reset mod=NONE
-style 23:14-18 fg=Indexed(233) bg=Reset mod=BOLD
-style 23:19-23 fg=Indexed(242) bg=Reset mod=NONE
-style 23:27-29 fg=Indexed(233) bg=Reset mod=BOLD
-style 23:30-37 fg=Indexed(242) bg=Reset mod=NONE
-style 23:41-46 fg=Indexed(233) bg=Reset mod=BOLD
-style 23:47-51 fg=Indexed(242) bg=Reset mod=NONE
-
-=== tiers: theme list 120x40 c256
- bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │   hello · 4 messages
-   H ●│
-   D ●│
-   N ✗│
-   A  │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │   ▎ what changed on main since yesterday?
-      │     ada → hello · 11m ago
-      │
-      │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-      │     hello · 10m ago
-      │   ╭─ hello ─────────────────────────────────────────────────────────────────────────────────────────────────╮
-      │   │ ❯ Enter to type                                                                                         │
-      │   ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-      │     4 messages  ·  Enter type  / commands                                                  ● 2 waiting on you
-      │
-      │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-      │  Theme
-      │    System
-      │    Dark
-      │  ❯ Light
-      │    Mono
-      │
- ↑↓ preview   Enter keep   Esc restore   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:8-8 fg=Indexed(242) bg=Reset mod=NONE
-style 0:10-17 fg=Indexed(242) bg=Reset mod=NONE
-style 0:21-21 fg=Indexed(242) bg=Reset mod=NONE
-style 0:23-27 fg=Indexed(242) bg=Reset mod=NONE
-style 0:28-31 fg=Indexed(130) bg=Reset mod=BOLD
-style 0:35-35 fg=Indexed(242) bg=Reset mod=NONE
-style 0:37-44 fg=Indexed(242) bg=Reset mod=NONE
-style 0:47-54 fg=Indexed(233) bg=Indexed(254) mod=BOLD
-style 0:108-118 fg=Indexed(242) bg=Reset mod=NONE
-style 1:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 2:2-4 fg=Indexed(233) bg=Indexed(254) mod=BOLD
-style 2:5-5 fg=Indexed(95) bg=Indexed(188) mod=NONE
-style 2:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 3:2-4 fg=Indexed(242) bg=Reset mod=NONE
-style 3:5-5 fg=Indexed(130) bg=Reset mod=NONE
-style 3:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 4:2-4 fg=Indexed(242) bg=Reset mod=NONE
-style 4:5-5 fg=Indexed(124) bg=Reset mod=NONE
-style 4:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 5:2-4 fg=Indexed(242) bg=Reset mod=NONE
-style 5:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 6:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 7:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 8:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 9:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 10:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 11:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 12:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 13:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 14:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 15:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 16:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 17:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 18:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 19:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 20:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 21:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 22:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 22:10-11 fg=Indexed(233) bg=Reset mod=NONE
-style 23:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 23:10-32 fg=Indexed(242) bg=Reset mod=NONE
-style 24:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 25:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 26:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 26:10-26 fg=Indexed(242) bg=Reset mod=NONE
-style 27:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 27:10-11 fg=Indexed(233) bg=Reset mod=NONE
-style 27:12-18 fg=Indexed(233) bg=Reset mod=BOLD
-style 27:19-116 fg=Indexed(233) bg=Reset mod=NONE
-style 28:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 28:10-11 fg=Indexed(233) bg=Reset mod=NONE
-style 28:12-26 fg=Indexed(242) bg=Reset mod=NONE
-style 28:115-116 fg=Indexed(233) bg=Reset mod=NONE
-style 29:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 29:10-116 fg=Indexed(233) bg=Reset mod=NONE
-style 30:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 30:10-48 fg=Indexed(242) bg=Reset mod=NONE
-style 30:99-116 fg=Indexed(130) bg=Reset mod=NONE
-style 31:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 32:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 32:9-117 fg=Indexed(233) bg=Reset mod=BOLD
-style 33:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 33:9-13 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 33:14-117 fg=Reset bg=Indexed(254) mod=NONE
-style 34:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 34:9-16 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 34:17-117 fg=Reset bg=Indexed(254) mod=NONE
-style 35:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 35:9-14 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 35:15-117 fg=Reset bg=Indexed(254) mod=NONE
-style 36:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 36:9-15 fg=Indexed(234) bg=Indexed(254) mod=BOLD
-style 36:16-117 fg=Reset bg=Indexed(254) mod=NONE
-style 37:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 37:9-14 fg=Indexed(234) bg=Indexed(254) mod=NONE
-style 37:15-117 fg=Reset bg=Indexed(254) mod=NONE
-style 38:6-6 fg=Indexed(242) bg=Reset mod=NONE
-style 38:9-117 fg=Reset bg=Indexed(254) mod=NONE
-style 39:1-2 fg=Indexed(233) bg=Reset mod=BOLD
-style 39:3-10 fg=Indexed(242) bg=Reset mod=NONE
-style 39:14-18 fg=Indexed(233) bg=Reset mod=BOLD
-style 39:19-23 fg=Indexed(242) bg=Reset mod=NONE
-style 39:27-29 fg=Indexed(233) bg=Reset mod=BOLD
-style 39:30-37 fg=Indexed(242) bg=Reset mod=NONE
-style 39:41-46 fg=Indexed(233) bg=Reset mod=BOLD
-style 39:47-51 fg=Indexed(242) bg=Reset mod=NONE
-
-=== tiers: theme list 80x24 rgb
- bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
-   hello · 4 messages
-
-
-
-
-   ▎ what changed on main since yesterday?
-     ada → hello · 11m ago
-
-   ● Three merges: the lint fix, the changelog and the CI cache bump.
-     hello · 10m ago
-   ╭─ hello ────────────────────────────────────────────────────────────────╮
-   │ ❯ Enter to type                                                        │
-   ╰────────────────────────────────────────────────────────────────────────╯
-     4 messages                                            ● 2 waiting on you
-
-  ────────────────────────────────────────────────────────────────────────────
-  Theme
-    System
-    Dark
-  ❯ Light
-    Mono
-
- ↑↓ preview   Enter keep   Esc restore   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:8-8 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:10-17 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:21-21 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:23-27 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:28-31 fg=Rgb(168, 80, 44) bg=Reset mod=BOLD
-style 0:35-35 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:37-44 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:47-54 fg=Rgb(18, 18, 18) bg=Rgb(231, 230, 225) mod=BOLD
-style 0:68-78 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 6:3-4 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 7:3-25 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 10:3-19 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 11:3-4 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 11:5-11 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 11:12-76 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 12:3-4 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 12:5-19 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 12:75-76 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 13:3-76 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 14:3-14 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 14:59-76 fg=Rgb(168, 80, 44) bg=Reset mod=NONE
-style 16:2-77 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 17:2-6 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 17:7-77 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 18:2-9 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 18:10-77 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 19:2-7 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 19:8-77 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 20:2-8 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=BOLD
-style 20:9-77 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 21:2-7 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 21:8-77 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 22:2-77 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 23:1-2 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 23:3-10 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 23:14-18 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 23:19-23 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 23:27-29 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 23:30-37 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 23:41-46 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 23:47-51 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-
-=== tiers: theme list 120x40 rgb
- bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │   hello · 4 messages
-   H ●│
-   D ●│
-   N ✗│
-   A  │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │
-      │   ▎ what changed on main since yesterday?
-      │     ada → hello · 11m ago
-      │
-      │   ● Three merges: the lint fix, the changelog and the CI cache bump.
-      │     hello · 10m ago
-      │   ╭─ hello ─────────────────────────────────────────────────────────────────────────────────────────────────╮
-      │   │ ❯ Enter to type                                                                                         │
-      │   ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-      │     4 messages  ·  Enter type  / commands                                                  ● 2 waiting on you
-      │
-      │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-      │  Theme
-      │    System
-      │    Dark
-      │  ❯ Light
-      │    Mono
-      │
- ↑↓ preview   Enter keep   Esc restore   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:8-8 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:10-17 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:21-21 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:23-27 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:28-31 fg=Rgb(168, 80, 44) bg=Reset mod=BOLD
-style 0:35-35 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:37-44 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 0:47-54 fg=Rgb(18, 18, 18) bg=Rgb(231, 230, 225) mod=BOLD
-style 0:108-118 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 1:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 2:2-4 fg=Rgb(18, 18, 18) bg=Rgb(231, 230, 225) mod=BOLD
-style 2:5-5 fg=Rgb(138, 66, 35) bg=Rgb(220, 218, 211) mod=NONE
-style 2:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 3:2-4 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 3:5-5 fg=Rgb(168, 80, 44) bg=Reset mod=NONE
-style 3:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 4:2-4 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 4:5-5 fg=Rgb(179, 38, 30) bg=Reset mod=NONE
-style 4:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 5:2-4 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 5:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 6:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 7:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 8:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 9:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 10:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 11:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 12:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 13:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 14:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 15:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 16:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 17:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 18:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 19:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 20:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 21:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 22:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 22:10-11 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 23:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 23:10-32 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 24:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 25:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 26:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 26:10-26 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 27:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 27:10-11 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 27:12-18 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 27:19-116 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 28:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 28:10-11 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 28:12-26 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 28:115-116 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 29:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 29:10-116 fg=Rgb(18, 18, 18) bg=Reset mod=NONE
-style 30:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 30:10-48 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 30:99-116 fg=Rgb(168, 80, 44) bg=Reset mod=NONE
-style 31:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 32:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 32:9-117 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 33:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 33:9-13 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 33:14-117 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 34:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 34:9-16 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 34:17-117 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 35:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 35:9-14 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 35:15-117 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 36:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 36:9-15 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=BOLD
-style 36:16-117 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 37:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 37:9-14 fg=Rgb(31, 30, 28) bg=Rgb(231, 230, 225) mod=NONE
-style 37:15-117 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 38:6-6 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 38:9-117 fg=Reset bg=Rgb(231, 230, 225) mod=NONE
-style 39:1-2 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 39:3-10 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 39:14-18 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 39:19-23 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 39:27-29 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 39:30-37 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
-style 39:41-46 fg=Rgb(18, 18, 18) bg=Reset mod=BOLD
-style 39:47-51 fg=Rgb(107, 105, 99) bg=Reset mod=NONE
 
 === tiers: transcript viewer 80x24 c256
  bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you

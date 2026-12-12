@@ -551,15 +551,6 @@ pub const CHAT_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Chat,
-        key: KeyMatch::Exact(Key::Alt('t')),
-        when: &[],
-        action: Action::OpenThemes,
-        label: "Alt+T theme",
-        description: "Pick a theme from a list that previews each one",
-        line: FooterLine::Help,
-    },
-    Row {
-        context: Context::Chat,
         key: KeyMatch::Exact(Key::Alt('s')),
         when: &[],
         action: Action::OpenHealth,

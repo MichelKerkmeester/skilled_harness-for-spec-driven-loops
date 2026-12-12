@@ -85,11 +85,6 @@ pub enum Msg {
         /// The terminal's rows.
         rows: u16,
     },
-    /// The terminal switched its colour scheme, reported under mode 2031.
-    ColorScheme {
-        /// The scheme is dark.
-        dark: bool,
-    },
     /// The terminal's window or pane gained or lost focus, reported under mode 1004.
     Focus {
         /// The terminal now has focus.

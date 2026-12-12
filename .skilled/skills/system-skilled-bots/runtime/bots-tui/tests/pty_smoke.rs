@@ -770,14 +770,13 @@ fn fixture_open_items() -> usize {
         .count()
 }
 
-/// The environment a background query case runs under: the query on, a 256-colour terminal and the
-/// two variables a screen reads for a colour request cleared to nothing.
+/// The environment an interposer case runs under: a 256-colour terminal and the two variables a
+/// screen reads for a colour request cleared to nothing.
 ///
-/// The query cases pin the environment themselves, so a runner's own `TERM` or `NO_COLOR` cannot
-/// decide them.
-fn query_envs() -> [(&'static str, &'static str); 4] {
+/// The interposer cases pin the environment themselves, so a runner's own `TERM` or `NO_COLOR`
+/// cannot decide them.
+fn pinned_envs() -> [(&'static str, &'static str); 3] {
     [
-        ("BOTS_NO_BG_QUERY", "0"),
         ("TERM", "xterm-256color"),
         ("COLORTERM", ""),
         ("NO_COLOR", ""),
@@ -841,8 +840,6 @@ fn spawn_screen_env(
     command.env_remove("TMUX");
     // A runner's own TERM decides mouse capture, so pin it; a case may still override it.
     command.env("TERM", "xterm-256color");
-    // Skips the start-up background query, so no test waits out its window.
-    command.env("BOTS_NO_BG_QUERY", "1");
     command.envs(envs.iter().copied());
     command.stdin(slave_stdio(slave));
     command.stdout(slave_stdio(slave));
@@ -932,8 +929,6 @@ fn piped_screen_steps(dir: &Path, stdout_on_pipe: bool, steps: &[(&[u8], &str)])
     command.env_remove("NO_COLOR");
     command.env("TERM", "xterm-256color");
     command.env_remove("COLORTERM");
-    // Skips the start-up background query, so no test waits out its window.
-    command.env("BOTS_NO_BG_QUERY", "1");
     command.stdin(slave_stdio(slave));
     // Stdout is the stream under test: the write end of a pipe, whose bytes a thread of its own
     // collects, or the terminal, whose bytes the reader on the master collects.
@@ -1095,8 +1090,6 @@ fn start_shell(dir: &Path) -> Screen {
     command.env("HOME", dir);
     command.env("TERM", "xterm-256color");
     command.env("PS1", "$ ");
-    // Skips the start-up background query, so no test waits out its window.
-    command.env("BOTS_NO_BG_QUERY", "1");
     command.stdin(slave_stdio(slave));
     command.stdout(slave_stdio(slave));
     command.stderr(slave_stdio(slave));
@@ -1450,16 +1443,16 @@ fn ui_32_ctrl_z_stops_the_screen_and_a_continue_redraws_it() {
     suspend_the_job_and_continue_it(&dir, &line, true);
 }
 
-/// A screen that follows the theme, with the interposer in front of crossterm, stops on Ctrl+Z
+/// The screen, with the interposer in front of crossterm, stops on Ctrl+Z
 /// and hands the terminal to the shell, which reads the `fg` typed at its prompt, and after the
 /// continue the keys reach the screen through the interposer again.
 #[test]
-fn interposer_ctrl_z_stops_and_continues_a_following_screen() {
+fn interposer_ctrl_z_stops_and_continues_the_screen() {
     let dir = case_dir("interposer-suspend");
     let repo = dir.join("repo");
     let tree = dir.join("tree");
     let line = format!(
-        "BOTS_NO_BG_QUERY=0 COLORTERM= NO_COLOR= '{}' --repo '{}' --skilled-tree '{}'\n",
+        "COLORTERM= NO_COLOR= '{}' --repo '{}' --skilled-tree '{}'\n",
         env!("CARGO_BIN_EXE_bots-ui"),
         repo.display(),
         tree.display(),
@@ -1689,8 +1682,6 @@ fn start_held_screen(dir: &Path, stderr_on_terminal: bool, own_session: bool) ->
     command.arg("--repo").arg(&repo);
     command.arg("--skilled-tree").arg(&tree);
     command.env("TERM", "xterm-256color");
-    // Skips the start-up background query, so no test waits out its window.
-    command.env("BOTS_NO_BG_QUERY", "1");
     command.stdin(slave_stdio(slave));
     command.stdout(slave_stdio(slave));
     // Stderr is not the terminal unless a case asks for it, so a write on the way out cannot
@@ -2336,66 +2327,6 @@ fn tx_11_shift_enter_adds_a_line_feed_and_exit_pops_the_flags() {
     assert_eq!(count(&bytes, b"\x1b[>1u"), count(&bytes, b"\x1b[<1u"));
 }
 
-/// A terminal that reports its colour scheme under mode 2031 gets the mode turned on at start and
-/// off at exit. A light report written together with keys, and a dark report split across two
-/// writes, each redraw the frame, and every key typed around them lands in the draft as typed,
-/// with no byte of a report typed into it.
-#[test]
-fn scheme_reports_retheme_the_frame_and_lose_no_key() {
-    let dir = case_dir("scheme");
-
-    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
-    wait_screen(&session.output, "need you", Duration::from_secs(15));
-    press(&mut session.keys, b"\x1b4");
-    open_the_picker(&session.output, &mut session.keys, COLS, ROWS);
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\x1b[B");
-    press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
-    press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
-    let dark_colours = colour_sgr(&after(&session.output, 0));
-
-    let light_from = written(&session.output);
-    press(&mut session.keys, b"\x1b[?997;2nab");
-    wait_screen(&session.output, "\u{276f} ab", Duration::from_secs(10));
-    press(&mut session.keys, b"\x1b[?99");
-    std::thread::sleep(Duration::from_millis(30));
-    press(&mut session.keys, b"7;1n");
-    press(&mut session.keys, b"cd");
-    let rows = wait_screen(&session.output, "\u{276f} abcd", Duration::from_secs(10));
-    assert!(
-        !rows
-            .iter()
-            .any(|row| row.contains("997") || row.contains("[?")),
-        "a report was typed into the screen:\n{}",
-        rows.join("\n")
-    );
-    let light_colours = colour_sgr(&after(&session.output, light_from));
-    assert!(
-        light_colours
-            .iter()
-            .any(|colour| !dark_colours.contains(colour)),
-        "the light report drew no colour the dark frame had not drawn"
-    );
-
-    let bytes = quit_and_read(session);
-    let on = find(&bytes, b"\x1b[?2031h").unwrap_or_else(|| {
-        panic!(
-            "the screen never turned scheme reports on. Captured bytes:\n{}",
-            String::from_utf8_lossy(&bytes)
-        )
-    });
-    let off = bytes
-        .windows(8)
-        .rposition(|window| window == b"\x1b[?2031l")
-        .expect("the screen turned scheme reports off at exit");
-    assert!(
-        on < off,
-        "the reports are turned off after they are turned on"
-    );
-}
-
 /// The path of the terminal a running process has as its controlling terminal, read with `ps`.
 fn controlling_tty(pid: u32) -> String {
     let out = Command::new("ps")
@@ -2420,7 +2351,7 @@ fn stdin_path(pid: u32) -> String {
         .to_string()
 }
 
-/// Moves a following screen to the Chat composer on the `hello` bot and waits for it.
+/// Moves the screen to the Chat composer on the `hello` bot and waits for it.
 fn open_hello_composer(session: &mut Screen) {
     wait_screen(&session.output, "need you", Duration::from_secs(15));
     press(&mut session.keys, b"\x1b4");
@@ -2468,12 +2399,12 @@ impl Drop for CaseDir {
 }
 
 /// The screen reads its keys through a pseudo-terminal in front of crossterm: its descriptor 0 is a
-/// terminal other than the one it runs on, which stays its controlling terminal, whether or not it
-/// follows the terminal's theme.
+/// terminal other than the one it runs on, which stays its controlling terminal, whatever the
+/// environment it starts under.
 #[test]
 fn interposer_puts_a_pseudo_terminal_on_stdin() {
     let dir = case_dir("interposer-stdin");
-    let session = start_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
+    let session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
     let pid = session.running.child.id();
     let real = controlling_tty(pid);
@@ -2494,21 +2425,18 @@ fn interposer_puts_a_pseudo_terminal_on_stdin() {
     let stdin = stdin_path(pid);
     assert!(
         !stdin.is_empty() && stdin != controlling_tty(pid),
-        "a screen that does not follow reads the real terminal directly: {stdin:?}"
+        "a screen started without the pinned environment reads the real terminal directly: {stdin:?}"
     );
     drop(quit_and_read(plain));
 }
 
 /// A report whose escape byte arrives alone, a few milliseconds before its rest, is still one
-/// report: the frame re-themes and nothing of it is typed, and a lone Esc pressed on its own still
-/// leaves the composer.
+/// report: nothing of it is typed, and a lone Esc pressed on its own still leaves the composer.
 #[test]
 fn interposer_holds_a_report_cut_after_its_escape() {
     let dir = case_dir("interposer-split");
-    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
+    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
     open_hello_composer(&mut session);
-    let dark_colours = colour_sgr(&after(&session.output, 0));
-    let from = written(&session.output);
     press(&mut session.keys, b"\x1b");
     std::thread::sleep(Duration::from_millis(3));
     press(&mut session.keys, b"[?997;2nxy");
@@ -2520,28 +2448,19 @@ fn interposer_holds_a_report_cut_after_its_escape() {
         "a report was typed into the screen:\n{}",
         rows.join("\n")
     );
-    let light_colours = colour_sgr(&after(&session.output, from));
-    assert!(
-        light_colours
-            .iter()
-            .any(|colour| !dark_colours.contains(colour)),
-        "the light report drew no colour the dark frame had not drawn"
-    );
     press(&mut session.keys, b"\x1b");
     wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
     drop(quit_and_read(session));
 }
 
 /// A report cut after `ESC [ ? 9 9` whose rest comes a tenth of a second later, as a slow link or a
-/// terminal multiplexer can deliver it, is still one report: the frame re-themes and the keys after
-/// it land as typed.
+/// terminal multiplexer can deliver it, is still one report: nothing of it is typed and the keys
+/// after it land as typed.
 #[test]
 fn interposer_holds_a_report_split_for_a_tenth_of_a_second() {
     let dir = case_dir("interposer-slow-split");
-    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
+    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
     open_hello_composer(&mut session);
-    let dark_colours = colour_sgr(&after(&session.output, 0));
-    let from = written(&session.output);
     press(&mut session.keys, b"\x1b[?99");
     std::thread::sleep(Duration::from_millis(100));
     press(&mut session.keys, b"7;2njk");
@@ -2553,20 +2472,13 @@ fn interposer_holds_a_report_split_for_a_tenth_of_a_second() {
         "a report was typed into the screen:\n{}",
         rows.join("\n")
     );
-    let light_colours = colour_sgr(&after(&session.output, from));
-    assert!(
-        light_colours
-            .iter()
-            .any(|colour| !dark_colours.contains(colour)),
-        "the light report drew no colour the dark frame had not drawn"
-    );
     drop(quit_and_read(session));
 }
 
-/// A screen that does not follow the theme never turns the reports on, but a report that reaches it
-/// anyway costs no key: the keys after it land as typed and the screen still quits on `Ctrl+D`.
+/// The screen never turns the colour-scheme reports on, but a report that reaches it anyway costs
+/// no key: the keys after it land as typed and the screen still quits on `Ctrl+D`.
 #[test]
-fn a_report_to_a_screen_that_does_not_follow_loses_no_key() {
+fn an_unasked_report_loses_no_key() {
     let dir = case_dir("interposer-unasked");
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &[], write_shim);
     open_hello_composer(&mut session);
@@ -2586,7 +2498,7 @@ fn a_report_to_a_screen_that_does_not_follow_loses_no_key() {
 #[test]
 fn interposer_passes_a_paste_with_escapes_whole() {
     let dir = case_dir("interposer-paste");
-    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
+    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
     open_hello_composer(&mut session);
     let from = written(&session.output);
     press(
@@ -2607,12 +2519,12 @@ fn interposer_passes_a_paste_with_escapes_whole() {
     let dark_colours = colour_sgr(&after(&session.output, 0)[..from]);
     assert!(
         colours.iter().all(|colour| dark_colours.contains(colour)),
-        "a report inside a paste re-themed the frame"
+        "a report inside a paste changed the frame's colours"
     );
     drop(quit_and_read(session));
 }
 
-/// `Ctrl+G` on a following screen hands the real terminal to the editor as its stdin: the editor
+/// `Ctrl+G` on the screen hands the real terminal to the editor as its stdin: the editor
 /// reads every byte typed while it runs from descriptor 0, holds no descriptor of any other
 /// terminal, and once it is gone the screen takes keys again with none lost.
 #[test]
@@ -2640,7 +2552,7 @@ fn interposer_hands_the_real_terminal_to_the_editor() {
     assert!(status.success());
     let editor_path = editor.to_string_lossy().into_owned();
     let tmp_path = tmp.to_string_lossy().into_owned();
-    let mut envs = query_envs().to_vec();
+    let mut envs = pinned_envs().to_vec();
     envs.extend([
         ("TMPDIR", tmp_path.as_str()),
         ("EDITOR", editor_path.as_str()),
@@ -2692,12 +2604,12 @@ fn interposer_hands_the_real_terminal_to_the_editor() {
     drop(quit_and_read(session));
 }
 
-/// A resize of the real terminal reaches a following screen as a resize to the new size: the frame
+/// A resize of the real terminal reaches the screen as a resize to the new size: the frame
 /// is drawn again at 100 by 30, with its status bar on the new last row.
 #[test]
 fn interposer_passes_a_resize_at_the_new_size() {
     let dir = case_dir("interposer-resize");
-    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
+    let mut session = start_screen_env(&dir, COLS, ROWS, &[], &pinned_envs(), write_shim);
     let rows = wait_screen(&session.output, "need you", Duration::from_secs(15));
     let bar = rows[ROWS - 1].trim().to_string();
     assert!(!bar.is_empty(), "the 80 by 24 frame drew no status bar");
@@ -3261,207 +3173,6 @@ fn tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up() {
         "the Ctrl+C typed into the editor quit the screen"
     );
     wait_screen(&session.output, "kept draft", Duration::from_secs(5));
-
-    drop(quit_and_read(session));
-}
-
-/// The screen asks the terminal for its background colour once, before it draws the first frame, and
-/// a mono look or the switch that turns the query off leaves the query out whole.
-#[test]
-fn dl_02_query_is_sent_once_before_the_first_frame() {
-    let dir = case_dir("bg-query");
-
-    let session = start_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
-    // The Activity heading comes from the inbox read, so waiting for it beside the bar proves the
-    // first frame landed whole at this size.
-    wait_screen_from(
-        &session.output,
-        0,
-        COLS,
-        ROWS,
-        "the first frame with its top tab row drawn",
-        Duration::from_secs(15),
-        |rows| row_holds(rows, TOP_ROW, "Activity") && holds(rows, "Needs you"),
-    );
-    let asked = quit_and_read(session);
-
-    // The query is written before the terminal is built, so no text the frame draws can come first.
-    // The count proves the start does not ask a second time.
-    let query = b"\x1b]11;?\x1b\\";
-    assert_eq!(
-        count(&asked, query),
-        1,
-        "the background query went out {} times",
-        count(&asked, query)
-    );
-    let query_at = find(&asked, query).expect("the screen asked for its background");
-    let frame_at = find(&asked, b"Activity").expect("the first frame drew its top tab row");
-    assert!(
-        query_at < frame_at,
-        "the query came at {query_at}, after the frame's own text at {frame_at}"
-    );
-
-    // A mono look draws no colour from the page, so the query would cost a wait for an answer that
-    // nothing reads. The start returns only once a frame drew, so this screen reached the choice the
-    // query hangs on before it quit.
-    let mut mono = query_envs().to_vec();
-    mono.push(("NO_COLOR", "1"));
-    let mono_screen = start_screen_env(&dir, COLS, ROWS, &[], &mono, write_shim);
-    let quiet = quit_and_read(mono_screen);
-    assert!(
-        find(&quiet, b"\x1b]11;?").is_none(),
-        "the mono screen asked for its background. Wrote:\n{}",
-        String::from_utf8_lossy(&quiet)
-    );
-
-    // The switch that keeps the start from querying is the last word, so it wins over the case's
-    // own environment.
-    let mut off = query_envs().to_vec();
-    off.push(("BOTS_NO_BG_QUERY", "1"));
-    let off_screen = start_screen_env(&dir, COLS, ROWS, &[], &off, write_shim);
-    let switched_off = quit_and_read(off_screen);
-    assert!(
-        find(&switched_off, b"\x1b]11;?").is_none(),
-        "the start asked for its background with the query switched off. Wrote:\n{}",
-        String::from_utf8_lossy(&switched_off)
-    );
-}
-
-/// A terminal that answers the start-up query inside its window is measured, so the first frame
-/// draws the light pairs from the white page it reported.
-#[test]
-fn dl_02_a_pty_that_answers_gets_the_light_pairs() {
-    let dir = case_dir("bg-answer");
-
-    let mut session = spawn_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
-
-    // The session is spawned before the frame that waits on the query, so the poll can be fast and
-    // the write can follow the question at once. The device attributes reply closes the window, the
-    // way a real terminal ends the answers it gives a start.
-    let asked = Instant::now();
-    loop {
-        if find(&after(&session.output, 0), b"\x1b]11;?").is_some() {
-            break;
-        }
-        assert!(
-            // A loaded machine can take seconds to start the screen, so the wait is the one the
-            // slowest start in this file gets.
-            asked.elapsed() < PHONE_LIMIT,
-            "no background query was seen in time. Wrote:\n{}",
-            String::from_utf8_lossy(&after(&session.output, 0))
-        );
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    press(
-        &mut session.keys,
-        b"\x1b]11;rgb:ffff/ffff/ffff\x1b\\\x1b[?62c",
-    );
-
-    leave_chat_start(&session.output, &mut session.keys, 80, 24);
-    wait_top_tab(&session.output, "Activity");
-    let bytes = quit_and_read(session);
-
-    // Crossterm joins the ink and the fill into one sequence, so the active tab's chip is matched
-    // without its escape prefix. The chip draws on the first frame, before any read lands, and
-    // its pair is the light sheet's own, which the dark sheet never draws.
-    assert!(
-        find(&bytes, b"38;5;233;48;5;254m").is_some(),
-        "the answering terminal drew no light tab chip. Wrote:\n{}",
-        String::from_utf8_lossy(&bytes)
-    );
-    assert!(
-        find(&bytes, b"48;5;59m").is_none(),
-        "the answering terminal also drew the dark tab chip. Wrote:\n{}",
-        String::from_utf8_lossy(&bytes)
-    );
-}
-
-/// A background reply that misses the start-up read window is the terminal's and not the operator's,
-/// so it types nothing: no tab moves, no panel opens and a key pressed after it still reaches the
-/// screen.
-#[test]
-fn dl_02_a_late_reply_is_not_typed() {
-    let dir = case_dir("bg-late");
-
-    // The screen is started without waiting for a frame, because the reply has to be written right
-    // after the query, before the slow first reads.
-    let mut session = spawn_screen_env(&dir, COLS, ROWS, &[], &query_envs(), write_shim);
-    // The start writes its query before it draws anything, so waiting for it here names the write
-    // the reply is timed from.
-    wait_bytes(
-        &session.output,
-        0,
-        b"\x1b]11;?\x1b\\",
-        Duration::from_secs(15),
-    );
-    // The start reads answers for 200 ms after it writes the query, so half a second after the
-    // query is past that window. The key loop starts when the window ends, so the answer written
-    // here still lands in the first moments of the two seconds the loop drops a late answer.
-    std::thread::sleep(Duration::from_millis(500));
-    press(&mut session.keys, b"\x1b]11;rgb:1e1e/1e1e/1e1e\x1b\\");
-    // The screen opens on Chat, so the case leaves it for Activity the way every other case does,
-    // and a reply typed as keys would have opened something over the composer this wait needs.
-    leave_chat_start(&session.output, &mut session.keys, COLS, ROWS);
-
-    let drawn = wait_screen_from(
-        &session.output,
-        0,
-        COLS,
-        ROWS,
-        "the first frame with its top tab row drawn",
-        Duration::from_secs(15),
-        |rows| row_holds(rows, TOP_ROW, "Activity") && holds(rows, "Needs you"),
-    );
-    assert!(
-        !panel_open(&drawn),
-        "the late reply opened a panel. Last screen:\n{}",
-        drawn.join("\n")
-    );
-    // The row under the rule beneath the top bar carries the focused pane's title, which names the
-    // tab the screen is on, and no clock reaches that row, so the tab a frame shows is read there
-    // where a terminal without colour still draws it.
-    let tab = drawn[TITLE_ROW].clone();
-
-    // A key pressed after the reply still reaches the screen, so the rule let go of nothing it
-    // could not prove was the terminal's.
-    press(&mut session.keys, b"\x1b4");
-    let chat = wait_screen_from(
-        &session.output,
-        0,
-        COLS,
-        ROWS,
-        "the Chat composer after Alt+4",
-        Duration::from_secs(15),
-        |rows| holds(rows, "Enter send"),
-    );
-    // The composer keeps its draft, so a reply typed as keys before the first frame would still
-    // stand in it.
-    assert!(
-        !holds(&chat, "rgb:"),
-        "the late reply was typed into the composer. Last screen:\n{}",
-        chat.join("\n")
-    );
-    assert!(
-        chat[TITLE_ROW] != tab,
-        "Alt+4 did not move the tab underline"
-    );
-
-    press(&mut session.keys, b"\x1b1");
-    let activity = wait_screen_from(
-        &session.output,
-        0,
-        COLS,
-        ROWS,
-        "the Activity tab after Alt+1",
-        Duration::from_secs(15),
-        |rows| rows[TITLE_ROW] != chat[TITLE_ROW] && holds(rows, "Needs you"),
-    );
-    // The reply is written before the first frame, so the tab that frame showed is the tab Alt+1
-    // selects again, and a reply typed as keys would have switched the tab before that frame drew.
-    assert_eq!(
-        activity[TITLE_ROW], tab,
-        "the late reply switched the tab before the first frame"
-    );
 
     drop(quit_and_read(session));
 }

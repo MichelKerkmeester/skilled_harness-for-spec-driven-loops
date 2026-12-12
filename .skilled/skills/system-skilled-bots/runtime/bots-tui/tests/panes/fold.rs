@@ -13,9 +13,9 @@ use bots_tui::state::{Msg, Payload};
 use bots_tui::update::update;
 use bots_tui::Options;
 
-/// The Activity pane at 80x24 with every fixture group landed and the first row selected.
+/// The Activity pane with every fixture group landed and the first row selected.
 fn landed(cols: u16, rows: u16) -> bots_tui::state::State {
-    let mut state = light(base(cols, rows, Tab::Activity));
+    let mut state = base(cols, rows, Tab::Activity);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     land(&mut state, Payload::Activity(activity_fixture()));
     state
@@ -42,8 +42,8 @@ fn has(lines: &[String], text: &str) -> bool {
 /// ask something of the reader keep their rows.
 #[test]
 fn the_quiet_groups_draw_folded() {
-    let state = landed(80, 24);
-    let drawn = lines(&state, 80, 24, boxed());
+    let state = landed(80, 34);
+    let drawn = lines(&state, 80, 34, boxed());
     for heading in [
         "\u{25b8} Scheduled 2",
         "\u{25b8} Done 1",
@@ -56,7 +56,7 @@ fn the_quiet_groups_draw_folded() {
     assert!(has(&drawn, "Failed 1"), "{drawn:#?}");
     let joined = drawn.join("\n");
     assert!(joined.contains("\u{25d1} nightly-report"), "{joined}");
-    assert!(joined.contains("\u{2717} nightly-report"), "{joined}");
+    assert!(joined.contains("\u{25cf} nightly-report"), "{joined}");
     for hidden in [
         "\u{25cc} digest",
         "\u{2713} hello",
@@ -70,7 +70,7 @@ fn the_quiet_groups_draw_folded() {
 /// Failed rows with reasons count their second line when the quiet groups decide whether to fold.
 #[test]
 fn failed_reason_lines_fold_the_quiet_groups_before_the_tail_is_clipped() {
-    let mut state = base(60, 20, Tab::Activity);
+    let mut state = base(60, 28, Tab::Activity);
     land(
         &mut state,
         Payload::Inbox(vec![InboxItem {
@@ -129,13 +129,13 @@ fn failed_reason_lines_fold_the_quiet_groups_before_the_tail_is_clipped() {
         ]),
     );
 
-    let drawn = lines(&state, 60, 20, boxed());
+    let drawn = lines(&state, 60, 28, boxed());
     let joined = drawn.join("\n");
     assert!(has(&drawn, "▸ Scheduled 1"), "{drawn:#?}");
     assert!(has(&drawn, "▸ Done 4"), "{drawn:#?}");
-    assert!(joined.contains("✗ helper"), "{joined}");
+    assert!(joined.contains("● helper"), "{joined}");
     assert!(joined.contains("timeout · environment"), "{joined}");
-    assert!(joined.contains("✗ zeta"), "{joined}");
+    assert!(joined.contains("● zeta"), "{joined}");
     assert!(joined.contains("stopped · operator"), "{joined}");
 }
 
@@ -143,19 +143,19 @@ fn failed_reason_lines_fold_the_quiet_groups_before_the_tail_is_clipped() {
 /// folds again once the selection leaves it.
 #[test]
 fn a_selected_heading_opens_its_group() {
-    let mut state = landed(80, 24);
+    let mut state = landed(80, 34);
     // The first row is selected; three steps pass the second ask and the working row.
     for _ in 0..3 {
         press(&mut state, Key::Down);
     }
-    let drawn = lines(&state, 80, 24, boxed());
+    let drawn = lines(&state, 80, 34, boxed());
     assert!(has(&drawn, "\u{276f} Scheduled 2"), "{drawn:#?}");
     let joined = drawn.join("\n");
     assert!(joined.contains("\u{25cc} digest"), "{joined}");
     assert!(joined.contains("\u{25cc} nightly-report"), "{joined}");
 
     press(&mut state, Key::Down);
-    let drawn = lines(&state, 80, 24, boxed());
+    let drawn = lines(&state, 80, 34, boxed());
     assert!(has(&drawn, "\u{25be} Scheduled 2"), "{drawn:#?}");
     assert!(
         drawn
@@ -167,7 +167,7 @@ fn a_selected_heading_opens_its_group() {
     // Two more steps leave the group for the Done heading, which opens while Scheduled folds.
     press(&mut state, Key::Down);
     press(&mut state, Key::Down);
-    let drawn = lines(&state, 80, 24, boxed());
+    let drawn = lines(&state, 80, 34, boxed());
     assert!(has(&drawn, "\u{25b8} Scheduled 2"), "{drawn:#?}");
     assert!(has(&drawn, "\u{276f} Done 1"), "{drawn:#?}");
     assert!(drawn.join("\n").contains("\u{2713} hello"), "{drawn:#?}");
@@ -176,9 +176,9 @@ fn a_selected_heading_opens_its_group() {
 /// A click on a folded heading selects it and opens its group.
 #[test]
 fn a_click_on_a_folded_heading_opens_it() {
-    let mut state = landed(80, 24);
+    let mut state = landed(80, 34);
     state.mouse = true;
-    let (drawn, _) = draw_body(&state, 80, 24, boxed());
+    let (drawn, _) = draw_body(&state, 80, 34, boxed());
     let row = drawn
         .iter()
         .position(|line| text(line).trim_end() == "\u{25b8} Done 1")
@@ -190,7 +190,7 @@ fn a_click_on_a_folded_heading_opens_it() {
             row: u16::try_from(row).expect("the row fits"),
         },
     );
-    let drawn = lines(&state, 80, 24, boxed());
+    let drawn = lines(&state, 80, 34, boxed());
     assert!(has(&drawn, "\u{276f} Done 1"), "{drawn:#?}");
     assert!(drawn.join("\n").contains("\u{2713} hello"), "{drawn:#?}");
 }
@@ -198,17 +198,17 @@ fn a_click_on_a_folded_heading_opens_it() {
 /// Under --ascii a folded heading draws `+` and an open one `-`.
 #[test]
 fn ascii_folds_draw_plus_and_minus() {
-    let mut state = landed(80, 24);
+    let mut state = landed(80, 34);
     let ascii = Options {
         ascii: true,
         ..boxed()
     };
-    let drawn = lines(&state, 80, 24, ascii);
+    let drawn = lines(&state, 80, 34, ascii);
     assert!(has(&drawn, "+ Scheduled 2"), "{drawn:#?}");
     for _ in 0..4 {
         press(&mut state, Key::Down);
     }
-    let drawn = lines(&state, 80, 24, ascii);
+    let drawn = lines(&state, 80, 34, ascii);
     assert!(has(&drawn, "- Scheduled 2"), "{drawn:#?}");
 }
 
@@ -216,8 +216,8 @@ fn ascii_folds_draw_plus_and_minus() {
 /// its pane.
 #[test]
 fn a_list_that_fits_draws_every_group_open() {
-    let state = landed(120, 40);
-    let drawn = lines(&state, 120, 40, boxed());
+    let state = landed(120, 60);
+    let drawn = lines(&state, 120, 60, boxed());
     let joined = drawn.join("\n");
     assert!(!joined.contains('\u{25b8}'), "{joined}");
     assert!(joined.contains("Scheduled 2"), "{joined}");

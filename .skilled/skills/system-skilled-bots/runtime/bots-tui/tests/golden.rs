@@ -43,7 +43,7 @@ use bots_tui::state::{
     AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Msg, Outcome, Overlay,
     Palette, Payload, Phase, Read, ReadError, Remote, Scope, Size, Source, State, StatusLine,
 };
-use bots_tui::style::look::{Colour, Ground, Polarity, Surface as Plane, Tier};
+use bots_tui::style::look::{Colour, Surface as Plane, Tier};
 use bots_tui::style::sheet::SHEET;
 use bots_tui::style::Theme;
 use bots_tui::update::answers::on_answered;
@@ -1390,15 +1390,6 @@ fn chat_rendered_reply(cols: u16, rows: u16) -> State {
             ),
         ])),
     );
-    state
-}
-
-/// The transcript fixture with the theme list open and the cursor moved to preview Light.
-fn chat_theme_list_on_light(cols: u16, rows: u16) -> State {
-    let mut state = chat_state(cols, rows);
-    update(&mut state, Msg::Key(Key::Alt('t')));
-    update(&mut state, Msg::Key(Key::Down));
-    update(&mut state, Msg::Key(Key::Down));
     state
 }
 
@@ -2848,11 +2839,6 @@ fn chat_state_entries() -> Vec<Entry> {
             SYSTEM_AND_MONO,
             chat_rendered_reply,
         ),
-        state_entry(
-            "chat: the theme list open on a Light preview",
-            NARROW,
-            chat_theme_list_on_light,
-        ),
         state_entry("chat: typing an empty draft", NARROW, |cols, rows| {
             typing_state(cols, rows, "")
         }),
@@ -3068,7 +3054,6 @@ fn tiers_entries() -> Vec<Entry> {
         state_entry("tiers: answer panel", TIER_PAIR, panel_decision),
         state_entry("tiers: command menu", TIER_PAIR, palette_filtered),
         state_entry("tiers: help", TIER_PAIR, help_on_activity),
-        state_entry("tiers: theme list", TIER_PAIR, chat_theme_list_on_light),
         state_entry("tiers: transcript viewer", TIER_PAIR, chat_viewer),
         state_entry("tiers: composer", TIER_PAIR, composer_state),
         state_entry(
@@ -3123,33 +3108,20 @@ fn golden_tiers() {
 }
 
 /// Whatever a later change puts on a surface, the text over it must stay readable and no glyph may
-/// move, so every state a golden file records is drawn under each terminal a fill has to hold on and
+/// move, so every state a golden file records is drawn under each tier that fills a surface and
 /// compared cell for cell against the same state drawn with no surface at all. A word on a fill
 /// draws only an ink the surface holds or the sheet's own art ink, since an ink picked for the page
 /// is the one colour nothing measured against that fill. No cell left on the page may draw an ink
-/// the pairs chose against a fill, because nothing on the page picked it. The surface-free frame
-/// holds the same glyphs as the 16 colour golden draw of the same state, so a fill can colour a cell
-/// and never move one.
+/// the pairs chose against a fill, because nothing on the page picked it.
 #[test]
 fn dl_sweep_every_recorded_state_keeps_its_cells() {
-    let [(dark, dark_opts), (light, light_opts), (c256, c256_opts), (off, off_opts)] =
-        option_sets();
+    let plain_opts = Mode::Color.options();
     assert!(
-        Theme::new(&off_opts).look().fill(Plane::Raised).is_none(),
-        "{off} draws a raised fill, so no frame of the sweep is the surface-free one"
-    );
-    // The light page draws the boxed frame and the dark page the ruled one, so a light frame is read
-    // against a light page the guard refuses, which draws the same glyphs with no surface.
-    let off_light = Options {
-        ground: Ground {
-            polarity: Polarity::Light,
-            ..off_opts.ground
-        },
-        ..off_opts
-    };
-    assert!(
-        Theme::new(&off_light).look().fill(Plane::Raised).is_none(),
-        "the refused light page draws a raised fill, so no light frame of the sweep is surface-free"
+        Theme::new(&plain_opts)
+            .look()
+            .fill(Plane::Selection)
+            .is_none(),
+        "the 16 colour draw bands a row, so no frame of the sweep is the surface-free one"
     );
 
     let mut entries: Vec<Entry> = lists_entries();
@@ -3166,13 +3138,8 @@ fn dl_sweep_every_recorded_state_keeps_its_cells() {
             }
             sizes.push((cols, rows));
             let state = (entry.build)(cols, rows);
-            let plain = drawn_frame(&state, cols, rows, &off_opts);
-            let plain_light = drawn_frame(&state, cols, rows, &off_light);
-            // The colour block draws at the default tier, which is the 16 colour drawing every other
-            // golden file records, so its glyphs are the ones a fill may never move.
-            let colour = drawn_frame(&state, cols, rows, &Mode::Color.options());
-            check_plain_glyphs(&entry.name, &plain, &colour);
-            for (set, opts) in [(dark, dark_opts), (light, light_opts), (c256, c256_opts)] {
+            let plain = drawn_frame(&state, cols, rows, &plain_opts);
+            for (set, opts) in option_sets() {
                 let look = Theme::new(&opts).look();
                 let fills: Vec<Color> =
                     [Plane::Chrome, Plane::Raised, Plane::Selection, Plane::Ask]
@@ -3182,23 +3149,27 @@ fn dl_sweep_every_recorded_state_keeps_its_cells() {
                 let pair_only = pair_only_inks(opts.tier);
                 let surface = surface_inks(opts.tier);
                 let drawn = drawn_frame(&state, cols, rows, &opts);
-                let free = match opts.ground.polarity {
-                    Polarity::Light => &plain_light,
-                    Polarity::Dark => &plain,
-                };
-                check_frame(&entry.name, set, &fills, &pair_only, &surface, &drawn, free);
+                check_frame(
+                    &entry.name,
+                    set,
+                    &fills,
+                    &pair_only,
+                    &surface,
+                    &drawn,
+                    &plain,
+                );
             }
         }
     }
 }
 
-/// The four option sets the sweep draws under: a truecolor terminal that reported no page, one that
-/// reported a light page, the fixed 256-colour table and a mid-grey page the contrast guard refuses
-/// so its draw carries no surface at all.
+/// The two option sets the sweep draws under: a truecolor terminal and the fixed 256-colour table,
+/// the two tiers that band a picked row.
 ///
 /// A surface is a fill and the inks chosen against it, so each set names one background a reader can
-/// meet, and the refused page gives the sweep the surface-free frame it reads every glyph against.
-fn option_sets() -> [(&'static str, Options); 4] {
+/// meet. The 16 colour drawing every golden file records draws no fill, so it is the surface-free
+/// frame the sweep reads every glyph against.
+fn option_sets() -> [(&'static str, Options); 2] {
     [
         (
             "dark",
@@ -3208,31 +3179,9 @@ fn option_sets() -> [(&'static str, Options); 4] {
             },
         ),
         (
-            "light",
-            Options {
-                tier: Tier::Rgb,
-                ground: Ground {
-                    polarity: Polarity::Light,
-                    page: Some((0xfa, 0xfa, 0xfa)),
-                },
-                ..Options::default()
-            },
-        ),
-        (
             "c256",
             Options {
                 tier: Tier::C256,
-                ..Options::default()
-            },
-        ),
-        (
-            "off",
-            Options {
-                tier: Tier::Rgb,
-                ground: Ground {
-                    polarity: Polarity::Dark,
-                    page: Some((0x77, 0x77, 0x77)),
-                },
                 ..Options::default()
             },
         ),
@@ -3293,7 +3242,7 @@ fn check_frame(
                 );
             }
             let want = plain[(x, y)].symbol();
-            if cell.symbol() != want {
+            if cell.symbol() != want && !band_glyph(cell, want) {
                 panic!(
                     "{name} {cols}x{rows} {set} ({x}, {y}) draws {:?} where the surface-free draw has {want:?}",
                     cell.symbol()
@@ -3303,37 +3252,18 @@ fn check_frame(
     }
 }
 
-/// Every glyph the surface-free draw holds, which the 16 colour draw of the same state must hold
-/// too.
+/// Whether a drawn cell differs from the surface-free draw only the way a band changes it.
 ///
-/// A fill may change the ink under a word and never the word, so a glyph that reads differently on
-/// the page from the same glyph at the default tier is a fill that moved it. The tile is the one
-/// glyph the drawing tier picks: a tier that holds a band draws a bot's letter with air at each
-/// side, and a tier without one brackets it. A refused page drops the band and keeps the tier, so
-/// its tile keeps the banded form where the 16 colour draw holds the bracketed one.
-fn check_plain_glyphs(name: &str, plain: &Buffer, colour: &Buffer) {
-    let (cols, rows) = (plain.area.width, plain.area.height);
-    for y in 0..rows {
-        for x in 0..cols {
-            let want = colour[(x, y)].symbol();
-            let got = plain[(x, y)].symbol();
-            let bracketed =
-                got == " " && matches!(want, "[" | "]") && plain[(x, y)].bg != Color::Reset;
-            // The ruled page's band names the picked row, so the mark a 16 colour draw puts in
-            // front of it gives way to a blank wherever the band draws.
-            let unmarked = got == " " && want == "\u{276f}" && plain[(x, y)].bg != Color::Reset;
-            if got != want && !bracketed && !unmarked {
-                panic!(
-                    "{name} {cols}x{rows} ({x}, {y}) draws {got:?} with no surface where the 16 colour draw has {want:?}"
-                );
-            }
-        }
-    }
+/// A tier that holds a band draws a bot's letter with air at each side where the 16 colour draw
+/// brackets it, and the band names the picked row, so the mark the 16 colour draw puts in front of
+/// that row gives way to a blank wherever the band draws.
+fn band_glyph(cell: &ratatui::buffer::Cell, want: &str) -> bool {
+    cell.symbol() == " " && cell.bg != Color::Reset && matches!(want, "[" | "]" | "\u{276f}")
 }
 
 /// The fixed grey the ruled page bands its picked row with, at the two tiers that draw it.
 fn ruled_bands() -> [Color; 2] {
-    let fill = SHEET.surfaces.dark.selection.fill;
+    let fill = SHEET.surfaces.selection.fill;
     [fill.c256, fill.rgb]
 }
 
@@ -3354,11 +3284,8 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
         inks.scheduled,
         inks.done,
         inks.stopped,
-        inks.failed,
         inks.recurring,
         inks.unknown,
-        inks.tile_ink,
-        inks.tile_band,
         inks.code,
         inks.keyword,
         inks.literal,
@@ -3378,19 +3305,18 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
     .map(|colour| ink_at(tier, colour))
     .collect();
     let mut pair_only: Vec<Color> = Vec::new();
-    for set in [SHEET.surfaces.dark, SHEET.surfaces.light] {
-        for pair in [set.chrome, set.raised, set.selection] {
-            for colour in [
-                pair.text,
-                pair.muted,
-                pair.question,
-                pair.working,
-                pair.failed,
-            ] {
-                let colour = ink_at(tier, colour);
-                if !page.contains(&colour) && !pair_only.contains(&colour) {
-                    pair_only.push(colour);
-                }
+    let set = SHEET.surfaces;
+    for pair in [set.chrome, set.raised, set.selection] {
+        for colour in [
+            pair.text,
+            pair.muted,
+            pair.question,
+            pair.working,
+            pair.failed,
+        ] {
+            let colour = ink_at(tier, colour);
+            if !page.contains(&colour) && !pair_only.contains(&colour) {
+                pair_only.push(colour);
             }
         }
     }
@@ -3406,8 +3332,6 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
 fn surface_inks(tier: Tier) -> Vec<Color> {
     let inks = SHEET.colors;
     let mut surface: Vec<Color> = [
-        inks.tile_ink,
-        inks.tile_band,
         inks.code,
         inks.keyword,
         inks.literal,
@@ -3419,36 +3343,18 @@ fn surface_inks(tier: Tier) -> Vec<Color> {
     .into_iter()
     .map(|colour| ink_at(tier, colour))
     .collect();
-    // A theme sheet carries its own accent and tab pair, which the keys on the status bar and the
-    // active tab's chip draw whichever theme is shown or previewed.
-    for sheet in [
-        &bots_tui::style::sheet::DARK,
-        &bots_tui::style::sheet::LIGHT,
-    ] {
+    let set = SHEET.surfaces;
+    for pair in [set.chrome, set.raised, set.selection] {
         for colour in [
-            sheet.colors.accent,
-            sheet.colors.tab_ink,
-            sheet.colors.tab_fill,
+            pair.text,
+            pair.muted,
+            pair.question,
+            pair.working,
+            pair.failed,
         ] {
             let colour = ink_at(tier, colour);
             if !surface.contains(&colour) {
                 surface.push(colour);
-            }
-        }
-    }
-    for set in [SHEET.surfaces.dark, SHEET.surfaces.light] {
-        for pair in [set.chrome, set.raised, set.selection] {
-            for colour in [
-                pair.text,
-                pair.muted,
-                pair.question,
-                pair.working,
-                pair.failed,
-            ] {
-                let colour = ink_at(tier, colour);
-                if !surface.contains(&colour) {
-                    surface.push(colour);
-                }
             }
         }
     }

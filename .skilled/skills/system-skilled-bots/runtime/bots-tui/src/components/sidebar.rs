@@ -152,9 +152,6 @@ fn tile(look: &Look, label: &str, marked: bool) -> Span<'static> {
     if !marked {
         return Span::styled(text, look.role(|roles| roles.tile));
     }
-    if look.filled(|roles| roles.tile_selected) {
-        return Span::styled(text, look.role(|roles| roles.tile_selected));
-    }
     // The bracket has no band to carry the label, so the row's ink takes the sheet's one weight
     // for text the screen points at, and the label reads apart without a colour. A sheet that
     // never bands the row draws it in the picked ink too.
@@ -486,70 +483,6 @@ pub fn sidebar_lines_with_tiles(
     lines
 }
 
-/// The compact column: one line per bot in attention order, its tile and its state glyph, and
-/// where the bots outnumber the rows, the bots that fit and then the count of the rest.
-///
-/// The column has no room for a name, so the tile names the bot and the glyph says what it asks
-/// for: a waiting item, a run at work, a failed run or a bot that never ran. The bot the main pane
-/// draws stands on the selection band, as it does in the full column.
-pub fn compact_lines(
-    state: &State,
-    look: &Look,
-    shown: Option<&str>,
-    rows: usize,
-) -> Vec<Line<'static>> {
-    let bots = bot_rows(state);
-    let banded = look.on(Surface::Selection);
-    let drawn = if bots.len() <= rows {
-        bots.len()
-    } else {
-        rows.saturating_sub(1)
-    };
-    // The tile names the bot as the screen does, so an alias is told apart from the other shown
-    // names and not from the ids it hides.
-    let displayed: Vec<String> = bots
-        .iter()
-        .map(|row| bot_name(state, &row.bot_id))
-        .collect();
-    let names: Vec<&str> = displayed.iter().map(String::as_str).collect();
-    let labels = tile_labels(&names);
-    let mut lines: Vec<Line<'static>> = bots
-        .iter()
-        .zip(labels.iter())
-        .take(drawn)
-        .map(|(row, label)| {
-            let marked = shown == Some(row.bot_id.as_str());
-            let look = if marked { &banded } else { look };
-            let news = news(state, row);
-            let mut spans = vec![tile(look, label, marked)];
-            match news_mark(look, &news) {
-                Some(mark) => spans.push(mark),
-                None => spans.push(Span::raw(" ")),
-            }
-            Line::from(spans)
-        })
-        .collect();
-    if drawn < bots.len() {
-        lines.push(Line::styled(
-            format!("+{}", bots.len() - drawn),
-            look.role(|roles| roles.row_meta),
-        ));
-    }
-    lines.truncate(rows);
-    lines
-}
-
-/// The bot whose line stands at one row of the compact column, absent on its count line.
-pub fn compact_bot_at(state: &State, rows: usize, index: usize) -> Option<String> {
-    let bots = bot_rows(state);
-    let drawn = if bots.len() <= rows {
-        bots.len()
-    } else {
-        rows.saturating_sub(1)
-    };
-    (index < drawn).then(|| bots[index].bot_id.clone())
-}
-
 /// The bot whose line stands at one row of a column `rows` tall, read with the forms the column
 /// draws in, absent on the count, a blank or the overflow line.
 pub fn bot_at(state: &State, rows: usize, index: usize) -> Option<String> {
@@ -584,7 +517,7 @@ mod tests {
     };
     use crate::state::Remote;
     use crate::style::look::Tier;
-    use crate::style::sheet::{LIGHT, SHEET};
+    use crate::style::sheet::SHEET;
 
     /// The glyph of an item waiting on an answer.
     const NEEDS_YOU: &str = "?";
@@ -838,34 +771,6 @@ mod tests {
             "no other bot stands on a band"
         );
         assert_eq!(lines[3].spans[0].style, look.role(|roles| roles.tile));
-    }
-
-    /// The shown bot's tile is the one filled tile in the column on the boxed light page, and every
-    /// other tile is a quiet letter, so the column reads as names with one marked row.
-    #[test]
-    fn the_mark_names_the_bot_the_pane_draws() {
-        let state = mockup_state();
-        let look = Look::new(&LIGHT, Tier::C256, false, false);
-        let banded = look.on(Surface::Selection);
-        let lines = sidebar_lines(&state, &look, Some("hello"), 29, 12);
-        assert_eq!(lines[0].spans[0].content.as_ref(), " H ");
-        assert_eq!(
-            lines[0].spans[0].style,
-            banded.role(|roles| roles.tile_selected)
-        );
-        assert_eq!(lines[6].spans[0].style, look.role(|roles| roles.tile));
-        // The shown bot's lines stand on the selection band, so its marks keep their hue on it.
-        assert_eq!(
-            lines[1].spans[1].style,
-            banded.role(|roles| roles.mark_needs_you)
-        );
-
-        let unmarked = sidebar_lines(&state, &look, None, 29, 12);
-        assert!(unmarked.iter().all(|line| {
-            line.spans
-                .first()
-                .is_none_or(|span| span.style != banded.role(|roles| roles.tile_selected))
-        }));
     }
 
     /// The first rule: an open item draws its question, more than one draws their count, and the

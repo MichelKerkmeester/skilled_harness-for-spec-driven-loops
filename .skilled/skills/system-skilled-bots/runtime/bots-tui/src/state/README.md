@@ -18,7 +18,7 @@ version: 1.0.1.0
 
 Nothing in the folder draws a cell, starts a child process or changes a terminal mode. A function here takes the state or a payload and returns a value, a key or a line list. `update/` changes the state, `layout/` measures with it and `components/` and `screens/` draw it. The one exception is `history_preview`, which writes the match a reverse search shows into the draft and is crate-visible only.
 
-The folder holds no look. It names the chosen theme but no colour, weight, border or glyph, and the sizes it compares with come from `style::metrics`. The crate modules this folder may name are `ids`, `model`, `keys`, `text`, `style` and `clipboard`, as the import table in `tests/architecture.rs` has it. `style` is read for `look::ThemeName` and for `metrics`. `clipboard` is read for the `Copied` message. The same table allows this folder only `ratatui::layout`, for the `Rect` a selection keeps, and the folder measures text with `unicode_width`. `chat.rs` reads a refusal with `serde_json`.
+The folder holds no look. It names no colour, weight, border or glyph, and the sizes it compares with come from `style::metrics`. The crate modules this folder may name are `ids`, `model`, `keys`, `text`, `style` and `clipboard`, as the import table in `tests/architecture.rs` has it. `style` is read for `metrics`. `clipboard` is read for the `Copied` message. The same table allows this folder only `ratatui::layout`, for the `Rect` a selection keeps, and the folder measures text with `unicode_width`. `chat.rs` reads a refusal with `serde_json`.
 
 ---
 
@@ -35,7 +35,7 @@ state/
 ├── identity.rs # a bot's alias, a conversation's title and the rename prompt
 ├── messages.rs # the messages, the effects and the replies
 ├── overlay.rs  # the answer panel's data, rows and grant expiry
-├── palette.rs  # the command menu, its entries and the theme list
+├── palette.rs  # the command menu and its entries
 ├── rows.rs     # the list filters, activity keys and the filtered view
 ├── status.rs   # the status line, outcome marks, toasts and counts
 └── README.md
@@ -56,7 +56,7 @@ state/
 | `identity.rs` | `RenamePrompt`, `trusted_aliases`, `rebuild_aliases`, `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title`, `shown_title` |
 | `messages.rs` | `Msg`, `Read`, `Payload`, `AnswerOk`, `ReadError`, `AnswerError`, `ChatOk`, `ChatError`, `FailKind`, `Effect`, `Scope`, `Verb`, `Verb::word` |
 | `overlay.rs` | `GRANT_HOURS`, `Overlay`, `OverlayView`, `Phase`, `grant_expiry`, `ListRow`, `list_rows`, `row_label` |
-| `palette.rs` | `Palette`, `ThemeList`, `Command`, `MenuEntry`, `theme_choices`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `initials_at` |
+| `palette.rs` | `Palette`, `Command`, `MenuEntry`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `initials_at` |
 | `rows.rs` | `ActivityKey`, `tab_filter`, `filtered_view`, `activity_key` |
 | `status.rs` | `FINISHED_MS`, `Finished`, `Announced`, `Toast`, `TOAST_MS`, `StatusLine`, `Source`, `Outcome`, `AnsweredRow`, `is_notice`, `read_failure_text`, `open_count`, `bot_count`, `working_count`, `finished_run`, `spinner_moving`, `first_run` |
 
@@ -80,7 +80,7 @@ A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON
 
 ### The key questions and the exit hint
 
-`context_stack` returns the contexts the key table resolves against, front first. `stack_of` orders them: the too-small screen alone, then the overlay, the palette, the help panel, the health page, the theme list, the detail page and finally the active tab's contexts. The Inbox tab adds `Inbox` and `List`. Activity and Routines add `Main` and `List`. Chat adds `Main` at rest or `Chat` while typing or picking.
+`context_stack` returns the contexts the key table resolves against, front first. `stack_of` orders them: the too-small screen alone, then the overlay, the palette, the help panel, the health page, the detail page and finally the active tab's contexts. The Inbox tab adds `Inbox` and `List`. Activity and Routines add `Main` and `List`. Chat adds `Main` at rest or `Chat` while typing or picking.
 
 `cond` returns the `Cond` facts a row reads. It covers the tab, the prompt's phase and the chat draft, and it gates the chat facts on no overlay and no palette holding the keys. `detail_open` counts the Chat fields panel as the open detail, `selected_row` reads the active list's selection and `chat_fields_open` asks for the Chat tab's docked fields.
 
@@ -94,7 +94,7 @@ A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON
 
 `Overlay` captures the item id, its options and the item as it stood on open, and `Phase` is `Idle`, `Typing`, `Sending`, `Refused` or `Gone`. `OverlayView` keeps the cursor, the first shown line, the grant confirm flag and the killed text. `list_rows` builds the numbered rows a prompt draws: the approve, grant, deny and type rows of a decision, or one choice row per option, deny and type. The grant row appears only on a decision item that carries a grant of another kind, and never while the prompt types. `row_label` names the bot as it is given, `<alias> (<id>)` from the panel, and writes the end of a standing grant in the reader's zone, and `grant_expiry` is `GRANT_HOURS` past the tick time.
 
-`Palette` keeps the filter, the selected entry, the scroll, the confirm the menu waits on and whether a move armed the first row. `palette_listed` builds the entries where the menu opened, ranks word-start matches above matches inside a word and leaves out the keys that open the menu or exit. `palette_armed` reports whether `Enter` runs a row. `theme_choices` offers all four themes, or Mono alone while colour is off. `Help` holds the panel's scroll, `help_groups` builds the groups its opening context and its modes draw, and `help_lines` wraps each key with its description.
+`Palette` keeps the filter, the selected entry, the scroll, the confirm the menu waits on and whether a move armed the first row. `palette_listed` builds the entries where the menu opened, ranks word-start matches above matches inside a word and leaves out the keys that open the menu or exit. `palette_armed` reports whether `Enter` runs a row. `Help` holds the panel's scroll, `help_groups` builds the groups its opening context and its modes draw, and `help_lines` wraps each key with its description.
 
 `rows.rs` owns the filters and the selection keys. `filtered_view` clones the state with every list payload narrowed to rows whose bot id contains that tab's filter, and `activity_key` builds a run key or a slot key so the selection follows a run as it moves between groups.
 
@@ -109,8 +109,8 @@ A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON
 | Boundary | Rule |
 |---|---|
 | Drawing | No file draws a cell, names a widget or takes a `Frame`. A function returns a value, a key or a line list. |
-| Style | The folder names no colour, weight, border or glyph. `style::look` gives it the theme name and `style::metrics` the sizes it compares with. |
-| Imports | The crate modules this folder may name are `ids`, `model`, `keys`, `text`, `style` and `clipboard`, and `tests/architecture.rs` holds that row. `style` supplies `look::ThemeName` and `metrics`. From `ratatui` it takes only `layout::Rect`. |
+| Style | The folder names no colour, weight, border or glyph. `style::metrics` gives it the sizes it compares with. |
+| Imports | The crate modules this folder may name are `ids`, `model`, `keys`, `text`, `style` and `clipboard`, and `tests/architecture.rs` holds that row. `style` supplies `metrics`. From `ratatui` it takes only `layout::Rect`. |
 | Direction | `update/`, `layout/`, `components/` and `screens/` read this folder, and it reads none of them. The state is the base both the reducer and the frame share. |
 | Mutation | Every function reads the state and returns a value, except `history_preview`, which writes the previewed history line into the draft. |
 | Payloads | `messages.rs` holds the wire payload variants and the reply types. Parsing a payload belongs to `cli/`, and storing one belongs to `update/`. |

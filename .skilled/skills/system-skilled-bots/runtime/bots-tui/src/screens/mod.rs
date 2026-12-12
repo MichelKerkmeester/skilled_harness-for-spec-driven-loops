@@ -55,11 +55,8 @@ pub fn draw(frame: &mut Frame, state: &State, opts: &Options) {
     if state.size == Size::default() {
         return;
     }
-    let theme = drawn_theme(state, opts);
-    let aligned = aligned(state, &theme);
-    let state: &State = &aligned;
-    let mut theme = theme;
-    theme.titled = crate::layout::frame::titles_rows(theme.look().ruled(), area.height);
+    let mut theme = drawn_theme(state, opts);
+    theme.titled = crate::layout::frame::titles_rows(area.height);
     if area.width < MIN_COLS || area.height < MIN_ROWS {
         too_small::draw(frame, area, &theme.look());
     } else {
@@ -75,50 +72,16 @@ pub fn draw(frame: &mut Frame, state: &State, opts: &Options) {
     skip_covered_columns(frame, area);
 }
 
-/// The theme a frame draws in: the options' theme on the page the terminal reported, the side a
-/// live report picked, and the theme picked from the list over either.
-pub fn drawn_theme(state: &State, opts: &Options) -> Theme {
-    let mut theme = Theme::new(opts);
-    // A scheme the terminal reported while the screen runs picks the side the frame draws on, so a
-    // switch between light and dark is followed at once. The start-up page stays where it lies on
-    // that side, and the side's fixed pairs stand in where it does not.
-    if let Some(dark) = state.live_dark {
-        let polarity = match dark {
-            true => crate::style::look::Polarity::Dark,
-            false => crate::style::look::Polarity::Light,
-        };
-        theme.ground = crate::style::look::Ground {
-            polarity,
-            page: theme
-                .ground
-                .page
-                .filter(|page| crate::style::look::polarity_of(*page) == polarity),
-        };
-    }
-    // A theme picked from the list replaces the one the screen opened with, and a forced mono
-    // still wins over either.
-    if let Some(name) = state.theme {
-        theme = theme.with_name(name);
-    }
-    theme
+/// The theme a frame draws in: the options' theme. The state holds no theme of its own, so a
+/// test that passes its own options draws the frame the screen would.
+pub fn drawn_theme(_state: &State, opts: &Options) -> Theme {
+    Theme::new(opts)
 }
 
-/// The state a frame lays out from, holding the theme and the page the frame draws in.
-///
-/// The keys measure the frame from the state, so the screen keeps the theme it opened in and the
-/// page the terminal reported there, and the two agree on every frame the screen draws. A caller
-/// that draws a theme the state never heard of, as a test that passes its own options does, gets
-/// a copy told the drawn theme, so the frame it lays out is the one that theme draws.
-pub fn aligned<'s>(state: &'s State, theme: &Theme) -> std::borrow::Cow<'s, State> {
-    if state.ruled() == theme.look().ruled() {
-        return std::borrow::Cow::Borrowed(state);
-    }
-    let mut told = state.clone();
-    if told.theme.is_none() {
-        told.launch_theme = theme.name;
-    }
-    told.live_dark = Some(theme.ground.polarity == crate::style::look::Polarity::Dark);
-    std::borrow::Cow::Owned(told)
+/// The state a frame lays out from. Every frame draws the one dark look the keys measure, so the
+/// state stands as it is.
+pub fn aligned<'s>(state: &'s State, _theme: &Theme) -> std::borrow::Cow<'s, State> {
+    std::borrow::Cow::Borrowed(state)
 }
 
 /// Patches every transcript cell that draws the transcript search's text, case aside, with the
@@ -200,7 +163,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     );
     footer_keys::draw(frame, b.footer, state, &look, &status);
     let split = split_body(b.body, state.column_width());
-    // A ruled look lays the rule under the tab strip across the whole width before the panes,
+    // The frame lays the rule under the tab strip across the whole width before the panes,
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
     let kept = crate::layout::palette::pane(state, overlay::split(split.main, state).0);
     if look.titles_rows() {
@@ -248,12 +211,9 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         None => main,
     };
     body::draw(frame, main, state, theme);
-    // A panel docked under the panes opens on its own rule, so on a ruled look the panes' bottom
-    // rule gives way to it rather than stand as a second line right above it.
-    if look.ruled()
-        && main.bottom() < split.main.bottom()
-        && main.height >= crate::layout::pane::RULED_FROM_ROWS
-    {
+    // A panel docked under the panes opens on its own rule, so the panes' bottom rule gives way
+    // to it rather than stand as a second line right above it.
+    if main.bottom() < split.main.bottom() && main.height >= crate::layout::pane::RULED_FROM_ROWS {
         let row = Rect::new(main.x, main.bottom().saturating_sub(1), main.width, 1);
         frame.render_widget(Clear, row);
     }
@@ -270,9 +230,6 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     if state.health.is_some() {
         crate::components::health_page::draw_health(frame, panels, state, &look);
     }
-    if state.themes.is_some() {
-        crate::components::theme_list::draw_themes(frame, panels, state, &look);
-    }
     if let Some(lines) = fields {
         draw_chat_fields(frame, fields_main, lines, &look);
     }
@@ -284,11 +241,11 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     }
 }
 
-/// Draws the rule a ruled look lays across the body's first row, under the tab strip. A boxed look
-/// and a body too short for a rule above and below a row of text draw none. The rule above the
+/// Draws the rule the frame lays across the body's first row, under the tab strip. A body too short
+/// for a rule above and below a row of text draws none. The rule above the
 /// status bar is laid once every panel has drawn, by `frame_rule_again`.
 fn frame_rules(frame: &mut Frame, body: Rect, look: &Look) {
-    if !look.ruled() || body.height < crate::layout::pane::RULED_FROM_ROWS {
+    if body.height < crate::layout::pane::RULED_FROM_ROWS {
         return;
     }
     let line = Line::styled(
@@ -301,11 +258,11 @@ fn frame_rules(frame: &mut Frame, body: Rect, look: &Look) {
         .set_line(body.x, body.y, &line, body.width);
 }
 
-/// Lays the rule above the status bar on a ruled look, once every panel has drawn, when the body's
+/// Lays the rule above the status bar once every panel has drawn, when the body's
 /// last row holds nothing but rule cells and blanks. A row a pane or a panel wrote words on is left
 /// as it was drawn, so a rule never runs between two words.
 fn frame_rule_again(frame: &mut Frame, body: Rect, look: &Look) {
-    if !look.ruled() || body.height < crate::layout::pane::RULED_FROM_ROWS {
+    if body.height < crate::layout::pane::RULED_FROM_ROWS {
         return;
     }
     let rule = look.glyph(|glyphs| glyphs.rule);
@@ -416,25 +373,11 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     // The column stands open on the page, its own cells where a box once stood, behind one thin
     // rule at its right edge that sets it off from the pane beside it on every tab.
     divider(frame, pane, look);
-    // The compact column is too narrow for a title or a name: it holds a tile and a state glyph
-    // for each bot, with no blank column inside its edges.
-    if state.compact_column() {
-        let area = crate::layout::pane::compact_inset(pane);
-        let lines = sidebar::compact_lines(
-            state,
-            look,
-            crate::state::shown_bot(state),
-            usize::from(area.height),
-        );
-        crate::components::pane_frame::band(frame, area, &lines, look);
-        frame.render_widget(Paragraph::new(lines), area);
-        return;
-    }
     let area = crate::layout::pane::inset(pane);
     // The column never holds the keys, and its count names it on its first row, in the text's
     // own columns, where a box's title stood.
-    // A titled frame names the column on its own first row, and a ruled one sets the count on the
-    // rule under the tab strip, a blank at each side of it.
+    // A titled frame names the column on its own first row, and a shorter one sets the count on
+    // the rule under the tab strip, a blank at each side of it.
     if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.titles_rows() {
         let caption = rule::caption_line(
             usize::from(area.width),
@@ -445,7 +388,7 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
         frame
             .buffer_mut()
             .set_line(area.x, pane.y, &caption, area.width);
-    } else if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.ruled() {
+    } else if pane.height >= crate::layout::pane::RULED_FROM_ROWS {
         rule::title_on_rule(
             frame,
             (area.x, pane.y),
@@ -454,16 +397,6 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
             false,
             look,
         );
-    } else if pane.height >= crate::layout::pane::RULED_FROM_ROWS {
-        let caption = rule::caption_line(
-            usize::from(area.width),
-            &sidebar::title(state, look),
-            false,
-            look,
-        );
-        frame
-            .buffer_mut()
-            .set_line(area.x, pane.y, &caption, area.width);
     }
     // The shell's own column keeps every tile, because the design names a bot by it wherever the
     // column has the width to spend on one.
@@ -480,12 +413,12 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
 }
 
 /// Draws the thin rule down the right edge of the bots column, in the divider's quiet role. A
-/// ruled look stops it short of the rules above and below the body, which it never crosses.
+/// column tall enough for the body's rules stops it short of them, which it never crosses.
 fn divider(frame: &mut Frame, pane: Rect, look: &Look) {
     let Some(column) = pane.right().checked_sub(1) else {
         return;
     };
-    if look.ruled() && pane.height >= crate::layout::pane::RULED_FROM_ROWS {
+    if pane.height >= crate::layout::pane::RULED_FROM_ROWS {
         crate::components::pane_frame::column_rule(frame, column, pane, look);
         return;
     }
@@ -658,21 +591,6 @@ mod tests {
             ..Options::default()
         };
         assert_eq!(rows_with(&state, &ascii, 80, 24)[1], "-".repeat(80));
-    }
-
-    /// The light page keeps the pane's rounded rule one column in from each edge, so the boxed
-    /// frame is the light theme's alone.
-    #[test]
-    fn the_light_page_keeps_the_rounded_rule() {
-        let state = sized(80, 24);
-        let light = Options {
-            theme: crate::style::look::ThemeName::Light,
-            ..Options::default()
-        };
-        assert_eq!(
-            rows_with(&state, &light, 80, 24)[1],
-            format!(" \u{256d}{}\u{256e} ", "\u{2500}".repeat(76))
-        );
     }
 
     /// A state that has seen one resize and whose status read names two bots, so the frame draws
