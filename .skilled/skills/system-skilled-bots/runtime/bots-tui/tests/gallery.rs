@@ -47,9 +47,10 @@ use ratatui::Frame;
 use ratatui::Terminal;
 
 use bots_tui::style::look::{
-    idx, BorderKind, Borders, Colour, Glyph, Glyphs, Inks, Look, Role, Roles, Sheet, Spacing, Tier,
+    idx, BorderKind, Borders, Colour, Glyph, Glyphs, Inks, Look, Role, Roles, Sheet, Spacing,
+    Structure, Tier,
 };
-use bots_tui::style::sheet::SHEET;
+use bots_tui::style::sheet::{LIGHT, SHEET};
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CONSTANTS
@@ -281,7 +282,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-fn every_ink() -> [Line<Colour, Inks>; 21] {
+fn every_ink() -> [Line<Colour, Inks>; 24] {
     let Inks {
         text,
         dim,
@@ -304,8 +305,11 @@ fn every_ink() -> [Line<Colour, Inks>; 21] {
         added,
         tab_ink,
         tab_fill,
+        rule,
+        dash,
+        band,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 21] = [
+    let lines: [Line<Colour, Inks>; 24] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -327,13 +331,16 @@ fn every_ink() -> [Line<Colour, Inks>; 21] {
         ("added", added, |inks| &mut inks.added),
         ("tab_ink", tab_ink, |inks| &mut inks.tab_ink),
         ("tab_fill", tab_fill, |inks| &mut inks.tab_fill),
+        ("rule", rule, |inks| &mut inks.rule),
+        ("dash", dash, |inks| &mut inks.dash),
+        ("band", band, |inks| &mut inks.band),
     ];
     pick_reaches(&lines, SHEET.colors);
     lines
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 60] {
+fn every_role() -> [Line<Role, Roles>; 64] {
     let Roles {
         app_title,
         flag_failed,
@@ -395,8 +402,12 @@ fn every_role() -> [Line<Role, Roles>; 60] {
         code_number,
         code_added,
         code_removed,
+        row_picked,
+        turn_band,
+        panel_dash,
+        working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 60] = [
+    let lines: [Line<Role, Roles>; 64] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -499,13 +510,19 @@ fn every_role() -> [Line<Role, Roles>; 60] {
         ("code_removed", code_removed, |roles| {
             &mut roles.code_removed
         }),
+        ("row_picked", row_picked, |roles| &mut roles.row_picked),
+        ("turn_band", turn_band, |roles| &mut roles.turn_band),
+        ("panel_dash", panel_dash, |roles| &mut roles.panel_dash),
+        ("working_verb", working_verb, |roles| {
+            &mut roles.working_verb
+        }),
     ];
     pick_reaches(&lines, SHEET.roles);
     lines
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 33] {
     let Glyphs {
         needs_you,
         working,
@@ -538,8 +555,10 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
         corner_bottom_right,
         bot,
         branch,
+        turn_mark,
+        dash,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 31] = [
+    let lines: [Line<Glyph, Glyphs>; 33] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -583,6 +602,8 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 31] {
         }),
         ("bot", bot, |glyphs| &mut glyphs.bot),
         ("branch", branch, |glyphs| &mut glyphs.branch),
+        ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
+        ("dash", dash, |glyphs| &mut glyphs.dash),
     ];
     pick_reaches(&lines, SHEET.glyphs);
     lines
@@ -606,14 +627,14 @@ fn every_spacing() -> [Line<usize, Spacing>; 2] {
     lines
 }
 
-/// Every key of the sheet with a copy of it that a drawn frame can show, one copy per key.
+/// Every key of the sheet with a copy of `base` that a drawn frame can show, one copy per key.
 ///
 /// A copy moves one line only, so a cell that moves with it is a cell that reads that line.
-fn every_key() -> Vec<Key> {
+fn every_key(base: Sheet) -> Vec<Key> {
     let mut keys: Vec<Key> = Vec::new();
 
     for (name, _, pick) in every_ink() {
-        let mut sheet = SHEET;
+        let mut sheet = base;
         *pick(&mut sheet.colors) = idx(201);
         keys.push(Key {
             name: format!("ink {name}"),
@@ -623,7 +644,7 @@ fn every_key() -> Vec<Key> {
     }
 
     for (name, _, pick) in every_role() {
-        let mut sheet = SHEET;
+        let mut sheet = base;
         let role = pick(&mut sheet.roles);
         // A role that is already italic would not move under italic, so it takes reverse video.
         role.weights |= if role.weights.contains(Modifier::ITALIC) {
@@ -639,7 +660,7 @@ fn every_key() -> Vec<Key> {
     }
 
     for (name, _, pick) in every_glyph() {
-        let mut glyph_sheet = SHEET;
+        let mut glyph_sheet = base;
         pick(&mut glyph_sheet.glyphs).glyph = "Z";
         keys.push(Key {
             name: format!("glyph {name}"),
@@ -649,7 +670,7 @@ fn every_key() -> Vec<Key> {
 
         // The ellipsis stands for cut text, so its stand-in is the three dots `clip` measures.
         let stand_in = if name == "ellipsis" { "ZZZ" } else { "Z" };
-        let mut stand_in_sheet = SHEET;
+        let mut stand_in_sheet = base;
         pick(&mut stand_in_sheet.glyphs).stand_in = stand_in;
         keys.push(Key {
             name: format!("stand-in {name}"),
@@ -659,7 +680,7 @@ fn every_key() -> Vec<Key> {
     }
 
     for (name, _, pick) in every_spacing() {
-        let mut sheet = SHEET;
+        let mut sheet = base;
         *pick(&mut sheet.spacing) += 3;
         keys.push(Key {
             name: format!("spacing {name}"),
@@ -673,6 +694,12 @@ fn every_key() -> Vec<Key> {
     let Borders { panel } = SHEET.borders;
     match panel {
         BorderKind::Plain => {}
+    }
+    // The two frames are proved apart by the two bases the key sweep draws, the ruled dark sheet
+    // and the boxed light one, so neither needs a copy here. The match names both, so a third
+    // frame does not compile until it is drawn.
+    match SHEET.structure {
+        Structure::Boxed | Structure::Ruled => {}
     }
 
     keys
@@ -846,32 +873,48 @@ fn every_state_draws() {
 /// The three tiers are swept because a value can be resolved at one and hidden at another: the
 /// 16-colour tier leaves the tile's band to the terminal and draws the stand-in beside it, so a
 /// role that only the richer tiers resolve would read as a key nothing draws.
+///
+/// The keys are moved on both frames, the ruled dark sheet and the boxed light one, because each
+/// frame reads keys the other never draws: a corner exists only on a box and the band behind the
+/// operator's turn only on the ruled page. A key reaches a cell when either frame draws it.
 #[test]
 fn every_key_reaches_a_cell() {
     let entries = all();
-    let plain: Vec<Vec<Buffer>> = TIERS
-        .iter()
-        .map(|tier| draw_all(&entries, &look_at(*tier, false)))
-        .collect();
-    let ascii: Vec<Vec<Buffer>> = TIERS
-        .iter()
-        .map(|tier| draw_all(&entries, &look_at(*tier, true)))
-        .collect();
-    let mut missing: Vec<String> = Vec::new();
-
-    for key in every_key() {
-        let moved = TIERS.iter().enumerate().any(|(at, tier)| {
-            let look = Look::new(Box::leak(Box::new(key.sheet)), *tier, false, key.ascii);
-            let before = if key.ascii { &ascii[at] } else { &plain[at] };
-            entries
-                .iter()
-                .enumerate()
-                .any(|(index, entry)| draw_entry(entry, &look) != before[index])
-        });
-        if !moved {
-            missing.push(key.name);
+    let mut reached: Vec<String> = Vec::new();
+    let mut names: Vec<String> = Vec::new();
+    for base in [&SHEET, &LIGHT] {
+        let plain: Vec<Vec<Buffer>> = TIERS
+            .iter()
+            .map(|tier| draw_all(&entries, &Look::new(base, *tier, false, false)))
+            .collect();
+        let ascii: Vec<Vec<Buffer>> = TIERS
+            .iter()
+            .map(|tier| draw_all(&entries, &Look::new(base, *tier, false, true)))
+            .collect();
+        for key in every_key(*base) {
+            if !names.contains(&key.name) {
+                names.push(key.name.clone());
+            }
+            if reached.contains(&key.name) {
+                continue;
+            }
+            let moved = TIERS.iter().enumerate().any(|(at, tier)| {
+                let look = Look::new(Box::leak(Box::new(key.sheet)), *tier, false, key.ascii);
+                let before = if key.ascii { &ascii[at] } else { &plain[at] };
+                entries
+                    .iter()
+                    .enumerate()
+                    .any(|(index, entry)| draw_entry(entry, &look) != before[index])
+            });
+            if moved {
+                reached.push(key.name);
+            }
         }
     }
+    let missing: Vec<String> = names
+        .into_iter()
+        .filter(|name| !reached.contains(name))
+        .collect();
 
     assert!(
         missing.is_empty(),

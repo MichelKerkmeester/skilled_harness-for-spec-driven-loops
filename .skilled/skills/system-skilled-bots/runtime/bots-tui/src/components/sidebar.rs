@@ -156,8 +156,11 @@ fn tile(look: &Look, label: &str, marked: bool) -> Span<'static> {
         return Span::styled(text, look.role(|roles| roles.tile_selected));
     }
     // The bracket has no band to carry the label, so the row's ink takes the sheet's one weight
-    // for text the screen points at, and the label reads apart without a colour.
-    let weight = look.role(|roles| roles.row_selected);
+    // for text the screen points at, and the label reads apart without a colour. A sheet that
+    // never bands the row draws it in the picked ink too.
+    let weight = look
+        .role(|roles| roles.row_selected)
+        .patch(look.role(|roles| roles.row_picked));
     let text = if label.chars().count() > 1 {
         text
     } else {
@@ -306,7 +309,14 @@ fn first_line(
         spans.push(tile(look, &first_letter(shown_name), marked));
     }
     spans.push(Span::raw(" "));
-    spans.push(Span::styled(name.clone(), look.role(|roles| roles.row)));
+    // The shown bot's name takes the picked ink, which a sheet that bands the row leaves alone.
+    let name_style = match marked {
+        true => look
+            .role(|roles| roles.row)
+            .patch(look.role(|roles| roles.row_picked)),
+        false => look.role(|roles| roles.row),
+    };
+    spans.push(Span::styled(name.clone(), name_style));
     let mut name_width = UnicodeWidthStr::width(name.as_str());
     if let Some(mark) = news_mark(look, news) {
         spans.push(Span::raw(" "));
@@ -574,7 +584,7 @@ mod tests {
     };
     use crate::state::Remote;
     use crate::style::look::Tier;
-    use crate::style::sheet::SHEET;
+    use crate::style::sheet::{LIGHT, SHEET};
 
     /// The glyph of an item waiting on an answer.
     const NEEDS_YOU: &str = "\u{25cf}";
@@ -764,7 +774,7 @@ mod tests {
         assert_eq!(
             column,
             vec![
-                format!(" H  hello {NEEDS_YOU}            7d ago"),
+                format!("[H] hello {NEEDS_YOU}            7d ago"),
                 format!("    {NEEDS_YOU} Ship the release?      "),
                 "                             ".to_string(),
                 format!(" D  digest {NEEDS_YOU}           7d ago"),
@@ -800,12 +810,34 @@ mod tests {
         );
     }
 
-    /// The shown bot's tile is the one filled tile in the column, and every other tile is a quiet
-    /// letter, so the column reads as names with one marked row.
+    /// On the dark page no band marks the shown bot: its tile is bracketed and it and the name take
+    /// the picked ink, and every other tile stays a quiet letter.
+    #[test]
+    fn the_shown_bot_takes_the_picked_ink_with_no_band_on_the_dark_page() {
+        let state = mockup_state();
+        let look = look_at(Tier::C256, false);
+        let lines = sidebar_lines(&state, &look, Some("hello"), 29, 12);
+        let picked = look.role(|roles| roles.row_picked).fg;
+        assert_eq!(lines[0].spans[0].content.as_ref(), "[H]");
+        assert_eq!(lines[0].spans[0].style.fg, picked, "the tile");
+        assert_eq!(lines[0].spans[2].content.as_ref(), "hello");
+        assert_eq!(lines[0].spans[2].style.fg, picked, "the name");
+        assert!(
+            lines
+                .iter()
+                .flat_map(|line| line.spans.iter())
+                .all(|span| span.style.bg.is_none()),
+            "no cell of the column stands on a band"
+        );
+        assert_eq!(lines[3].spans[0].style, look.role(|roles| roles.tile));
+    }
+
+    /// The shown bot's tile is the one filled tile in the column on the boxed light page, and every
+    /// other tile is a quiet letter, so the column reads as names with one marked row.
     #[test]
     fn the_mark_names_the_bot_the_pane_draws() {
         let state = mockup_state();
-        let look = look_at(Tier::C256, false);
+        let look = Look::new(&LIGHT, Tier::C256, false, false);
         let banded = look.on(Surface::Selection);
         let lines = sidebar_lines(&state, &look, Some("hello"), 29, 12);
         assert_eq!(lines[0].spans[0].content.as_ref(), " H ");

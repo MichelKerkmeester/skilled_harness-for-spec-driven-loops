@@ -97,7 +97,10 @@ pub fn inbox_row_line(state: &State, look: &Look, item: &InboxItem, width: usize
     };
     // The selection adds weight to the focus mark and to the question alone, so the row needs no
     // reverse video and the age keeps the muted role it has on every other row.
-    let over = text.patch(look.role(|roles| roles.row_band));
+    // Where no band marks the row, the picked ink names it as well.
+    let over = text
+        .patch(look.role(|roles| roles.row_band))
+        .patch(look.role(|roles| roles.row_picked));
     let focus = if selected {
         format!("{} ", look.glyph(|glyphs| glyphs.focus_mark))
     } else {

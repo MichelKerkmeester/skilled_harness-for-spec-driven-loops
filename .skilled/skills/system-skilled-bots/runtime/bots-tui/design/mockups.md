@@ -87,28 +87,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Activity · 2 need you · 1 working · 1 failed ─────────────────────────────╮
- │ Needs you 2                                                                │
- │ ❯ ● hello                                                           2m ago │
- │     Ship the release?                                                      │
- │   ● digest                                                          9m ago │
- │     Which channel?                                                         │
- │                                                                            │
- │ Working 1                                                                  │
- │   ◑ nightly-report                                                     24s │
- │                                                                            │
- │ ▸ Scheduled 2                                                              │
- │ ▸ Done 1                                                                   │
- │ ▸ Stopped 1                                                                │
- │                                                                            │
- │ Failed 1                                                                   │
- │   ✗ nightly-report                                                  4m ago │
- │                                                                            │
- │ ▸ Recurring 2                                                              │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Activity · 2 need you · 1 working · 1 failed ────────────────────────────────
+   Needs you 2
+   ❯ ● hello                                                           2m ago
+       Ship the release?
+     ● digest                                                          9m ago
+       Which channel?
+
+   Working 1
+     ◑ nightly-report                                                     24s
+
+   ▸ Scheduled 2
+   ▸ Done 1
+   ▸ Stopped 1
+
+   Failed 1
+     ✗ nightly-report                                                  4m ago
+
+   ▸ Recurring 2
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter answer   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -116,44 +116,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Activity · 2 need you · 1 working · 1 failed ──────╮ ╭─ hello · 1 needs you ───────────────────────────────╮
-  [H]●│ │ Needs you 2                                         │ │ Ship the release?                                   │
-   D ●│ │ ❯ ● hello                                    2m ago │ │ Wants your approval · Alt+2 → inbox                 │
-   N ◑│ │     Ship the release?                               │ │                                                     │
-   A  │ │   ● digest                                   9m ago │ │ asked 2m ago · 21:12                                │
-      │ │     Which channel?                                  │ │ by ada                                              │
-      │ │                                                     │ │                                                     │
-      │ │ Working 1                                           │ │ Activity 1                                          │
-      │ │   ◑ nightly-report                              24s │ │   ✓ Done · 12m ago                                  │
-      │ │                                                     │ │                                                     │
-      │ │ Scheduled 2                                         │ │                                                     │
-      │ │   ◌ digest                                    in 3h │ │                                                     │
-      │ │   ◌ nightly-report                            in 4h │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Done 1                                              │ │                                                     │
-      │ │   ✓ hello                                   12m ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Stopped 1                                           │ │                                                     │
-      │ │   ⊘ archive                                  1h ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Failed 1                                            │ │                                                     │
-      │ │   ✗ nightly-report                           4m ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Recurring 2                                         │ │                                                     │
-      │ │   ↻ digest                                 every 6h │ │                                                     │
-      │ │   ↻ nightly-report                      daily 02:00 │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Activity · 2 need you · 1 working · 1 failed ────────── hello · 1 needs you ──────────────────────────────────
+  [H]●│   Needs you 2                                          │  Ship the release?
+   D ●│   ❯ ● hello                                    2m ago  │  Wants your approval · Alt+2 → inbox
+   N ◑│       Ship the release?                                │
+   A  │     ● digest                                   9m ago  │  asked 2m ago · 21:12
+      │       Which channel?                                   │  by ada
+      │                                                        │
+      │   Working 1                                            │  Activity 1
+      │     ◑ nightly-report                              24s  │    ✓ Done · 12m ago
+      │                                                        │
+      │   Scheduled 2                                          │
+      │     ◌ digest                                    in 3h  │
+      │     ◌ nightly-report                            in 4h  │
+      │                                                        │
+      │   Done 1                                               │
+      │     ✓ hello                                   12m ago  │
+      │                                                        │
+      │   Stopped 1                                            │
+      │     ⊘ archive                                  1h ago  │
+      │                                                        │
+      │   Failed 1                                             │
+      │     ✗ nightly-report                           4m ago  │
+      │                                                        │
+      │   Recurring 2                                          │
+      │     ↻ digest                                 every 6h  │
+      │     ↻ nightly-report                      daily 02:00  │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter answer   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -163,28 +163,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 2 need you · 1 expired ───────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │ ❯ ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- │     archive                                                                │
- │                                                                            │
- │     Expired items stay listed and cannot be answered.                      │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 2 need you · 1 expired ──────────────────────────────────────────────
+   Permission needed 1
+   ❯ ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+       archive
+
+       Expired items stay listed and cannot be answered.
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -192,44 +192,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │ ❯ ● Ship the release?                        2m ago │ │                                                     │
-   N ✗│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │                                                     │
-      │ │     digest                                          │ │ Enter answers it.                                   │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│   ❯ ● Ship the release?                        2m ago  │
+   N ✗│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │
+      │       digest                                           │  Enter answers it.
+      │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -239,28 +239,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Routines · 2 routines ────────────────────────────────────────────────────╮
- │ ❯ ✓ digest                                                        every 6h │
- │     tell · until the digest is sent                                        │
- │     next in 5d · 1 Dec 00:15                                               │
- │     enabled · last run completed                                           │
- │                                                                            │
- │   ✗ nightly-report                                             daily 02:00 │
- │     act · until the report is filed                                        │
- │     next in 5d · 1 Dec 02:00                                               │
- │     enabled · last run failed · 1 slot missed                              │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Routines · 2 routines ───────────────────────────────────────────────────────
+   ❯ ✓ digest                                                        every 6h
+       tell · until the digest is sent
+       next in 5d · 1 Dec 00:15
+       enabled · last run completed
+
+     ✗ nightly-report                                             daily 02:00
+       act · until the report is filed
+       next in 5d · 1 Dec 02:00
+       enabled · last run failed · 1 slot missed
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -268,44 +268,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Routines · 2 routines ─────────────────────────────╮ ╭─ digest · every 6h ─────────────────────────────────╮
-   H ●│ │ ❯ ✓ digest                                 every 6h │ │ the morning digest                                  │
-  [D]●│ │     tell · until the digest is sent                 │ │                                                     │
-   N ✗│ │     next in 5d · 1 Dec 00:15                        │ │ last run completed in 4d · 30 Nov 18:15             │
-   A  │ │     enabled · last run completed                    │ │ last fire 30 Nov 18:15 · on time                    │
-      │ │                                                     │ │                                                     │
-      │ │   ✗ nightly-report                      daily 02:00 │ │                                                     │
-      │ │     act · until the report is filed                 │ │                                                     │
-      │ │     next in 5d · 1 Dec 02:00                        │ │                                                     │
-      │ │     enabled · last run failed · 1 slot missed       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Routines · 2 routines ───────────────────────────────── digest · every 6h ────────────────────────────────────
+   H ●│   ❯ ✓ digest                                 every 6h  │  the morning digest
+  [D]●│       tell · until the digest is sent                  │
+   N ✗│       next in 5d · 1 Dec 00:15                         │  last run completed in 4d · 30 Nov 18:15
+   A  │       enabled · last run completed                     │  last fire 30 Nov 18:15 · on time
+      │                                                        │
+      │     ✗ nightly-report                      daily 02:00  │
+      │       act · until the report is filed                  │
+      │       next in 5d · 1 Dec 02:00                         │
+      │       enabled · last run failed · 1 slot missed        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -315,28 +315,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ Loading activity…  bots activity --json                                    │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   Loading activity…  bots activity --json
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -344,44 +344,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H ●│ │ Loading activity…  bots activity --json                                                                     │
-   D ●│ │                                                                                                             │
-   N ✗│ │                                                                                                             │
-   A  │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H ●│   Loading activity…  bots activity --json
+   D ●│
+   N ✗│
+   A  │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -391,28 +391,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat                  read 0s ago
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ No items yet                                                               │
- │ When a bot takes on something for you, it shows up here                    │
- │ with what it is doing and what it needs from you.                          │
- │                                                                            │
- │ Bots 4                                                                     │
- │                                                                            │
- │  H  hello                                                                  │
- │     Run ended 2m ago                                                       │
- │                                                                            │
- │  N  nightly-report ✗                                                       │
- │     ✗ Run failed 4m ago                                                    │
- │                                                                            │
- │  D  digest                                                                 │
- │     Run ended 9m ago                                                       │
- │                                                                            │
- │  A  archive                                                                │
- │     Run ended 1h ago                                                       │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   No items yet
+   When a bot takes on something for you, it shows up here
+   with what it is doing and what it needs from you.
+
+   Bots 4
+
+    H  hello
+       Run ended 2m ago
+
+    N  nightly-report ✗
+       ✗ Run failed 4m ago
+
+    D  digest
+       Run ended 9m ago
+
+    A  archive
+       Run ended 1h ago
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -420,44 +420,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat                                                          read 0s ago
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H  │ │ No items yet                                                                                                │
-   N ✗│ │ When a bot takes on something for you, it shows up here                                                     │
-   D  │ │ with what it is doing and what it needs from you.                                                           │
-   A  │ │                                                                                                             │
-      │ │ Bots 4                                                                                                      │
-      │ │                                                                                                             │
-      │ │  H  hello                                                                                                   │
-      │ │     Run ended 2m ago                                                                                        │
-      │ │                                                                                                             │
-      │ │  N  nightly-report ✗                                                                                        │
-      │ │     ✗ Run failed 4m ago                                                                                     │
-      │ │                                                                                                             │
-      │ │  D  digest                                                                                                  │
-      │ │     Run ended 9m ago                                                                                        │
-      │ │                                                                                                             │
-      │ │  A  archive                                                                                                 │
-      │ │     Run ended 1h ago                                                                                        │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H  │   No items yet
+   N ✗│   When a bot takes on something for you, it shows up here
+   D  │   with what it is doing and what it needs from you.
+   A  │
+      │   Bots 4
+      │
+      │    H  hello
+      │       Run ended 2m ago
+      │
+      │    N  nightly-report ✗
+      │       ✗ Run failed 4m ago
+      │
+      │    D  digest
+      │       Run ended 9m ago
+      │
+      │    A  archive
+      │       Run ended 1h ago
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -467,28 +467,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 2m ago
- ╭─ Activity · stale 2m ──────────────────────────────────────────────────────╮
- │ Needs you 2                                                                │
- │ ❯ ● hello                                                           2m ago │
- │     Ship the release?                                                      │
- │   ● digest                                                          9m ago │
- │     Which channel?                                                         │
- │                                                                            │
- │ Working 1                                                                  │
- │   ◑ nightly-report                                                     24s │
- │                                                                            │
- │ ▸ Scheduled 1                                                              │
- │ ▸ Done 1                                                                   │
- │ ▸ Stopped 1                                                                │
- │                                                                            │
- │ Failed 1                                                                   │
- │   ✗ nightly-report                                                  4m ago │
- │                                                                            │
- │ ▸ Recurring 1                                                              │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Activity · stale 2m ─────────────────────────────────────────────────────────
+   Needs you 2
+   ❯ ● hello                                                           2m ago
+       Ship the release?
+     ● digest                                                          9m ago
+       Which channel?
+
+   Working 1
+     ◑ nightly-report                                                     24s
+
+   ▸ Scheduled 1
+   ▸ Done 1
+   ▸ Stopped 1
+
+   Failed 1
+     ✗ nightly-report                                                  4m ago
+
+   ▸ Recurring 1
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter answer  Ctrl+D exit       ✗ bots: activity --json exited 1: index locked
 ```
 
@@ -496,44 +496,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 2m ago
-      │ ╭─ Activity · stale 2m ───────────────────────────────╮ ╭─ hello · 1 needs you ───────────────────────────────╮
-  [H]●│ │ Needs you 2                                         │ │ Ship the release?                                   │
-   D ●│ │ ❯ ● hello                                    2m ago │ │ Wants your approval · Alt+2 → inbox                 │
-   N ✗│ │     Ship the release?                               │ │                                                     │
-   A  │ │   ● digest                                   9m ago │ │ asked 2m ago · 21:12                                │
-      │ │     Which channel?                                  │ │ by ada                                              │
-      │ │                                                     │ │                                                     │
-      │ │ Working 1                                           │ │ Activity 1                                          │
-      │ │   ◑ nightly-report                              24s │ │   ✓ Done · 12m ago                                  │
-      │ │                                                     │ │                                                     │
-      │ │ Scheduled 1                                         │ │                                                     │
-      │ │   ◌ digest                                    in 3h │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Done 1                                              │ │                                                     │
-      │ │   ✓ hello                                   12m ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Stopped 1                                           │ │                                                     │
-      │ │   ⊘ archive                                  1h ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Failed 1                                            │ │                                                     │
-      │ │   ✗ nightly-report                           4m ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Recurring 1                                         │ │                                                     │
-      │ │   ↻ digest                                 every 6h │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Activity · stale 2m ─────────────────────────────────── hello · 1 needs you ──────────────────────────────────
+  [H]●│   Needs you 2                                          │  Ship the release?
+   D ●│   ❯ ● hello                                    2m ago  │  Wants your approval · Alt+2 → inbox
+   N ✗│       Ship the release?                                │
+   A  │     ● digest                                   9m ago  │  asked 2m ago · 21:12
+      │       Which channel?                                   │  by ada
+      │                                                        │
+      │   Working 1                                            │  Activity 1
+      │     ◑ nightly-report                              24s  │    ✓ Done · 12m ago
+      │                                                        │
+      │   Scheduled 1                                          │
+      │     ◌ digest                                    in 3h  │
+      │                                                        │
+      │   Done 1                                               │
+      │     ✓ hello                                   12m ago  │
+      │                                                        │
+      │   Stopped 1                                            │
+      │     ⊘ archive                                  1h ago  │
+      │                                                        │
+      │   Failed 1                                             │
+      │     ✗ nightly-report                           4m ago  │
+      │                                                        │
+      │   Recurring 1                                          │
+      │     ↻ digest                                 every 6h  │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter answer  Alt+1..4 tabs  ↑↓ select  ? help  Ctrl+D exit             ✗ bots: activity --json exited 1: index locked
 ```
 
@@ -543,28 +543,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ No rows yet. The last read failed.                                         │
- │ bots: activity --json exited 1: index locked                               │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   No rows yet. The last read failed.
+   bots: activity --json exited 1: index locked
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  ? help  Ctrl+D exit             ✗ bots: activity --json exited 1: index locked
 ```
 
@@ -572,44 +572,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H ●│ │ No rows yet. The last read failed.                                                                          │
-   D ●│ │ bots: activity --json exited 1: index locked                                                                │
-   N ✗│ │                                                                                                             │
-   A  │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H ●│   No rows yet. The last read failed.
+   D ●│   bots: activity --json exited 1: index locked
+   N ✗│
+   A  │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit           ✗ bots: activity --json exited 1: index locked
 ```
 
@@ -619,28 +619,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ Loading inbox…  bots inbox --json                                          │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   Loading inbox…  bots inbox --json
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -648,44 +648,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H  │ │ Loading inbox…  bots inbox --json                                                                           │
-   N ✗│ │                                                                                                             │
-   D  │ │                                                                                                             │
-   A  │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H  │   Loading inbox…  bots inbox --json
+   N ✗│
+   D  │
+   A  │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -695,28 +695,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat                  read 0s ago
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ Nothing needs you                                                          │
- │ A bot that needs an answer appears here.                                   │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   Nothing needs you
+   A bot that needs an answer appears here.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   / commands   ? help   Ctrl+D exit
 ```
 
@@ -724,44 +724,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat                                                          read 0s ago
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H  │ │ Nothing needs you                                                                                           │
-   N ✗│ │ A bot that needs an answer appears here.                                                                    │
-   D  │ │                                                                                                             │
-   A  │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H  │   Nothing needs you
+   N ✗│   A bot that needs an answer appears here.
+   D  │
+   A  │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   / commands   ? help   Ctrl+D exit
 ```
 
@@ -771,28 +771,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 2m ago
- ╭─ Inbox · stale 2m ─────────────────────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │ ❯ ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- │     archive                                                                │
- │                                                                            │
- │     Expired items stay listed and cannot be answered.                      │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · stale 2m ────────────────────────────────────────────────────────────
+   Permission needed 1
+   ❯ ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+       archive
+
+       Expired items stay listed and cannot be answered.
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter open  ? help  Ctrl+D exit    ✗ bots: inbox --json exited 1: index locked
 ```
 
@@ -800,44 +800,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 2m ago
-      │ ╭─ Inbox · stale 2m ──────────────────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │ ❯ ● Ship the release?                        2m ago │ │                                                     │
-   N ✗│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │                                                     │
-      │ │     digest                                          │ │ Enter answers it.                                   │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · stale 2m ────────────────────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│   ❯ ● Ship the release?                        2m ago  │
+   N ✗│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │
+      │       digest                                           │  Enter answers it.
+      │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter open  Alt+1..4 tabs  ↑↓ select  / commands  ? help  Ctrl+D exit      ✗ bots: inbox --json exited 1: index locked
 ```
 
@@ -847,28 +847,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ No rows yet. The last read failed.                                         │
- │ bots: inbox --json exited 1: index locked                                  │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   No rows yet. The last read failed.
+   bots: inbox --json exited 1: index locked
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  / commands  ? help  Ctrl+D exit    ✗ bots: inbox --json exited 1: index locked
 ```
 
@@ -876,44 +876,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox   3 Routines   4 Chat
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H  │ │ No rows yet. The last read failed.                                                                          │
-   N ✗│ │ bots: inbox --json exited 1: index locked                                                                   │
-   D  │ │                                                                                                             │
-   A  │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H  │   No rows yet. The last read failed.
+   N ✗│   bots: inbox --json exited 1: index locked
+   D  │
+   A  │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   / commands   ? help   Ctrl+D exit                          ✗ bots: inbox --json exited 1: index locked
 ```
 
@@ -923,28 +923,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ Loading routines…  bots routines --json                                    │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   Loading routines…  bots routines --json
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -952,44 +952,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H ●│ │ Loading routines…  bots routines --json                                                                     │
-   D ●│ │                                                                                                             │
-   N ✗│ │                                                                                                             │
-   A  │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H ●│   Loading routines…  bots routines --json
+   D ●│
+   N ✗│
+   A  │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -999,28 +999,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ No routine yet                                                             │
- │ A routine is the four-part block in a BOT.md: what it                      │
- │ does, when it starts, whether it acts or tells, and when                   │
- │ it is done.                                                                │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   No routine yet
+   A routine is the four-part block in a BOT.md: what it
+   does, when it starts, whether it acts or tells, and when
+   it is done.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -1028,44 +1028,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H ●│ │ No routine yet                                                                                              │
-   D ●│ │ A routine is the four-part block in a BOT.md: what it                                                       │
-   N ✗│ │ does, when it starts, whether it acts or tells, and when                                                    │
-   A  │ │ it is done.                                                                                                 │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H ●│   No routine yet
+   D ●│   A routine is the four-part block in a BOT.md: what it
+   N ✗│   does, when it starts, whether it acts or tells, and when
+   A  │   it is done.
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -1075,28 +1075,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 2m ago
- ╭─ Routines · stale 2m ──────────────────────────────────────────────────────╮
- │ ❯ ✓ digest                                                        every 6h │
- │     tell · until the digest is sent                                        │
- │     next in 5d · 1 Dec 00:15                                               │
- │     enabled · last run completed                                           │
- │                                                                            │
- │   ✗ nightly-report                                             daily 02:00 │
- │     act · until the report is filed                                        │
- │     next in 5d · 1 Dec 02:00                                               │
- │     enabled · last run failed · 1 slot missed                              │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Routines · stale 2m ─────────────────────────────────────────────────────────
+   ❯ ✓ digest                                                        every 6h
+       tell · until the digest is sent
+       next in 5d · 1 Dec 00:15
+       enabled · last run completed
+
+     ✗ nightly-report                                             daily 02:00
+       act · until the report is filed
+       next in 5d · 1 Dec 02:00
+       enabled · last run failed · 1 slot missed
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  ? help  Ctrl+D exit             ✗ bots: routines --json exited 1: index locked
 ```
 
@@ -1104,44 +1104,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 2m ago
-      │ ╭─ Routines · stale 2m ───────────────────────────────╮ ╭─ digest · every 6h ─────────────────────────────────╮
-   H ●│ │ ❯ ✓ digest                                 every 6h │ │ the morning digest                                  │
-  [D]●│ │     tell · until the digest is sent                 │ │                                                     │
-   N ✗│ │     next in 5d · 1 Dec 00:15                        │ │ last run completed in 4d · 30 Nov 18:15             │
-   A  │ │     enabled · last run completed                    │ │ last fire 30 Nov 18:15 · on time                    │
-      │ │                                                     │ │                                                     │
-      │ │   ✗ nightly-report                      daily 02:00 │ │                                                     │
-      │ │     act · until the report is filed                 │ │                                                     │
-      │ │     next in 5d · 1 Dec 02:00                        │ │                                                     │
-      │ │     enabled · last run failed · 1 slot missed       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Routines · stale 2m ─────────────────────────────────── digest · every 6h ────────────────────────────────────
+   H ●│   ❯ ✓ digest                                 every 6h  │  the morning digest
+  [D]●│       tell · until the digest is sent                  │
+   N ✗│       next in 5d · 1 Dec 00:15                         │  last run completed in 4d · 30 Nov 18:15
+   A  │       enabled · last run completed                     │  last fire 30 Nov 18:15 · on time
+      │                                                        │
+      │     ✗ nightly-report                      daily 02:00  │
+      │       act · until the report is filed                  │
+      │       next in 5d · 1 Dec 02:00                         │
+      │       enabled · last run failed · 1 slot missed        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit           ✗ bots: routines --json exited 1: index locked
 ```
 
@@ -1151,28 +1151,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
- ╭────────────────────────────────────────────────────────────────────────────╮
- │ No rows yet. The last read failed.                                         │
- │ bots: routines --json exited 1: index locked                               │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────
+   No rows yet. The last read failed.
+   bots: routines --json exited 1: index locked
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  ? help  Ctrl+D exit             ✗ bots: routines --json exited 1: index locked
 ```
 
@@ -1180,44 +1180,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat
-      │ ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-   H ●│ │ No rows yet. The last read failed.                                                                          │
-   D ●│ │ bots: routines --json exited 1: index locked                                                                │
-   N ✗│ │                                                                                                             │
-   A  │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ │                                                                                                             │
-      │ ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   H ●│   No rows yet. The last read failed.
+   D ●│   bots: routines --json exited 1: index locked
+   N ✗│
+   A  │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit           ✗ bots: routines --json exited 1: index locked
 ```
 
@@ -1227,28 +1227,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat            status failed
- ╭─ Activity · 2 need you · 1 working · 1 failed ─────────────────────────────╮
- │ Needs you 2                                                                │
- │ ❯ ● hello                                                           2m ago │
- │     Ship the release?                                                      │
- │   ● digest                                                          9m ago │
- │     Which channel?                                                         │
- │                                                                            │
- │ Working 1                                                                  │
- │   ◑ nightly-report                                                     24s │
- │                                                                            │
- │ ▸ Scheduled 2                                                              │
- │ ▸ Done 1                                                                   │
- │ ▸ Stopped 1                                                                │
- │                                                                            │
- │ Failed 1                                                                   │
- │   ✗ nightly-report                                                  4m ago │
- │                                                                            │
- │ ▸ Recurring 2                                                              │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Activity · 2 need you · 1 working · 1 failed ────────────────────────────────
+   Needs you 2
+   ❯ ● hello                                                           2m ago
+       Ship the release?
+     ● digest                                                          9m ago
+       Which channel?
+
+   Working 1
+     ◑ nightly-report                                                     24s
+
+   ▸ Scheduled 2
+   ▸ Done 1
+   ▸ Stopped 1
+
+   Failed 1
+     ✗ nightly-report                                                  4m ago
+
+   ▸ Recurring 2
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter answer  Ctrl+D exit         ✗ bots: status --json exited 1: index locked
 ```
 
@@ -1256,44 +1256,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                    status failed
-      │ ╭─ Activity · 2 need you · 1 working · 1 failed ──────╮ ╭─ hello · 1 needs you ───────────────────────────────╮
-  [H]●│ │ Needs you 2                                         │ │ Ship the release?                                   │
-   D ●│ │ ❯ ● hello                                    2m ago │ │ Wants your approval · Alt+2 → inbox                 │
-   N ◑│ │     Ship the release?                               │ │                                                     │
-   A  │ │   ● digest                                   9m ago │ │ asked 2m ago · 21:12                                │
-      │ │     Which channel?                                  │ │ by ada                                              │
-      │ │                                                     │ │                                                     │
-      │ │ Working 1                                           │ │ Activity 1                                          │
-      │ │   ◑ nightly-report                              24s │ │   ✓ Done · 12m ago                                  │
-      │ │                                                     │ │                                                     │
-      │ │ Scheduled 2                                         │ │                                                     │
-      │ │   ◌ digest                                    in 3h │ │                                                     │
-      │ │   ◌ nightly-report                            in 4h │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Done 1                                              │ │                                                     │
-      │ │   ✓ hello                                   12m ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Stopped 1                                           │ │                                                     │
-      │ │   ⊘ archive                                  1h ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Failed 1                                            │ │                                                     │
-      │ │   ✗ nightly-report                           4m ago │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Recurring 2                                         │ │                                                     │
-      │ │   ↻ digest                                 every 6h │ │                                                     │
-      │ │   ↻ nightly-report                      daily 02:00 │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Activity · 2 need you · 1 working · 1 failed ────────── hello · 1 needs you ──────────────────────────────────
+  [H]●│   Needs you 2                                          │  Ship the release?
+   D ●│   ❯ ● hello                                    2m ago  │  Wants your approval · Alt+2 → inbox
+   N ◑│       Ship the release?                                │
+   A  │     ● digest                                   9m ago  │  asked 2m ago · 21:12
+      │       Which channel?                                   │  by ada
+      │                                                        │
+      │   Working 1                                            │  Activity 1
+      │     ◑ nightly-report                              24s  │    ✓ Done · 12m ago
+      │                                                        │
+      │   Scheduled 2                                          │
+      │     ◌ digest                                    in 3h  │
+      │     ◌ nightly-report                            in 4h  │
+      │                                                        │
+      │   Done 1                                               │
+      │     ✓ hello                                   12m ago  │
+      │                                                        │
+      │   Stopped 1                                            │
+      │     ⊘ archive                                  1h ago  │
+      │                                                        │
+      │   Failed 1                                             │
+      │     ✗ nightly-report                           4m ago  │
+      │                                                        │
+      │   Recurring 2                                          │
+      │     ↻ digest                                 every 6h  │
+      │     ↻ nightly-report                      daily 02:00  │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter answer  Alt+1..4 tabs  ↑↓ select  / commands  ? help  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
 ```
 
@@ -1303,28 +1303,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 2 need you · 1 expired ───────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │   ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- │     archive                                                                │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 2 need you · 1 expired ──────────────────────────────────────────────
+   Permission needed 1
+     ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+       archive
+
+
   ────────────────────────────────────────────────────────────────────────────
   Permission needed  hello · 2m ago
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   Ship the release?
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
     1. Approve once
     2. Deny
     3. Type an answer…
-
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ move  1-9 pick  t type  n deny  y approve once  Esc close  Ctrl+D exit
 ```
 
@@ -1332,44 +1332,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │   ● Ship the release?                        2m ago │ │                                                     │
-   N ◑│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │                                                     │
-      │ │     digest                                          │ │ Enter answers it.                                   │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│     ● Ship the release?                        2m ago  │
+   N ◑│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │
+      │       digest                                           │  Enter answers it.
+      │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Permission needed  hello · 2m ago
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  Ship the release?
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │    1. Approve once
       │    2. Deny
       │    3. Type an answer…
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Enter pick   Ctrl+D exit
 ```
 
@@ -1379,20 +1379,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 2 need you · 1 expired ───────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │   ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 2 need you · 1 expired ──────────────────────────────────────────────
+   Permission needed 1
+     ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+
   ────────────────────────────────────────────────────────────────────────────
   Permission needed  hello · 2m ago
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   Ship the release?
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
     1. Approve once
     2. Deny
     3. Type an answer…
@@ -1400,7 +1400,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
   typing · single-key shortcuts paused
 
   > ship it after the freeze
-
+────────────────────────────────────────────────────────────────────────────────
  type answer  Enter send  Bksp delete  Esc close  ←→ Home End move  Ctrl+D exit
 ```
 
@@ -1408,36 +1408,36 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │   ● Ship the release?                        2m ago │ │                                                     │
-   N ◑│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │                                                     │
-      │ │     digest                                          │ │ Enter answers it.                                   │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│     ● Ship the release?                        2m ago  │
+   N ◑│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │
+      │       digest                                           │  Enter answers it.
+      │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Permission needed  hello · 2m ago
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  Ship the release?
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │    1. Approve once
       │    2. Deny
       │    3. Type an answer…
@@ -1445,7 +1445,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       │  typing · single-key shortcuts paused
       │
       │  > ship it after the freeze
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  type answer   Enter send   Bksp delete   Esc close   ←→ Home End move   Ctrl+D exit
 ```
 
@@ -1455,28 +1455,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 2 need you · 1 expired ───────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │   ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 2 need you · 1 expired ──────────────────────────────────────────────
+   Permission needed 1
+     ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+
   ────────────────────────────────────────────────────────────────────────────
   Permission needed  hello · 2m ago
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   Ship the release?
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
     1. Approve once
     2. Deny
     3. Type an answer…
 
   sending…  keys locked
-
+────────────────────────────────────────────────────────────────────────────────
  Esc close   Ctrl+D exit
 ```
 
@@ -1484,44 +1484,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │   ● Ship the release?                        2m ago │ │                                                     │
-   N ◑│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │                                                     │
-      │ │     digest                                          │ │ Enter answers it.                                   │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│     ● Ship the release?                        2m ago  │
+   N ◑│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │
+      │       digest                                           │  Enter answers it.
+      │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Permission needed  hello · 2m ago
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  Ship the release?
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │    1. Approve once
       │    2. Deny
       │    3. Type an answer…
       │
       │  sending…  keys locked
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Esc close   Ctrl+D exit
 ```
 
@@ -1531,28 +1531,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 2 need you · 1 expired ───────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │   ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 2 need you · 1 expired ──────────────────────────────────────────────
+   Permission needed 1
+     ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+
   ────────────────────────────────────────────────────────────────────────────
   Permission needed  hello · 2m ago
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   Ship the release?
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
     1. Approve once
     2. Deny
     3. Type an answer…
 
   bots: answer-not-approver
-
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ move  1-9 pick  Esc close  Ctrl+D exit          ✗ bots: answer-not-approver
 ```
 
@@ -1560,44 +1560,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │   ● Ship the release?                        2m ago │ │                                                     │
-   N ◑│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │                                                     │
-      │ │     digest                                          │ │ Enter answers it.                                   │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│     ● Ship the release?                        2m ago  │
+   N ◑│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │
+      │       digest                                           │  Enter answers it.
+      │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Permission needed  hello · 2m ago
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  Ship the release?
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │    1. Approve once
       │    2. Deny
       │    3. Type an answer…
       │
       │  bots: answer-not-approver
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓ move  1-9 pick  t type  n deny  y approve once  Esc close  Enter pick  Ctrl+D exit      ✗ bots: answer-not-approver
 ```
 
@@ -1607,28 +1607,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (1)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 1 needs you · 1 expired ──────────────────────────────────────────╮
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- │     archive                                                                │
- │                                                                            │
- │     Expired items stay listed and cannot be answered.                      │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 1 needs you · 1 expired ─────────────────────────────────────────────
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+       archive
+
+       Expired items stay listed and cannot be answered.
+
+
+
   ────────────────────────────────────────────────────────────────────────────
   Permission needed  hello · 2m ago
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   Ship the release?
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   none
 
   This item is no longer open. Esc closes.
-
+────────────────────────────────────────────────────────────────────────────────
  Esc close   Ctrl+D exit
 ```
 
@@ -1636,44 +1636,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │   ● Ship the release?                        2m ago │ │                                                     │
-   N ◑│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │                                                     │
-      │ │     digest                                          │ │ Enter answers it.                                   │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│     ● Ship the release?                        2m ago  │
+   N ◑│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │
+      │       digest                                           │  Enter answers it.
+      │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Permission needed  hello · 2m ago
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  Ship the release?
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  none
       │
       │  This item is no longer open. Esc closes.
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Esc close   Ctrl+D exit                                                              ✗ bots: item-answered-differently
 ```
 
@@ -1683,28 +1683,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 2 need you · 1 expired ───────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │   ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 2 need you · 1 expired ──────────────────────────────────────────────
+   Permission needed 1
+     ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+
+
   ────────────────────────────────────────────────────────────────────────────
   Permission needed  hello · 2m ago
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   Ship the release?
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
     1. Approve once
     2. Approve and stop asking for send from hello until 22:14
     3. Deny
     4. Type an answer…
 
   send · asks because of its kind
-
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ move  1-9 pick  t type  n deny  y approve once  Esc close  Ctrl+D exit
 ```
 
@@ -1712,44 +1712,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ hello · Wants your approval ───────────────────────╮
-  [H]●│ │ Permission needed 1                                 │ │ Ship the release?                                   │
-   D ●│ │   ● Ship the release?                        2m ago │ │                                                     │
-   N ◑│ │     hello                                           │ │ asked 2m ago · 21:12                                │
-   A  │ │ Waiting for you 1                                   │ │ expires in 23h · 26 Nov 21:12                       │
-      │ │   ● Which channel?                           9m ago │ │ send · asks because of its kind                     │
-      │ │     digest                                          │ │                                                     │
-      │ │                                                     │ │ Enter answers it.                                   │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── hello · Wants your approval ──────────────────────────
+  [H]●│   Permission needed 1                                  │  Ship the release?
+   D ●│     ● Ship the release?                        2m ago  │
+   N ◑│       hello                                            │  asked 2m ago · 21:12
+   A  │   Waiting for you 1                                    │  expires in 23h · 26 Nov 21:12
+      │     ● Which channel?                           9m ago  │  send · asks because of its kind
+      │       digest                                           │
+      │                                                        │  Enter answers it.
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Permission needed  hello · 2m ago
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  Ship the release?
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │    1. Approve once
       │    2. Approve and stop asking for send from hello until 22:14
       │    3. Deny
       │    4. Type an answer…
       │
       │  send · asks because of its kind
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓ move   1-9 pick   t type   n deny   y approve once   Esc close   Enter pick   Ctrl+D exit
 ```
 
@@ -1759,28 +1759,28 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 2 need you · 1 expired ───────────────────────────────────────────╮
- │ Permission needed 1                                                        │
- │   ● Ship the release?                                               2m ago │
- │     hello                                                                  │
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- │     archive                                                                │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 2 need you · 1 expired ──────────────────────────────────────────────
+   Permission needed 1
+     ● Ship the release?                                               2m ago
+       hello
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+       archive
+
   ────────────────────────────────────────────────────────────────────────────
   Question  digest · 9m ago
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   Which channel?
-
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
     1. email
     2. chat
     3. Deny
     4. Type an answer…
-
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ move   1-9 pick   t type   n deny   Esc close   Enter pick   Ctrl+D exit
 ```
 
@@ -1788,44 +1788,44 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 2 need you · 1 expired ────────────────────╮ ╭─ digest · Waiting for your answer ──────────────────╮
-   H ●│ │ Permission needed 1                                 │ │ Which channel?                                      │
-  [D]●│ │   ● Ship the release?                        2m ago │ │   1. email                                          │
-   N ◑│ │     hello                                           │ │   2. chat                                           │
-   A  │ │ Waiting for you 1                                   │ │                                                     │
-      │ │   ● Which channel?                           9m ago │ │ asked 9m ago · 21:05                                │
-      │ │     digest                                          │ │ expires in 23h · 26 Nov 21:05                       │
-      │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │ Enter answers it.                                   │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 2 need you · 1 expired ──────────────────────── digest · Waiting for your answer ─────────────────────
+   H ●│   Permission needed 1                                  │  Which channel?
+  [D]●│     ● Ship the release?                        2m ago  │    1. email
+   N ◑│       hello                                            │    2. chat
+   A  │   Waiting for you 1                                    │
+      │     ● Which channel?                           9m ago  │  asked 9m ago · 21:05
+      │       digest                                           │  expires in 23h · 26 Nov 21:05
+      │                                                        │
+      │   Expired 1                                            │  Enter answers it.
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Question  digest · 9m ago
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │  Which channel?
-      │
+      │  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
       │    1. email
       │    2. chat
       │    3. Deny
       │    4. Type an answer…
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓ move   1-9 pick   t type   n deny   Esc close   Enter pick   Ctrl+D exit
 ```
 
@@ -1835,20 +1835,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Routines · 2 routines ────────────────────────────────────────────────────╮
- │   ✓ digest                                                        every 6h │
- │     tell · until the digest is sent                                        │
- │     next in 5d · 1 Dec 00:15                                               │
- │     enabled · last run completed                                           │
- │                                                                            │
- │   ✗ nightly-report                                             daily 02:00 │
- │     act · until the report is filed                                        │
- │     next in 5d · 1 Dec 02:00                                               │
- │     enabled · last run failed · 1 slot missed                              │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Routines · 2 routines ───────────────────────────────────────────────────────
+     ✓ digest                                                        every 6h
+       tell · until the digest is sent
+       next in 5d · 1 Dec 00:15
+       enabled · last run completed
+
+     ✗ nightly-report                                             daily 02:00
+       act · until the report is filed
+       next in 5d · 1 Dec 02:00
+       enabled · last run failed · 1 slot missed
+
+
+
+
   ────────────────────────────────────────────────────────────────────────────
   Commands                                                              1 of 2
 
@@ -1856,7 +1856,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
     enable   bots enable -- digest
     disable  bots disable -- digest
-
+────────────────────────────────────────────────────────────────────────────────
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 ```
 
@@ -1864,36 +1864,36 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Routines · 2 routines ─────────────────────────────╮ ╭─ digest · every 6h ─────────────────────────────────╮
-   H ●│ │   ✓ digest                                 every 6h │ │ the morning digest                                  │
-  [D]●│ │     tell · until the digest is sent                 │ │                                                     │
-   N ✗│ │     next in 5d · 1 Dec 00:15                        │ │ last run completed in 4d · 30 Nov 18:15             │
-   A  │ │     enabled · last run completed                    │ │ last fire 30 Nov 18:15 · on time                    │
-      │ │                                                     │ │                                                     │
-      │ │   ✗ nightly-report                      daily 02:00 │ │                                                     │
-      │ │     act · until the report is filed                 │ │                                                     │
-      │ │     next in 5d · 1 Dec 02:00                        │ │                                                     │
-      │ │     enabled · last run failed · 1 slot missed       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Routines · 2 routines ───────────────────────────────── digest · every 6h ────────────────────────────────────
+   H ●│     ✓ digest                                 every 6h  │  the morning digest
+  [D]●│       tell · until the digest is sent                  │
+   N ✗│       next in 5d · 1 Dec 00:15                         │  last run completed in 4d · 30 Nov 18:15
+   A  │       enabled · last run completed                     │  last fire 30 Nov 18:15 · on time
+      │                                                        │
+      │     ✗ nightly-report                      daily 02:00  │
+      │       act · until the report is filed                  │
+      │       next in 5d · 1 Dec 02:00                         │
+      │       enabled · last run failed · 1 slot missed        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │
       │  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
       │  Commands                                                                                               1 of 2
       │
@@ -1901,7 +1901,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
       │
       │    enable   bots enable -- digest
       │    disable  bots disable -- digest
-      │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓ select   type to filter   Bksp delete   Enter select   Esc close   Ctrl+D exit
 ```
 
@@ -1925,28 +1925,28 @@ Too small · Ctrl+D exit
 
 ```text
  bots   1 Activity   2 Inbox (1)   3 Routines   4 Chat              read 0s ago
- ╭─ Inbox · 1 needs you · 1 expired · 1 closed ───────────────────────────────╮
- │ Waiting for you 1                                                          │
- │   ● Which channel?                                                  9m ago │
- │     digest                                                                 │
- │                                                                            │
- │ Expired 1                                                                  │
- │     Delete the old runs?                                            1d ago │
- │     archive                                                                │
- │                                                                            │
- │ Closed 1                                                                   │
- │ ❯   Ship the release?                                             approved │
- │     hello                                                                  │
- │                                                                            │
- │     Expired items stay listed and cannot be answered.                      │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Inbox · 1 needs you · 1 expired · 1 closed ──────────────────────────────────
+   Waiting for you 1
+     ● Which channel?                                                  9m ago
+       digest
+
+   Expired 1
+       Delete the old runs?                                            1d ago
+       archive
+
+   Closed 1
+   ❯   Ship the release?                                             approved
+       hello
+
+       Expired items stay listed and cannot be answered.
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -1954,44 +1954,44 @@ Too small · Ctrl+D exit
 
 ```text
  bots   1 Activity   2 Inbox (1)   3 Routines   4 Chat                                                      read 0s ago
-      │ ╭─ Inbox · 1 needs you · 1 expired · 1 closed ────────╮ ╭─ hello · approved ──────────────────────────────────╮
-   D ●│ │ Waiting for you 1                                   │ │ Ship the release?                                   │
-   N ◑│ │   ● Which channel?                           9m ago │ │                                                     │
-  [H]●│ │     digest                                          │ │ asked 2m ago · 21:12                                │
-   A  │ │                                                     │ │                                                     │
-      │ │ Expired 1                                           │ │                                                     │
-      │ │     Delete the old runs?                     1d ago │ │                                                     │
-      │ │     archive                                         │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │ Closed 1                                            │ │                                                     │
-      │ │ ❯   Ship the release?                      approved │ │                                                     │
-      │ │     hello                                           │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │     Expired items stay listed and cannot be         │ │                                                     │
-      │ │     answered.                                       │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ │                                                     │ │                                                     │
-      │ ╰─────────────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────╯
+───────── Inbox · 1 needs you · 1 expired · 1 closed ──────────── hello · approved ─────────────────────────────────────
+   D ●│   Waiting for you 1                                    │  Ship the release?
+   N ◑│     ● Which channel?                           9m ago  │
+  [H]●│       digest                                           │  asked 2m ago · 21:12
+   A  │                                                        │
+      │   Expired 1                                            │
+      │       Delete the old runs?                     1d ago  │
+      │       archive                                          │
+      │                                                        │
+      │   Closed 1                                             │
+      │   ❯   Ship the release?                      approved  │
+      │       hello                                            │
+      │                                                        │
+      │       Expired items stay listed and cannot be          │
+      │       answered.                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+      │                                                        │
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -2002,7 +2002,7 @@ Too small · Ctrl+D exit
 | Not shown | Why, and where it is settled |
 |-----------|------------------------------|
 | Colour | System is the default palette and Mono is the one the `ui` verb selects when `NO_COLOR` is set, by passing `--mono`. Meaning is always in the glyph and the label, so a Mono frame is the same frame with every colour reset. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:61-62] |
-| The fills on the focused row and the active tab | The selected row draws bold behind its `❯` mark, and the active tab stands on a solid grey chip that falls back to reverse video only at the 16-colour tier. A plain-text frame cannot show either fill, so the `❯` mark and the tab's label carry the meaning and the frame reads the same in a diff. Reverse video is kept for a mouse selection. |
+| The inks on the focused row and the active tab | On the dark page the selected row draws its `❯` mark and its words in the periwinkle accent and bold, with no band, and the active tab draws its label in the same accent and bold, with no chip; the light page bands the row and stands the active tab on a solid chip that falls back to reverse video only at the 16-colour tier. A plain-text frame shows neither ink nor fill, so the `❯` mark and the tab's label carry the meaning and the frame reads the same in a diff. Reverse video is kept for a mouse selection. |
 | The cursor in free text | Drawn as `> ` before the typed text. The real cursor sits after the last character. |
 | The 5-second refresh | No frame changes when a read returns the same rows. The read age at the tab strip's right end is the only cell that moves. |
 | A 2,000-row list | The frame shows 15 list lines at 80x24 and 31 at 120x40. The list scrolls, and the selection stays visible. The frame is the window, not the list. |

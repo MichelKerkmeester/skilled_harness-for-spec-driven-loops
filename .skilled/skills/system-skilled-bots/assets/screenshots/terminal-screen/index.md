@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.4.1.0
+version: 1.5.0.0
 ---
 
 # Terminal screen captures
@@ -26,14 +26,14 @@ Open a picture from the tables below, or `contact-sheet.html` to see every frame
 
 ### Run record
 
-Head: ee577ae65615e2275f00a8ab9ece8f7dbcef38a3
-tree: working tree with uncommitted crate changes, the Claude Code dark sheet in `src/style/sheet.rs`
-bots-ui: bots-ui 0.1.0 contract 1, release build sha256 a9a82462fb2612dacef7082482fbc85fed3a585338e4197df2900c9dc6f1ae67
-taken: 2026-12-11, one run from 17:29 to 17:32 UTC, with shot 01 retaken minutes later from the same binary
+Head: 8a5f3946f34538b963cb42036827ebc011015306
+tree: working tree with uncommitted crate changes, the dark sheet in `src/style/sheet.rs` matched to Claude Code 2.1.346's dark mode
+bots-ui: bots-ui 0.1.0 contract 1, release build sha256 e6f4f3e24cc94251125da5afab4b55749a366334e215c8219f69273155539daf
+taken: 2026-12-12, one headless run of the desktop set from 11:27 to 11:29 UTC and the phone set at 11:29 UTC, with shots 01 and 68 retaken at 11:31 UTC from the same binary after a timing flake: the first try's frame still showed the Chat tab, so its `Alt+1` was not read
 font: JetBrainsMono Nerd Font 15, line height 1.33, the fallbacks Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji
 window: skipped
 
-This set retakes every frame for the new dark palette, Claude Code's dark theme: its inactive grey for quiet text, its suggestion blue-violet for focus and work, Claude orange for what waits on you, its error pink for a failure and a grey chip for the active tab. The light pictures, shots 92 and 104, draw Claude's warm day palette. The frames are drawn at the 256-colour tier the harness sets, so each colour shows as its nearest table entry. Shot 103 waits on its key line, `↑↓ move · Enter insert · Esc close`, because the file it used to wait on no longer ranks first in the `@` list. 128 of the 132 frames changed; the four that came out byte-identical draw no colour that moved.
+This set retakes every frame for the dark page matched to Claude Code's dark mode: no box anywhere, full-width grey `#888888` rules with the bold pane titles on them and a grey `│` between two panes, the active tab and the picked row in periwinkle with no chip and no band, periwinkle for what waits on you, Claude orange only for a run at work, grey for every hint and footer key, your own chat line behind a grey `❯` on a `#373737` band and a reply behind `⏺`, and permission prompts with dashed `╌` rules. The light pictures, shots 92 and 104, keep the boxed light look. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark `⏺` draws from the Apple Color Emoji fallback, the one face of the renderer that holds it, so the pictures show it in its emoji colours where a terminal draws it in the cell's own ink. 130 of the 132 frames changed; the two that came out byte-identical, shots 71 and 76, draw the too-small line alone. The two light pictures differ from the set before only in the fixture ages, which read one day older, so the light look is unchanged.
 
 Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. A real-window shot, when a set takes one, sits in `desktop/` too, with a `window-` filename prefix. This set took no window shots, so the Window column is `-` throughout.
 

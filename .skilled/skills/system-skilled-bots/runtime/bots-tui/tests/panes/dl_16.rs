@@ -3,8 +3,9 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The chat transcript stands on the page inside the pane's rule: no exchange, no blank row
-//! between two exchanges and no failed reply draws a fill of its own, at the richest tier and
-//! under mono, so the prompt and reply marks alone tell the turns apart.
+//! between two exchanges and no failed reply draws a fill of its own on the boxed light page, at
+//! the richest tier and under mono, so the prompt and reply marks alone tell the turns apart. The
+//! dark page lays the operator's own line on a band, as Claude Code does, and nothing else.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -65,7 +66,10 @@ fn dl_16_the_transcript_stands_on_the_page() {
                     "colour",
                     Options {
                         tier: Tier::Rgb,
-                        ..Options::default()
+                        ..bots_tui::Options {
+                            theme: bots_tui::style::look::ThemeName::Light,
+                            ..Options::default()
+                        }
                     },
                 ),
                 (
@@ -73,7 +77,10 @@ fn dl_16_the_transcript_stands_on_the_page() {
                     Options {
                         mono: true,
                         tier: Tier::Rgb,
-                        ..Options::default()
+                        ..bots_tui::Options {
+                            theme: bots_tui::style::look::ThemeName::Light,
+                            ..Options::default()
+                        }
                     },
                 ),
             ] {

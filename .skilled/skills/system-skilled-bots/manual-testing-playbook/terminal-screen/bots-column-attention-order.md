@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the Chat tab, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -110,7 +110,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 3 -- a click on a bot line switches the conversation
 
 - Action: make sure the caption on the chat pane's first row names `pb-zed` (press `Alt+J` once if it does not), then click the `pb-alpha` name in the column. A runner in tmux at 140 by 40 sends the click on the second bot's first line, column 7 and row 6, as `send-keys -H 1b 5b 3c 30 3b 37 3b 36 4d 1b 5b 3c 30 3b 37 3b 36 6d`.
-- Expected: the caption names `pb-alpha` and the column stands the `pb-alpha` lines on the selection band.
+- Expected: the caption names `pb-alpha` and the column draws `pb-alpha` with its bracketed tile and its name in the periwinkle accent, with no band behind them.
 
 ### Expected
 

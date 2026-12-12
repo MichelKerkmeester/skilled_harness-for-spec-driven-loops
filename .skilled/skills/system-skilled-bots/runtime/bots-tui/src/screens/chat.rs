@@ -408,6 +408,7 @@ fn file_list_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static
             };
             let role = if chosen {
                 look.role(|roles| roles.row_selected)
+                    .patch(look.role(|roles| roles.row_picked))
             } else {
                 look.role(|roles| roles.row)
             };
@@ -732,9 +733,13 @@ mod tests {
             .collect()
     }
 
-    /// The words of every line the body holds, so a case reads the pane it drew.
+    /// The words of every line the body holds, so a case reads the pane it drew. A row is read
+    /// without its trailing blanks, which the band behind the operator's turn pads it with.
     fn rows(body: &Body) -> Vec<String> {
-        body.lines.iter().map(words).collect()
+        body.lines
+            .iter()
+            .map(|line| words(line).trim_end().to_string())
+            .collect()
     }
 
     /// The body one frame's pane draws, which is the half a case reads its rows and its title from.
@@ -837,16 +842,16 @@ mod tests {
         let (state, area) = state_at(140, 40);
         let body = pane(&state, &look(), area);
         assert_eq!(words(&body.title), "hello \u{b7} 2 messages");
-        let first = body.lines.iter().map(words).find(|row| !row.is_empty());
+        let first = rows(&body).into_iter().find(|row| !row.is_empty());
         assert_eq!(
             first.as_deref(),
-            Some("\u{258e} what changed on main since yesterday?")
+            Some("\u{276f} what changed on main since yesterday?")
         );
     }
 
-    /// Your line stands behind the bar in the accent with who sent it and when on the row under it
-    /// in the quiet ink, and a reply opens on the dot in the page's own ink with its text two cells
-    /// in, so the two voices part by their marks alone.
+    /// Your line opens on the quiet prompt mark and stands on the turn's band, with who sent it and
+    /// when on the row under it in the quiet ink, and a reply opens on its mark in the page's own
+    /// ink with its text two cells in, so the two voices part by their marks and the band.
     #[test]
     fn your_line_stands_behind_the_bar_and_a_reply_behind_the_dot() {
         let (state, area) = state_at(140, 40);
@@ -857,21 +862,22 @@ mod tests {
             .iter()
             .position(|row| !row.is_empty())
             .expect("the transcript draws a turn");
-        assert_eq!(drawn[top], "▎ what changed on main since yesterday?");
+        assert_eq!(drawn[top], "❯ what changed on main since yesterday?");
         assert_eq!(drawn[top + 1], "  ada → hello · now");
         assert_eq!(
             drawn[top + 3],
-            "● Three merges: the lint fix, the changelog and the CI cache bump."
+            "⏺ Three merges: the lint fix, the changelog and the CI cache bump."
         );
+        let band = look.role(|roles| roles.turn_band);
         assert_eq!(
-            body.lines[top].spans[0].style,
-            look.role(|roles| roles.turn_bar),
-            "the bar draws in the accent role"
+            body.lines[top].spans[0].style.fg,
+            look.role(|roles| roles.turn_bar).fg,
+            "the mark draws in the quiet role"
         );
         assert_eq!(
             body.lines[top].spans[1].style,
-            look.role(|roles| roles.turn_text),
-            "your words draw in the transcript's own ink"
+            look.role(|roles| roles.turn_text).patch(band),
+            "your words draw in the transcript's own ink on the band"
         );
         assert_eq!(
             body.lines[top + 1].style,
@@ -885,8 +891,8 @@ mod tests {
         );
     }
 
-    /// The chat pane draws no box: its caption stands on the pane's first row as plain text and no
-    /// corner or side rule frames the transcript.
+    /// The chat pane draws no box: its caption stands on the rule under the tab strip and no corner
+    /// or side rule frames the transcript.
     #[test]
     fn the_chat_pane_draws_no_box() {
         let (state, _) = state_at(80, 24);
@@ -897,7 +903,11 @@ mod tests {
             .expect("the frame draws");
         let buffer = terminal.backend().buffer();
         let row = |y: u16| -> String { (0..80).map(|x| buffer[(x, y)].symbol()).collect() };
-        assert_eq!(row(1).trim(), "hello · 2 messages", "the caption row");
+        assert_eq!(
+            row(1).trim_matches('─').trim(),
+            "hello · 2 messages",
+            "the caption row"
+        );
         // The pane's box stood on columns 1 and 78, the input's own frame stands inside them.
         for y in 1..23 {
             let drawn: Vec<char> = row(y).chars().collect();
@@ -911,8 +921,8 @@ mod tests {
         }
     }
 
-    /// The status line stands on the row under the input's frame, the pane's last text row, and a
-    /// click on the frame's text row still lands the caret in the draft.
+    /// The status line stands on the row under the input's lower rule, the pane's last text row,
+    /// and a click on the input's text row still lands the caret in the draft.
     #[test]
     fn the_status_line_stands_under_the_input_frame() {
         let (mut state, area) = state_at(80, 24);
@@ -927,9 +937,14 @@ mod tests {
             .expect("the frame draws");
         let buffer = terminal.backend().buffer();
         let row = |y: u16| -> String { (0..80).map(|x| buffer[(x, y)].symbol()).collect() };
-        let bottom = (0..24)
-            .find(|y| row(*y).trim_start().starts_with('╰'))
-            .expect("the frame's bottom edge draws");
+        let bottom = (1..24u16)
+            .find(|y| row(*y - 1).trim() == "❯ hello there")
+            .expect("the input's lower rule draws");
+        assert!(
+            row(bottom).trim().chars().all(|c| c == '─'),
+            "the rule under the input: {}",
+            row(bottom)
+        );
         let status = row(bottom + 1);
         assert!(
             status.trim_start().starts_with("main  ·  2 messages"),
@@ -939,18 +954,13 @@ mod tests {
             status.trim_end().ends_with("● 1 waiting on you"),
             "{status}"
         );
-        // The row under it is the one the box's bottom edge stood on, left blank above the footer.
+        // The row under it is the one the box's bottom edge stood on, now the rule above the footer.
         assert_eq!(
             bottom + 1,
             21,
             "the status line is the pane's last text row"
         );
-        assert_eq!(row(22).trim(), "", "the blank row above the footer");
-        assert_eq!(
-            row(bottom - 1).trim(),
-            format!("│ ❯ hello there{}│", " ".repeat(58)),
-            "the draft row inside the frame"
-        );
+        assert_eq!(row(22), "─".repeat(80), "the rule above the footer");
         // A click on the draft's sixth character puts the caret before it.
         let list = crate::layout::pane::geometry(area, crate::layout::pane::PaneKind::Chat).list;
         let at = composer_index_at(&state, &look(), area, list.x + 4 + 5, bottom - 1);
@@ -1014,7 +1024,7 @@ mod tests {
         let drawn = rows(&body);
         let at = drawn
             .iter()
-            .position(|row| row == &format!("\u{258e} {text}"))
+            .position(|row| row == &format!("\u{276f} {text}"))
             .unwrap_or_else(|| panic!("no failed turn: {drawn:#?}"));
         let under = &drawn[at + 1];
         assert!(
@@ -1083,11 +1093,11 @@ mod tests {
         for (at, row) in drawn.iter().enumerate().take(25) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[25], "▎ what changed on main since yesterday?");
+        assert_eq!(drawn[25], "❯ what changed on main since yesterday?");
         assert_eq!(drawn[26], "  ada → hello · now");
         assert_eq!(
             drawn[28],
-            "● Three merges: the lint fix, the changelog and the CI cache bump."
+            "⏺ Three merges: the lint fix, the changelog and the CI cache bump."
         );
         assert_eq!(drawn[29], "  hello · now");
         assert_eq!(drawn[31], "● hello asks: Ship the release? · Alt+2 → inbox");
@@ -1103,7 +1113,7 @@ mod tests {
         for (at, row) in drawn.iter().enumerate().take(10) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[10], "▎ what changed on main since yesterday?");
+        assert_eq!(drawn[10], "❯ what changed on main since yesterday?");
         assert_eq!(drawn[14], "  hello · now");
         assert_eq!(drawn[15], "", "the blank row above the composer");
         assert_eq!(body.lines.len(), 16, "the rows the composer leaves");
@@ -1182,7 +1192,7 @@ mod tests {
         let (state, area) = state_at(92, 11);
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        assert_eq!(drawn[0], "▎ what changed on main since yesterday?");
+        assert_eq!(drawn[0], "❯ what changed on main since yesterday?");
         assert_eq!(drawn[4], "  hello · now");
         assert_eq!(drawn[5], "", "the blank row above the composer");
         assert_eq!(body.lines.len(), 6);

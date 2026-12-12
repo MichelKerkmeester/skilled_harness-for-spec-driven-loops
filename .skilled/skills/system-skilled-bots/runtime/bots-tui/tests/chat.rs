@@ -29,7 +29,7 @@ use bots_tui::state::{
     Size, Source, State, StatusLine,
 };
 use bots_tui::style::look::{Look, Tier};
-use bots_tui::style::sheet::SHEET;
+use bots_tui::style::sheet::{LIGHT, SHEET};
 use bots_tui::style::Theme;
 use bots_tui::update::update;
 use bots_tui::Options;
@@ -98,11 +98,16 @@ fn body_lines(state: &State, look: &Look) -> Vec<Line<'static>> {
     chat_pane(state, look, body_rect(state)).0.lines
 }
 
-/// The first line of the operator's turn, as the pane draws it behind its bar.
+/// The first line of the operator's turn, as the dark page draws it behind its mark.
 fn turn_line(state: &State, look: &Look) -> Line<'static> {
+    turn_line_marked(state, look, "\u{276f} ")
+}
+
+/// The first line of the operator's turn behind the mark a sheet gives it.
+fn turn_line_marked(state: &State, look: &Look, mark: &str) -> Line<'static> {
     body_lines(state, look)
         .into_iter()
-        .find(|line| words(line).starts_with("\u{258e} "))
+        .find(|line| words(line).starts_with(mark))
         .expect("the operator's turn is drawn")
 }
 
@@ -147,12 +152,18 @@ fn short_turns(count: usize) -> Transcript {
     }
 }
 
-/// The row the input frame's top edge draws, which names the bot after its corner.
+/// The row the input frame's top edge draws, which names the bot after its corner. The ruled page
+/// draws a plain rule where the boxed one draws the corner, and the pane's own title higher up
+/// names the bot too, so the last row that names it is the composer's.
 fn top_rule_row(frame: &[String]) -> usize {
-    let head = format!("\u{256d}\u{2500} {} ", support::HELLO);
+    let boxed = format!("\u{256d}\u{2500} {} ", support::HELLO);
+    let ruled = format!("\u{2500}\u{2500} {} ", support::HELLO);
     frame
         .iter()
-        .position(|row| support::inner(row).starts_with(&head))
+        .rposition(|row| {
+            let inside = support::inner(row);
+            inside.starts_with(&boxed) || inside.starts_with(&ruled)
+        })
         .expect("the input frame's top edge is drawn")
 }
 
@@ -179,19 +190,50 @@ fn pane_row(state: &State, frame: &[String], row: usize) -> String {
     support::inner(&cells)
 }
 
-/// The operator's turn is plain text on the page at every tier and under mono: no cell of the
-/// turn carries a background, so the bar alone names it. A band that came back at a rich
-/// tier would pass a case that read the words alone.
+/// On the light page the operator's turn is plain text at every tier and under mono: no cell of
+/// the turn carries a background, so the bar alone names it. A band that came back at a rich tier
+/// would pass a case that read the words alone.
 #[test]
 fn vr_09_operator_turn_is_plain_text_on_the_page() {
     let state = chat_state_at(80, 24, fresh_transcript());
     for (tier, mono) in [(Tier::Rgb, false), (Tier::C256, false), (Tier::C256, true)] {
-        let look = Look::new(&SHEET, tier, mono, false);
-        let cells = drawn_line(turn_line(&state, &look), 80);
+        let look = Look::new(&LIGHT, tier, mono, false);
+        let cells = drawn_line(turn_line_marked(&state, &look, "\u{258e} "), 80);
         for cell in 0..80u16 {
             assert!(
                 cells[(cell, 0)].bg == Color::Reset,
                 "the turn draws a background at {cell} at {tier:?} with mono {mono}"
+            );
+        }
+    }
+}
+
+/// On the dark page the operator's turn stands on the message band across the whole line, as
+/// Claude Code draws the operator's message, and mono drops the band with every other colour.
+#[test]
+fn vr_09_the_dark_operator_turn_stands_on_the_band() {
+    let state = chat_state_at(80, 24, fresh_transcript());
+    for (tier, mono, band) in [
+        (Tier::Rgb, false, Color::Rgb(0x37, 0x37, 0x37)),
+        (Tier::C256, false, Color::Indexed(237)),
+        (Tier::C256, true, Color::Reset),
+    ] {
+        let look = Look::new(&SHEET, tier, mono, false);
+        let line = turn_line(&state, &look);
+        // The band runs the pane's whole text width, so a short message still reads as a block.
+        let width = u16::try_from(line.width()).expect("a line fits a frame row");
+        if band != Color::Reset {
+            assert_eq!(
+                width, 74,
+                "the banded turn at {tier:?} stops short of the pane"
+            );
+        }
+        let cells = drawn_line(line, 80);
+        for cell in 0..width {
+            assert_eq!(
+                cells[(cell, 0)].bg,
+                band,
+                "the turn's cell {cell} at {tier:?} with mono {mono}"
             );
         }
     }
@@ -207,7 +249,7 @@ fn vr_09_reply_metadata_is_one_muted_line_after_the_text() {
     let lines = body_lines(&state, &look);
     let reply = lines
         .iter()
-        .position(|line| words(line).starts_with("\u{25cf} "))
+        .position(|line| words(line).starts_with("\u{23fa} "))
         .expect("the reply is drawn");
     let facts = lines.get(reply + 1).expect("the reply keeps a facts line");
     let separator = look.glyph(|glyphs| glyphs.separator);
@@ -1194,7 +1236,7 @@ fn composer_top_rule(frame: &[String]) -> String {
     frame
         .iter()
         .rev()
-        .find(|row| row.contains("╭─ hello "))
+        .find(|row| row.contains("╭─ hello ") || row.trim_start().starts_with("── hello "))
         .cloned()
         .unwrap_or_else(|| panic!("no input frame names the bot: {frame:#?}"))
 }
@@ -1213,7 +1255,12 @@ fn tx_13_ctrl_s_stashes_the_draft_and_brings_it_back() {
     assert_eq!(state.chat_view.caret, 0);
     assert_eq!(state.chat_view.stash, "run the report");
     let stashed = composer_top_rule(&draw_frame(&state, 80, 24));
-    assert!(stashed.trim_end().ends_with(" stash ─╮"), "{stashed}");
+    // The boxed page closes the rule on its corner and the ruled page runs it straight on.
+    let stashed = stashed.trim_end();
+    assert!(
+        stashed.ends_with(" stash ─╮") || stashed.ends_with(" stash ──"),
+        "{stashed}"
+    );
 
     update(&mut state, Msg::Key(Key::Ctrl('s')));
     assert_eq!(state.chat_view.draft, "run the report");

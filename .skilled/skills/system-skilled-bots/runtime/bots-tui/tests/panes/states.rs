@@ -44,12 +44,12 @@ fn row(drawn: &[String], y: usize) -> String {
     in_pane(&drawn[y])
 }
 
-/// The ASCII options, so a pane draws its ASCII column.
+/// The ASCII options on the boxed frame, so a pane draws its ASCII column with its side rules.
 fn ascii() -> Options {
     Options {
         mono: false,
         ascii: true,
-        ..Options::default()
+        ..boxed()
     }
 }
 
@@ -59,7 +59,7 @@ fn ascii() -> Options {
 fn loading_draws_a_named_line() {
     for (heading, verb) in LOADING {
         let state = frame_state(heading, 80, 24);
-        let (drawn, _) = draw_body(&state, 80, 24, Options::default());
+        let (drawn, _) = draw_body(&state, 80, 24, boxed());
         assert_eq!(
             row(&drawn, FIRST_ROW),
             format!(" Loading {verb}\u{2026}  bots {verb} --json"),

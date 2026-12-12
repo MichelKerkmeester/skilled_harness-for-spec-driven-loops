@@ -21,8 +21,9 @@ use bots_tui::state::{Payload, State};
 use bots_tui::style::look::Tier;
 use bots_tui::Options;
 
-/// The fill and ink a needs-you glyph draws on at the truecolor tier.
-const QUESTION_CHIP: Color = Color::Rgb(0xd7, 0x77, 0x57);
+/// The fill and ink a needs-you glyph draws on at the truecolor tier: the periwinkle the dark page
+/// draws what waits on you in.
+const QUESTION_CHIP: Color = Color::Rgb(0xb1, 0xb9, 0xf9);
 const QUESTION_INK: Color = Color::Rgb(0, 0, 0);
 
 /// The fill and ink a failed glyph draws on at the truecolor tier.
@@ -280,17 +281,17 @@ fn dl_09_needs_you_and_failed_glyphs_sit_on_a_chip() {
             assert_off_chip(&size, "the done row", &cells, x, y);
         }
 
-        // The selected needs-you row stands on the band, and its chip keeps the pair it has on the
-        // page rather than taking the fill the cells around it wear.
+        // The dark page marks the selected needs-you row with the accent and no band, as Claude
+        // Code marks its picked row, and its glyph keeps the ink it has on the page.
         let mut state = reading(cols, rows, Tab::Activity);
         press(&mut state, Key::Down);
         let cells = shell(&state, &colour());
         let list = list_geometry(&state).list;
         let (focus_x, focus_y) = focus_cell(&size, "the selected needs-you row", &cells, list);
-        assert_ne!(
+        assert_eq!(
             cells[(focus_x, focus_y)].bg,
             Color::Reset,
-            "the selected needs-you row at {size} ({focus_x},{focus_y}) stands on no band"
+            "the selected needs-you row at {size} ({focus_x},{focus_y}) stands on a band"
         );
         let at = (list.left()..list.right())
             .find(|x| cells[(*x, focus_y)].symbol() == NEEDS_YOU.to_string())

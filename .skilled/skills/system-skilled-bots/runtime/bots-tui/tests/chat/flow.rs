@@ -448,21 +448,32 @@ fn draft_of(len: usize, first: &str, last: &str) -> String {
 }
 
 /// The row the input frame's top edge draws, which names the bot the draft goes to after its
-/// corner, so the rows it frames can be counted.
+/// corner, so the rows it frames can be counted. The ruled page draws a plain rule where the boxed
+/// one draws the corner, and the pane's own title higher up names the bot too, so the last row
+/// that names it is the composer's.
 fn top_rule_row(frame: &[String]) -> usize {
-    let head = format!("\u{256d}\u{2500} {HELLO} ");
+    let boxed = format!("\u{256d}\u{2500} {HELLO} ");
+    let ruled = format!("\u{2500}\u{2500} {HELLO} ");
     frame
         .iter()
-        .position(|row| inner(row).starts_with(&head))
+        .rposition(|row| {
+            let inside = inner(row);
+            inside.starts_with(&boxed) || inside.starts_with(&ruled)
+        })
         .expect("the input frame's top edge is drawn")
 }
 
 /// The row the input frame's bottom edge draws under the draft, so the rows it frames can be
-/// counted.
+/// counted: the first row under the top edge that is a rule alone, or that opens on the boxed
+/// corner.
 fn bottom_rule_row(frame: &[String]) -> usize {
-    frame
-        .iter()
-        .rposition(|row| row.trim_start().starts_with('\u{2570}'))
+    let top = top_rule_row(frame);
+    (top + 1..frame.len())
+        .find(|y| {
+            let inside = inner(&frame[*y]);
+            inside.starts_with('\u{2570}')
+                || (!inside.is_empty() && inside.chars().all(|cell| cell == '\u{2500}'))
+        })
         .expect("the input frame's bottom edge is drawn")
 }
 
@@ -902,9 +913,8 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
         "no working line counts the seconds: {drawn:#?}"
     );
     assert!(
-        drawn
-            .iter()
-            .any(|row| row.trim() == format!("{HELLO} \u{b7} 4 messages \u{b7} working")),
+        drawn.iter().any(|row| row.trim_matches([' ', '\u{2500}'])
+            == format!("{HELLO} \u{b7} 4 messages \u{b7} working")),
         "the caption does not name the send at work: {drawn:#?}"
     );
 

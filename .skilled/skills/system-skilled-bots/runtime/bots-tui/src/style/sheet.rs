@@ -1,66 +1,82 @@
 //! How bots-ui looks. One line per entry. Change a value, then see every component with
 //! `cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery -- --nocapture`.
 //! A colour is a terminal word, idx(n) for the 256 table or hex("#rrggbb").
+//!
+//! The dark sheet's inks, roles and frame are written down in `design/DESIGN.md`, and the
+//! `design_md` test fails when a dark ink here and the token table there disagree, so change both
+//! together.
 
 use super::look::*;
 
 pub const SHEET: Sheet = Sheet {
     // Inks: the named colours every role draws in.
-    // The dark page takes Claude Code's dark theme: white ink on neutral greys, its suggestion
-    // blue-violet for focus and work, Claude orange for what waits on you, its error pink for a
-    // failure and its warning yellow for a stale reading. Orange marks only what waits on you, so
-    // the colour that asks for action is never spent on chrome. The sixteen-colour words stay the
-    // terminal's own, because that tier draws in the reader's palette, not this one.
+    // The dark page takes Claude Code's dark theme as that app spends it: white ink on neutral
+    // greys, its periwinkle for what is picked and for what waits on you, Claude orange only for
+    // work in progress, as its spinner draws, its error pink for a failure and its warning amber
+    // for a stale reading. The sixteen-colour words stay the terminal's own, because that tier
+    // draws in the reader's palette, not this one.
     colors: Inks {
         text: DEFAULT,
         // The quiet inks take the theme's one inactive grey, light enough to read on a dark page.
         // The light page darkens them.
         dim: tiers(DEFAULT, idx(246), hex("#999999")),
-        // The accent marks focus alone: the pane that holds the keys, its title, its rules, the
-        // input frame and a key on the status bar, in the blue-violet the theme picks a choice in.
+        // The accent marks what the keys point at: the picked row, the active tab and a prompt's
+        // rule and title, in the periwinkle the theme picks a choice in.
         accent: tiers(LIGHT_BLUE, idx(147), hex("#b1b9f9")),
         stale: tiers(YELLOW, idx(214), hex("#ffc107")),
         error: tiers(RED, idx(204), hex("#ff6b80")),
-        // Claude orange for what waits on you. The sixteen words hold no orange, so that tier keeps
-        // yellow and the roles add bold there.
-        needs_you: tiers(YELLOW, idx(173), hex("#d77757")),
-        // A run at work shares the accent's blue-violet, as the working line does.
-        working: tiers(LIGHT_BLUE, idx(147), hex("#b1b9f9")),
+        // What waits on you takes the periwinkle Claude Code draws a permission prompt in.
+        needs_you: tiers(LIGHT_BLUE, idx(147), hex("#b1b9f9")),
+        // A run at work takes Claude orange, the one place the theme spends it besides its logo.
+        // The sixteen words hold no orange, so that tier keeps yellow.
+        working: tiers(YELLOW, idx(173), hex("#d77757")),
         scheduled: tiers(DEFAULT, idx(246), hex("#999999")),
         done: tiers(DEFAULT, idx(246), hex("#999999")),
         stopped: tiers(DEFAULT, idx(246), hex("#999999")),
         failed: tiers(RED, idx(204), hex("#ff6b80")),
         recurring: tiers(DEFAULT, idx(246), hex("#999999")),
         unknown: DEFAULT,
+        // The tile and the tab chip keep their values for a sheet that bands them. The ruled frame
+        // draws neither band.
         tile_ink: tiers(BLACK, idx(231), hex("#ffffff")),
-        // The picked bot's tile: white on the grey the active tab's chip shares.
         tile_band: tiers(DEFAULT, idx(239), hex("#505050")),
         code: tiers(CYAN, idx(147), hex("#b1b9f9")),
         keyword: tiers(MAGENTA, idx(205), hex("#fd5db1")),
         literal: tiers(GREEN, idx(71), hex("#4eba65")),
         added: tiers(GREEN, idx(71), hex("#4eba65")),
-        // The active tab's chip: white on a grey fill. It has no 16-colour value, so the tab draws
-        // in reverse there.
         tab_ink: tiers(DEFAULT, idx(231), hex("#ffffff")),
         tab_fill: tiers(DEFAULT, idx(239), hex("#505050")),
+        // The rules that frame the screen and the column between two panes, a step darker than
+        // the quiet text so a rule never reads as words.
+        rule: tiers(DEFAULT, idx(245), hex("#888888")),
+        // The dashed rules inside a prompt, faint enough to set the asked text apart quietly.
+        dash: tiers(DEFAULT, idx(239), hex("#505050")),
+        // The band behind the operator's own turn. The sixteen words hold no grey fill, so that
+        // tier draws no band and the mark in front of the turn carries it alone.
+        band: tiers(DEFAULT, idx(237), hex("#373737")),
     },
 
     // Roles: the ink a part is drawn in, then its weights.
+    // The dark page draws no focus colour on its chrome: every rule is the one grey, every title
+    // is bold white, and only what the keys point at turns periwinkle.
     roles: Roles {
         app_title: role(Text).bold(),
         flag_failed: role(Error),
         flag_stale: role(Stale),
         tab: role(Dim).dim16(),
-        tab_active: role(Text).bold(),
-        tab_chip: role(TabInk).on(TabFill).bold().reversed16(),
+        tab_active: role(Accent).bold(),
+        // No chip behind the active tab: its words patch to the accent and the bold, which mono
+        // keeps.
+        tab_chip: role(Accent).bold(),
         tab_count: role(NeedsYou).bold(),
-        pane_rule: role(Dim).dim16(),
-        pane_rule_focus: role(Accent),
-        pane_title_focus: role(Accent).bold(),
-        footer_key: role(Accent).bold(),
-        tile_selected: role(TileInk).on(TileBand).bold(),
-        pane_title: role(Text),
-        divider: role(Dim).dim16(),
+        pane_rule: role(Rule).dim16(),
+        pane_rule_focus: role(Rule).dim16(),
+        pane_title_focus: role(Text).bold(),
+        footer_key: role(Dim).dim16(),
+        // No band behind the picked bot's tile: the label is bracketed and takes the picked ink.
+        tile_selected: role(Accent).bold(),
+        pane_title: role(Text).bold(),
+        divider: role(Rule).dim16(),
         group_heading: role(Text).bold(),
         row: role(Text),
         row_closed: role(Dim).dim(),
@@ -79,14 +95,14 @@ pub const SHEET: Sheet = Sheet {
         mark_failed: role(Failed),
         mark_recurring: role(Recurring).dim16(),
         mark_unknown: role(Unknown),
-        // The transcript reads plain on the page, so the operator's turn carries no band.
         turn_text: role(Text),
         turn_failed: role(Error),
-        composer_frame: role(Accent),
-        turn_bar: role(Accent),
+        composer_frame: role(Rule).dim16(),
+        // The operator's turn opens on a grey mark, its words white on the band.
+        turn_bar: role(Dim).dim16(),
         composer: role(Text),
         composer_rule: role(Dim).dim16(),
-        composer_rule_typing: role(Accent).bold(),
+        composer_rule_typing: role(Text).bold(),
         hint: role(Dim).dim16(),
         note: role(Text),
         status: role(Text),
@@ -108,6 +124,12 @@ pub const SHEET: Sheet = Sheet {
         code_number: role(Code),
         code_added: role(Added),
         code_removed: role(Error),
+        // The picked row's words take the accent, since no band marks it.
+        row_picked: role(Accent),
+        turn_band: role(Text).on(Band),
+        panel_dash: role(Dash).dim16(),
+        // The step of a working send takes the spinner's orange, as Claude Code's verb does.
+        working_verb: role(Working),
     },
 
     // Glyphs: the glyph, then its --ascii stand-in.
@@ -123,7 +145,7 @@ pub const SHEET: Sheet = Sheet {
         focus_mark: glyph("❯", ">"),
         overlay_mark: glyph("❯", ">"),
         composer_prompt: glyph("❯", ">"),
-        reply: glyph("●", "+"),
+        reply: glyph("⏺", "+"),
         rule: glyph("─", "-"),
         divider: glyph("│", "|"),
         separator: glyph("·", "-"),
@@ -145,6 +167,8 @@ pub const SHEET: Sheet = Sheet {
         // without the font and every ASCII frame draw nothing in its place.
         bot: icon("\u{f06a9}"),
         branch: icon("\u{e0a0}"),
+        turn_mark: glyph("❯", ">"),
+        dash: glyph("╌", "-"),
     },
 
     // Spinner: the working mark's frames, then their --ascii stand-ins.
@@ -154,6 +178,8 @@ pub const SHEET: Sheet = Sheet {
     },
 
     borders: Borders { panel: PLAIN },
+
+    structure: Structure::Ruled,
 
     // Spacing: column widths, read by drawing only. Sizes the keys read are in metrics.rs.
     spacing: Spacing {
@@ -228,7 +254,9 @@ pub const DARK: Sheet = SHEET;
 // Light: the sheet for a light background, in Claude's day palette. The same roles take darker
 // inks, because the white and pale inks of the dark page vanish on a light one: warm ink for focus,
 // a warm mid grey for quiet text and work, deepened clay for what waits on you, a warm red for a
-// failure, ochre for a stale reading and a light warm chip for the active tab.
+// failure, ochre for a stale reading and a light warm chip for the active tab. It keeps the boxed
+// frame: each pane in its own rounded rule, the focused one in the accent, a band under the picked
+// row and a raised fill under a panel. The ruled frame and the roles below are the dark page's.
 pub const LIGHT: Sheet = Sheet {
     colors: Inks {
         dim: tiers(BLACK, idx(242), hex("#6b6963")),
@@ -250,8 +278,40 @@ pub const LIGHT: Sheet = Sheet {
         tab_fill: tiers(DEFAULT, idx(254), hex("#e7e6e1")),
         tab_ink: tiers(DEFAULT, idx(233), hex("#121212")),
         stale: tiers(MAGENTA, idx(94), hex("#8a5a17")),
+        // The boxed frame draws none of these three, so they hold values of the day palette only
+        // to keep the sheet whole.
+        rule: tiers(BLACK, idx(242), hex("#6b6963")),
+        dash: tiers(DEFAULT, idx(254), hex("#e7e6e1")),
+        band: tiers(DEFAULT, idx(254), hex("#e7e6e1")),
         ..SHEET.colors
     },
+    roles: Roles {
+        tab_active: role(Text).bold(),
+        tab_chip: role(TabInk).on(TabFill).bold().reversed16(),
+        pane_rule: role(Dim).dim16(),
+        pane_rule_focus: role(Accent),
+        pane_title_focus: role(Accent).bold(),
+        footer_key: role(Accent).bold(),
+        tile_selected: role(TileInk).on(TileBand).bold(),
+        pane_title: role(Text),
+        divider: role(Dim).dim16(),
+        composer_frame: role(Accent),
+        turn_bar: role(Accent),
+        composer_rule_typing: role(Accent).bold(),
+        // The band marks the picked row, so its words keep their own ink.
+        row_picked: on_top(),
+        // The operator's turn stands behind the accent bar with no band.
+        turn_band: on_top(),
+        panel_dash: role(Dim).dim16(),
+        working_verb: role(Dim).dim16(),
+        ..SHEET.roles
+    },
+    glyphs: Glyphs {
+        reply: glyph("●", "+"),
+        turn_mark: glyph("▎", "|"),
+        ..SHEET.glyphs
+    },
+    structure: Structure::Boxed,
     ..SHEET
 };
 
@@ -278,7 +338,7 @@ mod tests {
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 31] {
+    fn every_glyph() -> [(&'static str, Glyph); 33] {
         let Glyphs {
             needs_you,
             working,
@@ -311,6 +371,8 @@ mod tests {
             corner_bottom_right,
             bot,
             branch,
+            turn_mark,
+            dash,
         } = SHEET.glyphs;
         [
             ("needs_you", needs_you),
@@ -344,11 +406,13 @@ mod tests {
             ("corner_bottom_right", corner_bottom_right),
             ("bot", bot),
             ("branch", branch),
+            ("turn_mark", turn_mark),
+            ("dash", dash),
         ]
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 60] {
+    fn every_role() -> [(&'static str, Role); 64] {
         let Roles {
             app_title,
             flag_failed,
@@ -410,6 +474,10 @@ mod tests {
             code_number,
             code_added,
             code_removed,
+            row_picked,
+            turn_band,
+            panel_dash,
+            working_verb,
         } = SHEET.roles;
         [
             ("app_title", app_title),
@@ -472,6 +540,10 @@ mod tests {
             ("code_number", code_number),
             ("code_added", code_added),
             ("code_removed", code_removed),
+            ("row_picked", row_picked),
+            ("turn_band", turn_band),
+            ("panel_dash", panel_dash),
+            ("working_verb", working_verb),
         ]
     }
 
@@ -630,9 +702,9 @@ mod tests {
         }
     }
 
-    /// The dark page draws Claude Code's dark theme: one inactive grey for secondary text, the
-    /// suggestion blue-violet for focus and work, Claude orange for what waits on you and a grey chip
-    /// for the active tab and the picked bot's tile. A line that drifts fails here with the ink's
+    /// The dark page draws Claude Code's dark theme: one inactive grey for secondary text, its
+    /// periwinkle for what is picked and what waits on you, Claude orange for work in progress and
+    /// the rule, dash and band greys of its frame. A line that drifts fails here with the ink's
     /// name.
     #[test]
     fn dark_page_inks_hold_the_agent_app_roles() {
@@ -646,11 +718,11 @@ mod tests {
             ("stopped", inks.stopped, 246, (0x99, 0x99, 0x99)),
             ("recurring", inks.recurring, 246, (0x99, 0x99, 0x99)),
             ("accent", inks.accent, 147, (0xb1, 0xb9, 0xf9)),
-            ("working", inks.working, 147, (0xb1, 0xb9, 0xf9)),
-            ("needs_you", inks.needs_you, 173, (0xd7, 0x77, 0x57)),
-            ("tile_band", inks.tile_band, 239, (0x50, 0x50, 0x50)),
-            ("tab_fill", inks.tab_fill, 239, (0x50, 0x50, 0x50)),
-            ("tab_ink", inks.tab_ink, 231, (0xff, 0xff, 0xff)),
+            ("needs_you", inks.needs_you, 147, (0xb1, 0xb9, 0xf9)),
+            ("working", inks.working, 173, (0xd7, 0x77, 0x57)),
+            ("rule", inks.rule, 245, (0x88, 0x88, 0x88)),
+            ("dash", inks.dash, 239, (0x50, 0x50, 0x50)),
+            ("band", inks.band, 237, (0x37, 0x37, 0x37)),
         ] {
             assert_eq!(ink.c256, Color::Indexed(c256), "{name} at 256 colours");
             assert_eq!(
@@ -690,5 +762,39 @@ mod tests {
             LIGHT.colors, SHEET.colors,
             "the light page has inks of its own"
         );
+    }
+
+    /// The dark page draws the ruled frame and the light page keeps the boxed one, so a change to
+    /// the dark look never reaches a light terminal.
+    #[test]
+    fn the_dark_page_is_ruled_and_the_light_page_boxed() {
+        use super::{DARK, LIGHT};
+        use crate::style::look::Structure;
+
+        assert_eq!(SHEET.structure, Structure::Ruled, "the system sheet");
+        assert_eq!(DARK.structure, Structure::Ruled, "the dark theme");
+        assert_eq!(LIGHT.structure, Structure::Boxed, "the light theme");
+    }
+
+    /// The ruled sheet draws no band and no box, so the picked row takes the accent and the light
+    /// sheet, which bands its picked row, leaves the row's own ink alone.
+    #[test]
+    fn the_picked_row_takes_the_accent_only_where_no_band_marks_it() {
+        use super::LIGHT;
+        use ratatui::style::Style;
+
+        let dark = Look::new(&SHEET, Tier::Rgb, false, false);
+        let light = Look::new(&LIGHT, Tier::Rgb, false, false);
+        assert_eq!(
+            dark.role(|roles| roles.row_picked).fg,
+            dark.role(|roles| roles.panel_rule).fg,
+            "the dark picked row draws in the accent"
+        );
+        assert_eq!(
+            light.role(|roles| roles.row_picked),
+            Style::new(),
+            "the light picked row keeps its own ink"
+        );
+        assert!(!dark.surfaces(), "the ruled sheet draws no plane");
     }
 }

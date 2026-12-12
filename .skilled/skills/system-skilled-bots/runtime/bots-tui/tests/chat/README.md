@@ -42,11 +42,12 @@ tests/chat.rs
 
 The composer is two muted rules with the bot named in the top one and one row for the mark and the draft, and a body under eight rows keeps that row with no rules.
 
-The seven look tests in the crate root, one line each:
+The eight look tests in the crate root, one line each:
 
 | Test | What it proves |
 |---|---|
-| `vr_09_operator_turn_is_plain_text_on_the_page` | The operator's turn draws as plain text on the page, with no band behind it at any tier. |
+| `vr_09_operator_turn_is_plain_text_on_the_page` | On the light page the operator's turn draws as plain text on the page, with no band behind it at any tier. |
+| `vr_09_the_dark_operator_turn_stands_on_the_band` | On the dark page the operator's turn stands on the `#373737` band across the pane's text width at 256 colours and truecolor, and mono drops the band. |
 | `vr_09_reply_metadata_is_one_muted_line_after_the_text` | A reply's facts line holds the bot, the separator and an age in the muted ink, with no clock time and no month. |
 | `vr_09_composer_mark_turns_bold_while_typing` | The composer's mark takes the typing weight while a draft is written and the resting weight when it is not, and both rules keep one weight. |
 | `vr_09_composer_is_one_bare_row_under_nine_body_rows` | A body of eight text rows gives the composer one bare row, and a body of nine gives it the two rules as well. |

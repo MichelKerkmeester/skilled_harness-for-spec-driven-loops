@@ -61,7 +61,7 @@ fn panes_draw_the_ascii_markers() {
         Options {
             mono: false,
             ascii: true,
-            ..Options::default()
+            ..boxed()
         },
     );
     let marks = ["*", "+", "x", "!", "-", "o", "r", "?"];
@@ -79,7 +79,7 @@ fn scheduled_recurring_and_unknown_carry_their_own_glyph() {
     let mut state = base(80, 24, Tab::Activity);
     let raws = ["scheduled", "recurring", "some-new-state", ""];
     land(&mut state, Payload::Activity(groups_of(&raws)));
-    let (drawn, _) = draw_body(&state, 80, 24, Options::default());
+    let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let marks = ["\u{25cc}", "\u{21bb}", "?", "?"];
     // The heading, the row and the blank row after it put one group every three lines.
     for (i, mark) in marks.iter().enumerate() {
@@ -92,7 +92,7 @@ fn scheduled_recurring_and_unknown_carry_their_own_glyph() {
     // The page of the empty state names the word the row can no longer carry.
     let mut state = base(120, 40, Tab::Activity);
     land(&mut state, Payload::Activity(groups_of(&[""])));
-    let (drawn, _) = draw_body(&state, 120, 40, Options::default());
+    let (drawn, _) = draw_body(&state, 120, 40, boxed());
     let page: String = drawn[2..].iter().map(|row| in_second_pane(row)).collect();
     assert!(page.contains("missing"), "{page:?}");
 }

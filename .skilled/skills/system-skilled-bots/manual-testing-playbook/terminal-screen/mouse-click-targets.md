@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names: a status bar key hint runs its key, a menu entry runs as Enter does and a verb opens its confirm line, a theme row walks the cursor and keeps the theme, a picker row picks its bot, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send draws its notice with the failed mark and its key, so a click on that key sends the kept line again, the transcript markers jump to the ends they name, a tab's label selects the tab, an Inbox row selects its item, an answer panel row answers as Enter would and closes the item, and a group heading, a blank row and a row click with a panel open name nothing."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -123,7 +123,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: with the terminal at 90 columns by 30 rows, run the block. When the first reads have landed, read the Chat pane.
 - Expected: the park printed `exit=5`. The screen opens on the Chat tab with `pb-ask` chosen, because the park was the last chat this checkout recorded: the caption on the pane's first row reads `pb-ask · Ask a question. · 2 messages`, with the conversation's own title between the bot and the count, the tab strip reads `1 Activity`, `2 Inbox (1)`, `3 Routines`, `4 Chat` with `4 Chat` active and its right end reads the age of the read as `read 0s ago`, and the composer's row reads `❯   Message pb-ask`, because the composer takes the keys at start-up.
-- Expected: the transcript draws the operator's turn `▎ Ask a question.` with its facts line under it, then the park's reply turn `● needs you: Ship the release notes now or wait for review? (item <item id>)`, wrapped to the pane's width, with its own facts line under it.
+- Expected: the transcript draws the operator's turn `❯ Ask a question.` with its facts line under it, then the park's reply turn `● needs you: Ship the release notes now or wait for review? (item <item id>)`, wrapped to the pane's width, with its own facts line under it.
 
 ### Turn 2 -- a picker row picks the bot it names
 
@@ -235,20 +235,20 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press `b`, click the `pb-ask` row, then resize the terminal window to 90 columns by 11 rows; under tmux, run `tmux resize-window -x 90 -y 11`.
 - Expected: the click returns the screen to the parked conversation at 30 rows, with the caption on the pane's first row reading `pb-ask · Ask a question. · 2 messages` and the two messages drawn. The resize to 11 rows leaves 7 text rows inside the pane: five for the transcript, the blank row that sets it off from the composer, and the seventh for the composer, so the transcript's lines outgrow the window that is left. The window holds the newest turn's lines with `↑ 3 lines above · PgUp · Ask a question.` at its top, the marker counting the operator's turn, its facts line and the blank row under them, and naming the newest operator line it hides, and the composer draws no frame, because 7 text rows leave it one bare row.
 - Action: click the `↑ 3 lines above · PgUp · Ask a question.` marker.
-- Expected: the window jumps to the top of the transcript, where nothing stands above it. Its top two rows are blank and `▎ Ask a question.` draws on the third with its facts line under it. `↓ 1 newer message · Jump to bottom · End` holds the last of the five rows, the count naming the reply whose first line still sits below the window.
+- Expected: the window jumps to the top of the transcript, where nothing stands above it. Its top two rows are blank and `❯ Ask a question.` draws on the third with its facts line under it. `↓ 1 newer message · Jump to bottom · End` holds the last of the five rows, the count naming the reply whose first line still sits below the window.
 - Action: click the `↓ 1 newer message · Jump to bottom · End` marker.
 - Expected: the window returns to the newest turn, `↑ 3 lines above · PgUp · Ask a question.` draws at the top again, and no jump marker stands under the newest turn's three lines, because the whole of it is in the window.
 
 ### Turn 18 -- a waiting send empties the draft and draws a plain notice
 
 - Action: resize the terminal back to 90 columns by 30 rows, press `Enter` to focus the composer (the held draft draws again, reading `❯ hXi`), then press `Enter`.
-- Expected: the send waits instead of running, because the item turn 12 answered left a resume request that waits for a drain, so `bots chat` saves the line, queues it, defers it and prints `bots: pb-ask is finishing an answered question first; your message waits and runs after it`. The transcript gains the operator's turn `▎ hXi` with the facts line `<account> → pb-ask · now · no reply yet` under it, and no reply turn, because the message waits in the queue. The title counts `pb-ask · Ask a question. · 3 messages`, the draft empties so the composer's row reads `❯   Message pb-ask`, and the notice row directly above the composer's top rule draws the CLI's own sentence with no failed mark and no key, reading `bots: pb-ask is finishing an answered question first; your message waits and runs a…`.
+- Expected: the send waits instead of running, because the item turn 12 answered left a resume request that waits for a drain, so `bots chat` saves the line, queues it, defers it and prints `bots: pb-ask is finishing an answered question first; your message waits and runs after it`. The transcript gains the operator's turn `❯ hXi` with the facts line `<account> → pb-ask · now · no reply yet` under it, and no reply turn, because the message waits in the queue. The title counts `pb-ask · Ask a question. · 3 messages`, the draft empties so the composer's row reads `❯   Message pb-ask`, and the notice row directly above the composer's top rule draws the CLI's own sentence with no failed mark and no key, reading `bots: pb-ask is finishing an answered question first; your message waits and runs a…`.
 - Action: click the notice row.
 - Expected: the row names no key, so the click sends nothing: no turn is added, the title keeps `pb-ask · Ask a question. · 3 messages`, the draft stays empty, and the composer's row still reads `❯   Message pb-ask`.
 - Action: type `again`.
 - Expected: the composer's row draws `❯ again`, and the notice row keeps its sentence with no failed mark and no key, still reading `bots: pb-ask is finishing an answered question first; your message waits and runs a…`.
 - Action: press `Enter`.
-- Expected: `again` is saved and queued the same way: the title counts `pb-ask · Ask a question. · 4 messages`, the transcript gains `▎ again` with the facts line `<account> → pb-ask · now · no reply yet` under it, the draft empties so the composer's row reads `❯   Message pb-ask`, and the notice row keeps its sentence with no failed mark and no key.
+- Expected: `again` is saved and queued the same way: the title counts `pb-ask · Ask a question. · 4 messages`, the transcript gains `❯ again` with the facts line `<account> → pb-ask · now · no reply yet` under it, the draft empties so the composer's row reads `❯   Message pb-ask`, and the notice row keeps its sentence with no failed mark and no key.
 - Action: press `Esc`.
 - Expected: the composer is at rest and its row reads `❯ Enter to type`, and the notice row keeps its sentence with no failed mark and no key, reading `bots: pb-ask is finishing an answered question first; your message waits and runs a…`.
 

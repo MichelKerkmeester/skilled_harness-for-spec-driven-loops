@@ -285,13 +285,31 @@ fn draft_row(drawn: &[String]) -> usize {
         .expect("the composer draws the draft")
 }
 
+/// On the dark page the composer stands between two plain rules with no box: the top rule names
+/// the bot, the sides stay blank and the prompt keeps the column the frame gave it.
+#[test]
+fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
+    let state = composer_state(80, 24);
+    let drawn = draw_frame(&state, 80, 24, Options::default());
+    let row = draft_row(&drawn);
+    assert!(
+        drawn[row].starts_with("     \u{276f} zq7"),
+        "the composer row does not keep the prompt's column: {:?}",
+        drawn[row]
+    );
+    let top = format!("   \u{2500}\u{2500} hello {}", "\u{2500}".repeat(65));
+    assert_eq!(drawn[row - 1].trim_end(), top, "the top rule");
+    let bottom = format!("   {}", "\u{2500}".repeat(74));
+    assert_eq!(drawn[row + 1].trim_end(), bottom, "the bottom rule");
+}
+
 /// In a body of nine rows or more the composer sits in a rounded frame whose top edge names the
-/// bot after its corner. The frame stands in the pane's text columns, so the draft's prompt stands
+/// bot after its corner, on the boxed light page. The frame stands in the pane's text columns, so the draft's prompt stands
 /// two cells in from the frame's side.
 #[test]
 fn ui_25_the_composer_sits_in_a_rounded_frame_titled_with_the_bot() {
     let state = composer_state(80, 24);
-    let drawn = draw_frame(&state, 80, 24, Options::default());
+    let drawn = draw_frame(&state, 80, 24, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with("   \u{2502} \u{276f} zq7"),
@@ -309,7 +327,7 @@ fn ui_25_the_composer_sits_in_a_rounded_frame_titled_with_the_bot() {
     // Under --ascii the same three rows draw with the fallback glyph and no byte at or above 0x80.
     let ascii = Options {
         ascii: true,
-        ..Options::default()
+        ..boxed()
     };
     let drawn = draw_frame(&state, 80, 24, ascii);
     let row = draft_row(&drawn);
@@ -327,7 +345,7 @@ fn ui_25_the_composer_sits_in_a_rounded_frame_titled_with_the_bot() {
 
     // A body of four rows keeps the bare row and draws no frame.
     let state = composer_state(24, 8);
-    let drawn = draw_frame(&state, 24, 8, Options::default());
+    let drawn = draw_frame(&state, 24, 8, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with("   \u{276f} zq7"),
@@ -342,7 +360,7 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     // The body is the terminal's rows less the two strips and the pane's top and bottom rows.
     let state = composer_state(80, 12);
     assert_eq!(state.body_rows(), 8, "80x12 leaves a body of eight rows");
-    let drawn = draw_frame(&state, 80, 12, Options::default());
+    let drawn = draw_frame(&state, 80, 12, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with("   \u{276f} zq7"),
@@ -352,7 +370,7 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
 
     let state = composer_state(80, 13);
     assert_eq!(state.body_rows(), 9, "80x13 leaves a body of nine rows");
-    let drawn = draw_frame(&state, 80, 13, Options::default());
+    let drawn = draw_frame(&state, 80, 13, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with("   \u{2502} \u{276f} zq7"),
@@ -577,8 +595,8 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
     }
 }
 
-/// The tab a frame shows stands on a solid chip, and a screen with no colour still names it by
-/// the weight of its label alone.
+/// The tab a frame shows stands on a solid chip on the boxed light page, and a screen with no
+/// colour still names it by the weight of its label alone.
 #[test]
 fn vr_03_top_bar_marks_the_active_tab_with_glyphs_alone() {
     for (cols, rows) in [(140u16, 40u16), (100, 30), (46, 36), (24, 8)] {
@@ -591,7 +609,7 @@ fn vr_03_top_bar_marks_the_active_tab_with_glyphs_alone() {
         let label = u16::try_from(ACTIVE_LABEL.chars().count()).expect("the label fits a column");
         let colour = Options {
             tier: Tier::Rgb,
-            ..Options::default()
+            ..boxed()
         };
         let cells = drawn_cells(&state, cols, rows, &colour);
         let chip = cells[(start, 0)].bg;
@@ -648,6 +666,34 @@ fn vr_03_top_bar_marks_the_active_tab_with_glyphs_alone() {
                 );
             }
         }
+    }
+}
+
+/// On the dark page the active tab stands on no chip: its label takes the accent and the bold, and
+/// no cell of the strip carries a fill.
+#[test]
+fn vr_03_the_dark_active_tab_takes_the_accent_and_no_chip() {
+    let state = frame_state("Shell, Activity tab, rows", 140, 40);
+    let colour = Options {
+        tier: Tier::Rgb,
+        ..Options::default()
+    };
+    let cells = drawn_cells(&state, 140, 40, &colour);
+    let top = row_at(&cells, 0, 140);
+    let word = column_of(&top, "Activity");
+    for x in word..word + 8 {
+        assert_eq!(cells[(x, 0)].fg, Color::Rgb(0xb1, 0xb9, 0xf9), "column {x}");
+        assert!(
+            cells[(x, 0)].modifier.contains(Modifier::BOLD),
+            "column {x}"
+        );
+    }
+    for x in 0..140 {
+        assert_eq!(
+            cells[(x, 0)].bg,
+            Color::Reset,
+            "a fill on the strip at column {x}"
+        );
     }
 }
 
@@ -886,7 +932,7 @@ fn routine_of(bot: &str) -> Routine {
 fn vr_07_detail_is_text_with_no_border() {
     let (cols, rows) = (120u16, 40u16);
     let state = frame_state("Shell, Activity tab, rows", cols, rows);
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let text = page(&drawn, cols, rows);
     for (at, line) in text.lines().enumerate().skip(1) {
         for edge in EDGES {
@@ -916,7 +962,7 @@ fn vr_07_detail_is_text_with_no_border() {
 fn vr_07_detail_sits_beside_the_list_from_100_columns() {
     let (narrow, rows) = (99u16, 30u16);
     let state = frame_state("Shell, Activity tab, rows", narrow, rows);
-    let drawn = draw_frame(&state, narrow, rows, Options::default());
+    let drawn = draw_frame(&state, narrow, rows, boxed());
     let body = bands(Rect::new(0, 0, narrow, rows)).body;
     assert_eq!(
         drawn[usize::from(body.top())].matches('\u{256d}').count(),
@@ -934,7 +980,7 @@ fn vr_07_detail_sits_beside_the_list_from_100_columns() {
 
     for cols in [100u16, 120] {
         let state = frame_state("Shell, Activity tab, rows", cols, rows);
-        let drawn = draw_frame(&state, cols, rows, Options::default());
+        let drawn = draw_frame(&state, cols, rows, boxed());
         let body = bands(Rect::new(0, 0, cols, rows)).body;
         let top: Vec<char> = drawn[usize::from(body.top())].chars().collect();
         let corner = top
@@ -975,7 +1021,7 @@ fn vr_07_times_read_as_an_age_and_a_local_date() {
         &mut state,
         Payload::Activity(vec![needs_you(vec![asked_yesterday()])]),
     );
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let at_home = page(&drawn, cols, rows);
     assert!(
         at_home.contains("asked 1d ago \u{b7} 24 Nov 21:14"),
@@ -984,7 +1030,7 @@ fn vr_07_times_read_as_an_age_and_a_local_date() {
 
     // The same instant one hour ahead is the same age on another clock, so the date moves alone.
     state.local_offset = plus_hour;
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let ahead = page(&drawn, cols, rows);
     assert!(
         ahead.contains("asked 1d ago \u{b7} 24 Nov 22:14"),
@@ -1005,7 +1051,7 @@ fn vr_07_times_read_as_an_age_and_a_local_date() {
             ..InboxItem::default()
         }]),
     );
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let expired = page(&drawn, cols, rows);
     assert!(expired.contains("expired 6d ago"), "{expired:?}");
 
@@ -1023,7 +1069,7 @@ fn vr_07_times_read_as_an_age_and_a_local_date() {
             ..InboxItem::default()
         }]),
     );
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let open = page(&drawn, cols, rows);
     assert!(!open.contains("expire"), "{open:?}");
 
@@ -1044,7 +1090,7 @@ fn vr_07_times_read_as_an_age_and_a_local_date() {
             ..routine_of("digest")
         }]),
     );
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let frame = drawn.join("\n");
     assert!(frame.contains("due 1d ago"), "{frame}");
     assert!(frame.contains("last 3 runs failed"), "{frame}");
@@ -1165,12 +1211,7 @@ fn vr_08_empty_panes_start_where_the_first_row_would() {
         ),
     ];
     for (heading, title) in pages {
-        let cells = drawn_cells(
-            &frame_state(heading, cols, rows),
-            cols,
-            rows,
-            &Options::default(),
-        );
+        let cells = drawn_cells(&frame_state(heading, cols, rows), cols, rows, &boxed());
         assert_page_title(&cells, cols, heading, title);
         // The empty activity page carries the bots under its sentence, so only the words above
         // that column are the page's own.
@@ -1182,7 +1223,7 @@ fn vr_08_empty_panes_start_where_the_first_row_would() {
     let mut state = base(cols, rows, Tab::Activity);
     land(&mut state, Payload::Activity(activity_fixture()));
     state.filters.activity = "zzz".to_string();
-    let cells = drawn_cells(&state, cols, rows, &Options::default());
+    let cells = drawn_cells(&state, cols, rows, &boxed());
     assert_page_title(
         &cells,
         cols,
@@ -1203,7 +1244,7 @@ fn vr_08_empty_panes_start_where_the_first_row_would() {
         &frame_state("Activity, empty", cols, rows),
         cols,
         rows,
-        &Options::default(),
+        &boxed(),
     );
     // The page's rows are read from the body's first row, so the bots' row is counted from there.
     let drawn: Vec<String> = band
@@ -1237,7 +1278,7 @@ fn vr_08_first_run_names_the_next_command() {
 
     let (cols, rows) = (140u16, 40u16);
     let state = no_bot_state(cols, rows, Tab::Activity);
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let page: Vec<String> = body_band(cols, rows)
         .map(|y| in_pane(&drawn[usize::from(y)]))
         .collect();
@@ -1269,7 +1310,7 @@ fn vr_08_first_run_names_the_next_command() {
     // preview is what gives way.
     let (cols, rows) = (80u16, 16u16);
     let state = no_bot_state(cols, rows, Tab::Activity);
-    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let drawn = draw_frame(&state, cols, rows, boxed());
     let short: Vec<String> = body_band(cols, rows)
         .map(|y| in_pane(&drawn[usize::from(y)]))
         .collect();
@@ -1342,7 +1383,10 @@ fn dock_rule(cells: &Buffer, cols: u16, rows: u16) -> (u16, u16, u16) {
                 .take_while(|cell| *cell == '\u{2500}')
                 .count();
             let before = trimmed.chars().nth_back(span);
-            let rule = span >= 8 && before.is_none_or(|cell| cell == ' ');
+            // A panel's rule stops short of the frame's last column, which tells it apart from the
+            // rules a ruled frame lays across the whole width above and below the body.
+            let short = trimmed.chars().count() < usize::from(cols);
+            let rule = span >= 8 && short && before.is_none_or(|cell| cell == ' ');
             rule.then(|| {
                 let start = trimmed.chars().count().saturating_sub(span);
                 (
@@ -1497,10 +1541,12 @@ fn vr_10_panels_dock_to_the_bottom_and_fit_their_content() {
             "the panel does not end where its content does at {size}: {drawn:#?}"
         );
         if gap > 0 {
-            assert_eq!(
-                drawn[usize::from(status - 1)].trim_end(),
-                "",
-                "the tall panel keeps no blank row under its content at {size}"
+            // The row under the content holds no words: the ruled frame lays its closing rule
+            // there and the boxed one leaves it blank.
+            let under = drawn[usize::from(status - 1)].trim_end();
+            assert!(
+                under.chars().all(|cell| cell == '\u{2500}'),
+                "the tall panel keeps no bare row under its content at {size}: {under:?}"
             );
         }
         // The pane above the rule is the inbox list, drawn as it was before the panel opened.
@@ -1598,13 +1644,14 @@ fn vr_10_ascii_draws_a_stand_in_for_every_new_glyph() {
     let mut seen = [0usize; STAND_INS.len()];
     for (name, state) in cases {
         let (cols, rows) = (state.size.cols, state.size.rows);
+        // The boxed light page draws every corner and side the stand-ins cover.
         let ascii = Options {
             ascii: true,
-            ..Options::default()
+            ..boxed()
         };
         // The cells are read one by one, because a cell's symbol may be more than one character
         // and a row of symbols is not a row of cells.
-        let colour = drawn_cells(&state, cols, rows, &Options::default());
+        let colour = drawn_cells(&state, cols, rows, &boxed());
         let plain = drawn_cells(&state, cols, rows, &ascii);
         let drawn: Vec<String> = (0..rows).map(|y| row_at(&plain, y, cols)).collect();
         assert_ascii(name, cols, rows, &drawn);

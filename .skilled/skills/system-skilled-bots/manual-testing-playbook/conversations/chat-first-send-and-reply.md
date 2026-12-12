@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
-description: "This scenario proves that a first chat send from the composer draws the operator's turn `▎ hello there` with its sender line, the working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, the reply `● stub done` with `pb-chat · now` under the pane's title `pb-chat · hello there · 2 messages`, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.5.0
+description: "This scenario proves that a first chat send from the composer draws the operator's turn `❯ hello there` with its sender line, the working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, the reply `⏺ stub done` with `pb-chat · now` under the pane's title `pb-chat · hello there · 2 messages`, and that the transcript read after exit holds two messages, `human` then `bot`."
+version: 1.0.6.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -26,7 +26,7 @@ The first send is the one an operator uses to find out whether the screen talks 
 - Real user request: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Prompt: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Expected execution process: build the binary, make the world with one chat bot, open the screen on the Chat tab with the composer holding the keys, type `hello there` and press `Enter`, watch the turns land, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the composer row `❯   Message pb-chat` before the send. The working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` while the send is out. The operator's turn `▎ hello there` with the sender line `  <account> → pb-chat · now`. The reply `● stub done` with `  pb-chat · now`. The pane's title `pb-chat · hello there · 2 messages`. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
+- Expected signals: the composer row `❯   Message pb-chat` before the send. The working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` while the send is out. The operator's turn `❯ hello there` with the sender line `  <account> → pb-chat · now`. The reply `⏺ stub done` with `  pb-chat · now`. The pane's title `pb-chat · hello there · 2 messages`. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
 - Desired user-visible outcome: the operator sees the line they typed turn into a reply under a pane title that counts both, and finds the same two messages in the file once the screen is gone.
 - Pass/fail: PASS if the two turns draw in that order with their facts lines, the title counts two messages and the read after exit holds two messages with roles `human` then `bot`. FAIL if a turn is missing, the title counts another number, a facts line names another bot or the read holds another count, order or role.
 
@@ -86,7 +86,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the Chat tab once the first reads have landed.
 - Expected: the screen opens on the Chat tab, and the pane's caption, on the pane's first row, reads `pb-chat · 0 messages`, the chosen bot's id and the count of a conversation that holds no message.
 - Expected: the welcome block stands under the title while the transcript holds no turn, its send line reading `send to pb-chat` under the key `type + Enter`, so the block names the send before the operator makes one.
-- Expected: the composer's row, inside its rounded frame, reads `❯   Message pb-chat`, the words a composer draws only while it holds the keys. Typing goes to `pb-chat` with no key pressed first.
+- Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws only while it holds the keys. Typing goes to `pb-chat` with no key pressed first.
 
 ```text
 pb-chat · 0 messages
@@ -108,15 +108,15 @@ pb-chat · 0 messages · working
 ⠋ pb-chat · working… 0s · Esc to stop
 ```
 
-- Expected: when the send returns, both turns draw, the blank row between them keeping the reply off the message above, and the pane's title names the conversation's own title, taken from its first message, then counts two. The operator's turn opens on `▎` and the reply on `●`, and the facts line under each carries two leading columns, the sender and the bot on the human turn, the bot alone under the reply.
+- Expected: when the send returns, both turns draw, the blank row between them keeping the reply off the message above, and the pane's title names the conversation's own title, taken from its first message, then counts two. The operator's turn opens on the grey `❯` and the reply on `⏺`, and the facts line under each carries two leading columns, the sender and the bot on the human turn, the bot alone under the reply.
 
 ```text
 pb-chat · hello there · 2 messages
 
-▎ hello there
+❯ hello there
   <account> → pb-chat · now
 
-● stub done
+⏺ stub done
   pb-chat · now
 ```
 
@@ -135,7 +135,7 @@ pb-chat · hello there · 2 messages
 
 - The composer row `❯   Message pb-chat` on the first landed frame, with the pane's title `pb-chat · 0 messages`.
 - The working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` for the frames the send is out.
-- The operator's turn `▎ hello there` with the sender line `  <account> → pb-chat · now`, then the reply `● stub done` with `  pb-chat · now`, under the pane's title `pb-chat · hello there · 2 messages`.
+- The operator's turn `❯ hello there` with the sender line `  <account> → pb-chat · now`, then the reply `⏺ stub done` with `  pb-chat · now`, under the pane's title `pb-chat · hello there · 2 messages`.
 - The notice row's state recorded, whether it stands empty or shows the executor audit line with `Enter sends it again`.
 - `Second Ctrl+D quits` at the right end of the status bar on the first press, the shell prompt after the second, and `exit=0` with two messages, `human` then `bot`, from the read.
 
@@ -157,7 +157,7 @@ Copy the first landed frame with the pane's title and the composer row. Copy the
 4. The operator's turn draws and no reply follows it: the run failed or parked. Read the notice row, then the transcript read in the shell, where a bot message beginning `failed:` or `needs you:` is the outcome the run wrote.
 5. The pane's title reads `pb-chat · hello there · 1 message`: one message was appended, or the pane drew a read that landed before the reply. The read after exit settles it, because two entries there mean the pane drew a stale read.
 6. The working line never draws: the stub answered within one frame, so the line stood for less than a tick. Read the line's source before calling it missing, because the row is built only while the send is out.
-7. The reply opens on `?` instead of `●`: the stored role word is not `bot`, so the pane draws a role this build does not know. Read the bot message's `"role"` in the JSON read.
+7. The reply opens on `?` instead of `⏺`: the stored role word is not `bot`, so the pane draws a role this build does not know. Read the bot message's `"role"` in the JSON read.
 8. The notice row reads `✗ [executor-audit] child stdout 10 bytes, not echoed · Enter sends it again` after a send that appended both messages: the send's own stderr line became its warning and the pane drew it as a failure. Do not press `Enter` to send again, because the two messages are already there and the empty draft sends nothing. Report the row against the notice's warning path.
 9. `bots: bot-unknown: pb-chat`: the checkout does not define the bot the config read names. Read `$W/checkout/bots/pb-chat/BOT.md` and the `exit=` of the enable step.
 

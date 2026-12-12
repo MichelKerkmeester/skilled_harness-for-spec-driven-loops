@@ -140,7 +140,7 @@ fn inbox_groups_draw_below_their_caption_in_order() {
             },
         ]),
     );
-    let buffer = draw_buffer(&state, 100, 30, Options::default());
+    let buffer = draw_buffer(&state, 100, 30, boxed());
     let expected = [
         "Permission needed 1".to_string(),
         with_age("\u{276f} \u{25cf} Ship the release?", "2m ago"),

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.80.0
+version: 1.2.81.0
 ---
 
 # Skilled Bots User Guide
@@ -1197,34 +1197,34 @@ The notification and the bell wait for you to look away. The screen asks its ter
 
 `Alt+S`, or the `Alt+S health` entry of the command menu, opens the health page, docked under the pane as the help panel is. It draws a block for each bot that needs a look, in the bots column's order: the bot's name and state word, then what it needs, such as a checkout path that is missing or moved, why its schedule needs a reinstall, the command that repairs it on a line of its own for you to copy, the item that holds it, and each launchd job that is not loaded. The screen only shows the command and never runs it. A listener that is down gets one line, and with nothing to name the page reads `Nothing needs a look.`. `Up`, `Down`, `PgUp` and `PgDn` scroll it, and `Esc` or `Alt+S` closes it. The warning at the tab strip's right end stays as it is.
 
-The frame has three bands. The tab strip on the first row holds the brand, the four tabs with the one you are on standing on a solid grey chip, and at its right end the age of the screen's read, as `read 4s ago`. The panes fill the rows between. A list pane stands inside a thin rounded rule with its title on the top edge: the Activity title counts what needs you, what works and what failed, the Inbox title counts what waits and what expired, and the pane beside a list names the selected bot and what it does now. The Chat pane draws no rule: its caption stands as plain text on its first row and names the bot, the conversation's title when it has one and the message count. The status bar on the last row names the keys that act now, the key in the accent and its label quiet, and its right end holds a failure, a toast, a finished run or the exit hint while one stands.
+The frame has three bands. The tab strip on the first row holds the brand, the four tabs with the one you are on drawn in periwinkle and bold, and at its right end the age of the screen's read, as `read 4s ago`. The panes fill the rows between. In the dark theme, which follows Claude Code's dark mode, nothing is boxed: a grey rule runs the full width under the tab strip and another over the status bar, each list pane's bold title stands on the top rule, and a grey `│` parts a list from the pane beside it. The light theme keeps a thin rounded rule around each list pane with its title on the top edge and the active tab on a light chip. The Activity title counts what needs you, what works and what failed, the Inbox title counts what waits and what expired, and the pane beside a list names the selected bot and what it does now. The Chat pane draws no rule: its caption stands as plain text on its first row and names the bot, the conversation's title when it has one and the message count. The status bar on the last row names the keys that act now, key and label in one quiet grey in the dark theme, or the key in the accent and its label quiet in the light one, and its right end holds a failure, a toast, a finished run or the exit hint while one stands.
 
 The frame below is the Activity tab with rows, at 80 columns by 24 rows:
 
 ```text
  bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat              read 0s ago
- ╭─ Activity · 2 need you · 1 working · 1 failed ─────────────────────────────╮
- │ Needs you 2                                                                │
- │ ❯ ● hello                                                           2m ago │
- │     Ship the release?                                                      │
- │   ● digest                                                          9m ago │
- │     Which channel?                                                         │
- │                                                                            │
- │ Working 1                                                                  │
- │   ◑ nightly-report                                                     now │
- │                                                                            │
- │ ▸ Scheduled 2                                                              │
- │ ▸ Done 1                                                                   │
- │ ▸ Stopped 1                                                                │
- │                                                                            │
- │ Failed 1                                                                   │
- │   ✗ nightly-report                                                  4m ago │
- │                                                                            │
- │ ▸ Recurring 2                                                              │
- │                                                                            │
- │                                                                            │
- │                                                                            │
- ╰────────────────────────────────────────────────────────────────────────────╯
+── Activity · 2 need you · 1 working · 1 failed ────────────────────────────────
+   Needs you 2
+   ❯ ● hello                                                           2m ago
+       Ship the release?
+     ● digest                                                          9m ago
+       Which channel?
+
+   Working 1
+     ◑ nightly-report                                                     24s
+
+   ▸ Scheduled 2
+   ▸ Done 1
+   ▸ Stopped 1
+
+   Failed 1
+     ✗ nightly-report                                                  4m ago
+
+   ▸ Recurring 2
+
+
+
+────────────────────────────────────────────────────────────────────────────────
  Enter answer   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
 
@@ -1453,7 +1453,7 @@ You get one conversation with one bot, read and written from the screen, and the
 
 1. Press `Alt+4` to open the Chat tab. With no bot chosen the pane reads `  No bot chosen. Press b to choose one.`
 2. Press `b` to open the bot picker. Its caption reads `choose a bot`. It lists the bots the checkout defines when the last status read names them, else every bot row of that read, sorted and without repeats. Under the chosen bot it lists the named conversations that hold one of its messages, read with `bots chat --list --json --repo <checkout> -- <bot>`. A bot row reads `  <bot>`, or `❯ <bot>` in bold when it is marked, and a conversation row reads `    <name>`, or `  ❯ <name>` when it is marked. A bot with an alias reads `<alias> (<id>)`, and a conversation with a title reads `<title> (<name>)`. Under the rows it draws `  The bot you pick is the default bot of its own conversation.` `Up` and `Down` select the bot above or below and the conversations listed under it. `Enter` chooses the bot and reads its conversation, or reads the conversation under the cursor by name. A chosen conversation adds `--conversation <name>` to the read and to the send. `Esc` closes the picker and keeps the bot chosen before.
-3. Press `Enter` to start typing. In a pane of 9 text rows or more the composer stands inside a rounded frame, its top edge reading `╭─ <bot> ───╮`, each row opening `│ ` and the draft's first row starting `❯ `, with a status line under the frame that gives the branch, the message count and what waits on you. Outside typing it reads `❯ Enter to type`, an empty draft while typing shows the dim hint `Message <bot>`, and the draft wraps to at most 6 rows, with the rows it cannot show counted on the frame's edges. A smaller pane keeps one bare row with no frame, `❯ Enter to type` in main mode and `❯ <draft>` while typing.
+3. Press `Enter` to start typing. In a pane of 9 text rows or more the composer stands between two grey rules in the dark theme, its top rule reading `── <bot> ────`, or inside a rounded frame in the light theme, its top edge reading `╭─ <bot> ───╮` and each row opening `│ `. The draft's first row starts `❯ `, with a status line under the frame that gives the branch, the message count and what waits on you. Outside typing it reads `❯ Enter to type`, an empty draft while typing shows the dim hint `Message <bot>`, and the draft wraps to at most 6 rows, with the rows it cannot show counted on the frame's edges. A smaller pane keeps one bare row with no frame, `❯ Enter to type` in main mode and `❯ <draft>` while typing.
 4. Type the message and press `Enter` to send. `Left` and `Right` move the caret one character. `Home` and `End` move it to the start or the end of its line. `Up` and `Down` move it between draft rows and recall a sent line from the first or the last row. `Ctrl+J` adds a line feed, `Ctrl+U` clears the draft and keeps it as the newest history line and `Backspace` deletes the character before the caret. `Ctrl+S` sets the draft aside to write another one, and a second `Ctrl+S` brings it back. `Esc` or `Ctrl+C` leaves typing and keeps the draft.
 
 The first visit chooses the bot for you when the status read lists one and opens the picker when it lists more.
@@ -1488,7 +1488,7 @@ bots ui --ascii
 bots ui --theme light
 ```
 
-`dark` always draws Claude Code's dark theme meant for a dark background, which is what `system` draws on a dark page, `light` draws Claude's warm day palette, and `mono` draws no colour. Your own turn stands on the page with its accent bar and no band in every theme. `NO_COLOR`, `TERM=dumb` and a piped stdout still draw without colour whatever the theme. `Alt+T` opens the theme list to try each theme live. Under `system` the screen turns on the terminal's colour-scheme reports, mode 2031, and redraws for a switch between light and dark the moment the terminal reports it, while every key typed around the switch lands as typed. A terminal that never sends such a report keeps the start-up choice, and a theme named with `--theme`, or `dark`, `light` or `mono` picked with `Alt+T`, is never changed by what the terminal reports. The reports are turned off again on exit, around `Ctrl+G`'s editor and across `Ctrl+Z`. The screen reads your keys through a small pseudo-terminal it puts in front of its terminal library, so a report never reaches that library, and the editor `Ctrl+G` opens still gets your real terminal. A lone `Esc` reaches the screen up to 15 ms later than a key, because it could be the start of a report. A reply on the Chat tab draws its headings, lists, bold, italic and code as structure, and a fenced block tagged with its language draws in colour until `Alt+H` turns that off.
+`dark` always draws Claude Code's dark theme meant for a dark background, which is what `system` draws on a dark page, `light` draws Claude's warm day palette, and `mono` draws no colour. In the dark theme your own turn opens on a grey `❯` with its words on a dark grey band and a reply opens on `⏺`; in the light theme your turn stands on the page behind its accent bar `▎` with no band and a reply opens on `●`. `NO_COLOR`, `TERM=dumb` and a piped stdout still draw without colour whatever the theme. `Alt+T` opens the theme list to try each theme live. Under `system` the screen turns on the terminal's colour-scheme reports, mode 2031, and redraws for a switch between light and dark the moment the terminal reports it, while every key typed around the switch lands as typed. A terminal that never sends such a report keeps the start-up choice, and a theme named with `--theme`, or `dark`, `light` or `mono` picked with `Alt+T`, is never changed by what the terminal reports. The reports are turned off again on exit, around `Ctrl+G`'s editor and across `Ctrl+Z`. The screen reads your keys through a small pseudo-terminal it puts in front of its terminal library, so a report never reaches that library, and the editor `Ctrl+G` opens still gets your real terminal. A lone `Esc` reaches the screen up to 15 ms later than a key, because it could be the start of a report. A reply on the Chat tab draws its headings, lists, bold, italic and code as structure, and a fenced block tagged with its language draws in colour until `Alt+H` turns that off.
 
 `bots ui --no-motion` passes `--no-motion` to the binary, which then draws no animation, the same as `BOTS_NO_MOTION=1`, which `bots ui` also passes through.
 

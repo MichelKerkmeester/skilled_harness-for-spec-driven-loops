@@ -22,8 +22,9 @@ use bots_tui::state::{Overlay, Palette, Payload, Phase, Size, State};
 use bots_tui::style::look::Tier;
 use bots_tui::Options;
 
-/// The fill the raised surface draws at the truecolor tier on the fixed dark pairs.
-const RAISED: Color = Color::Rgb(0x26, 0x26, 0x26);
+/// The fill the raised surface draws at the truecolor tier on the boxed light page's fixed pairs.
+/// The ruled dark page draws no plane, so the panels are read where they still raise.
+const RAISED: Color = Color::Rgb(0xe7, 0xe6, 0xe1);
 
 /// The clock the answer panel is built against, so its facts carry a fixed age.
 const PANEL_NOW: i64 = 1_795_641_244_000;
@@ -191,7 +192,7 @@ fn assert_rectangle_raised(docked: Docked, state: &State) {
         state,
         &Options {
             tier: Tier::Rgb,
-            ..Options::default()
+            ..boxed()
         },
     );
     let mono = shell(
@@ -199,7 +200,7 @@ fn assert_rectangle_raised(docked: Docked, state: &State) {
         &Options {
             mono: true,
             tier: Tier::Rgb,
-            ..Options::default()
+            ..boxed()
         },
     );
     let raised_from = rect.y.saturating_add(rule);

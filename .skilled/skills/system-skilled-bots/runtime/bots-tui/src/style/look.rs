@@ -141,6 +141,12 @@ pub enum Ink {
     TabInk,
     /// The grey chip behind the active tab.
     TabFill,
+    /// The grey of a rule that frames the screen and parts its panes.
+    Rule,
+    /// The faint grey of a dashed rule inside a prompt.
+    Dash,
+    /// The grey band behind the operator's own turn.
+    Band,
 }
 
 /// One colour per ink, so a role names a meaning and the palette decides the value.
@@ -190,6 +196,14 @@ pub struct Inks {
     /// The grey chip behind the active tab, which the 16-colour tier leaves to the terminal so
     /// the tab draws in reverse there.
     pub tab_fill: Colour,
+    /// The grey of a rule that frames the screen and parts its panes.
+    pub rule: Colour,
+    /// The faint grey of a dashed rule inside a prompt, which sets the asked text apart from the
+    /// replies without the weight of a full rule.
+    pub dash: Colour,
+    /// The grey band behind the operator's own turn, which the 16-colour tier leaves to the
+    /// terminal's own background, so no band shows there.
+    pub band: Colour,
 }
 
 /// Which side of mid grey the terminal's background sits on.
@@ -420,6 +434,15 @@ pub struct Roles {
     pub code_added: Role,
     /// A line a highlighted diff removes.
     pub code_removed: Role,
+    /// The ink the words of the row the cursor is on take over their own weight, where no band
+    /// marks the row: nothing on a sheet that bands it.
+    pub row_picked: Role,
+    /// The band behind the operator's own turn, drawn only where its ink holds a background.
+    pub turn_band: Role,
+    /// The dashed rules a prompt draws above and below the text it asks about.
+    pub panel_dash: Role,
+    /// The step a working send names, beside the spinner that marks it.
+    pub working_verb: Role,
 }
 
 /// A glyph, the stand-in an ASCII terminal draws in its place and the Nerd Font icon a terminal
@@ -502,6 +525,10 @@ pub struct Glyphs {
     /// The mark in front of the checkout's branch on the chat's status line, an icon alone like
     /// the bot's.
     pub branch: Glyph,
+    /// The mark in front of each line of the operator's own turn.
+    pub turn_mark: Glyph,
+    /// The dashed rule a prompt draws above and below the text it asks about.
+    pub dash: Glyph,
 }
 
 /// The frames a moving mark steps through, with the ASCII frames drawn in their place.
@@ -525,6 +552,19 @@ pub enum BorderKind {
 pub struct Borders {
     /// The border of the panels the shell draws.
     pub panel: BorderKind,
+}
+
+/// How the screen sets its panes apart.
+///
+/// A component reads it where the two looks draw different cells rather than different colours,
+/// so a sheet decides its frame the way it decides its inks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Structure {
+    /// Each pane stands in its own rounded box, and a panel lifts off the page on a raised fill.
+    Boxed,
+    /// No box anywhere: one rule under the tab strip and one above the status bar, a thin column
+    /// between two panes and no fill behind a panel or a picked row, as Claude Code draws.
+    Ruled,
 }
 
 /// The column widths the drawing code reads.
@@ -555,6 +595,8 @@ pub struct Sheet {
     pub spinner: Frames,
     /// The border each panel draws.
     pub borders: Borders,
+    /// How the screen sets its panes apart.
+    pub structure: Structure,
     /// The column widths the drawing code reads.
     pub spacing: Spacing,
     /// The pair each surface draws in, for a dark terminal and for a light one.
@@ -932,7 +974,10 @@ fn surface_ink(pair: Pair, inks: &Inks, ink: Ink) -> Colour {
         | Ink::Added
         | Ink::Accent
         | Ink::TabInk
-        | Ink::TabFill => inks.get(ink),
+        | Ink::TabFill
+        | Ink::Rule
+        | Ink::Dash
+        | Ink::Band => inks.get(ink),
     }
 }
 
@@ -961,6 +1006,9 @@ impl Inks {
             Ink::Added => self.added,
             Ink::TabInk => self.tab_ink,
             Ink::TabFill => self.tab_fill,
+            Ink::Rule => self.rule,
+            Ink::Dash => self.dash,
+            Ink::Band => self.band,
         }
     }
 }
@@ -1214,13 +1262,24 @@ impl Look {
     }
 
     /// Whether the surfaces draw at this look: a set the guard let through, at a tier that can hold
-    /// a background, with neither colour nor glyphs dropped.
+    /// a background, with neither colour nor glyphs dropped, on a sheet that lifts its planes. A
+    /// ruled sheet draws no plane, so its panels and its picked rows stand on the page.
     ///
     /// A 16-colour terminal has no grey to lift with, and mono and an ASCII frame hold no
     /// background at all, so in each the page draws alone and every component keeps the style it
     /// had.
     pub fn surfaces(&self) -> bool {
-        self.guarded && !self.mono && !self.ascii && self.tier != Tier::C16
+        self.guarded
+            && !self.mono
+            && !self.ascii
+            && self.tier != Tier::C16
+            && self.sheet.structure == Structure::Boxed
+    }
+
+    /// Whether this look draws the ruled frame, with no box around a pane, rather than the boxed
+    /// one.
+    pub fn ruled(&self) -> bool {
+        self.sheet.structure == Structure::Ruled
     }
 
     /// The colour behind a surface, or none where the surfaces draw nothing.
@@ -1403,10 +1462,12 @@ impl Look {
 mod tests {
     use super::*;
 
-    use crate::style::sheet::SHEET;
+    // The ruled dark sheet draws no plane, so the tests of the surfaces, their fills and their
+    // guard read the boxed light sheet, which carries the same pairs.
+    use crate::style::sheet::{LIGHT, SHEET};
 
     /// Every ink, so a sweep can try each one without naming a role.
-    const INKS: [Ink; 21] = [
+    const INKS: [Ink; 24] = [
         Ink::Text,
         Ink::Dim,
         Ink::Accent,
@@ -1428,6 +1489,9 @@ mod tests {
         Ink::Added,
         Ink::TabInk,
         Ink::TabFill,
+        Ink::Rule,
+        Ink::Dash,
+        Ink::Band,
     ];
 
     /// Every surface, so a sweep can try each one.
@@ -1576,26 +1640,26 @@ mod tests {
     fn filled_reads_the_band_a_tier_holds() {
         let tile_band = |look: &Look| look.filled(|roles| roles.tile_selected);
         assert!(
-            !tile_band(&Look::new(&SHEET, Tier::C16, false, false)),
+            !tile_band(&Look::new(&LIGHT, Tier::C16, false, false)),
             "the 16-colour tier holds no band for the tile"
         );
         assert!(
-            tile_band(&Look::new(&SHEET, Tier::C256, false, false)),
+            tile_band(&Look::new(&LIGHT, Tier::C256, false, false)),
             "the 256-colour tier holds the band"
         );
         assert!(
-            tile_band(&Look::new(&SHEET, Tier::Rgb, false, false)),
+            tile_band(&Look::new(&LIGHT, Tier::Rgb, false, false)),
             "the truecolor tier holds the band"
         );
         for tier in [Tier::C16, Tier::C256, Tier::Rgb] {
             assert!(
-                !tile_band(&Look::new(&SHEET, tier, true, false)),
+                !tile_band(&Look::new(&LIGHT, tier, true, false)),
                 "mono drops the band at {tier:?}"
             );
         }
         // A role with no background at all asks for the stand-in at every tier.
         assert!(
-            !Look::new(&SHEET, Tier::Rgb, false, false).filled(|roles| roles.row),
+            !Look::new(&LIGHT, Tier::Rgb, false, false).filled(|roles| roles.row),
             "a role on no background fills no band"
         );
     }
@@ -1621,14 +1685,15 @@ mod tests {
     /// fails here rather than in a frame a reader has to eyeball.
     #[test]
     fn vr_01_theme_roles_hold_the_designed_values() {
-        // Muted: one inactive grey, the terminal's own foreground dimmed where a colour cannot carry it.
+        // Rule: the frame's one grey, a step under the quiet text, the terminal's own foreground
+        // dimmed where a colour cannot carry it.
         for (tier, fg, dim) in [
             (Tier::C16, Some(Color::Reset), true),
-            (Tier::C256, Some(Color::Indexed(246)), false),
-            (Tier::Rgb, Some(Color::Rgb(0x99, 0x99, 0x99)), false),
+            (Tier::C256, Some(Color::Indexed(245)), false),
+            (Tier::Rgb, Some(Color::Rgb(0x88, 0x88, 0x88)), false),
         ] {
             let style = Look::new(&SHEET, tier, false, false).role(|r| r.pane_rule);
-            assert_eq!(style.fg, fg, "muted at {tier:?}");
+            assert_eq!(style.fg, fg, "rule at {tier:?}");
             assert_eq!(style.add_modifier.contains(Modifier::DIM), dim);
             assert!(!style.add_modifier.contains(Modifier::BOLD));
         }
@@ -1639,11 +1704,12 @@ mod tests {
             "muted loses its dim under mono"
         );
 
-        // Attention: Claude orange, bold only where the sixteen words hold no orange.
+        // Attention: the periwinkle of a permission prompt, bold at the 16-colour tier, where it
+        // shares the terminal's light blue with the accent.
         for (tier, fg, bold) in [
-            (Tier::C16, Some(Color::Yellow), true),
-            (Tier::C256, Some(Color::Indexed(173)), false),
-            (Tier::Rgb, Some(Color::Rgb(0xd7, 0x77, 0x57)), false),
+            (Tier::C16, Some(Color::LightBlue), true),
+            (Tier::C256, Some(Color::Indexed(147)), false),
+            (Tier::Rgb, Some(Color::Rgb(0xb1, 0xb9, 0xf9)), false),
         ] {
             let style = Look::new(&SHEET, tier, false, false).role(|r| r.mark_needs_you);
             assert_eq!(style.fg, fg, "attention at {tier:?}");
@@ -1657,12 +1723,12 @@ mod tests {
             "attention loses its bold under mono"
         );
 
-        // Working: the accent's blue-violet and no weight, so a mono frame reads it by its glyph
-        // alone.
+        // Working: Claude orange, the terminal's yellow at sixteen colours, and no weight, so a mono
+        // frame reads it by its glyph alone.
         for (tier, fg) in [
-            (Tier::C16, Some(Color::LightBlue)),
-            (Tier::C256, Some(Color::Indexed(147))),
-            (Tier::Rgb, Some(Color::Rgb(0xb1, 0xb9, 0xf9))),
+            (Tier::C16, Some(Color::Yellow)),
+            (Tier::C256, Some(Color::Indexed(173))),
+            (Tier::Rgb, Some(Color::Rgb(0xd7, 0x77, 0x57))),
         ] {
             let style = Look::new(&SHEET, tier, false, false).role(|r| r.mark_working);
             assert_eq!(style.fg, fg, "working at {tier:?}");
@@ -1699,7 +1765,8 @@ mod tests {
         }
 
         // Text: the terminal's own foreground at every tier, so the reader's palette wins. Accent:
-        // one blue-violet that marks focus alone, the terminal's own light blue at sixteen colours.
+        // one periwinkle that marks what the keys point at, the terminal's own light blue at
+        // sixteen colours.
         for (tier, blue) in [
             (Tier::C16, Color::LightBlue),
             (Tier::C256, Color::Indexed(147)),
@@ -1707,7 +1774,7 @@ mod tests {
         ] {
             let text = Look::new(&SHEET, tier, false, false).role(|r| r.row);
             assert_eq!(text.fg, Some(Color::Reset), "text at {tier:?}");
-            let accent = Look::new(&SHEET, tier, false, false).role(|r| r.composer_rule_typing);
+            let accent = Look::new(&SHEET, tier, false, false).role(|r| r.tab_active);
             assert_eq!(accent.fg, Some(blue), "accent at {tier:?}");
             assert!(
                 accent.add_modifier.contains(Modifier::BOLD),
@@ -1799,7 +1866,7 @@ mod tests {
     fn dl_01_no_role_on_a_surface_resolves_to_reset() {
         for tier in [Tier::C256, Tier::Rgb] {
             for polarity in [Polarity::Dark, Polarity::Light] {
-                let look = Look::new(&SHEET, tier, false, false).grounded(Ground {
+                let look = Look::new(&LIGHT, tier, false, false).grounded(Ground {
                     polarity,
                     page: None,
                 });
@@ -1857,7 +1924,7 @@ mod tests {
     /// turns every surface off, so a graded frame never lands illegible.
     #[test]
     fn dl_01_derived_fills_pass_the_guard_or_draw_nothing() {
-        let graded = Look::new(&SHEET, Tier::Rgb, false, false).grounded(Ground {
+        let graded = Look::new(&LIGHT, Tier::Rgb, false, false).grounded(Ground {
             polarity: Polarity::Dark,
             page: Some((0x28, 0x28, 0x28)),
         });
@@ -1867,7 +1934,7 @@ mod tests {
             Some(Color::Rgb(0x2f, 0x2f, 0x2f)),
             "the derived raised fill"
         );
-        let washed = Look::new(&SHEET, Tier::Rgb, false, false).grounded(Ground {
+        let washed = Look::new(&LIGHT, Tier::Rgb, false, false).grounded(Ground {
             polarity: Polarity::Dark,
             page: Some((0x77, 0x77, 0x77)),
         });
@@ -1900,7 +1967,7 @@ mod tests {
     /// the fill under it.
     #[test]
     fn dl_01_the_innermost_surface_wins() {
-        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let look = Look::new(&LIGHT, Tier::Rgb, false, false);
         let selection = look.fill(Surface::Selection);
         assert!(selection.is_some(), "the selection draws a fill at Rgb");
         let style = look
@@ -1970,7 +2037,7 @@ mod tests {
     /// turns every surface off rather than mismatch the fills truecolor would derive.
     #[test]
     fn dl_01_at_256_the_fixed_greys_stand_or_nothing_draws() {
-        let sunk = Look::new(&SHEET, Tier::C256, false, false).grounded(Ground {
+        let sunk = Look::new(&LIGHT, Tier::C256, false, false).grounded(Ground {
             polarity: Polarity::Dark,
             page: Some((0x28, 0x28, 0x28)),
         });
@@ -1978,7 +2045,7 @@ mod tests {
             !sunk.surfaces(),
             "a page the fixed greys cannot lift off draws nothing"
         );
-        let lifted = Look::new(&SHEET, Tier::C256, false, false).grounded(Ground {
+        let lifted = Look::new(&LIGHT, Tier::C256, false, false).grounded(Ground {
             polarity: Polarity::Dark,
             page: Some((0x1e, 0x1e, 0x1e)),
         });
@@ -1997,7 +2064,7 @@ mod tests {
     /// designed greys rather than nothing.
     #[test]
     fn dl_01_no_reply_takes_the_fixed_dark_pairs_unchecked() {
-        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let look = Look::new(&LIGHT, Tier::Rgb, false, false);
         assert_eq!(
             look.fill(Surface::Raised),
             Some(Color::Rgb(0x26, 0x26, 0x26)),
@@ -2053,7 +2120,7 @@ mod tests {
     /// the band goes, because the mark that would have named the band is hidden with it.
     #[test]
     fn held_selection_draws_no_band() {
-        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let look = Look::new(&LIGHT, Tier::Rgb, false, false);
         let held = look.held();
         assert!(
             look.fill(Surface::Selection).is_some(),
@@ -2080,7 +2147,7 @@ mod tests {
     /// and keeps its own look on a selection.
     #[test]
     fn asking_fills_an_ask_on_the_page_or_a_raised_sheet() {
-        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let look = Look::new(&LIGHT, Tier::Rgb, false, false);
         let ask = look.fill(Surface::Ask);
         assert!(ask.is_some(), "the ask draws a fill at Rgb");
         let raised = look.on(Surface::Raised).asking();

@@ -28,7 +28,7 @@ use bots_tui::Options;
 const RAISED: Color = Color::Rgb(0x26, 0x26, 0x26);
 
 /// The fill a bot's tile draws on, which the bracketed stand-in replaces where a look keeps none.
-const TILE: Color = Color::Rgb(0x50, 0x50, 0x50);
+const TILE: Color = Color::Rgb(0xe7, 0xe6, 0xe1);
 
 /// The glyph a selected row opens with, whose cell carries the selection band's fill.
 const FOCUS: char = '\u{276f}';
@@ -52,7 +52,7 @@ const LONG_QUESTION: &str = "Roll the staging release out to every host in the s
 fn colour() -> Options {
     Options {
         tier: Tier::Rgb,
-        ..Options::default()
+        ..boxed()
     }
 }
 
@@ -61,7 +61,7 @@ fn mono() -> Options {
     Options {
         mono: true,
         tier: Tier::Rgb,
-        ..Options::default()
+        ..boxed()
     }
 }
 
@@ -331,7 +331,9 @@ fn assert_mono(size: &str, case: &str, state: &State) {
                 Color::Reset,
                 "{case} at {size} ({x},{y}) keeps a fill under mono"
             );
-            if cell.bg == TILE {
+            // The tile's band and the raised plane share one fill on the light page, so a cell is
+            // let off only where mono draws the bracket the band stands in for.
+            if cell.bg == TILE && matches!(plain[(x, y)].symbol(), "[" | "]") {
                 continue;
             }
             assert_eq!(

@@ -128,6 +128,8 @@ pub struct ListLayout {
     pub room: usize,
     /// The first line and one past the last line of the grant row's confirm question, while open.
     pub confirm: Option<(usize, usize)>,
+    /// The first line and one past the last line of the question, before the replies that answer it.
+    pub question: (usize, usize),
 }
 
 /// The main pane split by an open panel, with the content the panel draws in it.
@@ -630,6 +632,7 @@ pub fn layout(state: &State, overlay: &Overlay) -> ListLayout {
         rows: placed.content.rows,
         room,
         confirm: placed.content.confirm,
+        question: placed.content.question,
     }
 }
 

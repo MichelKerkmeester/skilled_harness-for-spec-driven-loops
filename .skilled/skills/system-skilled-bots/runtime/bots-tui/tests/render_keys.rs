@@ -189,9 +189,15 @@ const SHELL_80X24: [(usize, &str); 4] = [
         0,
         " bots   1 Activity   2 Inbox   3 Routines   4 Chat                  read 0s ago",
     ),
-    // The chat pane stands open on the page, so the rows its box once took stay blank.
-    (1, ""),
-    (22, ""),
+    // The ruled frame lays one full-width rule under the tab strip and one over the footer.
+    (
+        1,
+        "────────────────────────────────────────────────────────────────────────────────",
+    ),
+    (
+        22,
+        "────────────────────────────────────────────────────────────────────────────────",
+    ),
     (
         23,
         " Alt+1..4 tabs  ↑↓ scroll  Enter type  / commands  ? help  b bot  Ctrl+D exit",
@@ -205,10 +211,10 @@ const SHELL_120X40: [(usize, &str); 4] = [
         0,
         " bots   1 Activity   2 Inbox   3 Routines   4 Chat                                                          read 0s ago",
     ),
-    // The compact column stands behind its one thin rule and the chat pane stands open, so the
-    // rows their boxes once took draw the rule alone.
-    (1, "      │"),
-    (38, "      │"),
+    // The ruled frame lays one full-width rule under the tab strip and one over the footer, and
+    // the compact column's thin rule stands between them.
+    (1, "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"),
+    (38, "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"),
     (
         39,
         " Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit",
@@ -574,9 +580,9 @@ fn chat_footer_draws_the_four_lines() {
     }
 }
 
-/// The status bar draws each key in the accent, bold, and the words after it in the one quiet
-/// footer weight, so a reader finds the keys first and no label comes out lighter or heavier than
-/// its neighbour.
+/// The status bar draws each key and the words after it in the one quiet grey footer weight, as
+/// Claude Code's footer hints read, so no label comes out lighter, heavier or brighter than its
+/// neighbour.
 #[test]
 fn vr_05_footer_keeps_every_label_in_one_muted_weight() {
     let mut state = State {
@@ -589,7 +595,8 @@ fn vr_05_footer_keeps_every_label_in_one_muted_weight() {
     let look = Theme::new(&Options::default()).look();
     let key = look.role(|roles| roles.footer_key);
     let words = look.role(|roles| roles.footer);
-    assert!(key.add_modifier.contains(Modifier::BOLD), "{key:?}");
+    assert_eq!(key.fg, words.fg, "the key takes another ink than its words");
+    assert!(!key.add_modifier.contains(Modifier::BOLD), "{key:?}");
     assert!(!words.add_modifier.contains(Modifier::BOLD), "{words:?}");
 
     let buffer = drawn_buffer(&state, 80, 24);
@@ -650,7 +657,7 @@ fn ui_24_ctrl_d_exit_survives_a_narrow_footer() {
     );
 }
 
-/// The chat tab stands on the solid grey chip and the activity tab does not.
+/// On the boxed light page the chat tab stands on the solid chip and the activity tab does not.
 #[test]
 fn chat_tab_carries_the_active_mark() {
     let state = State {
@@ -658,9 +665,11 @@ fn chat_tab_carries_the_active_mark() {
         ..shell(80, 24)
     };
     let drawn = draw(&state, 80, 24);
-    // The truecolor tier draws every fill, so the chip is told apart by its colour alone.
+    // The truecolor tier draws every fill, so the chip is told apart by its colour alone. The
+    // ruled dark page draws no chip; its active tab takes the accent.
     let options = Options {
         tier: Tier::Rgb,
+        theme: bots_tui::style::look::ThemeName::Light,
         ..Options::default()
     };
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");

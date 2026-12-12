@@ -8,7 +8,6 @@ use super::support::*;
 use bots_tui::ids::{ItemId, Tab};
 use bots_tui::model::{ActivityGroup, ActivityRow, InboxItem, ItemState, RunState};
 use bots_tui::state::Payload;
-use bots_tui::Options;
 
 /// One activity group whose title and row carry control characters.
 fn evil_activity() -> Vec<ActivityGroup> {
@@ -69,7 +68,7 @@ fn assert_clean(rows: &[String], case: &str) {
 fn control_characters_never_reach_the_buffer() {
     let mut state = base(120, 40, Tab::Activity);
     land(&mut state, Payload::Activity(evil_activity()));
-    let (drawn, _) = draw_body(&state, 120, 40, Options::default());
+    let (drawn, _) = draw_body(&state, 120, 40, boxed());
     assert!(
         drawn.iter().any(|row| row.contains("evil?[2J")),
         "the activity row draws its bot id with the escape replaced: {drawn:?}"
@@ -93,7 +92,7 @@ fn control_characters_never_reach_the_buffer() {
 
     let mut state = base(120, 40, Tab::Inbox);
     land(&mut state, Payload::Inbox(evil_inbox()));
-    let (drawn, _) = draw_body(&state, 120, 40, Options::default());
+    let (drawn, _) = draw_body(&state, 120, 40, boxed());
     assert!(
         drawn.iter().any(|row| row.contains("evil?[2J")),
         "the inbox row draws its bot id with the escape replaced: {drawn:?}"

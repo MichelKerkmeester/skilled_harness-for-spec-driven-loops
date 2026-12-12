@@ -39,10 +39,12 @@ fn dl_12_theme_flag_overrides_the_query() {
         },
         ..Options::default()
     };
+    // The dark sheet draws no plane at all, so over a light reply it draws no fill, and never the
+    // light pairs.
     assert_eq!(
         Theme::new(&dark).look().fill(Surface::Raised),
-        Some(Color::Rgb(0x26, 0x26, 0x26)),
-        "the dark pairs over a light reply"
+        None,
+        "the dark sheet over a light reply"
     );
 }
 
@@ -62,8 +64,8 @@ fn dl_12_no_color_beats_theme_for_surfaces() {
     );
 }
 
-/// A live switch flips the pairs with the theme, and a switch back to system takes the pairs the
-/// start read found, which are the no-reply pairs when the query was skipped.
+/// A live switch flips the pairs with the theme, and a switch back to system takes the sheet the
+/// start read found, the dark one when the query was skipped, which draws no plane.
 #[test]
 fn dl_12_a_live_theme_switch_flips_the_pairs() {
     let opts = Options {
@@ -84,13 +86,13 @@ fn dl_12_a_live_theme_switch_flips_the_pairs() {
             .with_name(ThemeName::System)
             .look()
             .fill(Surface::Raised),
-        Some(Color::Rgb(0x26, 0x26, 0x26)),
-        "the no-reply dark pairs on a switch back to system"
+        None,
+        "the no-reply dark sheet on a switch back to system"
     );
 }
 
-/// A dark theme keeps the dark pairs on a light reply, because the reported page does not belong to
-/// the polarity the theme draws.
+/// A dark theme keeps the dark sheet on a light reply, because the reported page does not belong to
+/// the polarity the theme draws, so it draws no plane rather than the light chrome.
 #[test]
 fn dl_12_theme_dark_on_a_light_reply_keeps_dark() {
     let opts = Options {
@@ -104,7 +106,7 @@ fn dl_12_theme_dark_on_a_light_reply_keeps_dark() {
     };
     assert_eq!(
         Theme::new(&opts).look().fill(Surface::Chrome),
-        Some(Color::Rgb(0x30, 0x30, 0x30)),
-        "the dark chrome over a light reply"
+        None,
+        "the dark sheet over a light reply"
     );
 }

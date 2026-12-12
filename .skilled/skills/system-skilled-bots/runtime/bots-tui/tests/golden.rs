@@ -3138,6 +3138,19 @@ fn dl_sweep_every_recorded_state_keeps_its_cells() {
         Theme::new(&off_opts).look().fill(Plane::Raised).is_none(),
         "{off} draws a raised fill, so no frame of the sweep is the surface-free one"
     );
+    // The light page draws the boxed frame and the dark page the ruled one, so a light frame is read
+    // against a light page the guard refuses, which draws the same glyphs with no surface.
+    let off_light = Options {
+        ground: Ground {
+            polarity: Polarity::Light,
+            ..off_opts.ground
+        },
+        ..off_opts
+    };
+    assert!(
+        Theme::new(&off_light).look().fill(Plane::Raised).is_none(),
+        "the refused light page draws a raised fill, so no light frame of the sweep is surface-free"
+    );
 
     let mut entries: Vec<Entry> = lists_entries();
     entries.extend(panels_entries());
@@ -3154,6 +3167,7 @@ fn dl_sweep_every_recorded_state_keeps_its_cells() {
             sizes.push((cols, rows));
             let state = (entry.build)(cols, rows);
             let plain = drawn_frame(&state, cols, rows, &off_opts);
+            let plain_light = drawn_frame(&state, cols, rows, &off_light);
             // The colour block draws at the default tier, which is the 16 colour drawing every other
             // golden file records, so its glyphs are the ones a fill may never move.
             let colour = drawn_frame(&state, cols, rows, &Mode::Color.options());
@@ -3168,15 +3182,11 @@ fn dl_sweep_every_recorded_state_keeps_its_cells() {
                 let pair_only = pair_only_inks(opts.tier);
                 let surface = surface_inks(opts.tier);
                 let drawn = drawn_frame(&state, cols, rows, &opts);
-                check_frame(
-                    &entry.name,
-                    set,
-                    &fills,
-                    &pair_only,
-                    &surface,
-                    &drawn,
-                    &plain,
-                );
+                let free = match opts.ground.polarity {
+                    Polarity::Light => &plain_light,
+                    Polarity::Dark => &plain,
+                };
+                check_frame(&entry.name, set, &fills, &pair_only, &surface, &drawn, free);
             }
         }
     }

@@ -141,14 +141,19 @@ fn entry_line(
     needle: &str,
 ) -> Line<'static> {
     let name = entry.command.name();
+    // Where no band marks the armed entry, its mark and its verb take the picked ink.
+    let picked = |style: Style| match marked {
+        true => style.patch(look.role(|roles| roles.row_picked)),
+        false => style,
+    };
     let mark = match marked {
         true => Span::styled(
             format!("{} ", look.glyph(|glyphs| glyphs.focus_mark)),
-            strong(look),
+            picked(strong(look)),
         ),
         false => Span::raw("  "),
     };
-    let row = look.role(|roles| roles.row);
+    let row = picked(look.role(|roles| roles.row));
     let mut spans = vec![mark];
     // The letters the filter matched draw in the menu's bold, so the operator sees why the entry
     // is listed, each initial on its own for an abbreviation. Ascii and mono keep the weight,
@@ -159,14 +164,15 @@ fn entry_line(
     for (at, c) in name.chars().enumerate() {
         let here = matched.contains(&at);
         if here != bold && !run.is_empty() {
-            let style = if bold { strong(look) } else { row };
+            let style = if bold { picked(strong(look)) } else { row };
             spans.push(Span::styled(std::mem::take(&mut run), style));
         }
         bold = here;
         run.push(c);
     }
     if !run.is_empty() {
-        spans.push(Span::styled(run, if bold { strong(look) } else { row }));
+        let style = if bold { picked(strong(look)) } else { row };
+        spans.push(Span::styled(run, style));
     }
     let pad = columns.saturating_sub(UnicodeWidthStr::width(name));
     spans.push(Span::styled(" ".repeat(pad), row));

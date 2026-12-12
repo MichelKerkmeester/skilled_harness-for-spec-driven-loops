@@ -230,6 +230,21 @@ fn link_cells(frame: &mut Frame, rect: Rect, look: &Look) {
     }
 }
 
+/// Draws the thin column that parts two panes with no box, in the divider's role, from the row
+/// under the top rule of `beside` to the row above its bottom rule.
+pub fn column_rule(frame: &mut Frame, column: u16, beside: Rect, look: &Look) {
+    let glyph = look.glyph(|glyphs| glyphs.divider);
+    let style = look.role(|roles| roles.divider);
+    let buffer = frame.buffer_mut();
+    let bottom = beside.bottom().saturating_sub(1);
+    for row in beside.y.saturating_add(1)..bottom {
+        if let Some(cell) = buffer.cell_mut((column, row)) {
+            cell.set_symbol(glyph);
+            cell.set_style(style);
+        }
+    }
+}
+
 /// Draws one pane body inside its rule and returns the number of list lines it built.
 ///
 /// The composer keeps the body's last row at every height, so the rows above it give way to it.
@@ -311,10 +326,19 @@ fn paint_framed(
             .height
             .saturating_sub(u16::try_from(taken).unwrap_or(u16::MAX));
     }
-    // Each pane stands on the page in its own thin rule with its title on the top edge, and the
-    // pane that holds the keys draws its rule in the accent.
+    // On the boxed light page each pane stands in its own thin rule with its title on the top edge,
+    // and the pane that holds the keys draws its rule in the accent.
     // A pane a docked panel left with no text row draws no rule, so two edges never stack empty.
-    if !ruled {
+    // A ruled look draws no box at all, so an open pane and a boxed one draw the same plain rules
+    // above and below the text, with the title standing on the top one.
+    if look.ruled() {
+        // The pane owns its rectangle, so a rule laid across the body under it gives way to the
+        // pane's own rows, and a pane too short for its rules draws its text on a clean page.
+        frame.render_widget(ratatui::widgets::Clear, area);
+        if g.frame.height >= crate::layout::pane::RULED_FROM_ROWS {
+            crate::components::rule::draw(frame, g.frame, &title, focused, look);
+        }
+    } else if !ruled {
         // An open pane names itself on its first row in the text's own columns, where its rule's
         // title stood, so the caption costs the transcript no row.
         if g.frame.height >= crate::layout::pane::RULED_FROM_ROWS {
@@ -345,6 +369,25 @@ fn paint_framed(
             detail.remove(0);
         }
         crate::components::rule::draw(frame, detail_frame, &detail_title, false, look);
+        // With no box around either pane, one thin column in the gap between them parts the list
+        // from its detail, between the two rules and touching neither.
+        if look.ruled() {
+            column_rule(frame, g.frame.right(), g.frame, look);
+            // The pane cleared its whole rectangle, the gap included, so the rules above and below
+            // are carried across the gap to read as one rule from the list to its detail.
+            if g.frame.height >= crate::layout::pane::RULED_FROM_ROWS {
+                let rule = look.glyph(|glyphs| glyphs.rule);
+                let style = look.role(|roles| roles.pane_rule);
+                let gap = g.frame.right();
+                let bottom = g.frame.bottom().saturating_sub(1);
+                for row in [g.frame.y, bottom] {
+                    if let Some(cell) = frame.buffer_mut().cell_mut((gap, row)) {
+                        cell.set_symbol(rule);
+                        cell.set_style(style);
+                    }
+                }
+            }
+        }
     }
     band(frame, list, &lines, look);
     frame.render_widget(Paragraph::new(lines), list);
@@ -618,7 +661,9 @@ mod tests {
     use ratatui::{Terminal, TerminalOptions, Viewport};
 
     use crate::style::look::Tier;
-    use crate::style::sheet::SHEET;
+    // The box, the band and the ask fill are the boxed light sheet's, so their cases draw on it,
+    // and the ruled dark sheet's own cases follow them.
+    use crate::style::sheet::{LIGHT, SHEET};
 
     /// One drawn row, so a case reads as the rows it expects rather than as cell offsets.
     fn drawn_row(terminal: &Terminal<TestBackend>, y: u16, width: u16) -> String {
@@ -642,7 +687,7 @@ mod tests {
     /// first row inside the rule.
     #[test]
     fn a_body_with_no_caption_starts_its_list_on_the_first_row() {
-        let look = Look::new(&SHEET, Tier::C16, false, false);
+        let look = Look::new(&LIGHT, Tier::C16, false, false);
         let mut terminal = Terminal::new(TestBackend::new(20, 5)).expect("the test terminal opens");
         let body = Body {
             title: Line::from(""),
@@ -675,10 +720,91 @@ mod tests {
         );
     }
 
+    /// The ruled sheet draws no box: a plain rule above and below the list, the title on the top
+    /// one in the text's own column, and both sides left blank.
+    #[test]
+    fn a_ruled_pane_draws_plain_rules_and_no_side() {
+        let look = Look::new(&SHEET, Tier::C16, false, false);
+        let mut terminal = Terminal::new(TestBackend::new(20, 4)).expect("the test terminal opens");
+        let body = Body {
+            title: Line::from("Activity"),
+            lines: vec![Line::from("first")],
+            detail: Vec::new(),
+            kind: PaneKind::List,
+        };
+        terminal
+            .draw(|frame| {
+                paint(
+                    frame,
+                    Rect::new(0, 0, 20, 4),
+                    &look,
+                    body,
+                    None,
+                    false,
+                    true,
+                );
+            })
+            .expect("the frame draws");
+        assert_eq!(
+            drawn_row(&terminal, 0, 20),
+            format!("\u{2500} Activity {}", "\u{2500}".repeat(9))
+        );
+        assert_eq!(
+            drawn_row(&terminal, 1, 20),
+            format!("  first{}", " ".repeat(13))
+        );
+        assert_eq!(drawn_row(&terminal, 3, 20), "\u{2500}".repeat(20));
+    }
+
+    /// A ruled list with its detail beside it parts the two panes with one thin column in the gap
+    /// between them, which stops short of the rules above and below.
+    #[test]
+    fn a_ruled_list_parts_its_detail_with_one_column_between_the_rules() {
+        let look = Look::new(&SHEET, Tier::C16, false, false);
+        let area = Rect::new(0, 0, 100, 6);
+        let body = Body {
+            title: Line::from("Activity"),
+            lines: vec![Line::from("first")],
+            detail: vec![Line::from("hello"), Line::from(""), Line::from("Ship it")],
+            kind: PaneKind::List,
+        };
+        let gap = geometry(area, PaneKind::List).frame.right();
+        let mut terminal =
+            Terminal::new(TestBackend::new(100, 6)).expect("the test terminal opens");
+        terminal
+            .draw(|frame| {
+                paint(frame, area, &look, body, None, false, true);
+            })
+            .expect("the frame draws");
+        let buffer = terminal.backend().buffer();
+        for y in 1..5 {
+            assert_eq!(
+                buffer[(gap, y)].symbol(),
+                "\u{2502}",
+                "the column at row {y}"
+            );
+        }
+        assert_ne!(
+            buffer[(gap, 0)].symbol(),
+            "\u{2502}",
+            "the column crosses the top rule"
+        );
+        assert_ne!(
+            buffer[(gap, 5)].symbol(),
+            "\u{2502}",
+            "the column crosses the bottom rule"
+        );
+        let top = drawn_row(&terminal, 0, 100);
+        assert!(
+            !top.contains('\u{256d}') && !top.contains('\u{256e}'),
+            "{top}"
+        );
+    }
+
     /// A body with a caption carries it on the rule's top edge, so the list keeps every row inside.
     #[test]
     fn a_body_with_a_caption_keeps_the_title_and_its_gap() {
-        let look = Look::new(&SHEET, Tier::C16, false, false);
+        let look = Look::new(&LIGHT, Tier::C16, false, false);
         let mut terminal = Terminal::new(TestBackend::new(20, 4)).expect("the test terminal opens");
         let body = Body {
             title: Line::from("Activity"),
@@ -928,7 +1054,7 @@ mod tests {
     /// band rather than as runs under its glyphs, and a look that draws no surface bands nothing.
     #[test]
     fn a_line_on_the_selection_fill_is_banded_across_the_list() {
-        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let look = Look::new(&LIGHT, Tier::Rgb, false, false);
         let fill = look
             .fill(Surface::Selection)
             .expect("the selection draws a fill at Rgb");
@@ -966,7 +1092,7 @@ mod tests {
         }
 
         // Mono keeps no background at all, so the selected row carries its weight alone.
-        let mono = Look::new(&SHEET, Tier::Rgb, true, false);
+        let mono = Look::new(&LIGHT, Tier::Rgb, true, false);
         let mut terminal = Terminal::new(TestBackend::new(20, 4)).expect("the test terminal opens");
         terminal
             .draw(|frame| {
@@ -990,7 +1116,7 @@ mod tests {
     /// stays on the page.
     #[test]
     fn an_ask_line_in_the_column_is_filled_one_column_in() {
-        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let look = Look::new(&LIGHT, Tier::Rgb, false, false);
         let fill = look
             .fill(Surface::Ask)
             .expect("the ask draws a fill at Rgb");

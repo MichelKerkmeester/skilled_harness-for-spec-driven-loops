@@ -3,7 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The chat composer: the line a chat draft is written on, drawn inside a rounded frame that names
-//! the bot it goes to.
+//! the bot it goes to. A ruled look draws no box: the line stands between two plain rules, the top
+//! one naming the bot, with its sides left blank.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -183,8 +184,10 @@ fn chat_bare_composer(
 /// reader knows Ctrl+S brings it back. A count or the stash that the width cannot hold is dropped
 /// before the name is cut.
 ///
-/// The frame draws in the accent, the name in the focused title's weight and the counts in the
-/// rule's quiet weight, so the frame holds still while the line inside it changes.
+/// The frame draws in the sheet's composer ink, the light page's accent or the dark page's grey
+/// rule, where a ruled look turns the corners into the rule itself. The name takes the focused
+/// title's weight and the counts the rule's quiet weight, so the frame holds still while the line
+/// inside it changes.
 fn frame_edge(
     look: &Look,
     title: Option<&str>,
@@ -194,7 +197,10 @@ fn frame_edge(
     width: usize,
 ) -> Line<'static> {
     let rule = look.glyph(|glyphs| glyphs.rule);
-    let (left, right) = if down {
+    // A ruled look carries the rule into the corner cells, so the edge reads as a plain rule.
+    let (left, right) = if look.ruled() {
+        (rule, rule)
+    } else if down {
         (
             look.glyph(|glyphs| glyphs.corner_bottom_left),
             look.glyph(|glyphs| glyphs.corner_bottom_right),
@@ -267,7 +273,11 @@ fn frame_edge(
 /// then a blank and the far side, so the far side stands in the same column on every row.
 fn framed_row(look: &Look, row: Line<'static>, width: usize) -> Line<'static> {
     let frame = look.role(|roles| roles.composer_frame);
-    let side = look.glyph(|glyphs| glyphs.divider);
+    // A ruled look leaves the side cells blank, so the rows keep their columns with no box.
+    let side = match look.ruled() {
+        true => " ",
+        false => look.glyph(|glyphs| glyphs.divider),
+    };
     let inner = width.saturating_sub(COMPOSER_FRAME_COLUMNS);
     let drawn: usize = row
         .spans
@@ -360,7 +370,7 @@ mod tests {
     use crate::layout::chat::chat_composer_framed;
     use crate::state::Size;
     use crate::style::look::Tier;
-    use crate::style::sheet::SHEET;
+    use crate::style::sheet::{LIGHT, SHEET};
 
     /// The columns every case draws at.
     const COLS: u16 = 78;
@@ -371,8 +381,14 @@ mod tests {
     /// The rows of a body too short for the frame, so the composer draws its bare row.
     const SHORT_ROWS: u16 = 10;
 
-    /// One look for every case, so two cases read as the same frame.
+    /// One look for every case, so two cases read as the same frame: the boxed light sheet, which
+    /// keeps the rounded frame these cases count cells of.
     fn look() -> Look {
+        Look::new(&LIGHT, Tier::C16, false, false)
+    }
+
+    /// The ruled dark sheet, which draws the composer between two plain rules.
+    fn ruled() -> Look {
         Look::new(&SHEET, Tier::C16, false, false)
     }
 
@@ -449,6 +465,39 @@ mod tests {
         );
         // The caret stands after the last row's text, past the side and the prompt's columns.
         assert_eq!((block.caret_row, block.caret), (5, 11));
+    }
+
+    /// The ruled sheet draws no box: two plain rules across the width, the top one naming the
+    /// bot, and the line between them with its side cells blank, so every column stays where the
+    /// frame kept it.
+    #[test]
+    fn the_ruled_composer_stands_between_two_plain_rules() {
+        let state = state_with(TALL_ROWS, ChatMode::Main, "");
+        let block = chat_composer_block(&state, &ruled(), &hello(), COLS.into(), true);
+        assert_eq!(
+            text(&drawn(block.top.expect("the top edge draws"), COLS)),
+            format!("── hello {}", "─".repeat(69))
+        );
+        assert_eq!(
+            text(&drawn(block.bottom.expect("the bottom edge draws"), COLS)),
+            "─".repeat(78)
+        );
+        assert_eq!(
+            text(&drawn(block.lines[0].clone(), COLS)),
+            "  ❯ Enter to type"
+        );
+    }
+
+    /// A ruled edge still counts the draft rows it cannot show, the label standing on the plain
+    /// rule with no corner after it.
+    #[test]
+    fn a_ruled_edge_counts_the_rows_outside_the_window() {
+        let state = state_with(30, ChatMode::Typing, &long_draft());
+        let block = chat_composer_block(&state, &ruled(), &hello(), 40, true);
+        let top = text(&drawn(block.top.expect("the top edge draws"), 40));
+        assert!(top.starts_with("── hello "), "{top}");
+        assert!(top.ends_with(" more lines ──"), "{top}");
+        assert!(!top.contains('╮') && !top.contains('╭'), "{top}");
     }
 
     /// A framed composer draws a rounded frame across the width with the bot's name after its top
@@ -630,7 +679,7 @@ mod tests {
         );
     }
 
-    /// The frame draws in the accent whether or not a draft is being written, so it holds still
+    /// The frame draws in its one role whether or not a draft is being written, so it holds still
     /// while the line inside it changes.
     #[test]
     fn composer_frame_holds_its_role_while_typing() {

@@ -41,6 +41,7 @@ fn row_style(look: &Look, marked: bool) -> Style {
     let row = look.role(|roles| roles.row);
     if marked {
         row.patch(look.role(|roles| roles.row_band))
+            .patch(look.role(|roles| roles.row_picked))
     } else {
         row
     }

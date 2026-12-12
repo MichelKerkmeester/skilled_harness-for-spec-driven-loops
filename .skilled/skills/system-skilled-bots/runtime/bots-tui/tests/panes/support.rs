@@ -446,6 +446,16 @@ pub fn assert_body(heading: &str) {
     }
 }
 
+/// The options a case draws with when it reads a pane's text by the rule at each side: the boxed
+/// light theme, which keeps the geometry the dark page draws and marks each pane's edges with a
+/// side rule, where the ruled dark page leaves those columns blank.
+pub fn boxed() -> Options {
+    Options {
+        theme: bots_tui::style::look::ThemeName::Light,
+        ..Options::default()
+    }
+}
+
 /// The text one frame row draws inside the first pane it crosses: everything after that pane's
 /// left rule and before its right rule, with the blank column the rule keeps before the text, so a
 /// case reads the indent and the words where the pane draws them.

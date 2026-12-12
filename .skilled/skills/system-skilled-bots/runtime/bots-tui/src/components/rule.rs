@@ -2,8 +2,10 @@
 // MODULE: Pane Rule
 // ───────────────────────────────────────────────────────────────────
 
-//! The thin rounded rule around a pane, with the pane's title on its top edge: in the accent for
-//! the pane that holds the keys and quiet for every other pane.
+//! The thin rounded rule around a pane, with the pane's title on its top edge, on the boxed light
+//! page: in the accent for the pane that holds the keys and quiet for every other pane. The ruled
+//! dark page draws no box, as Claude Code draws none: the pane's top and bottom rows are plain grey
+//! rules, its bold title stands on the top one and its sides stay blank.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -104,10 +106,75 @@ pub fn caption_line(
     clip_spans(styled, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
+/// Draws a pane's title over a ruled row, in the text's own columns: a blank, the caption and a
+/// blank, starting one column before `x`, so the rule under it meets neither end of the words. An
+/// empty title draws nothing and leaves the rule whole.
+pub fn title_on_rule(
+    frame: &mut Frame,
+    (x, y): (u16, u16),
+    width: u16,
+    title: &Line<'static>,
+    focused: bool,
+    look: &Look,
+) {
+    let titled = title
+        .spans
+        .iter()
+        .any(|span| !span.content.trim().is_empty());
+    if !titled || width < 2 {
+        return;
+    }
+    let (rule_style, _) = styles(focused, look);
+    let caption = caption_line(usize::from(width - 1), title, focused, look);
+    let caption_width = u16::try_from(caption.width()).unwrap_or(u16::MAX);
+    let buffer = frame.buffer_mut();
+    let lead = x.saturating_sub(1);
+    buffer.set_line(lead, y, &Line::styled(" ", rule_style), 1);
+    buffer.set_line(x, y, &caption, width - 1);
+    buffer.set_line(
+        x.saturating_add(caption_width),
+        y,
+        &Line::styled(" ", rule_style),
+        1,
+    );
+}
+
+/// Draws a pane with no box: a plain rule across its top row with the title on it and one across
+/// its bottom row, the sides left as they are, so a run of panes reads as one ruled page.
+fn draw_ruled(frame: &mut Frame, area: Rect, title: &Line<'static>, focused: bool, look: &Look) {
+    let (rule_style, _) = styles(focused, look);
+    let line = Line::styled(
+        look.glyph(|glyphs| glyphs.rule)
+            .repeat(usize::from(area.width)),
+        rule_style,
+    );
+    let bottom = area.y.saturating_add(area.height - 1);
+    frame
+        .buffer_mut()
+        .set_line(area.x, area.y, &line, area.width);
+    frame
+        .buffer_mut()
+        .set_line(area.x, bottom, &line, area.width);
+    // The title starts in the pane's text column, two in from its edge, as a boxed title would
+    // after its corner and one rule cell.
+    title_on_rule(
+        frame,
+        (area.x.saturating_add(2), area.y),
+        area.width.saturating_sub(4),
+        title,
+        focused,
+        look,
+    );
+}
+
 /// Draws the rounded rule around `area` with `title` on its top edge, leaving the cells inside the
-/// rule as they are.
+/// rule as they are. A ruled look draws the pane's top and bottom rules alone.
 pub fn draw(frame: &mut Frame, area: Rect, title: &Line<'static>, focused: bool, look: &Look) {
     if area.width < 2 || area.height < 2 {
+        return;
+    }
+    if look.ruled() {
+        draw_ruled(frame, area, title, focused, look);
         return;
     }
     let (rule_style, _) = styles(focused, look);
@@ -154,12 +221,23 @@ mod tests {
     use ratatui::backend::TestBackend;
     use ratatui::Terminal;
 
-    use crate::style::look::Tier;
-    use crate::style::sheet::SHEET;
+    use crate::style::look::{Sheet, Tier};
+    use crate::style::sheet::{LIGHT, SHEET};
 
-    /// The drawn rows of a pane rule of one size.
+    /// The drawn rows of a pane rule of one size, on the boxed sheet.
     fn drawn(width: u16, height: u16, title: &str, ascii: bool) -> Vec<String> {
-        let look = Look::new(&SHEET, Tier::C16, false, ascii);
+        drawn_on(&LIGHT, width, height, title, ascii)
+    }
+
+    /// The drawn rows of a pane rule of one size, on one sheet.
+    fn drawn_on(
+        sheet: &'static Sheet,
+        width: u16,
+        height: u16,
+        title: &str,
+        ascii: bool,
+    ) -> Vec<String> {
+        let look = Look::new(sheet, Tier::C16, false, ascii);
         let mut terminal =
             Terminal::new(TestBackend::new(width, height)).expect("the test terminal opens");
         terminal
@@ -194,5 +272,25 @@ mod tests {
         let rows = drawn(12, 2, "Activity and more", true);
         assert_eq!(rows[0], "+- Act... -+");
         assert_eq!(rows[1], "+----------+");
+    }
+
+    /// The ruled sheet draws no corner and no side: a plain rule above and below, the title in the
+    /// pane's text column with a blank at each side.
+    #[test]
+    fn the_ruled_sheet_draws_plain_rules_with_no_corner_or_side() {
+        let rows = drawn_on(&SHEET, 16, 3, "Bots 2", false);
+        assert_eq!(rows[0], "─ Bots 2 ───────");
+        assert_eq!(rows[1], "                ");
+        assert_eq!(rows[2], "────────────────");
+    }
+
+    /// A ruled pane with no title keeps its top rule whole, and a long title is cut inside the
+    /// text columns so the rule still shows at both ends.
+    #[test]
+    fn a_ruled_rule_stays_whole_without_a_title_and_cuts_a_long_one() {
+        let rows = drawn_on(&SHEET, 12, 2, "", false);
+        assert_eq!(rows[0], "────────────");
+        let rows = drawn_on(&SHEET, 12, 2, "Activity and more", false);
+        assert_eq!(rows[0], "─ Activi… ──");
     }
 }

@@ -1,7 +1,7 @@
 ---
 title: "BOT-122 -- From 107 columns the bots column draws one line per bot beside the detail pane"
 description: "This scenario proves that from 107 to 131 columns the bots column draws in a compact form six columns wide, one line per bot with its tile and the glyph of what it asks, in attention order, while the list and its detail pane stay beside it, that 106 columns draw no column, that 132 columns draw the full column, and that a click on a compact tile shows that bot."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-122 -- From 107 columns the bots column draws one line per bot beside the detail pane
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-122`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot `asker` and one bot that finishes, `noter`, runs both and opens the screen at 107 columns by 30 rows. At the body's left edge a narrow pane six columns wide lists the two bots, one line each: the asking bot first with its tile on the selection band and the `●` glyph, then the finished bot. The Activity list and the detail pane still stand beside it. At 106 columns the column is gone and the list and detail keep their places; at 132 columns the full column with names returns. With the mouse on, a click on the second tile shows `noter`.
+The operator builds the release binary and a throwaway world with one asking bot `asker` and one bot that finishes, `noter`, runs both and opens the screen at 107 columns by 30 rows. At the body's left edge a narrow pane six columns wide lists the two bots, one line each: the asking bot first with its bracketed tile `[A]` in the periwinkle accent and the `●` glyph, then the finished bot. The Activity list and the detail pane still stand beside it. At 106 columns the column is gone and the list and detail keep their places; at 132 columns the full column with names returns. With the mouse on, a click on the second tile shows `noter`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on llmgateway `glm-5.3-flash`.
 
@@ -28,7 +28,7 @@ Between 107 and 131 columns the screen used to draw no bots column at all, so th
 - Real user request: `Show me all my bots at a glance on a laptop-width terminal.`
 - Prompt: `Show me all my bots at a glance on a laptop-width terminal.`
 - Expected execution process: build the binary, make the world, park one question, run the finishing bot, open the screen with `--mouse` at 107x30, read the left columns and row 1, resize to 120x30, 106x30 and 132x30 reading the same rows, resize back to 120x30, click the second tile, read the detail pane title, then leave with `Ctrl+D` twice.
-- Expected signals: the park prints `exit=5` and the run `exit=0`. At 107x30 row 1 starts `      │ ╭─ Activity` and carries `╭─ asker · 1 needs you ─`. Row 2 starts `   A ●│` with the `A` on the selection band (`[A]` under mono) and row 3 `   N  │`. At 120x30 the same. At 106x30 row 1 starts ` ╭─ Activity` with no six-column pane. At 132x30 row 1 starts `   Bots 2`. After a click on the `N` tile the detail pane's rule names `noter`.
+- Expected signals: the park prints `exit=5` and the run `exit=0`. At 107x30 row 1 is the grey rule under the tab strip, running across the six-column pane with `─ Activity` standing on it, and carries `─ asker · 1 needs you ─`. Row 2 starts `  [A]●│` with the bracketed tile in the periwinkle accent and row 3 `   N  │`. At 120x30 the same. At 106x30 row 1 starts `── Activity` with no six-column pane. At 132x30 row 1 starts `── Bots 2`. After a click on the `N` tile the detail pane's rule names `noter`.
 - Desired user-visible outcome: the operator sees every bot as one tile and glyph on a laptop-width terminal and still reads the selected row's details.
 - Pass/fail: PASS if every expected signal holds. FAIL if no column draws at 107 to 131 columns, the detail pane disappears while the compact column draws, a column draws at 106, or a click on a tile shows another bot.
 
@@ -99,8 +99,8 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the compact column at 107x30
 
 - Action: press `Alt+1` and read rows 1 to 4.
-- Expected: row 1 starts `      │`, a six-column pane with no title and no box, only its thin rule at its right edge, then one blank column and `╭─ Activity`, and its right part carries `╭─ asker · 1 needs you ─`.
-- Expected: row 2 starts `   A ●│`, the `A` on the selection band because the main pane shows `asker`, and row 3 starts `   N  │`, the bot at rest with no glyph.
+- Expected: row 1 is the grey rule under the tab strip, running across the six-column pane, a pane with no title and no box that draws only its thin rule at its right edge from row 2 down, and `─ Activity` stands on that rule while its right part carries `─ asker · 1 needs you ─`.
+- Expected: row 2 starts `  [A]●│`, the `A` bracketed in the periwinkle accent because the main pane shows `asker`, and row 3 starts `   N  │`, the bot at rest with no glyph.
 
 ### Turn 2 -- 120 columns keep the compact column
 
@@ -110,7 +110,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 3 -- 106 columns draw no column
 
 - Action: resize to 106x30 and read row 1.
-- Expected: row 1 starts ` ╭─ Activity` and still carries the `asker` detail pane; no six-column pane draws.
+- Expected: row 1 starts `── Activity` and still carries the `asker` detail pane; no six-column pane draws.
 
 ### Turn 4 -- 132 columns draw the full column
 
@@ -120,7 +120,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 5 -- a click on a tile
 
 - Action: resize to 120x30, click the `N` on row 3 of the compact column, read row 1, then press `Ctrl+D` twice.
-- Expected: the detail pane's rule names `noter`, and the `N` tile now stands on the selection band.
+- Expected: the detail pane's rule names `noter`, and the `N` tile now takes the brackets and the periwinkle accent.
 
 
 ### Expected

@@ -1,7 +1,7 @@
 ---
 title: "BOT-120 -- The screen draws three bands, titled panes and a status bar of keys"
-description: "This scenario proves that the screen draws a tab strip with the active tab on a chip and the read age at its right end, every pane inside a thin rounded rule with its title on the top edge, and a status bar that names only keys, with the counts on the pane titles and the strip, at 132x30, 80x24 and under mono and ASCII."
-version: 1.0.2.0
+description: "This scenario proves that the screen draws a tab strip with the active tab in the accent and the read age at its right end, every pane between the dark page's full-width grey rules with its bold title on the top rule, and a status bar that names only keys, with the counts on the pane titles and the strip, at 132x30, 80x24 and under mono and ASCII."
+version: 1.0.3.0
 ---
 
 # BOT-120 -- The screen draws three bands, titled panes and a status bar of keys
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-120`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 132 columns by 30 rows. The first row is the tab strip: the brand, the four tabs with the one in use on a solid grey chip, and the read age at the right end. Under it the bots column stands open on the page behind one thin rule, with its caption on its first row. The Activity pane and the detail pane each stand in a thin rounded rule with a title on the top edge, one blank column apart. The last row is the status bar, which names the keys that act now and nothing else: the ask is counted on the strip's `2 Inbox (1)` and on the Activity title, never on the bar. The operator resizes to 80 by 24, opens the selected row's page with `d`, and opens the screen again under `NO_COLOR=1` and under `--ascii`.
+The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 132 columns by 30 rows. The first row is the tab strip: the brand, the four tabs with the one in use in periwinkle and bold, and the read age at the right end. The frame is described as the dark page draws it, which is what a dark terminal or a terminal that reports no page gets; a light terminal draws the boxed light look, each pane in a rounded rule and the active tab on a light chip. Under it a full-width grey rule carries every pane's bold title: the bots column's caption, then the Activity pane's and the detail pane's, with a grey `│` column rule between two panes and no box corner anywhere. The last row is the status bar, which names the keys that act now and nothing else: the ask is counted on the strip's `2 Inbox (1)` and on the Activity title, never on the bar. The operator resizes to 80 by 24, opens the selected row's page with `d`, and opens the screen again under `NO_COLOR=1` and under `--ascii`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on llmgateway `glm-5.3-flash`.
 
@@ -28,7 +28,7 @@ The screen used to draw five bands: a top bar, a rule, the body, a status row wi
 - Real user request: `Show me the screen's frame: where the tabs, the panes and the keys stand, and where the counts went.`
 - Prompt: `Show me the screen's frame: where the tabs, the panes and the keys stand, and where the counts went.`
 - Expected execution process: build the binary, make the world, park one question, open the screen at 132x30, press `Alt+1`, read the three bands, resize to 80x24, read them again, press `d`, read the page's title, press `Esc`, leave with `Ctrl+D` twice, then open the screen under `NO_COLOR=1` and under `--ascii` and read the first two rows.
-- Expected signals: the park prints `exit=5`. Row 0 reads ` bots   1 Activity   2 Inbox (1)   3 Routines   4 Chat` with `read <age> ago` at its right end. Row 1 carries `Bots 1`, `╭─ Activity · 1 needs you ─` and `╭─ pb-ask · 1 needs you ─` at 132x30. The last row starts `Enter answer` and holds no `needs you`. At 80x24 the bots pane and the detail pane are gone and the Activity title stays. After `d` the rule reads `pb-ask · 1 needs you` and the first text row is the question. The first `Ctrl+D` draws `Second Ctrl+D quits` at the bar's right end. Under `--ascii` the pane corners draw `+` and the sides `|`.
+- Expected signals: the park prints `exit=5`. Row 0 reads ` bots   1 Activity   2 Inbox (1)   3 Routines   4 Chat` with `read <age> ago` at its right end. Row 1 is one full-width grey rule carrying `── Bots 1 ─`, `Activity · 1 needs you` and `pb-ask · 1 needs you` at 132x30, and the second-to-last row is a full-width grey rule. The last row starts `Enter answer` and holds no `needs you`. At 80x24 the bots pane and the detail pane are gone and the Activity title stays. After `d` the rule reads `pb-ask · 1 needs you` and the first text row is the question. The first `Ctrl+D` draws `Second Ctrl+D quits` at the bar's right end. Under `--ascii` the rules draw `-` and the column rule `|`, and no pane draws a corner.
 - Desired user-visible outcome: the operator finds the tabs on the first row, each pane by its title and the keys on the last row.
 - Pass/fail: PASS if every expected signal holds. FAIL if a needs-you notice or a working count draws on the last row, a pane draws without its rule or title, or a band draws in another band's row.
 
@@ -99,32 +99,32 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the tab strip at 132x30
 
 - Action: press `Alt+1`, then `Up` or `Down` until the `pb-ask` row under `Needs you 1` is selected, and read row 0.
-- Expected: row 0 reads ` bots`, then `1 Activity`, `2 Inbox (1)`, `3 Routines` and `4 Chat`, with `1 Activity` on a solid grey chip, and its right end reads `read <age> ago`, where the age is a few seconds.
-- Expected: no rule row draws under the strip: row 1 already holds the bots column's caption and the panes' top rules.
+- Expected: row 0 reads ` bots`, then `1 Activity`, `2 Inbox (1)`, `3 Routines` and `4 Chat`, with `1 Activity` in periwinkle and bold on no chip, and its right end reads `read <age> ago`, where the age is a few seconds.
+- Expected: row 1 is the full-width grey rule under the strip, and it carries the bots column's caption and the panes' titles.
 
 ### Turn 2 -- three titled panes and a bar of keys
 
 - Action: read row 1 and the last row.
-- Expected: row 1 carries the bots column's caption `Bots 1` and two top rules, `╭─ Activity · 1 needs you ─` and `╭─ pb-ask · 1 needs you ─`, each closed with `╮`. The column's thin `│` rule stands one blank column before the Activity rule, and one blank column stands between the two panes.
+- Expected: row 1 is one unbroken grey rule carrying the bots column's caption `Bots 1` and the two bold titles `Activity · 1 needs you` and `pb-ask · 1 needs you`, with no corner glyph. From row 2 down the column's thin `│` rule stands at the bots column's right edge, and a grey `│` stands in the gap column between the Activity list and the detail pane. The row above the last one is a full-width grey rule.
 - Expected: the detail pane's first text row is the question `Ship the pane notes?` (on the external variant the model's question), because the bot and what it does now stand on the rule.
 - Expected: the last row starts `Enter answer` and names `Alt+1..4 tabs`, `/ commands`, `? help` and `Ctrl+D exit`; it holds no `needs you`, no `Alt+2 → inbox` and no `working`.
 
 ### Turn 3 -- 80x24 keeps the Activity pane alone
 
 - Action: resize to 80 columns by 24 rows and read rows 0, 1 and the last row.
-- Expected: row 0 still holds the four tabs and the read age; row 1 is `╭─ Activity · 1 needs you ─` across the width, with no bots pane and no detail pane; the last row still starts `Enter answer`.
+- Expected: row 0 still holds the four tabs and the read age; row 1 is `── Activity · 1 needs you ─` running across the width, with no bots pane and no detail pane; the last row still starts `Enter answer`.
 
 ### Turn 4 -- the page names its bot on its rule
 
 - Action: press `d`, read row 1 and row 2, press `Esc`, then press `Ctrl+D`.
-- Expected: row 1 reads `╭─ pb-ask · 1 needs you ─`, row 2 holds the question, and the last row reads `d/Esc close` and `Ctrl+D exit`.
+- Expected: row 1 reads `── pb-ask · 1 needs you ─`, row 2 holds the question, and the last row reads `d/Esc close` and `Ctrl+D exit`.
 - Expected: after `Esc` and the first `Ctrl+D`, `Second Ctrl+D quits` stands at the right end of the last row; the second `Ctrl+D` leaves.
 
 ### Turn 5 -- mono and ASCII keep the edges
 
 - Action: from step 3, open the screen under `NO_COLOR=1`, read rows 0 and 1, leave with `Ctrl+D` twice; open it under `--ascii`, read rows 0 and 1, leave the same way.
 - Expected: under `NO_COLOR=1` no cell carries a colour, the active tab's label is bold, and every pane keeps its rule and title.
-- Expected: under `--ascii` the panes' corners draw `+`, their sides `|` and their rules `-`, and no byte at or above 0x80 draws.
+- Expected: under `--ascii` the rules draw `-` and the column rule between panes `|`, no pane draws a corner, and no byte at or above 0x80 draws.
 
 ### Expected
 
@@ -132,7 +132,7 @@ rm -rf "$W" && unset -f bot
 - Row 0 holds the brand, the tabs with `2 Inbox (1)` and the read age.
 - The pane titles carry the counts, and the last row holds only keys, a toast or the exit hint.
 - At 80x24 one Activity pane, after `d` the page titled with its bot.
-- Mono keeps the rules and a bold active tab; ASCII draws `+`, `|` and `-`.
+- Mono keeps the rules and a bold active tab; ASCII draws `-` and `|` with no corner.
 
 ### Evidence
 
@@ -141,7 +141,7 @@ Copy rows 0, 1 and the last row at 132x30 and at 80x24, rows 1 and 2 of the page
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: a count or notice draws on the last row, a pane draws without its rule or title, the strip draws a rule under it, or the ASCII frame draws a box glyph.
+- **Fail**: a count or notice draws on the last row, a pane draws without its rule or title, the dark page draws a box corner or a chip, or the ASCII frame draws a box glyph.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
@@ -166,8 +166,8 @@ Copy rows 0, 1 and the last row at 132x30 and at 80x24, rows 1 and 2 of the page
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | The three bands: tab strip, body and status bar |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_bar.rs` | The strip, the grey chip and the read age at its right end |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | The rounded rule with the title on its top edge |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_bar.rs` | The strip, the active tab's mark and the read age at its right end |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | The pane rule with the title on its top edge: plain on the dark page, rounded on the light one |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | Panes on the page, the detail pane and the page lifting their first line onto the rule |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status bar: keys at the left, a toast, failure or exit hint at the right |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | `vr_04_the_activity_title_holds_the_counts_the_bar_drops` and the frame tests |

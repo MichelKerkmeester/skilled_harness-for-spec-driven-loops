@@ -26,8 +26,8 @@ The three bands are fixed. The body takes the rows the other two leave, so a fra
 
 ```text
 band      rows            what draws there
-top       row 0           the tab strip: the brand, the four tabs with the active one on a chip, and the read age or a flag
-body      rows 1 .. h-2   the bots column behind one rule at its right edge, and the pane of the active tab: in a rounded rule on a list tab, open on the page on the Chat tab
+top       row 0           the tab strip: the brand, the four tabs with the active one in the accent, or on a chip on the light page, and the read age or a flag
+body      rows 1 .. h-2   the bots column behind one rule at its right edge, and the pane of the active tab: between the full-width rules on its first and last rows on the dark page, in a rounded rule on a list tab on the light page, open on the page on the Chat tab
 footer    row h-1         the status bar: the keys at the left, and a toast, the exit hint, a failure or a finished run at the right
 ```
 
@@ -38,16 +38,20 @@ The body is `h - 2` rows tall. A pane of three rows or more keeps its first and 
 ```text
  1  the tab strip
  2  the status bar, its right end measured first so the keys take the room it leaves
- 3  the bots pane
- 4  the body's pane
- 5  the answer panel, when one is open
- 6  the command menu, when one is open
- 7  the help panel, when one is open
- 8  the health page, when one is open
- 9  the theme list, when one is open
-10  the Chat tab's fields panel, when one is open
-11  the transcript viewer, when one is open
+ 3  the rule under the tab strip, on the ruled dark page
+ 4  the bots pane
+ 5  the body's pane
+ 6  the answer panel, when one is open
+ 7  the command menu, when one is open
+ 8  the help panel, when one is open
+ 9  the health page, when one is open
+10  the theme list, when one is open
+11  the Chat tab's fields panel, when one is open
+12  the rule over the status bar, on the ruled dark page, only where its row holds no words
+13  the transcript viewer, when one is open
 ```
+
+On the ruled dark page the two full-width rules frame the body. The top one draws before the panes so a pane's title can stand on it, and the bottom one is laid after every panel and only on a row that holds no words, so a docked panel's last line is never overdrawn and a panel's own style never recolours the rule.
 
 The pane draws before the command menu, so an open menu covers the body. The answer panel draws after the pane, so it covers the body too. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel, the health page and the theme list open only from a tab's own keys, `?`, `Alt+S` and `Alt+T`, and none of the three binds the key that opens another, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The answer panel, the command menu, the help panel, the health page, the theme list and the fields panel all draw into the main pane, so a column of bots stays whole and a panel never opens across the gap between the panes. The viewer alone covers the whole body, the bots column included, and its keys take the status bar, because no other key acts while it is open.
 

@@ -193,6 +193,7 @@ pub fn activity_row_line(
     let fresh = done_unseen(state, row);
     let name = if is_selected {
         text.patch(look.role(|roles| roles.row_band))
+            .patch(look.role(|roles| roles.row_picked))
     } else if fresh {
         // A result not yet looked at takes the selected weight on its name, a weight and no ink,
         // so it reads apart without colour.

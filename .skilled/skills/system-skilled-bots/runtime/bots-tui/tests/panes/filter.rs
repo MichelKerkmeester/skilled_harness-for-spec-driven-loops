@@ -10,7 +10,6 @@ use bots_tui::keys::Key;
 use bots_tui::model::{ActivityGroup, ActivityRow, Routine};
 use bots_tui::state::{Msg, Payload, State};
 use bots_tui::update::update;
-use bots_tui::Options;
 
 /// Presses one key through the reducer, as the event loop does.
 fn press(state: &mut State, key: Key) {
@@ -60,7 +59,7 @@ fn routine(bot_id: &str) -> Routine {
 
 /// The whole frame of a state at the mockup size, joined so one assertion reads any row.
 fn frame(state: &State) -> String {
-    draw_frame(state, 80, 24, Options::default()).join("\n")
+    draw_frame(state, 80, 24, boxed()).join("\n")
 }
 
 /// An activity filter keeps the matching bot id drawn and leaves the other row out of the frame.

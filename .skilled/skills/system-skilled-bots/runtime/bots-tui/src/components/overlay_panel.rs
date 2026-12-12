@@ -33,11 +33,16 @@ const INDENT: &str = "  ";
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The style one run of a content line draws in, over the panel's own body style.
-fn run_style(look: &Look, ink: Ink, body: Style) -> Style {
+/// The style one run of a content line draws in, over the panel's own body style. A locked panel
+/// keeps its dim ink on every run, so its title and its chosen reply take the bold alone.
+fn run_style(look: &Look, ink: Ink, body: Style, live: bool) -> Style {
     match ink {
         Ink::Word => body,
-        // The title line and the reply the keys would send carry the one bold the panel has.
+        // The title line and the reply the keys would send carry the one bold the panel has, in
+        // the picked ink where no band marks the reply, as a permission prompt draws its title.
+        Ink::Strong if live => body
+            .patch(look.role(|roles| roles.row_selected))
+            .patch(look.role(|roles| roles.row_picked)),
         Ink::Strong => body.patch(look.role(|roles| roles.row_selected)),
         Ink::Quiet => look.role(|roles| roles.row_meta),
         // A refused answer keeps the role the sheet holds for a panel line that was refused.
@@ -62,11 +67,17 @@ fn marker_line(look: &Look, above: usize, below: usize) -> Line<'static> {
 ///
 /// A marked line gives up the two blank columns its number is indented by, so the mark takes cells
 /// the line already had and every width the view measured stays whole.
-fn spans_of(look: &Look, line: &ContentLine, marked: bool, body: Style) -> Vec<Span<'static>> {
+fn spans_of(
+    look: &Look,
+    line: &ContentLine,
+    marked: bool,
+    body: Style,
+    live: bool,
+) -> Vec<Span<'static>> {
     let mut spans: Vec<Span<'static>> = line
         .runs
         .iter()
-        .map(|run| Span::styled(run.text.clone(), run_style(look, run.ink, body)))
+        .map(|run| Span::styled(run.text.clone(), run_style(look, run.ink, body, live)))
         .collect();
     let Some(first) = spans.first_mut() else {
         return spans;
@@ -76,8 +87,29 @@ fn spans_of(look: &Look, line: &ContentLine, marked: bool, body: Style) -> Vec<S
     }
     let rest: String = first.content.chars().skip(INDENT.len()).collect();
     let mark = look.glyph(|glyphs| glyphs.overlay_mark);
-    *first = Span::styled(format!("{mark} {rest}"), run_style(look, Ink::Strong, body));
+    *first = Span::styled(
+        format!("{mark} {rest}"),
+        run_style(look, Ink::Strong, body, live),
+    );
     spans
+}
+
+/// Whether a content line draws as a dashed rule: on a ruled look, the blank line just above the
+/// question and the one just below it, so the asked text stands between two faint rules the way a
+/// permission prompt sets off its command. Every other blank stays blank, and a boxed look keeps
+/// both.
+fn dashed(look: &Look, line: &ContentLine, at: usize, question: (usize, usize)) -> bool {
+    look.ruled() && line.runs.is_empty() && (at + 1 == question.0 || at == question.1)
+}
+
+/// A dashed rule across the panel's width, in the faint role a prompt's inner rules take, or in
+/// the dim ink of a locked panel.
+fn dash_line(look: &Look, width: usize, live: bool) -> Line<'static> {
+    let style = match live {
+        true => look.role(|roles| roles.panel_dash),
+        false => look.role(|roles| roles.panel_sending),
+    };
+    Line::styled(look.glyph(|glyphs| glyphs.dash).repeat(width), style)
 }
 
 /// Hides the focus mark a selected row opens with, leaving the row's own weight in place.
@@ -145,13 +177,18 @@ pub fn draw(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     let paging = hidden_above > 0 || hidden_below > 0;
     let marker_at_top = paging && hidden_below == 0;
     let ellipsis = raised.glyph(|glyphs| glyphs.ellipsis);
+    let live = overlay.phase != Phase::Sending;
     let mut lines: Vec<Line<'static>> = Vec::with_capacity(layout.lines.len() + 2);
     if marker_at_top {
         lines.push(marker_line(&raised, hidden_above, hidden_below));
     }
     for (offset, line) in layout.lines.iter().skip(top).take(room).enumerate() {
         let at = top.saturating_add(offset);
-        let spans = spans_of(&raised, line, layout.mark == Some(at), body_style);
+        if dashed(&raised, line, at, layout.question) {
+            lines.push(dash_line(&raised, usize::from(rows.width), live));
+            continue;
+        }
+        let spans = spans_of(&raised, line, layout.mark == Some(at), body_style, live);
         lines.push(clip_spans(spans, width, ellipsis));
     }
     if paging && !marker_at_top {
@@ -318,15 +355,17 @@ mod tests {
     }
 
     /// The panel docks to the bottom of the main pane under one rule, and its words stand one
-    /// column in from the pane's edge with no box around them.
+    /// column in from the pane's edge with no box around them. On the dark page the question
+    /// stands between two dashed rules, as a permission prompt sets off its command.
     #[test]
     fn the_panel_docks_to_the_bottom_under_one_rule() {
         let drawn = rows_with(&state_with(hello_item(), Phase::Idle, "", 80, 24), 80, 24);
+        let dashes = format!("  {}", "\u{254c}".repeat(76));
         assert_eq!(drawn[14].trim(), "\u{2500}".repeat(76));
         assert_eq!(row(&drawn, 15), "  Permission needed  hello \u{b7} 2m ago");
-        assert_eq!(drawn[16].trim_end(), "");
+        assert_eq!(row(&drawn, 16), dashes);
         assert_eq!(row(&drawn, 17), "  Ship the release?");
-        assert_eq!(drawn[18].trim_end(), "");
+        assert_eq!(row(&drawn, 18), dashes);
         assert_eq!(row(&drawn, 19), "    1. Approve once");
         assert_eq!(row(&drawn, 20), "    2. Deny");
         assert_eq!(row(&drawn, 21), "    3. Type an answer\u{2026}");
@@ -540,7 +579,7 @@ mod tests {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.contains("\u{2502}   \u{25cf} Ship the release?")),
+                .any(|row| row.starts_with("     \u{25cf} Ship the release?")),
             "{drawn:?}"
         );
         assert!(
@@ -553,7 +592,7 @@ mod tests {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.contains("\u{2502} \u{276f} \u{25cf} Ship the release?")),
+                .any(|row| row.starts_with("   \u{276f} \u{25cf} Ship the release?")),
             "{drawn:?}"
         );
     }

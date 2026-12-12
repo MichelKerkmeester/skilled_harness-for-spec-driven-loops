@@ -58,7 +58,7 @@ fn startless_routine() -> Routine {
 fn routine_row_draws_bot_id_sentence_and_state() {
     let mut state = base(80, 24, Tab::Routines);
     land(&mut state, Payload::Routines(first_routine()));
-    let (drawn, count) = draw_body(&state, 80, 24, Options::default());
+    let (drawn, count) = draw_body(&state, 80, 24, boxed());
 
     // The routine's four lines and no line more, since the count stands on the pane's rule.
     assert_eq!(count, 4);
@@ -82,7 +82,7 @@ fn routine_row_draws_bot_id_sentence_and_state() {
     // until clause, and a routine with no next fire draws no next line at all.
     let mut state = base(80, 24, Tab::Routines);
     land(&mut state, Payload::Routines(vec![expression_routine()]));
-    let (drawn, _) = draw_body(&state, 80, 24, Options::default());
+    let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let name = row(&drawn, 2);
     assert!(name.ends_with("0 2 * * *"), "{name}");
     assert_eq!(row(&drawn, 3), "     act");
@@ -93,7 +93,7 @@ fn routine_row_draws_bot_id_sentence_and_state() {
     // A routine that no start triggers still draws a start column.
     let mut state = base(80, 24, Tab::Routines);
     land(&mut state, Payload::Routines(vec![startless_routine()]));
-    let (drawn, _) = draw_body(&state, 80, 24, Options::default());
+    let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let name = row(&drawn, 2);
     assert!(name.starts_with(" \u{276f} \u{21bb} digest"), "{name}");
     assert!(name.ends_with('-'), "{name}");
@@ -117,7 +117,7 @@ fn routines_empty_line_says_what_a_routine_is() {
 fn two_routines_at_92x12_draw_one_whole_routine_and_the_next_started() {
     let mut state = base(92, 12, Tab::Routines);
     land(&mut state, Payload::Routines(routines_fixture()));
-    let (drawn, count) = draw_body(&state, 92, 12, Options::default());
+    let (drawn, count) = draw_body(&state, 92, 12, boxed());
 
     // The list costs the body's eight rows and not the nine lines the two routines would take.
     assert_eq!(count, 8);

@@ -43,9 +43,10 @@ fn from_107_columns_the_compact_column_draws() {
     for cols in [107u16, 120, 131] {
         let state = landed(cols, 30);
         let drawn = draw_frame(&state, cols, 30, Options::default());
-        // The column draws no box: its first row is blank up to the thin rule at its right edge.
+        // The column draws no box: its first row is the rule under the tab strip, and the thin
+        // rule at its right edge starts under it.
         let top: String = drawn[1].chars().skip(1).take(6).collect();
-        assert_eq!(top, "     \u{2502}", "{cols}: {drawn:#?}");
+        assert_eq!(top, "\u{2500}".repeat(6), "{cols}: {drawn:#?}");
         let first: String = drawn[2].chars().skip(1).take(6).collect();
         // The bot the main pane shows takes the bracketed tile where the tier draws no band.
         assert_eq!(first, " [H]\u{25cf}\u{2502}", "{cols}: {drawn:#?}");
@@ -65,7 +66,7 @@ fn below_107_columns_no_column_draws() {
     let state = landed(106, 30);
     let drawn = draw_frame(&state, 106, 30, Options::default());
     assert!(
-        drawn[1].starts_with(" \u{256d}\u{2500} Activity"),
+        drawn[1].starts_with("\u{2500}\u{2500} Activity"),
         "{drawn:#?}"
     );
     assert!(

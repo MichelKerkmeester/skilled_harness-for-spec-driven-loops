@@ -35,9 +35,10 @@ const LAST_NARROW: usize = 20;
 /// The side of a pane's rule, which the column of bots closes on too.
 const BAR: char = '\u{2502}';
 
-/// Draws the pane body at one size and returns every row's cells.
+/// Draws the pane body at one size on the boxed light page, whose side rules the reads count, and
+/// returns every row's cells.
 fn body(state: &State, cols: u16, rows: u16) -> Vec<String> {
-    draw_body(state, cols, rows, Options::default()).0
+    draw_body(state, cols, rows, boxed()).0
 }
 
 /// The drawn body rows up to the last one, each with the frame row it draws on.
@@ -289,8 +290,9 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
         let state = frame_state("Shell, Activity tab, rows", cols, 40);
         assert!(state.sidebar(), "{cols} columns draws the column of bots");
         let drawn = draw_frame(&state, cols, 40, Options::default());
+        // The ruled dark page lays the title on the rule under the tab strip.
         assert!(
-            drawn[TITLE].starts_with(&format!("   Bots {bots} ")),
+            drawn[TITLE].starts_with(&format!("\u{2500}\u{2500} Bots {bots} ")),
             "the column's title at {cols} columns names the count: {:?}",
             drawn[TITLE]
         );
@@ -301,11 +303,20 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
                 "the divider of row {y} at {cols} columns: {row:?}"
             );
         }
+        // The ruled dark page runs its rule straight on over the divider, and the boxed light page
+        // closes the column's rule on its corner.
         assert_eq!(
             corner(&drawn),
+            Some('\u{2500}'),
+            "the column's rule at {cols} columns breaks over the divider: {:?}",
+            drawn[TITLE]
+        );
+        let boxed_frame = draw_frame(&state, cols, 40, boxed());
+        assert_eq!(
+            corner(&boxed_frame),
             Some(CORNER),
             "the column's rule at {cols} columns closes on no corner: {:?}",
-            drawn[TITLE]
+            boxed_frame[TITLE]
         );
     }
 

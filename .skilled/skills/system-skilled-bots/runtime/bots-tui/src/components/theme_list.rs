@@ -31,7 +31,9 @@ pub fn theme_lines(state: &State, look: &Look) -> Vec<Line<'static>> {
     };
     let mark = look.glyph(|glyphs| glyphs.focus_mark);
     let row = look.role(|roles| roles.row);
-    let selected = row.patch(look.role(|roles| roles.row_selected));
+    let selected = row
+        .patch(look.role(|roles| roles.row_selected))
+        .patch(look.role(|roles| roles.row_picked));
     let mut lines = vec![Line::styled("Theme", look.role(|roles| roles.pane_title))];
     for (at, name) in theme_choices(state).iter().enumerate() {
         lines.push(if at == list.selected {

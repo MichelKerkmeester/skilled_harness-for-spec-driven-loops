@@ -81,6 +81,7 @@ fn name_line(look: &Look, routine: &Routine, selected: bool, width: usize) -> Li
     // the ink its own state draws in.
     let marked = if selected {
         row.patch(look.role(|roles| roles.row_band))
+            .patch(look.role(|roles| roles.row_picked))
     } else {
         row
     };
@@ -341,14 +342,17 @@ mod tests {
         );
     }
 
-    /// The selection bolds the focus mark and the name alone, so the marker keeps the ink its own
-    /// state draws in and the start keeps the muted role of the row's second lines.
+    /// The selection bolds the focus mark and the name alone, in the picked ink where no band
+    /// marks the row, so the marker keeps the ink its own state draws in and the start keeps the
+    /// muted role of the row's second lines.
     #[test]
     fn the_selection_marks_the_focus_and_the_name_alone() {
         let look = look();
         let routine = fired();
         let row = look.role(|roles| roles.row);
-        let selected = row.patch(look.role(|roles| roles.row_selected));
+        let selected = row
+            .patch(look.role(|roles| roles.row_band))
+            .patch(look.role(|roles| roles.row_picked));
 
         let drawn = routine_line(&look, &routine, 0, Some(&routine.bot_id), 40, NOW, utc);
         assert_eq!(drawn.spans[0].style, selected, "the focus mark");

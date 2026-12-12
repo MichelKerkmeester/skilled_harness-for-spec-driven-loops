@@ -13,7 +13,6 @@ use bots_tui::keys::Key;
 use bots_tui::model::ActivityGroup;
 use bots_tui::state::{Msg, Payload};
 use bots_tui::update::update;
-use bots_tui::Options;
 
 /// The list side of one drawn row at a hundred and twenty columns, the columns left of the
 /// three blank columns that stand before the detail text.
@@ -53,7 +52,7 @@ fn activity_groups_draw_in_payload_order() {
         },
     );
     land(&mut state, Payload::Activity(groups));
-    let (drawn, _) = draw_body(&state, 120, 40, Options::default());
+    let (drawn, _) = draw_body(&state, 120, 40, boxed());
 
     // The counts stand in the pane's title on its top rule.
     assert!(
@@ -107,7 +106,7 @@ fn activity_groups_draw_in_payload_order() {
 fn activity_body_reads_the_counts_over_its_rows() {
     let state = frame_state("Shell, Activity tab, rows", 80, 24);
     assert_eq!(state.body_rows(), 20, "80x24 leaves a body of 20 rows");
-    let (drawn, _) = draw_body(&state, 80, 24, Options::default());
+    let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let expected = vec![
         " Needs you 2".to_string(),
         row_with_age(" \u{276f} \u{25cf} hello", "2m ago"),
@@ -141,12 +140,12 @@ fn activity_body_reads_the_counts_over_its_rows() {
 fn activity_blank_rows_follow_the_blocks_that_fit() {
     let state = frame_state("Shell, Activity tab, rows", 100, 30);
     assert_eq!(state.body_rows(), 26, "100x30 leaves a body of 26 rows");
-    let (drawn, _) = draw_body(&state, 100, 30, Options::default());
+    let (drawn, _) = draw_body(&state, 100, 30, boxed());
     assert_eq!(blank_rows(&drawn, 2..=27), vec![7, 10, 14, 17, 20, 23, 27]);
 
     let state = frame_state("Shell, Activity tab, rows", 46, 36);
     assert_eq!(state.body_rows(), 32, "46x36 leaves a body of 32 rows");
-    let (drawn, _) = draw_body(&state, 46, 36, Options::default());
+    let (drawn, _) = draw_body(&state, 46, 36, boxed());
     assert_eq!(
         blank_rows(&drawn, 2..=33),
         vec![7, 10, 14, 17, 20, 23, 27, 33]
@@ -155,14 +154,14 @@ fn activity_blank_rows_follow_the_blocks_that_fit() {
     // At 20 body rows the list folds, and the three folded headings that follow Working stand
     // together with no blank row between them.
     let state = frame_state("Shell, Activity tab, rows", 80, 24);
-    let (drawn, _) = draw_body(&state, 80, 24, Options::default());
+    let (drawn, _) = draw_body(&state, 80, 24, boxed());
     assert_eq!(blank_rows(&drawn, 2..=21), vec![7, 10, 14, 17, 19, 20, 21]);
 
     // At 14 body rows the window's last line falls on the Failed heading, so the heading gives way
     // to a blank line rather than naming a group whose rows the window hides.
     let state = frame_state("Shell, Activity tab, rows", 80, 18);
     assert_eq!(state.body_rows(), 14, "80x18 leaves a body of 14 rows");
-    let (drawn, _) = draw_body(&state, 80, 18, Options::default());
+    let (drawn, _) = draw_body(&state, 80, 18, boxed());
     assert_eq!(blank_rows(&drawn, 2..=15), vec![7, 10, 14, 15]);
     assert!(
         !drawn.iter().any(|row| row.contains("Failed")),
@@ -176,7 +175,7 @@ fn activity_blank_rows_follow_the_blocks_that_fit() {
 fn activity_scrolls_the_heading_off_the_top() {
     let state = frame_state("Shell, Activity tab, rows", 24, 8);
     assert_eq!(state.body_rows(), 4, "24x8 leaves a body of four rows");
-    let (drawn, _) = draw_body(&state, 24, 8, Options::default());
+    let (drawn, _) = draw_body(&state, 24, 8, boxed());
     let rows: Vec<String> = drawn[2..=5].iter().map(|row| in_pane(row)).collect();
     assert!(rows[1].starts_with(" \u{276f} \u{25cf} hello"), "{rows:?}");
     assert!(rows[2].starts_with("     Ship the rele"), "{rows:?}");
@@ -193,7 +192,7 @@ fn activity_scrolls_the_heading_off_the_top() {
 fn down_moves_the_mark_and_the_detail() {
     let mut state = frame_state("Shell, Activity tab, rows", 120, 40);
     update(&mut state, Msg::Key(Key::Down));
-    let (drawn, _) = draw_body(&state, 120, 40, Options::default());
+    let (drawn, _) = draw_body(&state, 120, 40, boxed());
     assert!(
         in_pane(&drawn[5]).starts_with(" \u{276f} \u{25cf} digest"),
         "{}",
@@ -220,7 +219,7 @@ fn down_moves_the_mark_and_the_detail() {
 fn the_dock_counts_the_text_rows_inside_the_rules() {
     let docked = |rows: u16| {
         let state = frame_state("Shell, Activity tab, rows", 90, rows);
-        let (drawn, _) = draw_body(&state, 90, rows, Options::default());
+        let (drawn, _) = draw_body(&state, 90, rows, boxed());
         drawn.iter().any(|row| {
             let inside = in_pane(row);
             let rule = inside.trim();

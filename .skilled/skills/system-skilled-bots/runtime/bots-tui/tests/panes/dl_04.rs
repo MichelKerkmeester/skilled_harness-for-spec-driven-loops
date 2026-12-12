@@ -3,7 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The top bar and the key row stand on the page itself at every width and tier, as the agent
-//! apps this screen follows draw them, so the active tab's chip is the only fill either row holds.
+//! apps this screen follows draw them, so the light page's active tab chip is the only fill either
+//! row holds, and the dark page holds none.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -30,9 +31,9 @@ fn shell(cols: u16, rows: u16, opts: &Options) -> (State, Buffer) {
     (state, buffer)
 }
 
-/// Every column of the top row but the active tab's chip, and every column of the key row, draws
-/// no fill at truecolor, at the 256-colour table, on a light page and in mono, and the active
-/// tab's chip keeps its fill wherever the tier holds one.
+/// Every column of the top row but the light page's active tab chip, and every column of the key
+/// row, draws no fill at truecolor, at the 256-colour table, on a light page and in mono. The
+/// light page's chip keeps its fill, and the dark page marks the active tab with no chip at all.
 #[test]
 fn dl_04_top_bar_and_key_row_draw_no_band() {
     let light = Ground {
@@ -59,7 +60,7 @@ fn dl_04_top_bar_and_key_row_draw_no_band() {
             for x in 0..cols {
                 let top = cells[(x, 0)].bg;
                 match chip.contains(&x) {
-                    true if !mono => {
+                    true if !mono && ground.polarity == Polarity::Light => {
                         assert_ne!(top, Color::Reset, "{cols}x{rows} {name} chip col {x}");
                     }
                     true => {}

@@ -2,9 +2,10 @@
 // MODULE: Selection Band Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! A selected row reads as one band from the list's first column to its last on every line of the
-//! row, and the band is never the only thing that says which row it is: the focus mark and the
-//! bold name stay, and a screen that keeps no fill draws the very same words.
+//! On the boxed light page a selected row reads as one band from the list's first column to its
+//! last on every line of the row, and the band is never the only thing that says which row it is:
+//! the focus mark and the bold name stay, and a screen that keeps no fill draws the very same words.
+//! The ruled dark page draws no band; its picked row takes the accent instead.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -27,11 +28,12 @@ use bots_tui::state::{
 use bots_tui::style::look::Tier;
 use bots_tui::Options;
 
-/// The fill the raised surface draws at the truecolor tier, which the band is never.
-const RAISED: Color = Color::Rgb(0x26, 0x26, 0x26);
+/// The fill the raised surface draws at the truecolor tier on the boxed light page, which the band
+/// is never. The ruled dark page draws no band at all, so the bands are read where they still draw.
+const RAISED: Color = Color::Rgb(0xe7, 0xe6, 0xe1);
 
 /// The fill a bot's tile draws on, which the bracketed stand-in replaces where a look keeps none.
-const TILE: Color = Color::Rgb(0x50, 0x50, 0x50);
+const TILE: Color = Color::Rgb(0xe7, 0xe6, 0xe1);
 
 /// The glyph a selected row and an armed menu entry open with.
 const FOCUS: char = '\u{276f}';
@@ -48,11 +50,12 @@ const SIZES: [(u16, u16); 3] = [(140, 40), (120, 40), (24, 8)];
 /// stands, so a cell carrying one is the glyph's and not the surface's.
 const CHIPS: [Color; 2] = [Color::Rgb(0xd7, 0x77, 0x57), Color::Rgb(0xff, 0x6b, 0x80)];
 
-/// The options a band is read at: the richest tier, where every surface draws its fill.
+/// The options a band is read at: the richest tier on the boxed light page, where every surface
+/// draws its fill. The ruled dark page draws no surface.
 fn colour() -> Options {
     Options {
         tier: Tier::Rgb,
-        ..Options::default()
+        ..boxed()
     }
 }
 
@@ -61,7 +64,7 @@ fn mono() -> Options {
     Options {
         mono: true,
         tier: Tier::Rgb,
-        ..Options::default()
+        ..boxed()
     }
 }
 
@@ -312,7 +315,9 @@ fn assert_mono(size: &str, case: &str, state: &State) {
                 Color::Reset,
                 "{case} at {size} ({x},{y}) keeps a fill under mono"
             );
-            if cell.bg == TILE {
+            // The tile's band and the raised plane share one fill on the light page, so a cell is
+            // let off only where mono draws the bracket the band stands in for.
+            if cell.bg == TILE && matches!(bare.symbol(), "[" | "]") {
                 continue;
             }
             assert_eq!(
