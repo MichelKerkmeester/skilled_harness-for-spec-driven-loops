@@ -1,5 +1,5 @@
 {
-  "corpusHash": "38e884963a3e511500cffd86c775330c47e1d30af5eea42dea5643dcf132c770",
+  "corpusHash": "0e0e1e508291c2e09ae126972ecb4f2fe1089cc1654ecadb029c0fc082fcd49b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30863,
+  "includedPathCount": 30864,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8847,6 +8847,7 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/worktree-and-delivery/worktree-run-cleans-up.md",
     ".skilled/skills/system-skilled-bots/runtime/README.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/README.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md",
     ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md",
@@ -30887,7 +30888,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "7245f13bd14e352181c1ef69c75826cf74afb74569453cde0ceb669ad8764905",
+  "manifestHash": "bd3e1406d060b324f76b806caf7f7aa7c80f7d9c84b2fcfbb4db96d17f45d01b",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "7245f13bd14e352181c1ef69c75826cf74afb74569453cde0ceb669ad8764905",
+  "manifestHash": "bd3e1406d060b324f76b806caf7f7aa7c80f7d9c84b2fcfbb4db96d17f45d01b",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -17728,6 +17728,12 @@
     "bots tui crate tasks": [
       "bots-tui crate tasks"
     ],
+    "bots tui dark theme tokens": [
+      "bots tui dark theme tokens"
+    ],
+    "bots tui design md": [
+      "bots tui design md"
+    ],
     "bots tui gallery entry modules": [
       "bots-tui gallery entry modules"
     ],
@@ -17800,6 +17806,9 @@
     "bots ui chat tab": [
       "bots ui chat tab"
     ],
+    "bots ui claude code dark match": [
+      "bots ui claude code dark match"
+    ],
     "bots ui component inventory": [
       "bots-ui component inventory"
     ],
@@ -17814,6 +17823,9 @@
     ],
     "bots ui design fixtures": [
       "bots ui design fixtures"
+    ],
+    "bots ui design md": [
+      "bots ui design md"
     ],
     "bots ui download": [
       "bots ui download"
@@ -23259,6 +23271,9 @@
     ],
     "claude code cli flags": [
       "claude code cli flags"
+    ],
+    "claude code dark layout match": [
+      "claude code dark layout match"
     ],
     "claude code dark theme": [
       "claude code dark theme"
