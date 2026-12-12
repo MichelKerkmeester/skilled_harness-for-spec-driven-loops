@@ -448,6 +448,7 @@ AGENTS.md §6 exempts only "a trivial fix of a few characters in one file", so a
 | Q020 | Recorded automatically: All runtimes with a question tool | The automatic capture of the answer recorded by hand as Q018; same decision | None | REQ-010 |
 | Q021 | Recorded automatically: Run round 3 (Recommended) | The automatic capture of the operator's choice to run a third Opus medium re-review after round 2's count rose | None | REQ-010 |
 | Q022 | After round 3's fixes and docs, run round 4 as the last re-review, then merge locally if clean | Round 3 changed the answer rule's design, so one independent check is due; the cap stays at four rounds | None | `tasks.md` |
+| Q023 | Recorded automatically: Then run round 4 (Recommended) | The automatic capture of the answer recorded by hand as Q022; same decision | None | `tasks.md` |
 | Q016 | Recorded automatically: go for 1  but hwat if multiple sessions work on same branch at same time | The automatic capture of the answer recorded by hand as Q012; its concurrency question led to Q015 | None | REQ-009 |
 | Q017 | Recorded automatically: Yes, latest answer wins (Recommended) | The automatic capture of the answer recorded by hand as Q015; same decision | None | REQ-009 |
 <!-- /ANCHOR:operator-decisions -->
@@ -622,6 +623,26 @@ Stop here
 Answer:
 ```text
 Run round 3 (Recommended)
+```
+
+### Q023
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01Jn8uqtHtsPkjsbiKVAbFqk:0 -->
+
+Question:
+```text
+Re-review round 3 of the spec-gate question-tool change (worktree 683) found 8 issues (up from 4 and 5). I fixed them by requiring answers in the menu's own shape (A-C label with a path, bare path, or D) Skip); the code and tests are done (227/0), and the docs and prose updates plus the commit still remain either way. After that, what should happen?
+```
+
+Options:
+```text
+Then run round 4 (Recommended)
+Then merge
+Then stop
+```
+
+Answer:
+```text
+Then run round 4 (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

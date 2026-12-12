@@ -3143,6 +3143,8 @@ test('a typed rebind takes menu echoes and a new folder, and a skip takes skip l
     [`what about ${firstSpecFolderRel}?`, 'specs/track/009-new'],
     [`D ${firstSpecFolderRel}`, 'specs/track/009-new'],
     [`yes, ${firstSpecFolderRel} please`, firstSpecFolderRel],
+    [`A) ${secondSpecFolderRel} (recommended)`, secondSpecFolderRel],
+    ['B) Create a new spec folder: specs/track/010-new', 'specs/track/010-new'],
   ]) {
     say(session, prompt);
     assert.equal(bound(session), expected, prompt);
@@ -3169,6 +3171,8 @@ test('a question-tool answer needs the menu shape, and any spec or Gate 3 questi
     ['Gate 3: Where should this new work be documented?', `B) ${secondSpecFolderRel}`, secondSpecFolderRel],
     ['Documentation: Which packet should this live in?', `Option C: ${firstSpecFolderRel}`, firstSpecFolderRel],
     ['Which spec-kit folder?', secondSpecFolderRel, secondSpecFolderRel],
+    ['Where should the documentation for this change go?', `${firstSpecFolderRel} (Recommended)`, firstSpecFolderRel],
+    ['Which spec folder?', `Existing: ${secondSpecFolderRel} (Recommended)`, secondSpecFolderRel],
   ]) {
     assert.equal(answerTool(early, question, answer).accepted, true, question);
     assert.equal(core.readGateState(stateDir, early).boundSpecFolder.path, expected, question);

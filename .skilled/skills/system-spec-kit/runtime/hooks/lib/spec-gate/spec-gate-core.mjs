@@ -547,7 +547,7 @@ export function bindGate3Answer(request = {}) {
 
 // Matches a question that asks where work should be documented, so that an
 // answer to any other question is never read as a spec-folder choice.
-const SPEC_QUESTION_TEXT_REGEX = /\bspecs?[- ]?(?:kit )?folders?\b|\bpackets?\b|\bgate[- ]?3\b|\bdocumented\b/i;
+const SPEC_QUESTION_TEXT_REGEX = /\bspecs?[- ]?(?:kit )?folders?\b|\bpackets?\b|\bgate[- ]?3\b|\bdocument(?:ed|ation|s)?\b/i;
 // The answer has to carry the menu's own shape, a lettered A to C label with
 // a path or the bare path, because many questions mention the spec folder
 // ("run validate.sh on the spec folder?") without asking where work lives.
@@ -1399,8 +1399,9 @@ const TYPED_REBIND_SHAPE_REGEX = new RegExp('^'
   + '(?:(?:yes|ok|okay) )?'
   + '(?:(?:use option|use|go with|option|choose|pick) )?'
   + '(?:[a-c] )?'
-  + '(?:(?:existing|new|related) )?'
+  + '(?:(?:use an existing spec folder|create a new spec folder|existing|new|related) )?'
   + '(?:(?:use|option|go with|move to|switch to|put it in|bind to|rebind to) )?'
+  + '(?:recommended )?'
   + '(?:please )?$');
 const SPEC_PATH_GLOBAL_REGEX = new RegExp(SPEC_PATH_REGEX.source, 'g');
 
