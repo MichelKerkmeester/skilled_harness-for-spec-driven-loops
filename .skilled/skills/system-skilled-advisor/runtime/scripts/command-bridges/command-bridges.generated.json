@@ -184,7 +184,7 @@
       "command": "/bots:status",
       "skillId": "system-skilled-bots",
       "ownerMode": "skilled-bot-status",
-      "description": "Read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only. :auto/:confirm.",
+      "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
       "ownedSignals": [
         "bot status",
         "bot inbox",

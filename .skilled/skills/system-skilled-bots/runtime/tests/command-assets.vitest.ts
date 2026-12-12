@@ -77,10 +77,13 @@ const OWNERS: Record<string, readonly string[]> = {
   inbox: STATUS,
   activity: STATUS,
   routines: STATUS,
+  list: STATUS,
+  show: STATUS,
+  setup: RUN,
 };
 
 /** The verbs no route runs: the CLI or the screen owns them, so no asset may claim one. */
-const CLI_ONLY = ['secret', 'runs', 'setup', 'ui', 'intake', 'list', 'show'];
+const CLI_ONLY = ['secret', 'runs', 'ui', 'intake'];
 
 /**
  * The options a route leaves to its operator, each with the reason.
@@ -121,6 +124,8 @@ const WAIVERS: Waiver[] = [
   { verb: 'inbox', option: 'json', reason: 'the route quotes the items as printed' },
   { verb: 'inbox', option: 'all', reason: 'the route reads the checkout own identity' },
   { verb: 'inbox', option: 'with', reason: 'the screen sends a combined refresh, which no route drives' },
+  { verb: 'setup', option: 'remove', reason: 'undoing a channel setup is the guided flow a terminal runs, so the route never drives it' },
+  { verb: 'setup', option: 'json', reason: 'the route renders the step rows the operator reads, not the json document' },
 ];
 
 /** The value a placeholder stands for, so a command parses on its grammar alone. */
@@ -147,6 +152,8 @@ const PLACEHOLDERS: Record<string, string> = {
   title: 'notes',
   days: '7',
   'entry-id': 'a1b2c3d4',
+  group: 'needs_you',
+  channel: 'telegram',
 };
 
 /** The word a clause hands back to prose at, so only the command is kept. */

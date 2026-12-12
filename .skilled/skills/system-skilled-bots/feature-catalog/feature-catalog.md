@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.31.0
+version: 1.0.32.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -88,6 +88,22 @@ Joins each catalog feature's listed tests to a vitest report and a cargo test lo
 #### Source Files
 
 See [`foundations/capability-report.md`](foundations/capability-report.md) for full implementation and test file listings.
+
+---
+
+### CLI short help and verb aliases
+
+#### Description
+
+Shows the daily verbs first in the CLI's help and keeps every replaced verb name working with one stderr notice.
+
+#### Current Reality
+
+`bots --help` prints about ten daily verbs in under 40 lines and `bots help all` prints every verb. `status`, `activity`, `routines` and `inbox` now point at `bots list`, `activity --explain` and `runs show` at `bots show <bot>`, and `channel setup` at `bots setup channel <channel>`; each old name prints its old output and one stderr line naming the new verb, and none prints under `--json`, `--with` or a scheduled fire. Bare `bots` opens the screen on a terminal and prints `bots list` otherwise. The payload contract is 2, so a screen built for contract 1 is refused.
+
+#### Source Files
+
+See [`foundations/cli-short-help-and-aliases.md`](foundations/cli-short-help-and-aliases.md) for full implementation and test file listings.
 
 ---
 
