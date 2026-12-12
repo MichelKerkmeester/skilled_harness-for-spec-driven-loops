@@ -1,7 +1,7 @@
 ---
 title: "BOT-065 -- The help panel lists the tab you are on and the command menu runs nothing until a confirm line is confirmed"
 description: "This scenario proves that `?` outside typing opens a key panel whose rows are the bound keys of the Chat tab and, after `Alt+1`, of the Activity tab, that PgDn pages it and `?`, Esc or Ctrl+C closes it, that `/` and Ctrl+P open a `Commands` panel with a filter line, an entry count, arrow moves and a filter that narrows the list, that a verb entry draws its confirm line and Esc cancels it without running the verb, and that Ctrl+C draws `Second Ctrl+C quits` before a second press leaves."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-065 -- The help panel lists the tab you are on and the command menu runs nothing until a confirm line is confirmed
@@ -16,7 +16,7 @@ The operator builds the release binary once, builds a throwaway world holding on
 
 ### Why This Matters
 
-The help panel is the only place several keys are written down at all: `Ctrl+L redraw`, `Alt+T theme`, `Alt+H highlight`, `d detail`, `Home End jump` and `y run` sit on no status bar, so an operator who cannot find them cannot use them. A panel that lists another tab's keys is worse than no panel, because every key it names does nothing where the operator is standing, and the panel is opened by the same `?` on all four tabs. The command menu is the one place a single Enter can act on a bot, so a verb that ran on the first Enter would let a stray press pause a bot, and the confirm line plus its Esc are the whole distance between a press that asks and a press that acts. The exit hint is the same shape at the other end: a key that quits the screen must say once that it will quit, so one press is never the last thing an operator does by accident.
+The help panel is the only place several keys are written down at all: `Ctrl+L redraw`, `Alt+H highlight`, `d detail`, `Home End jump` and `y run` sit on no status bar, so an operator who cannot find them cannot use them. A panel that lists another tab's keys is worse than no panel, because every key it names does nothing where the operator is standing, and the panel is opened by the same `?` on all four tabs. The command menu is the one place a single Enter can act on a bot, so a verb that ran on the first Enter would let a stray press pause a bot, and the confirm line plus its Esc are the whole distance between a press that asks and a press that acts. The exit hint is the same shape at the other end: a key that quits the screen must say once that it will quit, so one press is never the last thing an operator does by accident.
 
 ---
 
@@ -90,7 +90,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the panel keeps the Chat tab's own rows, so ` Enter type              Start typing a message to the bot`, ` b bot                   Choose which bot the chat talks to`, ` Home End jump           Jump to the first or the newest message` and ` Ctrl+P commands         Open the command menu for the tab you are on` are all in the list.
 - Expected: the panel draws no title row. The title the source builds for this tab reads `Keys · Chat tab`, from `format!("Keys \u{b7} {tab} tab")` at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/help.rs:137`, and no draw path in the crate calls it: `draw_help` draws the panel's rule and its key rows only. The tab is named by the keys it lists, and the first row under the rule is a key row, not a tab name. The reference prose that titles this panel is therefore ahead of the crate (see Failure Triage 6).
 - Expected: the panel docks above the composer rather than over it, so the composer row ` ❯ Enter to type` is still on the screen.
-- Expected: the status bar switches to the panel's own keys and names `↑↓ scroll` first, then `Esc/? close`, then `Ctrl+D exit`. They stand on one line, each key and its label in the one quiet grey on the dark page, or each key in the accent and bold with its label quiet on the light page, a space between each pair and no separator. `PgUp/PgDn page` still pages the panel, but the bar no longer draws it.
+- Expected: the status bar switches to the panel's own keys and names `↑↓ scroll` first, then `Esc/? close`, then `Ctrl+D exit`. They stand on one line, each key and its label in the one quiet grey, a space between each pair and no separator. `PgUp/PgDn page` still pages the panel, but the bar no longer draws it.
 
 ### Turn 2 -- PgDn pages the panel to the sections under the main list
 
@@ -108,7 +108,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 4 -- Alt+1 then `?` lists the Activity tab's keys
 
-- Expected: `Alt+1` selects the Activity tab, which then stands as `1 Activity` in periwinkle and bold on the tab strip, or on the strip's chip on the light page.
+- Expected: `Alt+1` selects the Activity tab, which then stands as `1 Activity` in periwinkle and bold on the tab strip.
 - Expected: `?` opens the panel on that tab's keys, so ` ↑↓ select               Select the row above or below in the list` and ` Enter open              Open the selected row` are listed.
 - Expected: paging the whole panel shows no ` b bot`, ` Home End jump` or ` Enter type` row, so the list is the Activity tab's and not the Chat tab's.
 - Expected: the status bar is the panel's own again, `↑↓ scroll` first, then `Esc/? close`, then `Ctrl+D exit`, on the one line with no separator between pairs.
@@ -118,7 +118,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: `Esc` closes the panel and `Alt+4` returns to the Chat tab, then `/` opens the command menu under one rule: the title row ` Commands` at the panel's first column with `1 of 22` at its last column, a blank row, the filter line ` /`, a blank row, then the entries.
 - Expected: the menu lists six verbs, the first marked and selected, ` ❯ run                bots run -- pb-chat`, then `stop` with `bots stop -- pb-chat`, `pause` with `bots pause -- pb-chat`, `resume` with `bots resume -- pb-chat`, `enable` with `bots enable -- pb-chat` and `disable` with `bots disable -- pb-chat`, and after them `print` carries `write this conversation to the shell on exit`.
 - Expected: the command entry for the bot follows, `bot` with `go to pb-chat on the Chat tab`, because the chosen bot is one of the checkout's bots.
-- Expected: the key entries follow in the key table's order, each name padded into the sheet's name column and its description beside it: `? help` with `Open this list of keys for the tab you are on`, `r refresh` with `Read the tab's data again now`, `Ctrl+F search` with `Search the transcript, then n and N to step`, `Ctrl+O transcript` with `Read the whole transcript full screen`, `Enter type` with `Start typing a message to the bot`, `b bot` with `Choose which bot the chat talks to`, `t title` with `Rename the conversation on screen`, `Ctrl+L redraw` with `Clear the terminal and draw the whole screen again`, `Alt+T theme` with `Pick a theme from a list that previews each one`, `Alt+H highlight` with `Turn code colouring in replies off or back on`, `d detail` with `Open the conversation's fields in a panel under the transcript` `Ctrl+Z suspend` with `Suspend the screen to the shell, fg brings it back`, `Alt+N next waiting` with `Open the next question waiting on you` and `Alt+S health` with `Open the health page: what each bot needs from you`.
+- Expected: the key entries follow in the key table's order, each name padded into the sheet's name column and its description beside it: `? help` with `Open this list of keys for the tab you are on`, `r refresh` with `Read the tab's data again now`, `Ctrl+F search` with `Search the transcript, then n and N to step`, `Ctrl+O transcript` with `Read the whole transcript full screen`, `Enter type` with `Start typing a message to the bot`, `b bot` with `Choose which bot the chat talks to`, `t title` with `Rename the conversation on screen`, `Ctrl+L redraw` with `Clear the terminal and draw the whole screen again`, `Alt+H highlight` with `Turn code colouring in replies off or back on`, `d detail` with `Open the conversation's fields in a panel under the transcript` `Ctrl+Z suspend` with `Suspend the screen to the shell, fg brings it back`, `Alt+N next waiting` with `Open the next question waiting on you` and `Alt+S health` with `Open the health page: what each bot needs from you`.
 - Expected: those twenty-two rows are the whole list, which is the count the title names. A label whose keys run more than one action, such as `Alt+1..4 tabs` or `↑↓ scroll`, is no entry, because one Enter cannot press four tabs or two directions at once.
 - Expected: the status bar names the menu's keys on one line, `↑↓ select`, then `type to filter`, `Bksp delete`, `Enter select`, `Esc close` and `Ctrl+D exit`, with no separator between pairs.
 - Expected: `Down` moves the mark to the second entry and the title's count becomes `2 of 22`. `Up` puts the mark and the count back to `1 of 22`.

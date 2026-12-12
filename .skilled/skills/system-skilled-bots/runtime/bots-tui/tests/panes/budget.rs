@@ -80,18 +80,12 @@ fn selected_row(state: &State) -> (String, String) {
     }
 }
 
-/// The one frame row that carries the focus mark.
-fn focus_row(drawn: &[String]) -> &str {
-    let marked: Vec<&String> = drawn
-        .iter()
-        .filter(|line| line.contains('\u{276f}'))
-        .collect();
-    assert_eq!(
-        marked.len(),
-        1,
-        "one row carries the focus mark: {marked:?}"
-    );
-    marked[0].as_str()
+/// The list row that stands in reverse video, which marks the picked row at sixteen colours. The
+/// detail under the list stands in reverse on its own heading, so the list row is the first.
+fn focus_row(state: &State) -> String {
+    let marked = reversed_rows(state, 120, 40, Options::default());
+    assert!(!marked.is_empty(), "no row stands in reverse video");
+    marked[0].clone()
 }
 
 /// The count a draw returns stays inside the list window and the body height.
@@ -124,12 +118,12 @@ fn two_thousand_rows_visit_at_most_the_body_height() {
     let (bot, run) = selected_row(&state);
     assert_eq!(run, "r840", "forty pages of 21 rows land on the 841st row");
     assert_eq!(bot, "b840", "the 841st row belongs to the 841st bot");
-    let (drawn, count) = draw_body(&state, 120, 40, Options::default());
+    let (_, count) = draw_body(&state, 120, 40, Options::default());
     assert_within_budget(&state, count);
     assert!(
-        focus_row(&drawn).contains("b840"),
+        focus_row(&state).contains("b840"),
         "the focus row does not hold b840: {}",
-        focus_row(&drawn)
+        focus_row(&state)
     );
 
     let mut state = many_groups();
@@ -137,12 +131,12 @@ fn two_thousand_rows_visit_at_most_the_body_height() {
         update(&mut state, Msg::Key(Key::PageDown));
     }
     let (bot, _) = selected_row(&state);
-    let (drawn, count) = draw_body(&state, 120, 40, Options::default());
+    let (_, count) = draw_body(&state, 120, 40, Options::default());
     assert_within_budget(&state, count);
     assert!(
-        focus_row(&drawn).contains(&bot),
+        focus_row(&state).contains(&bot),
         "the focus row does not hold {bot}: {}",
-        focus_row(&drawn)
+        focus_row(&state)
     );
 }
 

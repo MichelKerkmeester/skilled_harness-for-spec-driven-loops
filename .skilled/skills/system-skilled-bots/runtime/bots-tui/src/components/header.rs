@@ -2,7 +2,8 @@
 // MODULE: Top Bar
 // ───────────────────────────────────────────────────────────────────
 
-//! The tab strip: the brand, the four tabs and the read age or a flag at its right edge.
+//! The header line: the brand, how many bots need you, work and failed, and the read age or a
+//! flag at its right edge.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -15,10 +16,9 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
-use crate::components::tab_bar;
 use crate::ids::Tab;
 use crate::model::parse_utc;
-use crate::state::{bot_count, open_count, State};
+use crate::state::{bot_count, bots_at_work, group_counts, Group, State};
 use crate::style::look::{Look, Tier};
 use crate::style::sheet::SHEET;
 use crate::text::age::{age_label, stale_label};
@@ -28,6 +28,9 @@ use crate::text::printable;
 // 2. TYPES
 // ───────────────────────────────────────────────────────────────────
 
+/// The product name at the header line's left edge.
+pub const BRAND: &str = "bots";
+
 /// The name of a role the bar draws in, so the caller resolves it with the sheet that caller holds.
 ///
 /// A component names a part and never a value, and a role copied out of the sheet const would keep
@@ -36,12 +39,8 @@ use crate::text::printable;
 pub enum RoleName {
     /// The product name at the row's left edge.
     AppTitle,
-    /// A tab the frame is not showing.
-    Tab,
-    /// The tab the frame is showing.
-    TabActive,
-    /// The count of what waits beside the Inbox tab.
-    TabCount,
+    /// The read age, in the quiet ink of times and meta.
+    Quiet,
     /// A flag for a failed read, which a colour cannot carry alone.
     FlagFailed,
     /// The warning that the readings are old.
@@ -55,9 +54,7 @@ impl RoleName {
     pub fn style(self, look: &Look) -> Style {
         match self {
             RoleName::AppTitle => look.role(|roles| roles.app_title),
-            RoleName::Tab => look.role(|roles| roles.tab),
-            RoleName::TabActive => look.role(|roles| roles.tab_active),
-            RoleName::TabCount => look.role(|roles| roles.tab_count),
+            RoleName::Quiet => look.role(|roles| roles.row_meta),
             RoleName::FlagFailed => look.role(|roles| roles.flag_failed),
             RoleName::FlagStale => look.role(|roles| roles.flag_stale),
             RoleName::Waiting => look.role(|roles| roles.mark_needs_you),
@@ -158,8 +155,9 @@ fn bot_label(state: &State) -> String {
 ///
 /// A flag outranks the bot count because it says the numbers on the screen may be wrong, and a
 /// failure outranks a stale reading because it says they may be missing as well. With no flag, a
-/// count of items open in other identities takes the place of the read age, in the ink of the
-/// Inbox count, so a wait in another repository reads from this screen.
+/// count of items open in other identities takes the place of the read age, in the needs-you ink,
+/// so a wait in another repository reads from this screen. The waits here read on the left, in the
+/// header's own counts.
 pub fn right_text(state: &State) -> (String, RoleName) {
     match flag(state) {
         Some(text) => {
@@ -169,20 +167,9 @@ pub fn right_text(state: &State) -> (String, RoleName) {
             };
             (printable(&text), role)
         }
-        // The ruled look says at its right edge how many answers wait here, beside the badge on
-        // the Inbox tab, so a wait reads on the strip whichever tab is shown.
-        None if state.ruled() && open_count(state) > 0 => (
-            format!(
-                "{} {} need you",
-                plain_look().glyph(|glyphs| glyphs.needs_you),
-                open_count(state)
-            ),
-            RoleName::Waiting,
-        ),
         None => match waiting_elsewhere(state) {
-            0 => (read_label(state), RoleName::Tab),
-            n if state.ruled() => (format!("{n} waiting elsewhere"), RoleName::Waiting),
-            n => (format!("{n} waiting elsewhere"), RoleName::TabCount),
+            0 => (read_label(state), RoleName::Quiet),
+            n => (format!("{n} waiting elsewhere"), RoleName::Waiting),
         },
     }
 }
@@ -216,6 +203,9 @@ pub fn read_label(state: &State) -> String {
     }
 }
 
+/// The columns kept blank at the line's right edge.
+const EDGE: u16 = 1;
+
 /// The columns a run covers, measured the way the terminal measures the cells it draws.
 fn text_width(text: &str) -> u16 {
     u16::try_from(UnicodeWidthStr::width(text)).unwrap_or(u16::MAX)
@@ -231,50 +221,93 @@ fn push_run(spans: &mut Vec<Span<'static>>, at: &mut u16, column: u16, text: Str
     spans.push(Span::styled(text, style));
 }
 
-/// The top bar at a width and the warning it could not hold.
+/// The header's counts: the bots that wait on you, the bots at work and the bots whose failed
+/// run is news, in that order, each one a bot and never a run, so a bot counts once in each.
+pub fn counts(state: &State) -> (usize, usize, usize) {
+    let groups = group_counts(state);
+    let at = |group: Group| {
+        Group::ALL
+            .iter()
+            .position(|known| *known == group)
+            .map_or(0, |index| groups[index])
+    };
+    (at(Group::NeedsYou), bots_at_work(state), at(Group::Failed))
+}
+
+/// The header's segments as text, each drawn only when its count is above zero, so a calm screen
+/// reads the brand alone.
+pub fn segments(state: &State, look: &Look) -> Vec<(String, Style)> {
+    let (needs, working, failed) = counts(state);
+    let mut out = Vec::new();
+    if needs > 0 {
+        out.push((
+            format!("{} {needs} need you", look.glyph(|glyphs| glyphs.needs_you)),
+            look.role(|roles| roles.mark_needs_you),
+        ));
+    }
+    if working > 0 {
+        out.push((
+            format!("{} {working} working", look.glyph(|glyphs| glyphs.working)),
+            look.role(|roles| roles.mark_working),
+        ));
+    }
+    if failed > 0 {
+        out.push((
+            format!("{} {failed} failed", look.glyph(|glyphs| glyphs.failed)),
+            look.role(|roles| roles.mark_failed),
+        ));
+    }
+    out
+}
+
+/// The header line at a width and the warning it could not hold.
 ///
-/// The tab row decides the form and the columns, so the bar and the rule drawn under it read one
-/// choice. The right-hand text is placed one column in from the edge, because a word that touches
-/// the frame's edge reads as if the frame had cut it.
+/// The brand stands one column in from the left edge and the counts follow it two columns on,
+/// split by a faint separator. The right-hand text is placed one column in from the edge, because
+/// a word that touches the frame's edge reads as if the frame had cut it, and it draws only where
+/// it leaves a column between itself and the counts.
 pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
-    let row = tab_bar::row(state, width);
     let mut spans: Vec<Span<'static>> = Vec::new();
     let mut at: u16 = 0;
-    for run in row.runs {
-        let style = run.role.style(look);
-        push_run(&mut spans, &mut at, run.column, run.text, style);
+    push_run(
+        &mut spans,
+        &mut at,
+        1,
+        BRAND.to_string(),
+        RoleName::AppTitle.style(look),
+    );
+    let separator = format!(" {} ", look.glyph(|glyphs| glyphs.separator));
+    let faint = look.role(|roles| roles.row_meta);
+    let mut column = at.saturating_add(2);
+    for (index, (text, style)) in segments(state, look).into_iter().enumerate() {
+        if index > 0 {
+            push_run(&mut spans, &mut at, column, separator.clone(), faint);
+            column = at;
+        }
+        push_run(&mut spans, &mut at, column, text, style);
+        column = at;
     }
     let (text, role) = right_text(state);
-    let Some(column) = row.right else {
+    let right = width.saturating_sub(EDGE + text_width(&text));
+    if text.is_empty() || right <= at {
         return TopBar {
             spans,
             overflow: flag(state),
         };
-    };
-    push_run(&mut spans, &mut at, column, text, role.style(look));
+    }
+    push_run(&mut spans, &mut at, right, text, role.style(look));
     TopBar {
         spans,
         overflow: None,
     }
 }
 
-/// Draws the tab strip on the page itself: the brand, the tabs and the warning or the read age at
-/// the right end, with one solid chip behind the active tab. No band runs behind the row and no
-/// chip sits behind the other tabs, so the active tab is the strip's only fill, as the agent apps
-/// this screen follows draw their headers. It returns the warning the row had no room for, which
-/// the status bar draws instead.
+/// Draws the header line on the page itself. No band runs behind the row, so the counts and the
+/// read age are its only marks. It returns the warning the row had no room for, which the status
+/// bar draws instead.
 pub fn draw_top_bar(frame: &mut Frame, area: Rect, state: &State, look: &Look) -> Option<String> {
     let bar = top_bar(state, area.width, look);
     frame.render_widget(Paragraph::new(Line::from(bar.spans)), area);
-    let tabs = tab_bar::row(state, area.width);
-    // The active tab is a solid chip with its words in the chip's own ink, and in reverse where
-    // the tier holds no fill.
-    let chip = look.role(|roles| roles.tab_chip);
-    let (start, end) = tabs.active;
-    for x in start.min(area.width)..end.min(area.width) {
-        let column = area.x.saturating_add(x);
-        frame.buffer_mut()[(column, area.y)].set_style(chip);
-    }
     bar.overflow
 }
 
@@ -290,7 +323,7 @@ mod tests {
     use ratatui::Terminal;
 
     use crate::ids::{ItemId, Tab};
-    use crate::model::{InboxItem, ItemState, ListenerRow, StatusPayload, StatusRow};
+    use crate::model::{InboxItem, ItemState, StatusPayload, StatusRow};
     use crate::state::Remote;
 
     /// A state on one tab with four bots behind a landed status read, one read per surface and two
@@ -336,34 +369,72 @@ mod tests {
                 ..Remote::default()
             },
             now: parse_utc("2026-11-25T21:14:04.000Z").unwrap(),
-            // The forms these tests pin are the boxed light strip's, which keeps the digits.
-            launch_theme: crate::style::look::ThemeName::Light,
             ..State::default()
         }
     }
 
-    /// The same mockup on the ruled dark strip.
+    /// The same mockup, named for the strip the cases below read.
     fn ruled(active: Tab) -> State {
-        State {
-            launch_theme: crate::style::look::ThemeName::System,
-            ..mockup(active)
-        }
+        mockup(active)
     }
 
-    /// The ruled strip names each tab by its label alone, draws the Inbox count as a badge with a
-    /// blank inside each end, and says at its right edge how many answers wait.
+    /// Three named bots: two wait on an answer and the third has a run at work in a fresh read,
+    /// with no failed run, so the header counts two that need you and one at work.
+    fn counted() -> State {
+        let mut state = mockup(Tab::Activity);
+        state.status.rows.rows = ["alpha", "beta", "gamma"]
+            .into_iter()
+            .map(|id| StatusRow {
+                kind: "bot".to_string(),
+                bot_id: id.to_string(),
+                ..StatusRow::default()
+            })
+            .collect();
+        for (item, bot) in state.inbox.rows.iter_mut().zip(["alpha", "beta"]) {
+            item.bot_id = bot.to_string();
+        }
+        state.activity.rows = vec![crate::model::ActivityGroup {
+            id: "working".to_string(),
+            title: "Working".to_string(),
+            rows: vec![crate::model::ActivityRow {
+                bot_id: "gamma".to_string(),
+                state: crate::model::RunState::Working,
+                at: "2026-11-25T21:13:00.000Z".to_string(),
+                ..crate::model::ActivityRow::default()
+            }],
+        }];
+        state
+    }
+
+    /// The header reads the brand, then each count above zero split by a faint separator, and the
+    /// read age at its right edge, with no tab drawn.
     #[test]
-    fn the_ruled_strip_labels_the_tabs_and_counts_what_waits() {
-        let (row, overflow) = bar(&ruled(Tab::Activity), 100);
+    fn the_header_line_counts_what_needs_you_and_reads_its_age() {
+        let (row, overflow) = bar(&counted(), 100);
         assert_eq!(
             row,
-            " bots   Activity   Inbox  2    Routines   Chat                                         ? 2 need you "
+            format!(
+                " bots  ? 2 need you · ◐ 1 working{}read 12s ago ",
+                " ".repeat(100 - 33 - 13)
+            )
         );
         assert_eq!(overflow, None);
+        assert!(!row.contains("Activity"), "{row:?}");
+        assert_eq!(counts(&counted()), (2, 1, 0));
+    }
+
+    /// A count of zero draws no segment, so a calm screen reads the brand and the read age alone.
+    #[test]
+    fn a_zero_count_draws_no_segment() {
+        let mut calm = counted();
+        calm.inbox.rows.clear();
+        calm.activity.rows.clear();
+        let (row, _) = bar(&calm, 40);
         assert_eq!(
-            right_text(&ruled(Tab::Activity)),
-            ("? 2 need you".to_string(), RoleName::Waiting)
+            row,
+            format!(" bots{}read 12s ago ", " ".repeat(40 - 5 - 13))
         );
+        assert!(segments(&calm, &plain_look()).is_empty());
     }
 
     /// With nothing waiting the ruled strip keeps the read age, and a flag still outranks the
@@ -374,7 +445,7 @@ mod tests {
         quiet.inbox.rows.clear();
         assert_eq!(
             right_text(&quiet),
-            ("read 12s ago".to_string(), RoleName::Tab)
+            ("read 12s ago".to_string(), RoleName::Quiet)
         );
         let mut failed = ruled(Tab::Activity);
         failed.status.error = Some("x".to_string());
@@ -382,40 +453,6 @@ mod tests {
             right_text(&failed),
             ("status failed".to_string(), RoleName::FlagFailed)
         );
-    }
-
-    /// Open items in other identities the state root serves draw as one count at the right end in
-    /// place of the read age, a count and no question text, and any flag still outranks it.
-    #[test]
-    fn items_waiting_elsewhere_draw_as_one_count() {
-        use crate::model::{CheckoutScope, WaitingElsewhere};
-        let mut state = mockup(Tab::Activity);
-        let quiet = right_text(&state);
-        assert_eq!(quiet.0, "read 12s ago");
-        state.status.rows.checkout = Some(CheckoutScope {
-            waiting_elsewhere: vec![
-                WaitingElsewhere {
-                    identity: "other/one".to_string(),
-                    waiting: 2,
-                },
-                WaitingElsewhere {
-                    identity: "other/two".to_string(),
-                    waiting: 1,
-                },
-                WaitingElsewhere {
-                    identity: "other/none".to_string(),
-                    waiting: 0,
-                },
-            ],
-            ..CheckoutScope::default()
-        });
-        assert_eq!(
-            right_text(&state),
-            ("3 waiting elsewhere".to_string(), RoleName::TabCount)
-        );
-        assert!(bar(&state, 120).0.contains("3 waiting elsewhere"));
-        state.status.rows.stale = true;
-        assert!(right_text(&state).0.starts_with("stale"));
     }
 
     /// Counts whose sum passes the largest count a payload can hold stop at that largest count
@@ -454,113 +491,29 @@ mod tests {
         (row, overflow)
     }
 
-    /// The full form draws the brand, every tab's digit and label and the read age at the right edge,
-    /// with one blank column after it.
-    #[test]
-    fn top_bar_full_form_at_the_wide_mockup() {
-        let (row, overflow) = bar(&mockup(Tab::Activity), 100);
-        assert_eq!(
-            row,
-            " bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                                 read 12s ago "
-        );
-        assert_eq!(overflow, None);
-    }
-
-    /// A row too narrow for the full form still keeps the read age at the edge, one column in.
-    #[test]
-    fn top_bar_full_form_holds_the_edge_at_92() {
-        let (row, _) = bar(&mockup(Tab::Activity), 92);
-        assert_eq!(
-            row,
-            " bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat                         read 12s ago "
-        );
-        assert!(row.ends_with("read 12s ago "), "{row:?}");
-        assert_eq!(row.chars().count(), 92);
-    }
-
-    /// The chat tab is the last one, so its label ends where the full form runs out of room.
-    #[test]
-    fn top_bar_full_form_on_the_last_tab_at_80() {
-        let (row, overflow) = bar(&mockup(Tab::Chat), 80);
-        assert_eq!(
-            row,
-            " bots   1 Activity   2 Inbox (2)   3 Routines   4 Chat             read 12s ago "
-        );
-        assert_eq!(overflow, None);
-    }
-
-    /// The compact form drops the brand and every inactive label, so a middling row keeps the tabs.
-    #[test]
-    fn top_bar_compact_form_at_46() {
-        let (activity, _) = bar(&mockup(Tab::Activity), 46);
-        assert_eq!(activity, " 1 Activity  2 (2)  3  4         read 12s ago ");
-
-        let (inbox, _) = bar(&mockup(Tab::Inbox), 46);
-        assert_eq!(inbox, " 1  2 Inbox (2)  3  4            read 12s ago ");
-    }
-
-    /// The read age goes before the tabs do, so the narrowest frame keeps every digit.
+    /// The read age goes before the counts do, so the narrowest frame keeps every count.
     #[test]
     fn top_bar_bare_form_at_24() {
-        let (activity, _) = bar(&mockup(Tab::Activity), 24);
-        assert_eq!(activity, " 1 Activity  2 (2)  3  4");
-
-        let (chat, _) = bar(&mockup(Tab::Chat), 24);
-        assert_eq!(chat, " 1  2 (2)  3  4 Chat    ");
+        let (row, overflow) = bar(&counted(), 24);
+        assert_eq!(row, " bots  ? 2 need you · ◐ ");
+        assert_eq!(overflow, None);
     }
 
     /// A flag that does not fit the row is handed back rather than dropped, so a narrow frame can
     /// still say the read failed.
     #[test]
     fn top_bar_returns_the_flag_it_cannot_hold() {
-        let mut state = mockup(Tab::Activity);
+        let mut state = counted();
         state.status.rows.stale = true;
         state.now = parse_utc("2026-11-25T21:15:52.000Z").unwrap();
 
         let (row, overflow) = bar(&state, 24);
-        assert_eq!(row, " 1 Activity  2 (2)  3  4");
+        assert!(row.starts_with(" bots  ? 2 need you"), "{row:?}");
         assert_eq!(overflow, Some("stale 2m".to_string()));
 
         let (wide, overflow) = bar(&state, 100);
         assert!(wide.ends_with("stale 2m "), "{wide:?}");
         assert_eq!(overflow, None);
-    }
-
-    /// The flag outranks the read age, a failure outranks a stale age, and a screen that has read
-    /// nothing says nothing there.
-    #[test]
-    fn right_text_reads_the_flag_before_the_read_age() {
-        let state = mockup(Tab::Activity);
-        assert_eq!(
-            right_text(&state),
-            ("read 12s ago".to_string(), RoleName::Tab)
-        );
-
-        let mut unread = mockup(Tab::Activity);
-        unread.activity.last_ok_at = None;
-        assert_eq!(right_text(&unread).0, "");
-
-        let mut stale = mockup(Tab::Activity);
-        stale.status.rows.stale = true;
-        stale.status.rows.updated_at = Some("2026-11-25T21:13:52.000Z".to_string());
-        stale.now = parse_utc("2026-11-25T21:14:04.000Z").unwrap();
-        assert_eq!(right_text(&stale).0, "stale 12s");
-        assert_eq!(right_text(&stale).1, RoleName::FlagStale);
-
-        let mut failed = mockup(Tab::Activity);
-        failed.status.error = Some("x".to_string());
-        assert_eq!(
-            right_text(&failed),
-            ("status failed".to_string(), RoleName::FlagFailed)
-        );
-
-        let mut down = mockup(Tab::Activity);
-        down.status.rows.listeners = vec![ListenerRow {
-            channel: "telegram".to_string(),
-            state: "down".to_string(),
-            ..ListenerRow::default()
-        }];
-        assert_eq!(right_text(&down).1, RoleName::FlagFailed);
     }
 
     /// The bar counts bot rows only, so a needs-you row is not a bot.

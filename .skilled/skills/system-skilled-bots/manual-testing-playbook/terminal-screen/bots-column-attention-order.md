@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the Chat tab, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -131,7 +131,7 @@ Copy the frame of each turn with the column and the chat pane's caption. Copy th
 
 ### Failure Triage
 
-1. The full column does not draw: the terminal is narrower than 132 columns, where the screen draws the compact column from 107 columns or no column at all. Resize to 140 by 40.
+1. The column does not draw: the terminal is narrower than 100 columns, where the screen draws no column at all. Resize to 140 by 40.
 2. The click does nothing: the screen was started with `--no-mouse`, or the click bytes landed on another row. Read the row the second bot's name sits on and click there.
 3. `pb-alpha` stands first: the park did not leave an open item. Check `"$W/pbots" inbox` for an `open` row.
 

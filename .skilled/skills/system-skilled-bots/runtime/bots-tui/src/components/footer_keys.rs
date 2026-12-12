@@ -273,7 +273,7 @@ fn keys_width(area: Rect, status: &[(String, Style)]) -> usize {
 }
 
 /// Splits a label into the key and the words after it at its first blank, so each part takes its
-/// own sheet role: the light page draws the key in the accent, the dark page draws both grey.
+/// own sheet role, and the sheet draws both grey.
 fn split_label(label: &str) -> (&str, &str) {
     match label.find(' ') {
         Some(at) => (&label[..at], &label[at..]),

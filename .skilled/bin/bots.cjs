@@ -198,7 +198,7 @@ const USAGE = [
   '  workflow approve <workflow-id> [--json]',
   '                 approve one workflow file by its sha256 under the state root, so the',
   '                 drain follows its chain until the file changes; refused inside a bot run',
-  '  ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|light|mono>]',
+  '  ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|mono>]',
   '     [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]',
   '                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/runtime/bots-tui',
   '                 with cargo build --release --locked, NO_COLOR draws it without colour',
@@ -274,7 +274,11 @@ const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
-const UI_THEMES = ['system', 'dark', 'light', 'mono'];
+const UI_THEMES = ['system', 'dark', 'mono'];
+// The theme the screen no longer draws. An old launch line that still names it draws dark with
+// one notice, as the crate's own REMOVED_THEME does, rather than failing to start.
+const REMOVED_THEME = 'light';
+const REMOVED_THEME_NOTICE = 'the light theme was removed; drawing dark';
 // The values --terminal takes, mirroring TERMINAL_CHOICES in the runtime's ui-window module. The list
 // is repeated here because these refusals run before the runtime loads.
 const UI_TERMINALS = ['ghostty', 'wezterm', 'kitty', 'terminal', 'here'];
@@ -759,7 +763,7 @@ function parseArgs(argv) {
   const misplaced = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !spec.options.includes(name));
   if (misplaced) return { error: `${channelSetup ? 'setup channel' : verb} takes no --${misplaced}` };
   if (channelSetup) return parseChannel('channel', ['setup', ...ids.slice(1)], options);
-  if (options.theme !== undefined && !UI_THEMES.includes(options.theme)) {
+  if (options.theme !== undefined && options.theme !== REMOVED_THEME && !UI_THEMES.includes(options.theme)) {
     return { error: `--theme takes ${UI_THEMES.join(', ')}` };
   }
   if (options.terminal !== undefined && !UI_TERMINALS.includes(options.terminal)) {
@@ -4043,7 +4047,12 @@ async function uiVerb(parsed) {
   // default already and is accepted for the scripts that still pass it.
   if (parsed.options['no-mouse'] === true) chosen.push('--no-mouse');
   if (parsed.options['no-motion'] === true) chosen.push('--no-motion');
-  if (typeof parsed.options.theme === 'string') chosen.push('--theme', parsed.options.theme);
+  if (parsed.options.theme === REMOVED_THEME) {
+    process.stderr.write(`bots: ${REMOVED_THEME_NOTICE}\n`);
+    chosen.push('--theme', 'dark');
+  } else if (typeof parsed.options.theme === 'string') {
+    chosen.push('--theme', parsed.options.theme);
+  }
   if (parsed.options.terminal !== 'here') {
     registerLoader();
     const { planWindow } = await runtimeModule('ui-window');

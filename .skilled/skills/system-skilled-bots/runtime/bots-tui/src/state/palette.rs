@@ -16,7 +16,7 @@ use super::attention::waiting_items;
 use super::chat::chat_bots;
 use super::identity::bot_name;
 use super::messages::Verb;
-use super::{activity_key, cond_with, help_stack, stack_of, State, ThemeName};
+use super::{activity_key, cond_with, help_stack, stack_of, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -35,15 +35,6 @@ pub struct Palette {
     pub confirm: Option<(Verb, BotId)>,
     /// An arrow armed the first row while no entry matched at a word start.
     pub armed_by_move: bool,
-}
-
-/// The theme list while it is open: the row the cursor is on and the theme to restore.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ThemeList {
-    /// The row of the list the cursor is on, which is the theme the screen previews.
-    pub selected: usize,
-    /// The theme the screen drew when the list opened, which `Esc` puts back.
-    pub opened_with: Option<ThemeName>,
 }
 
 /// One command the menu lists.
@@ -76,15 +67,6 @@ pub struct MenuEntry {
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
-
-/// The themes the list offers: all four, or Mono alone while colour is off whatever the theme.
-pub fn theme_choices(state: &State) -> &'static [ThemeName] {
-    if state.colour_off {
-        &ThemeName::ALL[3..]
-    } else {
-        &ThemeName::ALL
-    }
-}
 
 impl Command {
     /// The name the menu draws and the filter matches.

@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign"
     last_updated_at: "2026-12-12T18:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Recorded D009 dark only and D010 slash opens the palette, amending D007 and D005"
+    recent_action: "Recorded D012, moving 004 AC-001 to 005"
     next_safe_action: "Build phase 001-runtime-reads"
     blockers: []
     key_files: []
@@ -32,7 +32,7 @@ _memory:
 <!-- ANCHOR:operator-decisions -->
 ## Operator Decisions
 
-D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
+D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. D012 is a coordinator sequencing decision from the same day that moves one 004 criterion to 005. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
@@ -47,6 +47,7 @@ D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-scr
 | D009 | Dark only: the light theme is removed from the bots terminal screen. The light sheet and every light override in `src/style`, the theme list and its Alt+T key, the terminal background query and colour-scheme reports that only picked light, the light frames, tests and pictures, and every light passage in the design files, READMEs, user guide, feature catalog, playbook, bots skill docs and /bots command docs all go, first in 002 before any new screen work. A request for light from an old launch line is ignored with a one-line notice: `--theme light`, on `bots-ui` or `bots ui`, draws dark and prints `the light theme was removed; drawing dark` once on stderr. `--theme system` draws dark with no notice, `dark` and `mono` work as before, and mono stays reachable through `--mono`, `--theme mono` and `NO_COLOR`. `BOTS_NO_BG_QUERY` is accepted and ignored with no notice, since it never asked for light. Nothing else stores a theme. | The operator answered "Drop the light theme" and then "Remove all light mode stuff". A notice rather than an error keeps old launch lines and shell aliases working. | D007's "the light theme keeps its look"; 019's open question on whether the layout applies to the light theme | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/spec.md |
 | D010 | The palette opens with Ctrl+P everywhere, the message box included, and with `/` while the panel or the page has focus. Inside the message box and any other field that takes text, `/` types a slash. There is no Ctrl+K palette; Ctrl+K cuts to the end of the line while typing. Digits pick answers. | The operator answered "/ opens commands too". `/` is the key many operators reach for first, and keeping it a character where text is typed means no slash is ever lost. | D005's "Ctrl+P is the only palette key" and its supersession of `/` | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/spec.md |
 | D011 | An old verb name keeps its own output: `status`, `activity`, `routines`, `inbox`, `activity --explain` and `runs show` print what they printed before, plus one stderr line, after that output, naming the new verb. Its stdout and exit status equal the same call's without the notice. `channel setup` and `setup channel` are one command, so their output is the same. | The operator answered "Keep own output". The screen calls the old reads with `--json`, and the text views carry rows `bots list` does not, such as listener lines, quarantine lines and failure streaks, so printing the board instead would remove a view. | D006's "old verbs kept as aliases", where an alias could be read as running the new form | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/spec.md |
+| D012 | AC-001 of 004 deferred to 005: the 46 answer_flow tests move to the card when the docked panel is removed, so they are rewritten once. Decided 2026-12-12. 004 keeps the 46 passing unchanged on the docked panel and pins the card path with its own tests; 005 migrates the 46 onto the question card when it deletes the panel. | The 46 assert the docked panel's own frames and rows, so moving them in 004 and again in 005 would rewrite them twice. | 004's AC-001 as written (the 46 run with the card as the open path in 004) | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/acceptance-criteria.md, specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/acceptance-criteria.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -119,5 +120,11 @@ Drop the light theme. Remove all light mode stuff.
 
 ```text
 Keep own output
+```
+
+### D012
+
+```text
+AC-001 of 004 deferred to 005: the 46 answer_flow tests move to the card when the docked panel is removed, so they are rewritten once.
 ```
 <!-- /ANCHOR:operator-answers-verbatim -->

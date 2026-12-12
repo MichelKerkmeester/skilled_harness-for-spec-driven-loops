@@ -7,8 +7,8 @@
 //!
 //! crossterm 0.29 reads descriptor 0 when it is a terminal and builds its event source on the first
 //! `poll` or `read`, keeping that descriptor. Its parser holds a `CSI ? ... n` sequence until a
-//! later `u` or `c` and loses every key typed in between, so the mode-2031 reports a terminal sends
-//! when it switches between light and dark must never reach it. `install` keeps the real terminal
+//! later `u` or `c` and loses every key typed in between, so the mode-2031 colour-scheme reports a
+//! terminal or a multiplexer can send must never reach it. The screen never asks for them. `install` keeps the real terminal
 //! on a saved descriptor and moves a pseudo-terminal's slave onto descriptor 0 before crossterm's
 //! first read. `start` runs a copy thread that reads the real terminal, takes the two reports out
 //! through [`Filter`] and writes every other byte, unchanged, to the master, where crossterm's
@@ -29,7 +29,7 @@ use std::time::{Duration, Instant};
 
 mod filter;
 
-pub use filter::{Filter, DARK_REPORT, ESC_HOLD, LIGHT_REPORT};
+pub use filter::{Filter, ESC_HOLD, SCHEME_REPORTS};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -67,17 +67,6 @@ static CLOSED: AtomicBool = AtomicBool::new(false);
 
 /// The installed interposer's descriptors and its copy thread.
 static STATE: Mutex<Option<Interposer>> = Mutex::new(None);
-
-/// The callback each report goes to, set by the key loop.
-#[allow(clippy::type_complexity)]
-static SINK: Mutex<Option<Box<dyn Fn(bool) + Send>>> = Mutex::new(None);
-
-/// Whether reports go to the callback: on only while the screen follows the theme. A screen that
-/// does not follow never turns the reports on, and one that reaches it anyway is dropped here.
-static FOLLOWING: AtomicBool = AtomicBool::new(false);
-
-/// Reports that arrived before the key loop set its callback, in order.
-static PENDING: Mutex<Vec<bool>> = Mutex::new(Vec::new());
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
@@ -446,39 +435,6 @@ fn write_control(fd: RawFd, byte: u8) -> bool {
     unsafe { libc::write(fd, (&byte as *const u8).cast(), 1) == 1 }
 }
 
-/// Sets the callback each report goes to, and hands it the reports that came before it.
-pub fn set_report_sink(sink: Box<dyn Fn(bool) + Send>) {
-    let mut slot = SINK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    let mut pending = PENDING
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    for dark in pending.drain(..) {
-        sink(dark);
-    }
-    *slot = Some(sink);
-}
-
-/// Says whether the screen follows the theme, so reports reach the key loop.
-pub fn set_following(on: bool) {
-    FOLLOWING.store(on, Ordering::SeqCst);
-}
-
-/// Hands one report to the callback, or keeps it until a callback is set. A report that reaches a
-/// screen that does not follow is dropped.
-fn deliver(dark: bool) {
-    if !FOLLOWING.load(Ordering::SeqCst) {
-        return;
-    }
-    let slot = SINK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    match slot.as_ref() {
-        Some(sink) => sink(dark),
-        None => PENDING
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .push(dark),
-    }
-}
-
 /// The stdin a program that takes the terminal gets: a copy of the real terminal while an
 /// interposer is installed, so the editor never reads the pseudo-terminal, and the screen's own
 /// stdin otherwise.
@@ -587,13 +543,13 @@ impl Drop for Installed {
     }
 }
 
-/// The copy thread: reads the real terminal, takes the reports out and writes every other byte to
+/// The copy thread: reads the real terminal, drops the reports and writes every other byte to
 /// the master, holding a report prefix no longer than its hold. It answers the control pipe at every
 /// turn, so a pause or the end never waits on a read or a full master.
 fn copy(real: RawFd, master: RawFd, slave: RawFd, control: RawFd, said: &Sender<()>) {
     let mut filter = Filter::default();
     let mut out: Vec<u8> = Vec::new();
-    let mut reports: Vec<bool> = Vec::new();
+    let mut reports = 0;
     let mut buffer = [0u8; READ_SIZE];
     let mut reading = true;
     let mut paused = false;
@@ -678,9 +634,6 @@ fn copy(real: RawFd, master: RawFd, slave: RawFd, control: RawFd, said: &Sender<
             if got > 0 {
                 filter.feed(&buffer[..got as usize], &mut out, &mut reports);
                 cuts.extend(filter.take_cuts());
-                for dark in reports.drain(..) {
-                    deliver(dark);
-                }
             } else if got == 0
                 || !matches!(
                     last_error().kind(),
@@ -752,31 +705,6 @@ fn readable(fd: RawFd) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Reports that arrive before the key loop sets its callback are kept and handed to it in
-    /// order, and later reports go to it at once. A report while the screen does not follow is
-    /// dropped.
-    #[test]
-    fn reports_before_the_sink_reach_it_in_order() {
-        let _serial = crate::terminal::TEST_LOCK
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
-        *SINK.lock().unwrap() = None;
-        PENDING.lock().unwrap().clear();
-        set_following(false);
-        deliver(true);
-        set_following(true);
-        deliver(false);
-        deliver(true);
-        let (tx, rx) = std::sync::mpsc::channel();
-        set_report_sink(Box::new(move |dark| {
-            let _ = tx.send(dark);
-        }));
-        deliver(false);
-        assert_eq!(rx.try_iter().collect::<Vec<_>>(), vec![false, true, false]);
-        set_following(false);
-        *SINK.lock().unwrap() = None;
-    }
 
     /// Without an installed interposer every call is a no-op: no real descriptor, no pause, raw
     /// mode untouched and the editor inheriting the screen's own stdin.
@@ -859,20 +787,12 @@ mod tests {
             }
             got
         };
-        *SINK.lock().unwrap() = None;
-        PENDING.lock().unwrap().clear();
-        let (tx, rx) = std::sync::mpsc::channel();
-        set_report_sink(Box::new(move |dark| {
-            let _ = tx.send(dark);
-        }));
-        set_following(true);
         let (said, paused) = std::sync::mpsc::channel();
         let (src, ctl) = (source[0], control[0]);
         let thread = std::thread::spawn(move || copy(src, master, slave, ctl, &said));
 
         write(source[1], b"ab\x1b[?997;2ncd");
         assert_eq!(read_slave(4, Duration::from_secs(2)), b"abcd");
-        assert_eq!(rx.recv_timeout(Duration::from_secs(2)), Ok(false));
 
         let started = Instant::now();
         write(source[1], b"\x1b");
@@ -886,7 +806,6 @@ mod tests {
         std::thread::sleep(Duration::from_millis(120));
         write(source[1], b"7;1nq");
         assert_eq!(read_slave(1, Duration::from_secs(2)), b"q");
-        assert_eq!(rx.recv_timeout(Duration::from_secs(2)), Ok(true));
 
         write(control[1], &[PAUSE]);
         assert_eq!(paused.recv_timeout(Duration::from_secs(2)), Ok(()));
@@ -903,8 +822,6 @@ mod tests {
         for fd in [master, slave, source[0], source[1], control[0], control[1]] {
             close(fd);
         }
-        set_following(false);
-        *SINK.lock().unwrap() = None;
     }
 
     /// A copy thread on a fresh pseudo-terminal pair, fed through a pipe, for the cases below.
@@ -1013,8 +930,6 @@ mod tests {
             ] {
                 close(fd);
             }
-            set_following(false);
-            *SINK.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = None;
         }
     }
 

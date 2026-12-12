@@ -200,7 +200,7 @@ mod tests {
     fn timeline_event_draws_each_state() {
         let look = look();
         for (word, mark, said) in [
-            ("working", "◑", "run working"),
+            ("working", "◐", "run working"),
             ("done", "✓", "run done"),
             ("stopped", "⊘", "run stopped"),
             ("queued", "◌", "run queued"),

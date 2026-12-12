@@ -157,9 +157,8 @@ fn sort_key(at: &str) -> EpochMs {
 /// that parked a question the page draws as a card folds into that card.
 pub fn page_items(state: &State) -> Vec<PageItem> {
     let messages = &state.chat.rows.messages;
-    let Some(payload) = shown_payload(state) else {
-        return (0..messages.len()).map(PageItem::Message).collect();
-    };
+    // Before the bot's first `show` read the page is its turns, and the card the cursor is on.
+    let entries = shown_payload(state).map_or(&[][..], |payload| payload.entries.as_slice());
     let replied: HashSet<&str> = messages
         .iter()
         .filter(|message| message.role == Role::Bot)
@@ -167,7 +166,7 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
         .collect();
     let sending = state.chat_view.sending_to_chosen().is_some();
     let mut extras: Vec<(EpochMs, u8, PageItem)> = Vec::new();
-    for entry in &payload.entries {
+    for entry in entries {
         match entry {
             TimelineEntry::Run(run) => {
                 if run.run_id.as_deref().is_some_and(|id| replied.contains(id)) {
@@ -178,10 +177,25 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
                 }
                 extras.push((sort_key(&run.at), 0, PageItem::Run(run.clone())));
             }
-            TimelineEntry::Item(item) if item.state == ItemState::Open => {
+            // An item answered from this screen leaves the page at once, since the receipt line
+            // already says what was decided, even before the next read drops it.
+            TimelineEntry::Item(item)
+                if item.state == ItemState::Open
+                    && !state.answered.iter().any(|mark| mark.id == item.id) =>
+            {
                 extras.push((sort_key(&item.at), 1, PageItem::Card(item.clone())));
             }
             _ => {}
+        }
+    }
+    // The card the cursor is on stays on the page whatever a read says of it, so the card can
+    // say it expired or was answered elsewhere rather than vanish under the operator's keys.
+    if let Some(card) = held_card(state) {
+        if !extras
+            .iter()
+            .any(|(_, _, item)| matches!(item, PageItem::Card(open) if open.id == card.id))
+        {
+            extras.push((sort_key(&card.at), 1, PageItem::Card(card)));
         }
     }
     // A stable sort keeps the read's own order among entries of one instant and one kind.
@@ -207,6 +221,27 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
     }
     items.extend(pending.map(|(_, _, extra)| extra.clone()));
     items
+}
+
+/// The question the open prompt answers on the shown bot's card, as the prompt captured it.
+fn held_card(state: &State) -> Option<ItemEntry> {
+    let overlay = state.overlay.as_ref()?;
+    let bot = state.chat_view.bot.as_ref()?;
+    if !state.overlay_view.on_card || overlay.item.bot_id != bot.0 {
+        return None;
+    }
+    let item = &overlay.item;
+    Some(ItemEntry {
+        id: item.id.clone(),
+        at: item.at.clone(),
+        item_kind: item.kind.clone(),
+        question: item.question.clone(),
+        state: item.state.clone(),
+        options: item.options.clone(),
+        expires_at: item.expires_at.clone(),
+        answer: item.answer.clone(),
+        grants: item.grants.clone(),
+    })
 }
 
 /// Whether the shown page holds a run or a question beside its turns.

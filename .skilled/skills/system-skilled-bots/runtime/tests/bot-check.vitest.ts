@@ -70,6 +70,9 @@ const DEFECTS: Record<string, string> = {
   'workflow-needs-unknown': 'workflow.needs-unknown',
   'workflow-needs-cycle': 'workflow.needs-cycle',
   'workflow-event-source-unknown': 'workflow.event-source-unknown',
+  'runtime-unknown-key': 'definition.unknown-key',
+  'git-hook-disabled': 'trigger.git-hook-disabled',
+  'spec-folder-missing': 'spec-folder-missing',
 };
 
 interface Run {
@@ -262,6 +265,58 @@ describe('bot-check.cjs', () => {
 
   it('exits 2 on an unknown option', () => {
     expect(run(copyFixture('clean'), '--fast').status).toBe(2);
+  });
+});
+
+describe('the definition checks for settings that run nothing', () => {
+  it('unknown-key: fails a misspelt runtime key by name with the near key as its hint', () => {
+    const result = run(copyFixture('runtime-unknown-key'));
+    expect(result.status).toBe(1);
+    expect(result.lines).toContainEqual(
+      'FAIL: definition.unknown-key: bots/nightly-digest/BOT.md: unknown-key (runtime.reasoning_effort; did you mean reasoningEffort?)',
+    );
+  });
+
+  it('git-hook-disabled: fails a git-hook bot while gitHookTrigger is absent or false, and passes it once true', () => {
+    const repo = copyFixture('git-hook-disabled');
+    const config = join(repo, 'bots', 'config.json');
+    const absent = run(repo);
+    expect(absent.status).toBe(1);
+    expect(absent.lines).toContainEqual(expect.stringMatching(/^FAIL: trigger\.git-hook-disabled: bots\/nightly-digest\/BOT\.md: .*gitHookTrigger/));
+
+    writeFileSync(config, JSON.stringify({ identity: 'local/tool', gitHookTrigger: false }));
+    expect(run(repo).lines.some((line) => line.startsWith('FAIL: trigger.git-hook-disabled: '))).toBe(true);
+
+    writeFileSync(config, JSON.stringify({ identity: 'local/tool', gitHookTrigger: true }));
+    const enabled = run(repo);
+    expect(enabled.status).toBe(0);
+    expect(enabled.lines.some((line) => line.includes('git-hook-disabled'))).toBe(false);
+  });
+
+  it('spec-folder: fails a spec_folder with no spec.md, and passes it once the folder holds one', () => {
+    const repo = copyFixture('spec-folder-missing');
+    const missing = run(repo);
+    expect(missing.status).toBe(1);
+    expect(missing.lines).toContainEqual(expect.stringMatching(/^FAIL: spec-folder-missing: bots\/nightly-digest\/BOT\.md: specs\/demo\/001-absent /));
+
+    mkdirSync(join(repo, 'specs', 'demo', '001-absent'), { recursive: true });
+    expect(run(repo).status).toBe(1);
+
+    writeFileSync(join(repo, 'specs', 'demo', '001-absent', 'spec.md'), '# Spec\n');
+    const present = run(repo);
+    expect(present.status).toBe(0);
+    expect(present.lines).toContainEqual('PASS: spec-folder: bots/nightly-digest/BOT.md: specs/demo/001-absent holds spec.md');
+  });
+
+  it('spec-folder: fails a spec_folder outside specs/ even when it holds a spec.md', () => {
+    const repo = copyFixture('spec-folder-missing');
+    const bot = join(repo, 'bots', 'nightly-digest', 'BOT.md');
+    writeFileSync(bot, readFileSync(bot, 'utf8').replace('spec_folder: specs/demo/001-absent', 'spec_folder: docs'));
+    mkdirSync(join(repo, 'docs'));
+    writeFileSync(join(repo, 'docs', 'spec.md'), '# Spec\n');
+    const result = run(repo);
+    expect(result.status).toBe(1);
+    expect(result.lines.some((line) => line.startsWith('FAIL: spec-folder-missing: bots/nightly-digest/BOT.md: docs '))).toBe(true);
   });
 });
 

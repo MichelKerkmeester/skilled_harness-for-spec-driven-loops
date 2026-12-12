@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks"
     last_updated_at: "2026-12-12T20:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion Met with observed evidence"
+    next_safe_action: "Review and merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-003"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 003-definition-checks
 **Level:** 1
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given runtime with reasoning_effort: high, When the definition parses, Then it is refused as unknown-key runtime.reasoning_effort with the hint reasoningEffort | `npx vitest run --no-coverage tests/definition.vitest.ts -t 'unknown-key'` prints 0 failed | Unmet | - |
-| AC-002 | REQ-002 | Given a git-hook bot and gitHookTrigger false, When the checker runs, Then it prints trigger.git-hook-disabled; with true it passes | `npx vitest run --no-coverage tests/bot-check.vitest.ts -t 'git-hook-disabled'` prints 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given spec_folder naming a folder with no spec.md, When the checker runs, Then it prints spec-folder-missing | `npx vitest run --no-coverage tests/bot-check.vitest.ts -t 'spec-folder'` prints 0 failed | Unmet | - |
-| AC-004 | REQ-003 | Given spec_folder /etc, ../x or a value holding a control character, When the definition parses, Then it is refused | `npx vitest run --no-coverage tests/definition.vitest.ts -t 'spec-folder'` prints 0 failed | Unmet | - |
-| AC-005 | REQ-004 | Given the bot template, When read, Then its runtime comment names model, reasoningEffort and serviceTier | `rg -n 'go to the executor as written' $K/assets/bot-template.txt` prints nothing | Unmet | - |
-| AC-006 | REQ-005 | Given every shipped recipe, When the recipe gate runs, Then none fails | `npx vitest run --no-coverage tests/recipe-gate.vitest.ts` prints 0 failed | Unmet | - |
+| AC-001 | REQ-001 | Given runtime with reasoning_effort: high, When the definition parses, Then it is refused as unknown-key runtime.reasoning_effort with the hint reasoningEffort | `npx vitest run --no-coverage tests/definition.vitest.ts -t 'unknown-key'` prints 0 failed. Observed: 2 passed, 29 skipped, exit 0; detail `runtime.reasoning_effort; did you mean reasoningEffort?` | Met | - |
+| AC-002 | REQ-002 | Given a git-hook bot and gitHookTrigger false, When the checker runs, Then it prints trigger.git-hook-disabled; with true it passes | `npx vitest run --no-coverage tests/bot-check.vitest.ts -t 'git-hook-disabled'` prints 0 failed. Observed: 2 passed, 72 skipped, exit 0 | Met | - |
+| AC-003 | REQ-003 | Given spec_folder naming a folder with no spec.md, When the checker runs, Then it prints spec-folder-missing | `npx vitest run --no-coverage tests/bot-check.vitest.ts -t 'spec-folder'` prints 0 failed. Observed: 3 passed, 71 skipped, exit 0 | Met | - |
+| AC-004 | REQ-003 | Given spec_folder /etc, ../x or a value holding a control character, When the definition parses, Then it is refused | `npx vitest run --no-coverage tests/definition.vitest.ts -t 'spec-folder'` prints 0 failed. Observed: 2 passed, 29 skipped, exit 0 | Met | - |
+| AC-005 | REQ-004 | Given the bot template, When read, Then its runtime comment names model, reasoningEffort and serviceTier | `rg -n 'go to the executor as written' $K/assets/bot-template.txt` prints nothing. Observed: no output, rg exit 1; line 28 names model, reasoningEffort and serviceTier | Met | - |
+| AC-006 | REQ-005 | Given every shipped recipe, When the recipe gate runs, Then none fails | `npx vitest run --no-coverage tests/recipe-gate.vitest.ts` prints 0 failed. Observed: 24 passed (24), exit 0 | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is Met with the output observed in the build worktree on 2026-12-12.
 <!-- /ANCHOR:closure -->

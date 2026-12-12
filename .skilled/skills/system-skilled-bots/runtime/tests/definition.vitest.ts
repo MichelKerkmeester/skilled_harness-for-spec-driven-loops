@@ -8,14 +8,15 @@
 // that executor bounds are checked and that the memory key and the skills list
 // are carried.
 
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, parseDefinition, parseTrigger, readDefinition, resolveIsolation } from '../lib/definition.js';
+import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, checkSpecFolder, parseDefinition, parseTrigger, readDefinition, resolveIsolation } from '../lib/definition.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
+import { cleanupTemp, tempDir } from './support.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 const TEMPLATE = join(import.meta.dirname, '..', '..', 'assets', 'bot-template.txt');
@@ -146,6 +147,70 @@ describe('rejected definitions', () => {
     expect(parseDefinition(bot('enabled: "no"'))).toMatchObject({ reason: 'enabled-invalid' });
     expect(parseDefinition(bot('version: 1.0.0.0'))).toMatchObject({ ok: true });
     expect(parseDefinition(bot('version: 2'))).toMatchObject({ reason: 'version-invalid' });
+  });
+});
+
+describe('runtime keys and spec_folder', () => {
+  const bot = (lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', ...lines, '---', 'body', ''].join('\n');
+
+  it('unknown-key: refuses a runtime key the executor never gets, with the near allowed key as a hint', () => {
+    expect(parseDefinition(bot(['runtime: {kind: cli-codex, reasoning_effort: high}']))).toEqual({
+      ok: false,
+      reason: 'unknown-key',
+      detail: 'runtime.reasoning_effort; did you mean reasoningEffort?',
+    });
+    expect(parseDefinition(bot(['runtime: {kind: cli-codex, modle: gpt-5.5}']))).toMatchObject({
+      reason: 'unknown-key',
+      detail: 'runtime.modle; did you mean model?',
+    });
+  });
+
+  it('unknown-key: names a far key bare, with no hint', () => {
+    expect(parseDefinition(bot(['runtime: {kind: cli-codex, temperature: 0}']))).toEqual({
+      ok: false,
+      reason: 'unknown-key',
+      detail: 'runtime.temperature',
+    });
+  });
+
+  it('keeps the three forwarded runtime keys', () => {
+    const result = parseDefinition(bot(['runtime: {kind: cli-codex, model: gpt-5.5, reasoningEffort: high, serviceTier: fast}']));
+    expect(result).toMatchObject({ ok: true, value: { runtime: { kind: 'cli-codex', model: 'gpt-5.5', reasoningEffort: 'high', serviceTier: 'fast' } } });
+  });
+
+  it('spec-folder: keeps a relative path inside the checkout', () => {
+    expect(parseDefinition(bot(['spec_folder: specs/demo/001-tidy']))).toMatchObject({ ok: true, value: { specFolder: 'specs/demo/001-tidy' } });
+  });
+
+  it('spec-folder: refuses an absolute path, a .. segment and a control character', () => {
+    // The YAML escapes put a real BEL and a real newline into the parsed value.
+    for (const value of ['/etc', "'C:\\specs\\x'", '../x', 'specs/../../x', '"specs/a\\u0007b"', '"specs/a\\nb"', '"specs/a\\u2028b"', '"specs/a\\u202eb"', '"specs/a\\u2066b"']) {
+      expect(parseDefinition(bot([`spec_folder: ${value}`])), value).toMatchObject({ ok: false, reason: 'spec_folder-invalid' });
+    }
+  });
+});
+
+describe('checkSpecFolder', () => {
+  afterEach(cleanupTemp);
+
+  it('spec-folder: passes a folder under specs/ that holds spec.md', () => {
+    const checkout = tempDir();
+    mkdirSync(join(checkout, 'specs', 'demo', '001-tidy'), { recursive: true });
+    writeFileSync(join(checkout, 'specs', 'demo', '001-tidy', 'spec.md'), '# Spec\n');
+    expect(checkSpecFolder(checkout, 'specs/demo/001-tidy')).toEqual({ ok: true, value: null });
+  });
+
+  it('spec-folder: refuses a link under specs/ that leads out of the checkout, even to a spec.md', () => {
+    const checkout = tempDir();
+    const outside = tempDir();
+    writeFileSync(join(outside, 'spec.md'), '# Spec\n');
+    mkdirSync(join(checkout, 'specs'));
+    symlinkSync(outside, join(checkout, 'specs', 'escape'));
+    expect(checkSpecFolder(checkout, 'specs/escape')).toEqual({
+      ok: false,
+      reason: 'spec-folder-missing',
+      detail: 'specs/escape leads outside specs/ through a link',
+    });
   });
 });
 

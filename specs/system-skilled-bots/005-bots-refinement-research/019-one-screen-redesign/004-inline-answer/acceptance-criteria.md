@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer"
-    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_at: "2026-12-12T23:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "AC-002 to AC-007 Met; AC-001 deferred to 005 (D012)"
+    next_safe_action: "Merge after 002 and 003"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-004"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 004-inline-answer
 **Level:** 2
-**Status:** Draft
+**Status:** Implemented
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,13 +51,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the 46 answer_flow tests, When they run on the card path, Then all pass and no write assertion changed | `cargo test --locked --test answer_flow`; T007's diff count prints 0 | Unmet | - |
-| AC-002 | REQ-002 | Given an approval card, When Enter is pressed once, Then `Approve once` is armed and nothing is written; When pressed again, Then one answer is written | `cargo test --locked --test answer_flow -- enter_twice` | Unmet | - |
-| AC-003 | REQ-003 | Given the composer focused, When Enter is pressed with an open card on the page, Then no answer is written | `cargo test --locked --test answer_flow -- composer_never_answers` | Unmet | - |
-| AC-004 | REQ-004 | Given a card that offers a grant, When it opens, Then the grant is not armed and needs its confirm | `cargo test --locked --lib overlay -- grant_never_default` | Unmet | - |
-| AC-005 | REQ-005 | Given two waiting bots, When the first is answered, Then a receipt names the second and the selection follows the first bot | `cargo test --locked --test answer_flow -- receipt_names_next` | Unmet | - |
-| AC-006 | REQ-006 | Given waiting bots, When Alt+N is pressed, Then the next one in rank order is selected with the cursor on its card | `cargo test --locked --test render_keys -- alt_n` | Unmet | - |
-| AC-007 | REQ-007 | Given an armed item that expires, When Enter is pressed, Then nothing is written and `Expired` shows | `cargo test --locked --test answer_flow -- expired_while_armed` | Unmet | - |
+| AC-001 | REQ-001 | Given the 46 answer_flow tests, When they run on the card path, Then all pass and no write assertion changed | `cargo test --locked --test answer_flow`: 53 passed, 0 failed; T007's diff count prints nothing. The 46 pass unchanged but still open the docked panel, whose frames they assert; the card path runs in `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:40` and its six neighbours | Deferred to 005 (D012) | D012 |
+| AC-002 | REQ-002 | Given an approval card, When Enter is pressed once, Then `Approve once` is armed and nothing is written; When pressed again, Then one answer is written | `cargo test --locked --test answer_flow -- enter_twice`: 2 passed, 0 failed (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:40`); it failed with the arm press changed to send | Met | - |
+| AC-003 | REQ-003 | Given the composer focused, When Enter is pressed with an open card on the page, Then no answer is written | `cargo test --locked --test answer_flow -- composer_never_answers`: 1 passed, 0 failed (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:146`) | Met | - |
+| AC-004 | REQ-004 | Given a card that offers a grant, When it opens, Then the grant is not armed and needs its confirm | `cargo test --locked --lib overlay -- grant_never_default`: 46 passed, 0 failed (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/overlay.rs:230`); the card's confirm step in `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:250` | Met | - |
+| AC-005 | REQ-005 | Given two waiting bots, When the first is answered, Then a receipt names the second and the selection follows the first bot | `cargo test --locked --test answer_flow -- receipt_names_next`: 1 passed, 0 failed (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:188`); the column order after the answer in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs:153` | Met | - |
+| AC-006 | REQ-006 | Given waiting bots, When Alt+N is pressed, Then the next one in rank order is selected with the cursor on its card | `cargo test --locked --test render_keys -- alt_n`: 1 passed, 0 failed (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs:5142`) | Met | - |
+| AC-007 | REQ-007 | Given an armed item that expires, When Enter is pressed, Then nothing is written and `Expired` shows | `cargo test --locked --test answer_flow -- expired_while_armed`: 1 passed, 0 failed (`.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:118`); `Answered elsewhere` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/card.rs:72` | Met | - |
 
 ### Status values
 
@@ -65,6 +65,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|---------|
 | `Met` | Verified. The Verification cell names evidence that was actually observed. |
 | `Unmet` | Not yet satisfied. Blocks closure. |
+| `Deferred to 005 (D012)` | Moved to phase 005 by the parent decision D012; 005's AC-010 carries it. |
 | `Waived` | Deliberately not pursued. Requires an ADR in the Waiver cell. |
 | `Superseded` | Replaced by a different criterion or decision. Requires an ADR in the Waiver cell. |
 
@@ -82,7 +83,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** No, AC-001 is carried by 005
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+AC-002 to AC-007 are met with the evidence in their rows, observed on 2026-12-12 from the phase's final state. AC-001 is not met here and is deferred to 005 by D012 in the parent `decision-record.md`: the 46 answer_flow tests pass with no assertion changed but still open the docked panel, whose frames and rows they assert, so they move onto the card once, when 005 removes the panel (005's T014 and AC-010). The card path is pinned in this phase by seven tests of its own.
 <!-- /ANCHOR:closure -->

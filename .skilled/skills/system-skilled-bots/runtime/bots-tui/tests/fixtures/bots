@@ -29,7 +29,7 @@
 #   fail-VERB         exit 1 with "bots: index locked" for that one verb
 #   refuse-REASON     exit 4 with "bots: REASON" when the verb is answer
 #   verb-refuse-REASON  exit 4 with "bots: REASON" when the verb is run, pause, resume, enable or disable
-#   empty             the four read verbs print empty payloads
+#   empty             the five read verbs print empty payloads
 #   warn              inbox prints its payload plus a did-not-read warning
 #   refresh-garbage   inbox --with prints "not json" instead of the document
 #   refresh-slow      only inbox --with stalls until the read deadline kills it, so a plain inbox read answers at once
@@ -136,6 +136,9 @@ ok_answer() {
       ;;
     routines)
       cat "$PAYLOADS/routines.json"
+      ;;
+    list)
+      cat "$PAYLOADS/board.json"
       ;;
     run|pause|resume|enable|disable)
       printf 'bots: %s done\n' "$VERB"
@@ -294,6 +297,10 @@ if [ "$SCENARIO" = "empty" ]; then
       ;;
     routines)
       printf '%s\n' '{"version":1,"routines":[]}'
+      exit 0
+      ;;
+    list)
+      printf '%s\n' '{"version":1,"rows":[]}'
       exit 0
       ;;
   esac

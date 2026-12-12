@@ -32,6 +32,7 @@ import { createServer } from 'node:http';
 
 import { answerItem } from './answer.js';
 import { answerFromChat, removePromptEntry } from './channel-approval.js';
+import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, failDeliveredEntry, listQueueEntries, replyKey, writeSentRecord } from './channel-queue.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, recordLastInbound, redactToken, REPLIES, RUN_RECEIPT_REPLY, whatsappWindow, writeSeenRecord } from './channel.js';
@@ -90,8 +91,20 @@ export const WHATSAPP_VERIFY_TOKEN_SUFFIX = '-verify-token';
 /** The suffix of the phone number id, the number this host serves. */
 export const WHATSAPP_PHONE_NUMBER_ID_SUFFIX = '-phone-number-id';
 
-/** Meta's error code for too many messages to one recipient in a short time, the pair rate limit. */
-export const WHATSAPP_PAIR_RATE_LIMIT = 131056;
+/**
+ * The body error codes that mean the provider throttled the account or the
+ * number: 130429 is the throughput limit, 80007 the account rate limit and 4
+ * the application request limit. The provider names the code, not the HTTP
+ * status, as the field to classify by, so a send refused with one backs off
+ * whatever status carried it.
+ */
+export const WHATSAPP_RATE_LIMIT_CODES: readonly number[] = Object.freeze([130429, 80007, 4]);
+
+/**
+ * The body error code that means too many messages went to one recipient in a
+ * short time. Nothing was delivered, so the send backs off and tries again.
+ */
+export const WHATSAPP_PAIR_RATE_LIMIT_CODE = 131056;
 
 /**
  * The line a chat is sent when it names no bot this host runs. It names
@@ -144,6 +157,8 @@ export interface WhatsAppTransportOptions {
   listenPort?: number;
   /** Defaults to WHATSAPP_GRAPH_BASE with trailing slashes trimmed. */
   graphBase?: string;
+  /** How long one send waits for the provider. Defaults to SEND_TIMEOUT_MS. */
+  sendTimeoutMs?: number;
   /** Defaults to the platform parser. A test passes a spy, so an unsigned body proves it was never read. */
   parseJson?: (text: string) => unknown;
 }
@@ -201,7 +216,7 @@ interface BodyRead {
 /** What one Graph send call produced, before it is turned into a send error. */
 type ChunkResult =
   | { kind: 'ok'; id: string }
-  | { kind: 'transport'; message: string }
+  | { kind: 'transport'; message: string; code: string | null }
   | { kind: 'unreadable'; status: number; retryAfterMs: number | null }
   | { kind: 'refused'; status: number; retryAfterMs: number | null; detail: string | null; code: number | null };
 
@@ -298,6 +313,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
   const parseJson = options.parseJson ?? ((text: string) => JSON.parse(text));
+  const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
 
   let running = false;
   let startedAt: string | null = null;
@@ -925,9 +941,10 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
         method: 'POST',
         headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(sendTimeoutMs),
       });
     } catch (error: unknown) {
-      return { kind: 'transport', message: error instanceof Error ? error.message : String(error) };
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
 
     const header = response.headers.get('retry-after');
@@ -958,8 +975,11 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
 
     const error = asRecord(asRecord(parsed)?.error);
     let detail: string | null = null;
-    const code = typeof error?.code === 'number' && Number.isInteger(error.code) ? error.code : null;
+    let code: number | null = null;
     if (error !== null) {
+      // The provider sends the code as a number, and a numeric string is read the same way.
+      const raw = typeof error.code === 'string' && /^\d+$/.test(error.code) ? Number(error.code) : error.code;
+      if (typeof raw === 'number' && Number.isInteger(raw)) code = raw;
       const parts = [error.code, error.message]
         .filter((part) => typeof part === 'string' || typeof part === 'number')
         .map((part) => String(part));
@@ -974,9 +994,12 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
    *
    * A transport error, a timeout, a server error and an unreadable body each
    * mean the provider may have taken the message, so each sets sentBeforeError.
-   * A rate limit is the one error worth retrying, because a 4xx other than 408
-   * left the account untouched. Every other refusal sets sentBeforeError to
-   * whether an earlier chunk of the same text already landed.
+   * The one exception is a pre-connect failure before any chunk landed: nothing
+   * left the host, so the queue keeps the entry. A rate limit is the one error
+   * worth retrying, because a 4xx other than 408 left the account untouched,
+   * and a throttle is read from the body's error code before the HTTP status.
+   * Every other refusal sets sentBeforeError to whether an earlier chunk of the
+   * same text already landed.
    */
   const chunkError = (result: ChunkFailure, token: string, landed: boolean): SendErrorWithWait => {
     const failed = (kind: string, message: string, retryable: boolean, sentBeforeError: boolean): SendErrorWithWait => ({
@@ -988,10 +1011,27 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     });
 
     if (result.kind === 'transport') {
+      if (!landed && isPreConnectCode(result.code)) {
+        return failed(CHANNEL_OFFLINE, `WhatsApp messages could not reach the Graph API: ${result.message} (${result.code})`, false, false);
+      }
       return failed('transport-error', `WhatsApp messages failed: ${result.message}`, false, true);
     }
 
     const rejected = `WhatsApp messages rejected with HTTP ${result.status}`;
+
+    if (result.kind === 'refused' && result.code !== null) {
+      const message = result.detail === null ? rejected : `${rejected}: ${result.detail}`;
+      const throttled = WHATSAPP_RATE_LIMIT_CODES.includes(result.code)
+        ? 'rate-limited'
+        : result.code === WHATSAPP_PAIR_RATE_LIMIT_CODE
+          ? 'pair-rate-limited'
+          : null;
+      if (throttled !== null) {
+        const error = failed(throttled, message, true, landed);
+        if (result.retryAfterMs !== null) error.retryAfterMs = result.retryAfterMs;
+        return error;
+      }
+    }
 
     if (result.status === 429) {
       const error = failed('rate-limited', rejected, true, landed);
@@ -1008,12 +1048,6 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     }
 
     const message = result.detail === null ? rejected : `${rejected}: ${result.detail}`;
-    // The pair rate limit caps sends to one recipient, so only that chat backs off and every other chat keeps draining.
-    if (result.kind === 'refused' && result.code === WHATSAPP_PAIR_RATE_LIMIT) {
-      const error = failed('rate-limited', message, true, landed);
-      if (result.retryAfterMs !== null) error.retryAfterMs = result.retryAfterMs;
-      return error;
-    }
     return failed('rejected', message, false, landed);
   };
 

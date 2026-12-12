@@ -2,7 +2,7 @@
 // MODULE: Frame Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The bands and frames around a pane: `header`, `tab_bar`, `rule`, `sidebar`, `too_small`,
+//! The bands and frames around a pane: `header`, `rule`, `sidebar`, `too_small`,
 //! `pane_frame`, `pane_title`, `status_line` and `footer_keys`.
 
 // ───────────────────────────────────────────────────────────────────
@@ -26,7 +26,7 @@ use bots_tui::state::{
     ChatMode, ExitHint, Help, Overlay, Palette, Payload, Phase, Source, State, StatusLine,
 };
 use bots_tui::style::look::Look;
-use bots_tui::style::metrics::SIDEBAR_WIDTH;
+use bots_tui::style::metrics::RULED_SIDEBAR_MIN;
 
 use crate::{chat_support, pane_support, Entry};
 
@@ -80,29 +80,6 @@ pub fn entries() -> Vec<Entry> {
             state.status.rows.stale = true;
             let _ = header::draw_top_bar(frame, area, &state, look);
         }),
-        // The tab row is the top bar's left side, so its three forms are drawn through it.
-        entry(
-            "tab_bar",
-            "every tab labelled",
-            100,
-            1,
-            |frame, area, look| {
-                let state = state_on(Tab::Activity);
-                let _ = header::draw_top_bar(frame, area, &state, look);
-            },
-        ),
-        entry("tab_bar", "active tab only", 46, 1, |frame, area, look| {
-            let state = counts_on(Tab::Chat);
-            let _ = header::draw_top_bar(frame, area, &state, look);
-        }),
-        entry("tab_bar", "digits only", 24, 1, |frame, area, look| {
-            let state = counts_on(Tab::Chat);
-            let _ = header::draw_top_bar(frame, area, &state, look);
-        }),
-        // A run that ended after the run last seen for its bot counts on the Activity tab.
-        entry("tab_bar", "an unseen run", 140, 1, |frame, area, look| {
-            let _ = header::draw_top_bar(frame, area, &unseen_state(Tab::Chat), look);
-        }),
         // The pane rule that holds the keys: the title on the top edge in the accent, the counts in
         // their state's colour, and the four rounded corners.
         entry("rule", "focused with counts", 60, 4, |frame, area, look| {
@@ -153,7 +130,7 @@ pub fn entries() -> Vec<Entry> {
             140,
             40,
             |frame, area, look| {
-                let column = Rect::new(area.x, area.y, SIDEBAR_WIDTH, area.height);
+                let column = Rect::new(area.x, area.y, RULED_SIDEBAR_MIN, area.height);
                 let lines = sidebar::sidebar_lines(
                     &sidebar_state(Tab::Activity),
                     look,
@@ -194,41 +171,6 @@ pub fn entries() -> Vec<Entry> {
                     look,
                     Some("hello"),
                     usize::from(area.width),
-                    usize::from(area.height),
-                );
-                frame.render_widget(Paragraph::new(lines), area);
-            },
-        ),
-        // From 107 columns to 131 the column draws one line per bot: its tile and its glyph.
-        entry("sidebar", "compact", 4, 6, |frame, area, look| {
-            let lines = sidebar::compact_lines(
-                &sidebar_state(Tab::Activity),
-                look,
-                Some("hello"),
-                usize::from(area.height),
-            );
-            frame.render_widget(Paragraph::new(lines), area);
-        }),
-        // Bots that share a first letter take the first letters of their first two words.
-        entry(
-            "sidebar",
-            "compact, shared letters",
-            4,
-            6,
-            |frame, area, look| {
-                let mut state = sidebar_state(Tab::Activity);
-                for bot in ["pb-alpha", "pb-beta"] {
-                    state.status.rows.rows.push(bots_tui::model::StatusRow {
-                        kind: "bot".to_string(),
-                        bot_id: bot.to_string(),
-                        state: "idle".to_string(),
-                        ..bots_tui::model::StatusRow::default()
-                    });
-                }
-                let lines = sidebar::compact_lines(
-                    &state,
-                    look,
-                    Some("pb-alpha"),
                     usize::from(area.height),
                 );
                 frame.render_widget(Paragraph::new(lines), area);

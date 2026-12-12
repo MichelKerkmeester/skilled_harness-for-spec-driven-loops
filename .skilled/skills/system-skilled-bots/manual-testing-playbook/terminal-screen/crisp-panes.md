@@ -1,7 +1,7 @@
 ---
 title: "BOT-120 -- The screen draws three bands, titled panes and a status bar of keys"
 description: "This scenario proves that the screen draws a tab strip with the active tab in the accent and the read age at its right end, every pane between the dark page's full-width grey rules with its bold title on the top rule, and a status bar that names only keys, with the counts on the pane titles and the strip, at 132x30, 80x24 and under mono and ASCII."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-120 -- The screen draws three bands, titled panes and a status bar of keys
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-120`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 132 columns by 30 rows. The first row is the tab strip: the brand, the four tabs with the one in use in periwinkle and bold, and the read age at the right end. The frame is described as the dark page draws it, which is what a dark terminal or a terminal that reports no page gets; a light terminal draws the boxed light look, each pane in a rounded rule and the active tab on a light chip. Under it a full-width grey rule carries every pane's bold title: the bots column's caption, then the Activity pane's and the detail pane's, with a grey `│` column rule between two panes and no box corner anywhere. The last row is the status bar, which names the keys that act now and nothing else: the ask is counted on the strip's `2 Inbox (1)` and on the Activity title, never on the bar. The operator resizes to 80 by 24, opens the selected row's page with `d`, and opens the screen again under `NO_COLOR=1` and under `--ascii`.
+The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 132 columns by 30 rows. The first row is the tab strip: the brand, the four tabs with the one in use in periwinkle and bold, and the read age at the right end. The screen draws this one dark frame on every terminal. Under it a full-width grey rule carries every pane's bold title: the bots column's caption, then the Activity pane's and the detail pane's, with a grey `│` column rule between two panes and no box corner anywhere. The last row is the status bar, which names the keys that act now and nothing else: the ask is counted on the strip's `2 Inbox (1)` and on the Activity title, never on the bar. The operator resizes to 80 by 24, opens the selected row's page with `d`, and opens the screen again under `NO_COLOR=1` and under `--ascii`.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on llmgateway `glm-5.3-flash`.
 
@@ -167,7 +167,7 @@ Copy rows 0, 1 and the last row at 132x30 and at 80x24, rows 1 and 2 of the page
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | The three bands: tab strip, body and status bar |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_bar.rs` | The strip, the active tab's mark and the read age at its right end |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | The pane rule with the title on its top edge: plain on the dark page, rounded on the light one |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | The plain pane rule with the title on its top edge |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs` | Panes on the page, the detail pane and the page lifting their first line onto the rule |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status bar: keys at the left, a toast, failure or exit hint at the right |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | `vr_04_the_activity_title_holds_the_counts_the_bar_drops` and the frame tests |

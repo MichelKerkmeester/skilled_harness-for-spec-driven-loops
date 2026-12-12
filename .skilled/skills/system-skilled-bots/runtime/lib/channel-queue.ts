@@ -15,6 +15,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { CHANNEL_OFFLINE } from './channel-errors.js';
 import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels } from './channel.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
@@ -476,8 +477,14 @@ export interface DrainReport {
   refusal: { reason: string; detail: string } | null;
 }
 
-/** Send error kinds that mean the transport itself cannot be reached. The queue keeps the entry and the pass stops. */
-export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable'];
+/**
+ * Send error kinds that mean the transport itself cannot be reached and
+ * nothing left the host: a local daemon that refused the connection, or a
+ * cloud provider the host could not reach before any chunk landed. The queue
+ * keeps the entry with its attempt count unchanged and the whole pass stops,
+ * so later entries of every channel wait for the next pass.
+ */
+export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable', CHANNEL_OFFLINE];
 
 /** The states one state may move to. A terminal state has no row, so it never moves again. */
 const FORWARD_STATES: Readonly<Record<QueueState, readonly QueueState[]>> = {
@@ -921,7 +928,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           entry.nextAttemptAt = null;
           report.unknown.push(entry);
         } else if (DRAIN_REFUSALS.includes(error.kind)) {
-          // The transport itself is unreachable, so no later entry could go out either.
+          // The transport is unreachable, so the whole pass stops here and the next pass tries again.
           advance(entry, 'queued');
           entry.attempts = before;
           entry.nextAttemptAt = now.toISOString();

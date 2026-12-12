@@ -91,6 +91,7 @@ pub fn surface_of(payload: &Payload) -> Surface {
         Payload::Routines(_) => Surface::Routines,
         Payload::Chat(_) => Surface::Chat,
         Payload::Conversations(_) => Surface::Chat,
+        Payload::Board(_) => Surface::Board,
         // A timeline is read for one bot and lands through its own message, not a surface read.
         Payload::Timeline(_) => panic!("a timeline lands through Msg::Shown"),
     }
@@ -104,6 +105,7 @@ pub fn bump(state: &mut State, surface: Surface) -> u64 {
         Surface::Inbox => &mut state.inbox.generation,
         Surface::Routines => &mut state.routines.generation,
         Surface::Chat => &mut state.chat.generation,
+        Surface::Board => &mut state.board.generation,
     };
     *generation += 1;
     *generation
@@ -144,6 +146,7 @@ pub fn fail(state: &mut State, surface: Surface) {
         Surface::Inbox => "inbox",
         Surface::Routines => "routines",
         Surface::Chat => "chat --transcript",
+        Surface::Board => "list",
     };
     let generation = bump(state, surface);
     on_fetched(
@@ -355,6 +358,28 @@ pub fn draw_frame(state: &State, cols: u16, rows: u16, opts: Options) -> Vec<Str
         .collect()
 }
 
+/// Draws the whole shell at one size and returns the rows whose words stand in reverse video,
+/// which is how sixteen colours and mono mark the picked row where no band can draw. A state glyph
+/// on its own chip is reversed too, so only a reversed letter or digit counts.
+pub fn reversed_rows(state: &State, cols: u16, rows: u16, opts: Options) -> Vec<String> {
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    terminal
+        .draw(|frame| screens::draw(frame, state, &opts))
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    (0..rows)
+        .filter(|y| {
+            (0..cols).any(|x| {
+                let cell = &buffer[(x, *y)];
+                cell.modifier.contains(ratatui::style::Modifier::REVERSED)
+                    && cell.symbol().chars().any(char::is_alphanumeric)
+            })
+        })
+        .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
+        .collect()
+}
+
 /// One mockup row the fixtures and the shared rules cannot draw as the mockup does.
 pub struct Correction {
     /// The frame the row belongs to.
@@ -455,14 +480,10 @@ pub fn assert_body(heading: &str) {
     }
 }
 
-/// The options a case draws with when it reads a pane's text by the rule at each side: the boxed
-/// light theme, which keeps the geometry the dark page draws and marks each pane's edges with a
-/// side rule, where the ruled dark page leaves those columns blank.
+/// The options a case draws with when it reads a pane's text: the screen's own, so a case reads
+/// the frame the operator sees.
 pub fn boxed() -> Options {
-    Options {
-        theme: bots_tui::style::look::ThemeName::Light,
-        ..Options::default()
-    }
+    Options::default()
 }
 
 /// The text one frame row draws inside the first pane it crosses: everything after that pane's
@@ -475,8 +496,11 @@ pub fn in_pane(row: &str) -> String {
     } else {
         '|'
     };
+    // A pane with no side rule keeps the frame's margin and the rule's own column blank, so the
+    // row reads from the column after them, where a side rule would leave it.
     let Some(start) = row.find(side) else {
-        return row.trim_end().to_string();
+        let row = row.trim_end();
+        return row.strip_prefix("  ").unwrap_or(row).to_string();
     };
     let rest = &row[start + side.len_utf8()..];
     let inside = match rest.find(side) {
@@ -514,11 +538,4 @@ pub fn in_second_pane(row: &str) -> String {
         }
     }
     String::new()
-}
-
-/// The state a boxed case reads: the same state told it draws the boxed light theme, so the rows
-/// and columns the keys measure are the ones the light frame draws.
-pub fn light(mut state: State) -> State {
-    state.launch_theme = bots_tui::style::look::ThemeName::Light;
-    state
 }

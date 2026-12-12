@@ -325,8 +325,7 @@ fn window_first(
 mod tests {
     use super::*;
 
-    use crate::ids::BotId;
-    use crate::model::{LastRun, Routine, Start};
+    use crate::model::Routine;
     use crate::state::Remote;
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
@@ -380,67 +379,5 @@ mod tests {
         assert_eq!(window_first(&starts, &heights, Some(1), 5, 6, 11), 2);
         assert_eq!(window_first(&starts, &heights, Some(2), 0, 2, 11), 7);
         assert_eq!(window_first(&starts, &heights, None, 0, 6, 11), 0);
-    }
-
-    /// A body too narrow for the detail column and tall enough to spare the bottom rows docks four
-    /// lines of the selected routine there, so its next fire and its last run stay on screen while
-    /// the list keeps the rows above the rule.
-    #[test]
-    fn a_narrow_tall_body_docks_the_selected_routine() {
-        let look = Look::new(&SHEET, Tier::C256, false, false);
-        let separator = look.glyph(|glyphs| glyphs.separator);
-        let routine = Routine {
-            bot_id: BotId("digest".to_string()),
-            what: "the morning digest".to_string(),
-            starts: vec![Start {
-                kind: "cron".to_string(),
-                summary: Some("every 6h".to_string()),
-                ..Start::default()
-            }],
-            next_fire_at: Some("2026-11-26T00:15:00.000Z".to_string()),
-            last_run: Some(LastRun {
-                run_id: "20261125T181500Z-digest".to_string(),
-                at: "2026-11-25T18:15:00.000Z".to_string(),
-                outcome: "completed".to_string(),
-                reason: None,
-            }),
-            switch: "enabled".to_string(),
-            ..Routine::default()
-        };
-        let mut state = State {
-            routines: Remote {
-                rows: vec![routine],
-                last_ok_at: Some(0),
-                ..Remote::default()
-            },
-            ..State::default()
-        };
-        // The fixture instant every payload is written at, so the dock reads the ages the frames do.
-        state.now = 1_795_641_244_000;
-        state.routines_view.selected = Some(BotId("digest".to_string()));
-        // The dock is the boxed light frame's; the ruled frame stacks the detail instead.
-        state.launch_theme = crate::style::look::ThemeName::Light;
-        let body = routines_pane(&state, &look, Rect::new(0, 0, 46, 31));
-        assert_eq!(body.kind, PaneKind::List);
-        assert_eq!(body.detail.len(), 4, "the dock holds four lines");
-        assert_eq!(words(&body.detail[0]), "digest  every 6h");
-        assert_eq!(words(&body.detail[1]), "the morning digest");
-        let next = format!("next in 3h {separator} 26 Nov 00:15");
-        assert_eq!(words(&body.detail[2]), next);
-        assert_eq!(words(&body.detail[3]), "last run completed 2h ago");
-        assert!(
-            body.lines.len() <= 25,
-            "the list built {} lines over a dock of six rows",
-            body.lines.len()
-        );
-
-        // A body one row short of the dock height draws the list alone, so the rows a dock would
-        // take go to the routines themselves.
-        let short = routines_pane(&state, &look, Rect::new(0, 0, 46, 27));
-        assert!(
-            short.detail.len() > 4,
-            "a body below the dock height docks {} lines",
-            short.detail.len()
-        );
     }
 }

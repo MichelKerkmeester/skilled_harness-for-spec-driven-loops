@@ -28,8 +28,8 @@ pub fn ascii_symbol(symbol: &str) -> Option<&'static str> {
         "\u{203a}" => ">",
         "\u{2500}" => "-",
         "\u{2502}" => "|",
-        "\u{25cf}" => "!",
-        "\u{25d1}" => "*",
+        "\u{2717}" => "x",
+        "\u{25d0}" => "*",
         "\u{25cc}" => "o",
         "\u{2298}" => "-",
         "\u{23bf}" => "\\",
@@ -65,8 +65,8 @@ mod tests {
         assert_eq!(ascii_symbol("\u{203a}"), Some(">"));
         assert_eq!(ascii_symbol("\u{2500}"), Some("-"));
         assert_eq!(ascii_symbol("\u{2502}"), Some("|"));
-        assert_eq!(ascii_symbol("\u{25cf}"), Some("!"));
-        assert_eq!(ascii_symbol("\u{25d1}"), Some("*"));
+        assert_eq!(ascii_symbol("\u{2717}"), Some("x"));
+        assert_eq!(ascii_symbol("\u{25d0}"), Some("*"));
         assert_eq!(ascii_symbol("\u{25cc}"), Some("o"));
         assert_eq!(ascii_symbol("\u{2298}"), Some("-"));
         assert_eq!(ascii_symbol("\u{23bf}"), Some("\\"));
@@ -94,8 +94,8 @@ mod tests {
             "\u{203a}",
             "\u{2500}",
             "\u{2502}",
-            "\u{25cf}",
-            "\u{25d1}",
+            "\u{2717}",
+            "\u{25d0}",
             "\u{25cc}",
             "\u{2298}",
             "\u{23bf}",

@@ -200,14 +200,6 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
     rows
 }
 
-/// The theme list's own rectangle at one main pane: its rule, its title row and one row per theme
-/// it offers.
-pub fn themes(state: &State, main: Rect) -> Rect {
-    let content = 1 + crate::state::theme_choices(state).len();
-    let (_, panel) = dock(main, u16::try_from(content).unwrap_or(u16::MAX));
-    panel
-}
-
 /// Whether the Chat pane draws its input, so a panel that would cover it docks above it instead.
 pub fn chat_input_drawn(state: &State) -> bool {
     state.active_tab == crate::ids::Tab::Chat
@@ -215,16 +207,13 @@ pub fn chat_input_drawn(state: &State) -> bool {
         && state.chat_view.mode != crate::state::ChatMode::Picking
 }
 
-/// The rectangle the command menu, help and the theme list dock into at one main pane.
+/// The rectangle the command menu, help and the health page dock into at one main pane.
 ///
 /// On the Chat tab a body too short to keep the input under these panels gives them the rows
 /// above the input instead, so they take only the rows left, page their content there and never
 /// cover the input. Elsewhere, and on a body that keeps the input, they dock to the whole pane.
 pub fn panels_main(state: &State, main: Rect) -> Rect {
-    let open = state.palette.is_some()
-        || state.help.is_some()
-        || state.health.is_some()
-        || state.themes.is_some();
+    let open = state.palette.is_some() || state.help.is_some() || state.health.is_some();
     if !(chat_input_drawn(state) && open) {
         return main;
     }
@@ -237,9 +226,6 @@ pub fn panels_main(state: &State, main: Rect) -> Rect {
     }
     if state.health.is_some() {
         kept = kept.min(health(state, main).panel.y.saturating_sub(main.y));
-    }
-    if state.themes.is_some() {
-        kept = kept.min(themes(state, main).y.saturating_sub(main.y));
     }
     if kept > 0 {
         return main;
@@ -288,33 +274,6 @@ pub fn menu_entry_at(state: &State, column: u16, row: u16) -> Option<usize> {
     (at < placed.window.1).then_some(at)
 }
 
-/// The theme list row drawn at one screen cell, as an index into the theme choices, so a click
-/// picks the theme under it. The title and the rule name none.
-pub fn theme_row_at(state: &State, column: u16, row: u16) -> Option<usize> {
-    let list = state.themes.as_ref()?;
-    let main = panels_main(state, body_rect(state));
-    let rect = themes(state, main);
-    if column < rect.x || column >= rect.right() || row < rect.y || row >= rect.bottom() {
-        return None;
-    }
-    let choices = crate::state::theme_choices(state).len();
-    let top = usize::from(rect.y).saturating_add(usize::from(rule_rows(main)));
-    let offset = usize::from(row).checked_sub(top)?;
-    let room = usize::from(rect.height).saturating_sub(usize::from(rule_rows(main)));
-    // The same window the list draws: the title and every theme when they fit, else the title and
-    // a window around the cursor, else the cursor's rows alone.
-    let at = if choices < room {
-        offset.checked_sub(1)?
-    } else if room <= 1 {
-        list.selected + offset
-    } else {
-        let rows = room - 1;
-        let start = list.selected.saturating_sub(rows - 1).min(choices - rows);
-        start + offset.checked_sub(1)?
-    };
-    (at < choices).then_some(at)
-}
-
 /// The rows of the main pane the pane above keeps while a panel is open.
 ///
 /// The answer panel is already taken off the rectangle the caller passes. The command menu and the
@@ -335,9 +294,6 @@ pub fn pane(state: &State, main: Rect) -> Rect {
     }
     if state.health.is_some() {
         kept = kept.min(health(state, main).panel.y.saturating_sub(main.y));
-    }
-    if state.themes.is_some() {
-        kept = kept.min(themes(state, main).y.saturating_sub(main.y));
     }
     Rect::new(main.x, main.y, main.width, kept)
 }
