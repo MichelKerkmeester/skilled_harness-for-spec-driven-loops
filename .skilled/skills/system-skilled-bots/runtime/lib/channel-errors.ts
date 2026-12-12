@@ -24,6 +24,11 @@
 /**
  * The cause codes that mean the request never reached a connection, so
  * nothing was sent. Node's fetch carries them on the cause of `fetch failed`.
+ *
+ * The routing codes assume a fresh connection. On a reused keep-alive socket
+ * the network stack could in principle report one after the request was
+ * written, which would make the send a duplicate rather than a loss. That case
+ * was not observed, and the send timeout usually ends such a call first.
  */
 export const PRE_CONNECT_CODES: readonly string[] = Object.freeze([
   'ECONNREFUSED',
@@ -36,8 +41,10 @@ export const PRE_CONNECT_CODES: readonly string[] = Object.freeze([
 /**
  * The send error kind a cloud transport returns when the host could not reach
  * the provider and no chunk of the entry landed. The drain keeps the entry
- * queued with its attempt count unchanged and stops the pass, because no later
- * entry of the same channel could go out either.
+ * queued with its attempt count unchanged and stops the whole pass, every
+ * channel's later entries included: a host that cannot reach one provider is
+ * likely offline, and the next pass tries again. A channel's listener drains
+ * only its own channel, so there the stop holds back no other channel.
  */
 export const CHANNEL_OFFLINE = 'channel-offline';
 

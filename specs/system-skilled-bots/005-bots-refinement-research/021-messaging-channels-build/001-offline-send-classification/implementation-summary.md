@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 1: offline-send-classification"
-description: "Telegram, Slack and WhatsApp now keep the cause code of a thrown fetch. A send that never reached the provider stays queued without spending an attempt, every send and edit ends within 30 seconds, and WhatsApp backs off on its throughput codes."
+description: "Telegram, Slack and WhatsApp now keep the cause code of a thrown fetch. A send that never reached the provider stays queued without spending an attempt, every send and edit call ends within 30 seconds, and WhatsApp backs off on its throughput codes."
 trigger_phrases:
   - "offline send classification implementation summary"
 importance_tier: "normal"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-021-001"
       parent_session_id: null
-    completion_pct: 100
+    completion_pct: 95
     open_questions: []
     answered_questions:
       - "What cause code does a TLS handshake failure carry? DEPTH_ZERO_SELF_SIGNED_CERT for a self-signed certificate on Node v26.13.0; it is not on the allowlist, so the send stays unknown."
@@ -43,7 +43,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-offline-send-classification |
-| **Completed** | 2026-12-12 |
+| **Completed** | 2026-12-12, full-suite criterion open on host load |
 | **Level** | 1 |
 | **Base commit** | `0b276ed2397` |
 <!-- /ANCHOR:metadata -->
@@ -106,7 +106,7 @@ The baseline ran on the clean base tree before the first code change. The new te
 | Baseline `npm run typecheck` | exit 0 |
 | New tests against the reverted library | 10 of the 13 new cases fail for the defect (`transport-error` where `channel-offline` was expected, `rejected` where `rate-limited` was expected, the hung send never ending); the `socket hang up` and landed-chunk guards pass before and after, as regression guards should |
 | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t offline` | 7 passed, exit 0 |
-| `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t timeout`, `-t "socket hang up"`, `-t 130429` | 1 passed each |
+| `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t timeout`, `-t "socket hang up"`, `-t 130429` | 1 passed each; the `130429` case also covers a throttle code on a 500 status |
 | `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t offline` | 5 passed |
 | Final `npx vitest run --no-coverage` | 2010 passed, 3 failed (2013), 107 files, exit 1: the 13 new tests pass and every channel file is green. The three failures are load timeouts (`isolation`, `queue-property`, `race`) at a load average near 24, the same kind as the baseline's three. Rerun alone, `isolation`, `queue-property` and `session-resume` passed (35 of 36), `race` timed out once more in its cleanup hook and then passed alone, 4 of 4. Delta against the baseline: +13 tests, +13 passed, failures unchanged at 3 |
 | Final `npm run typecheck` | exit 0 |
@@ -121,7 +121,10 @@ The baseline ran on the clean base tree before the first code change. The new te
 
 1. **An allowlisted code after a landed chunk still ends `unknown`.** Resuming a later chunk needs the per-part cursor, which the per-part cursor phase owns.
 2. **`131056` backs off the whole entry, not only the recipient.** Per-chat pacing narrows it.
-3. **The `ENOTFOUND` case is built, not probed.** The tests build the error the way the Node v26.13.0 probe saw it; a real refused port is probed live in the transport tests. A real DNS failure would depend on the host resolver.
+3. **`ENETUNREACH` and `EHOSTUNREACH` are trusted as pre-connect.** On a reused keep-alive socket the network stack could in principle report one after the request was written, and the send would then be refused as offline and sent again, a duplicate rather than a loss. This is inferred from undici's socket-error path and was not probed; the 30 second per-call timeout usually ends such a call first. A later hardening step could check the socket's bytes written before trusting the code.
+4. **An offline refusal stops the whole drain pass.** `bots channel drain` with several cloud channels configured stops at the first unreachable one, so healthy channels wait for the next pass. This is what the spec asks for; each listener drains only its own channel and is unaffected. Stopping only the refused channel would need a spec amendment.
+5. **The full suite has not exited 0 on this host.** Three load timeouts in untouched files fail the run, as they did on the base commit; each passes alone. The goal criterion for the full suite stays open, so completion reads 95 percent here and in goal.md.
+6. **The `ENOTFOUND` case is built, not probed.** The tests build the error the way the Node v26.13.0 probe saw it; a real refused port is probed live in the transport tests. A real DNS failure would depend on the host resolver.
 
 ### Seams for the merge
 

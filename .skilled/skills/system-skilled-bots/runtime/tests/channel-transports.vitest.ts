@@ -4580,6 +4580,8 @@ describe('WhatsApp classifies a refusal by its error code', () => {
     const cases: Array<{ reply: Reply; kind: string; retryable: boolean }> = [
       { reply: { status: 400, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
       { reply: { status: 429, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
+      // A server status never outranks the code: a throttled 5xx backs off instead of ending unknown.
+      { reply: { status: 500, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
       { reply: { status: 400, body: graphError(80007) }, kind: 'rate-limited', retryable: true },
       { reply: { status: 400, body: graphError(4) }, kind: 'rate-limited', retryable: true },
       { reply: { status: 400, body: graphError('130429') }, kind: 'rate-limited', retryable: true },

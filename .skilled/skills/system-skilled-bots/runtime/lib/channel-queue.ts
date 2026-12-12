@@ -479,9 +479,10 @@ export interface DrainReport {
 
 /**
  * Send error kinds that mean the transport itself cannot be reached and
- * nothing left the host. The queue keeps the entry with its attempt count
- * unchanged and the pass stops: a local daemon that refused the connection,
- * or a cloud provider the host could not reach before any chunk landed.
+ * nothing left the host: a local daemon that refused the connection, or a
+ * cloud provider the host could not reach before any chunk landed. The queue
+ * keeps the entry with its attempt count unchanged and the whole pass stops,
+ * so later entries of every channel wait for the next pass.
  */
 export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable', CHANNEL_OFFLINE];
 
@@ -883,7 +884,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           entry.nextAttemptAt = null;
           report.unknown.push(entry);
         } else if (DRAIN_REFUSALS.includes(error.kind)) {
-          // The transport itself is unreachable, so no later entry could go out either.
+          // The transport is unreachable, so the whole pass stops here and the next pass tries again.
           advance(entry, 'queued');
           entry.attempts = before;
           entry.nextAttemptAt = now.toISOString();
