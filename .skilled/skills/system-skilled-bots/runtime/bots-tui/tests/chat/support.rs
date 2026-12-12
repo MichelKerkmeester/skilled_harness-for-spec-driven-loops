@@ -78,6 +78,7 @@ fn bump(state: &mut State, surface: Surface) -> u64 {
         Surface::Inbox => &mut state.inbox.generation,
         Surface::Routines => &mut state.routines.generation,
         Surface::Chat => &mut state.chat.generation,
+        Surface::Board => &mut state.board.generation,
     };
     *generation += 1;
     *generation

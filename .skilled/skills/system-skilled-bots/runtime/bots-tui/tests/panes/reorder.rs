@@ -130,13 +130,12 @@ fn selection_survives_reorder() {
     land(&mut state, Payload::Activity(moved_activity()));
     assert_eq!(state.activity_view.selected, Some(key));
 
-    // The drawn focus mark has to sit on the moved row, so the selection is visible and not
-    // only stored. The moved row draws as done, so its marker names the state it carries.
-    let (drawn, _) = draw_body(&state, 80, 24, Options::default());
-    let focus = drawn
-        .iter()
-        .find(|line| line.contains('\u{276f}'))
-        .expect("one drawn row holds the focus mark");
+    // The reverse video has to sit on the moved row, so the selection is visible and not only
+    // stored. The moved row draws as done, so its marker names the state it carries.
+    let marked = reversed_rows(&state, 80, 24, Options::default());
+    let focus = marked
+        .first()
+        .expect("one drawn row stands in reverse video");
     assert!(focus.contains("nightly-report"), "{focus}");
     assert!(focus.contains('\u{2713}'), "{focus}");
 }

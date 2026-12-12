@@ -289,7 +289,7 @@ These eight rows are the state glyphs of `SHEET.glyphs` in [`src/style/sheet.rs`
 |---|---|---|
 | `❯` | `>` | A selected row's focus mark, a picked bot's mark, the answer panel's cursor mark, the composer prompt and the grey mark in front of each line of the operator's turn |
 | `⏺` | `+` | A reply's mark |
-| `─` | `-` | The screen's rules under the tab strip and over the footer, a pane's top and bottom rule, the rule above a docked detail, a panel's top rule and the composer's two rules |
+| `─` | `-` | The screen's rules under the header line and over the footer, a pane's top and bottom rule, the rule above a docked detail, a panel's top rule and the composer's two rules |
 | `╌` | `-` | The dashed rules around the asked text in an approval or question panel |
 | `│` | a vertical bar | The column rule between a list and its detail pane, and the thin rule beside the bots column |
 | `▎` | a vertical bar | A markdown quote's bar |
@@ -347,7 +347,7 @@ The `ui` verb returns 4 when the crate folder is missing, the binary is missing 
 | `src/text/` | The pure string functions: the sanitizers, the cut, the pad, the count and the age forms |
 | `src/style/` | The styling: `sheet.rs` holds the inks, roles, glyphs, border, column widths and the surface pairs, `look.rs` the types, the resolver and `Look::on`, which scopes a part to one surface, `mod.rs` the theme, `metrics.rs` the sizes and `ascii.rs` the fallback table |
 | `src/layout/` | The three bands, a pane's geometry, the answer panel's rows and the palette's fit |
-| `src/components/` | The 36 visual parts of the screen, one part per file |
+| `src/components/` | The 34 visual parts of the screen, one part per file |
 | `src/screens/` | The band split, the draw order, the ASCII pass and the four pane screens |
 
 ---
@@ -391,13 +391,13 @@ openhuman's terminal client (licensed GPL-3.0) was read as a design reference fo
 
 ## 15. THE SCREEN
 
-The shell splits the frame into three bands: the tab strip on the first row, the body and the status bar on the last row. The frame draws no boxes, as Claude Code 2.1.346's dark theme draws none: a full-width grey `#888888` rule sits under the tab strip and another over the status bar, each list pane's bold white title stands on the top rule at the pane's text column, and a grey `│` stands in the gap column between a list and its detail pane. The bots column stands open behind one thin rule at its right edge. A list pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design/DESIGN.md`](design/DESIGN.md) writes the page down as a style reference.
+The shell splits the frame into three bands: the header line on the first row, the body and the status bar on the last row. The frame draws no boxes, as Claude Code 2.1.346's dark theme draws none: a full-width grey `#888888` rule sits under the header line and another over the status bar, each list pane's bold white title stands on the top rule at the pane's text column, and a grey `│` stands in the gap column between a list and its detail pane. The bots panel stands open behind one thin rule at its right edge: every bot once under the heading of its most urgent group, Needs you, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count until a click opens them. A list pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design/DESIGN.md`](design/DESIGN.md) writes the page down as a style reference.
 
-The tab strip opens with ` bots` and the four tabs `1 Activity` to `4 Chat` on the page. The active tab takes the periwinkle accent and the bold, with no chip, so the strip holds no fill. The Inbox tab carries its open count as `(N)` while an item waits, beside its digit too when the strip has collapsed the label. The age of the screen's read, as `read 4s ago`, or a warning flag when a read failed, a read went stale or a listener is down, stands at the strip's right end. A strip too narrow for the full row drops its right-hand text first. A narrower strip keeps the active tab's label, collapses every other tab to its digit and drops the brand, and the warning it cannot hold goes to the status bar. A mono frame keeps no colour and names the active tab by its bold label.
+The header line opens with ` bots` and then counts, as `? 2 need you · ◐ 1 working · ✗ 1 failed`, each segment only while its count is above zero. It draws no tabs; `Alt+1..4` still switch them. The age of the screen's read, as `read 4s ago`, or a warning flag when a read failed, a read went stale or a listener is down, stands at its right end. A line too narrow for its right-hand text drops it, and the warning it cannot hold goes to the status bar. The picked row stands on the selection band in bold only in the zone that holds the keys, the bots panel after a walk or a click on it and the pane otherwise; at 16 colours and in mono it draws in reverse video with no mark in front of it.
 
 Each list pane names itself on its rule and the chat pane on its first row. The Activity title carries the counts, as `Activity · 2 need you · 1 working · 1 failed`, the Inbox title counts what waits and what expired, the Routines title counts the routines, the chat pane names the bot and its message count, and a detail pane names the bot and what it does now, as `hello · 1 needs you`, then opens on the item's own text.
 
-The status bar holds the keys on the page, every key and label in the one quiet grey, as Claude Code's footer hints read, and its right end says one thing per frame, in this order: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the tab strip could not hold, then a run that just finished. A run that was working in one Activity read and is done or failed in the next draws `✓ hello done` or `✗ hello failed` for five seconds, with a failed run's mark and words in the same roles the failure line uses, and when several runs finish in one read a failed run is named first whatever the read order, else the first run read, and the rest are counted, as `✓ hello done +1` or `✗ digest failed +1`. A failure holds the line for its five seconds: a later read in which runs only finished well adds them to its count, and only a newer failure replaces it. Otherwise the right end is blank, because the tab strip names the read's age, the Inbox tab counts what waits and the Activity title counts what works.
+The status bar holds the keys on the page, every key and label in the one quiet grey, as Claude Code's footer hints read, and its right end says one thing per frame, in this order: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, then a run that just finished. A run that was working in one Activity read and is done or failed in the next draws `✓ hello done` or `✗ hello failed` for five seconds, with a failed run's mark and words in the same roles the failure line uses, and when several runs finish in one read a failed run is named first whatever the read order, else the first run read, and the rest are counted, as `✓ hello done +1` or `✗ digest failed +1`. A failure holds the line for its five seconds: a later read in which runs only finished well adds them to its count, and only a newer failure replaces it. Otherwise the right end is blank, because the header line names the read's age and counts what waits and what works.
 
 The dark palette is Claude Code's dark theme: its inactive grey for quiet text, hints and the footer, its periwinkle for what is picked and for what waits on you, Claude orange only for a run at work and its verb, as Claude Code spends it on its spinner, its error pink for a failure and its warning amber for a stale reading. It is decided once in the sheet and the tier is read once at start. The full token table is in [`design/DESIGN.md`](design/DESIGN.md):
 
@@ -419,7 +419,7 @@ The sheet names four surfaces. Each one is a fill with the inks chosen against i
 
 | Surface | Where it draws |
 |---|---|
-| Chrome | No part paints this fill. The tab strip and the status bar draw on the page, and the ask draws through this pair. |
+| Chrome | No part paints this fill. The header line and the status bar draw on the page, and the ask draws through this pair. |
 | Raised | No part paints this fill on the ruled frame. |
 | Selection | The selected row's band, `#2a2726` at truecolor and 235 at 256 colours. |
 | Ask | No part paints this fill on the ruled frame. |

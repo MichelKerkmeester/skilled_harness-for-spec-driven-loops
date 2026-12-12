@@ -22,7 +22,7 @@ The frames are ours. openhuman's composer is a design reference for the draft li
 
 ## 2. THE FRAME GRAMMAR
 
-The frame is three bands: the tab strip, the body and the status bar. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:59-77] The body is 22 rows at 80x24 and 38 rows at 120x40. The two rows a ruled pane spends on its own edges leave 20 text rows at 80x24 and 36 at 120x40, which is what the screen's `body_rows()` gives. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:515-521] The Chat pane draws no box: its caption stands on the row a top edge would take and the row a bottom edge would take stays blank. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/body.rs:60-66] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs:317-329] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs:605-609] The Chat tab only decides what the body holds.
+The frame is three bands: the header line, the body and the status bar. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:59-77] The body is 22 rows at 80x24 and 38 rows at 120x40. The two rows a ruled pane spends on its own edges leave 20 text rows at 80x24 and 36 at 120x40, which is what the screen's `body_rows()` gives. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:515-521] The Chat pane draws no box: its caption stands on the row a top edge would take and the row a bottom edge would take stays blank. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/body.rs:60-66] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/pane_frame.rs:317-329] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/chat.rs:605-609] The Chat tab only decides what the body holds.
 
 | Body row | 80x24 | 120x40 | Content |
 |----------|-------|--------|---------|
@@ -65,7 +65,7 @@ A message is a turn: its text, then one muted facts line two columns in, and one
 | Bot message, a redacted reply | as a reply | `  <bot> · <age>` | Nothing. The `[redacted: <name>]` token is drawn as stored |
 | A role this build does not know | `? <text>` | `  <role> · <bot> · <age>` | `role` is neither `human` nor `bot` |
 
-The marks are the crate's glyph sheet: `❯` the operator's mark, `⏺` a reply, `●` needs you in its own ink, `✗` failed, `⊘` stopped and `?` unknown, each with its ASCII stand-in (`>`, `+`, `!`, `x`, `-` and `?`). [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:114-136] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:228-250] `<bot>` is the bot's shown name, its alias or else its id. `<age>` reads `now` for a turn under a minute old and otherwise `4m ago`, `3h ago` or `7d ago`, never a clock time or a date, and a facts line too wide for the pane drops its age first. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:47-102]
+The marks are the crate's glyph sheet: `❯` the operator's mark, `⏺` a reply, `?` needs you in its own ink, `✗` failed, `⊘` stopped and `?` unknown, each with its ASCII stand-in (`>`, `+`, `!`, `x`, `-` and `?`). [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:114-136] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:228-250] `<bot>` is the bot's shown name, its alias or else its id. `<age>` reads `now` for a turn under a minute old and otherwise `4m ago`, `3h ago` or `7d ago`, never a clock time or a date, and a facts line too wide for the pane drops its age first. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs:47-102]
 
 A window at rest that cannot hold every turn drops whole turns from the top and draws `  ↑ <n> lines above · PgUp` in their place, followed by a blank line, so no turn is ever drawn without its mark. A window scrolled up instead fills every row it has: under the marker and its blank come the lines above the scroll position, cut by line rather than at the start of a turn, so one notch of the wheel moves the text by one line, and then the blank and the `↓ <n> newer messages · Jump to bottom · End` marker that lead back down, which reads `↓ Jump to bottom · End` when no whole message is below. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:684-698] The upper marker counts display lines, because one notch of the scroll moves the window by one line, and after a separator it names the newest operator line among the turns wholly above the window, in the muted facts ink and clipped to the row. Where only lines of the first message stand above the window the marker names no operator line, reading `  ↑ <n> lines above · PgUp`, which a narrow row shortens to `  ↑ <n> lines above` and then `  ↑ <n>`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs:53-112] Under a turn too tall for the window the last row reads `  ↓ <n> more lines · Ctrl+O read all`.
 
@@ -89,7 +89,7 @@ The composer wraps the draft and draws the rows around the caret, so the charact
 | C10 | Chat, unanswered message | `main` | A human message with no reply and no send in flight, read back after a crash or from another process, its facts line ending `· no reply yet` |
 | C11 | Chat, stale with the rows kept | `main` | A failed read that keeps the last messages, `stale 2m` in the caption, the note under the messages and the stderr line with `r retry` on the notice row above the composer |
 | C12 | Chat, load error with no rows | `main` | A failed first read: the body says the last read failed, the stderr line stands on the notice row and the composer is at rest under it. A refusal no typed line can fix draws the composer held, with the reason in place of `Enter to type` (Q125) |
-| C13 | Chat, bot picker | `chat`, picking | The bot list with the `❯` mark, the picker footer and no composer |
+| C13 | Chat, bot picker | `chat`, picking | The bot list with the highlighted bot in reverse video at sixteen colours, the picker footer and no composer |
 
 Every frame uses one data set, the screen's: clock `2026-11-25T21:14:04Z`, operator `ada`, bots `archive`, `digest`, `hello` and `nightly-report`, and the open item `20261125T211204Z-7c1e9a40` that the screen's inbox frame already lists for `hello`. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:159-175] The conversation is `hello`, whose default bot is `hello`.
 
@@ -104,7 +104,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
    hello
 
@@ -133,20 +133,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │                                  hello · 4 bots ready
                               │                                Loading the conversation.
                               │
@@ -180,7 +180,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 0 messages
 
@@ -209,20 +209,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 0 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │                                  hello · 4 bots ready
                               │                                 ✓ Last run ended 2m ago
                               │
@@ -248,7 +248,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     0 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 0s ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, loaded
@@ -256,7 +256,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 4 messages
 
@@ -285,20 +285,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 4 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │
                               │
@@ -324,7 +324,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     4 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 0s ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, composing
@@ -332,7 +332,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 4 messages
 
@@ -355,26 +355,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ──────────────────────────────────────────────────────────────────────────
      4 messages                                            ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Ctrl+D exit             read 0s ago
+ Enter send   Ctrl+J new line   Esc leave   Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 4 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │
                               │
@@ -400,7 +400,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     4 messages  ·  Enter send  Ctrl+J new line  Esc leave          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter send   Ctrl+J new line   Esc leave   Ctrl+D exit                                                     read 0s ago
+ Enter send   Ctrl+J new line   Esc leave   Ctrl+D exit
 ```
 
 ### Chat, sending
@@ -408,7 +408,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 5 messages · working
 
@@ -437,20 +437,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 5 messages · working
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │
                               │   ❯ what changed on main since yesterday?
@@ -476,7 +476,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     5 messages  ·  Enter queue  Ctrl+J new line  Esc stop          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter queue   Ctrl+J new line   Esc stop   ? every key   Ctrl+D exit                                       read 0s ago
+ Enter queue   Ctrl+J new line   Esc stop   ? every key   Ctrl+D exit
 ```
 
 ### Chat, reply arrived
@@ -484,7 +484,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 6 messages
 
@@ -513,20 +513,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 6 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
@@ -552,7 +552,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     6 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 0s ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, parked with its item id
@@ -560,7 +560,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 6 messages
 
@@ -589,20 +589,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 6 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
@@ -628,7 +628,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     6 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 0s ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, failed with its reason
@@ -636,7 +636,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 6 messages
      ↑ 6 lines above · PgUp · what changed on main since yesterday?
@@ -650,10 +650,10 @@ Each section names the state, then draws it at 80x24 and at 120x40.
    ❯ is the release ready?
      ada → hello · 2m ago
 
-   ● failed: executor exited 1
+   ✗ failed: executor exited 1
      hello · 1m ago
 
-   ● bots: chat --message exited 1: executor exited 1 · Enter type
+   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
    ──────────────────────────────────────────────────────────────────────────
@@ -665,20 +665,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 6 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
@@ -694,17 +694,17 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ❯ is the release ready?
                               │     ada → hello · 2m ago
                               │
-                              │   ● failed: executor exited 1
+                              │   ✗ failed: executor exited 1
                               │     hello · 1m ago
                               │
                               │   ? hello asks: Ship the release? · Alt+2 → inbox
-                              │   ● bots: chat --message exited 1: executor exited 1 · Enter type
+                              │   ✗ bots: chat --message exited 1: executor exited 1 · Enter type
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     6 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 0s ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, redacted reply
@@ -712,7 +712,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 6 messages
 
@@ -741,20 +741,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 6 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
@@ -780,7 +780,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     6 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 0s ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, unanswered message
@@ -788,7 +788,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 5 messages
    ❯ what changed on main since yesterday?
@@ -817,20 +817,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 5 messages
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │
                               │
@@ -856,7 +856,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     5 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 0s ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, stale with the rows kept
@@ -864,7 +864,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 2m ago
 ────────────────────────────────────────────────────────────────────────────────
    hello · 4 messages · stale 2m
    ❯ what changed on main since yesterday?
@@ -881,7 +881,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
      Messages from the last successful read stay on screen.
 
-   ● bots: chat --transcript --json exited 1: conversation file u… · r retry
+   ✗ bots: chat --transcript --json exited 1: conversation file u… · r retry
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
    ──────────────────────────────────────────────────────────────────────────
@@ -893,20 +893,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 2m ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello · 4 messages · stale 2m
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │
                               │
@@ -926,13 +926,13 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │     Messages from the last successful read stay on screen.
                               │
                               │   ? hello asks: Ship the release? · Alt+2 → inbox
-                              │   ● bots: chat --transcript --json exited 1: conversation file unreadable · r retry
+                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
                               │   ───────────────────────────────────────────────────────────────────────────────────
                               │     4 messages  ·  Enter type  / commands                          ? 2 waiting on you
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit               read 2m ago
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
 ```
 
 ### Chat, load error with no rows
@@ -940,7 +940,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
    hello
 
@@ -957,7 +957,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
 
 
-   ● bots: chat --transcript --json exited 1: conversation file u… · r retry
+   ✗ bots: chat --transcript --json exited 1: conversation file u… · r retry
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
    ──────────────────────────────────────────────────────────────────────────
@@ -969,20 +969,20 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   hello
-   [H] hello ?         2m ago │
-       ? Ship the release?    │
+   Needs you 2                │
+    ? hello            2m ago │
+      Needs you · Ship the r… │
+    ? digest           9m ago │
+      Needs you · Which chan… │
                               │
-    D  digest ?        9m ago │
-       ? Which channel?       │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
-                              │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │                         No messages yet. The last read failed.
                               │
@@ -1002,7 +1002,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
                               │   ? hello asks: Ship the release? · Alt+2 → inbox
-                              │   ● bots: chat --transcript --json exited 1: conversation file unreadable · r retry
+                              │   ✗ bots: chat --transcript --json exited 1: conversation file unreadable · r retry
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
                               │   ───────────────────────────────────────────────────────────────────────────────────
@@ -1016,12 +1016,12 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 **80x24**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                     ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
    choose a bot
      archive
      digest
-   ❯ hello
+     hello
      nightly-report
 
      The bot you pick is the default bot of its own conversation.
@@ -1039,26 +1039,26 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 
 
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Ctrl+D exit                 read 0s ago
+ ↑↓ select   Enter choose   Esc close   Ctrl+D exit
 ```
 
 **120x40**
 
 ```text
- bots   Activity   Inbox  2    Routines   Chat                                                             ? 2 need you
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    Bots 4                     │   choose a bot
-   [H] hello ?         2m ago │     archive
-       ? Ship the release?    │     digest
-                              │   ❯ hello
-    D  digest ?        9m ago │     nightly-report
-       ? Which channel?       │
+   Needs you 2                │     archive
+    ? hello            2m ago │     digest
+      Needs you · Ship the r… │     hello
+    ? digest           9m ago │     nightly-report
+      Needs you · Which chan… │
                               │     The bot you pick is the default bot of its own conversation.
-    N  nightly-report ●       │
-       ● Run failed 4m ago    │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │
                               │
-    A  archive                │
-       Run ended 1h ago       │
+   ▸ Done 1                   │
                               │
                               │
                               │
@@ -1084,7 +1084,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Ctrl+D exit                                                         read 0s ago
+ ↑↓ select   Enter choose   Esc close   Ctrl+D exit
 ```
 
 ---

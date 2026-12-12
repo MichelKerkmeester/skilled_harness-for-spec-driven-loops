@@ -37,10 +37,11 @@ mod attention_tests;
 use crate::ids::{EpochMs, Surface, Tab};
 use crate::keys::{self, Action, Context, Key};
 use crate::layout::chat::{chat_max_scroll, viewer_max};
+use crate::screens::bot_panel::Hit;
 use crate::state::{
     activity_keys, cond, context_stack, detail_open, filtered_view, first_run, history_preview,
     inbox_keys, routine_keys, selected_row, ChatMode, Effect, ExitHint, HistorySearch, Msg,
-    NoticeKey, PickerRow, Size, State, Toast, TranscriptSearch, EXIT_HINT_MS, TOAST_MS,
+    NoticeKey, PickerRow, Size, State, Toast, TranscriptSearch, Zone, EXIT_HINT_MS, TOAST_MS,
 };
 use crate::text::draft::{byte_at, draft_byte, line_end};
 
@@ -445,6 +446,13 @@ pub fn on_key(state: &mut State, key: Key) -> Vec<Effect> {
     if !matches!(action, Some(Action::NextBot | Action::PrevBot)) {
         state.held_rank.clear();
     }
+    // A step through the bots hands the keys to the panel, and any other bound key gives them back
+    // to the pane, so only one zone draws its picked row on the band.
+    match action {
+        Some(Action::NextBot | Action::PrevBot) => state.zone = Zone::Panel,
+        Some(_) => state.zone = Zone::Pane,
+        None => {}
+    }
     match action {
         Some(action) => apply(state, action),
         None => Vec::new(),
@@ -492,8 +500,8 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
     }
 }
 
-/// A left click: on a footer key hint it runs that key, on the tab bar it selects the tab under the
-/// pointer, as its Alt key does, and on a list row it selects that row, as the arrow keys would.
+/// A left click: on a footer key hint it runs that key, on the bots panel it shows a bot or folds a
+/// quiet group, and on a list row it selects that row, as the arrow keys would.
 ///
 /// A click counts only where the tab keys bind, so an open panel, prompt or detail keeps the keys,
 /// and only under `--mouse`, as the wheel.
@@ -501,9 +509,14 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     if !state.mouse {
         return Vec::new();
     }
-    // A click anywhere but on a bot's line ends a walk through the column, as a key does.
-    if sidebar_bot_at(state, column, row).is_none() {
+    // A click anywhere but on a bot's line ends a walk through the column, as a key does, and a
+    // click outside the panel gives the keys back to the pane.
+    let on_panel = panel_hit_at(state, column, row);
+    if !matches!(on_panel, Some(Hit::Bot(_))) {
         state.held_rank.clear();
+    }
+    if on_panel.is_none() {
+        state.zone = Zone::Pane;
     }
     // A key hint on the footer runs its key in whatever context the footer draws, so a click on
     // `Esc close` closes the open panel as `Esc` would.
@@ -536,10 +549,25 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
         && state.overlay.is_none()
         && state.rename.is_none()
         && !state.chat_detail;
-    // A bot's line in the bots column shows that bot, on the Chat tab and on every list.
+    // A bot's line in the bots panel shows that bot, on the Chat tab and on every list, and a
+    // quiet group's heading folds or opens the group. Either hands the keys to the panel.
     if bare && row != 0 && !state.too_small() {
-        if let Some(bot) = sidebar_bot_at(state, column, row) {
-            return show_bot(state, &bot);
+        match on_panel {
+            Some(Hit::Bot(bot)) => {
+                state.zone = Zone::Panel;
+                return show_bot(state, &bot);
+            }
+            Some(Hit::Group(group)) => {
+                state.zone = Zone::Panel;
+                match state.panel_open.iter().position(|open| *open == group) {
+                    Some(at) => {
+                        state.panel_open.remove(at);
+                    }
+                    None => state.panel_open.push(group),
+                }
+                return Vec::new();
+            }
+            None => {}
         }
     }
     if bare && row != 0 && !state.too_small() {
@@ -548,31 +576,20 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
         }
     }
     let stack = context_stack(state);
-    // A focused composer keeps its draft across a tab change, as its `Alt` keys show, so the tab
-    // bar takes a click there too.
-    let typing = stack.first() == Some(&Context::Chat) && state.chat_view.mode == ChatMode::Typing;
-    if typing && row == 0 {
-        return match crate::components::tab_bar::tab_at(state, state.size.cols, column) {
-            Some(tab) => on_shell_action(state, Action::SelectTab(tab)),
-            None => Vec::new(),
-        };
-    }
     if !matches!(stack.first(), Some(Context::Main | Context::Inbox)) {
         return Vec::new();
     }
+    // The header line holds counts and no targets, so a click on it does nothing.
     if row != 0 {
         click_row(state, column, row);
-        return Vec::new();
     }
-    match crate::components::tab_bar::tab_at(state, state.size.cols, column) {
-        Some(tab) => on_shell_action(state, Action::SelectTab(tab)),
-        None => Vec::new(),
-    }
+    Vec::new()
 }
 
-/// The bot whose line in the bots column sits under a cell, absent off the column's text, on its
-/// blanks and on its overflow line.
-fn sidebar_bot_at(state: &State, column: u16, row: u16) -> Option<String> {
+/// What the bots panel holds under a cell: a bot's line or a quiet group's heading, absent off the
+/// panel's text, on its blanks, its open headings and its count lines. It reads the same rows the
+/// draw lays out, so a click lands on what the eye sees there.
+fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
     let body = crate::layout::frame::state_bands(state).body;
     let pane = crate::layout::frame::split_body(body, state.column_width()).sidebar?;
     let rect = crate::layout::pane::inset(pane);
@@ -580,7 +597,7 @@ fn sidebar_bot_at(state: &State, column: u16, row: u16) -> Option<String> {
         return None;
     }
     let (rows, index) = (usize::from(rect.height), usize::from(row - rect.y));
-    crate::components::sidebar::bot_at(state, rows, index)
+    crate::screens::bot_panel::hit_at(state, rows, index)
 }
 
 /// The region a selection made from one cell is held in: the viewer's whole body while it is open,

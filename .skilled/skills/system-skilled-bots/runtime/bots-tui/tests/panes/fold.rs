@@ -55,8 +55,8 @@ fn the_quiet_groups_draw_folded() {
     assert!(has(&drawn, "Needs you 2"), "{drawn:#?}");
     assert!(has(&drawn, "Failed 1"), "{drawn:#?}");
     let joined = drawn.join("\n");
-    assert!(joined.contains("\u{25d1} nightly-report"), "{joined}");
-    assert!(joined.contains("\u{25cf} nightly-report"), "{joined}");
+    assert!(joined.contains("\u{25d0} nightly-report"), "{joined}");
+    assert!(joined.contains("\u{2717} nightly-report"), "{joined}");
     for hidden in [
         "\u{25cc} digest",
         "\u{2713} hello",
@@ -133,9 +133,9 @@ fn failed_reason_lines_fold_the_quiet_groups_before_the_tail_is_clipped() {
     let joined = drawn.join("\n");
     assert!(has(&drawn, "▸ Scheduled 1"), "{drawn:#?}");
     assert!(has(&drawn, "▸ Done 4"), "{drawn:#?}");
-    assert!(joined.contains("● helper"), "{joined}");
+    assert!(joined.contains("✗ helper"), "{joined}");
     assert!(joined.contains("timeout · environment"), "{joined}");
-    assert!(joined.contains("● zeta"), "{joined}");
+    assert!(joined.contains("✗ zeta"), "{joined}");
     assert!(joined.contains("stopped · operator"), "{joined}");
 }
 
@@ -149,7 +149,7 @@ fn a_selected_heading_opens_its_group() {
         press(&mut state, Key::Down);
     }
     let drawn = lines(&state, 80, 34, boxed());
-    assert!(has(&drawn, "\u{276f} Scheduled 2"), "{drawn:#?}");
+    assert!(has(&drawn, "  Scheduled 2"), "{drawn:#?}");
     let joined = drawn.join("\n");
     assert!(joined.contains("\u{25cc} digest"), "{joined}");
     assert!(joined.contains("\u{25cc} nightly-report"), "{joined}");
@@ -160,7 +160,7 @@ fn a_selected_heading_opens_its_group() {
     assert!(
         drawn
             .iter()
-            .any(|line| line.starts_with("\u{276f} \u{25cc} digest")),
+            .any(|line| line.starts_with("  \u{25cc} digest")),
         "{drawn:#?}"
     );
 
@@ -169,7 +169,7 @@ fn a_selected_heading_opens_its_group() {
     press(&mut state, Key::Down);
     let drawn = lines(&state, 80, 34, boxed());
     assert!(has(&drawn, "\u{25b8} Scheduled 2"), "{drawn:#?}");
-    assert!(has(&drawn, "\u{276f} Done 1"), "{drawn:#?}");
+    assert!(has(&drawn, "  Done 1"), "{drawn:#?}");
     assert!(drawn.join("\n").contains("\u{2713} hello"), "{drawn:#?}");
 }
 
@@ -191,7 +191,7 @@ fn a_click_on_a_folded_heading_opens_it() {
         },
     );
     let drawn = lines(&state, 80, 34, boxed());
-    assert!(has(&drawn, "\u{276f} Done 1"), "{drawn:#?}");
+    assert!(has(&drawn, "  Done 1"), "{drawn:#?}");
     assert!(drawn.join("\n").contains("\u{2713} hello"), "{drawn:#?}");
 }
 

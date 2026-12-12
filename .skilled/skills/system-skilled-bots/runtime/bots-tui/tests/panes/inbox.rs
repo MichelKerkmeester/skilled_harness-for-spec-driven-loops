@@ -145,7 +145,7 @@ fn inbox_groups_draw_below_their_caption_in_order() {
     let buffer = draw_buffer(&state, 100, 30, boxed());
     let expected = [
         "Permission needed 1".to_string(),
-        with_age("\u{276f} ? Ship the release?", "2m ago"),
+        with_age("  ? Ship the release?", "2m ago"),
         "    hello".to_string(),
         "Waiting for you 1".to_string(),
         with_age("  ? Which channel?", "9m ago"),
@@ -207,7 +207,11 @@ fn answered_row_draws_its_outcome_word() {
 
     // A row that cannot be answered draws two blank columns in place of its mark, so the row's
     // weight and its place under the closed heading say what its state word used to.
-    assert_eq!(buffer[(FOCUS, 11)].symbol(), "\u{276f}");
+    assert_eq!(buffer[(FOCUS, 11)].symbol(), " ");
+    assert!(
+        buffer[(QUESTION, 11)].modifier.contains(Modifier::REVERSED),
+        "the picked row stands in reverse video"
+    );
     assert_eq!(buffer[(MARK, 11)].symbol(), " ");
     let row = row_text(&buffer, 11, 120);
     assert!(row.contains("Ship the release?"), "{row}");

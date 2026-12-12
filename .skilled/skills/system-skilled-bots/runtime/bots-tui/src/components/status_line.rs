@@ -373,12 +373,22 @@ mod tests {
         assert_eq!(status_text(&escaped, &look()), "bots: bad?[2Jvalue");
     }
 
-    /// The strip gives its right end to what waits, so the bar end names the read age in
-    /// the footer's ink, gives it back once nothing waits and the strip carries it again, and
-    /// drops it where it would cost a key.
+    /// The header gives its right end to a wait in another identity, so the bar end names the read
+    /// age in the footer's ink, gives it back once nothing waits there and the header carries it
+    /// again, and drops it where it would cost a key. A wait here reads in the header's counts and
+    /// leaves the age where it is.
     #[test]
     fn the_ruled_bar_end_carries_the_read_age_the_strip_gave_up() {
-        let state = with_open(state_read(vec![working("hello")], 31_000), 2);
+        let here = with_open(state_read(vec![working("hello")], 31_000), 2);
+        assert_eq!(bar_parts(&here, &look(), 100, None), Vec::new());
+        let mut state = state_read(vec![working("hello")], 31_000);
+        state.status.rows.checkout = Some(crate::model::CheckoutScope {
+            waiting_elsewhere: vec![crate::model::WaitingElsewhere {
+                identity: "other/one".to_string(),
+                waiting: 2,
+            }],
+            ..crate::model::CheckoutScope::default()
+        });
         let parts = bar_parts(&state, &look(), 100, None);
         assert_eq!(
             parts,

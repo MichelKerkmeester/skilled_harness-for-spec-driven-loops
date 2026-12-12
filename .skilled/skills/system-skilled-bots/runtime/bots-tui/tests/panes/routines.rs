@@ -68,10 +68,10 @@ fn routine_row_draws_bot_id_sentence_and_state() {
         drawn[2]
     );
 
-    // The name line: the focus mark, the marker of the last run and the bot id, with the start
-    // held at the list's right end.
+    // The name line: a blank where a focus mark once stood, the marker of the last run and the
+    // bot id, with the start held at the list's right end.
     let name = row(&drawn, 3);
-    assert!(name.starts_with(" \u{276f} \u{2713} digest"), "{name}");
+    assert!(name.starts_with("   \u{2713} digest"), "{name}");
     assert!(name.ends_with("every 6h"), "{name}");
     assert_eq!(name.chars().count(), 75, "{name}");
     assert_eq!(row(&drawn, 4), "     tell \u{b7} until the digest is sent");
@@ -95,7 +95,7 @@ fn routine_row_draws_bot_id_sentence_and_state() {
     land(&mut state, Payload::Routines(vec![startless_routine()]));
     let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let name = row(&drawn, 3);
-    assert!(name.starts_with(" \u{276f} \u{21bb} digest"), "{name}");
+    assert!(name.starts_with("   \u{21bb} digest"), "{name}");
     assert!(name.ends_with('-'), "{name}");
 }
 
@@ -127,7 +127,7 @@ fn two_routines_at_92x12_draw_one_whole_routine_and_the_next_started() {
         drawn[1]
     );
     let name = row(&drawn, 2);
-    assert!(name.starts_with(" \u{276f} \u{2713} digest"), "{name}");
+    assert!(name.starts_with("   \u{2713} digest"), "{name}");
     assert!(name.ends_with("every 6h"), "{name}");
     assert_eq!(name.chars().count(), 87, "{name}");
     assert_eq!(row(&drawn, 3), "     tell \u{b7} until the digest is sent");
@@ -136,7 +136,7 @@ fn two_routines_at_92x12_draw_one_whole_routine_and_the_next_started() {
     assert_eq!(row(&drawn, 6), "", "a blank row parts the two routines");
 
     let second = row(&drawn, 7);
-    assert!(second.starts_with("   \u{25cf} nightly-report"), "{second}");
+    assert!(second.starts_with("   \u{2717} nightly-report"), "{second}");
     assert!(second.ends_with("daily 02:00"), "{second}");
     assert_eq!(row(&drawn, 8), "     act \u{b7} until the report is filed");
 }

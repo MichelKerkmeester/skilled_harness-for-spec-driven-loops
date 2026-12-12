@@ -18,8 +18,6 @@ mod column;
 mod common;
 #[path = "panes/dl_04.rs"]
 mod dl_04;
-#[path = "panes/dl_05.rs"]
-mod dl_05;
 #[path = "panes/dl_07.rs"]
 mod dl_07;
 #[path = "panes/dl_08.rs"]
@@ -42,6 +40,8 @@ mod fold;
 mod inbox;
 #[path = "panes/markers.rs"]
 mod markers;
+#[path = "panes/panel.rs"]
+mod panel;
 #[path = "panes/reorder.rs"]
 mod reorder;
 #[path = "panes/routines.rs"]
@@ -189,20 +189,17 @@ fn status_row_at(rows: u16) -> usize {
     usize::from(rows).saturating_sub(1)
 }
 
-/// The top bar, the header flag and the chat composer all stay drawn at every size.
+/// The header line, the header flag and the chat composer all stay drawn at every size.
 #[test]
 fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
     for (cols, rows) in SIZES {
         let size = format!("{cols}x{rows}");
-        for (tab, label) in TAB_LABELS {
+        for (tab, _) in TAB_LABELS {
             let state = base(cols, rows, tab);
             let drawn = draw_frame(&state, cols, rows, Options::default());
-            // The ruled strip's full form names a tab by its word alone, so the word is the part
-            // every form keeps.
-            let word = label.split_once(' ').map_or(label, |(_, word)| word);
             assert!(
-                drawn[0].contains(word),
-                "the top bar hides {label} at {size} on the {tab:?} tab: {:?}",
+                drawn[0].starts_with(" bots"),
+                "the header line hides its brand at {size} on the {tab:?} tab: {:?}",
                 drawn[0]
             );
         }
@@ -229,8 +226,8 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
         );
         if bar.ends_with("status failed") {
             assert!(
-                bar.contains("Activity"),
-                "the bar drops the tabs beside the flag at {size}: {bar:?}"
+                bar.starts_with(" bots"),
+                "the bar drops the brand beside the flag at {size}: {bar:?}"
             );
         }
     }
@@ -526,7 +523,7 @@ fn status_row(state: &State, cols: u16, rows: u16) -> String {
     row_at(&cells, rows.saturating_sub(1), cols)
 }
 
-/// The tab strip, whose right end names how old the screen's read is.
+/// The header line, whose right end names how old the screen's read is.
 fn strip_row(state: &State, cols: u16, rows: u16) -> String {
     let cells = drawn_cells(state, cols, rows, &Options::default());
     row_at(&cells, 0, cols)
@@ -574,11 +571,10 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
     }
 }
 
-/// On the dark page the active tab stands on a soft grey pill in the text's own ink and bold, a
-/// blank on each side of its word, and no other cell of the strip but the Inbox badge carries a
-/// fill.
+/// On the dark page the header line stands on the page itself: its brand in bold, its counts in
+/// the inks of their states and no fill under any of its cells.
 #[test]
-fn vr_03_the_dark_active_tab_stands_on_a_pill() {
+fn vr_03_the_header_line_stands_on_the_page() {
     let state = frame_state("Shell, Activity tab, rows", 140, 40);
     let colour = Options {
         tier: Tier::Rgb,
@@ -586,23 +582,18 @@ fn vr_03_the_dark_active_tab_stands_on_a_pill() {
     };
     let cells = drawn_cells(&state, 140, 40, &colour);
     let top = row_at(&cells, 0, 140);
-    let word = column_of(&top, "Activity");
-    let pill = Color::Rgb(0x40, 0x3e, 0x3d);
-    for x in word - 1..word + 9 {
-        assert_eq!(cells[(x, 0)].bg, pill, "column {x}");
-    }
-    for x in word..word + 8 {
-        assert_eq!(cells[(x, 0)].fg, Color::Rgb(0xf0, 0xf0, 0xf0), "column {x}");
+    assert!(top.starts_with(" bots  ? 2 need you"), "{top:?}");
+    for x in 1..5 {
         assert!(
             cells[(x, 0)].modifier.contains(Modifier::BOLD),
             "column {x}"
         );
     }
-    let badge = Color::Rgb(0xd7, 0x77, 0x57);
-    for x in (0..140).filter(|x| *x + 1 < word || *x > word + 8) {
-        assert!(
-            [Color::Reset, badge].contains(&cells[(x, 0)].bg),
-            "a fill on the strip at column {x}"
+    for x in 0..140 {
+        assert_eq!(
+            cells[(x, 0)].bg,
+            Color::Reset,
+            "a fill on the header at column {x}"
         );
     }
 }
@@ -628,27 +619,27 @@ fn vr_04_the_activity_title_holds_the_counts_the_bar_drops() {
     assert!(!row.contains("working"), "{row:?}");
 }
 
-/// While anything waits on you the strip gives its right end to it, and the status bar names the
-/// age of the screen's read at its right end, after every key it draws, so a read past the
-/// freshness window says how old it is rather than leaving the counts to stand for now.
+/// The header line counts what waits on the left and names the age of the screen's read at its
+/// right end, so a read past the freshness window says how old it is rather than leaving the
+/// counts to stand for now, and the status bar keeps its keys.
 #[test]
-fn vr_04_the_strip_gives_the_age_of_an_old_activity_read() {
+fn vr_04_the_header_gives_the_age_of_an_old_activity_read() {
     let mut state = landed_state(100, 30, Tab::Activity);
     let at = state.activity.last_ok_at.expect("the activity read landed");
 
     let row = strip_row(&state, 100, 30);
-    assert!(row.trim_end().ends_with("? 2 need you"), "{row:?}");
-    assert!(!row.contains("read"), "{row:?}");
-    let row = status_row(&state, 100, 30);
+    assert!(row.starts_with(" bots  ? 2 need you"), "{row:?}");
     assert!(row.trim_end().ends_with("read 0s ago"), "{row:?}");
+    let row = status_row(&state, 100, 30);
+    assert!(!row.contains("read"), "{row:?}");
     assert!(row.contains("Ctrl+D exit"), "{row:?}");
 
     state.now = at + 31_000;
-    let row = status_row(&state, 100, 30);
+    let row = strip_row(&state, 100, 30);
     assert!(row.trim_end().ends_with("read 31s ago"), "{row:?}");
 
     state.now = at + 29_000;
-    let row = status_row(&state, 100, 30);
+    let row = strip_row(&state, 100, 30);
     assert!(row.trim_end().ends_with("read 29s ago"), "{row:?}");
 }
 
@@ -666,11 +657,11 @@ fn assert_role(buffer: &Buffer, (x, y): (u16, u16), style: Style) {
     );
 }
 
-/// The selected row is named by its focus mark and by the weight of its name alone, so a reader
-/// finds the cursor with no colour and no reverse video, while the heading over the rows stays
-/// muted and every age ends on the list's last column.
+/// At sixteen colours the selected row is named by reverse video and by the weight of its name,
+/// with no mark in front of it, so a reader finds the cursor with no colour to spend on a band,
+/// while the heading over the rows stays muted and every age ends on the list's last column.
 #[test]
-fn vr_06_selected_row_reads_by_its_mark_not_reverse_video() {
+fn vr_06_selected_row_reads_by_reverse_video_not_a_mark() {
     let (cols, rows) = (80u16, 24u16);
     let state = frame_state("Shell, Activity tab, rows", cols, rows);
     let cells = drawn_cells(&state, cols, rows, &Options::default());
@@ -678,36 +669,42 @@ fn vr_06_selected_row_reads_by_its_mark_not_reverse_video() {
     let look = Look::new(&SHEET, Tier::C16, false, false);
     let meta = look.role(|roles| roles.row_meta);
 
-    // No cell of the body spends a background on the cursor, so the row reads on a terminal that
-    // draws reverse video as nothing at all.
+    // No row of the body draws the old focus mark, so the cursor is never a glyph to read past.
     for y in body.top()..body.bottom() {
-        for x in 0..cols {
-            assert!(
-                !cells[(x, y)].modifier.contains(Modifier::REVERSED),
-                "the body keeps reverse video at ({x},{y}): {:?}",
-                row_at(&cells, y, cols)
-            );
-        }
+        assert!(
+            !row_at(&cells, y, cols).contains('\u{276f}'),
+            "the body draws a focus mark: {:?}",
+            row_at(&cells, y, cols)
+        );
     }
 
-    let marked: Vec<u16> = (body.top()..body.bottom())
-        .filter(|y| row_at(&cells, *y, cols).contains('\u{276f}'))
+    // The list's own rows end at the rule over the detail stacked under it.
+    let list_rect = bots_tui::layout::pane::geometry(
+        bots_tui::layout::frame::body_rect(&state),
+        bots_tui::layout::pane::list_kind(&state),
+    )
+    .list;
+    let marked: Vec<u16> = (list_rect.top()..list_rect.bottom())
+        .filter(|y| {
+            (0..cols).any(|x| {
+                cells[(x, *y)].modifier.contains(Modifier::REVERSED)
+                    && cells[(x, *y)].symbol().chars().any(char::is_alphanumeric)
+            })
+        })
         .collect();
     assert_eq!(
         marked.len(),
         1,
-        "one body row carries the focus mark: {marked:?}"
+        "one list row stands in reverse video: {marked:?}"
     );
     let selected = marked[0];
     let row = row_at(&cells, selected, cols);
+    let name = column_of(&row, "hello");
     assert!(
-        in_pane(&row).trim_start().starts_with('\u{276f}'),
-        "the selected row starts with its mark: {row:?}"
-    );
-    let focus = column_of(&row, "\u{276f}");
-    assert!(
-        cells[(focus, selected)].modifier.contains(Modifier::BOLD),
-        "the focus mark draws in no weight at column {focus}: {row:?}"
+        cells[(name, selected)]
+            .modifier
+            .contains(Modifier::REVERSED),
+        "the selected name is not in reverse video: {row:?}"
     );
 
     // The weight names the selected row alone, so every cell of a bot's name is bold on the
@@ -1462,7 +1459,7 @@ fn vr_10_panels_dock_to_the_bottom_and_fit_their_content() {
     line_row(&drawn, "  Re-run: bots answer 7c1e9a40 -- text approve");
     let status = drawn[23].trim_end();
     assert!(
-        status.contains("\u{25cf} bots: answer-not-approver"),
+        status.contains("\u{2717} bots: answer-not-approver"),
         "the status row drops the failure: {status:?}"
     );
     assert!(
@@ -1734,7 +1731,7 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
     assert!(
         drawn
             .iter()
-            .any(|row| row.contains("\u{25cf} digest failed")),
+            .any(|row| row.contains("\u{2717} digest failed")),
         "the row names the run that failed: {drawn:#?}"
     );
 
@@ -1837,7 +1834,7 @@ fn tx_08_a_failed_run_draws_its_mark_in_the_failed_role() {
         .find(|y| row_at(&cells, *y, 80).contains("hello failed"))
         .expect("the failed run is named");
     let drawn_row = row_at(&cells, y, 80);
-    let mark_x = column_of(&drawn_row, "\u{25cf}");
+    let mark_x = column_of(&drawn_row, "\u{2717}");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
     assert_role(
@@ -1889,14 +1886,14 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
     );
     let cells = drawn_cells(&state, 80, 24, &Options::default());
     let y = (0..24)
-        .find(|y| row_at(&cells, *y, 80).contains("\u{25cf} digest failed +2"))
+        .find(|y| row_at(&cells, *y, 80).contains("\u{2717} digest failed +2"))
         .unwrap_or_else(|| {
             let rows: Vec<String> = (0..24).map(|y| row_at(&cells, y, 80)).collect();
             panic!("the failure does not lead the line: {rows:#?}")
         });
     let drawn_row = row_at(&cells, y, 80);
     assert!(!drawn_row.contains("hello done"), "{drawn_row}");
-    let mark_x = column_of(&drawn_row, "\u{25cf}");
+    let mark_x = column_of(&drawn_row, "\u{2717}");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
     assert_role(
@@ -1929,7 +1926,7 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
     let rows: Vec<String> = (0..24).map(|y| row_at(&cells, y, 80)).collect();
     assert!(
         rows.iter()
-            .any(|line| line.contains("\u{25cf} digest failed +3")),
+            .any(|line| line.contains("\u{2717} digest failed +3")),
         "the first failed run does not lead the line: {rows:#?}"
     );
 }
@@ -1997,10 +1994,10 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
     let (cells, rows) = rows_of(&state);
     let y = rows
         .iter()
-        .position(|row| row.contains("\u{25cf} digest failed +1"))
+        .position(|row| row.contains("\u{2717} digest failed +1"))
         .unwrap_or_else(|| panic!("the failure did not hold the line: {rows:#?}"));
     assert!(!rows[y].contains("hello done"), "{}", rows[y]);
-    let mark_x = column_of(&rows[y], "\u{25cf}");
+    let mark_x = column_of(&rows[y], "\u{2717}");
     let y = u16::try_from(y).expect("a row of the frame");
     let look = Look::new(&SHEET, Tier::C16, false, false);
     assert_role(&cells, (mark_x, y), look.role(|roles| roles.mark_failed));
@@ -2056,7 +2053,7 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
     let (_, rows) = rows_of(&state);
     assert!(
         rows.iter()
-            .any(|row| row.contains("\u{25cf} weekly failed")),
+            .any(|row| row.contains("\u{2717} weekly failed")),
         "the newer failure does not lead: {rows:#?}"
     );
     assert!(

@@ -91,6 +91,7 @@ pub fn surface_of(payload: &Payload) -> Surface {
         Payload::Routines(_) => Surface::Routines,
         Payload::Chat(_) => Surface::Chat,
         Payload::Conversations(_) => Surface::Chat,
+        Payload::Board(_) => Surface::Board,
     }
 }
 
@@ -102,6 +103,7 @@ pub fn bump(state: &mut State, surface: Surface) -> u64 {
         Surface::Inbox => &mut state.inbox.generation,
         Surface::Routines => &mut state.routines.generation,
         Surface::Chat => &mut state.chat.generation,
+        Surface::Board => &mut state.board.generation,
     };
     *generation += 1;
     *generation
@@ -142,6 +144,7 @@ pub fn fail(state: &mut State, surface: Surface) {
         Surface::Inbox => "inbox",
         Surface::Routines => "routines",
         Surface::Chat => "chat --transcript",
+        Surface::Board => "list",
     };
     let generation = bump(state, surface);
     on_fetched(
@@ -349,6 +352,28 @@ pub fn draw_frame(state: &State, cols: u16, rows: u16, opts: Options) -> Vec<Str
         .expect("the frame draws");
     let buffer = terminal.backend().buffer();
     (0..rows)
+        .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
+        .collect()
+}
+
+/// Draws the whole shell at one size and returns the rows whose words stand in reverse video,
+/// which is how sixteen colours and mono mark the picked row where no band can draw. A state glyph
+/// on its own chip is reversed too, so only a reversed letter or digit counts.
+pub fn reversed_rows(state: &State, cols: u16, rows: u16, opts: Options) -> Vec<String> {
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    terminal
+        .draw(|frame| screens::draw(frame, state, &opts))
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    (0..rows)
+        .filter(|y| {
+            (0..cols).any(|x| {
+                let cell = &buffer[(x, *y)];
+                cell.modifier.contains(ratatui::style::Modifier::REVERSED)
+                    && cell.symbol().chars().any(char::is_alphanumeric)
+            })
+        })
         .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
         .collect()
 }

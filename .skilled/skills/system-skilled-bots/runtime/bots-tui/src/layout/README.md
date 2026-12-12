@@ -56,7 +56,7 @@ layout/
 
 | Band | Where it sits |
 |---|---|
-| `top` | The first row, the tab strip. |
+| `top` | The first row, the header line. |
 | `body` | Every row between the strip and the status bar, `area.height - CHROME_ROWS` rows tall, and `CHROME_ROWS` is 2. |
 | `footer` | The last row, the status bar. |
 

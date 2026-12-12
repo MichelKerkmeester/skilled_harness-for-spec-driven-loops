@@ -69,7 +69,8 @@ fn panes_draw_the_ascii_markers() {
         let row = 4 + 3 * i;
         assert_eq!(cell(&drawn[row], MARKER_COLUMN), *mark, "row {row}");
     }
-    assert!(in_pane(&drawn[4]).starts_with(" > "), "{}", drawn[4]);
+    // Sixteen colours mark the picked row in reverse video, so the ASCII frame draws no `>` there.
+    assert!(in_pane(&drawn[4]).starts_with("   * "), "{}", drawn[4]);
 }
 
 /// The scheduled, recurring and unknown states keep their own glyph, and an empty state reads

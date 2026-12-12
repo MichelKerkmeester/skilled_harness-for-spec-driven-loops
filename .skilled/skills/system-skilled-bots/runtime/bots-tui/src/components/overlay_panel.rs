@@ -564,8 +564,8 @@ mod tests {
         }
     }
 
-    /// With a panel open the list behind it keeps the weight its selection gave it and loses the
-    /// focus mark, so the only mark on the screen is the one the panel's own list draws.
+    /// With a panel open the list behind it keeps the weight its selection gave it and loses its
+    /// reverse video, so the only mark on the screen is the one the panel's own list draws.
     #[test]
     fn the_list_behind_the_panel_loses_its_mark() {
         let item = hello_item();
@@ -587,15 +587,38 @@ mod tests {
             !drawn.iter().any(|row| row.contains('\u{276f}')),
             "{drawn:?}"
         );
+        // Sixteen colours mark the picked row in reverse video, which the panel takes away too.
+        let reversed = |state: &State| -> bool {
+            let mut terminal =
+                Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
+            terminal
+                .draw(|frame| crate::screens::draw(frame, state, &Options::default()))
+                .expect("the frame draws");
+            let buffer = terminal.backend().buffer();
+            let y = (0..24)
+                .find(|y| {
+                    (0..80)
+                        .map(|x| buffer[(x, *y)].symbol())
+                        .collect::<String>()
+                        .starts_with("     ? Ship the release?")
+                })
+                .expect("the list row draws");
+            buffer[(7, y)]
+                .modifier
+                .contains(ratatui::style::Modifier::REVERSED)
+        };
+        assert!(!reversed(&state));
 
         state.overlay = None;
         let drawn = rows_with(&state, 80, 24);
         assert!(
             drawn
                 .iter()
-                .any(|row| row.starts_with("   \u{276f} ? Ship the release?")),
+                .any(|row| row.starts_with("     ? Ship the release?")),
             "{drawn:?}"
         );
+        assert!(!drawn.iter().any(|row| row.contains('\u{276f}')));
+        assert!(reversed(&state));
     }
 
     /// A pane too short for the whole panel keeps the leanest shape and pages the rest, and the

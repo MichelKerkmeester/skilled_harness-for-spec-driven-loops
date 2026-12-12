@@ -65,8 +65,6 @@ pub mod sidebar;
 pub mod status_line;
 /// The marker glyph a run state draws and the colour it draws in.
 pub mod status_mark;
-/// The tab bar.
-pub mod tab_bar;
 /// The line drawn below the size floor.
 pub mod too_small;
 /// The transcript turn: its label line and its text line.

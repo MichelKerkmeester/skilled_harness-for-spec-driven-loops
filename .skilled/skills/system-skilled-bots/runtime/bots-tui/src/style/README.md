@@ -16,7 +16,7 @@ version: 1.0.0.2
 
 `style/` decides how bots-ui looks. `sheet.rs` holds every value the screen draws with, one line per entry, and `look.rs` holds the types behind those entries and the resolver that turns a role into a ratatui `Style`. A component takes a `Look` and names a role or a key, so the value is decided here and nowhere else.
 
-The sheet has seven parts: 26 inks, 63 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it, and two glyphs, `bot` and `branch`, are Nerd Font icons alone. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
+The sheet has seven parts: 22 inks, 59 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it, and two glyphs, `bot` and `branch`, are Nerd Font icons alone. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
 There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and matches Claude Code 2.1.346's dark theme element for element: its inactive grey (246, `#999999`) for every quiet ink, hint and footer label, its periwinkle (147, `#b1b9f9`) for the accent and for what waits on you, Claude orange (173, `#d77757`) for a run at work and its verb alone, its error pink (204) for a failure and its warning amber (214) for a stale reading. It draws a ruled frame with no boxes: grey `#888888` rules, bold white pane titles and no chip behind the active tab. Its two fills are the band behind the picked row, `#2a2726`, and the `#373737` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
@@ -39,7 +39,7 @@ See the result in every component:
 cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery -- --nocapture
 ```
 
-The run prints all 36 components in all 161 states with colour, and writes the same frames under the target folder so two runs can be compared.
+The run prints all 34 components in all 153 states with colour, and writes the same frames under the target folder so two runs can be compared.
 
 ### 2.2 A weight
 
@@ -112,7 +112,7 @@ A value is a terminal word such as `CYAN`, `DEFAULT` for the reader's own foregr
 
 `word` and `idx` set all three tiers to the same value, and `hex` sets all three to a 24-bit value, so a tier that cannot take truecolor receives that value and the terminal decides what to draw. `tiers(c16, c256, rgb)` is the builder for a colour that must differ per tier.
 
-There are 26 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Two are left from the active tab's chip, `tab_ink` and `tab_fill`, which the ruled page never draws. Three carry the ruled frame: `rule` for the screen's rules, the pane rules and the column between two panes, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. The last five are `faint`, `failed_dot`, `badge`, `badge_ink` and `hover`.
+There are 22 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Three carry the ruled frame: `rule` for the screen's rules, the pane rules and the column between two panes, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. The last three are `faint`, `failed_dot` and `hover`.
 
 ### 3.2 Roles
 
@@ -127,7 +127,7 @@ The 16-colour weights exist because a colour alone cannot carry a meaning at tha
 
 ### 3.3 Surfaces
 
-A surface is a plane a part draws on. There are four: the frame's chrome, a raised docked panel, a row or run of cells the operator picked out and an open ask. The tab strip and the status bar draw on the page, every list pane stands on the page inside its rule, and the chat pane stands open on the page with no rule. The sheet holds a surface pair for chrome, raised and selection, a fill and the inks chosen against it, because a fill changes what every ink over it can hold. The ask draws through the chrome pair. The ruled page lifts no plane but the picked row's band: `Look::fill` returns a fill for the selection surface alone, so the page draws no raised or ask fill.
+A surface is a plane a part draws on. There are four: the frame's chrome, a raised docked panel, a row or run of cells the operator picked out and an open ask. The header line and the status bar draw on the page, every list pane stands on the page inside its rule, and the chat pane stands open on the page with no rule. The sheet holds a surface pair for chrome, raised and selection, a fill and the inks chosen against it, because a fill changes what every ink over it can hold. The ask draws through the chrome pair. The ruled page lifts no plane but the picked row's band: `Look::fill` returns a fill for the selection surface alone, so the page draws no raised or ask fill.
 
 A part names the plane and never a colour. `Look::on(surface)` returns the look scoped to that plane, and a role drawn under it takes the pair's fill behind it and the pair's ink for every ink that carries a meaning, so a state keeps its contrast on any fill. The inks that are the sheet's own art, such as a tile's letter or a code span, keep their sheet ink, and a role that names its own background keeps it. A later `on` replaces an earlier one, so the innermost plane a part is drawn on decides the fill under it.
 
@@ -177,9 +177,9 @@ A sentence, a label and a key label stay in the file that holds them. A glyph in
 |---|---|---|
 | `MIN_COLS` | 24 | The narrowest frame the shell draws. |
 | `MIN_ROWS` | 8 | The shortest frame the shell draws. |
-| `CHROME_ROWS` | 2 | The rows the two bands around the body take, the tab strip and the status bar. |
+| `CHROME_ROWS` | 2 | The rows the two bands around the body take, the header line and the status bar. |
 | `BODY_MARGIN` | 1 | The page columns at each side of the body, so a pane's rule never sits on the terminal's edge. |
-| `TITLE_ROW_FROM_ROWS` | 24 | The frame rows from which each pane takes a title row under the rule beneath the tab strip, rather than its title on that rule. |
+| `TITLE_ROW_FROM_ROWS` | 24 | The frame rows from which each pane takes a title row under the rule beneath the header line, rather than its title on that rule. |
 | `RULED_SIDEBAR_FROM` | 100 | The width from which the frame draws the bots column beside the pane. |
 | `RULED_SIDEBAR_MIN` | 25 | The fewest columns the bots column takes, its rule included. |
 | `RULED_SIDEBAR_MAX` | 40 | The most columns the bots column takes, its rule included; between the two it takes a quarter of the frame. |

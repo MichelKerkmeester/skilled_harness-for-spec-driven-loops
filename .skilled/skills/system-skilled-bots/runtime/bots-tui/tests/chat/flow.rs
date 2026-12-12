@@ -319,10 +319,10 @@ fn worker_reads_go_on_while_a_send_is_out() {
     assert_eq!(app.state.status.last_ok_at, Some(now()));
     assert!(app.state.chat_view.sending.is_some());
     let bar = &draw_frame(&app.state, 80, 24)[0];
-    // The ruled strip counts at its right end what the read that landed while the send was out
-    // says waits on you, and a bar full of keys leaves the read's age to the strip's count.
+    // The header line counts what the read that landed while the send was out says waits on
+    // you, and names that read's age at its right end.
     assert!(
-        bar.trim_end().ends_with("? 2 need you"),
+        bar.starts_with(" bots  ? 2 need you") && bar.trim_end().ends_with("read 0s ago"),
         "the bar does not name the landed read: {bar}"
     );
 
@@ -340,7 +340,7 @@ fn worker_reads_go_on_while_a_send_is_out() {
     );
     let bar = &draw_frame(&app.state, 80, 24)[0];
     assert!(
-        bar.trim_end().ends_with("? 2 need you"),
+        bar.starts_with(" bots  ? 2 need you") && bar.trim_end().ends_with("read 0s ago"),
         "the bar drops the count of the newest read: {bar}"
     );
 

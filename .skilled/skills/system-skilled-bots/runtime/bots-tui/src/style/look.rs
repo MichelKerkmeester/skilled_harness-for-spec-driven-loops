@@ -113,10 +113,6 @@ pub enum Ink {
     Literal,
     /// A line a highlighted diff adds.
     Added,
-    /// The words of the active tab on its chip.
-    TabInk,
-    /// The grey chip behind the active tab.
-    TabFill,
     /// The grey of a rule that frames the screen and parts its panes.
     Rule,
     /// The faint grey of a dashed rule inside a prompt.
@@ -127,10 +123,6 @@ pub enum Ink {
     Faint,
     /// The dot in front of a failed run, a deeper red than the failed word beside it.
     FailedDot,
-    /// The solid fill of the count badge beside a tab.
-    Badge,
-    /// The words inside the count badge, chosen against its fill.
-    BadgeInk,
     /// The faint fill behind inline code.
     Hover,
 }
@@ -170,11 +162,6 @@ pub struct Inks {
     pub literal: Colour,
     /// A line a highlighted diff adds.
     pub added: Colour,
-    /// The words of the active tab on its chip, chosen against the chip's fill.
-    pub tab_ink: Colour,
-    /// The grey chip behind the active tab, which the 16-colour tier leaves to the terminal so
-    /// the tab draws in reverse there.
-    pub tab_fill: Colour,
     /// The grey of a rule that frames the screen and parts its panes.
     pub rule: Colour,
     /// The faint grey of a dashed rule inside a prompt, which sets the asked text apart from the
@@ -187,11 +174,6 @@ pub struct Inks {
     pub faint: Colour,
     /// The dot in front of a failed run.
     pub failed_dot: Colour,
-    /// The solid fill of the count badge beside a tab, which the 16-colour tier leaves to the
-    /// terminal so the count reads as bold coloured words there.
-    pub badge: Colour,
-    /// The words inside the count badge.
-    pub badge_ink: Colour,
     /// The faint fill behind inline code, none at the 16-colour tier.
     pub hover: Colour,
 }
@@ -269,14 +251,6 @@ pub struct Roles {
     pub flag_failed: Role,
     /// The header's warning that the readings are stale.
     pub flag_stale: Role,
-    /// A tab the frame is not showing.
-    pub tab: Role,
-    /// The tab the frame is showing.
-    pub tab_active: Role,
-    /// The active tab drawn as a solid grey chip on the tab strip.
-    pub tab_chip: Role,
-    /// The count of waiting items beside the Inbox tab.
-    pub tab_count: Role,
     /// The thin rounded rule around a pane that does not hold the keys.
     pub pane_rule: Role,
     /// The rule around the pane that holds the keys.
@@ -732,15 +706,11 @@ impl Inks {
             Ink::Keyword => self.keyword,
             Ink::Literal => self.literal,
             Ink::Added => self.added,
-            Ink::TabInk => self.tab_ink,
-            Ink::TabFill => self.tab_fill,
             Ink::Rule => self.rule,
             Ink::Dash => self.dash,
             Ink::Band => self.band,
             Ink::Faint => self.faint,
             Ink::FailedDot => self.failed_dot,
-            Ink::Badge => self.badge,
-            Ink::BadgeInk => self.badge_ink,
             Ink::Hover => self.hover,
         }
     }
@@ -885,8 +855,9 @@ impl Look {
         }
     }
 
-    /// The look a list behind an open panel draws with, where the selection surface draws no band,
-    /// so the selected row keeps its weight and its page inks and no fill marks it.
+    /// The look a list behind an open panel draws with, where the selection surface draws no band
+    /// and no reverse video stands in for one, so the selected row keeps its weight and its page
+    /// inks and no fill marks it.
     pub const fn held(self) -> Look {
         Look {
             sheet: self.sheet,
@@ -961,11 +932,17 @@ impl Look {
         !self.mono && !self.ascii && self.tier != Tier::C16
     }
 
-    /// The mark in front of the picked row. A look whose band marks the row draws a blank in its
-    /// place, so the band and the weight of the name alone say which row is picked; where
-    /// no band can draw, the mark stays, so the pick still reads with no colour.
+    /// Whether the picked row draws in reverse video, because the look holds no band to put
+    /// behind it: the 16-colour tier and mono.
+    pub fn reverses_selection(&self) -> bool {
+        self.mono || self.tier == Tier::C16
+    }
+
+    /// The mark in front of the picked row. A look whose band or reverse video marks the row
+    /// draws a blank in its place, so the row itself says which one is picked; only an ASCII
+    /// frame with colours but no band keeps the mark, because nothing else would say it there.
     pub fn focus_mark(&self) -> &'static str {
-        if self.bands_selection() {
+        if self.bands_selection() || self.reverses_selection() {
             return " ";
         }
         self.glyph(|glyphs| glyphs.focus_mark)
@@ -1007,7 +984,7 @@ impl Look {
 
     /// The style for one role.
     ///
-    /// The picker names the field, `|roles| roles.tab_active`, so no lookup by string exists and a
+    /// The picker names the field, `|roles| roles.row`, so no lookup by string exists and a
     /// role the sheet does not hold does not compile.
     pub fn role(&self, pick: impl Fn(&Roles) -> Role) -> Style {
         let role = pick(&self.sheet.roles);
@@ -1037,6 +1014,15 @@ impl Look {
             style = Style::new()
                 .add_modifier(role.weights)
                 .add_modifier(role.weights16);
+        }
+        // A list behind an open panel loses its reverse video along with its band, because the
+        // reverse is the band's stand-in where no band can draw, and only the panel's own list
+        // says where the keys act.
+        if self.held
+            && role.weights16.contains(Modifier::REVERSED)
+            && !role.weights.contains(Modifier::REVERSED)
+        {
+            style = style.remove_modifier(Modifier::REVERSED);
         }
         style
     }
@@ -1123,7 +1109,7 @@ mod tests {
     use crate::style::sheet::SHEET;
 
     /// Every ink, so a sweep can try each one without naming a role.
-    const INKS: [Ink; 21] = [
+    const INKS: [Ink; 19] = [
         Ink::Text,
         Ink::Dim,
         Ink::Accent,
@@ -1140,8 +1126,6 @@ mod tests {
         Ink::Keyword,
         Ink::Literal,
         Ink::Added,
-        Ink::TabInk,
-        Ink::TabFill,
         Ink::Rule,
         Ink::Dash,
         Ink::Band,
@@ -1386,7 +1370,7 @@ mod tests {
         }
 
         // Text: the page's near white at the two rich tiers and the terminal's own foreground at
-        // sixteen colours, and the active tab takes it in bold, never a colour.
+        // sixteen colours, and the brand takes it in bold, never a colour.
         for (tier, white) in [
             (Tier::C16, Color::Reset),
             (Tier::C256, Color::Indexed(255)),
@@ -1394,17 +1378,17 @@ mod tests {
         ] {
             let text = Look::new(&SHEET, tier, false, false).role(|r| r.row);
             assert_eq!(text.fg, Some(white), "text at {tier:?}");
-            let active = Look::new(&SHEET, tier, false, false).role(|r| r.tab_active);
-            assert_eq!(active.fg, Some(white), "active tab at {tier:?}");
+            let brand = Look::new(&SHEET, tier, false, false).role(|r| r.app_title);
+            assert_eq!(brand.fg, Some(white), "the brand at {tier:?}");
             assert!(
-                active.add_modifier.contains(Modifier::BOLD),
-                "the active tab loses its bold at {tier:?}"
+                brand.add_modifier.contains(Modifier::BOLD),
+                "the brand loses its bold at {tier:?}"
             );
         }
 
         // Glyphs: the Unicode mark a reader sees, then the ASCII one that stands in for it.
         for (ascii, glyphs) in [
-            (false, ["?", "◑", "◌", "⊘", "❯", "❯"]),
+            (false, ["?", "◐", "◌", "⊘", "❯", "❯"]),
             (true, ["!", "*", "o", "-", ">", ">"]),
         ] {
             let look = Look::new(&SHEET, Tier::C16, false, ascii);

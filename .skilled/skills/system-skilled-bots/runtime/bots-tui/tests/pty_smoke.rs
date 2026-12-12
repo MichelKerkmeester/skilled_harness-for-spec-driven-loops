@@ -48,8 +48,10 @@ const PHONE_LIMIT: Duration = Duration::from_secs(15);
 /// The clear a repaint asks the terminal for, which leaves every cell of the frame to draw again.
 const CLEAR: &[u8] = b"\x1b[2J";
 
-/// The character the selection mark is drawn with.
-const MARK: char = '❯';
+/// The character the screen reader appends to a row whose words stand in reverse video, which is
+/// how a frame with no colour marks the picked row. It lies past the grid's last column and in the
+/// private use area, so no drawn text can hold it.
+const MARK: char = '\u{e000}';
 
 /// The two ways the answer panel opens its first line, one for each shape an ask takes, with the
 /// facts that date it standing two spaces after the title where a group heading has a count.
@@ -347,6 +349,10 @@ fn screen(bytes: &[u8]) -> Vec<String> {
 fn screen_at(bytes: &[u8], cols: usize, rows: usize) -> Vec<String> {
     let text = String::from_utf8_lossy(bytes);
     let mut grid = vec![vec![' '; cols]; rows];
+    // Whether each cell's letter or digit was written in reverse video, the one style a frame
+    // with no colour marks the picked row by.
+    let mut reversed = vec![vec![false; cols]; rows];
+    let mut reverse = false;
     let mut row = 0usize;
     let mut col = 0usize;
     let mut chars = text.chars().peekable();
@@ -371,7 +377,9 @@ fn screen_at(bytes: &[u8], cols: usize, rows: usize) -> Vec<String> {
                         }
                         Some('J') if params == "2" => {
                             grid = vec![vec![' '; cols]; rows];
+                            reversed = vec![vec![false; cols]; rows];
                         }
+                        Some('m') => reverse = sgr_reverse(&params, reverse),
                         _ => {}
                     }
                 }
@@ -395,14 +403,47 @@ fn screen_at(bytes: &[u8], cols: usize, rows: usize) -> Vec<String> {
             ch => {
                 if row < rows && col < cols {
                     grid[row][col] = ch;
+                    reversed[row][col] = reverse && ch.is_alphanumeric();
                 }
                 col = col.saturating_add(1);
             }
         }
     }
     grid.into_iter()
-        .map(|line| line.into_iter().collect())
+        .zip(reversed)
+        .map(|(line, marks)| {
+            let mut text: String = line.into_iter().collect();
+            if marks.contains(&true) {
+                text.push(MARK);
+            }
+            text
+        })
         .collect()
+}
+
+/// Whether reverse video is on after one `CSI ... m`, read from its parameters in order: a reset
+/// turns it off, 7 on and 27 off, and the numbers an extended colour carries are skipped so a
+/// colour index of 7 is never read as reverse.
+fn sgr_reverse(params: &str, mut reverse: bool) -> bool {
+    let parts: Vec<&str> = params.split(';').collect();
+    let mut at = 0;
+    while at < parts.len() {
+        match parts[at] {
+            "" | "0" => reverse = false,
+            "7" => reverse = true,
+            "27" => reverse = false,
+            "38" | "48" | "58" => {
+                at += match parts.get(at + 1) {
+                    Some(&"5") => 2,
+                    Some(&"2") => 4,
+                    _ => 0,
+                };
+            }
+            _ => {}
+        }
+        at += 1;
+    }
+    reverse
 }
 
 /// Waits until some row of the drawn screen holds `text`, and returns the screen it found.
@@ -528,7 +569,7 @@ fn wait_screen_from(
 /// The bar draws the active tab's label in every form it takes, so the label is what a press of a
 /// tab key is read back by.
 fn wait_top_tab(output: &Arc<Mutex<Vec<u8>>>, tab: &str) -> Vec<String> {
-    let what = format!("the {tab} tab in the top bar");
+    let what = format!("the {tab} tab on the screen");
     wait_screen_from(
         output,
         0,
@@ -536,8 +577,21 @@ fn wait_top_tab(output: &Arc<Mutex<Vec<u8>>>, tab: &str) -> Vec<String> {
         PHONE_ROWS,
         &what,
         PHONE_LIMIT,
-        |rows| row_holds(rows, TOP_ROW, tab),
+        |rows| shows_tab(rows, tab),
     )
+}
+
+/// Whether the screen shows a tab. The header line names no tab, so a list tab is read from its
+/// pane title and the Chat tab from its composer, at rest, typing or picking a bot.
+fn shows_tab(rows: &[String], tab: &str) -> bool {
+    match tab {
+        "Chat" => {
+            holds(rows, "Enter to type") || holds(rows, "choose a bot") || holds(rows, "  Message ")
+        }
+        _ => rows
+            .get(TITLE_ROW)
+            .is_some_and(|line| line.trim_start().starts_with(tab)),
+    }
 }
 
 /// Whether `rows` draws `text` on `row`, so one band of the frame is read where the frame draws it.
@@ -550,7 +604,8 @@ fn holds(rows: &[String], text: &str) -> bool {
     rows.iter().any(|line| line.contains(text))
 }
 
-/// The row the selection mark stands on, absent while no row draws one.
+/// The first row whose words stand in reverse video, the picked list row above any detail under
+/// it, absent while no row draws one.
 fn mark_row(rows: &[String]) -> Option<usize> {
     rows.iter().position(|line| line.contains(MARK))
 }
@@ -1938,7 +1993,8 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     let dir = case_dir("phone");
 
     // The ruled dark page names the picked row by a band this byte reader cannot see, so the case
-    // draws without colour, where the row keeps its mark, and every key binds as it does in colour.
+    // draws without colour, where the row stands in reverse video, and every key binds as it does
+    // in colour.
     let mut session = start_screen_with(&dir, PHONE_COLS, PHONE_ROWS, &["--mono"]);
     // The waits read the bytes through a handle of their own, so a press can hold the session while
     // the frame it caused is read.
@@ -1953,7 +2009,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the first frame at the phone's size",
         PHONE_LIMIT,
-        |rows| row_holds(rows, TOP_ROW, "Activity") && row_holds(rows, TITLE_ROW, "need you"),
+        |rows| shows_tab(rows, "Activity") && row_holds(rows, TOP_ROW, "need you"),
     );
 
     // Alt plus a digit is what the rail sends for the four tab keys. The Chat tab keeps the bot the
@@ -1974,7 +2030,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the Chat tab with its bot picker",
         PHONE_LIMIT,
-        |rows| row_holds(rows, TOP_ROW, "Chat") && holds(rows, "choose a bot"),
+        |rows| holds(rows, "choose a bot"),
     );
     press(&mut session.keys, b"\x1b[B");
     press(&mut session.keys, b"\x1b[B");
@@ -2171,9 +2227,9 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         cleared,
         PHONE_COLS,
         PHONE_ROWS,
-        "the top bar the redraw draws again",
+        "the header line the redraw draws again",
         PHONE_LIMIT,
-        |rows| row_holds(rows, TOP_ROW, "Activity"),
+        |rows| row_holds(rows, TOP_ROW, "bots"),
     );
     wait_screen_from(
         &output,
@@ -2728,7 +2784,8 @@ fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row()
     let dir = case_dir("mouse");
 
     // The ruled dark page names the picked row by a band this byte reader cannot see, so the case
-    // draws without colour, where the row keeps its mark, and the mouse binds as it does in colour.
+    // draws without colour, where the row stands in reverse video, and the mouse binds as it does
+    // in colour.
     let session = start_screen_with(&dir, COLS, ROWS, &["--mono"]);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
     let started = Instant::now();
@@ -3192,9 +3249,9 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
         0,
         COLS,
         ROWS,
-        "the first frame with its top tab row drawn",
+        "the first frame with its header line drawn",
         Duration::from_secs(15),
-        |rows| row_holds(rows, TOP_ROW, "Activity") && holds(rows, "Needs you"),
+        |rows| row_holds(rows, TOP_ROW, "bots") && holds(rows, "Needs you"),
     );
     // The bracket key steps one tab right and draws a frame of its own, so the run holds a second
     // pair after the pairs the start wrote.
@@ -3257,7 +3314,7 @@ fn dl_03_each_frame_sits_in_a_sync_bracket() {
     // The open is written before the frame it holds, so the first label the frame draws comes
     // after the first open.
     let first_open = find(&bytes, open).expect("the terminal wrote a frame");
-    let first_label = find(&bytes, b"Activity").expect("the first frame drew its top tab row");
+    let first_label = find(&bytes, b"Activity").expect("the first frame drew its pane title");
     assert!(
         first_open < first_label,
         "the first open came at {first_open}, after the frame's own text at {first_label}"
@@ -3284,8 +3341,8 @@ fn dl_03_a_piped_stdout_gets_no_bracket() {
 }
 
 /// A screen left alone for a minute starts no more bots calls than its refresh budget allows: a
-/// quiet poll every ten seconds, after the first at five, each one merged read and the chat's own
-/// read. The fixture answers every read the same and no key lands in the minute, so the screen
+/// quiet poll every ten seconds, after the first at five, each one merged read and one board read,
+/// and the chat's own read. The fixture answers every read the same and no key lands in the minute, so the screen
 /// stays at the quiet pace, and a pace back at five seconds fails here as a storm on every tick
 /// does. The count comes from the starts the fake CLI logs.
 #[test]
@@ -3310,12 +3367,12 @@ fn a_quiet_minute_starts_few_cli_calls() {
     let before = calls();
     std::thread::sleep(Duration::from_secs(60));
     let started = calls() - before;
-    // One merged read per poll at the quiet ten-second pace, one more for a poll on the minute's
-    // first edge and one for the five-second poll the minute may open with, plus the chat's one
-    // title list read and two for start-up reads that land after the count began. A pace back at
-    // five seconds starts at least thirteen, and a refresh on every quarter-second tick some two
-    // hundred.
-    let budget = 60 / 10 + 1 + 1 + 1 + 2;
+    // Each poll starts the merged read and the board read the bots panel groups by: one poll per
+    // ten seconds at the quiet pace, one more on the minute's first edge and one for the
+    // five-second poll the minute may open with, plus the chat's one title list read and two for
+    // start-up reads that land after the count began. A pace back at five seconds starts at least
+    // twenty-six, and a refresh on every quarter-second tick some four hundred.
+    let budget = 2 * (60 / 10 + 1 + 1) + 1 + 2;
     let logged = std::fs::read_to_string(&log).unwrap_or_default();
 
     // The screen is quit and the folder removed before the count is judged, so a failure leaves

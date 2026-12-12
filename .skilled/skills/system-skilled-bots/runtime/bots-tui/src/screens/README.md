@@ -26,8 +26,8 @@ The three bands are fixed. The body takes the rows the other two leave, so a fra
 
 ```text
 band      rows            what draws there
-top       row 0           the tab strip: the brand, the four tabs with the active one in the accent, and the read age or a flag
-body      rows 1 .. h-2   the bots column behind one rule at its right edge, and the pane of the active tab: between the full-width rules on its first and last rows, open on the page on the Chat tab
+top       row 0           the header line: the brand, the counts of the bots that need you, work and failed, and the read age or a flag
+body      rows 1 .. h-2   the bots panel behind one rule at its right edge, and the pane of the active tab: between the full-width rules on its first and last rows, open on the page on the Chat tab
 footer    row h-1         the status bar: the keys at the left, and a toast, the exit hint, a failure or a finished run at the right
 ```
 
@@ -36,10 +36,10 @@ The body is `h - 2` rows tall. A pane of three rows or more keeps its first and 
 `draw_shell` fixes the order, and that order is not the band order. A later draw covers an earlier one, so the order is the rule that keeps a panel readable.
 
 ```text
- 1  the tab strip
+ 1  the header line
  2  the status bar, its right end measured first so the keys take the room it leaves
- 3  the rule under the tab strip
- 4  the bots pane
+ 3  the rule under the header line
+ 4  the bots panel
  5  the body's pane
  6  the answer panel, when one is open
  7  the command menu, when one is open

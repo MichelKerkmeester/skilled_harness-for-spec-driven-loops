@@ -72,20 +72,30 @@ fn below_100_columns_no_column_draws() {
     );
 }
 
-/// The column lists every bot the checkout defines, and a bot that never ran stands last with its
-/// idle mark and the words that say so.
+/// The panel lists every bot the checkout defines, and a bot that never ran stands last, in the
+/// folded Idle group, with its idle mark and the words that say so once the group opens.
 #[test]
 fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let mut state = landed(140, 40);
     land(&mut state, Payload::Status(status_defining_a_new_bot()));
-    let drawn = draw_frame(&state, 140, 40, Options::default());
-    assert!(drawn[2].contains(" Bots 5"), "{drawn:#?}");
-    // The column's own cells, past the body's margin and the blank a box's side once took, up to
-    // its thin rule.
-    let column: Vec<String> = drawn
+    let column_of = |state: &bots_tui::state::State| -> Vec<String> {
+        // The column's own cells, past the body's margin, up to its thin rule.
+        draw_frame(state, 140, 40, Options::default())
+            .iter()
+            .map(|row| row.chars().skip(2).take(28).collect())
+            .collect()
+    };
+    let folded = column_of(&state);
+    assert!(folded[2].contains(" Bots 5"), "{folded:#?}");
+    let idle = folded
         .iter()
-        .map(|row| row.chars().skip(2).take(28).collect())
-        .collect();
+        .rposition(|row| row.trim_start().starts_with('\u{25b8}'))
+        .expect("a folded group draws");
+    assert!(folded[idle].contains("Idle 1"), "{folded:#?}");
+
+    state.panel_open.push(bots_tui::state::Group::Done);
+    state.panel_open.push(bots_tui::state::Group::Idle);
+    let column = column_of(&state);
     let row_of = |bot: &str| {
         column
             .iter()
@@ -100,11 +110,11 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         );
     }
     assert!(
-        column[new].contains("zeta-new \u{25cb}"),
+        column[new].contains("\u{25cb} zeta-new"),
         "the new bot has no idle mark: {column:#?}"
     );
     assert!(
-        column.iter().any(|row| row.contains("No run yet")),
-        "{drawn:#?}"
+        column[new + 1].contains("Idle \u{b7} no run yet"),
+        "{column:#?}"
     );
 }

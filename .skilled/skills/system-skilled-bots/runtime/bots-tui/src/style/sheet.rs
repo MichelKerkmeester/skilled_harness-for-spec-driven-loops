@@ -39,9 +39,6 @@ pub const SHEET: Sheet = Sheet {
         keyword: tiers(DEFAULT, idx(255), hex("#f0f0f0")),
         literal: tiers(GREEN, idx(121), hex("#86efac")),
         added: tiers(GREEN, idx(108), hex("#81b88b")),
-        // The active tab stands on a soft grey pill with its words in the text ink.
-        tab_ink: tiers(DEFAULT, idx(255), hex("#f0f0f0")),
-        tab_fill: tiers(DEFAULT, idx(237), hex("#403e3d")),
         // The rules that frame the screen and the column between two panes, the operator's own
         // pane divider, far below the text so a rule never reads as words.
         rule: tiers(DARK_GRAY, idx(238), hex("#3f3f46")),
@@ -54,10 +51,6 @@ pub const SHEET: Sheet = Sheet {
         faint: tiers(DARK_GRAY, idx(245), hex("#8f8f8f")),
         // The dot in front of a failed run, a deeper red than its word.
         failed_dot: tiers(RED, idx(203), hex("#ef4444")),
-        // The Inbox count is a solid orange badge with dark words. The sixteen words hold no
-        // orange fill, so that tier draws the count as bold red words.
-        badge: tiers(DEFAULT, idx(173), hex("#d77757")),
-        badge_ink: tiers(RED, idx(233), hex("#141110")),
         // The faint fill behind inline code.
         hover: tiers(DEFAULT, idx(234), hex("#211e1d")),
     },
@@ -70,11 +63,6 @@ pub const SHEET: Sheet = Sheet {
         app_title: role(Text).bold(),
         flag_failed: role(Error),
         flag_stale: role(Stale),
-        tab: role(Dim).dim16(),
-        tab_active: role(Text).bold(),
-        // The active tab stands on a grey pill, and in reverse where the tier holds no fill.
-        tab_chip: role(TabInk).on(TabFill).bold().reversed16(),
-        tab_count: role(BadgeInk).on(Badge).bold(),
         pane_rule: role(Rule).dim16(),
         pane_rule_focus: role(Rule).dim16(),
         pane_title_focus: role(Text).bold(),
@@ -87,9 +75,9 @@ pub const SHEET: Sheet = Sheet {
         row_closed: role(Dim).dim(),
         row_meta: role(Faint),
         tile: role(Dim),
-        row_selected: on_top().bold(), // no ink: it patches the row it lies on
-        row_band: on_top().bold(),     // no ink: the selection surface fills its band
-        selection: on_top().reversed(), // no ink: it patches the cells it lies on
+        row_selected: on_top().bold().reversed16(), // no ink: it patches the row it lies on
+        row_band: on_top().bold(),                  // no ink: the selection surface fills its band
+        selection: on_top().reversed(),             // no ink: it patches the cells it lies on
         detail: role(Text),
         mark_needs_you: role(NeedsYou).bold16(),
         mark_working: role(Working),
@@ -130,8 +118,9 @@ pub const SHEET: Sheet = Sheet {
         code_added: role(Added),
         code_removed: role(Error),
         // The band and the bold mark the picked row, so its words keep their own ink and take
-        // the bold alone, which mono keeps.
-        row_picked: on_top().bold(),
+        // the bold alone. Where no band can draw, at sixteen colours and in mono, the words take
+        // reverse video as well, which needs no colour and no mark in front of the row.
+        row_picked: on_top().bold().reversed16(),
         turn_band: role(Text).on(Band),
         panel_dash: role(Dash).dim16(),
         // The step of a working send takes the spinner's yellow.
@@ -143,11 +132,11 @@ pub const SHEET: Sheet = Sheet {
         // A question mark for what waits on you, a dot for a failure: the two share red at sixteen
         // colours, so the glyph keeps them apart.
         needs_you: glyph("?", "!"),
-        working: glyph("◑", "*"),
+        working: glyph("◐", "*"),
         scheduled: glyph("◌", "o"),
         done: glyph("✓", "+"),
         stopped: glyph("⊘", "-"),
-        failed: glyph("●", "x"),
+        failed: glyph("✗", "x"),
         recurring: glyph("↻", "r"),
         unknown: glyph("◇", "?"),
         focus_mark: glyph("❯", ">"),
@@ -303,15 +292,11 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 63] {
+    fn every_role() -> [(&'static str, Role); 59] {
         let Roles {
             app_title,
             flag_failed,
             flag_stale,
-            tab,
-            tab_active,
-            tab_chip,
-            tab_count,
             pane_rule,
             pane_rule_focus,
             pane_title_focus,
@@ -373,10 +358,6 @@ mod tests {
             ("app_title", app_title),
             ("flag_failed", flag_failed),
             ("flag_stale", flag_stale),
-            ("tab", tab),
-            ("tab_active", tab_active),
-            ("tab_chip", tab_chip),
-            ("tab_count", tab_count),
             ("pane_rule", pane_rule),
             ("pane_rule_focus", pane_rule_focus),
             ("pane_title_focus", pane_title_focus),
@@ -612,8 +593,6 @@ mod tests {
             ("needs_you", inks.needs_you, 173, (0xd7, 0x77, 0x57)),
             ("working", inks.working, 220, (0xfa, 0xcc, 0x15)),
             ("failed_dot", inks.failed_dot, 203, (0xef, 0x44, 0x44)),
-            ("badge", inks.badge, 173, (0xd7, 0x77, 0x57)),
-            ("tab_fill", inks.tab_fill, 237, (0x40, 0x3e, 0x3d)),
             ("rule", inks.rule, 238, (0x3f, 0x3f, 0x46)),
             ("dash", inks.dash, 238, (0x3f, 0x3f, 0x46)),
         ] {
@@ -655,15 +634,11 @@ mod tests {
             inks.keyword,
             inks.literal,
             inks.added,
-            inks.tab_ink,
-            inks.tab_fill,
             inks.rule,
             inks.dash,
             inks.band,
             inks.faint,
             inks.failed_dot,
-            inks.badge,
-            inks.badge_ink,
             inks.hover,
         ] {
             for word in [
@@ -679,7 +654,8 @@ mod tests {
 
     /// The sheet marks the picked row with its band and the bold alone, so the row keeps its own
     /// ink and gains only the weight, and the band is the one plane it lifts: no panel fill, no
-    /// band at sixteen colours, under mono or in an ASCII frame.
+    /// band at sixteen colours, under mono or in an ASCII frame, where reverse video or the plain
+    /// mark stands in for it.
     #[test]
     fn the_picked_row_keeps_its_ink_and_only_the_band_draws() {
         use crate::style::look::Surface;
@@ -699,14 +675,22 @@ mod tests {
             Look::new(&SHEET, Tier::C256, false, false).fill(Surface::Selection),
             Some(Color::Indexed(235))
         );
+        // Sixteen colours and mono hold no band, so the picked row takes reverse video and no mark;
+        // an ASCII frame in colour keeps its plain mark, since nothing else would name the row.
         for flat in [
             Look::new(&SHEET, Tier::C16, false, false),
             Look::new(&SHEET, Tier::Rgb, true, false),
-            Look::new(&SHEET, Tier::Rgb, false, true),
         ] {
             assert_eq!(flat.fill(Surface::Selection), None);
-            assert_eq!(flat.focus_mark(), flat.glyph(|glyphs| glyphs.focus_mark));
+            assert_eq!(flat.focus_mark(), " ");
+            assert!(flat
+                .role(|roles| roles.row_picked)
+                .add_modifier
+                .contains(ratatui::style::Modifier::REVERSED));
         }
+        let ascii = Look::new(&SHEET, Tier::Rgb, false, true);
+        assert_eq!(ascii.fill(Surface::Selection), None);
+        assert_eq!(ascii.focus_mark(), ">");
         assert_eq!(dark.focus_mark(), " ", "the band names the row, not a mark");
     }
 }

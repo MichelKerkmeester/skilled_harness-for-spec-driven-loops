@@ -250,8 +250,7 @@ fn alt_j_on_a_list_passes_a_bot_with_no_row() {
     );
 }
 
-/// A run that ends while another bot is shown counts on the Activity tab and marks its bot, and
-/// showing the bot clears both.
+/// A run that ends while another bot is shown counts as unseen, and showing the bot clears it.
 #[test]
 fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
     let mut state = desk();
@@ -263,9 +262,6 @@ fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
             rows: 40,
         },
     );
-    let tabs = crate::components::tab_bar::row(&state, 140);
-    let text: String = tabs.runs.iter().map(|run| run.text.as_str()).collect();
-    assert!(text.contains("Activity (1)"), "{text}");
     assert_eq!(crate::state::unseen_count(&state), 1);
 
     state.chat_view.bot = Some(BotId("beta".to_string()));
@@ -598,13 +594,14 @@ fn alt_j_keeps_its_order_across_a_status_read() {
     }
     assert_eq!(walk, ["w", "f", "x", "y", "w"]);
 
-    // Any other key ends the walk, and the failed bot it showed takes its seen place.
+    // Any other key ends the walk, and the failed bot it showed keeps the Failed group, which a
+    // seen run does not leave, right after the bot whose item waits.
     press(&mut state, Key::Down);
     let order: Vec<String> = crate::state::bots_by_attention(&state)
         .into_iter()
         .map(|row| row.bot_id.clone())
         .collect();
-    assert_eq!(order.last().map(String::as_str), Some("f"));
+    assert_eq!(order.get(1).map(String::as_str), Some("f"), "{order:?}");
 }
 
 /// Alt+J walks the column in the order it stood before each step, so a failed bot that stops

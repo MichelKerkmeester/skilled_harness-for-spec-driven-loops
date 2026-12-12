@@ -1223,13 +1223,20 @@ mod on_overlay_action {
         let effects = update(&mut state, Msg::Tick { now: 6_000 });
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 2),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1)
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 2),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1)
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
 
         update(&mut state, fetched(2, Vec::new()));

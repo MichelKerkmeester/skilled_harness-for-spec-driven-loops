@@ -16,9 +16,9 @@ version: 1.0.1.0
 
 `components/` holds every visible part of the bots-ui screen. Each file owns one part, and each part is a plain function that takes a `Look` and either returns the lines it built or draws them into a ratatui `Frame`. The folder reads the state it is handed. It opens no file, starts no process and never reads the clock.
 
-The parts fall into four kinds. A row part builds one line of a list from one payload row. A body part builds the title, list and detail lines of one pane state, wrapped in `pane_frame::Body`. A shell part draws one band of the frame, such as the tab strip or the status bar. A panel part docks to the bottom of the main pane under one bold rule, such as the command menu, the help panel or the answer panel. The bots pane is the one shell part that returns the lines its column is drawn from instead of drawing them.
+The parts fall into four kinds. A row part builds one line of a list from one payload row. A body part builds the title, list and detail lines of one pane state, wrapped in `pane_frame::Body`. A shell part draws one band of the frame, such as the header line or the status bar. A panel part docks to the bottom of the main pane under one bold rule, such as the command menu, the help panel or the answer panel. The bots pane is the one shell part that returns the lines its column is drawn from instead of drawing them.
 
-On a terminal whose look draws surfaces, the parts also give the frame its depth. A part that draws on a plane names it through `Look::on`, one of the raised, selection or ask surfaces, so the roles it asks for resolve against that plane's pair, a pair of six colours: the fill and the five inks chosen against it. The sheet still names a chrome surface and the ask draws through its pair, but no part paints the chrome fill. The tab strip and the status bar draw on the page with no fill. The ruled sheet lifts no plane but the selection band behind a picked row, and its other fill is the band behind the operator's chat line. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. No part names a fill value of its own.
+On a terminal whose look draws surfaces, the parts also give the frame its depth. A part that draws on a plane names it through `Look::on`, one of the raised, selection or ask surfaces, so the roles it asks for resolve against that plane's pair, a pair of six colours: the fill and the five inks chosen against it. The sheet still names a chrome surface and the ask draws through its pair, but no part paints the chrome fill. The header line and the status bar draw on the page with no fill. The ruled sheet lifts no plane but the selection band behind a picked row, and its other fill is the band behind the operator's chat line. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. No part names a fill value of its own.
 
 `mod.rs` declares the 36 part files and holds `clip_spans`, the styled cut that the row parts share.
 
@@ -71,7 +71,7 @@ src/components/
 ├── first_run.rs        # the body the three list panes draw while no bot is installed
 ├── footer_keys.rs      # the status bar: the keys at its left, read from the key table, and the bar end at its right
 ├── group_heading.rs    # the heading line over a group of activity rows
-├── header.rs           # the tab strip: the brand, the four tabs and the read age or a flag at its right edge, on the page with the active tab in the accent
+├── header.rs           # the header line: the brand, the counts of the bots that need you, work and failed, and the read age or a flag at its right edge
 ├── highlight.rs        # the role each kind of code draws in, and a one-line block helper the gallery draws with
 ├── health_page.rs      # the health page: the rule it docks under, its title and a block per bot that needs a look, paged
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
@@ -89,10 +89,9 @@ src/components/
 ├── rule.rs             # a pane's plain rule with its title on the top edge
 ├── scroll_marker.rs    # the markers naming the messages or the earlier lines a scrolled transcript hides
 ├── selection_mark.rs   # the selection role patched over the cells a selection covers
-├── sidebar.rs          # the bots pane: its count, the tile, the name, the state mark and the newest line of each bot
+├── sidebar.rs          # the bots pane's lines: each bot's glyph, name and age, then its group's word and what it asks
 ├── status_line.rs      # the status bar's right end: the exit hint, a toast, the failure, the unplaced flag or a run that just finished
 ├── status_mark.rs      # the marker glyph one run state draws and the style it draws in
-├── tab_bar.rs          # the tab row: its four forms and the columns the active tab's cut-out and underline cover
 ├── too_small.rs        # the one line drawn below the size floor
 ├── turn.rs             # one transcript turn: its mark, its text and the muted facts under it, the lines the chat pane raises as one exchange
 ├── welcome.rs          # the Chat block centred while a conversation holds no turn: its forms and its key lines
@@ -113,7 +112,7 @@ src/components/
 | `pane_frame.rs` | `link_cells` | Writes one OSC 8 pair into the cells of each `http` or `https` run in a chat reply, a detail page, the detail column or the dock. A look without links writes nothing, so every cell keeps its text, its ink and its fill. |
 | `pane_frame.rs` | `LinkRuns` | The backend wrapper the screen draws through. It sends each run of neighbouring same-target link cells in one draw as one open, the bare characters and one close, so a link's bytes grow with its length once per row. |
 | `panel.rs` | `raise` | Paints a docked panel's rows, blank rows included, on the raised surface under its rule and returns the rectangle and the look those rows draw with. |
-| `header.rs` | `draw_top_bar` | Draws the tab strip on the page with the active tab in the periwinkle accent and bold, and the read age or a flag at its right end. A look that draws no surface keeps the row as it was and names the active tab by its weight. |
+| `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold, each count above zero in its state's ink, and the read age or a flag at its right end. No cell of it holds a fill. |
 | `status_mark.rs` | `state_color`, `marker` | A state draws as its glyph in its own colour, never on a chip, at every tier. |
 | `welcome.rs` | `welcome_rows` | The welcome block's rows, centred on the open page of the chat pane. |
 | `turn.rs` | `text_line`, `meta_line` | The lines of one turn and its facts. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |

@@ -43,15 +43,15 @@ pub mod status;
 use ratatui::layout::Rect;
 
 use crate::ids::{BotId, EpochMs, ItemId, Tab};
-use crate::model::{ActivityGroup, InboxItem, Routine, StatusPayload, Transcript};
+use crate::model::{ActivityGroup, BoardRow, InboxItem, Routine, StatusPayload, Transcript};
 use crate::style::metrics::{
     CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM, RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN, WIDE,
 };
 
 pub use attention::{
-    baseline_seen, bot_working, bots_by_attention, failed_draft, failed_runs, next_needs_you,
-    note_seen, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen, unseen_count,
-    waiting_items, working_row, QUIET_MS,
+    baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft, failed_runs,
+    group_counts, group_of, next_needs_you, note_seen, quiet_for, run_failed, shown_bot, step_bot,
+    step_order, unseen, unseen_count, waiting_items, working_row, Group, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
@@ -125,6 +125,17 @@ pub enum Focus {
     Focused,
     /// The last report said the terminal lost focus.
     Unfocused,
+}
+
+/// The zone that holds the keys and so draws its picked row on the band: the bots panel or the
+/// pane beside it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Zone {
+    /// The pane of the active tab, where the screen starts.
+    #[default]
+    Pane,
+    /// The bots panel, after the operator walked or clicked it.
+    Panel,
 }
 
 /// The five states a data pane draws, derived and never stored.
@@ -241,6 +252,12 @@ pub struct State {
     pub inbox: Remote<Vec<InboxItem>>,
     /// The `routines --json` payload, read by the routines pane.
     pub routines: Remote<Vec<Routine>>,
+    /// The `list --json` payload: every bot once with its group, schedule and next fire.
+    pub board: Remote<Vec<BoardRow>>,
+    /// The zone that holds the keys, which alone draws its picked row on the band.
+    pub zone: Zone,
+    /// The quiet panel groups the operator opened, which otherwise draw folded.
+    pub panel_open: Vec<Group>,
     /// The activity selection and scroll.
     pub activity_view: PaneView<ActivityKey>,
     /// The inbox selection and scroll.
@@ -369,6 +386,9 @@ impl Default for State {
             activity: Default::default(),
             inbox: Default::default(),
             routines: Default::default(),
+            board: Default::default(),
+            zone: Zone::Pane,
+            panel_open: Vec::new(),
             activity_view: Default::default(),
             inbox_view: Default::default(),
             routines_view: Default::default(),

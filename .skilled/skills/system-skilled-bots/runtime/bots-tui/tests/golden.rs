@@ -3290,15 +3290,11 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
         inks.keyword,
         inks.literal,
         inks.added,
-        inks.tab_ink,
-        inks.tab_fill,
         inks.rule,
         inks.dash,
         inks.band,
         inks.faint,
         inks.failed_dot,
-        inks.badge,
-        inks.badge_ink,
         inks.hover,
     ]
     .into_iter()
@@ -3337,8 +3333,6 @@ fn surface_inks(tier: Tier) -> Vec<Color> {
         inks.literal,
         inks.added,
         inks.accent,
-        inks.tab_ink,
-        inks.tab_fill,
     ]
     .into_iter()
     .map(|colour| ink_at(tier, colour))

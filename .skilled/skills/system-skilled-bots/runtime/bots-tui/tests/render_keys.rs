@@ -191,7 +191,7 @@ fn inbox_with_item() -> State {
 const SHELL_80X24: [(usize, &str); 4] = [
     (
         0,
-        " bots   Activity   Inbox   Routines   Chat                          read 0s ago",
+        " bots                                                               read 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer.
     (
@@ -213,7 +213,7 @@ const SHELL_80X24: [(usize, &str); 4] = [
 const SHELL_120X40: [(usize, &str); 4] = [
     (
         0,
-        " bots   Activity   Inbox   Routines   Chat                                                                  read 0s ago",
+        " bots                                                                                                       read 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer, and
     // the compact column's thin rule stands between them.
@@ -717,8 +717,8 @@ fn empty_inbox_footer_omits_list_keys() {
     assert!(drawn[23].contains("? help"), "{}", drawn[23]);
 }
 
-/// The strip ends on the age of the newest read rather than a bot count, because the bots column
-/// already counts the bots.
+/// The header line ends on the age of the newest read rather than a bot count, because the bots
+/// panel already counts the bots, and with nothing to count it draws the brand alone.
 #[test]
 fn header_draws_bot_count() {
     let mut state = shell(80, 24);
@@ -726,11 +726,11 @@ fn header_draws_bot_count() {
     let drawn = draw(&state, 80, 24);
     assert_eq!(
         drawn[0],
-        " bots   Activity   Inbox   Routines   Chat                          read 0s ago"
+        " bots                                                               read 0s ago"
     );
 }
 
-/// A stale index draws its age in the flag at the bar's right edge and keeps every tab.
+/// A stale index draws its age in the flag at the bar's right edge and keeps the brand.
 #[test]
 fn header_draws_stale_age() {
     let mut state = shell(80, 24);
@@ -738,11 +738,7 @@ fn header_draws_stale_age() {
     state.status.rows.stale = true;
     state.now = at("2026-11-25T21:15:52.000Z");
     let drawn = draw(&state, 80, 24);
-    assert!(
-        drawn[0].starts_with(" bots   Activity   Inbox   Routines   Chat  "),
-        "{}",
-        drawn[0]
-    );
+    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
     assert!(drawn[0].ends_with("stale 2m"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
 }
@@ -777,13 +773,9 @@ fn io_13_header_flags_each_down_listener() {
             since: None,
         },
     ];
-    // The listener flag is the widest one, so only a bar this wide holds it beside the tabs.
+    // The listener flag is the widest one, so a wide bar holds it beside the brand.
     let drawn = draw(&state, 120, 24);
-    assert!(
-        drawn[0].starts_with(" bots   Activity   Inbox   Routines   Chat  "),
-        "{}",
-        drawn[0]
-    );
+    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
     assert!(
         drawn[0].ends_with("listener down: signal, slack, telegram"),
         "{}",
@@ -803,7 +795,7 @@ fn io_13_header_flags_each_down_listener() {
     let drawn = draw(&state, 120, 24);
     assert!(drawn[0].ends_with("read 0s ago"), "{}", drawn[0]);
     assert!(!drawn[0].contains("listener down"), "{}", drawn[0]);
-    assert!(drawn[0].starts_with(" bots   Activity"), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
 
     state.status.rows.listeners = vec![ListenerRow {
         identity: "skilled-scratch/hello".to_string(),
@@ -851,11 +843,11 @@ fn header_keeps_the_count_on_error() {
         4,
         "the failed read keeps the rows of the last good one"
     );
-    assert!(drawn[0].starts_with(" bots   Activity"), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" bots  "), "{}", drawn[0]);
     assert!(drawn[0].ends_with("status failed"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
     assert!(
-        drawn[23].ends_with("\u{25cf} bots: index locked"),
+        drawn[23].ends_with("\u{2717} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -871,7 +863,7 @@ fn status_row_draws_first_stderr_line() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{25cf} bots: index locked"),
+        drawn[23].ends_with("\u{2717} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -883,7 +875,7 @@ fn status_row_draws_first_stderr_line() {
 fn status_row_is_blank_without_error() {
     let drawn = draw(&shell(80, 24), 80, 24);
     assert!(drawn[23].ends_with("Ctrl+D exit"), "{}", drawn[23]);
-    assert!(!drawn[23].contains('\u{25cf}'), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
 }
 
 /// The status row replaces control characters so a payload cannot move the cursor.
@@ -896,7 +888,7 @@ fn status_row_strips_control_characters() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{25cf} bots: bad?[2Jvalue"),
+        drawn[23].ends_with("\u{2717} bots: bad?[2Jvalue"),
         "{}",
         drawn[23]
     );
@@ -951,12 +943,12 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     let buffer = drawn_buffer(&state, 80, 24);
     let row: String = (0..80).map(|x| buffer[(x, 23)].symbol()).collect();
     assert!(
-        row.trim_end().ends_with("\u{25cf} bots: activity failed"),
+        row.trim_end().ends_with("\u{2717} bots: activity failed"),
         "{row}"
     );
     let mark = row
         .chars()
-        .position(|c| c == '\u{25cf}')
+        .position(|c| c == '\u{2717}')
         .and_then(|at| u16::try_from(at).ok())
         .expect("the failure mark is drawn");
     assert_eq!(buffer[(mark, 23)].fg, theme.colors().error);
@@ -967,7 +959,7 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     state.status.last_ok_at = None;
     let drawn = draw(&state, 80, 24);
     assert!(!drawn[0].contains("read "), "{}", drawn[0]);
-    assert!(!drawn[23].contains('\u{25cf}'), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
 }
 
 /// The menu lists each command once with its own line, and every entry is drawn in the panel.
@@ -2935,15 +2927,15 @@ fn routines_with_runs(cols: u16, rows: u16) -> State {
     state
 }
 
-/// Enter on a Routines row opens Activity with the origin as a crumb and Esc back on the footer,
+/// Enter on a Routines row opens Activity with Esc back on the footer,
 /// and Esc returns to Routines with the same row selected.
 #[test]
 fn tx_24_enter_on_routines_opens_activity_and_esc_returns_to_the_same_row() {
     let mut state = routines_with_runs(80, 24);
     press(&mut state, Key::Enter);
     assert_eq!(state.active_tab, Tab::Activity);
+    assert!(state.drill_origin.is_some(), "the drill keeps its origin");
     let drawn = draw(&state, 80, 24);
-    assert!(drawn[0].contains("from Routines"), "{:?}", drawn[0]);
     assert!(drawn[23].contains("Esc back"), "{:?}", drawn[23]);
 
     press(&mut state, Key::Esc);
@@ -2995,7 +2987,10 @@ fn tx_24_a_drill_to_the_inbox_returns_after_the_prompt_closes() {
     press(&mut state, Key::Esc);
     assert!(state.overlay.is_none());
     assert_eq!(state.active_tab, Tab::Inbox);
-    assert!(draw(&state, 80, 24)[0].contains("from Activity"));
+    assert!(
+        state.drill_origin.is_some(),
+        "the closed prompt keeps the origin"
+    );
 
     press(&mut state, Key::Esc);
     assert_eq!(state.active_tab, Tab::Activity);
@@ -3091,49 +3086,6 @@ fn tx_24_the_detail_closes_before_the_drill_returns() {
     assert_eq!(state.active_tab, Tab::Routines);
 }
 
-/// The crumb draws at a wide terminal and at 80 columns, where the full bar still fits it, and the
-/// bar still names the tabs.
-#[test]
-fn tx_24_the_crumb_draws_wide_and_narrow() {
-    for (cols, rows) in [(120, 40), (80, 24)] {
-        let mut state = routines_with_runs(cols, rows);
-        press(&mut state, Key::Enter);
-        let drawn = draw(&state, cols, rows);
-        assert!(drawn[0].contains("from Routines"), "{cols}: {:?}", drawn[0]);
-        assert!(drawn[0].contains("Activity"), "{cols}: {:?}", drawn[0]);
-    }
-}
-
-/// On a narrow bar the crumb gives way: the compact form's right-hand text stays, since it is where
-/// stale and listener marks draw, and the full form keeps every tab label.
-#[test]
-fn tx_24_the_crumb_never_costs_the_bar_its_labels_or_right_hand_text() {
-    // At 40 columns the compact form keeps the read age, which the crumb must leave in place.
-    let (cols, rows) = (40, 24);
-    let mut state = routines_with_runs(cols, rows);
-    let before = draw(&state, cols, rows)[0].clone();
-    assert!(before.contains("read 0s ago"), "{cols}: {before:?}");
-    press(&mut state, Key::Enter);
-    assert!(state.drill_origin.is_some(), "{cols}: no drill");
-    let after = draw(&state, cols, rows)[0].clone();
-    let right = before.trim_end().rsplit("   ").next().unwrap_or("").trim();
-    assert!(
-        after.trim_end().ends_with(right),
-        "{cols}: right-hand text {right:?} lost: {after:?}"
-    );
-
-    // At 60 columns the full form gives the read age up to the crumb by design and keeps every
-    // tab label.
-    let (cols, rows) = (60, 24);
-    let mut state = routines_with_runs(cols, rows);
-    press(&mut state, Key::Enter);
-    assert!(state.drill_origin.is_some(), "{cols}: no drill");
-    let after = draw(&state, cols, rows)[0].clone();
-    for label in ["Activity", "Inbox", "Routines", "Chat"] {
-        assert!(after.contains(label), "{cols}: {label} lost: {after:?}");
-    }
-}
-
 /// A wheel step under the flag, as the event source maps it.
 fn wheel(state: &mut State, up: bool) -> Vec<Effect> {
     state.mouse = true;
@@ -3180,45 +3132,19 @@ fn tx_26_the_wheel_walks_the_menu_and_stops_at_the_confirm_line() {
     assert_eq!(state.palette, before);
 }
 
-/// A click on a tab's label or digit selects that tab, and a click elsewhere or under an open
-/// panel does nothing.
+/// The header line holds counts and no targets, so a click anywhere on it selects no tab.
 #[test]
-fn tx_26_a_click_on_the_tab_bar_selects_the_tab() {
+fn tx_26_a_click_on_the_header_line_selects_nothing() {
     let mut state = shell(80, 24);
     state.mouse = true;
-    let bar = draw(&state, 80, 24)[0].clone();
-    let at = bar.find("Routines").expect("the bar names Routines") as u16;
-    update(
-        &mut state,
-        Msg::Click {
-            column: at + 2,
-            row: 0,
-        },
-    );
-    assert_eq!(state.active_tab, Tab::Routines);
-    // The ruled strip's full form names the tab by its word alone, so the click lands on it.
-    let digit = bar.find("Inbox").expect("the bar names Inbox") as u16;
-    update(
-        &mut state,
-        Msg::Click {
-            column: digit,
-            row: 0,
-        },
-    );
-    assert_eq!(state.active_tab, Tab::Inbox);
-
-    // The brand and a body row are no tab.
-    update(&mut state, Msg::Click { column: 1, row: 0 });
-    update(&mut state, Msg::Click { column: at, row: 5 });
-    assert_eq!(state.active_tab, Tab::Inbox);
-
-    press(&mut state, Key::Char('?'));
-    update(&mut state, Msg::Click { column: at, row: 0 });
-    assert_eq!(
-        state.active_tab,
-        Tab::Inbox,
-        "a click went through the help panel"
-    );
+    for column in [1, 8, 20, 40, 79] {
+        update(&mut state, Msg::Click { column, row: 0 });
+        assert_eq!(
+            state.active_tab,
+            Tab::Activity,
+            "a click at {column} moved the tab"
+        );
+    }
 }
 
 /// A wheel step under an open detail moves nothing: the page has nothing to scroll and the list
@@ -3272,27 +3198,21 @@ fn tx_26_the_wheel_under_a_prompt_leaves_the_list_alone() {
 }
 
 /// Without the flag a mouse report that still reaches the screen moves nothing: a terminal left in
-/// mouse mode by another program must not switch tabs or move the selection.
+/// mouse mode by another program must not move the selection.
 #[test]
 fn tx_26_the_wheel_and_the_click_do_nothing_without_the_flag() {
     let mut state = activity_two_rows(80, 24);
-    let bar = draw(&state, 80, 24)[0].clone();
-    let at = bar.find("Routines").expect("the bar names Routines") as u16;
     let selected = state.activity_view.selected.clone();
     assert!(!state.mouse);
     update(&mut state, Msg::Wheel { up: true });
-    update(&mut state, Msg::Click { column: at, row: 0 });
     assert_eq!(
         state.activity_view.selected, selected,
         "the wheel moved the list"
     );
-    assert_eq!(state.active_tab, Tab::Activity, "the click selected a tab");
 
     state.mouse = true;
     update(&mut state, Msg::Wheel { up: true });
     assert_ne!(state.activity_view.selected, selected);
-    update(&mut state, Msg::Click { column: at, row: 0 });
-    assert_eq!(state.active_tab, Tab::Routines);
 }
 
 /// Help names the wheel and the click only while the flag is on.

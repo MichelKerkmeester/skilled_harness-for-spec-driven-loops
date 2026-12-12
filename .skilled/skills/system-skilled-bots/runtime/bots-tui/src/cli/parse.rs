@@ -13,7 +13,8 @@ use std::process::{Command, Stdio};
 
 use crate::ids::{BotId, Surface};
 use crate::model::{
-    ActivityPayload, ConversationList, InboxPayload, RoutinesPayload, StatusPayload, Transcript,
+    ActivityPayload, BoardPayload, ConversationList, InboxPayload, RoutinesPayload, StatusPayload,
+    Transcript,
 };
 use crate::state::Payload;
 
@@ -56,6 +57,12 @@ pub fn parse_payload(surface: Surface, stdout: &str) -> Result<Payload, String> 
                 serde_json::from_str(stdout).map_err(|error| no_payload(verb, &error))?;
             check_version(verb, payload.version)?;
             Ok(Payload::Routines(payload.routines))
+        }
+        Surface::Board => {
+            let payload: BoardPayload =
+                serde_json::from_str(stdout).map_err(|error| no_payload(verb, &error))?;
+            check_version(verb, payload.version)?;
+            Ok(Payload::Board(payload.rows))
         }
         Surface::Chat => Err(
             "bots-ui: chat --transcript --json is read for one bot, not as a surface".to_string(),

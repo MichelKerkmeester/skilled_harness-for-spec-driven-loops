@@ -109,13 +109,13 @@ fn activity_body_reads_the_counts_over_its_rows() {
     let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let expected = vec![
         " Needs you 2".to_string(),
-        row_with_age(" \u{276f} ? hello", "2m ago"),
+        row_with_age("   ? hello", "2m ago"),
         "     Ship the release?".to_string(),
         row_with_age("   ? digest", "9m ago"),
         "     Which channel?".to_string(),
         String::new(),
         " Working 1".to_string(),
-        row_with_age("   \u{25d1} nightly-report", "24s"),
+        row_with_age("   \u{25d0} nightly-report", "24s"),
         String::new(),
         " \u{25b8} Scheduled 2".to_string(),
         " \u{25b8} Done 1".to_string(),
@@ -151,22 +151,24 @@ fn activity_blank_rows_follow_the_blocks_that_fit() {
     );
 }
 
-/// The smallest body, four rows, draws the selected row and its question whole and one focus mark,
-/// because a window never ends on a group heading with no row under it.
+/// The smallest body, four rows, draws the selected row and its question whole and one row in
+/// reverse video, because a window never ends on a group heading with no row under it.
 #[test]
 fn activity_scrolls_the_heading_off_the_top() {
     let state = frame_state("Shell, Activity tab, rows", 24, 8);
     assert_eq!(state.body_rows(), 4, "24x8 leaves a body of four rows");
     let (drawn, _) = draw_body(&state, 24, 8, boxed());
     let rows: Vec<String> = drawn[2..=5].iter().map(|row| in_pane(row)).collect();
-    assert!(rows[1].starts_with(" \u{276f} ? hello"), "{rows:?}");
+    assert!(rows[1].starts_with("   ? hello"), "{rows:?}");
     assert!(rows[2].starts_with("     Ship the rele"), "{rows:?}");
     assert!(rows[3].starts_with("   ? digest"), "{rows:?}");
+    let marked = reversed_rows(&state, 24, 8, boxed());
     assert_eq!(
-        rows.iter().filter(|row| row.contains('\u{276f}')).count(),
+        marked.len(),
         1,
-        "one row carries the focus mark"
+        "one row stands in reverse video: {marked:?}"
     );
+    assert!(marked[0].contains("? hello"), "{marked:?}");
 }
 
 /// Down moves the mark to the next row and the detail stacked under the list follows it.
@@ -176,9 +178,20 @@ fn down_moves_the_mark_and_the_detail() {
     update(&mut state, Msg::Key(Key::Down));
     let (drawn, _) = draw_body(&state, 120, 40, boxed());
     assert!(
-        drawn[6].trim_start().starts_with("\u{276f} ? digest"),
+        drawn[6].trim_start().starts_with("? digest"),
         "{}",
         drawn[6]
+    );
+    let marked = reversed_rows(&state, 120, 40, boxed());
+    assert!(
+        marked
+            .iter()
+            .any(|row| row.contains("\u{2502}     ? digest")),
+        "{marked:?}"
+    );
+    assert!(
+        !marked.iter().any(|row| row.contains("? hello")),
+        "{marked:?}"
     );
     assert!(drawn[4].trim_start().starts_with("? hello"), "{}", drawn[4]);
     // The detail under the list names the bot on its first line and opens on the ask.

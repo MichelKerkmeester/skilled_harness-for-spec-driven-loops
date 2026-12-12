@@ -16,7 +16,7 @@ use bots_tui::model::{
     StatusPayload, StatusRow,
 };
 use bots_tui::screens;
-use bots_tui::state::{Payload, State};
+use bots_tui::state::{Group, Payload, State};
 use bots_tui::style::metrics::RULED_SIDEBAR_FROM;
 use bots_tui::Options;
 
@@ -150,10 +150,10 @@ const BOT: &str = "hello";
 const DIVIDER: usize = 35;
 
 /// The glyph of a bot at work, which no read too old to describe the screen may draw.
-const WORKING: char = '\u{25d1}';
+const WORKING: char = '\u{25d0}';
 
 /// The glyph of a run that failed on the dark page.
-const FAILED: char = '\u{25cf}';
+const FAILED: char = '\u{2717}';
 
 /// A last run dispatched seven days before the fixture instant, with the exit a case names.
 fn run(class: Option<&str>, reason: Option<&str>) -> StatusLastRun {
@@ -182,6 +182,9 @@ fn one_bot(tab: Tab, last_run: Option<StatusLastRun>) -> State {
             ..StatusPayload::default()
         }),
     );
+    // The quiet groups fold until the operator opens them, so every case opens them to read the
+    // bot's two lines whichever group holds it.
+    state.panel_open = vec![Group::Scheduled, Group::Done, Group::Idle];
     state
 }
 
@@ -316,31 +319,42 @@ fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
     }
 }
 
-/// A bot's second line says the first thing that holds for it, so a failed run, a parked run, an
+/// A bot's two lines name its group by a glyph and a word, so a failed run, a parked run, an
 /// ended run and a bot that never ran each read as their own words, and an exit that failed is
 /// never dressed as an ending.
 #[test]
 fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
-    // Every exit that fails says so in the glyph and the words of a failed run.
-    for (class, reason) in [
-        (Some("author"), Some("denied")),
-        (Some("environment"), Some("error")),
-        (Some("hub"), None),
-        (Some("budget"), None),
-        (Some("operator"), Some("crashed")),
+    // Every exit that fails says so in the glyph and the word of the Failed group, with the reason
+    // and the class the exit names.
+    for (class, reason, words) in [
+        (
+            Some("author"),
+            Some("denied"),
+            " \u{b7} denied \u{b7} author",
+        ),
+        (
+            Some("environment"),
+            Some("error"),
+            " \u{b7} error \u{b7} environment",
+        ),
+        (Some("hub"), None, " \u{b7} hub"),
+        (Some("budget"), None, " \u{b7} budget"),
+        (
+            Some("operator"),
+            Some("crashed"),
+            " \u{b7} crashed \u{b7} operator",
+        ),
     ] {
         let state = one_bot(Tab::Activity, Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
-        // The shown bot stands on the band, its tile bare on it and its state mark after its name.
-        assert_eq!(
-            first,
-            format!("  H  {BOT} {FAILED}"),
-            "the first line for the exit {class:?} and {reason:?}"
+        assert!(
+            first.starts_with(&format!("  {FAILED} {BOT}")) && first.ends_with("7d ago"),
+            "the first line for the exit {class:?} and {reason:?}: {first:?}"
         );
         assert_eq!(
             second,
-            format!("     {FAILED} Run failed 7d ago"),
+            format!("    Failed{words}"),
             "the second line for the exit {class:?} and {reason:?}"
         );
     }
@@ -354,13 +368,12 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         let state = one_bot(Tab::Activity, Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
-        assert_eq!(
-            first,
-            format!("  H  {BOT}"),
-            "the first line for the exit {class:?} and {reason:?}"
+        assert!(
+            first.starts_with(&format!("  \u{2713} {BOT}")) && first.ends_with("7d ago"),
+            "the first line for the exit {class:?} and {reason:?}: {first:?}"
         );
         assert_eq!(
-            second, "     Run ended 7d ago",
+            second, "    Done",
             "the second line for the exit {class:?} and {reason:?}"
         );
     }
@@ -370,7 +383,7 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
     let drawn = draw_frame(&state, 140, 40, Options::default());
     assert_eq!(
         bot_lines(&drawn).1,
-        "     No run yet",
+        "    Idle \u{b7} no run yet",
         "the second line of a bot with no run"
     );
 }
@@ -400,7 +413,7 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
             }
             assert_eq!(
                 bot_lines(&drawn).1,
-                "     Run ended 7d ago",
+                "    Done",
                 "the {read} Activity read leaves the last run on {tab:?}"
             );
         }
@@ -409,9 +422,13 @@ fn vr_14_sidebar_never_claims_work_from_an_old_read() {
         let mut fresh = one_bot(tab, Some(run(None, None)));
         land_working(&mut fresh, 29_000);
         let drawn = draw_frame(&fresh, 140, 40, Options::default());
+        let (first, second) = bot_lines(&drawn);
+        assert!(
+            first.starts_with(&format!("  {WORKING} {BOT}")),
+            "a fresh Activity read marks the bot at work on {tab:?}: {first:?}"
+        );
         assert_eq!(
-            bot_lines(&drawn).1,
-            format!("     {WORKING} Working"),
+            second, "    Working",
             "a fresh Activity read says the bot works on {tab:?}"
         );
     }

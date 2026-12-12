@@ -9,6 +9,8 @@
 pub mod activity;
 /// The body band, which picks the pane of the active tab.
 pub mod body;
+/// The bots panel: every bot once under the heading of its group, the quiet groups folded.
+pub mod bot_panel;
 /// The chat tab's pane.
 pub mod chat;
 /// The inbox tab's pane.
@@ -28,9 +30,7 @@ use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::detail_block::chat_detail;
-use crate::components::{
-    footer_keys, header, overlay_panel, panel, rule, sidebar, status_line, too_small,
-};
+use crate::components::{footer_keys, header, overlay_panel, panel, rule, status_line, too_small};
 use crate::ids::Tab;
 use crate::layout::frame::split_body;
 use crate::layout::overlay;
@@ -381,7 +381,7 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.titles_rows() {
         let caption = rule::caption_line(
             usize::from(area.width),
-            &sidebar::title(state, look),
+            &bot_panel::title(state, look),
             false,
             look,
         );
@@ -393,20 +393,18 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
             frame,
             (area.x, pane.y),
             area.width,
-            &sidebar::title(state, look),
+            &bot_panel::title(state, look),
             false,
             look,
         );
     }
-    // The shell's own column keeps every tile, because the design names a bot by it wherever the
-    // column has the width to spend on one.
-    let lines = sidebar::sidebar_lines_with_tiles(
+    // The panel groups every bot once and keeps the shown bot in view, its band drawn only while
+    // the panel holds the keys.
+    let lines = bot_panel::lines(
         state,
         look,
-        crate::state::shown_bot(state),
         usize::from(area.width),
         usize::from(area.height),
-        true,
     );
     crate::components::pane_frame::band(frame, area, &lines, look);
     frame.render_widget(Paragraph::new(lines), area);
@@ -662,7 +660,7 @@ mod tests {
         assert_eq!(drawn[19].trim_end(), "  /fil");
         assert_eq!(
             drawn[21].trim_end(),
-            "  \u{276f} filter   rows whose bot id contains <text>"
+            "    filter   rows whose bot id contains <text>"
         );
         for row in &drawn[16..23] {
             assert!(!row.contains('\u{256d}'), "{row}");

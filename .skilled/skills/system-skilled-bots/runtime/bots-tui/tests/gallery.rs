@@ -58,8 +58,8 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 161 states.
-const STATES: [(&str, usize); 35] = [
+/// number of gallery entries it holds. The counts add up to the library's 153 states.
+const STATES: [(&str, usize); 34] = [
     ("activity_row", 12),
     ("chat_status", 3),
     ("composer", 7),
@@ -90,7 +90,6 @@ const STATES: [(&str, usize); 35] = [
     ("sidebar", 4),
     ("status_line", 7),
     ("status_mark", 8),
-    ("tab_bar", 4),
     ("too_small", 1),
     ("turn", 8),
     ("welcome", 5),
@@ -280,7 +279,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-fn every_ink() -> [Line<Colour, Inks>; 26] {
+fn every_ink() -> [Line<Colour, Inks>; 22] {
     let Inks {
         text,
         dim,
@@ -298,18 +297,14 @@ fn every_ink() -> [Line<Colour, Inks>; 26] {
         keyword,
         literal,
         added,
-        tab_ink,
-        tab_fill,
         rule,
         dash,
         band,
         faint,
         failed_dot,
-        badge,
-        badge_ink,
         hover,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 26] = [
+    let lines: [Line<Colour, Inks>; 22] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -326,15 +321,11 @@ fn every_ink() -> [Line<Colour, Inks>; 26] {
         ("keyword", keyword, |inks| &mut inks.keyword),
         ("literal", literal, |inks| &mut inks.literal),
         ("added", added, |inks| &mut inks.added),
-        ("tab_ink", tab_ink, |inks| &mut inks.tab_ink),
-        ("tab_fill", tab_fill, |inks| &mut inks.tab_fill),
         ("rule", rule, |inks| &mut inks.rule),
         ("dash", dash, |inks| &mut inks.dash),
         ("band", band, |inks| &mut inks.band),
         ("faint", faint, |inks| &mut inks.faint),
         ("failed_dot", failed_dot, |inks| &mut inks.failed_dot),
-        ("badge", badge, |inks| &mut inks.badge),
-        ("badge_ink", badge_ink, |inks| &mut inks.badge_ink),
         ("hover", hover, |inks| &mut inks.hover),
     ];
     pick_reaches(&lines, SHEET.colors);
@@ -342,15 +333,11 @@ fn every_ink() -> [Line<Colour, Inks>; 26] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 63] {
+fn every_role() -> [Line<Role, Roles>; 59] {
     let Roles {
         app_title,
         flag_failed,
         flag_stale,
-        tab,
-        tab_active,
-        tab_chip,
-        tab_count,
         pane_rule,
         pane_rule_focus,
         pane_title_focus,
@@ -408,14 +395,10 @@ fn every_role() -> [Line<Role, Roles>; 63] {
         panel_dash,
         working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 63] = [
+    let lines: [Line<Role, Roles>; 59] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
-        ("tab", tab, |roles| &mut roles.tab),
-        ("tab_active", tab_active, |roles| &mut roles.tab_active),
-        ("tab_chip", tab_chip, |roles| &mut roles.tab_chip),
-        ("tab_count", tab_count, |roles| &mut roles.tab_count),
         ("pane_rule", pane_rule, |roles| &mut roles.pane_rule),
         ("pane_rule_focus", pane_rule_focus, |roles| {
             &mut roles.pane_rule_focus
@@ -1217,7 +1200,7 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                 .collect();
             // Nothing of the composer ever lands on the top bar.
             assert!(
-                frame_rows[0].contains("Chat") && !frame_rows[0].contains('\u{276f}'),
+                frame_rows[0].starts_with(" bots") && !frame_rows[0].contains('\u{276f}'),
                 "the {panel} at {cols}x{rows} drew over the top bar:\n{}",
                 frame_rows.join("\n")
             );

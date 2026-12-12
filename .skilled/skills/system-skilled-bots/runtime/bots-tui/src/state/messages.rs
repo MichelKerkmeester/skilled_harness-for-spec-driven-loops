@@ -204,6 +204,8 @@ pub enum Payload {
     Chat(Transcript),
     /// The `chat --list --json` payload: one bot's conversations, newest first.
     Conversations(Vec<ConversationSummary>),
+    /// The `list --json` payload: every bot once, in its most urgent group.
+    Board(Vec<crate::model::BoardRow>),
 }
 
 /// A write that exited 0.
