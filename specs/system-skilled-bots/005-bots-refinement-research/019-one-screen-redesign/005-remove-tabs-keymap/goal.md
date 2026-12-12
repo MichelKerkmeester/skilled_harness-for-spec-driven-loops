@@ -1,0 +1,82 @@
+---
+title: "Goal: Phase 5: remove-tabs-keymap"
+description: "The durable directive this packet executes against and the criteria that decide when it is done."
+trigger_phrases:
+  - "remove tabs keymap goal"
+importance_tier: "important"
+contextType: "planning"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap"
+    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Authored the durable directive"
+    next_safe_action: "Execute against the completion criteria"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "plan-019-005"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
+# Goal: Phase 5: remove-tabs-keymap
+
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+<!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
+
+---
+
+<!-- ANCHOR:directive -->
+## 1. DURABLE DIRECTIVE
+
+**Objective:** Leave one model of the screen: a panel and a page, moved between with Tab, with nothing the tabs offered lost.
+
+### Decisions
+
+Frozen choices. Changing one is an amendment.
+
+| ID | Decision |
+|----|----------|
+| D1 | The tabbed model is deleted only after the panel, page and card are complete. |
+| D2 | Ctrl+P is the only palette key; digits pick answers. |
+| D3 | Orphaned features live in the palette and help, never in a new tab. |
+| D4 | Tests of removed screens are rewritten, not dropped, when they pin an edge case. |
+
+<!-- /ANCHOR:directive -->
+
+---
+
+
+<!-- ANCHOR:completion -->
+## 3. COMPLETION CRITERIA
+
+- [ ] `rg -c 'Tab::' $C/src $C/tests` prints nothing.
+- [ ] `cargo test --locked --test render_keys` prints 0 failed with no Alt+digit row.
+- [ ] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:log -->
+## 4. LOG
+
+Everything below is VOLATILE. It is not part of the directive, it is not copied
+into the objective, and it is expected to grow. Progress, evidence, deviations
+and findings belong here.
+
+### Progress
+
+| Item | State | Evidence |
+|------|-------|----------|
+| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+
+### Deviations and findings
+
+| Item | Note |
+|------|------|
+| None yet | The phase has not started |
+<!-- /ANCHOR:log -->

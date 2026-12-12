@@ -20,6 +20,7 @@
       "claude code dark theme plan",
       "claude dark theme tasks",
       "claude dark theme acceptance criteria",
+      "claude dark theme operator decisions",
       "claude dark theme implementation summary"
     ],
     "key_topics": [
@@ -43,6 +44,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
@@ -71,6 +73,12 @@
         "name": "acceptance-criteria.md",
         "kind": "doc",
         "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -186,17 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots terminal screen draws every role from one style sheet, `runtime/bots-tui/src/style/sheet.rs`",
     "created_at": "2026-12-11T15:40:55Z",
-    "last_save_at": "2026-12-12T11:48:43.392Z",
+    "last_save_at": "2026-12-12T17:13:02.516Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,15 +206,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ca9ebc410141d4805f6e14c568ef4a0dc8bbd3e571d75ebbe6a68012a0d8fcbc",
+    "source_fingerprint": "sha256:4653a7e40c7526e1497ac8a67fb47a7ba54dcaeb7c764d99bb8390e0b99f305d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0d59276c38756ecc89f86e26227c089d5c702e83a495388fa98e639402ef306c",
       "plan.md": "9d7e5f3a81e70612a54a7c6a6ceeb6d8adc92a7c7c9ca09a30ac00568128e568",
-      "tasks.md": "90fc9da02429d9048ba397d9be0dd95c1b7e3eed1ae72c6ef09122189932f4fa",
-      "implementation-summary.md": "77e4e3ebc6dea58bca82558a7696c95213356f5ee9488f16836d3fb881707b69"
+      "tasks.md": "5b02c60faa06be4701ee63aa7b6e080c8a0b2c08d1f5cd5e46ebd73cfdfac445",
+      "decision-record.md": "74711c28f9f91229870ab20547e43ec24dcc4a4b22c22cb001c392c91dcc3f3a",
+      "implementation-summary.md": "ecceffebf3879068b37f3e0663dd88be0a45e2ce5b4fdcef31b1bc92ae5ace74"
     },
     "last_active_at": null
   }

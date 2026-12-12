@@ -1,0 +1,83 @@
+---
+title: "Goal: Phase 2: grouped-panel"
+description: "The durable directive this packet executes against and the criteria that decide when it is done."
+trigger_phrases:
+  - "grouped panel goal"
+importance_tier: "important"
+contextType: "planning"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel"
+    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Authored the durable directive"
+    next_safe_action: "Execute against the completion criteria"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "plan-019-002"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
+# Goal: Phase 2: grouped-panel
+
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+<!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
+
+---
+
+<!-- ANCHOR:directive -->
+## 1. DURABLE DIRECTIVE
+
+**Objective:** Show every bot exactly once, in the group of its most urgent state, under a one-line header.
+
+### Decisions
+
+Frozen choices. Changing one is an amendment.
+
+| ID | Decision |
+|----|----------|
+| D1 | Needs you, Failed and Working open; Scheduled, Done and Idle folded. |
+| D2 | The band and bold name draw only in the focused zone; 16 colours and mono use a reverse-video name, never `❯`. |
+| D3 | The light snapshot from main and the frame-writer guard land before any frame changes. |
+| D4 | One rank function orders the panel, the header counts and Alt+N. |
+
+<!-- /ANCHOR:directive -->
+
+---
+
+
+<!-- ANCHOR:completion -->
+## 3. COMPLETION CRITERIA
+
+- [ ] `cargo test --locked --test panes -- panel` prints 0 failed.
+- [ ] `cargo test --locked --test golden` prints 0 failed, `golden_light` included.
+- [ ] `write-frames.sh` refuses an 11-frame change without `BOTS_FRAMES_ACCEPT=1`.
+- [ ] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:log -->
+## 4. LOG
+
+Everything below is VOLATILE. It is not part of the directive, it is not copied
+into the objective, and it is expected to grow. Progress, evidence, deviations
+and findings belong here.
+
+### Progress
+
+| Item | State | Evidence |
+|------|-------|----------|
+| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+
+### Deviations and findings
+
+| Item | Note |
+|------|------|
+| None yet | The phase has not started |
+<!-- /ANCHOR:log -->

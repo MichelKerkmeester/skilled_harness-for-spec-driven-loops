@@ -25,7 +25,7 @@ contextType: "general"
 
 `C` is `.skilled/skills/system-skilled-bots/runtime/bots-tui`, the crate root. `S` is `$C/src/style/sheet.rs`. Run every verify command from the worktree root with both set, and every `cargo` command from `$C`.
 
-T001 to T014 are the first pass. T015 to T028 are the reopened scope, which matches the dark page to Claude Code 2.1.346's real dark layout. Some first-pass verify lines name line numbers and values the reopened scope moved: T004 now reads line 25, T005 line 267, T011 version 1.5.0.0 and T012 1340 passed.
+T001 to T014 are the first pass. T015 to T028 are the reopened scope, which matches the dark page to Claude Code 2.1.346's real dark layout. T029 to T036 are the phase-1 Orca look, committed as `7b5485c2759`, and the citation relink, committed as `f7e7277393a`; their verify lines were rerun on 2026-12-12 against `f7e7277393a`, except T036, which quotes the commit message. Some first-pass verify lines name line numbers and values the reopened scope moved: T004 now reads line 25, T005 line 267, T011 version 1.5.0.0 and T012 1340 passed.
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 <!-- /ANCHOR:notation -->
@@ -63,6 +63,13 @@ T001 to T014 are the first pass. T015 to T028 are the reopened scope, which matc
 - [x] T022 Reopened: re-record the goldens and update the pane, chat and key tests for the ruled dark page (`$C/tests/golden/`, `$C/tests/panes/`, `$C/tests/chat/`). Verify: `cargo test --locked --test golden -- golden_lists golden_chat golden_panels golden_tiers` prints `4 passed; 0 failed`.
 - [x] T023 Reopened: sweep the docs and the manual testing playbook for the ruled dark page (`.skilled/skills/system-skilled-bots/`). Verify: `python3 .skilled/skills/sk-doc/scripts/validate_document.py` over the 54 changed `.md` files reports 0 failures.
 - [x] T024 Reopened: retake every terminal-screen and component picture headlessly (`.skilled/skills/system-skilled-bots/assets/screenshots/`). Verify: `grep -n '^version' terminal-screen/index.md` prints line 10 `version: 1.5.0.0`, and `git status --short` lists 130 terminal-screen PNGs and 27 component PNGs as modified.
+- [x] T029 Phase-1 Orca look: take every purple and light-orange ink off the ruled dark sheet and its design document (`$S`, `$C/design/DESIGN.md`). Verify: `grep -c 'b1b9f9' $C/design/DESIGN.md` prints 0.
+- [x] T030 Phase-1 Orca look: draw needs-you in one orange `#d77757` for its glyph and its words (`$S`). Verify: `grep -n 'needs_you: tiers' $S | head -1` prints line 30 with `hex("#d77757")`.
+- [x] T031 Phase-1 Orca look: draw the picked row on a soft `#2a2726` band with a bold name and no mark (`$S`, `$C/src/components/sidebar.rs`). Verify: `grep -n '2a2726' $S` prints line 230, and `grep -n 'Selected row' $C/design/DESIGN.md` prints the row reading `bold name, no mark`.
+- [x] T032 Phase-1 Orca look: draw the active tab as a `#403e3d` pill with an orange count badge (`$S`, `$C/src/components/tab_bar.rs`). Verify: `grep -n -E 'tab_fill:|badge:' $S | head -2` prints line 49 with `hex("#403e3d")` and line 64 with `hex("#d77757")`.
+- [x] T033 Phase-1 Orca look: from 100 columns, the bots column on the left and the list stacked above the detail on the right (`$C/src/style/metrics.rs`, `$C/src/layout/frame.rs`). Verify: `grep -n 'RULED_SIDEBAR_FROM: u16' $C/src/style/metrics.rs` prints line 36 with 100, and `grep -n 'Two columns' $C/design/DESIGN.md` prints one line.
+- [x] T034 Commit the phase-1 Orca look with its goldens, tests and mockups (`7b5485c2759`). Verify: `git show --stat 7b5485c2759 | tail -1` prints `80 files changed, 34347 insertions(+), 33730 deletions(-)`.
+- [x] T035 Relink the reference-repo citations to `context/repositories` across the bots specs (`f7e7277393a`). Verify: `git show f7e7277393a | grep -c '^+.*context/repositories'` prints 48124, and `git show --stat f7e7277393a | tail -1` prints `884 files changed, 48353 insertions(+), 48354 deletions(-)`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -77,6 +84,7 @@ T001 to T014 are the first pass. T015 to T028 are the reopened scope, which matc
 - [x] T026 Reopened: run the format check and the lint gate in the crate (`$C`). Verify: `cargo fmt --check` exits 0, and `cargo clippy --locked --all-targets -- -D warnings` exits 0.
 - [x] T027 Reopened: prove the drift test bites (`$C/tests/design_md.rs`). Verify: changing the dark `working` hex to `#d77758` in the sheet alone makes `cargo test --locked --test design_md` fail with a line that starts `working:`, and `a_one_sided_change_names_the_drifting_ink` keeps that case as a test.
 - [x] T028 Reopened: run the runtime suite (`.skilled/skills/system-skilled-bots/runtime`). Verify: `npx vitest run` prints 1975 passed.
+- [x] T036 Phase-1 Orca look: run the crate, runtime, format and lint gates (`$C`, `.skilled/skills/system-skilled-bots/runtime`). Verify: `git show -s --format=%B 7b5485c2759` quotes `cargo test --locked --no-fail-fast` 1350 passed, 0 failed, 1 ignored, `npx vitest run --no-coverage` 1975 passed, and `cargo fmt --check` and `cargo clippy` exit 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---

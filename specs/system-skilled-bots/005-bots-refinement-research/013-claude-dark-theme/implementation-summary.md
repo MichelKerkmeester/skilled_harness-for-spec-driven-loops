@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme"
     last_updated_at: "2026-12-12T11:50:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Recorded the reopened Claude Code 2.1.346 dark layout match"
+    recent_action: "Recorded the phase-1 Orca look and the citation relink"
     next_safe_action: "Operator merges the 679 branch"
     blockers: []
     key_files:
@@ -27,7 +27,7 @@ _memory:
     open_questions:
       - "Should the Orca entry in THIRD-PARTY-NOTICES.md change now that its hues and tile colour are gone?"
     answered_questions:
-      - "Which commit carries this change? The first pass is a61d1246690; the reopened scope is committed on worktrees/679-bots-claude-code-dark-match."
+      - "Which commit carries this change? The first pass is a61d1246690; the reopened scope is committed on worktrees/679-bots-claude-code-dark-match, the phase-1 Orca look as 7b5485c2759 and the citation relink as f7e7277393a."
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -92,6 +92,23 @@ On a dark page the screen now draws no boxes. Grey `#888888` rules run under the
 | `runtime/bots-tui/tests/` pane, chat, golden and key tests, and four golden files | Modified | Expectations for the ruled dark page |
 | 54 docs: `USER-GUIDE.md`, the feature catalog, the manual testing playbook, the crate and folder READMEs, and two sibling mockup files | Modified | Swept for the ruled dark page |
 | `assets/screenshots/terminal-screen/`, `assets/screenshots/components/` | Modified | 130 terminal-screen and 27 component pictures retaken headlessly, terminal-screen index at version 1.5.0.0 |
+
+### Phase 1: Orca's calmer look
+
+The operator then asked for Orca's calmer, neutral chrome on the dark page, and decided its parts one by one. The dark page now draws no purple and no light orange anywhere. What waits on you takes one orange, `#d77757`, for its glyph and its words alike. The picked row stands on a soft `#2a2726` band with its name in bold and no mark in front of it. The active tab is a filled `#403e3d` pill with an orange count badge. Group headings and pane titles are quieter, and rules run only under the tabs and above the footer. From 100 columns the bots column sits on the left, and the list stacks above the detail on the right, so the page has two columns, never three. `DESIGN.md` carries the new colour table, and `design_md` still fails when the sheet and the document disagree. The light theme is unchanged.
+
+This look replaces three statements of the reopened scope above: needs-you is orange, not periwinkle; the picked row is a band and a bold name, not a periwinkle `❯`; and the active tab is a filled pill, not accent text. It was committed as `7b5485c2759`.
+
+A follow-up commit, `f7e7277393a`, points every reference-repo citation in the bots specs at the moved `context/repositories` folder, next to the new `context/screenshots` folder that holds the Orca, Paradev and Claude Code reference pictures, so the cited paths resolve again.
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `runtime/bots-tui/src/style/sheet.rs`, `runtime/bots-tui/src/style/look.rs`, `runtime/bots-tui/src/style/metrics.rs` | Modified | Orca inks, the band, the pill and badge, and the two-column widths |
+| `runtime/bots-tui/src/components/*.rs`, `runtime/bots-tui/src/screens/*.rs`, `runtime/bots-tui/src/layout/frame.rs`, `runtime/bots-tui/src/layout/pane.rs` | Modified | Band selection, pill tab, quieter headings and titles, list over detail |
+| `runtime/bots-tui/design/DESIGN.md`, `runtime/bots-tui/design/mockups.md`, `runtime/bots-tui/design/chat-mockups.md` | Modified | The colour table and the regenerated frames |
+| `runtime/bots-tui/tests/` and the four golden files | Modified | Expectations for the Orca look |
+| The two design packets that mirror the mockups | Modified | Their mockup copies and citations |
+| 884 files under `specs/system-skilled-bots/` | Modified | Citations relinked to `context/repositories` (`f7e7277393a`) |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -123,6 +140,11 @@ The reopened scope was built in a new git worktree, `worktrees/679-bots-claude-c
 | Reopened: enforce the design document by a test | The operator answered "Enforced by a test", so `design_md` fails when the sheet and `DESIGN.md` drift. |
 | Reopened: change the dark page only | The operator answered "Dark only", so the light sheet keeps `Structure::Boxed`. |
 | Reopened: working takes the orange and needs-you the periwinkle | Claude Code spends its orange on the spinner and its verb alone, and draws what waits on you in periwinkle. The first pass had the two the other way round. |
+| Phase 1: no purple anywhere on the dark page | The operator chose Orca's neutral chrome; this replaces the periwinkle of the reopened scope. |
+| Phase 1: needs-you is `#d77757` for its glyph and its words | The operator chose one orange for what waits on you, with no light orange. |
+| Phase 1: the picked row is a `#2a2726` band plus a bold name | The operator chose option A of the selection drawing, with no `❯` and no `▏`. |
+| Phase 1: the active tab is a filled pill with an orange count badge | The operator chose the pill over accent text. |
+| Phase 1: two columns, bots on the left and list above detail on the right | The operator chose two columns over a third detail column. |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -151,6 +173,10 @@ The reopened scope was built in a new git worktree, `worktrees/679-bots-claude-c
 | Reopened: `cargo test --locked --lib -- ruled ...` and the four golden tests | 11 ruled-page unit tests and `golden_lists`, `golden_chat`, `golden_panels` and `golden_tiers` passed. Observed in this pass. |
 | Reopened: runtime vitest suite | 1975 passed. Observed by the lead. |
 | Reopened: `validate_document.py` on the 54 changed docs | 0 failures, each file exit 0. Observed by the lead and again in this pass. |
+| Phase 1: `cargo test --locked --no-fail-fast` | 1350 passed, 0 failed, 1 ignored, quoted from the `7b5485c2759` commit message, not rerun in this pass. |
+| Phase 1: runtime vitest suite, `cargo fmt --check`, `cargo clippy -- -D warnings` | 1975 passed and both exit 0, quoted from the same commit message, not rerun in this pass. |
+| Phase 1: the sheet and design values | `DESIGN.md` names `b1b9f9` 0 times; the sheet holds needs-you `#d77757` on line 30, the band `#2a2726` on line 230, the pill `#403e3d` on line 49 and the badge `#d77757` on line 64. Observed in this pass on `f7e7277393a`. |
+| Citation relink: `git show f7e7277393a` | 48124 added lines name `context/repositories`; 884 files changed. Observed in this pass. |
 <!-- /ANCHOR:verification -->
 
 ---

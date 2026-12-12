@@ -160,6 +160,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 13 | 013-claude-dark-theme/ | The chosen style built in: Claude Code's dark theme and Claude's light palette in the sheet, then reopened to match Claude Code 2.1.346's real dark layout, ruled with no boxes, held to `design/DESIGN.md` by a test, every screenshot retaken | Complete |
 | 14 | 014-alignment-remediation/ | The doc and skilled alignment findings on the merged bots work fixed or recorded, with grant, stop, channel link and listener requests routed | Complete |
 | 15 | 015-alignment-residuals/ | The five lane A runtime findings fixed with tests, `bots grants list` routed through a scorer fix, and Rust changes checked by the local alignment battery | Complete |
+| 19 | 019-one-screen-redesign/ | The one-screen redesign: a grouped bots panel and one timeline per bot replace the tabs, with `bots list`, `bots show`, a short CLI help and the four /bots commands re-pointed, planned as eight phases | Draft |
 
 ### Phase Transition Rules
 
@@ -186,4 +187,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 012-tui-style-trials | 013-claude-dark-theme | The operator picked a style from the trials | `cargo test` passes, the screenshots are retaken and `validate.sh --strict` prints `RESULT: PASSED` |
 | 013-claude-dark-theme | 014-alignment-remediation | The bots work merged into main and both alignment runs reported | The four documents pass `validate_document.py`, `cargo test` and the runtime vitest suite pass, and `validate.sh --strict` prints `RESULT: PASSED` |
 | 014-alignment-remediation | 015-alignment-residuals | The operator asked to fix the three items 014 recorded with a reason | The bots and advisor suites pass, no routing metric falls below its baseline, and `validate.sh --strict` prints `RESULT: PASSED` |
+| 013-claude-dark-theme | 019-one-screen-redesign | The Orca-style dark look is committed (`7b5485c2759`) and the operator approved the one-screen mockups and its eight decisions | Each 019 child leaves `cargo test`, the runtime vitest suite and clippy green, and `validate.sh --strict --recursive` on 019 prints `RESULT: PASSED` |
 <!-- /ANCHOR:phase-map -->
