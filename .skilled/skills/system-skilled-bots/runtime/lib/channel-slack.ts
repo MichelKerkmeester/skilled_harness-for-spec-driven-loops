@@ -30,6 +30,7 @@
 
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
+import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
@@ -138,6 +139,8 @@ export interface SlackTransportOptions {
   log?: (line: string) => void;
   /** Defaults to SLACK_API_BASE. */
   apiBase?: string;
+  /** How long one send or edit waits for the provider. Defaults to SEND_TIMEOUT_MS. */
+  sendTimeoutMs?: number;
 }
 
 /** The Slack adapter, with the probe and the single frame a test drives without a socket. */
@@ -187,7 +190,7 @@ type CallResult =
   | { kind: 'ok'; status: number; body: SlackBody }
   | { kind: 'refused'; status: number; body: SlackBody; retryAfterMs: number | null }
   | { kind: 'unreadable'; status: number }
-  | { kind: 'transport'; message: string };
+  | { kind: 'transport'; message: string; code: string | null };
 
 // ───────────────────────────────────────────────────────────────────
 // 4. ESCAPE, CHUNKS AND LABELS
@@ -301,6 +304,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   const now = options.now ?? (() => new Date());
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
+  const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
 
   let running = false;
   let startedAt: string | null = null;
@@ -347,18 +351,19 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
    * read is told apart from a body that reads and refuses. The token is a
    * parameter of this call and is never stored.
    */
-  const call = async (method: string, token: string, payload: Record<string, unknown>): Promise<CallResult> => {
-    const init: { method: 'POST'; headers: Record<string, string>; body: string } = {
+  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal): Promise<CallResult> => {
+    const init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal } = {
       method: 'POST',
       headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),
     };
+    if (signal !== undefined) init.signal = signal;
 
     let response: FetchResponseLike;
     try {
       response = await fetchImpl(`${apiBase}/${method}`, init);
     } catch (error: unknown) {
-      return { kind: 'transport', message: error instanceof Error ? error.message : String(error) };
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
 
     let text: string;
@@ -885,8 +890,10 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   /**
    * The error one failed send reports.
    *
-   * A transport error, a server error and an unreadable body each mean the
-   * provider may have taken the message, so each sets sentBeforeError. A rate
+   * A transport error, a timeout, a server error and an unreadable body each
+   * mean the provider may have taken the message, so each sets
+   * sentBeforeError. The one exception is a pre-connect failure before any
+   * chunk landed: nothing left the host, so the queue keeps the entry. A rate
    * limit is the one error worth retrying, and it carries the wait the
    * provider named. Every other refusal sets both flags false, and an earlier
    * chunk that landed makes sentBeforeError true whatever the later error is.
@@ -895,6 +902,9 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     const message = redactToken(sendFailure(result, method), token);
 
     if (result.kind === 'transport') {
+      if (!landed && isPreConnectCode(result.code)) {
+        return { kind: CHANNEL_OFFLINE, message: `${message} (${result.code})`, unsupported: false, retryable: false, sentBeforeError: false };
+      }
       return { kind: 'transport-error', message, unsupported: false, retryable: false, sentBeforeError: true };
     }
 
@@ -964,7 +974,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         const cut = fitSlackHead(last, suffix, SLACK_SECTION_CHARS);
         payload = { channel: intent.conversationId, ts: target, text: cut, blocks: [{ type: 'section', text: { type: 'mrkdwn', text: cut } }] };
       }
-      const result = await call('chat.update', bot, payload);
+      const result = await call('chat.update', bot, payload, AbortSignal.timeout(sendTimeoutMs));
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, false, 'chat.update') };
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
@@ -995,7 +1005,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         payload.blocks = blocksFor(chunk, itemId, labels);
       }
 
-      const result = await call('chat.postMessage', bot, payload);
+      const result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, platformMessageIds.length > 0) };
 
       platformMessageIds.push(String(result.body.ts));
