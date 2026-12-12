@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.81.0
+version: 1.2.82.0
 ---
 
 # Skilled Bots User Guide
@@ -189,6 +189,7 @@ This section takes the decisions one at a time and names the refusal you meet wh
 - `enabled` defaults to `true`. With `false` and an installed schedule, `bots enable` refuses `bots: definition-disabled: digest's BOT.md says enabled: false` and exits 4. With no installed schedule, `bots enable` still approves the definition and clears the `disabled` switch. A hand-typed `bots run` still runs.
 - `cursor` is covered in 3.8.
 - `spec_folder` holds a non-empty string, refused `FAIL: definition.spec_folder-invalid: bots/digest/BOT.md: spec_folder-invalid (expected a non-empty string)`. The child reads `Bound spec folder: <path>. Treat it as the answer to the spec folder question.`, or `Bound spec folder: none. Write no spec documents.` when the key is absent.
+- Three more refusals name a setting that would run nothing. A runtime key other than `kind`, `model`, `reasoningEffort` and `serviceTier` is refused `unknown-key` as `runtime.<key>`, with `did you mean <key>?` when an allowed key is close. A `git-hook` bot fails `trigger.git-hook-disabled` until `bots/config.json` sets `gitHookTrigger` to true. A `spec_folder` fails `spec-folder-missing` unless it is a folder under `specs/` that holds `spec.md`, and an absolute path, a `..` segment or a control character is refused `spec_folder-invalid` at parse.
 - `version` holds `X.Y.Z.W`, refused `FAIL: definition.version-invalid: bots/digest/BOT.md: version-invalid (expected X.Y.Z.W)`. It describes the file and not the bot, so it is checked and dropped.
 
 `alias` gives the bot a nickname. It takes the id's characters, lowercase letters, digits and hyphens, at most 32, and anything else is refused `alias-invalid`. The CLI reply, the working and waiting notices, the chat loop and the terminal chat show it in place of the id, and `@<alias>` addresses the bot wherever `@<id>` does. It must be unique in the checkout and equal no bot id, or the checker prints `FAIL: duplicate-alias: bots/<id>/BOT.md reuses alias <alias> from bots/<other>/BOT.md` or `FAIL: alias-id-clash: bots/<id>/BOT.md: alias <alias> is the id of another bot`. An id always wins, and a message to an alias two bots share is refused `alias-ambiguous`. Run records, memory and approvals stay keyed by the id.
@@ -2835,7 +2836,7 @@ It also writes `bots/<bot-id>/BOT.md`, from a gallery recipe or from `assets/bot
 
 Outside the checkout it makes the state root at `0700`, at `~/.local/state/system-skilled-bots` or `$XDG_STATE_HOME/system-skilled-bots`. One folder per identity holds `requests`, `leases`, `switches`, `needs-you`, `records`, `installs`, `receipts`, `routines`, `memory`, `secrets`, `proposals`, `conversations`, `approvals`, `grants`, `channels`, `deliveries` and `cursors`. Setup makes only the ones every run needs, and the rest appear the first time something writes there. The setup record is `setup.json` in that identity folder, written at `0600` under `setup.lock` beside it, and it holds secret names and never a value.
 
-The steps run in this order: `state`, `config`, `bot`, `checker`, `job:drain`, `commit-trigger`, `tool:cargo`, `screen`, then one question per channel, `Set up <channel> now? yes, no or later [later]: ` for `telegram`, `slack`, `signal` and `whatsapp`. The drain job is installed with `bots schedule install drain` and enabled with `bots enable drain`. Cargo comes through brew when the screen build needs it and the host has none, and the screen binary comes from `cargo build --release --locked --manifest-path <manifest>`.
+The steps run in this order: `state`, `config`, `bot`, `commit-trigger`, `checker`, `job:drain`, `tool:cargo`, `screen`, then one question per channel, `Set up <channel> now? yes, no or later [later]: ` for `telegram`, `slack`, `signal` and `whatsapp`. The drain job is installed with `bots schedule install drain` and enabled with `bots enable drain`. Cargo comes through brew when the screen build needs it and the host has none, and the screen binary comes from `cargo build --release --locked --manifest-path <manifest>`.
 
 `bots setup --check` prints one row per step as `<id> <state>[: <detail>]` and exits 0 when every step settled, else 1. Its `--json` document is `{version: 1, scope: "first-run", steps: [{id, state, by, detail}], next: "bots setup"}`, and `next` is `null` once every row settled. With no terminal, `bots setup` and `bots setup --remove` print `bots: setup-needs-tty: nothing changed` and exit 4, so a piped or scheduled run never half sets a repository up.
 

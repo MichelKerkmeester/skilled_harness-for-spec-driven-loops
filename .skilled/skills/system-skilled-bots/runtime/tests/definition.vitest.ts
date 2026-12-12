@@ -8,14 +8,15 @@
 // that executor bounds are checked and that the memory key and the skills list
 // are carried.
 
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, parseDefinition, parseTrigger, readDefinition, resolveIsolation } from '../lib/definition.js';
+import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, checkSpecFolder, parseDefinition, parseTrigger, readDefinition, resolveIsolation } from '../lib/definition.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
+import { cleanupTemp, tempDir } from './support.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 const TEMPLATE = join(import.meta.dirname, '..', '..', 'assets', 'bot-template.txt');
@@ -183,9 +184,33 @@ describe('runtime keys and spec_folder', () => {
 
   it('spec-folder: refuses an absolute path, a .. segment and a control character', () => {
     // The YAML escapes put a real BEL and a real newline into the parsed value.
-    for (const value of ['/etc', "'C:\\specs\\x'", '../x', 'specs/../../x', '"specs/a\\u0007b"', '"specs/a\\nb"']) {
+    for (const value of ['/etc', "'C:\\specs\\x'", '../x', 'specs/../../x', '"specs/a\\u0007b"', '"specs/a\\nb"', '"specs/a\\u2028b"', '"specs/a\\u202eb"', '"specs/a\\u2066b"']) {
       expect(parseDefinition(bot([`spec_folder: ${value}`])), value).toMatchObject({ ok: false, reason: 'spec_folder-invalid' });
     }
+  });
+});
+
+describe('checkSpecFolder', () => {
+  afterEach(cleanupTemp);
+
+  it('spec-folder: passes a folder under specs/ that holds spec.md', () => {
+    const checkout = tempDir();
+    mkdirSync(join(checkout, 'specs', 'demo', '001-tidy'), { recursive: true });
+    writeFileSync(join(checkout, 'specs', 'demo', '001-tidy', 'spec.md'), '# Spec\n');
+    expect(checkSpecFolder(checkout, 'specs/demo/001-tidy')).toEqual({ ok: true, value: null });
+  });
+
+  it('spec-folder: refuses a link under specs/ that leads out of the checkout, even to a spec.md', () => {
+    const checkout = tempDir();
+    const outside = tempDir();
+    writeFileSync(join(outside, 'spec.md'), '# Spec\n');
+    mkdirSync(join(checkout, 'specs'));
+    symlinkSync(outside, join(checkout, 'specs', 'escape'));
+    expect(checkSpecFolder(checkout, 'specs/escape')).toEqual({
+      ok: false,
+      reason: 'spec-folder-missing',
+      detail: 'specs/escape leads outside specs/ through a link',
+    });
   });
 });
 

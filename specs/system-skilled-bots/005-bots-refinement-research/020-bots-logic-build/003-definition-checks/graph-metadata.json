@@ -50,6 +50,10 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts",
       ".skilled/skills/system-skilled-bots/scripts/fixtures/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/first-run-setup.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/bin/bots.cjs",
       "scratch/predicates.md",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
@@ -128,6 +132,30 @@
         "source": "derived"
       },
       {
+        "name": "first-run-setup.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts",
+        "source": "derived"
+      },
+      {
+        "name": "posture.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+        "source": "derived"
+      },
+      {
+        "name": "first-run-setup.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/first-run-setup.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -174,35 +202,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Allowlist",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`parseRuntime` spreads the raw block (`value: { ...raw, kind: raw.kind }`), while posture forwards only `model`, `reasoningEffort` and `serviceTier`, so `reasoningeffort: high` or `modle:` passes and is dropped",
     "created_at": "2026-12-12T19:15:44Z",
-    "last_save_at": "2026-12-12T21:01:52.730Z",
+    "last_save_at": "2026-12-12T21:15:22.365Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,13 +217,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c4d58bcb004c0bec00bcbb0f52daf5728ad5ff19c46d6e14270e5eb1703c4c42",
+    "source_fingerprint": "sha256:4022d2738a913a750a07aa9b31e6d996424860d4d94bb21fbc8b8e309cf56ed1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "07bd88e5ec273a354dda495d84e4aa70880e80b6f5a2a834487f7fc8c407ded2",
       "plan.md": "a1567f7e6c683f851efe966505105784c2896ae31133e65a5fc854604dd4c878",
       "tasks.md": "4d314ef12c3a2139a450935fd163def1255860094dd5d1a4c97ba273b73b7a36",
-      "implementation-summary.md": "b0ac5542d381bd1ca6b12295807a262dbc0be22bf7710ba6f1b5490ba8cd6672"
+      "implementation-summary.md": "213a747ecb36049c82dfbb7d0dcde9f4757480f99f7eee464c5208dc569a1653"
     },
     "last_active_at": null
   }

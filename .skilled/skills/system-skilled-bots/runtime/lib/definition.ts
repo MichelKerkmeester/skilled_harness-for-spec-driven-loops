@@ -8,7 +8,7 @@
 // back as a refusal with a named reason, never a throw, so a checker can
 // report every bad file instead of stopping at the first.
 
-import { lstatSync, readFileSync, statSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, posix, resolve, sep, win32 } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
@@ -529,7 +529,8 @@ export function parseDefinition(text: string): Result<BotDefinition> {
 
 /** Why a spec_folder value is not a plain checkout-relative path, or null when it is one. */
 function specFolderDefect(value: string): string | null {
-  if (/[\u0000-\u001f\u007f-\u009f]/.test(value)) return 'holds a control character';
+  // Bidi overrides and isolates can hide what the path says, and the line and paragraph separators can end the prompt line it sits on.
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/.test(value)) return 'holds a control character';
   if (isAbsolute(value) || posix.isAbsolute(value) || win32.isAbsolute(value)) return 'expected a path relative to the checkout, not an absolute one';
   if (value.split(/[\\/]/).includes('..')) return 'holds a .. segment';
   return null;
@@ -537,7 +538,9 @@ function specFolderDefect(value: string): string | null {
 
 /**
  * Check that a bound spec folder is a folder under the checkout's specs/ holding a spec.md, the
- * way the child reads it: relative to the checkout. Parsing already refused an unsafe path.
+ * way the child reads it: relative to the checkout. Parsing already refused an unsafe path. The
+ * path is checked twice, as written and with links resolved, so a link inside specs/ that leads
+ * out of the checkout is refused. The comparison is case-sensitive even on a case-insensitive disk.
  *
  * @returns Nothing on success, or `spec-folder-missing` naming the value and what is wrong.
  */
@@ -548,7 +551,11 @@ export function checkSpecFolder(checkoutRoot: string, specFolder: string): Resul
     return { ok: false, reason: 'spec-folder-missing', detail: `${specFolder} is not under ${SPECS_DIR}/` };
   }
   try {
-    if (statSync(join(folder, 'spec.md')).isFile()) return { ok: true, value: null };
+    const real = realpathSync(folder);
+    if (!real.startsWith(realpathSync(specsRoot) + sep)) {
+      return { ok: false, reason: 'spec-folder-missing', detail: `${specFolder} leads outside ${SPECS_DIR}/ through a link` };
+    }
+    if (statSync(join(real, 'spec.md')).isFile()) return { ok: true, value: null };
   } catch {
     // A missing or unreadable spec.md is the same defect for the run: the folder answers nothing.
   }

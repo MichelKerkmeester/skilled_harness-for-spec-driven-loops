@@ -65,6 +65,10 @@ Three settings used to pass the checker and then run nothing, or run without wha
 | `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Modified | Three defect fixtures in the matrix, plus pass-once-fixed cases for each rule |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/{runtime-unknown-key,git-hook-disabled,spec-folder-missing}/` | Created | One-line defect copies of `clean` |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/README.md` | Modified | Tree and fixture map rows for the three fixtures |
+| `.skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts` | Modified | The commit-trigger step now runs before the checker step, so first-run setup can offer the key the checker asks for |
+| `.skilled/skills/system-skilled-bots/runtime/lib/posture.ts` | Modified | The forwarded keys now come from `RUNTIME_KEYS`, so there is one list |
+| `.skilled/skills/system-skilled-bots/runtime/tests/first-run-setup.vitest.ts`, `runtime/tests/cli-setup.vitest.ts` | Modified | A setup case with the real checker on a git-hook checkout, plus the new step order |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md`, `feature-catalog/definition/definition-checker.md` | Modified | One line each naming the three refusals, and the guide's step order |
 
 <!-- /ANCHOR:what-built -->
 ---
@@ -101,6 +105,7 @@ I wrote the tests and fixtures first. Before the fix, the two test files printed
 | Recipe gate | Pass | `tests/recipe-gate.vitest.ts`: 24 passed (24), 0 failed |
 | Full runtime suite | Pass with load timeouts | Baseline 2 failed / 1998 passed (2000). Final 3 failed / 2009 passed (2012), a delta of +12 tests that all pass. The failures were `queue-property` and `race` (the same 120 s timeouts as the baseline) plus `ui-release` once. All three rerun alone: 21 passed (21), 0 failed |
 | Typecheck | Pass | `npm run typecheck` exit 0, before and after |
+| Review fixes | Pass | The setup case with the real checker fails under the old step order (`expected undefined to be 'done'`) and passes now. Definition, bot-check, posture, first-run-setup, cli-setup and recipe-gate: 262 passed (262), 0 failed |
 
 <!-- /ANCHOR:verification -->
 ---
@@ -108,8 +113,9 @@ I wrote the tests and fixtures first. Before the fix, the two test files printed
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Two copies of the forwarded keys.** `posture.ts` keeps its own `FORWARDED_RUNTIME_KEYS` beside the new exported `RUNTIME_KEYS`. That file is outside this phase. Pointing posture at `RUNTIME_KEYS` would make the two one source.
-2. **User docs not updated.** `USER-GUIDE.md` and `feature-catalog/definition/bot-definition-contract.md` still say only that `spec_folder` is a non-empty string, and they do not list the runtime allowlist. They are outside this phase's file list.
+1. **Case-insensitive disks.** The under-`specs/` test compares paths case-sensitively. On a case-insensitive volume, a `spec_folder` written `Specs/x` names a folder that exists, but the checker still refuses it as not under `specs/`. Links are resolved, so a link inside `specs/` that leads out of the checkout is refused.
+2. **A declined commit trigger blocks other installs.** The installer refuses every install while the checker prints any FAIL in the checkout. An operator who answers no to the commit-trigger offer leaves a `trigger.git-hook-disabled` FAIL, so no other bot in that checkout installs until the key is set or the git-hook bot is removed. Reordering setup does not change this: setup now stops at the commit-trigger question instead of at the checker.
+3. **Bot definition contract page.** `feature-catalog/definition/bot-definition-contract.md` still describes `spec_folder` only as binding a spec folder. The guide and the checker catalog entry name the new refusals.
 
 ### Seams for the merge
 
