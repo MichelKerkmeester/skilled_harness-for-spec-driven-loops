@@ -653,7 +653,7 @@ describe('per-chat order in the drain', () => {
     writeFileSync(join(queueFolder(world.stateRoot, IDENTITY), `${head}.claim`), `${JSON.stringify({ pid: process.pid, at: new Date(START).toISOString() }, null, 2)}\n`);
 
     const fake = fakeTransport();
-    const held = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: later, now: new Date(START + 10) });
+    const held = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: later, now: new Date(START + 10), wallClock: () => new Date(START + 10) });
     expect(entryOf(world, later).state).toBe('queued');
     expect(held.lines).toContainEqual({ key: later, channel: 'telegram', state: 'queued', note: `waits for ${head} in its chat` });
 
@@ -695,15 +695,58 @@ describe('per-chat order in the drain', () => {
     writeFileSync(join(queueFolder(world.stateRoot, IDENTITY), `${head}.claim`), `${JSON.stringify({ pid: process.pid, at: new Date(START).toISOString() }, null, 2)}\n`);
 
     const fake = fakeTransport();
-    const fresh = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + CLAIM_MAX_AGE_MS) });
+    const fresh = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + CLAIM_MAX_AGE_MS), wallClock: () => new Date(START + CLAIM_MAX_AGE_MS) });
     expect(entryOf(world, head).state).toBe('sending');
     expect(fresh.lines).toContainEqual({ key: later, channel: 'telegram', state: 'queued', note: `waits for ${head} in its chat` });
 
-    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + CLAIM_MAX_AGE_MS + 1) });
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + CLAIM_MAX_AGE_MS + 1), wallClock: () => new Date(START + CLAIM_MAX_AGE_MS + 1) });
     expect(entryOf(world, head).state).toBe('unknown');
     expect(report.unknown.map((entry) => entry.idempotencyKey)).toEqual([head]);
     expect(sentKeys(fake)).toEqual([later]);
     expect(entryOf(world, later).state).toBe('delivered');
+  });
+
+  it('stamps a claim with the wall clock it is taken at, so a pass that runs long never looks stopped to another drain', async () => {
+    const world = botWorld();
+    const key = `send-${'s'.repeat(32)}`;
+    queueAt(world, key, 'telegram', '81234567', 0);
+
+    // The first pass began at START but reaches this entry twenty minutes later on the wall clock.
+    let wall = START + 20 * 60 * 1000;
+    const fake = fakeTransport();
+    let open: () => void = () => {};
+    const gate = new Promise<void>((resolve) => { open = () => resolve(); });
+    let calls = 0;
+    const slow: FakeTransport = { ...fake, send: async (intent) => { calls += 1; await gate; return fake.send(intent); } };
+    const first = drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: slow }, now: new Date(START), wallClock: () => new Date(wall) });
+
+    // A second drain a minute later on the wall clock finds a claim one minute old, which is live.
+    wall += 60 * 1000;
+    const second = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: slow }, now: new Date(wall), wallClock: () => new Date(wall) });
+    expect(second.unknown).toEqual([]);
+    expect(entryOf(world, key).state).toBe('sending');
+    expect(calls).toBe(1);
+
+    open();
+    await first;
+    expect(entryOf(world, key).state).toBe('delivered');
+    expect(calls).toBe(1);
+  });
+
+  it('lets a later message go when the prompt ahead of it cannot be indexed because its item is gone', async () => {
+    const world = botWorld();
+    const prompt = `send-${'t'.repeat(32)}`;
+    const later = `send-${'u'.repeat(32)}`;
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key: prompt, channel: 'telegram', conversationId: '81234567', text: 'Which channel?', itemId: '20261212T100000Z-deadbeef', now: new Date(START) });
+    if (!queued.ok) throw new Error(queued.reason);
+    queueAt(world, later, 'telegram', '81234567', 1);
+
+    const fake = fakeTransport();
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, hooks: hooks(world), now: new Date(START + 10) });
+    expect(sentKeys(fake)).toEqual([later]);
+    expect(entryOf(world, prompt).state).toBe('queued');
+    expect(entryOf(world, later).state).toBe('delivered');
+    expect(report.lines.find((line) => line.key === prompt)?.note).toMatch(/^held: /);
   });
 
   it('tries an entry whose next attempt time does not parse rather than holding its chat', async () => {

@@ -194,7 +194,7 @@
     ],
     "causal_summary": "Telegram asks for no more than one message a second in a chat and 20 a minute in a group, and Slack allows about one a second per channel, but the runtime spaces neither chunks nor entries",
     "created_at": "2026-12-12T19:16:36Z",
-    "last_save_at": "2026-12-12T22:55:20.135Z",
+    "last_save_at": "2026-12-12T23:21:52.665Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,13 +204,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b76a4afa6413d0074d393d24bf71b3ab1e97a5db1b5185c1299e1b4615aece60",
+    "source_fingerprint": "sha256:1042aa84e278827266fe66b4c43c17bb343a99d9235a9f745630bc7be8bed845",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6cfe5b7872ef5e03b59878438d8ed7320df3f5568992c295a24de87bb3d10026",
       "plan.md": "a1baf82a4f31ccd82030b8373b6596cc631f8c32316045170613053ad386aada",
       "tasks.md": "9a2c9553ab83e0f9d4dfe01ec9fec1493f18dda34ea92d7eb0db900222705a29",
-      "implementation-summary.md": "460bcc6f7b58b5eac19765bbf6bc0181ce77a9f3646ce208dd2afdcbb9e40eb5"
+      "implementation-summary.md": "e52f7b80f08511e7ead1478a4f8d980e7f76a025586298f12d3189feec0457c9"
     },
     "last_active_at": null
   }

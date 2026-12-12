@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -53,7 +53,7 @@ Each transport spaces its posts to one chat by the `minIntervalMs` its descripto
 
 A chat also keeps its order. `bots channel drain` tries each chat's entries oldest first, and while an earlier entry of a chat is in flight or in back-off it leaves every later entry of that chat queued with the note `waits for <key> in its chat`. It sends them in order once the earlier one is delivered, failed or unknown. `bots channel send` drains the chat it sends to the same way, so a manual message goes after any earlier message of that chat whose wait has run out, and stays queued behind one still in back-off. A run's first message therefore stays the parent of the thread its later messages post in.
 
-A chat waits at most the back-off ladder for one head: 5, 25, 120 and 600 s over five attempts. A head whose drain stopped mid-send is ended `unknown` by the next drain, once its process is gone or its claim is older than 15 minutes, and it is never resent because it may have landed. Fifteen minutes covers the 30 s send timeout plus the pacing wait for each chunk of a message of more than 25 chunks. A prompt the drain cannot index this pass, for example because its item is gone, holds nothing, so the next message of its chat can go first. A WhatsApp `131056` (the pair rate limit for one recipient) is `pair-rate-limited` and backs off that chat's entry only, while every other chat keeps draining. That holds when no chunk of the message had landed. A hit on a later chunk of a long message ends the entry `unknown`, because the earlier chunks already arrived.
+A chat waits at most the back-off ladder for one head: 5, 25, 120 and 600 s over five attempts. A head whose drain stopped mid-send is ended `unknown` by the next drain, once its process is gone or its claim is older than 15 minutes on the wall clock, and it is never resent because it may have landed. A drain stamps its claim when it takes it and again every minute while the send runs, so a live send of any length never looks stopped. Fifteen minutes covers the 30 s send timeout plus the pacing wait for each chunk of a message of more than 25 chunks. A prompt the drain cannot index this pass, for example because its item is gone, holds nothing, so the next message of its chat can go first. A WhatsApp `131056` (the pair rate limit for one recipient) is `pair-rate-limited` and backs off that chat's entry only, while every other chat keeps draining. That holds when no chunk of the message had landed. A hit on a later chunk of a long message ends the entry `unknown`, because the earlier chunks already arrived.
 
 ### What `bots channel list` Shows
 

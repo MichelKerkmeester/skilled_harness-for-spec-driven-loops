@@ -26,6 +26,33 @@ Reviewed `git diff 0b276ed2397..HEAD` (commit `7e678af4204`) in worktree `694-r0
 | F-010 | P2 | `003-per-chat-pacing/tasks.md` T007 | The evidence says `-t thread` "exits 0 with 6 tests passed". A rerun shows 3 passed, 20 skipped. | The evidence row does not match what the command prints. | Record the real count. |
 | F-011 | P2 | `runtime/lib/channel-queue.ts:545`, `:724` | `isDue` reads an unparseable `nextAttemptAt` (the reader only checks that it is a string) as never due. The gate turns such a head into a permanent hold on its chat. | Only a hand-edited or damaged file triggers it, but the stall now spreads to the whole chat. | Treat an unparseable `nextAttemptAt` as due, or reject it in the entry reader. |
 
+## Re-check after the fixes
+
+Re-checked `git diff 37e17ed2716..b9a0c080902` (fixes) and `git diff 54a8389784c..37e17ed2716 -- runtime/lib` (merge of the integration branch). Line numbers in this section are at `b9a0c080902`.
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F-001 | Fixed | `passEntries` (`channel-queue.ts:766`) gives a one-key drain every earlier queued or sending entry of its chat, in queue order. `headBefore` (`:749`) now holds on any earlier queued or sending entry, except one the hook held in this pass. My original case is now the test `never lets a manual send overtake a head of line whose back-off ran out`. The test at about line 645 now expects the earlier entry to be sent first. |
+| F-002 | Fixed | `CLAIM_MAX_AGE_MS` is 15 minutes (`:568`). `claimHeld` and `takeClaim` treat an older claim as stale, so a sending head with a reused live pid is swept to `unknown`, never resent, and its chat is released. A new test covers both sides of the limit. The reference no longer claims an unconditional bound. See F-012 for how the claim age is stamped. |
+| F-003 | Accepted, documented | The hook-held entry is now waived explicitly (`waived`, `:894`), and the reference states that such a prompt holds nothing. This is a deliberate trade-off. F-013 covers its missing test. |
+| F-004 | Fixed | `channel.ts` records the slot before sleeping. |
+| F-005 | Fixed | The test `spaces an edit after a post to the same chat` (Telegram `editMessageText`) expects a 1000 ms gap. |
+| F-006 | Fixed | `passEntries` includes earlier `sending` entries of the chat, so a one-key drain sweeps a dead head first. The reference row also names `bots channel drain`. |
+| F-007 | Fixed | `channel-whatsapp.ts` is byte-identical to the integration branch (an empty diff against `54a8389784c`), so 001's classifier is the only mapping. The `131056` test expects `pair-rate-limited` and still shows that only that chat backs off. |
+| F-008 | Fixed | In all four Telegram and Slack call sites, `await pacer.wait(...)` sits on its own line before `call(..., AbortSignal.timeout(sendTimeoutMs))`, so the timeout starts after the pacing sleep. Telegram keeps both `sendTimeoutMs` and `pacer`. |
+| F-009 | Fixed | The reference now qualifies the `131056` sentence: when a later chunk is hit, the entry ends `unknown`. |
+| F-010 | Fixed | `tasks.md` T007 now reads 3 passed. |
+| F-011 | Fixed | `isDue` treats an unparseable time as due, and a new test shows that the head is tried and the chat drains. |
+
+**The edited approval test** (`channel-approval.vitest.ts`, `answers only a delivered prompt`) still tests the same answer behaviour. Before the edit, both prompts were enqueued at about the same instant, so their queue order came from the key tie-break. The drain of `id2` alone could only deliver it while `iq` stayed undelivered because the old gate let `id2` pass an earlier `iq`. Now `id2` is enqueued first, so the one-key drain still delivers `id2` alone, and `iq` keeps its index entry undelivered. The reply `1` must still resolve to `id2` and leave `iq` unanswered. The assertions are unchanged, and the scenario (an indexed but undelivered prompt beside a delivered one) is unchanged. The edit removes the test's dependence on overtaking without weakening it.
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| F-012 | P2 | `runtime/lib/channel-queue.ts:646` with `:571` | `takeClaim` stamps the claim's `at` with the pass's `now`, which is fixed when the pass starts (the listener and `bots channel drain` pass no `now`, so it is `new Date()` at pass start). `claimExpired` measures age against the checking drain's own pass `now`. Case: a listener pass that has run more than 15 minutes (a large backlog paced at 3 s a chunk in a group, or many 30 s timeouts) takes a claim stamped with its start time. A concurrent drain then sees that live claim as expired. It sweeps an entry that is actively sending to `unknown` and releases the chat, so the chat's later entries go while the head is still in flight. When the owner finishes, it writes its outcome over the `unknown`. In the narrow window between the owner's claim and its write of `sending` (the `beforeSend` hook can wait on the approvals lock), the second drain could also take over a `queued` entry and send it a second time. | It needs a pass longer than 15 minutes plus a concurrent drain, so it is unlikely. The cost is reordering and, in the narrow window, a duplicate message. Reach: `takeClaim` and `claimHeld`. Class: instance-only. | Stamp `at` with the wall clock when the claim is taken, and judge age against the wall clock, for example `Math.max(now.getTime(), Date.now())` on both sides so tests with an injected `now` keep working. Adjust the age-limit test to write an old `at` directly. |
+| F-013 | P2 | `runtime/lib/channel-queue.ts:894`; `runtime/tests/channel-queue.vitest.ts` | Under the stricter gate, any earlier queued entry holds its chat. Only `waived.add` keeps a prompt whose `beforeSend` hook keeps refusing (its needs-you item is gone) from stalling the chat for good. No test covers this: `rg 'held: '` finds no per-chat case, and removing the `waived.add` line leaves the channel tests green (inferred from the test list, not run). | The one guard against a new kind of permanently stuck chat has no regression test. | Add one drain case: a prompt entry whose hook refuses, then a later text entry in the same chat. Expect the later entry delivered in the same pass and the prompt still `queued` with `held: <reason>`. |
+
 ## What I verified and how
 
 - **Acceptance commands**, run from `runtime/` in the build worktree. Every command exited 0:
@@ -53,4 +80,7 @@ Reviewed `git diff 0b276ed2397..HEAD` (commit `7e678af4204`) in worktree `694-r0
 - **Compatibility:** CLI drain lines keep their shape, and the new note is a new value of the existing `note` field. The queue file schema is unchanged. `ChannelDescriptor` gains two required fields, so a channel that sibling 002 adds must declare them, as the implementation summary already notes.
 - **Comment hygiene:** `git diff -U0 0b276ed2397..HEAD -- runtime | rg '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0|\bD[0-9]\b|spec)'` printed nothing (exit 1).
 
-COUNTS p0=0 p1=2
+- **Re-check run** at `b9a0c080902`, from `runtime/`: `npx vitest run --no-coverage` on the seven channel test files (`channel-approval`, `channel-conformance`, `channel-link`, `channel-queue`, `channel-setup`, `channel-transports` and `channel`). It exited 0, with 7 files and 261 tests passed in 658 s on the loaded machine. The whole suite and `npm run typecheck` were not run.
+- **Re-check comment hygiene:** `git diff -U0 37e17ed2716..b9a0c080902 -- .skilled | rg '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0|\bD[0-9]\b|\bF-0)'` printed nothing (exit 1).
+
+COUNTS p0=0 p1=0

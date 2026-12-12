@@ -53,7 +53,7 @@ The channel descriptor now declares `minIntervalMs` and `groupMinIntervalMs`: Te
 
 The drain gains a head-of-line gate. Before an entry is claimed, `headBefore` looks at the earlier entries of the same chat (channel plus conversation id) in queue order. Any earlier entry that is still queued or sending holds the chat, except one the drain's hook held this pass, and the later entry stays queued with the note `waits for <key> in its chat`. The pass tries each chat oldest first, and the listed copies follow every outcome, so a head that lands lets the rest of the chat go in the same pass, in order. A one-key drain (`bots channel send`) also takes the earlier open entries of its chat, so a manual send never overtakes an earlier message. A run's first message therefore stays the thread parent.
 
-A claim older than `CLAIM_MAX_AGE_MS` (15 minutes) now counts as stale, so a sending head whose drain died, even with its process id reused, is ended `unknown` and its chat is released. An unparseable `nextAttemptAt` reads as due rather than holding the chat for good.
+A claim older than `CLAIM_MAX_AGE_MS` (15 minutes) on the wall clock now counts as stale, so a sending head whose drain died, even with its process id reused, is ended `unknown` and its chat is released. A claim is stamped with the wall clock when it is taken, never with the pass's own instant, and refreshed every `CLAIM_REFRESH_MS` (one minute) while its send runs, so a long pass or a long message never looks stopped to another drain. The wall clock is injectable as `wallClock` on the drain input. An unparseable `nextAttemptAt` reads as due rather than holding the chat for good.
 
 WhatsApp's `131056` (the pair rate limit) uses the offline-classification build's classifier, merged in, which returns the retryable `pair-rate-limited` kind. The drain backs off that entry only and the gate holds that one chat, so every other chat keeps draining.
 
@@ -68,7 +68,7 @@ WhatsApp's `131056` (the pair rate limit) uses the offline-classification build'
 | `runtime/lib/channel-whatsapp.ts` | Merged | No change of its own after the merge: the sibling's classifier is kept |
 | `runtime/tests/channel.vitest.ts` | Modified | Interval and pacer tests |
 | `runtime/tests/channel-transports.vitest.ts` | Modified | Chunk and edit spacing tests for Telegram and Slack |
-| `runtime/tests/channel-queue.vitest.ts` | Modified | Head-of-line, manual send, claim age, damaged time, thread parent and `131056` tests |
+| `runtime/tests/channel-queue.vitest.ts` | Modified | Head-of-line, manual send, claim age, wall-clock stamp, hook waiver, damaged time, thread parent and `131056` tests |
 | `runtime/tests/channel-approval.vitest.ts` | Modified | `answers only a delivered prompt` queues its delivered prompt first, so a one-key drain no longer has to overtake to leave the other undelivered |
 | `skilled-bot-execution/references/messaging-channels.md` | Modified | Pacing and Order subsection, one failure-table row |
 
@@ -78,7 +78,7 @@ WhatsApp's `131056` (the pair rate limit) uses the offline-classification build'
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Built in worktree `694-r021-003` from `0b276ed2397` (commit `7e678af4204`). The four new drain tests were run against `BASE`'s `channel-queue.ts` and `channel-whatsapp.ts` and all four failed, then passed with the change. The review (`review/review.md`, two P1 and nine P2) was committed as written, the integration branch was merged in (`37e17ed2716`) and every finding was fixed in a follow-up commit. The new manual-send and claim-age tests fail on the pre-fix drain, and the edit-spacing test fails with the edit's pacing wait removed. No terminal screen output changed, so no screenshots were retaken.
+Built in worktree `694-r021-003` from `0b276ed2397` (commit `7e678af4204`). The four new drain tests were run against `BASE`'s `channel-queue.ts` and `channel-whatsapp.ts` and all four failed, then passed with the change. The review (`review/review.md`, two P1 and nine P2) was committed as written, the integration branch was merged in (`37e17ed2716`) and every finding was fixed in a follow-up commit (`b9a0c080902`). The re-check's two notes were fixed after that: the wall-clock claim stamp, whose test fails on the previous drain, and a test for the hook waiver, which fails with the waiver removed. The new manual-send and claim-age tests fail on the pre-fix drain, and the edit-spacing test fails with the edit's pacing wait removed. No terminal screen output changed, so no screenshots were retaken.
 <!-- /ANCHOR:how-delivered -->
 ---
 
@@ -91,7 +91,7 @@ Built in worktree `694-r021-003` from `0b276ed2397` (commit `7e678af4204`). The 
 | The next slot is the later of now and the last slot plus the interval | Spacing stays exact under a clock a test holds still |
 | Every earlier open entry holds the chat, and a one-key drain takes them too | Letting an untried due entry pass let `bots channel send` overtake a head whose back-off had just run out. Trying the chat oldest first keeps D1's intent with no reorder path |
 | An entry the drain's hook held does not hold the chat | A prompt whose item cannot be indexed must never stall its chat. The choice is recorded in the reference |
-| A claim older than 15 minutes is stale | A send ends within 30 s per chunk plus at most 3 s of pacing, so 15 minutes covers more than 25 chunks, and a reused process id can no longer hold a chat forever |
+| A claim older than 15 minutes on the wall clock is stale, stamped when taken and refreshed each minute | A send ends within 30 s per chunk plus at most 3 s of pacing, so 15 minutes covers more than 25 chunks, and a reused process id can no longer hold a chat forever |
 | The pacer takes its slot before sleeping | Two waits on one chat that overlap queue one behind the other instead of sharing a slot |
 | The chat key leaves out the platform thread | The provider limit is per chat, and a topic inside it shares the chat's pace |
 
