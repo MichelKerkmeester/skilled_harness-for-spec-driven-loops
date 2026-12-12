@@ -1,0 +1,4 @@
+{"executors":[
+{"kind":"cli-claude-code","model":"claude-opus-5-5","reasoningEffort":"medium","sandboxMode":"danger-full-access","timeoutSeconds":1800,"iterations":10,"label":"a-opus-medium","count":1},
+{"kind":"cli-opencode","model":"opencode-go/deepseek-v4.1-flash","reasoningEffort":"max","iterations":10,"label":"b-deepseek-flash-opencode-go","count":1}
+],"concurrency":2}

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "32c125de774235f9c6def835cc874231ff98ded3b1742b26459ae4da60159475",
+  "corpusHash": "3405ba27cf2c4d2d6af6b4254fb0e73cd5ebf623e98899101393cffd52d3ca12",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30934,
+  "includedPathCount": 30939,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19319,6 +19319,11 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/review/resource-map.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/review/review-report.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/context-index.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/handover.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/reference/01-graph-engineering-primer.md",
@@ -30958,7 +30963,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "f26a3021d7c4e1d65290bc243a52af0e1f6cb6786b0bdd8b34e1e4243fc45f28",
+  "manifestHash": "c801c10d81cf6fdc0748791c4c692315b4d8e926a1c09d57f10a86b19ec7e5df",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -38854,6 +38859,26 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/scratch",
       "reason": "excluded directory"
     },
     {

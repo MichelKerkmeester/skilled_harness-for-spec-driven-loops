@@ -1,0 +1,1160 @@
+{
+  "sessionId": "fanout-a-opus-medium-1797103135644-s63syc",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 10,
+    "answeredCount": 5,
+    "totalQuestions": 5,
+    "timestamp": "2026-12-12T19:33:40.530Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-how-do-omega-s-loop-logic-stop-rules-state-convergence-and-resume-compare-with-t",
+      "inboxId": null,
+      "text": "How do omega's loop logic, stop rules, state, convergence and resume compare with the deep-loop runtime, and what should change?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6,
+      "resolved": true
+    },
+    {
+      "id": "question-2-how-does-omega-establish-verification-and-evidence-trust-and-which-mechanisms-sh",
+      "inboxId": null,
+      "text": "How does omega establish verification and evidence trust, and which mechanisms should deep-research and deep-review adopt?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "resolved": true
+    },
+    {
+      "id": "question-3-what-can-deep-loop-take-from-omega-s-rsi-recursive-self-improvement-design-for-i",
+      "inboxId": null,
+      "text": "What can deep-loop take from omega's rsi/ recursive self-improvement design for its improvement graphs?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3,
+      "resolved": true
+    },
+    {
+      "id": "question-4-what-do-omega-s-bench-and-experiments-folders-teach-about-benchmarking-experimen",
+      "inboxId": null,
+      "text": "What do omega's bench and experiments folders teach about benchmarking, experiment policy and promotion gates for deep-loop?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-5-how-do-omega-s-multi-agent-orchestration-fan-out-automation-framework-integratio",
+      "inboxId": null,
+      "text": "How do omega's multi-agent orchestration, fan-out, automation, framework integration and operator UX compare, and where is deep-loop already at parity or ahead?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-how-do-omega-s-loop-logic-stop-rules-state-convergence-and-resume-compare-with-t",
+      "inboxId": null,
+      "text": "How do omega's loop logic, stop rules, state, convergence and resume compare with the deep-loop runtime, and what should change?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6
+    },
+    {
+      "id": "question-2-how-does-omega-establish-verification-and-evidence-trust-and-which-mechanisms-sh",
+      "inboxId": null,
+      "text": "How does omega establish verification and evidence trust, and which mechanisms should deep-research and deep-review adopt?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2
+    },
+    {
+      "id": "question-3-what-can-deep-loop-take-from-omega-s-rsi-recursive-self-improvement-design-for-i",
+      "inboxId": null,
+      "text": "What can deep-loop take from omega's rsi/ recursive self-improvement design for its improvement graphs?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 3
+    },
+    {
+      "id": "question-4-what-do-omega-s-bench-and-experiments-folders-teach-about-benchmarking-experimen",
+      "inboxId": null,
+      "text": "What do omega's bench and experiments folders teach about benchmarking, experiment policy and promotion gates for deep-loop?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-5-how-do-omega-s-multi-agent-orchestration-fan-out-automation-framework-integratio",
+      "inboxId": null,
+      "text": "How do omega's multi-agent orchestration, fan-out, automation, framework integration and operator UX compare, and where is deep-loop already at parity or ahead?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 7
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-2-p1-no-repeated-failure-signature-detection-omega-normalizes-a-failure-string-low",
+      "text": "[P1] No repeated-failure-signature detection. Omega normalizes a failure string (lowercase, hex and digits masked, whitespace collapsed, 140 chars) [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:215] and treats a second hit of the same signature as a stall, with a cooldown and a per-run cap on recovery advisories [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:408]. Deep-loop stores `output_tail` on every observed verify [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:873] but never compares tails. Change: add a `failure_signature` field computed from `output_tail` in `runRunner`, and have `getStatus` report `no_progress` (or a `stall` reason) when a repaired unit fails again with the same signature. Benefit: catches \"repair changed nothing\" one cycle earlier than a count cap. Cost and risk: low; false positives when two different bugs print the same tail, mitigated by only triggering after a `repaired` row.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/ARCHITECTURE.md:37",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:206",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:215",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:699"
+      ]
+    },
+    {
+      "id": "finding-1-1-p1-unbounded-repair-cycle-in-the-bounded-loop-runner-omega-treats-a-failed-attem",
+      "text": "[P1] Unbounded repair cycle in the bounded loop runner. Omega treats a failed attempt as terminal when a retry would reopen a fresh budget, because N retries could spend N times the run limit [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5]. In deep-loop, `isRecoverable` keeps any unit whose latest row is `failed` or `repaired` recoverable forever [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:895], and the goal's Loop cap only bounds rotation rounds (`capped` is set only in the rotation branch) [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:735]. Change: in `loop.cjs getStatus`, count `failed` rows per unit and return `stop: 'no_progress'` with a reason once a unit passes a repair cap (default 3, matching the framework's three-failed-fixes rule). Benefit: a list or graph loop can no longer spin on one item. Cost and risk: small; a new optional contract column or flag for the cap, plus a migration note for packets that rely on unlimited repairs.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/ARCHITECTURE.md:37",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:206",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:215",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:699"
+      ]
+    },
+    {
+      "id": "finding-1-3-p2-no-whole-loop-final-verification-before-done-omega-requires-at-most-one-bound",
+      "text": "[P2] No whole-loop final verification before `done`. Omega requires at most one bounded end-to-end verification against acceptance criteria before a run that made unverified edits may stop [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:23]. Deep-loop's list shape returns `done` as soon as every item's own verify passed [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:740], so an item verified early can be broken by a later mutating item. Change: an optional `final_verify` line in loop.md that `getStatus` requires to pass (recorded through `record --run --item final`) before it reports `done`. Benefit: closes the \"each step green, whole red\" gap. Cost and risk: medium; one more contract field and checker rule. [INFERENCE: later-item regressions are possible because items re-verify only on their own record, per loop.cjs:740 and SKILL.md:62]",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/ARCHITECTURE.md:37",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:206",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:215",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:699"
+      ]
+    },
+    {
+      "id": "finding-1-6-p2-verify-command-weakening-through-repair-a-repaired-row-replaces-the-unit-s-ve",
+      "text": "[P2] Verify-command weakening through repair. A `repaired` row replaces the unit's verify with `new_cmd` and needs only `--old-cmd`, `--reason` and `--new-cmd` [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:901] [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:964]. Nothing stops `new_cmd` from being `true`. Omega's posture is that a loop never trusts what it proposes (every build outcome stays `verified:false`) [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/build-loop.ts:37]. Change: in `validateRecordOptions`, refuse a `new_cmd` that is a no-op (`true`, `:`, `exit 0`, empty after trim) and surface every verify swap in `status` output so the operator sees it. Benefit: protects the evidence bar. Cost and risk: low. Follow-up in iteration 2 (evidence trust).",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/ARCHITECTURE.md:37",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:206",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:215",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:699"
+      ]
+    },
+    {
+      "id": "finding-1-4-parity-deep-loop-ahead-deterministic-stop-decisions-deep-research-and-deep-revie",
+      "text": "[Parity, deep-loop ahead] Deterministic stop decisions. Deep-research and deep-review compute the stop from state with a frozen stopReason set and finer `reasonDetail` values including `stuckThresholdReached` and `consecutiveFailures` [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7] and stop on the stuck threshold [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:1208]. Omega's stall logic only appends an advisory to the model's context and never stops the run [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:20]. No change recommended.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/ARCHITECTURE.md:37",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:206",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:215",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:699"
+      ]
+    },
+    {
+      "id": "finding-1-5-parity-deep-loop-ahead-observed-verification-loop-cjs-refuses-a-caller-supplied-",
+      "text": "[Parity, deep-loop ahead] Observed verification. `loop.cjs` refuses a caller-supplied exit code as proof and runs the declared verify itself, storing exit, timeout and output tail [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:960] [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:859]. Omega's PID controller trusts a model-reported `madeProgress` flag [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:96]. No change recommended.",
+      "addedAtIteration": 1,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/ARCHITECTURE.md:37",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:206",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:215",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:699"
+      ]
+    },
+    {
+      "id": "finding-2-2-p1-deep-review-s-self-check-is-run-by-the-same-model-that-raised-the-finding-ome",
+      "text": "[P1] Deep-review's self-check is run by the same model that raised the finding. Omega's premise is that \"a self-check the same model runs shares the model's blind spots\", so it adds an independent skeptic before a terminal done is accepted [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3]. Deep-review's Hunter, Skeptic and Referee all run inside the orchestrator [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2279]. Change: when the run has a second executor (fan-out or a configured cross-model executor), dispatch the self-check for each P0 and P1 to an executor other than the one that raised it. Benefit: fewer correlated false positives and false confirmations. Cost and risk: one extra dispatch per P0/P1; executor availability must degrade to the current same-model path with a recorded `abstained` status.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-2-1-p1-no-content-digest-on-iteration-evidence-omega-records-a-sha256-of-an-evidence",
+      "text": "[P1] No content digest on iteration evidence. Omega records a sha256 of an evidence file's canonical JSON at production time and classifies every read-back as verified, unverified or mismatch [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:24]. Deep-loop's ledger hashes its own events, but iteration narratives and deltas are protected only by the config's `write-once` label, and verify-iteration.cjs checks shape, route proof and the gateway watermark, not content [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9]. A grep for digest or sha256 in verify-iteration.cjs, synthesis-closeout.cjs and review-verdict.cjs finds nothing. Change: the iteration record carries `artifactDigests` for the narrative and the delta; verify-iteration.cjs and fanout-merge.cjs recompute them and report verified, unverified or mismatch in the dashboard and merge report. Benefit: a post-hoc edit to evidence becomes visible at merge and synthesis. Cost and risk: small; research.md stays excluded because it is mutable by design.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-2-3-p1-nothing-tries-to-refute-a-clean-verdict-omega-aims-its-verifier-at-the-agent-",
+      "text": "[P1] Nothing tries to refute a clean verdict. Omega aims its verifier at \"the agent declared DONE while wrong\" [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:4]. Deep-review's self-check runs only on active P0 and P1 findings, so it can downgrade a blocker but never challenge a PASS [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2280]. Change: on a PASS or CONDITIONAL verdict, run one bounded refutation pass that tries to find a P0/P1 in the highest-risk dimension and records the outcome. Benefit: targets the costlier error (a false PASS ships). Cost and risk: one iteration per clean run; bounded to one pass.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-2-6-p2-no-rubric-for-agent-written-verify-commands-omega-s-skeptic-is-told-to-treat-",
+      "text": "[P2] No rubric for agent-written verify commands. Omega's skeptic is told to treat the agent's self-written verifier as untrusted and ask whether it is independent of the implementation, covers the full contract and would fail for a plausible wrong implementation [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:443]. Deep-loop's loop.md checker only requires a verify cell to exist [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:12]. Change: add the three-question rubric to deep-loop SKILL.md authoring guidance and apply it to repaired `new_cmd` values (pairs with iteration 1 finding 6). Benefit: stronger evidence bars. Cost and risk: documentation only.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-2-5-p2-source-diversity-counts-claimed-sources-not-observed-reads-omega-counts-disti",
+      "text": "[P2] Source diversity counts claimed sources, not observed reads. Omega counts distinct origins only from successful retrieval tool calls, and search results count as discovery, not sourcing [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:14]. Deep-research's diversity signal is built from agent-declared SOURCE nodes [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/coverage-graph/coverage-graph-signals.ts:684]. Change: where an executor exposes its tool log, cross-check cited paths and URLs against what was read, and flag cited-never-read sources in verify-iteration.cjs. Benefit: closes the fabricated-citation path. Cost and risk: medium to high; tool logs differ per CLI, so start with the native and claude-code executors.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-2-4-p2-verification-outcomes-lack-an-abstained-state-omega-maps-every-receipt-status",
+      "text": "[P2] Verification outcomes lack an abstained state. Omega maps every receipt status (verified, refuted, abstained, declined, deferred) to a verdict through a total map, and a missing receipt is `unverified` [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:25]. Deep-review's claim_adjudication rows carry a final severity, so a self-check that could not run reads the same as a confirmation [SOURCE: .skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/adversarial-self-check.md:21]. Change: add `checkStatus` to claim_adjudication, and have review-verdict.cjs report P0s whose check abstained. Benefit: honest verdict provenance. Cost and risk: schema addition plus reducer read.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-2-7-parity-deep-loop-ahead-diversity-as-a-hard-stop-guard-deep-research-blocks-stop-",
+      "text": "[Parity, deep-loop ahead] Diversity as a hard stop guard. Deep-research blocks STOP while source diversity is below threshold [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480]. Omega's evidence ledger is advisory-then-label and never blocks [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:29]. No change recommended.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-2-8-parity-executed-acceptance-checks-omega-s-acceptanceverifier-runs-checks-and-rej",
+      "text": "[Parity] Executed acceptance checks. Omega's AcceptanceVerifier runs checks and rejects a failing deliverable [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1]; loop.cjs runs each item's verify and records the observed exit [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:859]. Omega's typed `range` constraint is a small idea worth noting but no gap. No change recommended.",
+      "addedAtIteration": 2,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-verification-verdict.ts:11",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-ledger.ts:3",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/acceptance-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/verify-iteration.cjs:9",
+        ".skilled/commands/deep/assets/deep-review.yaml:2279",
+        ".skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:480"
+      ]
+    },
+    {
+      "id": "finding-3-1-p0-for-improvement-graphs-no-runtime-guard-keeps-an-improvement-loop-from-editin",
+      "text": "[P0 for improvement graphs] No runtime guard keeps an improvement loop from editing its own grader. Omega's firewall rule is \"no organ may edit its own success criterion\": files that define reward, selection or verification are refused at proposal, selection and promotion [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:3] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:46]. In deep-loop, a mutating item's verify runs on the live tree [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:859], and DLM-016's scorer `score.cjs` and `baseline/SKILL.md` sit in that same tree; the scenario only catches tampering with a post-hoc `.pristine` check run by the test, not by the runtime [SOURCE: .skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26]. Change: let loop.md declare `protected` paths (scorer, baseline, verify scripts); `loop.cjs check` and `rebind` record their sha256, and every `record --run` re-hashes them first and refuses with a `blocked` reason naming the changed file. Benefit: closes the reward-hacking path in self-improvement graphs, which run unattended. Cost and risk: small; one contract field and a hash pass per record. Priority P0 because these loops are offered for overnight runs and nothing else stops a scorer edit.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/evolution-drives.mjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127",
+        ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26"
+      ]
+    },
+    {
+      "id": "finding-3-2-p1-verify-commands-are-not-checked-for-vacuity-omega-refuses-a-behavioural-no-op",
+      "text": "[P1] Verify commands are not checked for vacuity. Omega refuses a behavioural no-op at the first promotion tier [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:45] and rejects comment-only or whitespace-only patches as progress [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:2]. Deep-loop states \"every verify must exit nonzero until its item has been done\" only in the prompt of DLM-016 [SOURCE: .skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26]; a grep of loop.cjs, loop-contract.md and SKILL.md finds no baseline or negative-control check. Change: `loop.cjs` runs each mutating item's verify once before the first record and appends a `baseline` row; a verify that already passes is reported as vacuous and the item cannot be marked verified until it is repaired. Benefit: every verified row then proves a change. Cost and risk: one extra verify run per mutating item; a verify with side effects needs an opt-out flag.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/evolution-drives.mjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127",
+        ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26"
+      ]
+    },
+    {
+      "id": "finding-3-3-p2-grading-runs-from-the-tree-under-change-omega-s-gate-grades-from-the-pinned-b",
+      "text": "[P2] Grading runs from the tree under change. Omega's gate grades from the pinned base commit with frozen intrinsics and records the sha256 of every data file before the lane, holding the candidate on any difference [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:117] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:140]. Change: an optional `verify_from: pinned` mode in which loop.cjs copies the protected scorer into the packet at check time and runs that copy. Benefit: stronger than finding 1 for scorers that import other files. Cost and risk: medium; copying dependency trees is fragile, so keep finding 1 as the default and this as opt-in.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/evolution-drives.mjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127",
+        ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26"
+      ]
+    },
+    {
+      "id": "finding-3-5-p2-rebenchmark-on-the-cases-the-diagnosis-used-omega-s-honest-scoreboard-counts-",
+      "text": "[P2] Rebenchmark on the cases the diagnosis used. Omega's honest scoreboard counts only fresh, distinct tasks at the official attempt budget, after finding that re-verifications inflated a score from 99 to 1,285 [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:6]. Deep-loop improvement graphs diagnose and rebenchmark against the same scorer input [SOURCE: .skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26]. Change: the self-improvement graph guidance in deep-loop SKILL.md recommends a held-out rebenchmark set the diagnose item does not read. Benefit: avoids overfitting the improvement to its own diagnosis. Cost and risk: documentation plus one more fixture per loop.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/evolution-drives.mjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127",
+        ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26"
+      ]
+    },
+    {
+      "id": "finding-3-4-p2-single-sample-comparisons-for-noisy-scorers-omega-s-promotion-ladder-compares",
+      "text": "[P2] Single-sample comparisons for noisy scorers. Omega's promotion ladder compares candidate and champion with Wilson bounds and a minimum of eight trials before a candidate may challenge [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:35] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:64]. Deep-loop's compare items use one strictly-greater check [SOURCE: .skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26], which is sound for a deterministic scorer and unsound for an LLM judge. Change: a small `compare-scores` helper in deep-loop/scripts that runs a scorer N times and passes only when the candidate's Wilson lower bound clears the baseline's upper bound, documented for stochastic scorers. Benefit: fewer noise-driven \"improvements\". Cost and risk: N times the scorer cost; deterministic scorers keep the current path.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/evolution-drives.mjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127",
+        ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26"
+      ]
+    },
+    {
+      "id": "finding-3-6-parity-rule-changes-need-an-operator-omega-accepts-a-change-to-its-rules-only-as",
+      "text": "[Parity] Rule changes need an operator. Omega accepts a change to its rules only as an amendment an operator authorizes [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:57]; deep-loop refuses `next`, `record` and `status` on a changed goal.md or loop.md until an operator-approved `rebind` [SOURCE: .skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:159]. Omega's Ed25519-signed clearing is stronger but heavy for a local tool; not recommended.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/evolution-drives.mjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127",
+        ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26"
+      ]
+    },
+    {
+      "id": "finding-3-7-partly-new-the-gate-never-weakens-source-specs-system-deep-loop-loop-architectur",
+      "text": "[Partly new] \"The gate never weakens\" [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:46] restates iteration 1 finding 6: a `repaired` row may swap a verify for a weaker one. This raises that finding's weight for improvement graphs, where the verify is the score.",
+      "addedAtIteration": 3,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/promotion-ladder.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/honest-scoreboard.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/candidate-patch-nonvacuity.mjs:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/evolution-drives.mjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127",
+        ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md:26"
+      ]
+    },
+    {
+      "id": "finding-4-1-p1-deep-loop-measures-command-behavior-not-outcome-quality-the-shared-behavior-b",
+      "text": "[P1] Deep-loop measures command behavior, not outcome quality. The shared behavior-benchmark scores five process dimensions: invocation and setup, presentation fidelity, delegation correctness, completion integrity and latency [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:150], and the deep-research scenarios test halting, setup questions and route proof [SOURCE: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:28]. The hub's routing benchmark is frozen and cannot be regenerated because its harness was retired [SOURCE: .skilled/skills/system-deep-loop/benchmark/README.md:14]. A grep for seeded, planted, recall or gold finds no outcome scenario. Omega's bench measures task outcomes against graders [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:48]. Change: add an outcome suite: deep-review recall and precision on fixtures with planted defects, deep-research accuracy on questions with gold answers in a fixture repo, and a deep-loop improvement graph with a known reachable score. Benefit: the first measure of whether the loops find true things, which every other change in this study should be judged by. Cost and risk: medium; fixtures need curation and live-model runs cost money, so run them per release, not per commit.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/head-to-head-langgraph/README.md:1",
+        ".skilled/skills/system-deep-loop/benchmark/README.md:14",
+        ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:146",
+        ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:1"
+      ]
+    },
+    {
+      "id": "finding-4-2-p2-benchmark-results-carry-no-grader-provenance-omega-labels-every-suite-s-grade",
+      "text": "[P2] Benchmark results carry no grader provenance. Omega labels every suite's grader OFFICIAL, PORT, OURS or UNKNOWN and never silently upgrades UNKNOWN; PORT and OURS are never reported as official scores [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:50]. Deep-loop's reports index records a verdict and a source note only [SOURCE: .skilled/skills/system-deep-loop/benchmark/reports/README.md:25]. Change: add a `graderClass` field to the behavior-bench result JSON written by behavior-bench-run.cjs and a column to the reports index. Benefit: a reader can tell a scripted check from a model-judged score. Cost and risk: low.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/head-to-head-langgraph/README.md:1",
+        ".skilled/skills/system-deep-loop/benchmark/README.md:14",
+        ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:146",
+        ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:1"
+      ]
+    },
+    {
+      "id": "finding-4-4-p2-completion-grade-and-decision-are-not-kept-apart-in-fan-out-reporting-omega-t",
+      "text": "[P2] Completion, grade and decision are not kept apart in fan-out reporting. Omega treats process completion, grader result and product decision as separate facts [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:16], and its bench never calls a partial run complete: a missing suite stays visible and the command returns incomplete [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:30]. [INFERENCE: deep-loop has fanout-salvage.cjs and per-lineage status, but whether a merged synthesis states \"N of M lineages contributed\" was not checked here; verify in the orchestration iteration.]",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/head-to-head-langgraph/README.md:1",
+        ".skilled/skills/system-deep-loop/benchmark/README.md:14",
+        ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:146",
+        ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:1"
+      ]
+    },
+    {
+      "id": "finding-4-3-p2-no-pre-registered-claim-for-a-loop-s-result-omega-freezes-the-question-source",
+      "text": "[P2] No pre-registered claim for a loop's result. Omega freezes the question, source commit, dirty-state hash, grader, budget and success threshold before a run [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:5], and each experiment states an allowed claim and a non-claim [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:11]. Deep-research's synthesis has no section stating what the evidence does not support. Change: add \"Supported claims\" and \"Non-claims\" to the deep-research synthesis template, and recommend that improvement-graph goal.md files freeze the grader and threshold in the Decisions table (the contract digest then protects them). Benefit: synthesis cannot drift into claims its iterations never tested. Cost and risk: low; template change.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/head-to-head-langgraph/README.md:1",
+        ".skilled/skills/system-deep-loop/benchmark/README.md:14",
+        ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:146",
+        ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:1"
+      ]
+    },
+    {
+      "id": "finding-4-5-parity-append-only-run-records-omega-never-revises-a-completed-run-record-and-ad",
+      "text": "[Parity] Append-only run records. Omega never revises a completed run record and adds a new run that supersedes the old decision [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:28]; deep-loop's reports rule gives a changed result a new folder rather than overwriting [SOURCE: .skilled/skills/system-deep-loop/benchmark/reports/README.md:33]. No change.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/head-to-head-langgraph/README.md:1",
+        ".skilled/skills/system-deep-loop/benchmark/README.md:14",
+        ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:146",
+        ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:1"
+      ]
+    },
+    {
+      "id": "finding-4-7-parity-offline-replay-of-the-stop-logic-omega-s-pnpm-test-bench-runs-the-real-se",
+      "text": "[Parity] Offline replay of the stop logic. Omega's `pnpm test:bench` runs the real selector and reporter on synthetic records [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:97]; deep-loop keeps golden research and review replay fixtures for its stop path [SOURCE: .skilled/skills/system-deep-loop/runtime/tests/fixtures/review-stop-path-replay.vitest.ts:1]. No change.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/head-to-head-langgraph/README.md:1",
+        ".skilled/skills/system-deep-loop/benchmark/README.md:14",
+        ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:146",
+        ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:1"
+      ]
+    },
+    {
+      "id": "finding-4-6-parity-unquotable-environment-failures-deep-loop-s-framework-marks-a-quota-rejec",
+      "text": "[Parity] Unquotable environment failures. Deep-loop's framework marks a quota rejection `env_error`, nulls every dimension and forbids quoting it as behavior [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:230], matching omega's \"UNKNOWN remains unknown\" and \"selected and dry-run mean zero tasks executed\" [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:46]. No change.",
+      "addedAtIteration": 4,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/POLICY.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/TEMPLATE.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/experiments/head-to-head-langgraph/README.md:1",
+        ".skilled/skills/system-deep-loop/benchmark/README.md:14",
+        ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:146",
+        ".skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:1"
+      ]
+    },
+    {
+      "id": "finding-5-4-p2-cross-lineage-disagreement-is-merged-away-omega-s-debate-runs-a-critique-roun",
+      "text": "[P2] Cross-lineage disagreement is merged away. Omega's debate runs a critique round in which each member sees the others' answers and revises, then keeps a majority cluster and records a `dissent` naming the outvoted members when none has a majority [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:4] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:13]. Deep-loop's review merge takes the strongest restriction (any lineage P0 makes the merge FAIL) [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:12], so a P0 one lineage raised and others examined and rejected is not shown as contested. Change: when lineages disagree on a finding's severity, list it in the attribution report as contested with each lineage's call, and feed contested P0s to the adversarial self-check (iteration 2 finding 2). Benefit: the operator sees where the fleet split. Cost and risk: low for reporting; a full critique round is out of scope.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:430"
+      ]
+    },
+    {
+      "id": "finding-5-1-p2-fan-out-concurrency-is-clamped-silently-omega-resolves-every-surface-s-width-",
+      "text": "[P2] Fan-out concurrency is clamped silently. Omega resolves every surface's width through one function that treats an unparseable or out-of-range value as a loud configuration error, \"never a silent clamp to a width nobody asked for\" [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:38]. Deep-loop's pool turns a non-finite or sub-1 value into 1 without a word [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45]. Change: validate `fanout.concurrency` when fanout-run.cjs loads its config, refusing a non-integer, a value below 1 or one above a stated ceiling with a named error. Benefit: an operator who typed `concurrency: \"two\"` learns it instead of getting a serial run. Cost and risk: low.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:430"
+      ]
+    },
+    {
+      "id": "finding-5-3-p2-merged-research-findings-are-not-ranked-by-corroboration-omega-s-judge-counci",
+      "text": "[P2] Merged research findings are not ranked by corroboration. Omega's judge council scores candidates with several independent judges and aggregates by mean, median or min; a failed judge contributes nothing and an all-failed council is an error [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:13] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:34]. Deep-loop already records which lineages reported each merged finding in `_lineages` [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:438]. Change: the merged research synthesis ranks findings by the number of independent lineages that reported them (counting different model families higher) and marks single-lineage findings \"uncorroborated\" so the synthesis or a follow-up pass verifies them. Benefit: uses data already collected. Cost and risk: low; dedupe quality bounds the signal, and score-fanout-pairs.cjs already measures that.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:430"
+      ]
+    },
+    {
+      "id": "finding-5-2-p2-the-configured-width-may-not-be-the-width-that-ran-omega-s-fan-out-contract-e",
+      "text": "[P2] The configured width may not be the width that ran. Omega's fan-out contract exists so \"a receipt can never describe a width the scheduler beneath it cannot physically run\", a queue wearing a swarm's receipt [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:6]. Deep-loop passes the configured concurrency to the pool [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:5641]. [INFERENCE: whether the run report states the observed peak of lineages in flight was not checked.] Change: record the pool's observed peak in-flight count in the fan-out status and attribution report beside the configured value. Benefit: honest wall-time and cost comparisons between fan-out runs. Cost and risk: low.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:430"
+      ]
+    },
+    {
+      "id": "finding-5-6-parity-deep-loop-ahead-trust-per-lineage-a-lineage-vouches-for-coverage-only-whe",
+      "text": "[Parity, deep-loop ahead] Trust per lineage. A lineage vouches for coverage only when its runner was accepted and no pass is flagged, and an untrusted lineage's answers are kept apart [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:1119] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:872]. Omega's judge council only drops a failed judge's ballot [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:20]. This resolves iteration 4 finding 4: deep-loop already keeps completion and trusted coverage apart. No change.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:430"
+      ]
+    },
+    {
+      "id": "finding-5-7-parity-failure-circuit-breaker-omega-s-elastic-society-stops-after-a-set-number-",
+      "text": "[Parity] Failure circuit breaker. Omega's elastic society stops after a set number of consecutive rounds in which every member failed [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338]; deep-research and deep-review stop on `consecutiveFailures` through the convergence stop reasons [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:12]. No change.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:430"
+      ]
+    },
+    {
+      "id": "finding-5-5-parity-shared-run-wide-budget-omega-bounds-runaway-by-a-task-wide-call-budget-sh",
+      "text": "[Parity] Shared run-wide budget. Omega bounds runaway by a task-wide call budget shared by root and nested calls, so width changes when calls happen, never how many [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:29]. Deep-loop enforces a per-lineage cap and a separate aggregate cost ceiling across all lineages [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533]. No change.",
+      "addedAtIteration": 5,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/fan-out-limits.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/judge-council.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/society-debate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/elastic-society.ts:338",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-merge.cjs:430"
+      ]
+    },
+    {
+      "id": "finding-6-2-correction-to-iteration-2-finding-1-still-p1-deep-loop-already-has-sealing-code-",
+      "text": "[Correction to iteration 2 finding 1, still P1] Deep-loop already has sealing code. `deep-research-sealed-artifacts` and `deep-review-sealed-artifacts` seal lane artifacts with digests and verify replay [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:16], and `sealed-reference-artifacts` proves two runs consumed byte-identical inputs [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md:12]. A grep finds no caller in runtime/scripts, the mode folders or the deep command YAMLs; only other runtime/lib modules reference them. So the gap iteration 2 named is wiring, not design: call the sealed-artifact helpers from verify-iteration.cjs and fanout-merge.cjs. Cost drops from small to smaller.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runtime-tool-journal-checkpoint.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:131",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:45"
+      ]
+    },
+    {
+      "id": "finding-6-3-correction-to-iteration-2-finding-2-still-p1-a-reviewer-blind-adjudication-servi",
+      "text": "[Correction to iteration 2 finding 2, still P1] A reviewer-blind adjudication service exists and is not wired. `blinded-adjudication` separates a candidate's identity from its judgment and folds components into one fail-closed verdict, and its README calls it \"additive-dark\" [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:12]. Deep-review's self-check does not call it [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2279]. Change: route the P0/P1 self-check through this service and, where a second executor exists, run the judging on it. Benefit: identity-blind and model-independent checks with existing code. Cost and risk: integration work only.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runtime-tool-journal-checkpoint.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:131",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:45"
+      ]
+    },
+    {
+      "id": "finding-6-1-p1-a-crash-in-the-middle-of-a-mutating-loop-item-leaves-no-trace-omega-writes-a-",
+      "text": "[P1] A crash in the middle of a mutating loop item leaves no trace. Omega writes a `started` record carrying a claim (who, when, lease) before a side-effecting step runs, and only an expired claim may be taken over, with the new claim naming the one it replaces [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:5] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:85]. Deep-loop's contract says \"the log has no dispatch row, so a dispatched writer shows up as a ready unit with no row\" [SOURCE: .skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:131], and the resume scenario declines dispatch before the restart, so a crash mid-writer is never exercised [SOURCE: .skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/resume-after-restart-conversation.md:32]. Change: add `loop.cjs start --item <id>` that appends a `started` row with an owner and lease for mutating items; after a restart `status` reports \"started, not recorded\" and tells the operator to inspect the workspace diff before redispatching; a start after the lease records the row it takes over. Benefit: safe resume for unattended graph loops, where a half-applied edit is the likeliest crash state. Cost and risk: one subcommand and one row type; logs without started rows keep today's behaviour.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runtime-tool-journal-checkpoint.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:131",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:45"
+      ]
+    },
+    {
+      "id": "finding-6-4-p2-dark-runtime-services-are-easy-to-over-credit-omega-tags-each-readme-claim-wi",
+      "text": "[P2] Dark runtime services are easy to over-credit. Omega tags each README claim with the test that verifies it (`verified-by`) [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:57]. Deep-loop's runtime/lib holds services that the command path never calls (finding 2 and 3), and a reader of the library README cannot tell which. Change: a small check script (beside check-documentation-drift.cjs) that lists every runtime/lib service as wired or dark with its first non-lib caller, and fails when a mode doc describes a dark service as active. Benefit: synthesis and docs stop crediting unwired safety. Cost and risk: low.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runtime-tool-journal-checkpoint.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:131",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:45"
+      ]
+    },
+    {
+      "id": "finding-6-6-parity-idempotent-effects-on-replay-the-receipts-and-effect-recovery-layer-carri",
+      "text": "[Parity] Idempotent effects on replay. The receipts-and-effect-recovery layer carries idempotency keys and a postcondition mode for effects [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:45] [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:198], matching omega's journal of committed tool-call fingerprints [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runtime-tool-journal-checkpoint.ts:6]. No change.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runtime-tool-journal-checkpoint.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:131",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:45"
+      ]
+    },
+    {
+      "id": "finding-6-5-parity-run-locks-with-lease-and-takeover-loop-lock-cjs-acquires-with-a-ttl-owner",
+      "text": "[Parity] Run locks with lease and takeover. loop-lock.cjs acquires with a TTL, owner pid and nonce, and runs status through the library's staleness check [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:28] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:120], matching omega's claim lease [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:5]. No change.",
+      "addedAtIteration": 6,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runtime-tool-journal-checkpoint.ts:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/loop-lock.cjs:1",
+        ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:131",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md:1",
+        ".skilled/skills/system-deep-loop/runtime/lib/receipts-and-effect-recovery/effect-adapters.ts:45"
+      ]
+    },
+    {
+      "id": "finding-7-3-p2-counts-in-docs-are-not-bound-to-their-source-omega-keeps-a-generated-claims-r",
+      "text": "[P2] Counts in docs are not bound to their source. Omega keeps a generated claims registry where each doc number names its source, and pages state it as `<!-- n: key -->value<!-- /n -->` checked by a docs gate [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:2]. Deep-loop's drift checker covers sample paths [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:4], while its docs state counts such as the eight-value stopReason set [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:10]. Change: a small claims registry for the hub's countable facts (stop reasons, modes, scenario counts) checked by check-documentation-drift.cjs. Benefit: removes a common drift class. Cost and risk: low. Note: at this omega commit the README tags 33 vendors [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:80] while claims.json says 34 [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:10], so the mechanism only helps when its gate runs on every edit.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-steering.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-why-command.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2448",
+        ".skilled/skills/system-deep-loop/runtime/scripts/run-now-sentinel.cjs:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:1"
+      ]
+    },
+    {
+      "id": "finding-7-2-p2-interactive-tools-are-suppressed-by-prose-not-by-the-spawn-omega-s-headless-p",
+      "text": "[P2] Interactive tools are suppressed by prose, not by the spawn. Omega's headless policy removes interactive confirmation and planning tools from the model-visible schemas of a non-interactive run [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pid-budget-controller.ts:7]. Deep-loop's fan-out lineage prompt tells the executor never to end a turn with a question, and a grep of fanout-run.cjs and dispatch-iteration.cjs finds no tool deny-list. Change: when spawning a CLI that supports a deny-list (for example Claude Code's disallowed-tools flag), fan-out disables the question tool for lineages. Benefit: a mechanical guard behind the prose rule; the behavior benchmark's question-halt scenarios measure the failure it prevents [SOURCE: .skilled/skills/system-deep-loop/deep-research/behavior-benchmark/behavior-benchmark.md:31]. Cost and risk: low; per-CLI flag mapping.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-steering.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-why-command.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2448",
+        ".skilled/skills/system-deep-loop/runtime/scripts/run-now-sentinel.cjs:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:1"
+      ]
+    },
+    {
+      "id": "finding-7-1-p2-spend-is-summed-after-the-run-not-capped-during-it-omega-estimates-and-accrue",
+      "text": "[P2] Spend is summed after the run, not capped during it. Omega estimates and accrues spend and refuses the next model call once a run's USD cap would be crossed, fail-closed [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:4]. Deep-loop's fan-out guards are abstract cost units checked before the run [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2448] [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2533], and real provider USD is only summarized at the end [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:6499]. Change: an optional `maxCostUsd` in the research and review config, checked at each iteration boundary against the executor-reported cost, stopping with a `reasonDetail` of budget exhaustion under the existing frozen stopReason set. Benefit: an overnight fan-out cannot overrun a money budget by more than one iteration. Cost and risk: medium; CLI executors report cost differently, so an executor with no report keeps today's behaviour and says so.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-steering.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-why-command.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2448",
+        ".skilled/skills/system-deep-loop/runtime/scripts/run-now-sentinel.cjs:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:1"
+      ]
+    },
+    {
+      "id": "finding-7-5-parity-explaining-a-stop-omega-s-why-ranks-what-caused-an-output-and-proposes-a-",
+      "text": "[Parity] Explaining a stop. Omega's /why ranks what caused an output and proposes a rollback without applying it [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-why-command.ts:4]. Deep-loop's stop decision carries signals, gates, blockedBy and a reasonDetail [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs:7], and each finding carries its sources. No change; per-claim causal attribution has no consumer in a research packet.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-steering.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-why-command.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2448",
+        ".skilled/skills/system-deep-loop/runtime/scripts/run-now-sentinel.cjs:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:1"
+      ]
+    },
+    {
+      "id": "finding-7-4-parity-operator-steering-omega-folds-a-barge-in-into-the-next-turn-as-a-course-c",
+      "text": "[Parity] Operator steering. Omega folds a barge-in into the next turn as a course correction over preserved partial work [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-steering.ts:1]. Deep-loop offers a lead's steer.md channel for fan-out lineages, an inbox.jsonl question injection surface with conflict events [SOURCE: .skilled/skills/system-deep-loop/deep-research/assets/deep-research-strategy.md:31], and pause and run-now sentinels [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/run-now-sentinel.cjs:5]. File channels fit detached runs better than a chat barge-in. No change.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-steering.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-why-command.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2448",
+        ".skilled/skills/system-deep-loop/runtime/scripts/run-now-sentinel.cjs:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:1"
+      ]
+    },
+    {
+      "id": "finding-7-6-parity-scheduled-and-resumable-automation-omega-submits-goals-to-durable-storage",
+      "text": "[Parity] Scheduled and resumable automation. Omega submits goals to durable storage drained by workers [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/README.md:206]. Deep-loop keeps wait checkpoints (nextRunAt, remainingDelayMs) in the run config [SOURCE: .skilled/commands/deep/assets/deep-research.yaml:1022] and system-skilled-bots documents running deep-loop work on schedules [SOURCE: .skilled/skills/system-skilled-bots/feature-catalog/runs/run-control-and-recovery.md:1]. No change.",
+      "addedAtIteration": 7,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-steering.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/chat-why-command.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/scripts/docs/claims.json:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:2448",
+        ".skilled/skills/system-deep-loop/runtime/scripts/run-now-sentinel.cjs:1",
+        ".skilled/skills/system-deep-loop/runtime/scripts/check-documentation-drift.cjs:1"
+      ]
+    },
+    {
+      "id": "finding-8-2-p0-confirmed-re-check-of-iteration-3-finding-1-against-current-code-contractdige",
+      "text": "[P0 confirmed] Re-check of iteration 3 finding 1 against current code. `contractDigests` hashes only goal.md and loop.md [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387], and the refusal fires only when one of those two digests changes [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:994]. A scorer or baseline file named in a verify command is not covered. The fix can reuse this exact path: extend `contractDigests` with the files a new `protected` line in loop.md lists, so the existing refusal and `rebind` repair cover them. This lowers the finding's cost estimate.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387",
+        ".skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/claim-adjudication.md:16",
+        ".skilled/commands/deep/loop.md:71",
+        ".skilled/commands/deep/assets/deep-loop.yaml:39"
+      ]
+    },
+    {
+      "id": "finding-8-1-p1-in-auto-the-agent-that-does-the-work-also-writes-the-bar-it-is-judged-by-omeg",
+      "text": "[P1] In :auto, the agent that does the work also writes the bar it is judged by. Omega's \"one law\": the thing that accepts an output must be independent of the thing that produced it, because a producer-authored check can pass its own wrong answer [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:4] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:7]. In /deep:loop :auto the AI drafts loop.md, including every verify command, continues \"to the first round after loop.cjs check passes\" [SOURCE: .skilled/commands/deep/loop.md:71], and the rebind step pins whatever was checked [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:52]; only :confirm shows the draft to a person [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:39]. Change: in :auto, add a verify-review step before rebind in which a different executor, or the existing blinded-adjudication service, scores each mutating item's verify with the three-question rubric (iteration 2 finding 6) and the vacuity baseline (iteration 3 finding 2); a failing verify is redrafted inside the existing three-attempt cap. Benefit: :auto keeps an independent acceptance step without a human. Cost and risk: one extra dispatch per draft.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387",
+        ".skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/claim-adjudication.md:16",
+        ".skilled/commands/deep/loop.md:71",
+        ".skilled/commands/deep/assets/deep-loop.yaml:39"
+      ]
+    },
+    {
+      "id": "finding-8-4-p2-partly-new-clean-context-for-the-re-check-omega-s-contract-verifier-sees-only",
+      "text": "[P2, partly new] Clean context for the re-check. Omega's contract verifier sees only the verbatim specification, the solver's summary and the modified-file list, with none of the solver's reasoning [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:13]. Deep-review's Hunter step re-reads the code inside the orchestrator that holds the review's reasoning [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2284]. Change: when the self-check is routed to another executor (iteration 6 finding 3), pass only the claim packet and the cited files, not the iteration narrative.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387",
+        ".skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/claim-adjudication.md:16",
+        ".skilled/commands/deep/loop.md:71",
+        ".skilled/commands/deep/assets/deep-loop.yaml:39"
+      ]
+    },
+    {
+      "id": "finding-8-3-p2-p0-claims-carry-no-executed-reproduction-omega-s-contract-verifier-runs-speci",
+      "text": "[P2] P0 claims carry no executed reproduction. Omega's contract verifier runs specification-derived adversarial probes in a clean context and blocks access to grader paths [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:2] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:13]. Deep-review's claim packet records evidence refs, a counterevidence search and an alternative explanation, but has no field for an executed repro [SOURCE: .skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/claim-adjudication.md:16]; a grep of SKILL.md and loop-protocol.md for reproduction requirements finds none. Change: an optional `reproduction` field (command plus observed exit) for correctness and security P0s, recorded by a runner that executes it the way loop.cjs runs a verify, and weighted as the strongest evidence at adjudication. Benefit: fewer argued-but-false blockers. Cost and risk: medium; review targets are read-only, so repros must run in a scratch copy.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387",
+        ".skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/claim-adjudication.md:16",
+        ".skilled/commands/deep/loop.md:71",
+        ".skilled/commands/deep/assets/deep-loop.yaml:39"
+      ]
+    },
+    {
+      "id": "finding-8-5-parity-deep-loop-ahead-structured-severe-claims-deep-review-requires-a-typed-pac",
+      "text": "[Parity, deep-loop ahead] Structured severe claims. Deep-review requires a typed packet for every new P0 and P1 and vetoes STOP when one is missing [SOURCE: .skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/claim-adjudication.md:16], which is more structured than omega's single VERDICT and FLAW line from its skeptic [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/adversarial-verify.ts:452]. No change.",
+      "addedAtIteration": 8,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/contract-verifier.ts:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387",
+        ".skilled/skills/system-deep-loop/deep-review/feature-catalog/severity-system/claim-adjudication.md:16",
+        ".skilled/commands/deep/loop.md:71",
+        ".skilled/commands/deep/assets/deep-loop.yaml:39"
+      ]
+    },
+    {
+      "id": "finding-9-3-p1-holds-process-only-benchmarks-iteration-4-finding-1-deep-review-s-scenarios-r",
+      "text": "[P1 holds] Process-only benchmarks (iteration 4 finding 1). Deep-review's scenarios RVB-001 to RVB-008 mirror the research set (specified run, bare command halt, vague ask, hand-off, missing inputs, route proof, absorption) [SOURCE: .skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:1], so no scenario plants a defect and scores recall. The finding stands.",
+      "addedAtIteration": 9,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/protected-subgoal-sanitizer.ts:1",
+        ".skilled/commands/deep/assets/deep-loop.yaml:30",
+        ".skilled/commands/deep/assets/deep-loop.yaml:94",
+        ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:870"
+      ]
+    },
+    {
+      "id": "finding-9-1-p1-holds-unbounded-repair-cycle-iteration-1-finding-1-the-yaml-s-only-attempt-ca",
+      "text": "[P1 holds] Unbounded repair cycle (iteration 1 finding 1). The YAML's only attempt cap covers failed contract checks in :auto [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:30] [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:35]. Item recovery is a judgment call: fix and rerun while the latest row is failed or repaired, and close with Item failed \"when the work cannot pass its bar in this run\" [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:95]. No count binds it. The finding stands.",
+      "addedAtIteration": 9,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/protected-subgoal-sanitizer.ts:1",
+        ".skilled/commands/deep/assets/deep-loop.yaml:30",
+        ".skilled/commands/deep/assets/deep-loop.yaml:94",
+        ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:870"
+      ]
+    },
+    {
+      "id": "finding-9-4-p2-verified-rows-carry-no-authorship-or-tree-fingerprint-omega-s-proof-provenanc",
+      "text": "[P2] Verified rows carry no authorship or tree fingerprint. Omega's proof provenance records the command, exit code, duration, timeout, whether a non-vacuity mutation probe ran, and who authored the proof \"for the separation-of-authorship firewall\" [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:21], and its failure kinds include `vacuous` beside `nonzero_exit` and `timeout` [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:18]. loop.cjs rows hold exit, timed_out and output_tail [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:870], and a grep finds no HEAD or tree fingerprint. Change: add `duration_ms`, `verify_author` (operator, drafted, repaired) and a tree fingerprint (git HEAD plus a hash of the working diff) to each run row, and have `status` mark a verified item stale when the tree has since changed. Benefit: a cheaper alternative to iteration 1's final-verify gate, because staleness is visible per item; authorship makes the :auto findings auditable. Cost and risk: low; a git call per record.",
+      "addedAtIteration": 9,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/protected-subgoal-sanitizer.ts:1",
+        ".skilled/commands/deep/assets/deep-loop.yaml:30",
+        ".skilled/commands/deep/assets/deep-loop.yaml:94",
+        ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:870"
+      ]
+    },
+    {
+      "id": "finding-9-6-parity-structured-outcome-of-a-check-omega-makes-callers-read-a-failure-field-ra",
+      "text": "[Parity] Structured outcome of a check. Omega makes callers read a failure field rather than parse evidence text [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:37]; loop.cjs rows carry status, exit and timed_out as fields and the workflow reads the printed row's status [SOURCE: .skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md:127]. No change.",
+      "addedAtIteration": 9,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/protected-subgoal-sanitizer.ts:1",
+        ".skilled/commands/deep/assets/deep-loop.yaml:30",
+        ".skilled/commands/deep/assets/deep-loop.yaml:94",
+        ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:870"
+      ]
+    },
+    {
+      "id": "finding-9-2-raised-from-p2-to-p1-the-agent-may-lower-its-own-bar-in-auto-iteration-1-finding",
+      "text": "[Raised from P2 to P1] The agent may lower its own bar in :auto (iteration 1 finding 6). The YAML tells the executing agent \"When the bar itself was wrong, record repaired with the new command and reason first, then record with --run\" [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:94], and the repaired command shape carries any new verify [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:85]. Together with iteration 8 finding 1, the same agent writes, runs and may rewrite its acceptance bar with no second party in :auto. Change: in :auto, a `repaired` row that changes the verify needs the same independent verify-review as the first draft (iteration 8 finding 1), and loop.cjs refuses no-op commands outright. Benefit: closes the cheapest reward-hacking path in the runner. Cost and risk: low to medium.",
+      "addedAtIteration": 9,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/protected-subgoal-sanitizer.ts:1",
+        ".skilled/commands/deep/assets/deep-loop.yaml:30",
+        ".skilled/commands/deep/assets/deep-loop.yaml:94",
+        ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:870"
+      ]
+    },
+    {
+      "id": "finding-9-5-ruled-out-omega-pre-write-verify-ts-is-a-model-judged-pre-action-policy-check-th",
+      "text": "[Ruled out] omega pre-write-verify.ts is a model-judged pre-action policy check that fails open on provider errors [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:4] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:12], and protected-subgoal-sanitizer.ts renames test-like scratch files so an agent does not shadow grader files [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/protected-subgoal-sanitizer.ts:11]. Deep-loop's packet scope lock and observed verification already cover the first's purpose better; the second is a narrow version of the protected-paths finding. No new change.",
+      "addedAtIteration": 9,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/proof-gate.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/pre-write-verify.ts:1",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/protected-subgoal-sanitizer.ts:1",
+        ".skilled/commands/deep/assets/deep-loop.yaml:30",
+        ".skilled/commands/deep/assets/deep-loop.yaml:94",
+        ".skilled/skills/system-deep-loop/deep-review/behavior-benchmark/scenarios/RVB-001-auto-run-specified.md:1",
+        ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:870"
+      ]
+    },
+    {
+      "id": "finding-10-1-p0-cluster-a-grader-integrity-in-improvement-graphs-merges-iteration-3-finding-1",
+      "text": "[P0, cluster A: grader integrity in improvement graphs] Merges iteration 3 finding 1, iteration 8 finding 2 and iteration 3 finding 3. Extend `contractDigests` in `deep-loop/scripts/loop.cjs` with a `protected` file list declared in loop.md, so the existing changed-contract refusal and `rebind` repair also cover scorers, baselines and verify scripts; pinned-copy grading stays an opt-in P2. [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/components/source-path-firewall.mjs:3]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    },
+    {
+      "id": "finding-10-2-p1-cluster-b-who-sets-and-moves-the-bar-merges-iteration-8-finding-1-iteration-9",
+      "text": "[P1, cluster B: who sets and moves the bar] Merges iteration 8 finding 1, iteration 9 finding 2, iteration 1 finding 6, iteration 2 finding 6 and iteration 3 finding 2. In `/deep:loop :auto`, add an independent verify-review before `rebind` and before any `repaired` verify swap, using the three-question rubric and a vacuity baseline run; `loop.cjs` refuses no-op verify commands. [SOURCE: .skilled/commands/deep/assets/deep-loop.yaml:94] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/held-out-answer-verifier.ts:4]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    },
+    {
+      "id": "finding-10-3-p1-cluster-c-bounded-retries-and-resume-in-loop-cjs-merges-iteration-1-findings-",
+      "text": "[P1, cluster C: bounded retries and resume in loop.cjs] Merges iteration 1 findings 1 and 2, iteration 9 finding 1 and iteration 6 finding 1. Per-unit repair cap, normalized failure signature, and a `started` row with a lease for mutating items. [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:895] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task-claim.ts:5]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    },
+    {
+      "id": "finding-10-4-p1-cluster-d-independent-two-sided-review-checks-merges-iteration-2-findings-2-3",
+      "text": "[P1, cluster D: independent, two-sided review checks] Merges iteration 2 findings 2, 3 and 4, iteration 6 finding 3 and iteration 8 finding 4. Wire the existing blinded-adjudication service into deep-review's self-check, run it on a second executor with clean-context inputs, add an abstained check status, and add one refutation pass on a clean PASS. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/blinded-adjudication/README.md:12] [SOURCE: .skilled/commands/deep/assets/deep-review.yaml:2279]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    },
+    {
+      "id": "finding-10-5-p1-cluster-e-evidence-integrity-wiring-merges-iteration-2-finding-1-and-iteratio",
+      "text": "[P1, cluster E: evidence integrity wiring] Merges iteration 2 finding 1 and iteration 6 finding 2. Call the existing sealed-artifact helpers from verify-iteration.cjs and fanout-merge.cjs. [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-research-sealed-artifacts/README.md:16] [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/evidence-integrity.ts:1]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    },
+    {
+      "id": "finding-10-6-p1-cluster-f-outcome-benchmarks-iteration-4-finding-1-as-re-checked-in-iteration",
+      "text": "[P1, cluster F: outcome benchmarks] Iteration 4 finding 1 as re-checked in iteration 9 finding 3: planted-defect review fixtures, gold-answer research fixtures and a known-reachable improvement graph. This is the measure every other cluster should be judged by. [SOURCE: .skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md:150]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    },
+    {
+      "id": "finding-10-7-p2-cluster-g-smaller-gaps-final-verify-or-per-item-staleness-with-a-tree-fingerp",
+      "text": "[P2, cluster G: smaller gaps] Final verify or per-item staleness with a tree fingerprint (iteration 1 finding 3, iteration 9 finding 4); Wilson-bound compare helper and held-out rebenchmark (iteration 3 findings 4 and 5); grader class and claims/non-claims (iteration 4 findings 2 and 3); observed-read source check (iteration 2 finding 5); fan-out concurrency validation, observed width, corroboration ranking and contested findings (iteration 5 findings 1 to 4); USD cap, question-tool deny-list and generated doc claims (iteration 7 findings 1 to 3); wiring inventory (iteration 6 finding 4); executed repro on P0 claims (iteration 8 finding 3). [INFERENCE: grouped from the cited iteration findings]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    },
+    {
+      "id": "finding-10-8-parity-cluster-h-deep-loop-matches-or-exceeds-omega-on-deterministic-stop-decisi",
+      "text": "[Parity, cluster H] Deep-loop matches or exceeds omega on deterministic stop decisions, observed verification, the research diversity guard, executed acceptance checks, operator rebind for contract edits, append-only run records, unquotable environment errors, golden stop replay, aggregate budgets, per-lineage trust vouching, failure circuit breakers, lock leases, idempotent effect receipts, steering channels, stop explanations, scheduled automation, structured check outcomes and typed claim packets. [INFERENCE: grouped from the parity findings of iterations 1 to 9]",
+      "addedAtIteration": 10,
+      "sources": [
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/iterations/iteration-001.md through iteration-009.md",
+        "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/deep-research-strategy.md"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-1dd3531b4be3",
+      "text": "omega `build-loop.ts` and `discovery-loop.ts` as stop-rule sources: they are pure proposal composers with no stop logic [SOURCE: specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/build-loop.ts:1].",
+      "contentHash": "1dd3531b4be3",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-1d5f2997aa74",
+      "text": "Treating omega's evidence ledger as a stronger gate than deep-research's guard: it is advisory only.",
+      "contentHash": "1d5f2997aa74",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-243dc90ef39b",
+      "text": "Ed25519 operator-signed ledger clears: too heavy for a local loop runner; rebind already requires an operator.",
+      "contentHash": "243dc90ef39b",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-5f36a0a4f50a",
+      "text": "omega's genome population and recombination model (evolution-drives, promotion tiers beyond admission): deep-loop runs one bounded loop per packet, so a population of competing branches is out of scope.",
+      "contentHash": "5f36a0a4f50a",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-39e8803565e6",
+      "text": "Porting omega's twenty-suite external benchmark catalog: those suites measure a general agent, not a research or review loop.",
+      "contentHash": "39e8803565e6",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-156f4a8c99ad",
+      "text": "Adding a live multi-round debate between lineages: lineages are separate CLI processes with no shared channel, so a critique round would need a new orchestration layer; reporting contested findings gets most of the value.",
+      "contentHash": "156f4a8c99ad",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-dda0e6536f75",
+      "text": "Porting omega's multi-tenant durable run store: deep-loop runs are packet-local and single-owner.",
+      "contentHash": "dda0e6536f75",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-2b87595ac094",
+      "text": "Porting omega's TUI chat surfaces: deep-loop runs are packet-based and mostly detached.",
+      "contentHash": "2b87595ac094",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-4989cb07e555",
+      "text": "omega skills/ folder: it holds migration and integration-authoring skills for omega users, with nothing on loop control.",
+      "contentHash": "4989cb07e555",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-c3b3e31b0d31",
+      "text": "Looking for a repair count cap in the deep-loop YAML: none exists.",
+      "contentHash": "c3b3e31b0d31",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-1a72a911434b",
+      "text": "omega pre-write-verify as a model: model-judged and fail-open, weaker than deep-loop's observed checks.",
+      "contentHash": "1a72a911434b",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-4d3a8d3720a1",
+      "text": "Re-opening any parity call: no new evidence contradicted one.",
+      "contentHash": "4d3a8d3720a1",
+      "addedAtIteration": 10
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "metrics": {
+    "iterationsCompleted": 10,
+    "openQuestions": 0,
+    "resolvedQuestions": 5,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 66,
+    "sourceFindings": 66,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.1,
+    "coverageBySources": {
+      "code": 64,
+      "other": 60
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/worktrees/public/673-dynamic-loop-mode/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages/a-opus-medium/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7849,
-    "ok": 21453,
-    "valid-empty-list": 1582
+    "ok": 21457,
+    "valid-empty-list": 1583
   },
-  "documentsScanned": 30934,
+  "documentsScanned": 30939,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "f26a3021d7c4e1d65290bc243a52af0e1f6cb6786b0bdd8b34e1e4243fc45f28",
+  "manifestHash": "c801c10d81cf6fdc0748791c4c692315b4d8e926a1c09d57f10a86b19ec7e5df",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 31,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 47524,
+      "ok": 47531,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -43821,6 +43821,13 @@
     {
       "category": "valid-empty-list",
       "line": 3,
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+      "rawKey": "trigger_phrases",
+      "reason": "declared empty trigger list"
+    },
+    {
+      "category": "valid-empty-list",
+      "line": 3,
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/context-index.md",
       "rawKey": "trigger_phrases",
       "reason": "declared empty trigger list"
@@ -66449,6 +66456,26 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/scratch",
       "reason": "excluded directory"
     },
     {
