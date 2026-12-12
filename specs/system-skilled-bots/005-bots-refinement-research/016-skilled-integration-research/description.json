@@ -1,0 +1,26 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research",
+  "description": "Deep research on improving system-skilled-bots across its logic and its integration into Skilled",
+  "keywords": [
+    "deep",
+    "research",
+    "improving",
+    "system-skilled-bots",
+    "across",
+    "logic",
+    "integration",
+    "skilled"
+  ],
+  "lastUpdated": "2026-12-12T16:38:15.844Z",
+  "specId": "016",
+  "folderSlug": "skilled-integration-research",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "12-12-26_17-38__deep-research-completed-after-10-native-opus.md"
+  ]
+}

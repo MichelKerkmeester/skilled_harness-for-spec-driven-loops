@@ -160,6 +160,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 13 | 013-claude-dark-theme/ | The chosen style built in: Claude Code's dark theme and Claude's light palette in the sheet, every screenshot retaken | Complete |
 | 14 | 014-alignment-remediation/ | The doc and skilled alignment findings on the merged bots work fixed or recorded, with grant, stop, channel link and listener requests routed | Complete |
 | 15 | 015-alignment-residuals/ | The five lane A runtime findings fixed with tests, `bots grants list` routed through a scorer fix, and Rust changes checked by the local alignment battery | Complete |
+| 16 | 016-skilled-integration-research/ | A 10-iteration deep research on every facet of the bots logic and its integration into Skilled, ending in 20 ranked fixes in three waves | Complete |
+| 17 | 017-messaging-channels-research/ | A 10-iteration deep research on messaging channels: hardening the existing send queue first, then ntfy, Discord and email, with the relay kept local-first | Complete |
+| 18 | 018-cloud-hosting-research/ | A 10-iteration deep research on hosting the bots in the cloud like hosted agent products, ending in a phased rollout from one always-on host | Complete |
 
 ### Phase Transition Rules
 
@@ -186,4 +189,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 012-tui-style-trials | 013-claude-dark-theme | The operator picked a style from the trials | `cargo test` passes, the screenshots are retaken and `validate.sh --strict` prints `RESULT: PASSED` |
 | 013-claude-dark-theme | 014-alignment-remediation | The bots work merged into main and both alignment runs reported | The four documents pass `validate_document.py`, `cargo test` and the runtime vitest suite pass, and `validate.sh --strict` prints `RESULT: PASSED` |
 | 014-alignment-remediation | 015-alignment-residuals | The operator asked to fix the three items 014 recorded with a reason | The bots and advisor suites pass, no routing metric falls below its baseline, and `validate.sh --strict` prints `RESULT: PASSED` |
+| 015-alignment-residuals | 016-skilled-integration-research | None: the three research runs read the merged bots work and change no shipped file | Each child passes `validate.sh --strict` on its own |
+| 016-skilled-integration-research | 017-messaging-channels-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
+| 017-messaging-channels-research | 018-cloud-hosting-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
 <!-- /ANCHOR:phase-map -->
