@@ -8,7 +8,7 @@ contextType: "general"
 ---
 # Review: 001-drain-grants-and-review-items
 
-Range reviewed: `git diff 0b276ed2397..HEAD` in the build worktree (one commit, `b43929277dd`). Baseline: sk-code (`sk-code-review`), surface SKILLED (TypeScript runtime, one CJS CLI line, one template). Overall assessment: REQUESTED_CHANGES, for the two P1 rows below. The four routes the spec names are built, and the tests I ran pass. The high-warning grant guard closes the first-run path only.
+Range reviewed: `git diff 0b276ed2397..HEAD` in the build worktree (one commit, `b43929277dd`). Baseline: sk-code (`sk-code-review`), surface SKILLED (TypeScript runtime, one CJS CLI line, one template). First pass: REQUESTED_CHANGES, for F1 and F2. Re-check of the fix commit `96da54e0827` (see "Re-check" below): all eight findings are fixed, one new P2 (F9) is added, and the overall assessment is now APPROVED, with P2 notes only.
 
 ## Findings
 
@@ -42,5 +42,34 @@ Range reviewed: `git diff 0b276ed2397..HEAD` in the build worktree (one commit, 
 
 Not checked: `npm run typecheck`, the full runtime suite and `validate.sh` (left out because the machine is loaded). F2's chat path end to end, which I read in the code but did not run.
 
-Review status: REQUESTED_CHANGES
-COUNTS p0=0 p1=2
+## Re-check of `96da54e0827`
+
+Range: `git diff b43929277dd..HEAD`. I read the whole code and doc diff and the new tests, and checked the changed runner paths against the code around them.
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F1 | fixed | The resume branch reads the parked run's record (`readRunRecord(..., resumeItem.runId)`) and copies `request.injectionWarnings` into the seed. The resumed record then carries them, so a chain of resumes stays flagged. The guard also rescans `resumeItem.prompt`. The new runner case (flagged queued run parks, operator answers, grant written, resume asks the granted kind) asserts `answer` null and the carried warnings on the resume record. Against the old guard the grant would answer, so the test fails on revert. |
+| F2 | fixed | `givenText` for a queued run is `request.prompt`, which the drain sets to `dispatch.prompt`: the rendered conversation block for a chat. `scanInboundText` over it is ORed with the stored warnings. The new drain-level chat case (flagged msg-1 in the transcript, clean msg-2 queued) asserts the item stays unanswered, and it would fail against the old guard. |
+| F3 | fixed | `FAILED_RUN_REASONS` is exported from `runner.ts`, and the table is checked against it. The producer scan now reads multi-line failure objects, resolves upper-case constants through the dispatch and run-record modules (and throws on one it cannot resolve), and adds both executor-audit reason unions. The table has 30 rows. |
+| F4 | fixed | `boundIsBudget` is now `budgetSeconds <= timeoutSeconds`. The new even-bound case (1 budget minute of 2 s, timeout 2 s) expects `maxDurationReached` and would get `timeout` under `<`. The existing timeout tests use budgets above the timeout (the default 120 min against 1 s), and `over-budget` runs at `minuteMs: 1500` against a 60 s timeout, so their reasons are unchanged. |
+| F5 | fixed, residual accepted | The room check drafts the entry under `seed.actor`, and the new test fills the file so that `unknown` fits and the real actor does not. Builder's open note 1 (a different operator with a longer name answers): this is acceptable. Confirm re-runs `checkMemoryAppend` and refuses `memory-full` visibly, the proposer cannot know who will answer, and the common case of the pinned operator answering is covered. |
+| F6 | fixed | The skipped record is written only when `looked.grant !== null`, and the resume test asserts no `injection-warning-high` row on a flagged run with no grant. `checkStandingGrant` is now read even for a flagged run, but it only reads. |
+| F7 | fixed | The drift read has its own `try`, and the notice and observation follow a successful `approveDefinition`. The new approval case makes the approval folder read-only and asserts no notice, then asserts one notice on the next run. |
+| F8 | fixed | `POST_RUN_CAUSES` includes `memory-proposal-full`. queue-drain.md now names six no-retry reasons, plus the timeout opt-in. bot-definition.md names `retry_timeout`, its refusal, and the equal-budget rule. |
+
+### New finding
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| F9 | P2 | `runtime/lib/runner.ts:1433` | Builder's open note 2. For a resume, `givenText` is `resumeItem.prompt`, the whole composed prompt of the parked run: bot body, AGENTS.md, memory blocks and the request text. A queued run scans only `request.prompt`. So a bot whose own approved body or confirmed memory trips a `high` rule gets standing grants on its first run but always asks on its resume. The implementation-summary decision row ("scans the outside text the run is given, not the whole prompt") says otherwise for resumes. | This only ever adds asks, never removes one, so it is not a security hole and does not block the merge. The cost is an inconsistent ask for a rare bot whose body quotes injection phrasing, and a decision row that misdescribes the resume path. The carried warnings already cover a flagged queued request. The rescan of the parked prompt is only needed for the chat-transcript case, whose flag is not recorded. | When the queued-run rescan flags, record its warnings on the seed, so the parked record carries them like the stored ones. Then drop the `resumeItem.prompt` rescan and rely on the carry. Or, at least, correct the decision row to say a resume scans the whole parked prompt. |
+
+### Re-check runs (worktree, affected files only)
+
+- `npx vitest run --no-coverage tests/request-queue.vitest.ts tests/approval.vitest.ts`: Test Files 2 passed, Tests 60 passed (60), exit 0.
+- `npx vitest run --no-coverage tests/runner.vitest.ts -t 'injection|memory|stops during dispatch|standing grant'`: Test Files 1 passed, Tests 33 passed, 52 skipped (85), exit 0.
+- `npx vitest run --no-coverage tests/cli-run.vitest.ts -t drift`: Test Files 1 passed, Tests 1 passed, 61 skipped (62), exit 0.
+
+Not checked on the re-check: `npm run typecheck` and the full suite. Typecheck is partly covered, because vitest imported the new `runner.ts` exports and constants without error. The builder reports `queue-property` and `race` timing out at 120 s, which the coordinator calls known load-only failures fixed on the integration branch. I did not run those two.
+
+Review status: APPROVED
+COUNTS p0=0 p1=0

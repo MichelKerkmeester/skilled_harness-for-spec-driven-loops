@@ -72,6 +72,7 @@ The failed reasons are listed before the table is written, so no reason falls th
 - [x] T018 Write the skipped-grant row only when a live grant was in play (`$L/runner.ts`). Verify: the resume case asserts no row on the first flagged run, which had no grant.
 - [x] T019 Read drift apart from the approval write and notify only after the write (`$L/runner.ts`). Verify: `tests/approval.vitest.ts tests/cli-run.vitest.ts -t drift` prints 4 passed, the unwritable-folder case included.
 - [x] T020 Add `memory-proposal-full` to `POST_RUN_CAUSES`, and bring `queue-drain.md` and `bot-definition.md` up to the change (`$L/run-record.ts`, `$K/feature-catalog/requests/queue-drain.md`, `$K/skilled-bot-creation/references/bot-definition.md`). Verify: `rg -c retry_timeout` prints 1 in each doc.
+- [x] T021 Record a queued run's scanned warnings and carry them into resumes in place of rescanning the parked prompt (`$L/runner.ts`). Verify: `-t injection` prints 5 passed; the clean-resume body case failed with the rescan.
 <!-- /ANCHOR:phase-3 -->
 
 ---

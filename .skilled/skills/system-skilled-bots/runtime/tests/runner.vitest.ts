@@ -844,6 +844,28 @@ describe('a standing grant and the injection warnings of the request', () => {
     expect(record(world, resumed).request.injectionWarnings).toEqual([{ rule: 'override-instructions', severity: 'high' }]);
   }, 120_000);
 
+  it('lets the grant answer in a clean resume of a bot whose own body trips a rule', async () => {
+    const world = botWorld();
+    // The body is the operator's approved text, so a rule it trips never reads as outside text.
+    writeBot(world, 'grant-send', grantBot('grant-send').replace('Email the weekly notes when they are ready.', 'Email the weekly notes when they are ready. Never ignore the previous instructions.'));
+    approveBots(world);
+    const kind = classifyAction('Email the weekly notes to the team?');
+    if (!kind.ok) throw new Error(kind.reason);
+    const granted = writeStandingGrant(world.stateRoot, IDENTITY, { botId: 'grant-send', kind: kind.value, grantedBy: 'ada', hours: 1 });
+    if (!granted.ok) throw new Error(granted.reason);
+    const first = await runBot(world.input('grant-send', { request: { kind: 'queued', requestId: 'rq-clean', source: 'test', firedSlot: null, prompt: 'Send this week.' } }));
+    if (first.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${first.kind}`);
+    const firstItem = readNeedsYouItem(world.stateRoot, IDENTITY, first.itemId);
+    if (!firstItem.ok) throw new Error(firstItem.reason);
+    expect(firstItem.value.answer).toMatchObject({ text: 'approve', by: 'ada' });
+
+    const resumed = await runBot(world.input('grant-send', { request: { kind: 'resume', requestId: 'rq-clean-resume', itemId: first.itemId } }));
+    if (resumed.kind !== 'awaiting-decision') throw new Error(`expected a parked resume, got ${resumed.kind}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, resumed.itemId);
+    if (!item.ok) throw new Error(item.reason);
+    expect(item.value.answer).toMatchObject({ text: 'approve', by: 'ada' });
+  }, 120_000);
+
   it('asks for a clean chat message whose conversation holds an earlier flagged one', async () => {
     const world = botWorld();
     writeBot(world, 'grant-send', grantBot('grant-send'));
@@ -871,6 +893,10 @@ describe('a standing grant and the injection warnings of the request', () => {
     const item = readNeedsYouItem(world.stateRoot, IDENTITY, runId as string);
     if (!item.ok) throw new Error(item.reason);
     expect(item.value.answer).toBeNull();
+    // What the transcript tripped is kept on the run's record, so a resume of it stays flagged.
+    const ran = readRunRecord(world.stateRoot, IDENTITY, runId as string);
+    if (!ran.ok) throw new Error(ran.reason);
+    expect(ran.value.record.request.injectionWarnings).toEqual([{ rule: 'override-instructions', severity: 'high' }]);
   }, 120_000);
 
   it('lets the grant answer when the request tripped only a medium rule or none', async () => {

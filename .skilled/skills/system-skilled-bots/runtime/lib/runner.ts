@@ -1419,19 +1419,24 @@ async function runSeeded(
     seed.grant = granted !== null && granted.scope !== null && granted.grantedBy !== null
       ? { itemId: resumeItem.id, kind: granted.kind, scope: granted.scope, by: granted.grantedBy, ...(grantId !== undefined ? { grantId } : {}) }
       : null;
-    // A resumed run continues the parked run's request, so it carries that request's warnings on,
-    // and a chain of resumes stays flagged.
+    // A resumed run continues the parked run's request, so it carries the warnings that run recorded,
+    // and a chain of resumes stays flagged. The parked prompt is not scanned again: it holds the bot's
+    // own body, and its outside text was already scanned when the parked run was given it.
     if (seed.injectionWarnings === undefined) {
       const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
       const carried = parked.ok ? parked.value.record.request.injectionWarnings : undefined;
       if (carried !== undefined && carried.length > 0) seed.injectionWarnings = carried;
     }
   }
-  // The warnings stored at enqueue cover the request's own text, but a run is given more: a chat run
-  // gets every earlier message of its conversation, and a resumed run starts from the parked prompt.
-  // So the outside text the run is actually given is scanned again here, for the grant check only.
-  const givenText = request.kind === 'queued' ? request.prompt : resumeItem !== null ? resumeItem.prompt : '';
-  const givenTextFlagged = [...(seed.injectionWarnings ?? []), ...scanInboundText(givenText)].some((warning) => warning.severity === 'high');
+  // The warnings stored at enqueue cover the request's own text, but a queued run is given more: a chat
+  // run gets every earlier message of its conversation. So the text a queued run is actually given is
+  // scanned again, and what it trips joins the stored warnings on the run's record, where a resume reads them.
+  if (request.kind === 'queued') {
+    const known = seed.injectionWarnings ?? [];
+    const added = scanInboundText(request.prompt).filter((found) => !known.some((warning) => warning.rule === found.rule));
+    if (added.length > 0) seed.injectionWarnings = [...known, ...added];
+  }
+  const givenTextFlagged = (seed.injectionWarnings ?? []).some((warning) => warning.severity === 'high');
   const hold = holdForBot(context.stateRoot, context.identity, input.botId);
   if (hold?.kind === 'open') {
     if (seed.slot) {

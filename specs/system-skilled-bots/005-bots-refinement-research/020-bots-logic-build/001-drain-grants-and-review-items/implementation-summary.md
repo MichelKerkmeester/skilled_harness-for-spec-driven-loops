@@ -44,7 +44,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Four silent paths in the run core now end visibly. The drain quarantines a run that ended on `maxDurationReached`, and quarantines a `timeout` unless the bot sets `retry_timeout: true`. A standing grant no longer answers when the outside text a run is given tripped a `high` injection rule: the request's stored warnings, the queued prompt (a chat run's whole transcript included) and a resumed run's parked prompt, so the operator is asked. A resume carries the parked run's warnings on in its own record. A remember line raises no review item when the bot's memory is full or the fact is already stored or already waiting. A manual run over a drifted definition prints the changed files on stderr and writes an `approval-renewed-over-drift` observation, then approves as before.
+Four silent paths in the run core now end visibly. The drain quarantines a run that ended on `maxDurationReached`, and quarantines a `timeout` unless the bot sets `retry_timeout: true`. A standing grant no longer answers when outside text a run was given tripped a `high` injection rule, so the operator is asked. A queued run joins the scan of the prompt it is given (a chat run's whole transcript included) to the request's stored warnings and records them, and a resume carries the parked run's recorded warnings on in its own record. A remember line raises no review item when the bot's memory is full or the fact is already stored or already waiting. A manual run over a drifted definition prints the changed files on stderr and writes an `approval-renewed-over-drift` observation, then approves as before.
 
 ### Files Changed
 
@@ -81,7 +81,7 @@ Test-first in the build worktree. The routeOutcome table failed on the three bud
 
 | Decision | Rationale |
 |----------|-----------|
-| The grant guard scans the outside text the run is given, not the whole prompt | The bot body is approved operator text; the request prompt, chat transcript and parked prompt are what an injection rides in. Scanning only adds asks, so the scan stays audit-only |
+| A queued run scans the prompt it is given and records the result; a resume reads the recorded warnings and never rescans the parked prompt | The parked prompt holds the bot's approved body, so rescanning it made a clean resume of a bot whose body trips a rule ask every time. The outside text is scanned once, where it enters, and the record carries it down the chain. Scanning only adds asks, so the scan stays audit-only |
 | One exported `FAILED_RUN_REASONS` list | The routing table is checked against it, and the producers (failure objects in dispatch and the runner, plus the executor-audit unions) are checked against it, so a new reason fails a test |
 | The room check drafts under the run's resolved actor | Confirm writes the answering operator, resolved the same way; a different answerer with a longer name can still be refused at confirm |
 | Only a full memory adds a post-run cause | The operator has to free a line; a repeated fact is routine, so it gets an observation and no cause |
@@ -104,7 +104,7 @@ Test-first in the build worktree. The routeOutcome table failed on the three bud
 | Full run after the review fixes | 2 failed, 2045 passed (2047): `queue-property` and `race`, both `Test timed out in 120000ms`; rerun alone, both timed out again. Both failed the same way in the baseline before any change, and neither drives a timeout or a grant; delta +47 tests over the baseline |
 | `npm run typecheck` | exit 0, before and after |
 | `node --check .skilled/bin/bots.cjs` | exit 0 |
-| `-t routeOutcome` / `-t injection` / `-t 'memory proposal'` / `-t drift` | 34, 4, 3 and 4 passed, 0 failed |
+| `-t routeOutcome` / `-t injection` / `-t 'memory proposal'` / `-t drift` | 34, 5, 3 and 4 passed, 0 failed; the clean-resume body case failed with the parked-prompt rescan |
 | `node bot-check.cjs .` | exit 2 on `definitions-missing` before and after: this repository has no `bots/` folder |
 | `bot-check.cjs` on the template with `retry_timeout: true` | exit 0, 0 FAIL |
 

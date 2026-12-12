@@ -204,7 +204,7 @@
     ],
     "causal_summary": "`NORETRYFAILURES` in `request-drain.ts` holds four reasons, and every other `failed` reason returns `retry`, so a run that ended on `maxDurationReached` (dispatch.ts line 1053) is dispatched again within the three-attempt bound, often after it edited files",
     "created_at": "2026-12-12T19:15:41Z",
-    "last_save_at": "2026-12-12T22:38:19.202Z",
+    "last_save_at": "2026-12-12T22:56:33.368Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +215,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e03932cca2fa77735617519e05f1cee0d7f604cffc61ae765861c20aff0794d7",
+    "source_fingerprint": "sha256:b8432343b4ced10cf28721b5d2d6dcce98dcf5e49a56336b5b9e6619ad3784eb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ea2dab947b2dbed0f46011e7069e52278db5046cd872533e05d8b089945c3c98",
       "plan.md": "e5091d40d61db11100a768173042147513684aaf33ea1ba71a0bad471503c5d2",
-      "tasks.md": "5783eee2802da0d13ad8e63384add64451e6665c90d2cccf0f3f23d3fc16ebe6",
-      "implementation-summary.md": "86a02c52ee6593a43c005841a7cc1098c49d372c3cb1c5bb66e5e3cb6acecf27"
+      "tasks.md": "e7c3c1a3a071f805ae0151f693197fd668ade95d6eeb0a8a7f138adf7a8b0acd",
+      "implementation-summary.md": "da8c39d3fa1c3ab163d24c8a27722e0d6c94f7d14dea6a71da7ac5c351803644"
     },
     "last_active_at": null
   }
