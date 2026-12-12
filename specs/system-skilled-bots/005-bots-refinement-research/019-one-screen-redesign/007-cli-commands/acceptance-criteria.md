@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-12T19:30:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Marked each criterion with the evidence from the build"
-    next_safe_action: "Settle the AC-002 wording, then close"
+    next_safe_action: "Merge into the redesign branch after 005"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-007"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 007-cli-commands
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -52,7 +52,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
 | AC-001 | REQ-001 | Given the CLI, When `bots --help` runs, Then at most 40 lines print; When `bots help all` runs, Then every verb is listed | `node $B --help \| wc -l` printed 20; `cli-verb-aliases.vitest.ts` checks every `VERB_SPECS` verb against `help all`, passed | Met | - |
-| AC-002 | REQ-002 | Given each alias, When it runs, Then stdout and exit equal the new form's and stderr holds one notice | Observed: each old name prints exactly one notice and the same stdout and exit as its silent run (`cli-verb-aliases.vitest.ts`, passed), and `channel setup` equals `setup channel` byte for byte. Not observed: an old read printing what `bots list` prints, by design, see implementation-summary Known Limitations 1 | Unmet | - |
+| AC-002 | REQ-002 | Given each alias, When it runs, Then stdout and exit status equal the same call's without the notice, and stderr holds one notice (reworded 2026-12-12 after the operator answered "Keep own output", D011 in the parent decision record) | Each old name prints exactly one notice and the same stdout and exit status as its silent run (`cli-verb-aliases.vitest.ts`, passed), and `channel setup` equals `setup channel` byte for byte | Met | - |
 | AC-003 | REQ-003 | Given `--json`, `SKILLED_BOTS_SCHEDULED_FIRE` or a job form, When it runs, Then no notice prints | The silence cases in `cli-verb-aliases.vitest.ts`: four `--json` reads, the `--with` refresh, a scheduled fire, a bot run and the five job forms print none, passed | Met | - |
 | AC-004 | REQ-004 | Given /bots:status, When it runs its read, Then it calls `list` or `show` | `rg -n 'bots list' .skilled/commands/bots/status.md` printed 4 lines with `bots show`; `command-assets.vitest.ts` parses the route's `list` and `show` calls through the CLI, passed; the registry allowlist keeps the four old reads | Met | - |
 | AC-005 | REQ-005 | Given a tty, When bare `bots` runs, Then the screen opens; piped, Then `bots list` prints | The bare cases in `cli-verb-aliases.vitest.ts`: `bareVerb` picks `ui` only with both ends a terminal, and piped bare `bots` prints the same stdout as `bots list`, passed. The screen itself was not opened, no real terminal was used | Met | - |
@@ -83,7 +83,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Seven criteria are met with the evidence named in their rows. AC-002 stays unmet: its wording asks an old read to print what `bots list` prints, while the build keeps each old read's own output so the screen's calls and the text views stay as they were. It closes when the coordinator settles the wording, as implementation-summary Known Limitations 1 proposes, or chooses the other behavior.
+Every criterion is met with the evidence named in its row. AC-002 was reworded on 2026-12-12 after the operator answered "Keep own output" (D011 in the parent decision record): an old read keeps its own output and adds one notice.
 <!-- /ANCHOR:closure -->

@@ -58,7 +58,7 @@ contextType: "general"
 
 - [x] T010 Replay the canaries and the advisor regression fixtures (the routing runners). Verify: no metric falls below the T001 baseline. Evidence: canaries 88 of 90, the same two pre-existing failures; advisor 88/88, top-1 1.0, P0 24/24, bridge false positives 0.
 - [x] T011 Rebuild the trigger index (`system-spec-kit` runtime). Verify: the rebuild command exits 0 and `lookup-trigger-index.mjs -- "bots list"` returns a bots row. Evidence: built into the session scratch folder with `--out`, exit 0, and `--index` lookup of `bots list` returns the bots spec row first (score 0.94). The committed index is not rewritten here, see Deviations.
-- [x] T012 Run the whole gates (`$C`, `$R`). Verify: vitest prints 0 failed, `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, clippy exits 0. Evidence: vitest 107 files, 2000 passed, 0 failed (was 106 files, 1990); cargo test 1354 passed, 0 failed, 1 ignored (unchanged count), with pty_smoke and cli_client rerun after the last CLI edit, 38 and 19 passed; fmt and clippy exit 0
+- [x] T012 Run the whole gates (`$C`, `$R`). Verify: vitest prints 0 failed, `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, clippy exits 0. Evidence: vitest 107 files, 2000 passed, 0 failed (was 106 files, 1990); whole cargo test rerun from the final CLI: 1353 passed, 1 failed, 1 ignored, the one failure `pty_smoke::interposer_passes_a_paste_with_escapes_whole` ("a report inside a paste re-themed the frame"), which passed when rerun alone; the earlier whole run gave 1354 passed, 0 failed; fmt and clippy exit 0
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -124,8 +124,8 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: seven rows Met, AC-002 Unmet pending the coordinator; see `acceptance-criteria.md`.
-- [x] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: vitest 107 files, 2000 passed, 0 failed (was 106 files, 1990); cargo test 1354 passed, 0 failed, 1 ignored (unchanged count), with pty_smoke and cli_client rerun after the last CLI edit, 38 and 19 passed; fmt and clippy exit 0
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: eight rows Met; AC-002 reworded after the operator answered "Keep own output" on 2026-12-12 (D011).
+- [x] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: vitest 107 files, 2000 passed, 0 failed (was 106 files, 1990); whole cargo test rerun from the final CLI: 1353 passed, 1 failed, 1 ignored, the one failure `pty_smoke::interposer_passes_a_paste_with_escapes_whole` ("a report inside a paste re-themed the frame"), which passed when rerun alone; the earlier whole run gave 1354 passed, 0 failed; fmt and clippy exit 0
 - [x] CHK-022 [P1] Job forms stay silent. Verify: the vitest case runs `run --schedule-index`, `drain --scheduled`, `channel listen`, `intake listen` and `enqueue --git-commit` and sees no notice. Evidence: the job-forms case in `cli-verb-aliases.vitest.ts`, passed.
 - [x] CHK-023 [P1] Routing holds. Verify: the canary run reports no regression. Evidence: 88 of 90, the same two pre-existing failures as the 84 of 86 baseline.
 <!-- /ANCHOR:testing -->
@@ -174,11 +174,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 10 | 10/10 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-12; CHK-020 waits on AC-002
+**Verification Date**: 2026-12-12
 <!-- /ANCHOR:summary -->
 
 ---

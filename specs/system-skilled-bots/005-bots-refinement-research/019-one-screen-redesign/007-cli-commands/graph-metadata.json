@@ -36,7 +36,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -131,12 +131,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -156,6 +150,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -199,7 +199,7 @@
     ],
     "causal_summary": "`bots --help` prints a flat 181-line list of 25 top-level verbs, so the ten an operator uses daily are hard to find",
     "created_at": "2026-12-12T16:56:17Z",
-    "last_save_at": "2026-12-12T18:25:30.900Z",
+    "last_save_at": "2026-12-12T19:02:19.026Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7b07ba58553fcdadd1cfa69e75d51182c0e902945105340fe634940dded56443",
+    "source_fingerprint": "sha256:645ca21175794b4bc11d531787c0c88f40be5c7db47dc9d87d16f8ee3cd727a6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1a60c69deb7ef04919249dbd5b8ddec30c0f18a4aaf396c24dfd80135d74927f",
+      "spec.md": "afe3deccb196ee4a7e473efbd69a537812e4c297cbdcb14eaee0acd58df43463",
       "plan.md": "d7b6203d550588c68c1cb25733babc41d830ff740ffc89778a69a3e87de6c758",
-      "tasks.md": "da96979400238bdd8c369dfbd538da9a5ba32dba386d0cb027a1e3ee21a074a3",
-      "implementation-summary.md": "61a384f488b5ae9ee3a3bc6a37b6e375602a1c22f897c5c0b63a48187cbb4abd"
+      "tasks.md": "f310becb47870fa9940a66538e848e33630fcd90b024066cb1f267d6b3ff7ef2",
+      "implementation-summary.md": "3431e16265dc3b04fb46968fa0b9c9df64bc45cafc4c46a1f0fe9298b05a7ed7"
     },
     "last_active_at": null
   }

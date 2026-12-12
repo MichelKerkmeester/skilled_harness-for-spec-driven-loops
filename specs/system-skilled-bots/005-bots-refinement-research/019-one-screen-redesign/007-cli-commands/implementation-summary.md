@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-12T19:30:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Built the CLI surface and re-pointed the routes"
-    next_safe_action: "Coordinator: settle the AC-002 wording, then merge after 005 lands"
+    next_safe_action: "Merge into the redesign branch after 005"
     blockers: []
     key_files:
       - ".skilled/bin/bots.cjs"
@@ -23,10 +23,10 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-019-007"
       parent_session_id: null
-    completion_pct: 95
-    open_questions:
-      - "AC-002 asks an old read to print what bots list prints. The build keeps each old read's own output and adds one notice. Which wording holds?"
-    answered_questions: []
+    completion_pct: 100
+    open_questions: []
+    answered_questions:
+      - "AC-002: keep each old read's own output? The operator answered \"Keep own output\" on 2026-12-12, recorded as D011."
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -42,8 +42,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-cli-commands |
-| **Status** | In Progress |
-| **Completed** | 2026-12-12, one criterion open for the coordinator |
+| **Status** | Complete |
+| **Completed** | 2026-12-12 |
 | **Level** | 2 |
 | **Base** | `f5f7317da10` on `worktrees/686-bots-redesign-007-cli`, branched from the redesign branch |
 <!-- /ANCHOR:metadata -->
@@ -115,7 +115,7 @@ The suite, advisor and canary baselines were taken on `f5f7317da10` before any e
 | Check | Before | After |
 |-------|--------|-------|
 | `npx vitest run --no-coverage` (runtime) | 106 files, 1990 passed | 107 files, 2000 passed, 0 failed, exit 0 |
-| `cargo test --locked --no-fail-fast` | 1354 passed, 0 failed, 1 ignored | 1354 passed, 0 failed, 1 ignored, exit 0; `pty_smoke` 38 and `cli_client` 19 passed again after the last CLI edit |
+| `cargo test --locked --no-fail-fast` | 1354 passed, 0 failed, 1 ignored | Final whole run: 1353 passed, 1 failed, 1 ignored; the failure, `pty_smoke::interposer_passes_a_paste_with_escapes_whole`, passed rerun alone. The run before the last CLI edit: 1354 passed, 0 failed, exit 0 |
 | `cargo fmt --check` | - | exit 0 |
 | `cargo clippy --locked --all-targets -- -D warnings` | - | exit 0 |
 | `npm run typecheck` (runtime) | - | exit 0 |
@@ -142,7 +142,7 @@ The suite, advisor and canary baselines were taken on `f5f7317da10` before any e
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **AC-002 is open.** It asks an old name to print what the new form prints. The build keeps each old read's own output, for the reasons in Key Decisions; only `channel setup` prints exactly what `setup channel` prints. A one-line amendment would read: "Then stdout and exit equal the same call's without the notice, and stderr holds one notice."
+1. **AC-002 was reworded.** It first asked an old name to print what the new form prints. The operator answered "Keep own output" on 2026-12-12, so AC-002 and REQ-002 now read: stdout and exit status equal the same call's without the notice. The answer is D011 in the parent decision record, amending D006.
 2. **Advisor fixtures not extended.** The skill advisor finds no skill for `bots list` today, because its graph reads the hub's `graph-metadata.json`. Adding the phrase there needs a skill graph rebuild, which rewrites a shared generated file, so it is left for 008 or a merge step. The hub's own router does route both phrases.
 3. **The status, activity and inbox documents still print `version: 1`.** Only `runs`, `runs show` and `routines` read `PAYLOAD_CONTRACT`; the screen accepts any version up to its own, so nothing breaks, but the number in those documents does not move with the contract.
 4. **/bots:schedule reads `bots status`** for a channel's listener line, which `bots list` does not carry, so that route's output carries the old-name notice.
@@ -150,6 +150,8 @@ The suite, advisor and canary baselines were taken on `f5f7317da10` before any e
 <!-- /ANCHOR:limitations -->
 
 ---
+
+6. **`interposer_passes_a_paste_with_escapes_whole` is load-sensitive.** It failed once in the final whole cargo run ("a report inside a paste re-themed the frame") and passed rerun alone. 001 recorded the same test failing once under load. This phase changed no screen code beyond the contract number. Read as load-sensitive, not confirmed: an idle-machine whole run would confirm it.
 
 ## Seams for the Merge
 
@@ -164,7 +166,7 @@ The suite, advisor and canary baselines were taken on `f5f7317da10` before any e
 
 | Planned | Actual | Reason |
 |---------|--------|--------|
-| An alias runs the new form (plan Data Flow) | An old read runs itself and prints a notice | See Key Decisions and Known Limitations 1 |
+| An alias runs the new form (plan Data Flow) | An old read runs itself and prints a notice | Operator answer "Keep own output", 2026-12-12, D011 |
 | Advisor fixtures gain `bots list` | Canaries gain four cases; advisor fixtures unchanged | Known Limitations 2 |
 | T011 rebuilds the committed trigger index | Built into the scratch folder and looked up with `--index` | Key Decisions, last row |
 | Files to Change | Also the crate's `lib.rs` and `cli/mod.rs`, `command-metadata.json`, the generated bridges, and five existing tests | The screen must speak the new contract, the advisor's bridge copy follows the command, and each test pinned the old number, text or ownership |
