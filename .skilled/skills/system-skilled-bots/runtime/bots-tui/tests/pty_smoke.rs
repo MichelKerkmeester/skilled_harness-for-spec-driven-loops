@@ -33,10 +33,14 @@ const PHONE_ROWS: usize = 36;
 /// The row the frame draws its top bar on, where the active tab's label stands.
 const TOP_ROW: usize = 0;
 
-/// The row the focused pane draws its title on, under the rule beneath the tab strip, where the
-/// Activity pane counts what needs you. The ruled frame gives the title this row of its own from
-/// 24 rows, which every size the smoke draws at reaches.
+/// The first row a pane can draw its title on, under the rule beneath the tab strip. The ruled
+/// frame gives a title this row of its own from 24 rows, which every size the smoke draws at
+/// reaches, and under 100 columns the bots panel stacked above the page names itself there, so
+/// the page's own title stands lower and is found by its words.
 const TITLE_ROW: usize = 2;
+
+/// The tabs whose page opens on a title row that names the tab.
+const TITLED_TABS: [&str; 3] = ["Activity", "Inbox", "Routines"];
 
 /// The row the frame draws its status bar on, the frame's last: the keys and, at its right end, a
 /// failure while one stands.
@@ -588,10 +592,18 @@ fn shows_tab(rows: &[String], tab: &str) -> bool {
         "Chat" => {
             holds(rows, "Enter to type") || holds(rows, "choose a bot") || holds(rows, "  Message ")
         }
-        _ => rows
-            .get(TITLE_ROW)
-            .is_some_and(|line| line.trim_start().starts_with(tab)),
+        _ => page_title(rows).is_some_and(|line| line.trim_start().starts_with(tab)),
     }
+}
+
+/// The page's title row: the first row from `TITLE_ROW` down whose words open on a tab's name,
+/// which stands under the bots panel where the panel stacks above the page.
+fn page_title(rows: &[String]) -> Option<&String> {
+    rows.iter().skip(TITLE_ROW).find(|line| {
+        TITLED_TABS
+            .iter()
+            .any(|tab| line.trim_start().starts_with(tab))
+    })
 }
 
 /// Whether `rows` draws `text` on `row`, so one band of the frame is read where the frame draws it.
@@ -2097,10 +2109,13 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_LIMIT,
         |rows| {
             mark_row(rows) != Some(marked)
-                && row_holds(rows, TITLE_ROW, "need you")
+                && page_title(rows).is_some_and(|line| line.contains("need you"))
                 && !row_holds(rows, BAR_ROW, "\u{2717}")
         },
     );
+    // The page under the stacked bots panel holds a short window, which the paging scrolls, so
+    // the first row is known by the words its mark stands on rather than by the row it took.
+    let first = screen[marked].trim().to_string();
     press(&mut session.keys, b"\x1b[5~");
     wait_screen_from(
         &output,
@@ -2110,8 +2125,8 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         "the list back on its first row",
         PHONE_LIMIT,
         |rows| {
-            mark_row(rows) == Some(marked)
-                && row_holds(rows, TITLE_ROW, "need you")
+            mark_row(rows).is_some_and(|row| rows[row].trim() == first)
+                && page_title(rows).is_some_and(|line| line.contains("need you"))
                 && !row_holds(rows, BAR_ROW, "\u{2717}")
         },
     );

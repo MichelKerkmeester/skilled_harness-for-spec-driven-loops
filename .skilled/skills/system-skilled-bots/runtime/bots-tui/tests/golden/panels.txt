@@ -4337,19 +4337,16 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
 === chat: the fields panel leaves the input its rows 80x24 color
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   ▸ Idle 4
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
    hello · 0 messages
-
-
-
-
-                              hello · 0 bots ready
-                                   No run yet
-
-   ── hello ─────────────────────────────────────────────────────────────────
-     ❯ Enter to type
-   ──────────────────────────────────────────────────────────────────────────
-     0 messages
-
   ────────────────────────────────────────────────────────────────────────────
   Detail
 
@@ -4357,24 +4354,23 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   default bot   hello
   messages      0
   file          conversations/hello.jsonl
+     ❯ Enter to type
+   ──────────────────────────────────────────────────────────────────────────
+     0 messages
 ────────────────────────────────────────────────────────────────────────────────
  d/Esc close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:68-78 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:3-20 fg=Reset bg=Reset mod=BOLD
-style 7:30-34 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 7:35-49 fg=DarkGray bg=Reset mod=NONE
-style 8:35-44 fg=DarkGray bg=Reset mod=NONE
-style 10:3-4 fg=DarkGray bg=Reset mod=DIM
-style 10:5-11 fg=Reset bg=Reset mod=BOLD
-style 10:12-76 fg=DarkGray bg=Reset mod=DIM
-style 11:3-4 fg=DarkGray bg=Reset mod=DIM
-style 11:5-19 fg=Reset bg=Reset mod=DIM
-style 11:75-76 fg=DarkGray bg=Reset mod=DIM
-style 12:3-76 fg=DarkGray bg=Reset mod=DIM
-style 13:3-14 fg=Reset bg=Reset mod=DIM
-style 15:2-77 fg=Blue bg=Reset mod=BOLD
+style 3:9-10 fg=DarkGray bg=Reset mod=NONE
+style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 11:3-20 fg=Reset bg=Reset mod=BOLD
+style 12:2-77 fg=Blue bg=Reset mod=BOLD
+style 19:3-4 fg=DarkGray bg=Reset mod=DIM
+style 19:5-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=DarkGray bg=Reset mod=DIM
+style 20:3-76 fg=DarkGray bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-11 fg=DarkGray bg=Reset mod=NONE
@@ -4433,19 +4429,16 @@ style 9:21-25 fg=DarkGray bg=Reset mod=NONE
 === chat: the fields panel leaves the input its rows 80x24 ascii
  bots                                                               read 0s ago
 --------------------------------------------------------------------------------
+   Bots 4
+   + Idle 4
+
+
+
+
+
+
+--------------------------------------------------------------------------------
    hello - 0 messages
-
-
-
-
-                              hello - 0 bots ready
-                                   No run yet
-
-   -- hello -----------------------------------------------------------------
-     > Enter to type
-   --------------------------------------------------------------------------
-     0 messages
-
   ----------------------------------------------------------------------------
   Detail
 
@@ -4453,24 +4446,23 @@ style 9:21-25 fg=DarkGray bg=Reset mod=NONE
   default bot   hello
   messages      0
   file          conversations/hello.jsonl
+     > Enter to type
+   --------------------------------------------------------------------------
+     0 messages
 --------------------------------------------------------------------------------
  d/Esc close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:68-78 fg=DarkGray bg=Reset mod=NONE
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:3-20 fg=Reset bg=Reset mod=BOLD
-style 7:30-34 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 7:35-49 fg=DarkGray bg=Reset mod=NONE
-style 8:35-44 fg=DarkGray bg=Reset mod=NONE
-style 10:3-4 fg=DarkGray bg=Reset mod=DIM
-style 10:5-11 fg=Reset bg=Reset mod=BOLD
-style 10:12-76 fg=DarkGray bg=Reset mod=DIM
-style 11:3-4 fg=DarkGray bg=Reset mod=DIM
-style 11:5-19 fg=Reset bg=Reset mod=DIM
-style 11:75-76 fg=DarkGray bg=Reset mod=DIM
-style 12:3-76 fg=DarkGray bg=Reset mod=DIM
-style 13:3-14 fg=Reset bg=Reset mod=DIM
-style 15:2-77 fg=Blue bg=Reset mod=BOLD
+style 3:9-10 fg=DarkGray bg=Reset mod=NONE
+style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 11:3-20 fg=Reset bg=Reset mod=BOLD
+style 12:2-77 fg=Blue bg=Reset mod=BOLD
+style 19:3-4 fg=DarkGray bg=Reset mod=DIM
+style 19:5-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=DarkGray bg=Reset mod=DIM
+style 20:3-76 fg=DarkGray bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-11 fg=DarkGray bg=Reset mod=NONE

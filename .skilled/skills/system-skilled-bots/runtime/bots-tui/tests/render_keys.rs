@@ -83,6 +83,13 @@ fn shell(cols: u16, rows: u16) -> State {
     }
 }
 
+/// A state with its page expanded over the stacked bots panel, as a narrow terminal shows a page
+/// once the operator opened it, so a test of the page's own rows reads all but the strip.
+fn opened(mut state: State) -> State {
+    state.page_expanded = true;
+    state
+}
+
 /// Draws one frame at the given size and returns each row's text.
 fn draw(state: &State, cols: u16, rows: u16) -> Vec<String> {
     let mut terminal =
@@ -163,10 +170,10 @@ fn with_bot_row(mut state: State) -> State {
 
 /// A state on the inbox tab with one open item landed and selected, so the menu lists the open command.
 fn inbox_with_item() -> State {
-    let mut state = State {
+    let mut state = opened(State {
         active_tab: Tab::Inbox,
         ..shell(80, 24)
-    };
+    });
     on_fetched(
         &mut state,
         Surface::Inbox,
@@ -350,6 +357,15 @@ fn every_bound_label_is_drawn() {
                 (80, 24)
             }
         };
+        // The stacked panel's own key binds only while that panel holds the keys, and the way
+        // back to it only while the page is expanded over it.
+        if row.when.contains(&When::StackedPanel) {
+            state.page_expanded = false;
+            state.zone = bots_tui::state::Zone::Panel;
+        }
+        if row.when.contains(&When::Expanded) {
+            state.page_expanded = true;
+        }
         // The way back after a drill binds only while a drill left a tab to return to.
         if row.when.contains(&When::DrillPending) {
             state.drill_origin = Some(bots_tui::state::DrillOrigin::Routines(None));
@@ -1562,7 +1578,10 @@ fn ui_23_the_palette_blanks_the_body_beside_it() {
     assert!(state.palette.is_some(), "the palette did not open");
 
     let buffer = drawn_buffer(&state, 80, 24);
-    for y in 3..=19u16 {
+    // The page's rows under the stacked panel's strip and its rule, which spans the whole width
+    // as the frame's own rules do.
+    let top = bots_tui::layout::frame::body_rect(&state).y;
+    for y in top..=19u16 {
         assert_eq!(
             buffer[(0, y)].symbol(),
             " ",
@@ -2275,7 +2294,7 @@ fn ui_32_ctrl_z_changes_no_state() {
 /// An activity state at a size with two done runs of `digest` and `audit`, the second selected,
 /// whose actor and schedule only the detail page draws.
 fn activity_two_rows(cols: u16, rows: u16) -> State {
-    let mut state = shell(cols, rows);
+    let mut state = opened(shell(cols, rows));
     state.active_tab = Tab::Activity;
     let group = ActivityGroup {
         id: "today".to_string(),
@@ -2450,9 +2469,11 @@ fn tx_03_d_opens_on_inbox_and_routines_and_needs_a_selected_row() {
         bots_tui::state::context_stack(&routines),
         vec![Context::Detail]
     );
-    // The page names the routine's bot on its rule.
+    // The page names the routine's bot on its rule, which a short frame shares with the bots
+    // panel stacked above it.
     let page = draw(&routines, 80, 14);
-    assert!(page[1].contains(" digest "), "{page:#?}");
+    let top = usize::from(bots_tui::layout::frame::body_rect(&routines).y);
+    assert!(page[top].contains(" digest "), "{page:#?}");
     assert!(
         !page.join("\n").contains("1 routine"),
         "the list draws under the page:\n{page:#?}"
@@ -3010,9 +3031,21 @@ fn tx_24_a_drill_to_the_inbox_returns_after_the_prompt_closes() {
 fn tx_24_esc_with_no_drill_does_nothing() {
     for mut state in [
         activity_two_rows(80, 24),
-        routines_with_runs(80, 24),
+        opened(routines_with_runs(80, 24)),
         inbox_with_item(),
     ] {
+        // On an opened page Esc gives the stacked bots panel its rows back and does nothing else.
+        let opened = state.clone();
+        assert!(press(&mut state, Key::Esc).is_empty());
+        assert_eq!(
+            state,
+            State {
+                page_expanded: false,
+                zone: bots_tui::state::Zone::Panel,
+                ..opened
+            }
+        );
+        // With the list back, a second Esc has nothing left to close.
         let before = state.clone();
         assert!(press(&mut state, Key::Esc).is_empty());
         assert_eq!(state, before);
@@ -3472,10 +3505,10 @@ fn tx_26_a_click_on_a_routine_selects_it_and_nothing_else_does() {
 #[test]
 fn tx_03_d_on_the_chat_tab_docks_the_chat_fields_and_d_or_esc_closes_them() {
     for (cols, rows) in [(80, 24), (140, 40)] {
-        let mut state = State {
+        let mut state = opened(State {
             active_tab: Tab::Chat,
             ..shell(cols, rows)
-        };
+        });
         state.chat_view.bot = Some(BotId("hello".to_string()));
         state.chat.last_ok_at = Some(state.now);
         let before = draw(&state, cols, rows).join("\n");
@@ -3561,10 +3594,10 @@ fn tx_03_d_on_the_chat_tab_docks_the_chat_fields_and_d_or_esc_closes_them() {
 
 /// A list of three hundred rows named `zq000` to `zq299` on one tab, the first one selected.
 fn long_list(tab: Tab, cols: u16, rows: u16) -> State {
-    let mut state = State {
+    let mut state = opened(State {
         active_tab: tab,
         ..shell(cols, rows)
-    };
+    });
     let names: Vec<String> = (0..300).map(|n| format!("zq{n:03}")).collect();
     match tab {
         Tab::Activity => {
@@ -3654,8 +3687,10 @@ fn long_selected(state: &State, name: &str) -> bool {
 /// same cell selects the same row.
 #[test]
 fn tx_26_a_click_keeps_the_drawn_window_so_a_second_click_selects_the_same_row() {
+    // The narrow case is three rows over 80x24, which the stacked panel's strip and its rule take
+    // above the opened page, so the list keeps the rows it read at 80x24.
     for tab in [Tab::Activity, Tab::Inbox, Tab::Routines] {
-        for (cols, rows) in [(80u16, 24u16), (100, 30), (120, 40), (140, 40)] {
+        for (cols, rows) in [(80u16, 27u16), (100, 30), (120, 40), (140, 40)] {
             let scrolled = || {
                 let mut state = long_list(tab, cols, rows);
                 for _ in 0..60 {
@@ -3773,8 +3808,9 @@ fn tx_26_a_row_click_under_a_filter_selects_the_drawn_row() {
 /// row that took its place, and a first run, whose body draws no list, selects nothing.
 #[test]
 fn tx_26_a_click_sets_the_anchor_and_a_first_run_selects_nothing() {
-    let mut state = long_list(Tab::Inbox, 80, 24);
-    let (column, row) = long_cell(&state, 80, 24, "zq005");
+    // Three rows over 80x24 hold the stacked panel's strip and its rule above the opened page.
+    let mut state = long_list(Tab::Inbox, 80, 27);
+    let (column, row) = long_cell(&state, 80, 27, "zq005");
     click(&mut state, column, row);
     assert!(long_selected(&state, "zq005"));
     let kept: Vec<InboxItem> = state
@@ -4327,10 +4363,10 @@ fn tx_26_question_mark_and_slash_first_open_help_and_the_menu_before_the_read() 
 
 /// A Chat state on `hello`, its transcript read landed with no turn, the composer focused.
 fn welcome_state(cols: u16, rows: u16) -> State {
-    let mut state = State {
+    let mut state = opened(State {
         active_tab: Tab::Chat,
         ..shell(cols, rows)
-    };
+    });
     state.status.rows.rows = vec![StatusRow {
         kind: "bot".to_string(),
         bot_id: "hello".to_string(),

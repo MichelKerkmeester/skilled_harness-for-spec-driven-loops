@@ -48,7 +48,8 @@ use ratatui::layout::Rect;
 use crate::ids::{BotId, EpochMs, ItemId, Tab};
 use crate::model::{ActivityGroup, BoardRow, InboxItem, Routine, StatusPayload, Transcript};
 use crate::style::metrics::{
-    CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM, RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN, WIDE,
+    stacked_panel_rows, stacked_rows, CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM,
+    RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN, WIDE,
 };
 
 pub use attention::{
@@ -266,6 +267,9 @@ pub struct State {
     pub board: Remote<Vec<BoardRow>>,
     /// The zone that holds the keys, which alone draws its picked row on the band.
     pub zone: Zone,
+    /// Whether a narrow terminal's page took the stacked panel's rows, leaving the panel the shown
+    /// bot's two lines. It outlives a resize, so a terminal that widens and narrows again keeps it.
+    pub page_expanded: bool,
     /// The quiet panel groups the operator opened, which otherwise draw folded.
     pub panel_open: Vec<Group>,
     /// The activity selection and scroll.
@@ -402,6 +406,7 @@ impl Default for State {
             routines: Default::default(),
             board: Default::default(),
             zone: Zone::Pane,
+            page_expanded: false,
             panel_open: Vec::new(),
             activity_view: Default::default(),
             inbox_view: Default::default(),
@@ -533,11 +538,59 @@ impl State {
     /// The text rows a pane holds once the bands and the pane's own rules are taken.
     pub fn body_rows(&self) -> usize {
         // The pane's own rules take a row above and below its text, and a titled frame's rule
-        // under the tab strip one more.
-        usize::from(self.size.rows)
-            .saturating_sub(usize::from(CHROME_ROWS))
-            .saturating_sub(usize::from(self.title_row()))
+        // under the tab strip one more. A panel stacked above the page takes its rows as well.
+        let panel = self
+            .stacked_panel_rows()
+            .map_or(0, |rows| usize::from(rows) + usize::from(self.title_row()));
+        usize::from(self.band_rows())
+            .saturating_sub(panel)
             .saturating_sub(2)
+    }
+
+    /// The rows of the body band between the header line and the status bar, less a titled
+    /// frame's rule under the header.
+    fn band_rows(&self) -> u16 {
+        self.size
+            .rows
+            .saturating_sub(CHROME_ROWS)
+            .saturating_sub(u16::from(self.title_row()))
+    }
+
+    /// The rows the bots panel takes above the page on a narrow terminal, its title row included
+    /// and the rule under it left out, or `None` where the frame stacks no panel: from
+    /// `RULED_SIDEBAR_FROM` the panel stands beside the page, and a terminal too short for the
+    /// panel and the page's fewest rows draws the page alone.
+    ///
+    /// A docked panel, the prompt, the command menu, help or the health page, holds every key
+    /// while it is open, so it takes the whole body as it does where no panel stacks.
+    pub fn stacked_panel_rows(&self) -> Option<u16> {
+        if self.size.cols >= RULED_SIDEBAR_FROM || self.too_small() || !self.has_bots() {
+            return None;
+        }
+        if self.docked_panel() {
+            return None;
+        }
+        let avail = stacked_rows(self.band_rows(), self.title_row());
+        stacked_panel_rows(avail, self.page_over_panel())
+    }
+
+    /// Whether the page holds a stacked panel's rows, leaving the panel the shown bot's strip.
+    pub fn page_over_panel(&self) -> bool {
+        self.page_expanded
+    }
+
+    /// Whether a panel that docks under the page and holds every key is open: the prompt, unless
+    /// it answers on the page's card, the command menu, help or the health page.
+    fn docked_panel(&self) -> bool {
+        (self.overlay.is_some() && !self.overlay_view.on_card)
+            || self.palette.is_some()
+            || self.help.is_some()
+            || self.health.is_some()
+    }
+
+    /// Whether the frame stacks the bots panel above the page.
+    pub fn stacked(&self) -> bool {
+        self.stacked_panel_rows().is_some()
     }
 
     /// Whether the frame gives each pane a title row of its own under a rule beneath the tab

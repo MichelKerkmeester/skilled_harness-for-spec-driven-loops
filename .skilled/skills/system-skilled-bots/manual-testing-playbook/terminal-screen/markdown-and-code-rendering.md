@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour
@@ -114,7 +114,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: type `show me everything`, then press `Enter`.
 - Expected: the operator's own line draws as typed, behind the grey `❯` on its band, so the row reads `❯ show me everything`. The line the operator sends here holds no marker, so this row fixes the placement alone. The typed path is the only path a human turn takes, and section 4 names the code that takes it.
-- Expected: the stand-in prints `$W/reply.md`, so the send appends one bot turn whose text is that file. The reply opens on the mark `⏺`, so its first row reads `Everything`, the h1's text with no hash in the frame, drawn in the heading look.
+- Expected: the stand-in prints `$W/reply.md`, so the send appends one bot turn whose text is that file. The reply opens on the mark `●`, so its first row reads `Everything`, the h1's text with no hash in the frame, drawn in the heading look.
 - Expected: the h2 draws on the next row as `Lists`, in the heading look, again with no hash.
 - Expected: the paragraph draws as `Plain text with bold words, italic words and code span inside.` with `bold words` in the bold look, `italic words` in the italic look and `code span` in the code look, and with no star and no backtick anywhere in the row.
 - Expected: the bullet rows open on the sheet's list glyph `◦` and never on the `-` or the `*` that the reply typed, so `first bullet` draws at the item column and `deeper bullet` draws one level further in, still on `◦`.
@@ -150,7 +150,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The operator's line draws as typed behind the grey `❯`, and the reply draws under `⏺` with no hash, no bullet marker, no star and no backtick in any row.
+- The operator's line draws as typed behind the grey `❯`, and the reply draws under `●` with no hash, no bullet marker, no star and no backtick in any row.
 - The bullet rows open on `◦`, the nested item sits one level in, and the numbered item keeps `1.` as typed.
 - The tagged blocks draw their runs without their fences, coloured by token, and the untagged block draws plain.
 - The table row draws as typed, the quoted line opens on `▎` with no `>` in the row, and the link draws its text then its target with no bracket.

@@ -227,7 +227,8 @@ fn keys_main_lines() {
     let state = chat_state(80, 24);
     let one = footer_keys::key_line(&state, FooterLine::One, 80);
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
-    assert_eq!(one, "Alt+1..4 tabs · ↑↓ scroll · Enter type");
+    // The page is opened over the stacked bots panel, so `Esc` gives the list back.
+    assert_eq!(one, "Alt+1..4 tabs · ↑↓ scroll · Enter type · Esc list");
     assert_eq!(two, "/ commands · ? help · b bot · t title · Ctrl+D exit");
     assert_labels_drawn(&state, &one, &two);
 }
@@ -552,14 +553,16 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
 /// keeps three rows, so a body of nine rows still draws three transcript rows.
 #[test]
 fn ui_06_a_long_draft_leaves_three_transcript_rows() {
-    let mut state = base(80, 13);
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
+    // leaves the nine body rows 80x13 left before the bots panel stacked.
+    let mut state = base(80, 15);
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
     state.chat_view.caret = state.chat_view.draft.chars().count();
-    assert_eq!(state.body_rows(), 9, "80x13 leaves a body of nine rows");
+    assert_eq!(state.body_rows(), 9, "80x15 leaves a body of nine rows");
 
-    let frame = draw_frame(&state, 80, 13);
+    let frame = draw_frame(&state, 80, 15);
     let caption = frame
         .iter()
         .position(|row| row.contains("10 messages"))
@@ -827,6 +830,8 @@ fn send_reads_back_through_the_transcript() {
     assert_eq!(app.handle(Msg::Tick { now: now() }), None);
     assert!(app.settle(Duration::from_secs(10)), "the first reads land");
 
+    // The operator opens the page over the stacked bots panel to read the conversation.
+    app.state.page_expanded = true;
     let drawn = draw_frame(&app.state, 80, 24).join("\n");
     assert!(
         drawn.contains("what changed on main since yesterday?"),
@@ -1271,23 +1276,24 @@ fn ui_11_one_up_press_at_the_head_draws_no_zero_count() {
 /// left readable only by its facts line.
 #[test]
 fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
-    let mut state = base(80, 14);
+    // 80x16 keeps the ten body rows 80x14 kept before the strip and its rule stood above the page.
+    let mut state = base(80, 16);
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
         5,
-        "80x14 gives the transcript a five-row window"
+        "80x16 gives the transcript a five-row window"
     );
 
-    let mut frames = vec![draw_frame(&state, 80, 14)];
+    let mut frames = vec![draw_frame(&state, 80, 16)];
     loop {
         let before = state.chat_view.scroll_from_bottom;
         update(&mut state, Msg::Key(Key::Up));
         if state.chat_view.scroll_from_bottom == before {
             break;
         }
-        frames.push(draw_frame(&state, 80, 14));
+        frames.push(draw_frame(&state, 80, 16));
     }
 
     // The first Up press hides only the newest message's facts line, so no message is below the
@@ -1327,7 +1333,9 @@ fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
 /// rather than trading it for a marker that counts nothing.
 #[test]
 fn ui_11_a_transcript_that_fits_does_not_scroll() {
-    let mut state = base(80, 22);
+    // 80x26 keeps the 18 body rows 80x22 kept before the strip and its rule stood above the
+    // page and the titled frame's rule under the header took one more.
+    let mut state = base(80, 26);
     land(
         &mut state,
         Surface::Chat,
@@ -1342,7 +1350,7 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
         13,
-        "80x22 gives the transcript a thirteen-row window"
+        "80x26 gives the transcript a thirteen-row window"
     );
 
     update(&mut state, Msg::Key(Key::Up));
@@ -1351,7 +1359,7 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
         "a transcript that fits its window has nothing above it to scroll to"
     );
 
-    let frame = draw_frame(&state, 80, 22);
+    let frame = draw_frame(&state, 80, 26);
     assert!(
         !frame.iter().any(|row| row.contains("newer")),
         "no row counts newer messages over a transcript that fits: {frame:#?}"

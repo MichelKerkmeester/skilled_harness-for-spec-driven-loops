@@ -19,7 +19,7 @@ pub use chat::CHAT_ROWS;
 pub use health::HEALTH_ROWS;
 pub use lists::LIST_ROWS;
 pub use overlay::OVERLAY_ROWS;
-pub use shell::SHELL_ROWS;
+pub use shell::{SHELL_ROWS, STACK_BACK_ROWS, STACK_ROWS};
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -247,6 +247,10 @@ pub enum When {
     Armed,
     /// No answer is armed on the card.
     NotArmed,
+    /// The bots panel stands above the page on a narrow terminal and holds the keys.
+    StackedPanel,
+    /// The page on a narrow terminal took the stacked panel's rows.
+    Expanded,
 }
 
 /// The footer line a label lands on.
@@ -325,6 +329,10 @@ pub enum Action {
     NextBot,
     /// Show the previous bot in the bots column's order.
     PrevBot,
+    /// Give the page the stacked panel's rows, leaving the panel the shown bot's lines.
+    ExpandPage,
+    /// Give the stacked panel its rows back and the keys with them.
+    CollapsePage,
     /// Read the visible tab again now.
     Refresh,
     /// Clear the terminal and draw the whole frame again, changing no state.
@@ -498,6 +506,10 @@ pub struct Cond {
     pub on_card: bool,
     /// The card holds an armed answer for the open item.
     pub armed: bool,
+    /// The bots panel stands above the page and holds the keys.
+    pub stacked_panel: bool,
+    /// The page took the stacked panel's rows.
+    pub expanded: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -506,10 +518,12 @@ pub struct Cond {
 
 /// Every row of the key map, in owner order.
 pub fn rows() -> impl Iterator<Item = &'static Row> {
-    SHELL_ROWS[..SHELL_SPLIT]
+    STACK_ROWS
         .iter()
+        .chain(SHELL_ROWS[..SHELL_SPLIT].iter())
         .chain(CHAT_ROWS)
         .chain(SHELL_ROWS[SHELL_SPLIT..].iter())
+        .chain(STACK_BACK_ROWS)
         .chain(LIST_ROWS)
         .chain(OVERLAY_ROWS)
         .chain(HEALTH_ROWS)
@@ -613,8 +627,13 @@ pub fn label_priority(row: &Row) -> u8 {
         "Ctrl+D exit" => 1,
         "? help" => 2,
         _ => match row.action {
-            Action::OpenHelp | Action::SendText | Action::Arm | Action::SendArmed => 2,
+            Action::OpenHelp
+            | Action::SendText
+            | Action::Arm
+            | Action::SendArmed
+            | Action::ExpandPage => 2,
             Action::PaletteBack
+            | Action::CollapsePage
             | Action::DrillBack
             | Action::GrantBack
             | Action::Disarm
@@ -732,6 +751,8 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::NotOnCard => !cond.on_card,
         When::Armed => cond.armed,
         When::NotArmed => !cond.armed,
+        When::StackedPanel => cond.stacked_panel,
+        When::Expanded => cond.expanded,
     }
 }
 

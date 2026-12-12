@@ -104,9 +104,15 @@ fn activity_groups_draw_in_payload_order() {
 /// the quiet groups folded to their headings above the stacked detail.
 #[test]
 fn activity_body_reads_the_counts_over_its_rows() {
-    let state = frame_state("Shell, Activity tab, rows", 80, 24);
-    assert_eq!(state.body_rows(), 19, "80x24 leaves a body of 19 rows");
-    let (drawn, _) = draw_body(&state, 80, 24, boxed());
+    // An opened page at 80x27 keeps the 19 body rows an 80x24 page kept before the bots panel
+    // stacked above it: the strip and its rule take the three rows between.
+    let state = opened(frame_state("Shell, Activity tab, rows", 80, 27));
+    assert_eq!(
+        state.body_rows(),
+        19,
+        "80x27 opened leaves a body of 19 rows"
+    );
+    let (drawn, _) = draw_body(&state, 80, 27, boxed());
     let expected = vec![
         " Needs you 2".to_string(),
         row_with_age("   ? hello", "2m ago"),
@@ -134,16 +140,26 @@ fn activity_blank_rows_follow_the_blocks_that_fit() {
     let (drawn, _) = draw_body(&state, 100, 30, boxed());
     assert_eq!(blank_rows(&drawn, 3..=17), vec![8, 11, 15]);
 
-    let state = frame_state("Shell, Activity tab, rows", 46, 36);
-    assert_eq!(state.body_rows(), 31, "46x36 leaves a body of 31 rows");
-    let (drawn, _) = draw_body(&state, 46, 36, boxed());
+    // An opened page keeps the body an unstacked one kept three rows lower: the strip and its
+    // rule take those rows on a titled frame, and two on a shorter one, which shares the rule.
+    let state = opened(frame_state("Shell, Activity tab, rows", 46, 39));
+    assert_eq!(
+        state.body_rows(),
+        31,
+        "46x39 opened leaves a body of 31 rows"
+    );
+    let (drawn, _) = draw_body(&state, 46, 39, boxed());
     assert_eq!(blank_rows(&drawn, 3..=21), vec![8, 11, 15, 18, 20, 21]);
 
     // At 14 body rows the window's last line falls on the Working heading, so the heading gives
     // way to a blank line rather than naming a group whose rows the window hides.
-    let state = frame_state("Shell, Activity tab, rows", 80, 18);
-    assert_eq!(state.body_rows(), 14, "80x18 leaves a body of 14 rows");
-    let (drawn, _) = draw_body(&state, 80, 18, boxed());
+    let state = opened(frame_state("Shell, Activity tab, rows", 80, 20));
+    assert_eq!(
+        state.body_rows(),
+        14,
+        "80x20 opened leaves a body of 14 rows"
+    );
+    let (drawn, _) = draw_body(&state, 80, 20, boxed());
     assert_eq!(blank_rows(&drawn, 2..=8), vec![7, 8]);
     assert!(
         !drawn.iter().any(|row| row.contains("Working")),

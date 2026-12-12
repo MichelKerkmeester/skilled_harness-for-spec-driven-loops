@@ -1,7 +1,7 @@
 ---
 title: "BOT-086 -- The conversation fixtures render their transcript rows as built"
 description: "This scenario proves that each conversation transcript the crate ships as a fixture, seeded one JSON message per line into the world's own state root, draws the rows the built screen draws: markdown as structure with no marker reaching a cell, fenced code coloured per tag with Alt+H putting the colour away, long paragraphs wrapped between words, CJK and emoji holding two cells with no drift in the rows below, the failed, parked and redacted turns on their own marks with the fields panel naming the redacted secret, and a reply with nothing to say drawing its mark and `(empty reply)` over the blank rows its own text keeps."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-086 -- The conversation fixtures render their transcript rows as built
@@ -28,7 +28,7 @@ The fixtures are the crate's own long, realistic conversations, written so that 
 - Real user request: `Seed each conversation fixture the crate ships into my bot's chat, one at a time, and show me the transcript rows each one draws.`
 - Prompt: `Seed each conversation fixture the crate ships into my bot's chat, one at a time, and show me the transcript rows each one draws.`
 - Expected execution process: build the binary, make the world with one chat bot, define the seed function, then for each of the six fixtures seed the world, open the screen at 100 columns by 50 rows, read the rows, leave with `Ctrl+D` twice, and read the transcript as JSON after the last one.
-- Expected signals: the pane titles `pb-chat · give me the sprint 47 wrap-up before the retro · 6 messages`, `pb-chat · Morning! I picked up the webhook ingest ticket. Can you… · 12 messages`, `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`, `pb-chat · did the nightly build for the payments service finish? · 12 messages` and `pb-chat · how did the release branch hold up overnight? · 6 messages`, and the wide fixture's caption `pb-chat · おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵 …` with its count cut at 100 columns. Headings drawn without their hashes, bullets on the sheet's `◦`, task rows on the sheet's `✓` and `○`, the blockquote behind its `▎` bar, the table as aligned columns over a rule and the `---` as a rule. The seven code tags each coloured by its kind with no fence row and no language tag on screen, and `Alt+H` taking the colour off and back on with every character unchanged. The long paragraphs breaking only between words. CJK, the flag, the family emoji, the keycaps and the skin tone each two cells wide with the rows below undrifted and the no-space line broken at forty-six characters a row. `✗ failed: executor exited 1`, `● needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the fields panel rows `title         did the nightly build for the payments service finish?` and `redacted      deploy-token`. `⏺ (empty reply)` for both replies with nothing to say and the blank rows kept under the whitespace reply. `exit=0` and a transcript of six messages from the last read.
+- Expected signals: the pane titles `pb-chat · give me the sprint 47 wrap-up before the retro · 6 messages`, `pb-chat · Morning! I picked up the webhook ingest ticket. Can you… · 12 messages`, `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`, `pb-chat · did the nightly build for the payments service finish? · 12 messages` and `pb-chat · how did the release branch hold up overnight? · 6 messages`, and the wide fixture's caption `pb-chat · おはようございます。今日はリリース判定の日なので、まず朝会のメモを共有します 🇯🇵 …` with its count cut at 100 columns. Headings drawn without their hashes, bullets on the sheet's `◦`, task rows on the sheet's `✓` and `○`, the blockquote behind its `▎` bar, the table as aligned columns over a rule and the `---` as a rule. The seven code tags each coloured by its kind with no fence row and no language tag on screen, and `Alt+H` taking the colour off and back on with every character unchanged. The long paragraphs breaking only between words. CJK, the flag, the family emoji, the keycaps and the skin tone each two cells wide with the rows below undrifted and the no-space line broken at forty-six characters a row. `✗ failed: executor exited 1`, `● needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the fields panel rows `title         did the nightly build for the payments service finish?` and `redacted      deploy-token`. `● (empty reply)` for both replies with nothing to say and the blank rows kept under the whitespace reply. `exit=0` and a transcript of six messages from the last read.
 - Desired user-visible outcome: the operator sees each fixture read from its file and drawn as the built screen draws it, and can compare any row against the fixture's own text.
 - Pass/fail: PASS if each pane title that fits the pane counts its messages, the wide fixture's caption carries the start of its title, the rows its turn names draw as named, and each scrolled window fills its 41 rows, under the earlier marker its block names or, where the window stands at the top of its conversation, on two blank rows with the first turn on the third, one `PgUp` ending on a line the window drew before the key. FAIL if a `#`, a bullet `-` or `*`, a backtick, a fence row, a `[x]` or `[ ]`, a table `|` or a `>` reaches a cell, a wrap cuts a word, a wide row shifts the rows under it, a mark draws on the wrong state, a scrolled window draws fewer than its 41 rows, a `PgUp` steps over the line its window drew before the key or an `Up` or a `Down` moves the text by other than one line, the fields panel names another secret or another title, a pane title counts another number, or the read holds another count.
 
@@ -115,7 +115,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ any numbers on queue latency from last week?
   ada → pb-chat · 6d ago
 
-⏺ Latency held steady while shadow mode ran beside the legacy worker:
+● Latency held steady while shadow mode ran beside the legacy worker:
 
   Percentile  Legacy worker  Queue v2
   ───────────────────────────────────
@@ -140,7 +140,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ @pb-chat give me the sprint 47 wrap-up before the retro
   ada → pb-chat · 6d ago
 
-⏺ Sprint 47 Digest
+● Sprint 47 Digest
 
   Highlights
 
@@ -154,7 +154,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ nice. how is the rollout of the new worker queue being tracked?
   ada → pb-chat · 6d ago
 
-⏺ Worker Queue Rollout
+● Worker Queue Rollout
 
   The rollout runs in three passes, and each pass owns its own gate:
 
@@ -195,7 +195,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ Can you pull what the worker logged around 13:58?
   ada → pb-chat · 5d ago
 
-⏺ Here is the tail of the staging log.
+● Here is the tail of the staging log.
   The retries burn through and the job gives up right after the config reload:
 
   2026-11-30T13:58:02Z WARN ingest::worker retry attempt 3 failed status=500
@@ -220,7 +220,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ Last thing for the runbook: what body does the events endpoint actually accept?
   ada → pb-chat · 5d ago
 
-⏺ The parser takes these four fields and silently ignores anything else, so senders can
+● The parser takes these four fields and silently ignores anything else, so senders can
   attach extra context freely:
 
   {
@@ -245,7 +245,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ What does the guard in the dashboard client look like?
   ada → pb-chat · 6d ago
 
-⏺ The dashboard narrows the payload before the chart ever touches it.
+● The dashboard narrows the payload before the chart ever touches it.
 
   export function isWebhookEvent(value: unknown): value is WebhookEvent {
     if (typeof value !== 'object' || value === null) return false;
@@ -259,7 +259,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ Can you wire those into the worker config?
   ada → pb-chat · 5d ago
 
-⏺ The worker already reads its knobs from /etc/ingest/worker.yaml.
+● The worker already reads its knobs from /etc/ingest/worker.yaml.
 
   retry:
     base_delay_ms: 250
@@ -289,7 +289,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ match it.
   ada → pb-chat · 6d ago
 
-⏺ Here is the helper the ingest service ships today.
+● Here is the helper the ingest service ships today.
   Attempts cap at five, and the delay doubles per attempt with a thirty second ceiling.
   A quarter of the delay is added back as jitter.
 
@@ -306,7 +306,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ Port it with the same knobs so ops tunes both services from one place.
   ada → pb-chat · 6d ago
 
-⏺ Same shape for the scheduler job.
+● Same shape for the scheduler job.
   It reads the same RETRY_BASE_MS, RETRY_MAX_ATTEMPTS and RETRY_CEILING_MS variables as the
   Rust service.
 
@@ -341,7 +341,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ each.
   ada → pb-chat · 5d ago
 
-⏺ My recommendations. On the flag: hold at five percent through the weekend, because the
+● My recommendations. On the flag: hold at five percent through the weekend, because the
   cohort is still small enough that a bump to ten adds signal but also adds blast radius
   during hours when the full team is not online, and Monday's hundred percent push is the
   right moment for a bigger step. On the deprecation warning: ship it in this release, since
@@ -355,7 +355,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
   ada → pb-chat · 5d ago
 
-⏺ Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
+● Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
   number, the rollback rehearsal verdict, and the known-issues publication state, each marked
   true or pending. One watch item for tomorrow: Priya's sync fix review is the only thing
   standing between us and a quiet freeze, and it closes tonight unless the reviewer raises
@@ -363,7 +363,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
   pb-chat · 5d ago
 ```
 
-- Expected: a wrapped reply row hangs two cells in, under the reply's `⏺`, and a wrapped row of the operator's turn stands behind its own grey `❯` on its band, and no row carries a word cut at the column or a hyphen the writer never typed. The operator's own turn stands on the page with no fill behind it, so nothing on screen marks its width.
+- Expected: a wrapped reply row hangs two cells in, under the reply's `●`, and a wrapped row of the operator's turn stands behind its own grey `❯` on its band, and no row carries a word cut at the column or a hyphen the writer never typed. The operator's own turn stands on the page with no fill behind it, so nothing on screen marks its width.
 
 ### Turn 4 -- the wide fixture holds its two-cell columns
 
@@ -373,7 +373,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ```text
   ↑ 17 lines above · PgUp · 好的，先把仪表盘的渲染问题定位出来。
 
-⏺ 分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流到了查询构造层。
+● 分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流到了查询构造层。
 
   // ページサイズは数値であること
   export function normalizePageSize(raw: unknown, fallback = 20): number {
@@ -392,7 +392,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ before I merge?
   ada → pb-chat · 6d ago
 
-⏺ レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
+● レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
   い長い行を貼っておきます。
 
   本日確認した範囲では日本語と中国語と韓国語が混在した長い文章が空白なしで続いても折り返し位置
@@ -406,7 +406,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ 两者都写日文和英文吗？
   ada → pb-chat · 6d ago
 
-⏺ 両方とも二言語で書きます。日本語の見出しのあとに英語の一行要約を置く形です。
+● 両方とも二言語で書きます。日本語の見出しのあとに英語の一行要約を置く形です。
   PR の説明も同じ構成にして、レビュー依頼を出しておきます。承認が出たら 16
   時までにマージできます 🚀
   pb-chat · 6d ago
@@ -423,7 +423,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ 残りはダッシュボードの描画崩れだけで、QA からは今日中に直してほしいと言われています。
   ada → pb-chat · 6d ago
 
-⏺ 整理しました 👨‍👩‍👧‍👦
+● 整理しました 👨‍👩‍👧‍👦
   朝会のメモは三件です。1️⃣ リリース候補の切り出し、2️⃣ ダッシュボードの描画崩れ、3️⃣
   監視アラートのしきい値の見直し。
   今日は 2️⃣ を先に片付けましょう。担当は二人なので、レビュー待ちを減らすほうが早いです 👍🏽
@@ -435,7 +435,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ 用 git log 看昨天的提交，分页大小被写成了字符串。
   ada → pb-chat · 6d ago
 
-⏺ 分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流到了查询构造层。
+● 分页参数的问题确认了。类型断言把字符串放了过去，所以它一路流到了查询构造层。
 
   // ページサイズは数値であること
   export function normalizePageSize(raw: unknown, fallback = 20): number {
@@ -454,7 +454,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ before I merge?
   ada → pb-chat · 6d ago
 
-⏺ レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
+● レイアウトは方向に依存しない作りなので、右から左の文章でも崩れません。確認用に、空白を含まな
 
   ↓ 2 newer messages · Jump to bottom · End
 ```
@@ -470,7 +470,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ did the nightly build for the payments service finish?
   ada → pb-chat · 6d ago
 
-⏺ Yes. Nightly build 2026.11.30-01 wrapped up at 09:58: all 412 tests green and the image is
+● Yes. Nightly build 2026.11.30-01 wrapped up at 09:58: all 412 tests green and the image is
   pushed to the registry.
   pb-chat · 6d ago
 
@@ -478,7 +478,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ applies clean
   ada → pb-chat · 6d ago
 
-⏺ Integration suite passed on staging: 57 checks green, and migration 0042_add_refund_table
+● Integration suite passed on staging: 57 checks green, and migration 0042_add_refund_table
   applied in 1.8s with no warnings.
   pb-chat · 6d ago
 
@@ -491,7 +491,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ good. now deploy the payments service to staging so I can demo the refund flow
   ada → pb-chat · 6d ago
 
-⏺ Retry succeeded. The payments service is deployed to staging, three replicas are healthy,
+● Retry succeeded. The payments service is deployed to staging, three replicas are healthy,
   and the refund flow smoke test passed, so you are clear to demo.
   pb-chat · 6d ago
 
@@ -504,7 +504,7 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ why did the first deploy stall?
   ada → pb-chat · 6d ago
 
-⏺ Looked into why the first deploy stalled: the executor pulled credentials as [redacted:
+● Looked into why the first deploy stalled: the executor pulled credentials as [redacted:
   deploy-token], hit the health-check gate and backed off. The retry cleared it, so no action
   is needed.
   pb-chat · 6d ago
@@ -535,20 +535,20 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 ❯ how did the release branch hold up overnight?
   ada → pb-chat · 6d ago
 
-⏺ Green. Two fixes merged, the flaky auth suite passed three runs straight, and staging
+● Green. Two fixes merged, the flaky auth suite passed three runs straight, and staging
   deployed at 08:52.
   pb-chat · 6d ago
 
 ❯ which pull requests still need a reviewer?
   ada → pb-chat · 6d ago
 
-⏺ (empty reply)
+● (empty reply)
   pb-chat · 6d ago
 
 ❯ any flaky tests left in the last CI run?
   ada → pb-chat · 6d ago
 
-⏺ (empty reply)
+● (empty reply)
 
 
   pb-chat · 6d ago
@@ -565,12 +565,12 @@ A window the operator scrolls, which the `PgUp` presses below show, fills all 41
 - The wide fixture draws CJK, the flag, the family emoji, the keycaps and the skin tone two cells wide, the family emoji unbroken beside its text, the long no-space line broken at forty-six CJK characters a row with no drift in the rows below, and the rocket ending its reply's last row.
 - Each scrolled window fills all 41 rows, its 37 conversation lines between the earlier marker row and the blank row over the jump marker, and is cut by line, so a row can be the middle of a turn with no mark in front of it. A `PgUp` moves a scrolled window 36 lines, one less than the 37 it draws, so the first line it drew before the key is the last line it draws after. The markdown, wide and second code frames stand at the top of their conversations, so each opens on two blank rows with its first turn on the third. The markdown fixture's first `PgUp` frame opens on `↑ 7 lines above` and closes on `↓ 1 newer message`, the code fixture's first `PgUp` frame opens on `↑ 30 lines above` and closes on `↓ 3`, and the three top frames close on `↓ 2`, `↓ 7` and `↓ 2` newer messages.
 - The failed fixture draws `✗ failed: executor exited 1`, `● needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the redacted reply as text, with no earlier marker because all twelve messages fit the window, and the fields panel naming `title         did the nightly build for the payments service finish?`, `messages      12`, `run           20261130T101805Z-f27b8d41` and `redacted      deploy-token`.
-- The empty fixture draws `⏺ (empty reply)` for the empty reply and again for the whitespace reply, with the whitespace reply's two blank rows kept between its mark and its facts line.
+- The empty fixture draws `● (empty reply)` for the empty reply and again for the whitespace reply, with the whitespace reply's two blank rows kept between its mark and its facts line.
 - The transcript read after the last screen prints `exit=0` and six messages: the three human questions and the three bot replies of the empty-reply fixture, with the empty text and the whitespace text stored unchanged.
 
 ### Evidence
 
-Copy the frame each turn names: the markdown fixture's open rows and its rows after each of the two `PgUp` presses. The code fixture's open rows, its `Alt+H` state twice, and its rows after each of the two `PgUp` presses. The long fixture's open rows with its pane title. The wide fixture's open rows, its title row, and its rows after one `PgUp`. The failed fixture's open rows and the fields panel with its `title` and `redacted      deploy-token` rows in it. The empty fixture's open rows with both `⏺ (empty reply)` rows. Note the ages and the earlier counts this run draws, and copy the whole transcript object with `exit=0` from step 8. On every scrolled frame, copy each marker row and the rows beside it, with the two blank first rows of any frame that stands at the top of its conversation. On the code fixture's first `PgUp` frame, press `Up` once and confirm one older line enters at the top, every other line stands one row lower, and the window still fills all 41 rows. On a frame that stands at the top of its conversation, `Up` moves nothing.
+Copy the frame each turn names: the markdown fixture's open rows and its rows after each of the two `PgUp` presses. The code fixture's open rows, its `Alt+H` state twice, and its rows after each of the two `PgUp` presses. The long fixture's open rows with its pane title. The wide fixture's open rows, its title row, and its rows after one `PgUp`. The failed fixture's open rows and the fields panel with its `title` and `redacted      deploy-token` rows in it. The empty fixture's open rows with both `● (empty reply)` rows. Note the ages and the earlier counts this run draws, and copy the whole transcript object with `exit=0` from step 8. On every scrolled frame, copy each marker row and the rows beside it, with the two blank first rows of any frame that stands at the top of its conversation. On the code fixture's first `PgUp` frame, press `Up` once and confirm one older line enters at the top, every other line stands one row lower, and the window still fills all 41 rows. On a frame that stands at the top of its conversation, `Up` moves nothing.
 
 ### Pass / Fail
 
