@@ -81,6 +81,9 @@ const HARD_INVARIANTS = Object.freeze([
   'workflow.needs-unknown',
   'workflow.needs-cycle',
   'workflow.event-source-unknown',
+  'definition.unknown-key',
+  'trigger.git-hook-disabled',
+  'spec-folder-missing',
 ]);
 
 /**
@@ -335,6 +338,20 @@ async function runCheck(checkoutRoot, options = {}) {
         if (shared.ok) pass('worktree-shared-paths', `${shown}: links ${shared.value.paths.length} shared paths from ${shared.value.source}`);
         else fail(shared.reason, describe(shown, shared));
       }
+    }
+
+    // The queue's own gate: a commit enqueues a git-hook bot only when the repository sets
+    // gitHookTrigger, so without it the bot installs and never runs.
+    if (bot.trigger.kind === 'git-hook' && config.ok) {
+      if (config.value.gitHookTrigger) pass('trigger', `${shown}: git-hook is queued on each commit, because bots/config.json sets gitHookTrigger`);
+      else fail('trigger.git-hook-disabled', `${shown}: a git-hook bot is never queued while bots/config.json leaves gitHookTrigger false; set "gitHookTrigger": true`);
+    }
+
+    // The child takes spec_folder as its spec folder answer, so a path that holds no spec.md would bind it to nothing.
+    if (bot.specFolder !== null) {
+      const bound = runtime.definition.checkSpecFolder(root, bot.specFolder);
+      if (bound.ok) pass('spec-folder', `${shown}: ${bot.specFolder} holds spec.md`);
+      else fail(bound.reason, `${shown}: ${bound.detail}`);
     }
 
     // The runner's own resolver, so a name the runner would refuse fails here first. A config

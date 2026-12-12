@@ -57,6 +57,7 @@ fixtures/
 ├── delivery-channel-unknown/
 ├── empty-body/
 ├── executor-kind-native/
+├── git-hook-disabled/
 ├── identity-invalid/
 ├── isolation-invalid/
 ├── isolation-undeclared/
@@ -74,6 +75,7 @@ fixtures/
 ├── routine-trigger-conflict/
 ├── routine-until-check-without-outcome/
 ├── routine-until-shell-metacharacters/
+├── runtime-unknown-key/
 ├── skills-clean/
 ├── workflow-clean/
 │   └── bots/
@@ -84,6 +86,7 @@ fixtures/
 ├── skills-over-budget/
 ├── skills-too-large/
 ├── skills-unknown/
+├── spec-folder-missing/
 ├── timeout-over-bound/
 ├── unknown-executor-kind/
 ├── unknown-trigger-kind/
@@ -124,6 +127,9 @@ The clean bot is `nightly-digest`: a `cron` trigger at `0 9 * * *`, the `cli-cod
 | `executor-kind-native/` | `executor-kind-native` |
 | `posture-unhonorable/` | `posture-unhonorable` |
 | `apps-unknown-server/` | `apps-unknown-server` |
+| `runtime-unknown-key/` | `definition.unknown-key` |
+| `git-hook-disabled/` | `trigger.git-hook-disabled` |
+| `spec-folder-missing/` | `spec-folder-missing` |
 | `clean/` | none, it passes |
 | `routine-clean/` | none, it passes |
 | `routine-trigger-conflict/` | `definition.routine-trigger-conflict` |
@@ -148,7 +154,7 @@ The clean bot is `nightly-digest`: a `cron` trigger at `0 9 * * *`, the `cli-cod
 | `workflow-needs-cycle/` | `workflow.needs-cycle` |
 | `workflow-event-source-unknown/` | `workflow.event-source-unknown` |
 
-`no-identity` passes once an identity is set. The suite checks that too, in a temp repository with no remote.
+`no-identity` passes once an identity is set. The suite checks that too, in a temp repository with no remote. `git-hook-disabled` passes once its config sets `gitHookTrigger` to true, and `spec-folder-missing` passes once `specs/demo/001-absent/spec.md` exists.
 
 ---
 

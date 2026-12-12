@@ -149,6 +149,46 @@ describe('rejected definitions', () => {
   });
 });
 
+describe('runtime keys and spec_folder', () => {
+  const bot = (lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', ...lines, '---', 'body', ''].join('\n');
+
+  it('unknown-key: refuses a runtime key the executor never gets, with the near allowed key as a hint', () => {
+    expect(parseDefinition(bot(['runtime: {kind: cli-codex, reasoning_effort: high}']))).toEqual({
+      ok: false,
+      reason: 'unknown-key',
+      detail: 'runtime.reasoning_effort; did you mean reasoningEffort?',
+    });
+    expect(parseDefinition(bot(['runtime: {kind: cli-codex, modle: gpt-5.5}']))).toMatchObject({
+      reason: 'unknown-key',
+      detail: 'runtime.modle; did you mean model?',
+    });
+  });
+
+  it('unknown-key: names a far key bare, with no hint', () => {
+    expect(parseDefinition(bot(['runtime: {kind: cli-codex, temperature: 0}']))).toEqual({
+      ok: false,
+      reason: 'unknown-key',
+      detail: 'runtime.temperature',
+    });
+  });
+
+  it('keeps the three forwarded runtime keys', () => {
+    const result = parseDefinition(bot(['runtime: {kind: cli-codex, model: gpt-5.5, reasoningEffort: high, serviceTier: fast}']));
+    expect(result).toMatchObject({ ok: true, value: { runtime: { kind: 'cli-codex', model: 'gpt-5.5', reasoningEffort: 'high', serviceTier: 'fast' } } });
+  });
+
+  it('spec-folder: keeps a relative path inside the checkout', () => {
+    expect(parseDefinition(bot(['spec_folder: specs/demo/001-tidy']))).toMatchObject({ ok: true, value: { specFolder: 'specs/demo/001-tidy' } });
+  });
+
+  it('spec-folder: refuses an absolute path, a .. segment and a control character', () => {
+    // The YAML escapes put a real BEL and a real newline into the parsed value.
+    for (const value of ['/etc', "'C:\\specs\\x'", '../x', 'specs/../../x', '"specs/a\\u0007b"', '"specs/a\\nb"']) {
+      expect(parseDefinition(bot([`spec_folder: ${value}`])), value).toMatchObject({ ok: false, reason: 'spec_folder-invalid' });
+    }
+  });
+});
+
 describe('resolveIsolation', () => {
   const manual = () => {
     const result = fixture('manual.md');

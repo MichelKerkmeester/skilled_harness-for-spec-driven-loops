@@ -18,7 +18,8 @@
       "definition checks plan",
       "definition checks tasks",
       "definition checks acceptance criteria",
-      "definition checks goal"
+      "definition checks goal",
+      "definition checks implementation summary"
     ],
     "key_topics": [
       "definition",
@@ -35,14 +36,22 @@
       "plan"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+      ".skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts",
+      ".skilled/skills/system-skilled-bots/scripts/fixtures/README.md",
       ".skilled/bin/bots.cjs",
+      "scratch/predicates.md",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
     ],
     "entities": [
@@ -77,9 +86,57 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "definition.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "bot-template.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+        "source": "derived"
+      },
+      {
+        "name": "definition.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/scripts/fixtures/README.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "predicates.md",
+        "kind": "doc",
+        "path": "scratch/predicates.md",
         "source": "derived"
       },
       {
@@ -141,59 +198,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`parseRuntime` spreads the raw block (`value: { ...raw, kind: raw.kind }`), while posture forwards only `model`, `reasoningEffort` and `serviceTier`, so `reasoningeffort: high` or `modle:` passes and is dropped",
     "created_at": "2026-12-12T19:15:44Z",
-    "last_save_at": "2026-12-12T19:36:59.454Z",
+    "last_save_at": "2026-12-12T21:01:52.730Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +210,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c9547f9e4ec39c49ffe45496425fc042ffb2ec07a84af7ba83026769dbed02d3",
+    "source_fingerprint": "sha256:c4d58bcb004c0bec00bcbb0f52daf5728ad5ff19c46d6e14270e5eb1703c4c42",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f29054c53c166c92160e7d77f706cee8184cdfa13cb3d716ecdbcf199dab2f71",
+      "spec.md": "07bd88e5ec273a354dda495d84e4aa70880e80b6f5a2a834487f7fc8c407ded2",
       "plan.md": "a1567f7e6c683f851efe966505105784c2896ae31133e65a5fc854604dd4c878",
-      "tasks.md": "2029f9d5cdefff9d45c38e3ddf52c65a0227634c68277fd095f50c925c31e205"
+      "tasks.md": "4d314ef12c3a2139a450935fd163def1255860094dd5d1a4c97ba273b73b7a36",
+      "implementation-summary.md": "b0ac5542d381bd1ca6b12295807a262dbc0be22bf7710ba6f1b5490ba8cd6672"
     },
     "last_active_at": null
   }
