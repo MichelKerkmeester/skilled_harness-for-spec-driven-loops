@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "ntfy answers",
+      "ntfy reply topic",
+      "single use answer token",
+      "ntfy action buttons",
+      "ntfy answers plan",
+      "ntfy answers tasks",
+      "ntfy answers acceptance criteria",
+      "ntfy answers goal"
+    ],
+    "key_topics": [
+      "ntfy",
+      "answers",
+      "reply",
+      "topic",
+      "single",
+      "answer",
+      "token",
+      "action",
+      "buttons",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "messaging-channels.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement An",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Each",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Capability",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Prompt",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "An ntfy notice can carry up to three action buttons, but an action that publishes needs write access, and ntfy access tokens grant full account access",
+    "created_at": "2026-12-12T19:16:49Z",
+    "last_save_at": "2026-12-12T19:38:12.779Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:0c6a652d12f97222caea934a9b48952cac1860d9ee2f886c44a7a080d25ecc08",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "37560a1b82d5803f12c8700316e3ac6c1dbb92abc6bc7dcad6fd2bf654227442",
+      "plan.md": "23df5f724503014bc1b64dafe06868930ecc40b25124ee6d493a3911f3a23729",
+      "tasks.md": "a580207414b6dfe3933805cff7d5bae0c4d87449463dde49c7f0aa7d53d0ee05"
+    },
+    "last_active_at": null
+  }
+}

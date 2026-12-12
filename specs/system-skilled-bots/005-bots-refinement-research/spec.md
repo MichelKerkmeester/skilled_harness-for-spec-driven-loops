@@ -164,6 +164,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 17 | 017-messaging-channels-research/ | A 10-iteration deep research on messaging channels: hardening the existing send queue first, then ntfy, Discord and email, with the relay kept local-first | Complete |
 | 18 | 018-cloud-hosting-research/ | A 10-iteration deep research on hosting the bots in the cloud like hosted agent products, ending in a phased rollout from one always-on host | Complete |
 | 19 | 019-one-screen-redesign/ | The one-screen redesign: a grouped bots panel and one timeline per bot replace the tabs, with `bots list`, `bots show`, a short CLI help and the four /bots commands re-pointed, planned as eight phases | Draft |
+| 20 | 020-bots-logic-build/ | All 28 bots logic and integration fixes from the 016 research, built in 14 phases by a /deep:loop graph that builds, reviews and merges each phase | Planned |
+| 21 | 021-messaging-channels-build/ | All 19 messaging channel recommendations from the 017 research, built in 17 phases by a /deep:loop graph | Planned |
+| 22 | 022-cloud-hosting-build/ | All 12 cloud hosting recommendations from the 018 research, built in 15 phases by a /deep:loop graph, with operator-only steps listed apart | Planned |
 
 ### Phase Transition Rules
 
@@ -194,4 +197,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 016-skilled-integration-research | 017-messaging-channels-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
 | 017-messaging-channels-research | 018-cloud-hosting-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
 | 013-claude-dark-theme | 019-one-screen-redesign | The Orca-style dark look is committed (`7b5485c2759`) and the operator approved the one-screen mockups and its eight decisions | Each 019 child leaves `cargo test`, the runtime vitest suite and clippy green, and `validate.sh --strict --recursive` on 019 prints `RESULT: PASSED` |
+| 016-skilled-integration-research | 020-bots-logic-build | The operator asked to build every recommendation; the re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
+| 017-messaging-channels-research | 021-messaging-channels-build | The operator asked to build every recommendation; the re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
+| 018-cloud-hosting-research | 022-cloud-hosting-build | The operator chose one always-on Linux VM; operator-only steps stay outside the loop | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
 <!-- /ANCHOR:phase-map -->

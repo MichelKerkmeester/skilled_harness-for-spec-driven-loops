@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel",
+  "description": "Phase 16: teams-channel",
+  "keywords": [
+    "phase",
+    "teams-channel"
+  ],
+  "lastUpdated": "2026-12-12T19:17:09.500Z",
+  "specId": "016",
+  "folderSlug": "teams-channel",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

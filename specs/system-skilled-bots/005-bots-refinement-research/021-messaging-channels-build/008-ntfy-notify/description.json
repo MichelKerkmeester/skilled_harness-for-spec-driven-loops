@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify",
+  "description": "Phase 8: ntfy-notify",
+  "keywords": [
+    "phase",
+    "ntfy-notify"
+  ],
+  "lastUpdated": "2026-12-12T19:16:48.058Z",
+  "specId": "008",
+  "folderSlug": "ntfy-notify",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

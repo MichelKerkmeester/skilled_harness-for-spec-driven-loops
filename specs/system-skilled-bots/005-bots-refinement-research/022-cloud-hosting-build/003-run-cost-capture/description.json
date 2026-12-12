@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture",
+  "description": "Phase 3: run-cost-capture",
+  "keywords": [
+    "phase",
+    "run-cost-capture"
+  ],
+  "lastUpdated": "2026-12-12T19:16:20.021Z",
+  "specId": "003",
+  "folderSlug": "run-cost-capture",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "022-cloud-hosting-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene",
+  "description": "Phase 6: skill-proposal-hygiene",
+  "keywords": [
+    "phase",
+    "skill-proposal-hygiene"
+  ],
+  "lastUpdated": "2026-12-12T19:15:52.875Z",
+  "specId": "006",
+  "folderSlug": "skill-proposal-hygiene",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "020-bots-logic-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
