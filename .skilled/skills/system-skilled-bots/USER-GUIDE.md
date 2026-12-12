@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.83.0
+version: 1.2.84.0
 ---
 
 # Skilled Bots User Guide
@@ -2705,6 +2705,48 @@ The refusals on this path:
 - `bots: skill-unwritten: <detail>` when the write failed.
 - `bots: item-unanswered: <item-id>` when the item holds no answer.
 - `bots: skill-too-large: <name> is <bytes> bytes, over 16384` when the draft is over the cap.
+
+### 9.4 A GitHub App for pushes
+
+A bot reaches GitHub as a GitHub App you install, never with your own token. The runtime signs a short JWT with the App's private key and trades it for an installation token. That token reaches one repository, the run's own, and expires after an hour. Git reads it through `bots git-credential`, so it never lands in the clone's `.git/config`, a remote URL, the environment, a run record or run output.
+
+This release mints the token and serves it to git. No run step pushes with it yet.
+
+Name the App in `bots/config.json`:
+
+```json
+{
+  "github": {
+    "appId": 123456,
+    "installationId": 7890123,
+    "keySecret": "github-app-key"
+  }
+}
+```
+
+`appId` is the App's id or its client id. `installationId` is the number at the end of the App's installation settings URL. `keySecret` names the vault secret that holds the private key, `github-app-key` when you leave it out. `apiBase` is the REST API root, `https://api.github.com` by default. It takes another https URL, or plain http to a loopback host only, which is where a test fake listens. A config without the block gives no run a token.
+
+The block is checked when the config loads:
+
+- A block without `appId` prints `bots: github.appId-invalid: required`, and one without `installationId` prints `bots: github.installationId-invalid: required`.
+- An `apiBase` over plain http to a remote host is refused `github.apiBase-invalid`.
+- Any other key is refused `unknown-key` as `github.<key>`.
+
+A private key file holds many lines and the vault reads one, so store the key as base64. Use the file store: the encoded key is larger than the macOS keychain holds.
+
+```bash
+printf '%s\n' "$(base64 < app.private-key.pem | tr -d '\n')" | bots secret set github-app-key --store file
+```
+
+The token asks GitHub for `contents: write` and `pull_requests: write` and nothing more. It is cached in a 0600 file named by the run id under the state root. A run that lasts past the hour gets a fresh token five minutes before the old one expires. The file is removed when the run's work ends, whether it succeeded or failed.
+
+A mint that fails leaves no token file and names one of three causes:
+
+- `github-app-key-missing` when the vault holds no value under `keySecret`, or the value is not an RSA private key.
+- `github-installation-not-found` when GitHub answers 404 for the installation.
+- `github-auth-failed` on a 401, any other failing status or a network error. The detail names the status or the error, never the key or a token.
+
+Git runs the helper as `bots git-credential get --run-id <run-id>`. It prints `username=x-access-token` and the token only for `https://github.com` and the one repository the token was minted for. Git names the repository only when `credential.useHttpPath` is set, so a request without a path gets no answer. Any other request gets no answer either, and the helper prints `bots: git-credential: <reason>` on stderr and exits 0, so git moves on and the push fails. `store` and `erase` keep nothing. Inside a bot run the verb prints `bots: child-read-refused: git-credential answers no request inside a bot run` and exits 2.
 
 ---
 

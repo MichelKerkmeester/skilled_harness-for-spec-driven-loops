@@ -18,7 +18,8 @@
       "github app tokens plan",
       "github app tokens tasks",
       "github app tokens acceptance criteria",
-      "github app tokens goal"
+      "github app tokens goal",
+      "github app tokens implementation summary"
     ],
     "key_topics": [
       "github",
@@ -35,14 +36,23 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/github-app.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/git-credential.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/github-app.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/support/fake-github.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -76,9 +86,63 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "github-app.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/github-app.ts",
+        "source": "derived"
+      },
+      {
+        "name": "git-credential.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/git-credential.ts",
+        "source": "derived"
+      },
+      {
+        "name": "repo-config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "github-app.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/github-app.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fake-github.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/support/fake-github.ts",
+        "source": "derived"
+      },
+      {
+        "name": "command-assets.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -134,65 +198,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Vault",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Bots has no way to hold a push credential",
     "created_at": "2026-12-12T19:16:25Z",
-    "last_save_at": "2026-12-12T19:37:48.921Z",
+    "last_save_at": "2026-12-12T22:30:28.500Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +210,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7e544f64597cf493b45297284180d9c6429dbe7ce42f10c109aeaabf8961f04b",
+    "source_fingerprint": "sha256:5deebd8458b849d3b7ab856204ee1167a8a19d263323b19d567f3472aaa74ef5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "700ea645671627fb2b8b330e5eeb7ae5a39e34d2c39be76935abdf15e36ed5ce",
-      "plan.md": "f23965cb1ad6412df579bf72784dd53cdd54bfe28f92a1acc09b85170a22088b",
-      "tasks.md": "5a23cc05ed13e52cf5b92dc8a70aaed4d82d25f2c4f30a426ee1be1c76136426"
+      "spec.md": "6b781a994f12eb183cb50556248f43679628d5ace7c51cf9cf458892bf58efd3",
+      "plan.md": "d83bc623453b0417e4a01b5f144c7f9a956fd9e694e6ab3d6a085d8e7152c17d",
+      "tasks.md": "ae33214474e9137b3a465612e7ee54b3e0c5f2898eb26628139e959f9fb2e0ef",
+      "implementation-summary.md": "93ae53cca4acfd5baa4f42e3e68fd326b0a4e3431479201b32d92d45535eed59"
     },
     "last_active_at": null
   }

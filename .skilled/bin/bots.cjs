@@ -172,6 +172,10 @@ const USAGE = [
   '  secret list    print each stored name, its store and when it was set, never a value',
   '  secret forget <name>',
   '                 remove a secret from the vault and from both stores',
+  '  git-credential get|store|erase --run-id <run-id>',
+  '                 the git credential helper a push runs: get prints the run\'s GitHub App token',
+  '                 only for https://github.com and the one repository it was minted for, and',
+  '                 nothing otherwise. store and erase keep nothing. Refused inside a bot run',
   '  status [--json] [--rebuild] [--all] [--unregister <owner/name>]',
   '                 show every installed bot, its last run and delivery, and open',
   '                 needs-you items, from the status index; --rebuild rebuilds the',
@@ -350,6 +354,7 @@ const VERB_SPECS = {
   channel: { ids: 0, options: ['role', 'secret', 'as', 'json', 'check', 'remove', 'tunnel', 'hostname'] },
   intake: { ids: 2, options: ['port', 'secret', 'team'] },
   secret: { ids: 0, options: ['store'] },
+  'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
   schedule: { ids: 2, options: ['full-access', 'port', 'team'] },
   status: { ids: 0, options: STATUS_OPTIONS },
@@ -365,7 +370,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -385,6 +390,9 @@ const UNSUPPORTED_SCOPES = new Set(['conversation']);
 const ANSWER_SCOPES = new Set(['once', 'deny', 'always']);
 // The actions of the grants verb.
 const GRANT_ACTIONS = ['list', 'revoke'];
+// The actions git passes a credential helper, mirroring CREDENTIAL_ACTIONS in the runtime's
+// git-credential module. Repeated here because the usage refusal runs before the runtime loads.
+const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
@@ -841,6 +849,12 @@ function parseArgs(argv) {
   }
   if (verb === 'channel') return parseChannel(verb, ids, options);
   if (verb === 'secret') return parseSecret(verb, ids, options);
+  if (verb === 'git-credential') {
+    if (!GIT_CREDENTIAL_ACTIONS.includes(ids[0])) return { error: `git-credential takes ${GIT_CREDENTIAL_ACTIONS.join(', ')}` };
+    if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
+    if (options['run-id'] === undefined) return { error: 'git-credential needs --run-id' };
+    return { verb, id: undefined, args: [ids[0]], options };
+  }
   if (verb === 'workflow') {
     if (ids[0] === 'approve') {
       if (ids[1] === undefined) return { error: 'workflow approve needs a workflow id' };
@@ -3080,6 +3094,35 @@ function normalizeSecretValue(name, bytes) {
   return { value };
 }
 
+// The helper git runs for a push. git reads an empty answer as "no credential here", so a refusal
+// prints nothing on stdout, names its cause on stderr, and exits 0 as the protocol expects. A bot's
+// own child is refused outright: the token is for the push bots makes after the child ends.
+async function gitCredentialVerb(parsed) {
+  if (isBotChild(process.env)) {
+    process.stderr.write('bots: child-read-refused: git-credential answers no request inside a bot run\n');
+    return 2;
+  }
+  const input = require('node:fs').readFileSync(0, 'utf8');
+  if (parsed.args[0] !== 'get') return 0;
+  registerLoader();
+  const [context, helper] = await Promise.all([runtimeModule('run-context'), runtimeModule('git-credential')]);
+  const resolved = context.resolveBotContext({ checkoutRoot: checkoutRootFrom(parsed.options.repo), skilledTree: DEFAULT_SKILLED_TREE, env: process.env });
+  const answer = resolved.ok
+    ? helper.answerCredentialRequest({
+      request: helper.parseCredentialRequest(input),
+      stateRoot: resolved.value.stateRoot,
+      identity: resolved.value.identity,
+      runId: parsed.options['run-id'],
+    })
+    : resolved;
+  if (!answer.ok) {
+    process.stderr.write(`bots: git-credential: ${answer.reason}${answer.detail ? `: ${answer.detail}` : ''}\n`);
+    return 0;
+  }
+  process.stdout.write(answer.value);
+  return 0;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 10. SCHEDULE VERB
 // ─────────────────────────────────────────────────────────────────────────────
@@ -4172,6 +4215,9 @@ async function main(argv) {
   if (parsed.verb === 'ui') return uiVerb(parsed);
   // Setup's first stage needs no installed package, so it runs before the runtime loads, as ui does.
   if (parsed.verb === 'setup') return runSetupVerb(argv);
+  // Git runs the credential helper, which reads one token file and needs neither the runner nor
+  // the job environment, so it loads before them.
+  if (parsed.verb === 'git-credential') return gitCredentialVerb(parsed);
   // The workflow check spawns the checker and only reads, so it stays open inside a bot run.
   if (parsed.verb === 'workflow' && parsed.args[0] === 'check') return workflowVerb(parsed);
   if (parsed.verb === 'channel') return runChannelVerb(argv, CHANNEL_TRANSPORTS);

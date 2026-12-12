@@ -11,6 +11,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { isIP } from 'node:net';
 import { isAbsolute, join } from 'node:path';
 
 // ───────────────────────────────────────────────────────────────────
@@ -45,6 +46,17 @@ export interface NeedsYouConfig {
   expiryDays: number;
 }
 
+/** The GitHub App a run pushes as: which App, which installation, and where its key and API live. */
+export interface GithubConfig {
+  /** The App id, or its client id, that signs as the JWT issuer. */
+  appId: number | string;
+  installationId: number;
+  /** The vault secret that holds the App's private key. */
+  keySecret: string;
+  /** The REST API root, the public API unless a test points it at a loopback fake. */
+  apiBase: string;
+}
+
 /** The per-repository bot policy read from bots/config.json. */
 export interface RepoConfig {
   /** Executor kinds a bot in this repository may use; null means no restriction declared. */
@@ -69,6 +81,8 @@ export interface RepoConfig {
   skilledTree?: string;
   /** How many bots one drain pass runs side by side, 1 to 8. Absent means one, the serial pass. */
   drainLanes?: number;
+  /** The GitHub App a run may mint a push token from. Absent means no run gets one. */
+  github?: GithubConfig;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -121,10 +135,21 @@ const TOP_LEVEL_KEYS = new Set([
   'worktreeSharedPaths',
   'skilledTree',
   'drainLanes',
+  'github',
 ]);
 
 /** The most bots one drain pass may run side by side. */
 export const DRAIN_LANES_MAX = 8;
+
+/** The public GitHub REST API, used when the github block names no other. */
+export const DEFAULT_GITHUB_API_BASE = 'https://api.github.com';
+
+/** The vault secret that holds the App's private key when the github block names none. */
+export const DEFAULT_GITHUB_KEY_SECRET_NAME = 'github-app-key';
+
+const GITHUB_KEYS = new Set(['appId', 'installationId', 'keySecret', 'apiBase']);
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
@@ -169,6 +194,40 @@ function readPositiveIntegerBlock<T extends object>(
     out[key] = value;
   }
   return { ok: true, value: out as T };
+}
+
+// The API base carries the App's signed JWT, so plain http is allowed only to a loopback host,
+// where a test fake listens, and never across a network.
+function isApiBase(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') return false;
+  if (url.protocol === 'https:') return true;
+  const host = url.hostname;
+  return url.protocol === 'http:' && (LOOPBACK_HOSTS.has(host) || (isIP(host) === 4 && host.startsWith('127.')));
+}
+
+function readGithubBlock(raw: unknown): Result<GithubConfig> {
+  if (!isPlainObject(raw)) return invalid('github', 'expected an object');
+  for (const key of Object.keys(raw)) {
+    if (!GITHUB_KEYS.has(key)) return { ok: false, reason: 'unknown-key', detail: `github.${key}` };
+  }
+  const { appId, installationId } = raw;
+  const appIdOk = isPositiveInteger(appId) || (typeof appId === 'string' && appId.trim() !== '');
+  if (!appIdOk) return invalid('github.appId', appId === undefined ? 'required' : 'expected a positive integer or a client id');
+  if (!isPositiveInteger(installationId)) {
+    return invalid('github.installationId', installationId === undefined ? 'required' : 'expected a positive integer');
+  }
+  const keySecret = raw.keySecret ?? DEFAULT_GITHUB_KEY_SECRET_NAME;
+  if (typeof keySecret !== 'string' || keySecret.trim() === '') return invalid('github.keySecret', 'expected a secret name');
+  const apiBase = raw.apiBase ?? DEFAULT_GITHUB_API_BASE;
+  if (!isApiBase(apiBase)) return invalid('github.apiBase', 'expected an https URL, or http to a loopback host');
+  return { ok: true, value: { appId: appId as number | string, installationId, keySecret, apiBase: apiBase.replace(/\/+$/, '') } };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -255,6 +314,12 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const lanes = raw.drainLanes;
     if (!isPositiveInteger(lanes) || lanes > DRAIN_LANES_MAX) return invalid('drainLanes', `expected an integer from 1 to ${DRAIN_LANES_MAX}`);
     config.drainLanes = lanes;
+  }
+
+  if ('github' in raw) {
+    const block = readGithubBlock(raw.github);
+    if (!block.ok) return block;
+    config.github = block.value;
   }
 
   if ('skilledTree' in raw) {

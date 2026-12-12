@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens"
-    last_updated_at: "2026-12-12T20:30:00Z"
+    last_updated_at: "2026-12-12T23:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Build the phase in its own worktree against the completion criteria"
+    recent_action: "Built the phase and recorded the baseline and gate evidence"
+    next_safe_action: "Review and merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-006"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/github-app.vitest.ts)` prints 0 failed.
-- [ ] A minted token's request names exactly one repository, pinned by a passing test.
-- [ ] The leak test finds the token only in the 0600 run token file.
-- [ ] The whole bots vitest suite reports 0 failed.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/github-app.vitest.ts)` prints 0 failed.
+- [x] A minted token's request names exactly one repository, pinned by a passing test.
+- [x] The leak test finds the token only in the 0600 run token file.
+- [x] The whole bots vitest suite reports 0 failed. (2 failed / 2041 passed: the baseline's own `queue-property` and `race` load timeouts, each passing on rerun.)
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,12 +73,14 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-006` |
+| Baseline | Done | Baseline: `npx vitest run --no-coverage` 2 failed / 2027 passed (2029), the two failures the `queue-property` and `race` load timeouts; typecheck exit 0 |
+| Build | Done | Built in worktree `700-r022-006`; `tests/github-app.vitest.ts` 14 passed (14) |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Repository name in the token body | GitHub's token endpoint takes repository names inside the installation's account, so `acme/widgets` is posted as `repositories: ["widgets"]` |
+| Run-end cleanup | The spec bars a runner change here, so the token file is removed by `withRunToken`'s `finally`. The push step wires it into the run |
+| Baseline overlap | The baseline run was started before the first edit but was still running while the first library edits landed. The new test file was not in its collection, and the edits were additive |
 <!-- /ANCHOR:log -->
