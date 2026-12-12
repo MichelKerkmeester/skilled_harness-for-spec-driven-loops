@@ -547,8 +547,10 @@ export function bindGate3Answer(request = {}) {
 
 // Matches a question that asks where work should be documented, so that an
 // answer to any other question is never read as a spec-folder choice.
-const SPEC_QUESTION_TEXT_REGEX = /\bspec[- ]?folder\b|\bpacket\b/i;
-const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:D\b[).:,-]?|skip\b)/i;
+const SPEC_QUESTION_TEXT_REGEX = /\bspec[- ]?folders?\b|\bspec packets?\b/i;
+// A skip is the menu's D option or the word skip on its own, never any answer
+// that merely starts with D ("D) No") or uses skip in a sentence.
+const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:D\s*$|D\s*[).:,-]\s*skip\b|skip\s*(?:it)?\s*[.!]?\s*$)/i;
 
 /**
  * Bind, rebind or skip a session from the answer a question tool returned
@@ -1394,9 +1396,13 @@ export function isAnswerAttempt(promptText) {
  * @returns {null | { type: 'skip' } | { type: 'binding', path: string }}
 */
 // A typed rebind of a bound session must look like an answer, not like a
-// sentence that happens to cite a packet: one spec path, plus at most a menu
-// letter and a few lead-in words ("A, specs/x", "use specs/x", "move to specs/x").
-const TYPED_REBIND_MAX_EXTRA_WORDS = 3;
+// sentence that happens to cite a packet: one spec path, optionally after a
+// menu letter and one of these lead-ins. Any other word ("see", "review",
+// "delete") or a question mark means the packet is being talked about, not
+// chosen.
+const TYPED_REBIND_LEAD_INS = new Set([
+  '', 'use', 'option', 'go with', 'move to', 'switch to', 'put it in', 'bind to', 'rebind to',
+]);
 const SPEC_PATH_GLOBAL_REGEX = new RegExp(SPEC_PATH_REGEX.source, 'g');
 
 function extractTypedRebindPath(promptText) {
@@ -1404,12 +1410,15 @@ function extractTypedRebindPath(promptText) {
   if (!text) return null;
   const paths = [...new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || [])
     .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')))];
-  if (paths.length !== 1) return null;
+  if (paths.length !== 1 || text.includes('?')) return null;
   const rest = text.replace(SPEC_PATH_GLOBAL_REGEX, ' ')
     .replace(/^\s*[a-dA-D](?=[,.:)\s]|$)[,.:)]?/, ' ')
+    .toLowerCase()
     .split(/\s+/)
-    .filter((word) => /[a-z0-9]/i.test(word));
-  return rest.length <= TYPED_REBIND_MAX_EXTRA_WORDS ? paths[0] : null;
+    .map((word) => word.replace(/[^a-z0-9]/g, ''))
+    .filter(Boolean)
+    .join(' ');
+  return TYPED_REBIND_LEAD_INS.has(rest) ? paths[0] : null;
 }
 
 function specFolderExists(candidatePath, workspaceRoot) {
@@ -2133,6 +2142,13 @@ export function classifyIntent(request) {
     const canRebind = state.status === 'satisfied'
       && (boundSpecFolder?.source === 'worktree_binding' || boundSpecFolder?.source === 'detected');
     let answer = answerParse(prompt, state.status === 'open' || canRebind);
+    // An auto-bound session is rebound by an answer, not by a path cited in a
+    // sentence, so a full path there must also be answer-shaped.
+    if (canRebind && answer?.type === 'binding'
+      && SPEC_PATH_REGEX.test(typeof prompt === 'string' ? prompt : '')
+      && !extractTypedRebindPath(prompt)) {
+      answer = null;
+    }
     // New work can start mid-session, and the agent then asks again. A typed
     // reply has to move the session, whatever bound it first, or the record
     // stays on the old packet. Only a short answer-shaped turn naming one
