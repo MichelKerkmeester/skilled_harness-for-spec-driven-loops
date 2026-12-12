@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 50,
-    "missing-frontmatter": 7826,
-    "ok": 21406,
+    "missing-frontmatter": 7850,
+    "ok": 21503,
     "valid-empty-list": 1582
   },
-  "documentsScanned": 30864,
+  "documentsScanned": 30985,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "bd3e1406d060b324f76b806caf7f7aa7c80f7d9c84b2fcfbb4db96d17f45d01b",
+  "manifestHash": "7c7a783b8bd74460fe3d89a6b74049bacee814946ce45d08b4d4e6c1d18c267d",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 31,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 47449,
+      "ok": 47600,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -31795,6 +31795,66 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/blocked-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/debug-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/doc-alignment-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/feature-build-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/feature-recursive-improvement-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/migration-diamond-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/prompt-self-improvement-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/research-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/review-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -38819,6 +38879,72 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/deep-review-dashboard.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/deep-review-strategy.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/iterations/iteration-001.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/iterations/iteration-002.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/iterations/iteration-003.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/prompts/iteration-1.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/prompts/iteration-2.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/prompts/iteration-3.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/resource-map.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/review-report.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/scope-sweep.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/research/research.md",
       "reason": "no opening frontmatter delimiter"
@@ -43538,6 +43664,12 @@
     },
     {
       "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
       "line": 2,
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/review/deep-review-dashboard.md",
       "reason": "no trigger_phrases key in frontmatter"
@@ -47086,6 +47218,18 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": "specs/system-skilled-bots/005-bots-refinement-research/002-tui-ux-followup/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -58690,6 +58834,10 @@
       "reason": "symlink not followed"
     },
     {
+      "path": ".skilled/hooks/native-mcp-advisory/opencode/native-mcp-advisory.js",
+      "reason": "symlink not followed"
+    },
+    {
       "path": ".skilled/hooks/overlay-guard/opencode/overlay-guard.js",
       "reason": "symlink not followed"
     },
@@ -60086,6 +60234,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/commands/008-unified-local-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/ask-surface-guard/001-ask-surface-enforcement/research/lineages",
       "reason": "excluded directory"
     },
@@ -61406,6 +61558,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/spec-gate/z_archive",
       "reason": "excluded directory"
     },
@@ -61558,6 +61714,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/mcp/mcp-code-mode/z_archive",
       "reason": "excluded directory"
     },
@@ -61567,6 +61727,10 @@
     },
     {
       "path": "specs/mcp/mcp-tooling/clickup-figma/003-clickup-doc-divider-spacing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/scratch",
       "reason": "excluded directory"
     },
     {
@@ -64754,6 +64918,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-cli-orchestration/model-rosters/z_archive",
       "reason": "excluded directory"
     },
@@ -66227,6 +66395,38 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/010-integration-polish/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/dispatch-receipts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/scratch",
       "reason": "excluded directory"
     },
     {
@@ -68191,6 +68391,122 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch",
       "reason": "excluded directory"
     },
     {

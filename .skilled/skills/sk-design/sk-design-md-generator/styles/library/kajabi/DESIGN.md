@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/a6bf8730-6515-4a47-9d5f-927e1e0c67d5)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Kajabi runs a monochrome editorial system: pure white canvas, near-black type, and no chromatic brand color anywhere. The page surrenders all color to the content — full-bleed expert portraits, warm lifestyle video, photography — so the interface recedes and the humans do the selling. Type does the heavy lifting through scale and tight tracking rather than color or weight, with Haffer rendering at display sizes up to 60px in near-black #0a0a0a. Surfaces are flat, corners are sharp at 2px (not the modern SaaS 8-12px), and buttons are solid black rectangles. The contrast between this strict achromatic UI and the rich, warm photography creates the brand's signature tension: a clinical framework housing emotional content.
 
 ## Tokens — Colors
@@ -32,16 +36,16 @@ Kajabi runs a monochrome editorial system: pure white canvas, near-black type, a
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 12px | 1.5 | — | `--text-caption` |
-| body-sm | 14px | 1.45 | — | `--text-body-sm` |
-| body | 16px | 1.5 | — | `--text-body` |
-| subheading | 20px | 1.4 | — | `--text-subheading` |
-| heading-sm | 24px | 1.3 | -0.4px | `--text-heading-sm` |
-| heading | 32px | 1.2 | -0.64px | `--text-heading` |
-| heading-lg | 40px | 1.1 | -0.8px | `--text-heading-lg` |
-| display | 60px | 1 | -1.8px | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 12px | 1.5 | 0px | `--text-caption` |
+| body-sm | — | — | 14px | 1.45 | — | `--text-body-sm` |
+| body | — | — | 16px | 1.5 | — | `--text-body` |
+| subheading | — | — | 20px | 1.4 | — | `--text-subheading` |
+| heading-sm | — | — | 24px | 1.3 | -0.4px | `--text-heading-sm` |
+| heading | — | — | 32px | 1.2 | -0.64px | `--text-heading` |
+| heading-lg | — | — | 40px | 1.1 | -0.8px | `--text-heading-lg` |
+| display | — | — | 60px | 1 | -1.8px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 
@@ -234,6 +238,7 @@ Centered max-width container at ~1280px. Hero is centered text stack (headline �
   /* Typography — Scale */
   --text-caption: 12px;
   --leading-caption: 1.5;
+  --tracking-caption: 0px;
   --text-body-sm: 14px;
   --leading-body-sm: 1.45;
   --text-body: 16px;
@@ -320,6 +325,7 @@ Centered max-width container at ~1280px. Hero is centered text stack (headline �
   /* Typography — Scale */
   --text-caption: 12px;
   --leading-caption: 1.5;
+  --tracking-caption: 0px;
   --text-body-sm: 14px;
   --leading-body-sm: 1.45;
   --text-body: 16px;

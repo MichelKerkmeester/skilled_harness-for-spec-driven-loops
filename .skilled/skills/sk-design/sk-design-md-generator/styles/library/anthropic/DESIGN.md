@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/d469cba4-c448-4a43-a033-883f8bfcdc42)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Anthropic's interface reads like a curated research publication on warm parchment paper. Ivory and oat neutrals replace the typical cool-gray tech palette, giving every surface a paper-like quality that pairs with a custom serif used at unprecedented scale for both body and display text. A single clay-toned accent surfaces only at moments of action; everything else stays quiet and editorial. Components are flat — hairline borders and selective bottom-corner radii replace shadows as the elevation language, sans-serif handles UI chrome, and the serif carries voice.
 
 ## Tokens — Colors
@@ -48,14 +52,14 @@ Anthropic's interface reads like a curated research publication on warm parchmen
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 12px | 1.4 | -0.24px | `--text-caption` |
-| body-sm | 16px | 1 | -0.08px | `--text-body-sm` |
-| body | 20px | 1.4 | — | `--text-body` |
-| subheading | 24px | 1.3 | -0.05px | `--text-subheading` |
-| heading | 61px | 1.1 | -0.12px | `--text-heading` |
-| display | 68px | 1.1 | — | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 12px | 1.4 | -0.24px | `--text-caption` |
+| body-sm | — | — | 16px | 1 | -0.08px | `--text-body-sm` |
+| body | — | — | 20px | 1.4 | 0px | `--text-body` |
+| subheading | — | — | 24px | 1.3 | -0.05px | `--text-subheading` |
+| heading | — | — | 61px | 1.1 | -0.12px | `--text-heading` |
+| display | — | — | 68px | 1.1 | 0px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 
@@ -262,6 +266,7 @@ Imagery leans heavily into vintage scientific illustration: the hero feature car
   --tracking-body-sm: -0.08px;
   --text-body: 20px;
   --leading-body: 1.4;
+  --tracking-body: 0px;
   --text-subheading: 24px;
   --leading-subheading: 1.3;
   --tracking-subheading: -0.05px;
@@ -270,6 +275,7 @@ Imagery leans heavily into vintage scientific illustration: the hero feature car
   --tracking-heading: -0.12px;
   --text-display: 68px;
   --leading-display: 1.1;
+  --tracking-display: 0px;
 
   /* Typography — Weights */
   --font-weight-regular: 400;
@@ -347,6 +353,7 @@ Imagery leans heavily into vintage scientific illustration: the hero feature car
   --tracking-body-sm: -0.08px;
   --text-body: 20px;
   --leading-body: 1.4;
+  --tracking-body: 0px;
   --text-subheading: 24px;
   --leading-subheading: 1.3;
   --tracking-subheading: -0.05px;
@@ -355,6 +362,7 @@ Imagery leans heavily into vintage scientific illustration: the hero feature car
   --tracking-heading: -0.12px;
   --text-display: 68px;
   --leading-display: 1.1;
+  --tracking-display: 0px;
 
   /* Spacing */
   --spacing-4: 4px;

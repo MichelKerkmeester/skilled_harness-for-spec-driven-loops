@@ -3,6 +3,10 @@
 
 **Theme:** dark
 
+**Source:** [Refero style](https://styles.refero.design/style/44c69f5d-68bf-4507-8f00-e6aa1c96246b)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Rarible runs on a near-black canvas punctuated by one electric chartreuse accent — a single highlighter color against a dark market terminal. The interface is dense, data-first, and overwhelmingly achromatic, with the neon yellow acting as a switch: active states, the primary login CTA, 
 
 ## Tokens — Colors
@@ -37,13 +41,13 @@ Rarible runs on a near-black canvas punctuated by one electric chartreuse accent
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 10px | 1 | — | `--text-caption` |
-| body | 14px | 1.43 | — | `--text-body` |
-| subheading | 18px | 1.4 | — | `--text-subheading` |
-| heading | 24px | 1.29 | — | `--text-heading` |
-| heading-lg | 28px | 1.17 | — | `--text-heading-lg` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 10px | 1 | — | `--text-caption` |
+| body | — | — | 14px | 1.43 | — | `--text-body` |
+| subheading | — | — | 18px | 1.4 | — | `--text-subheading` |
+| heading | — | — | 24px | 1.29 | — | `--text-heading` |
+| heading-lg | — | — | 28px | 1.17 | — | `--text-heading-lg` |
 
 ## Tokens — Spacing & Shapes
 

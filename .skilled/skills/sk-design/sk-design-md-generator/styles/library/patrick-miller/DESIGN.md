@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/bb63a015-b018-4bd9-be66-0973ac6be753)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Patrick Miller's site treats every viewport as a single editorial spread: full-bleed color fields carry one oversized typographic statement, then a split-screen gallery follows with almost no UI. The palette is warm and chalky — salmon, blush linen, candlelight cream, and a whisper of sage — never digital or saturated, more like pastel chalk dusted across a wall. MlrStandard, a custom sans, does the heavy lifting at extreme sizes (331px hero) with tight tracking, while a near-invisible secondary chrome handles wayfinding: tiny centered labels, hairline arrows, and one small dark circle as the only solid interactive element. There are no cards, no grids, no shadows — content is presented as flat color blocks and monumental type, the way a magazine cover treats a masthead.
 
 ## Tokens — Colors
@@ -39,11 +43,11 @@ Patrick Miller's site treats every viewport as a single editorial spread: full-b
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 16px | 1.3 | 0.16px | `--text-caption` |
-| subheading | 32px | 1.2 | — | `--text-subheading` |
-| display | 331px | 0.8 | -6.62px | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 16px | 1.3 | 0.16px | `--text-caption` |
+| subheading | — | — | 32px | 1.2 | 0px | `--text-subheading` |
+| display | — | — | 331px | 0.8 | -6.62px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 
@@ -223,6 +227,7 @@ Sections are not separated by whitespace, dividers, or shadows — they are sepa
   --tracking-caption: 0.16px;
   --text-subheading: 32px;
   --leading-subheading: 1.2;
+  --tracking-subheading: 0px;
   --text-display: 331px;
   --leading-display: 0.8;
   --tracking-display: -6.62px;
@@ -285,6 +290,7 @@ Sections are not separated by whitespace, dividers, or shadows — they are sepa
   --tracking-caption: 0.16px;
   --text-subheading: 32px;
   --leading-subheading: 1.2;
+  --tracking-subheading: 0px;
   --text-display: 331px;
   --leading-display: 0.8;
   --tracking-display: -6.62px;
