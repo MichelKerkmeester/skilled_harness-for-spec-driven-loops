@@ -1,6 +1,6 @@
 # App UI, UX and skilled-bots logic improvements after the OpenBot parity build
 
-Ten expansive iterations on the `vibe` lineage, run after phase 015 merged. Every claim below is cited to a product file line or to a web URL. The run read three sources: the OpenBot source under `specs/system-skilled-bots/context/OpenBot-main`, web search on comparable bot, agent-scheduler and terminal-UI tools, and the 013 run results with the 015 review findings.
+Ten expansive iterations on the `vibe` lineage, run after phase 015 merged. Every claim below is cited to a product file line or to a web URL. The run read three sources: the OpenBot source under `specs/system-skilled-bots/context/repositories/OpenBot-main`, web search on comparable bot, agent-scheduler and terminal-UI tools, and the 013 run results with the 015 review findings.
 
 ## What the run covered
 

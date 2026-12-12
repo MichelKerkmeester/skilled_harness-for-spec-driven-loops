@@ -58,7 +58,7 @@ It prints 12, then 0, then no `MISSING` line. The chunk arithmetic that gives th
 
 - [x] T001 Confirm the source of every run message (`.skilled/skills/system-skilled-bots/runtime/lib/delivery.ts`). Verify: `rg -n 'export function deliveryMessage' .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts` prints `171:export function deliveryMessage(`
 - [x] T002 Confirm the contracts this phase reads (`contracts/`). Verify: `ls specs/system-skilled-bots/003-openbot-parity-build/contracts/*.md | rg -v '/README\.md$' | wc -l | tr -d ' '` prints 9 and `awk '/^### 3.10/,/^### 3.11/' specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md | rg -c '^\| `channel-'` prints 8
-- [x] T003 Confirm the reference sources resolve (`specs/system-skilled-bots/context/`). Verify: `test -f specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/blocks.rs && test -f specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/event.rs && echo ok` prints `ok`
+- [x] T003 Confirm the reference sources resolve (`specs/system-skilled-bots/context/`). Verify: `test -f specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/blocks.rs && test -f specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/event.rs && echo ok` prints `ok`
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -82,7 +82,7 @@ It prints 12, then 0, then no `MISSING` line. The chunk arithmetic that gives th
 - [x] T010 Check the catalog and the goldens agree (`$D/`). Verify: the catalog check prints 40 and 23 and no `MISSING` or `DRIFT` line
 - [x] T011 Check the mockups (`$D/mockups.md`). Verify: the mockup check prints 12, 0 and no `MISSING` line
 - [x] T012 Check every action id in the mockups fits Telegram's 64 bytes (`$D/mockups.md`). Verify: `rg -o 'approval-v1:[0-9TZ-]+:[0-9]+' $D/mockups.md | awk '{ if (length($0) > 64) print }' | wc -l | tr -d ' '` prints 0
-- [x] T013 Check no line of reference source appears in the design (`$D/`). Verify: `R=specs/system-skilled-bots/context/tinychannels-main; comm -12 <(find $R/src/providers $R/crates/tinychannels-bus $R/crates/tinychannels-runtime $R/crates/tinychannels-conformance -name '*.rs' -exec cat {} + | sort -u | awk 'length>30') <(sort -u $D/*.md) | wc -l | tr -d ' '` prints 0
+- [x] T013 Check no line of reference source appears in the design (`$D/`). Verify: `R=specs/system-skilled-bots/context/repositories/tinychannels-main; comm -12 <(find $R/src/providers $R/crates/tinychannels-bus $R/crates/tinychannels-runtime $R/crates/tinychannels-conformance -name '*.rs' -exec cat {} + | sort -u | awk 'length>30') <(sort -u $D/*.md) | wc -l | tr -d ' '` prints 0
 - [x] T014 Run the validator (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:phase-3 -->
 

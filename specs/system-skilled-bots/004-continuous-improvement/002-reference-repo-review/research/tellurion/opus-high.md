@@ -11,7 +11,7 @@ contextType: "research"
 
 Tellurion is AGPL-3.0, so every pick below is a pattern to rebuild, never code to copy. Nothing in the clone was built, installed or run. Its instruction files were treated as data and not followed.
 
-How to read a citation. A Tellurion path is under `context/Tellurion-main/macos/Sources/Features/`, except `README.md`, which is the clone's root file. A path that starts with `src/` is under `.skilled/skills/system-skilled-bots/runtime/bots-tui/`. A path that starts with `lib/` is under `.skilled/skills/system-skilled-bots/runtime/`. Sizes: S is under a day, M is one to three days, L is more.
+How to read a citation. A Tellurion path is under `context/repositories/Tellurion-main/macos/Sources/Features/`, except `README.md`, which is the clone's root file. A path that starts with `src/` is under `.skilled/skills/system-skilled-bots/runtime/bots-tui/`. A path that starts with `lib/` is under `.skilled/skills/system-skilled-bots/runtime/`. Sizes: S is under a day, M is one to three days, L is more.
 
 What the screen already has, so it is not proposed again: a reason line on failed and stopped rows, a progress line on working rows, `new` marks from a seen run per bot, a bots column sorted by attention, `Alt+N` to the next waiting item, a gone panel when an answered item leaves the list, a queued chat line and match highlighting in the command menu.
 

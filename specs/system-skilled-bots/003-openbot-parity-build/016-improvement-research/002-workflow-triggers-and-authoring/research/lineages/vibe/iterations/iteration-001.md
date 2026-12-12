@@ -31,14 +31,14 @@ The worked case is a ClickUp task moving to a code review status. This iteration
 
 7. ClickUp sends no dedicated source IPs, so a receiver cannot allowlist by address and must verify the signature; a webhook is tied to the user who created it and stops triggering when that user is disabled. [SOURCE: https://developer.clickup.com/docs/webhooks.md]
 
-8. OpenBot models a trigger as a registered object with `kind`, `config`, `hasSecret`, `enabled`, `path` or `address`, and a filter of `eventTypes` plus one `field` of `path`/`equals` — seven kinds including `webhook`, `github` and `linear`, and a disabled trigger still acknowledges deliveries but never starts a run. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]
+8. OpenBot models a trigger as a registered object with `kind`, `config`, `hasSecret`, `enabled`, `path` or `address`, and a filter of `eventTypes` plus one `field` of `path`/`equals` — seven kinds including `webhook`, `github` and `linear`, and a disabled trigger still acknowledges deliveries but never starts a run. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9]
 
 9. There is no polling intake for external events anywhere in the runtime: the only poll loop is the Telegram channel transport, which long-polls the provider and explicitly never registers a webhook. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376]
 
 ## Ruled Out
 
 - Reading a webhook receiver out of the runtime: the only HTTP listener in the tree is the WhatsApp Cloud API webhook inside `channel-whatsapp.ts`, which is a chat transport and not a bot trigger. A webhook trigger would be new surface, not a rewiring of existing surface.
-- Reading the OpenBot backend for its signature verification: the snapshot under `specs/system-skilled-bots/context/OpenBot-main` carries `app`, `api` and `docs` but no backend package, so the verification code is not in the tree. The generated model and the OpenAPI fragments are the available evidence, and the ClickUp docs supply the signature mechanics.
+- Reading the OpenBot backend for its signature verification: the snapshot under `specs/system-skilled-bots/context/repositories/OpenBot-main` carries `app`, `api` and `docs` but no backend package, so the verification code is not in the tree. The generated model and the OpenAPI fragments are the available evidence, and the ClickUp docs supply the signature mechanics.
 
 ## Dead Ends
 
@@ -65,9 +65,9 @@ The worked case is a ClickUp task moving to a code review status. This iteration
 - .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:102
 - .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:5
 - .skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts:376
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9
 - https://developer.clickup.com/docs/webhooks.md
 - https://developer.clickup.com/docs/webhooksignature.md
 

@@ -21,8 +21,8 @@ Broadening pass. The frontier is drained, so this iteration takes the second hal
 6. The `cli-opencode` comment states the exact limit: "workspace-write denies external_directory to the file tools only (Bash can still write outside the working directory)". [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:307]
 7. `cli-devin` **never passes `--sandbox` at all**: "confinement is the fan-out's post-hoc write-containment guard, not an OS boundary". [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:313]
 8. The worktree is **a tree of the repo, not a home**: it links the launcher's shared paths "instead of a full install, so setup needs no network", and removal unlinks each recorded link "as a link, never followed". [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:5]
-9. OpenBot's computer gives **three things a worktree cannot**: a headed browser on its own X server, profiles that survive restarts, and a shell whose environment is the container's rather than the server's. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]
-10. Of those three, **only the browser is genuinely unavailable to a terminal**, and it is unavailable for a stated reason: bot checks such as Cloudflare's challenge treat headless worse. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]
+9. OpenBot's computer gives **three things a worktree cannot**: a headed browser on its own X server, profiles that survive restarts, and a shell whose environment is the container's rather than the server's. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]
+10. Of those three, **only the browser is genuinely unavailable to a terminal**, and it is unavailable for a stated reason: bot checks such as Cloudflare's challenge treat headless worse. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]
 11. The smallest addition is therefore **not a container**: it is (a) telling the bot its run folder and starting its shell there, and (b) an opt-in headed browser behind one command rather than a per-bot computer. [INFERENCE: from findings 4, 5 and 10 — the run folder already provides persistence, the sandbox is executor-dependent rather than container-provided, and the only capability with no terminal equivalent is a headed browser]
 
 ## The smallest change, with size and risk
@@ -62,7 +62,7 @@ Broadening pass. The frontier is drained, so this iteration takes the second hal
 - .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535
 - .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60
 - .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335
-- specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1
+- specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1
 
 ## Assessment
 

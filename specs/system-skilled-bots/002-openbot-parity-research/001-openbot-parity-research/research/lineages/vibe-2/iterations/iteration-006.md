@@ -16,14 +16,14 @@ Frontier node F-3-009 (depth 3, scope `.skilled/skills/system-skilled-bots/runti
 
 1. The store belongs **under the user-level state root**, beside needs-you items and run records, because that is the existing rule: "The item lives under the user-level state root so a run can neither forge nor clear one." [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:5]
 2. `posture.secrets` should become a **name resolved against that store**, not a free string; today it is carried on the definition and never resolved. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:57]
-3. The smallest injection that works for a CLI-first product is a **command variable, not a page field**: the value goes into the child process environment only, so the bot's shell can use it and the prompt cannot. rakazo names this exact boundary and exposes it deliberately. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37]
+3. The smallest injection that works for a CLI-first product is a **command variable, not a page field**: the value goes into the child process environment only, so the bot's shell can use it and the prompt cannot. rakazo names this exact boundary and exposes it deliberately. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37]
 4. The **leak guard already exists and stays the second line**: `collectKnownSecrets` plus `findSecretLiteral` refuse a value that reaches a prompt, a question/answer or a delivery message. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249]
 5. The run record **already has the right slot**: `HonoredPosture` carries `isolation`, `sandbox`, `executorKind` and `model`, so a `secretsUsed: string[]` of names — never values — is one field on an existing block. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123]
 6. Approval should **reuse needs-you rather than invent a gate**: an unattended run that needs a human decision "ends instead of waiting, and leaves one item the operator answers later", and the item's state is derived from its fields, never stored. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:5]
 7. The store must be **per identity**, like every other state file: `identityStatePaths` already keys everything by identity under the state root. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:117]
 8. The CLI **already has the exit vocabulary** for a parked secret request: exit code 5 is "awaiting decision". [SOURCE: .skilled/bin/bots.cjs:54]
-9. Encryption-key handling should **follow turnstone's rule rather than invent one**: a key accepted only from a config file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8]
-10. The store should be **write-only at every surface**, following OpenBot's rule that "nothing in the API reads a secret back out". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375]
+9. Encryption-key handling should **follow turnstone's rule rather than invent one**: a key accepted only from a config file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8]
+10. The store should be **write-only at every surface**, following OpenBot's rule that "nothing in the API reads a secret back out". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375]
 
 ## The smallest change, with size and risk
 
@@ -64,9 +64,9 @@ Frontier node F-3-009 (depth 3, scope `.skilled/skills/system-skilled-bots/runti
 - .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290
 - .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58
 - .skilled/bin/bots.cjs:20-60
-- specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37
-- specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375
+- specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37
+- specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375
 
 ## Assessment
 

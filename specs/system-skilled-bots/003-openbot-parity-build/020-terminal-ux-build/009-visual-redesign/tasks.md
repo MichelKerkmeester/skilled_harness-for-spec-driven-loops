@@ -62,7 +62,7 @@ F=$N/009-visual-redesign
 - [x] T006 (Orchestrator) Open every rendered PNG and compare it with the sheet. Verify: the result is a row under `### Gates` in `$F/implementation-summary.md`.
 - [x] T011 (Orchestrator) Rewrite the design as version 2 toward Orca and for the Orca mobile terminal. Verify: REQ-001 and REQ-002 print `4`, `12` and `7`.
 - [x] T012 Frames M01 to M53 rendered. Verify: REQ-003 and REQ-004.
-- [x] T013 Resolve every Orca path the design cites at the pin, and read the cited lines of each part visual-spec.md section 16 lifts. Verify: every path resolves under `specs/system-skilled-bots/context/orca-main`. The line content is spot-read, not exhaustive.
+- [x] T013 Resolve every Orca path the design cites at the pin, and read the cited lines of each part visual-spec.md section 16 lifts. Verify: every path resolves under `specs/system-skilled-bots/context/repositories/orca-main`. The line content is spot-read, not exhaustive.
 - [x] T014 Docs rewritten to match. Verify: REQ-005 prints `18` (version 2, before VR-19 made it `19`).
 - [x] T015 Answer the review of version 2: redraw the frames it named, reword the sidebar and status lines, fix the citations and improve the empty space of M05, M07 and M09. Verify: REQ-003 and REQ-004, and every changed PNG is looked at.
 - [x] T016 Round of 2026-12-02 evening: fix the four P2 of the re-check, carry the operator's mascot answer, retake 020.008's before set at the merge `5fef2225ede` (87 emulated and 7 window shots), render all 53 frames again and look at every after PNG and every before PNG `compare.html` uses. Verify: REQ-003, REQ-004 and REQ-005.

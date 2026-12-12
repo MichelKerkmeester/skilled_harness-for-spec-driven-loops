@@ -1,6 +1,6 @@
 # Codex CLI: how it keeps conversation history
 
-This reads the vendor snapshot at `specs/system-skilled-bots/context/codex-main/codex-rs` only, at commit state as checked in. Everything below is cited to `file:line` inside that tree. No build, test or binary was run, so nothing here is observed behaviour. The unit of history in Codex is a **thread**, and a thread is identified by a UUID, never by a chat-app key. There is no channel adapter anywhere in the tree, so point 7 answers UNKNOWN almost in full.
+This reads the vendor snapshot at `specs/system-skilled-bots/context/repositories/codex-main/codex-rs` only, at commit state as checked in. Everything below is cited to `file:line` inside that tree. No build, test or binary was run, so nothing here is observed behaviour. The unit of history in Codex is a **thread**, and a thread is identified by a UUID, never by a chat-app key. There is no channel adapter anywhere in the tree, so point 7 answers UNKNOWN almost in full.
 
 ## 1. Identity, start and reset
 
@@ -134,7 +134,7 @@ The single extension point is `SessionSource::Custom(String)` (`protocol/src/pro
 
 ## License
 
-The root license file is `specs/system-skilled-bots/context/codex-main/LICENSE`, 201 lines, Apache License 2.0. There is no separate LICENSE inside `codex-rs`. Apache 2.0 permits reuse and reimplementation with attribution and the usual notice and change requirements, and it is compatible with a reimplementation in another language as long as attribution is kept.
+The root license file is `specs/system-skilled-bots/context/repositories/codex-main/LICENSE`, 201 lines, Apache License 2.0. There is no separate LICENSE inside `codex-rs`. Apache 2.0 permits reuse and reimplementation with attribution and the usual notice and change requirements, and it is compatible with a reimplementation in another language as long as attribution is kept.
 
 Pieces small enough to reimplement from the ideas rather than by copying code:
 
@@ -167,7 +167,7 @@ The transferable core is small and needs no server.
 
 ## Files searched
 
-Crates read in full or in the cited regions, all under `specs/system-skilled-bots/context/codex-main/codex-rs`:
+Crates read in full or in the cited regions, all under `specs/system-skilled-bots/context/repositories/codex-main/codex-rs`:
 
 - `rollout/src/`: `lib.rs`, `config.rs`, `recorder.rs`, `rollout_file_name.rs`, `ordinal.rs`, `policy.rs`, `maintenance.rs`, `compression.rs`, `compression/blocking_reader.rs`, `list.rs`, `search.rs`, `session_index.rs`, `reverse_jsonl_scanner.rs`, `state_db.rs`, `rollout_reference_index.rs`, `writer_lock.rs`, `model_context.rs`, `metadata.rs`.
 - `history/src/`: `lib.rs`, `rollout_payload.rs`, `compaction_checkpoint.rs`, `compaction_resume_metadata.rs`.

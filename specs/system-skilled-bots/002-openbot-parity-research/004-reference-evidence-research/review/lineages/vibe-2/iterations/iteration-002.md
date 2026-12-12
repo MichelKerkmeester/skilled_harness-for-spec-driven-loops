@@ -10,16 +10,16 @@
 ## Files Reviewed
 
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:1-60` (section 2 bottom line and licence map), `:260-479` (phases 008-011)
-- `specs/system-skilled-bots/context/OpenBot-main/LICENSE:1-3`, `OpenGhost-main/LICENSE:1-3`, `rakazo-main/LICENSE:1-2`, `rakazo-main/NOTICE:1`, `turnstone-main/LICENSE:1-2`, `buzz-main/LICENSE:1-2`, `buzz-main/Cargo.toml:44-48`, `OpenMausBot-main/LICENSE:1-2`, `OpenMausBot-main/LICENSING.md:1-10`, `hermes-muse-main/LICENSE:1-3`, `tinychannels-main/LICENSE:1-2`, `tinychannels-main/Cargo.toml:53-57`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/Cargo.toml:22-26`
-- `specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1-60`
-- `specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1-70`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/patterns.rs:244-252`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/engine.rs:1630-1650`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/docs/module-approval-contracts.md:33-45`
-- `specs/system-skilled-bots/context/OpenBot-main/shared/standing-rule.ts:1-32`, `app/src/lib/approvals.ts:58-96`, `docs/approvals.md:18-26`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyskills/README.md:40-44`
-- `specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_send.rs:424-438`, `:925-936`, `src/delivery/queue.rs:256-270`, `src/providers/slack/blocks.rs:5-68`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1-3`, `OpenGhost-main/LICENSE:1-3`, `rakazo-main/LICENSE:1-2`, `rakazo-main/NOTICE:1`, `turnstone-main/LICENSE:1-2`, `buzz-main/LICENSE:1-2`, `buzz-main/Cargo.toml:44-48`, `OpenMausBot-main/LICENSE:1-2`, `OpenMausBot-main/LICENSING.md:1-10`, `hermes-muse-main/LICENSE:1-3`, `tinychannels-main/LICENSE:1-2`, `tinychannels-main/Cargo.toml:53-57`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/Cargo.toml:22-26`
+- `specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1-60`
+- `specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1-70`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/patterns.rs:244-252`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-approval/src/engine.rs:1630-1650`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/docs/module-approval-contracts.md:33-45`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/shared/standing-rule.ts:1-32`, `app/src/lib/approvals.ts:58-96`, `docs/approvals.md:18-26`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyskills/README.md:40-44`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_send.rs:424-438`, `:925-936`, `src/delivery/queue.rs:256-270`, `src/providers/slack/blocks.rs:5-68`
 - `specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:162-171`, `acceptance-criteria.md:67-72`, `tasks.md:76-82`, `plan.md:140-146`, `design/leak-checks.md:26-34`, `:70-76`, `:104-110`, `design/backends.md:38-50`, `:128-142`
 - `specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:160-166`, `:260-270`
 - `specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:165-180`, `002-adapter-and-record-contracts/design/records.md:172-192`, `002-adapter-and-record-contracts/design/capabilities.md:60-66`, `005-polling-transports/spec.md:96-102`, `006-daemon-and-webhook-transports/spec.md:88-94`, `003-link-roster-and-answer-gate/plan.md:204-214`, `005-polling-transports/tasks.md:36-41`

@@ -15,9 +15,9 @@
     ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20",
     ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:57",
     ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:102",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491",
-    "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23505",
-    "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23505",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
   ],
   "edgeCase": "ambiguous-input"
 }

@@ -28,12 +28,12 @@
     {
       "id": "f-iter010-005",
       "label": "turnstone is Apache-2.0, which makes its line-buffered markdown renderer the one surveyed artefact whose code can be lifted, with its notice.",
-      "sources": ["specs/system-skilled-bots/context/turnstone-main/pyproject.toml:10"]
+      "sources": ["specs/system-skilled-bots/context/repositories/turnstone-main/pyproject.toml:10"]
     },
     {
       "id": "f-iter010-006",
       "label": "openhuman-tui is GPL-3.0, so its diff overlay is a pattern to mirror and never code to lift.",
-      "sources": ["specs/system-skilled-bots/context/openhuman-main/LICENSE:1"]
+      "sources": ["specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1"]
     },
     {
       "id": "f-iter010-007",
@@ -92,8 +92,8 @@
     "specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/key-map.md:266",
     "specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:839",
     "specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/design/interaction-spec.md:862",
-    "specs/system-skilled-bots/context/turnstone-main/pyproject.toml:10",
-    "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/pyproject.toml:10",
+    "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
     "https://github.com/jesseduffield/lazygit",
     ".skilled/crates/bots-tui/Cargo.toml:18",
     ".skilled/crates/bots-tui/src/state.rs:1374",

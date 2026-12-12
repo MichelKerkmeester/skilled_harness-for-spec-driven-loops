@@ -14,14 +14,14 @@ Approvals and activity: how OpenBot's approval rules and activity record compare
 
 ## Findings
 
-1. OpenBot decides approval in a fixed order: action kinds first (delete, send, share, post, pay, credentials), then matching rules, then auto-review, then Extra vigilant, with the strictest matching rule winning. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:3-18]
-2. OpenBot's card offers four answers: allow once, allow for this conversation, always allow here (saved as a rule), and deny; every answered action still lands on the audit trail. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20-31]
-3. OpenBot recognizes an action by its name, tool name or button label, and treats an app-declared destructive hint from an MCP server, Composio or Arcade as a delete. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:60-84]
-4. OpenBot defines approvals as the check before an action and activity as the record after it: what was read, changed, sent, refused and approved. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:86-96]
+1. OpenBot decides approval in a fixed order: action kinds first (delete, send, share, post, pay, credentials), then matching rules, then auto-review, then Extra vigilant, with the strictest matching rule winning. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:3-18]
+2. OpenBot's card offers four answers: allow once, allow for this conversation, always allow here (saved as a rule), and deny; every answered action still lands on the audit trail. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20-31]
+3. OpenBot recognizes an action by its name, tool name or button label, and treats an app-declared destructive hint from an MCP server, Composio or Arcade as a delete. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:60-84]
+4. OpenBot defines approvals as the check before an action and activity as the record after it: what was read, changed, sent, refused and approved. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:86-96]
 5. Skilled bots' existing "approval" is authoring integrity, not action approval: it hashes BOT.md and `bots/config.json` and refuses an unattended run whose bytes differ from what an operator approved at install, enable or manual run. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-14]
 6. Needs-you items are the action-approval analogue for parked runs: a run that needs a human ends, leaves one durable item whose open/answered/expired state is derived from its fields, `bots inbox` lists items and `bots answer` records the answer and enqueues the resume. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:1-10] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:135-212] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:1-14] [SOURCE: .skilled/bin/bots.cjs:31] [SOURCE: .skilled/bin/bots.cjs:46]
 7. The status index already stores one row per run, delivery and item, and `bots status` shows each installed bot's last run and delivery plus open needs-you items, but there is no chronological activity view over those rows. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:1-14] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:126-133] [SOURCE: .skilled/bin/bots.cjs:48]
-8. The smallest terminal approvals inbox is `bots inbox --json` plus the existing answer path, and the smallest activity feed is a `bots activity` verb over the status index's run rows with bot and outcome filters; neither needs a new store. Per-action policy (send, delete, pay) needs a hook inside the executor and is a later packet, with OpenGhost's MIT hook-compatible rules engine as the liftable layer. [INFERENCE: based on findings 1-7] [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/rules.js:1-10]
+8. The smallest terminal approvals inbox is `bots inbox --json` plus the existing answer path, and the smallest activity feed is a `bots activity` verb over the status index's run rows with bot and outcome filters; neither needs a new store. Per-action policy (send, delete, pay) needs a hook inside the executor and is a later packet, with OpenGhost's MIT hook-compatible rules engine as the liftable layer. [INFERENCE: based on findings 1-7] [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10]
 
 ## Ruled Out
 
@@ -43,9 +43,9 @@ Approvals and activity: how OpenBot's approval rules and activity record compare
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:3-31
-- specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:60-84
-- specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:86-96
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:3-31
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:60-84
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:86-96
 - .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:1-14
 - .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:1-10
 - .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:135-212
@@ -55,7 +55,7 @@ Approvals and activity: how OpenBot's approval rules and activity record compare
 - .skilled/bin/bots.cjs:31
 - .skilled/bin/bots.cjs:46
 - .skilled/bin/bots.cjs:48
-- specs/system-skilled-bots/context/OpenGhost-main/rules.js:1-10
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:1-10
 
 ## Assessment
 

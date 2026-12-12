@@ -10,13 +10,13 @@
 ## Files Reviewed
 
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:173-199` (005), `:200-232` (006), `:233-254` (007), `:255-300` (008)
-- `specs/system-skilled-bots/context/turnstone-main/tests/data/memory_description_parity.json:1-10`
-- `specs/system-skilled-bots/context/turnstone-main/docs/memory.md:36-41`
-- `specs/system-skilled-bots/context/OpenGhost-main/memory.js:8-16`, `:34-40`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:3-6`, `:38-42`
-- `specs/system-skilled-bots/context/OpenBot-main/shared/approval-outcomes.ts:16-24`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/app-grants/queries.ts:4-14`
-- `specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1-60`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/tests/data/memory_description_parity.json:1-10`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/docs/memory.md:36-41`
+- `specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:8-16`, `:34-40`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:3-6`, `:38-42`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/shared/approval-outcomes.ts:16-24`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/app-grants/queries.ts:4-14`
+- `specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1-60`
 - `specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md:94-98`, `:160-164`
 - `specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:97-101`
 - `specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/design/state-machines.md:224-228`

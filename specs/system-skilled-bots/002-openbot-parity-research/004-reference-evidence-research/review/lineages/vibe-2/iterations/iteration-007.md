@@ -12,9 +12,9 @@
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md` (all 616 source tags, resolved by script)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/regrade-log.md` (all 331 source tags, resolved by script)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:5-30` (section 1, the prefix table), `:529-620` (section 7), `:645-664` (section 9)
-- `specs/system-skilled-bots/context/openhuman-full/vendor/` (21 workspace manifests, their `license` lines)
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyskills/src/lib.rs` (absent) and `crates/tinyskills/src/lib.rs` (present)
-- `specs/system-skilled-bots/context/openhuman-full/crates/openhuman-tui` and `openhuman-main/crates/openhuman-tui` (file and line counts)
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/` (21 workspace manifests, their `license` lines)
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyskills/src/lib.rs` (absent) and `crates/tinyskills/src/lib.rs` (present)
+- `specs/system-skilled-bots/context/repositories/openhuman-full/crates/openhuman-tui` and `openhuman-main/crates/openhuman-tui` (file and line counts)
 - `specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/research.md:109-113`, `:219-223`
 
 ## Findings - New

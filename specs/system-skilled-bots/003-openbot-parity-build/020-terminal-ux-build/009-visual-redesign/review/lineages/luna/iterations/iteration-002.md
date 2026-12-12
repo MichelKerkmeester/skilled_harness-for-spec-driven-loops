@@ -18,7 +18,7 @@
 - `specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/mockups/frames.md`: line 493 and all 58 fenced frame text blocks.
 - `.skilled/crates/bots-tui/src/state.rs`: lines 2996–3019.
 - `.skilled/crates/bots-tui/src/view/overlay.rs`: lines 163–178.
-- `specs/system-skilled-bots/context/orca-main/LICENSE`: lines 1–13; checkout HEAD `5c723d9c7a6fa450a5903b1e208f5f2cf89199fe`.
+- `specs/system-skilled-bots/context/repositories/orca-main/LICENSE`: lines 1–13; checkout HEAD `5c723d9c7a6fa450a5903b1e208f5f2cf89199fe`.
 - `.skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md`: line 5 and lines 15–38.
 - Lineage inputs: `review/lineages/luna/review-scope-files.txt`, `review/lineages/luna/deep-review-config.json`, and `review/lineages/luna/deep-review-strategy.md`.
 
@@ -61,7 +61,7 @@ None.
 
 ## Integration Evidence
 
-- `specs/system-skilled-bots/context/orca-main` is at the full commit named by `visual-spec.md:17`; its `LICENSE` identifies MIT and Lovecast, and its hue values at `mobile/src/theme/mobile-theme.ts:165-173` match the design citations.
+- `specs/system-skilled-bots/context/repositories/orca-main` is at the full commit named by `visual-spec.md:17`; its `LICENSE` identifies MIT and Lovecast, and its hue values at `mobile/src/theme/mobile-theme.ts:165-173` match the design citations.
 - The 20 source paths listed for lifted Orca parts in `visual-spec.md:483-491` all exist at that commit. The referenced OX IDs used by the target also resolve to rows in `research/research.md`.
 - The current `.skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md` overview says the first entry for a source carries the full license text. The Orca entry is not present yet, consistent with the planned VR-01 build row.
 - `.skilled/crates/bots-tui/src/state.rs:3004` dispatches an optionless approval answer without a visibility check; the adjacent numbered-pick path checks `row_shown` at line 3010. `.skilled/crates/bots-tui/src/view/overlay.rs:164-178` derives the visible content room from the body size.

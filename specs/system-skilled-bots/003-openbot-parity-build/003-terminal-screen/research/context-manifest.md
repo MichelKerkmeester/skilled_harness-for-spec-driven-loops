@@ -109,18 +109,18 @@ This phase's own `context/` holds twelve links into the repos above and one fold
 
 | Link in `context/` | Target |
 |--------------------|--------|
-| `openbot-activity-groups.ts` | `../../../context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts` |
-| `openbot-approvals` | `../../../context/OpenBot-main/app/src/components/approvals` |
-| `openbot-needs-you` | `../../../context/OpenBot-main/app/src/components/needs-you` |
-| `openbot-routines` | `../../../context/OpenBot-main/app/src/components/routines` |
-| `openghost-approval-card.js` | `../../../context/OpenGhost-main/approval-card.js` |
-| `openghost-ask-card.js` | `../../../context/OpenGhost-main/ask-card.js` |
-| `openhuman-tui` | `../../../context/openhuman-main/crates/openhuman-tui` |
-| `openmaus-ActivityPanel.tsx` | `../../../context/OpenMausBot-main/src/components/ActivityPanel.tsx` |
-| `openmaus-ApprovalCard.tsx` | `../../../context/OpenMausBot-main/src/components/ApprovalCard.tsx` |
-| `rakazo-routine-list.tsx` | `../../../context/rakazo-main/apps/web/src/pages/routines/RoutineList.tsx` |
-| `turnstone-cli.py` | `../../../context/turnstone-main/turnstone/cli.py` |
-| `turnstone-colors.py` | `../../../context/turnstone-main/turnstone/ui/colors.py` |
+| `openbot-activity-groups.ts` | `../../../context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts` |
+| `openbot-approvals` | `../../../context/repositories/OpenBot-main/app/src/components/approvals` |
+| `openbot-needs-you` | `../../../context/repositories/OpenBot-main/app/src/components/needs-you` |
+| `openbot-routines` | `../../../context/repositories/OpenBot-main/app/src/components/routines` |
+| `openghost-approval-card.js` | `../../../context/repositories/OpenGhost-main/approval-card.js` |
+| `openghost-ask-card.js` | `../../../context/repositories/OpenGhost-main/ask-card.js` |
+| `openhuman-tui` | `../../../context/repositories/openhuman-main/crates/openhuman-tui` |
+| `openmaus-ActivityPanel.tsx` | `../../../context/repositories/OpenMausBot-main/src/components/ActivityPanel.tsx` |
+| `openmaus-ApprovalCard.tsx` | `../../../context/repositories/OpenMausBot-main/src/components/ApprovalCard.tsx` |
+| `rakazo-routine-list.tsx` | `../../../context/repositories/rakazo-main/apps/web/src/pages/routines/RoutineList.tsx` |
+| `turnstone-cli.py` | `../../../context/repositories/turnstone-main/turnstone/cli.py` |
+| `turnstone-colors.py` | `../../../context/repositories/turnstone-main/turnstone/ui/colors.py` |
 
 `context/legacy-003/` holds the five pre-expansion docs. All five are byte-identical to the versions in git at `6b4031c150e^` (the parent of "expand the terminal screen phase into six planned children"), so `git show 6b4031c150e^:specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/<name>.md` recovers each one. The names are `spec`, `plan`, `tasks`, `acceptance-criteria` and `goal`.
 
@@ -286,33 +286,33 @@ hermes-muse-main https://github.com/xiaohei-info/hermes-muse -
 
 <!-- begin links -->
 ```text
-openmaus-approval-card.png ../../../../context/OpenMausBot-main/docs/screenshots/approval-card.png
-openmaus-moca-282-expired-card-ios.jpg ../../../../context/OpenMausBot-main/docs/screenshots/moca-282-expired-card-ios.jpg
-openmaus-tasks-routines.png ../../../../context/OpenMausBot-main/docs/screenshots/tasks-routines.png
-rakazo-routines.png ../../../../context/rakazo-main/docs/screenshots/readme/routines.png
-products/OpenMausBot-main/01-empty.png ../../../../../../context/OpenMausBot-main/docs/screenshots/automations-journey/01-empty.png
-products/OpenMausBot-main/after-stop-sidebar-says-denied.png ../../../../../../context/OpenMausBot-main/docs/verification/images/ui-approval-status/after-stop-sidebar-says-denied.png
-products/OpenMausBot-main/moca-148-stop-ios.jpg ../../../../../../context/OpenMausBot-main/docs/screenshots/moca-148-stop-ios.jpg
-products/OpenMausBot-main/18-calendar-needs-you.png ../../../../../../context/OpenMausBot-main/docs/screenshots/automations-journey/18-calendar-needs-you.png
-products/turnstone-main/09-workstream-states.png ../../../../../../context/turnstone-main/docs/diagrams/png/09-workstream-states.png
-products/hermes-muse-main/muse-dashboard-overview.png ../../../../../../context/hermes-muse-main/docs/images/muse-dashboard-overview.png
+openmaus-approval-card.png ../../../../context/repositories/OpenMausBot-main/docs/screenshots/approval-card.png
+openmaus-moca-282-expired-card-ios.jpg ../../../../context/repositories/OpenMausBot-main/docs/screenshots/moca-282-expired-card-ios.jpg
+openmaus-tasks-routines.png ../../../../context/repositories/OpenMausBot-main/docs/screenshots/tasks-routines.png
+rakazo-routines.png ../../../../context/repositories/rakazo-main/docs/screenshots/readme/routines.png
+products/OpenMausBot-main/01-empty.png ../../../../../../context/repositories/OpenMausBot-main/docs/screenshots/automations-journey/01-empty.png
+products/OpenMausBot-main/after-stop-sidebar-says-denied.png ../../../../../../context/repositories/OpenMausBot-main/docs/verification/images/ui-approval-status/after-stop-sidebar-says-denied.png
+products/OpenMausBot-main/moca-148-stop-ios.jpg ../../../../../../context/repositories/OpenMausBot-main/docs/screenshots/moca-148-stop-ios.jpg
+products/OpenMausBot-main/18-calendar-needs-you.png ../../../../../../context/repositories/OpenMausBot-main/docs/screenshots/automations-journey/18-calendar-needs-you.png
+products/turnstone-main/09-workstream-states.png ../../../../../../context/repositories/turnstone-main/docs/diagrams/png/09-workstream-states.png
+products/hermes-muse-main/muse-dashboard-overview.png ../../../../../../context/repositories/hermes-muse-main/docs/images/muse-dashboard-overview.png
 ```
 <!-- end links -->
 
 <!-- begin phase-links -->
 ```text
-openbot-activity-groups.ts ../../../context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts
-openbot-approvals ../../../context/OpenBot-main/app/src/components/approvals
-openbot-needs-you ../../../context/OpenBot-main/app/src/components/needs-you
-openbot-routines ../../../context/OpenBot-main/app/src/components/routines
-openghost-approval-card.js ../../../context/OpenGhost-main/approval-card.js
-openghost-ask-card.js ../../../context/OpenGhost-main/ask-card.js
-openhuman-tui ../../../context/openhuman-main/crates/openhuman-tui
-openmaus-ActivityPanel.tsx ../../../context/OpenMausBot-main/src/components/ActivityPanel.tsx
-openmaus-ApprovalCard.tsx ../../../context/OpenMausBot-main/src/components/ApprovalCard.tsx
-rakazo-routine-list.tsx ../../../context/rakazo-main/apps/web/src/pages/routines/RoutineList.tsx
-turnstone-cli.py ../../../context/turnstone-main/turnstone/cli.py
-turnstone-colors.py ../../../context/turnstone-main/turnstone/ui/colors.py
+openbot-activity-groups.ts ../../../context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts
+openbot-approvals ../../../context/repositories/OpenBot-main/app/src/components/approvals
+openbot-needs-you ../../../context/repositories/OpenBot-main/app/src/components/needs-you
+openbot-routines ../../../context/repositories/OpenBot-main/app/src/components/routines
+openghost-approval-card.js ../../../context/repositories/OpenGhost-main/approval-card.js
+openghost-ask-card.js ../../../context/repositories/OpenGhost-main/ask-card.js
+openhuman-tui ../../../context/repositories/openhuman-main/crates/openhuman-tui
+openmaus-ActivityPanel.tsx ../../../context/repositories/OpenMausBot-main/src/components/ActivityPanel.tsx
+openmaus-ApprovalCard.tsx ../../../context/repositories/OpenMausBot-main/src/components/ApprovalCard.tsx
+rakazo-routine-list.tsx ../../../context/repositories/rakazo-main/apps/web/src/pages/routines/RoutineList.tsx
+turnstone-cli.py ../../../context/repositories/turnstone-main/turnstone/cli.py
+turnstone-colors.py ../../../context/repositories/turnstone-main/turnstone/ui/colors.py
 ```
 <!-- end phase-links -->
 
@@ -374,9 +374,9 @@ d59ed070c35fe499dc8db84b3a79f2ed0d44f7766b51ff511809a39a0d2f6fa5  web/openbot/pl
 ### What is recorded
 
 - **The decision.** Q007 in `decision-record.md:46` and `spec.md:201`, U001 in `001-ux-and-component-map/decision-record.md:37`, and item 4 of `research/ui-advisory.md:10`: build openhuman's `--demo` locally and capture its TUI into the gitignored `context/screenshots/`.
-- **The source.** `specs/system-skilled-bots/context/openhuman-full`, a shallow git clone of https://github.com/tinyhumansai/openhuman whose HEAD is `68b725f3a5382a103a3f48002b23eb6325d61637` with a clean tree and its submodules checked out. The build log names no commit, so this is the HEAD at the time of writing, and the clone folder's date (2026-11-25 21:24) puts the clone just before the build. `openhuman-full.clone.log` is empty.
-- **The build.** `specs/system-skilled-bots/context/openhuman-full.build.log`, 956 lines, compiles `openhuman-tui v0.64.20` and ends with "Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 33s". The file is dated 2026-11-25 21:30.
-- **The binary.** `specs/system-skilled-bots/context/.openhuman-demo-target/debug/openhuman-tui`, 453,349,472 bytes, dated 2026-11-25 21:30:25, sha256 `19feaf5c3d5efbed2b60ffd3d9ab6eef05c12c851c4fd2f7a821fa19dc8a2ff3`. The repo's own `target/` does not exist, so the build used that folder as its cargo target directory.
+- **The source.** `specs/system-skilled-bots/context/repositories/openhuman-full`, a shallow git clone of https://github.com/tinyhumansai/openhuman whose HEAD is `68b725f3a5382a103a3f48002b23eb6325d61637` with a clean tree and its submodules checked out. The build log names no commit, so this is the HEAD at the time of writing, and the clone folder's date (2026-11-25 21:24) puts the clone just before the build. `openhuman-full.clone.log` is empty.
+- **The build.** `specs/system-skilled-bots/context/repositories/openhuman-full.build.log`, 956 lines, compiles `openhuman-tui v0.64.20` and ends with "Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 33s". The file is dated 2026-11-25 21:30.
+- **The binary.** `specs/system-skilled-bots/context/repositories/.openhuman-demo-target/debug/openhuman-tui`, 453,349,472 bytes, dated 2026-11-25 21:30:25, sha256 `19feaf5c3d5efbed2b60ffd3d9ab6eef05c12c851c4fd2f7a821fa19dc8a2ff3`. The repo's own `target/` does not exist, so the build used that folder as its cargo target directory.
 - **The run command.** `crates/openhuman-tui/README.md:12-15` gives `bash scripts/ci-cancel-aware.sh cargo build -p openhuman-tui` and `./target/debug/openhuman-tui --demo`. `--demo` is "an offline interactive preview" that starts no core and calls no model (`README.md:17-20`).
 - **The captures.** All 56 files are dated 2026-11-25 between 21:30:57 and 21:32:12, within two minutes of the build finishing. Each `.txt` is plain text of exactly the frame height (24 or 40 lines). Each `.ansi` is the same screen with SGR codes for bold and for 256-colour foregrounds.
 
@@ -384,7 +384,7 @@ d59ed070c35fe499dc8db84b3a79f2ed0d44f7766b51ff511809a39a0d2f6fa5  web/openbot/pl
 
 These are readings of the files, not records. Each says what would confirm it.
 
-- **Built with a target directory override**, something like `CARGO_TARGET_DIR=specs/system-skilled-bots/context/.openhuman-demo-target cargo build -p openhuman-tui`. Inferred from where the binary is. Whether the `ci-cancel-aware.sh` wrapper ran is UNKNOWN.
+- **Built with a target directory override**, something like `CARGO_TARGET_DIR=specs/system-skilled-bots/context/repositories/.openhuman-demo-target cargo build -p openhuman-tui`. Inferred from where the binary is. Whether the `ci-cancel-aware.sh` wrapper ran is UNKNOWN.
 - **Captured with tmux.** The pairs match `tmux capture-pane -p` (plain) and `tmux capture-pane -p -e` (with escapes). The file names use tmux key names: `BTab` is tmux's name for Shift+Tab, and `ctrl-a`, `F1` to `F5` and `Tab` are key names too. tmux is installed at `/opt/homebrew/bin/tmux`. A session log or a shell history from that evening would confirm it.
 
 ### What is UNKNOWN

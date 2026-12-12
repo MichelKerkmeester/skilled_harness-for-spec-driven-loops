@@ -74,7 +74,7 @@ The node exists because iteration 1 found that Orca draws every question and eve
 - .skilled/crates/bots-tui/src/view/overlay.rs:352
 - specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:127
 - specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/design/visual-spec.md:116
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14
 
 ## Assessment
 

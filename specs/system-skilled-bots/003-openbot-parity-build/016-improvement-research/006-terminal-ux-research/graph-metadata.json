@@ -207,7 +207,7 @@
     ],
     "causal_summary": "The terminal app is the ratatui crate at `.skilled/crates/bots-tui` that `bots ui` opens",
     "created_at": "2026-12-01T22:53:15Z",
-    "last_save_at": "2026-12-11T15:11:22.529Z",
+    "last_save_at": "2026-12-12T16:53:59.321Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +219,14 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:441cf7ffeafbfb130f6dbea95d05f7c873eab71972331a251f02cd929ca987d3",
+    "source_fingerprint": "sha256:95cd83e3b8df36c3ab24e536ff7ad9a8d73826a25161ba6bc9aa5f1dd8b46d21",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6e34208b365e593f50fd93983d06931966bdc4ce9edfa1fa9935fa1c516f2d2c",
       "plan.md": "bf1de880be502fe025bcc29865012114d5888f6ffc41d3f7e433236c598d135d",
-      "tasks.md": "2b863e7b5477047cb9fe7b2aad6671374b72d0809bba4d3ec0c75a778ad4dda2",
+      "tasks.md": "610450bad80c0bb9ccb7fb3691cd16259c55810e20c57750ec74302a837006c7",
       "implementation-summary.md": "486b8bef41223947788826c0b6389f25cbb5f3f0617e9ae7c4b7cc7d30ac5f73",
-      "research/research.md": "7bd3aa04f46d0a014713956594c7f0993605013218fb7960fdee2a97965318b1"
+      "research/research.md": "fa4f7a98ec98f971a33e0d6b7d6328065cb322cb064ac3c399e3b4d61570d81c"
     },
     "last_active_at": null
   }

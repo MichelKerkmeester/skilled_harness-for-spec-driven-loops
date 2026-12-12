@@ -460,7 +460,7 @@ Also: terminal versus desktop; conversations; routines; memory and skills; apps 
 
 ### Bounded Context Snapshot
 
-- Source pointers: `specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md` (the eight-part frame), `specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md`, `specs/system-skilled-bots/context/OpenBot-main/api/`, `.skilled/skills/system-skilled-bots/` (BOT.md, runtime, triggers, needs-you, worktrees, desktop delivery, status index), `.skilled/bin/bots.cjs`.
+- Source pointers: `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md` (the eight-part frame), `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md`, `specs/system-skilled-bots/context/repositories/OpenBot-main/api/`, `.skilled/skills/system-skilled-bots/` (BOT.md, runtime, triggers, needs-you, worktrees, desktop delivery, status index), `.skilled/bin/bots.cjs`.
 - Reuse candidates: OpenBot's Tauri shell and connector/vault layer; turnstone-main and OpenMausBot-main terminal surfaces; rakazo-main and openhuman-main runtime shapes.
 - Integration points: `.skilled/bin/bots.cjs`, `.skilled/skills/system-skilled-bots/runtime/`, the spec-kit packet layout.
 - Constraints and risks: eight repos of unknown size; no network access assumed; every claim needs a `[SOURCE: path:line]` that resolves.

@@ -332,9 +332,9 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:97-99`",
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:130,167`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:49,61,112-114,135,209`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts`"
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts`"
       ]
     },
     {
@@ -356,9 +356,9 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:97-99`",
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:130,167`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:49,61,112-114,135,209`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts`"
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts`"
       ]
     },
     {
@@ -380,14 +380,14 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:97-99`",
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:130,167`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:49,61,112-114,135,209`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts`"
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts`"
       ]
     },
     {
       "id": "finding-2-4-phase-008-lifts-three-rakazo-files-for-policy-the-phase-could-state-in-a-paragra",
-      "text": "**Phase 008 lifts three rakazo files for policy the phase could state in a paragraph, adding a per-file third-party provenance obligation.** The phase says \"Lift rakazo's `secret-matcher.ts`, `secrets-guard.ts` and `vault.ts` policy with Apache-2.0 notices and one `THIRD_PARTY_NOTICES.md` entry per lifted file\" (`008-vault/spec.md:99`). All three files exist in the reference repo (`specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts`, `.../node/secrets-guard.ts`, `.../integrations/vault.ts`), so the lift is possible. But the store the phase actually builds is `security` plus a 0600 file (`008-vault/spec.md:97`), and the only behaviour it needs from the lift is the literal matcher. **Severity P2.** Fix: in `008-vault/spec.md` §3, keep `secret-matcher.ts` and drop `vault.ts` and `secrets-guard.ts` unless a requirement names a policy only they provide; if dropped, remove their `THIRD_PARTY_NOTICES.md` rows from the same section.",
+      "text": "**Phase 008 lifts three rakazo files for policy the phase could state in a paragraph, adding a per-file third-party provenance obligation.** The phase says \"Lift rakazo's `secret-matcher.ts`, `secrets-guard.ts` and `vault.ts` policy with Apache-2.0 notices and one `THIRD_PARTY_NOTICES.md` entry per lifted file\" (`008-vault/spec.md:99`). All three files exist in the reference repo (`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts`, `.../node/secrets-guard.ts`, `.../integrations/vault.ts`), so the lift is possible. But the store the phase actually builds is `security` plus a 0600 file (`008-vault/spec.md:97`), and the only behaviour it needs from the lift is the literal matcher. **Severity P2.** Fix: in `008-vault/spec.md` §3, keep `secret-matcher.ts` and drop `vault.ts` and `secrets-guard.ts` unless a requirement names a policy only they provide; if dropped, remove their `THIRD_PARTY_NOTICES.md` rows from the same section.",
       "addedAtIteration": 2,
       "sources": [
         "`.skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:1-30`",
@@ -404,9 +404,9 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:97-99`",
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:130,167`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:49,61,112-114,135,209`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts`"
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts`"
       ]
     },
     {
@@ -428,9 +428,9 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:97-99`",
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:130,167`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:49,61,112-114,135,209`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts`"
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts`"
       ]
     },
     {
@@ -452,9 +452,9 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md:97-99`",
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md:130,167`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:49,61,112-114,135,209`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts`",
-        "`specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts`"
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts`",
+        "`specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts`"
       ]
     },
     {
@@ -472,7 +472,7 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/answer.ts:61-93`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:143-151`",
         "`.skilled/commands/doctor/scripts/mcp-doctor-lib.sh:291`",
-        "`specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`"
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`"
       ]
     },
     {
@@ -490,7 +490,7 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/answer.ts:61-93`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:143-151`",
         "`.skilled/commands/doctor/scripts/mcp-doctor-lib.sh:291`",
-        "`specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`"
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`"
       ]
     },
     {
@@ -508,7 +508,7 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/answer.ts:61-93`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:143-151`",
         "`.skilled/commands/doctor/scripts/mcp-doctor-lib.sh:291`",
-        "`specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`"
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`"
       ]
     },
     {
@@ -526,7 +526,7 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/answer.ts:61-93`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:143-151`",
         "`.skilled/commands/doctor/scripts/mcp-doctor-lib.sh:291`",
-        "`specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`"
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`"
       ]
     },
     {
@@ -544,7 +544,7 @@
         "`.skilled/skills/system-skilled-bots/runtime/lib/answer.ts:61-93`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:143-151`",
         "`.skilled/commands/doctor/scripts/mcp-doctor-lib.sh:291`",
-        "`specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`"
+        "`specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`"
       ]
     },
     {
@@ -1143,7 +1143,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:160,164`",
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/plan.md:64,71,99,135`",
         "`specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:153,529-556,561-568,932`",
         "`cargo --version` → `cargo 1.92.0 (344c4567c 2025-10-21)`",
         "`rustc --version` → `rustc 1.92.0 (ded5c06cf 2025-12-08)`"
@@ -1157,7 +1157,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:160,164`",
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/plan.md:64,71,99,135`",
         "`specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:153,529-556,561-568,932`",
         "`cargo --version` → `cargo 1.92.0 (344c4567c 2025-10-21)`",
         "`rustc --version` → `rustc 1.92.0 (ded5c06cf 2025-12-08)`"
@@ -1171,7 +1171,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:160,164`",
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/plan.md:64,71,99,135`",
         "`specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:153,529-556,561-568,932`",
         "`cargo --version` → `cargo 1.92.0 (344c4567c 2025-10-21)`",
         "`rustc --version` → `rustc 1.92.0 (ded5c06cf 2025-12-08)`"
@@ -1185,7 +1185,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:160,164`",
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/plan.md:64,71,99,135`",
         "`specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:153,529-556,561-568,932`",
         "`cargo --version` → `cargo 1.92.0 (344c4567c 2025-10-21)`",
         "`rustc --version` → `rustc 1.92.0 (ded5c06cf 2025-12-08)`"
@@ -1199,7 +1199,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/spec.md:160,164`",
         "`specs/system-skilled-bots/003-openbot-parity-build/002-routine-layer/plan.md:64,71,99,135`",
         "`specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/spec.md:147`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:153,529-556,561-568,932`",
         "`cargo --version` → `cargo 1.92.0 (344c4567c 2025-10-21)`",
         "`rustc --version` → `rustc 1.92.0 (ded5c06cf 2025-12-08)`"
@@ -1292,7 +1292,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:64-65`",
         "`specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:150`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:174,281`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1508`"
       ]
     },
@@ -1313,7 +1313,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:64-65`",
         "`specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:150`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:174,281`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1508`"
       ]
     },
@@ -1334,7 +1334,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:64-65`",
         "`specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:150`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:174,281`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1508`"
       ]
     },
@@ -1355,7 +1355,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:64-65`",
         "`specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:150`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:174,281`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1508`"
       ]
     },
@@ -1376,7 +1376,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:64-65`",
         "`specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:150`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:174,281`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1508`"
       ]
     },
@@ -1397,7 +1397,7 @@
         "`specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:64-65`",
         "`specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:150`",
         "`specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:174,281`",
-        "`specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`",
+        "`specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`",
         "`.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1508`"
       ]
     },
@@ -2663,7 +2663,7 @@
     },
     {
       "id": "ruled-out-f5e30c048a1c",
-      "text": "**Cutting phase 005's memory bound.** The 60-entry and 3,600-byte bound is OpenGhost's measured shape (`specs/system-skilled-bots/context/OpenGhost-main/memory.js:11`), not an invented one.",
+      "text": "**Cutting phase 005's memory bound.** The 60-entry and 3,600-byte bound is OpenGhost's measured shape (`specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11`), not an invented one.",
       "contentHash": "f5e30c048a1c",
       "addedAtIteration": 3
     },
@@ -3070,7 +3070,7 @@
         "nodeId": "F-1-004",
         "parentId": "root",
         "depth": 1,
-        "scope": "specs/system-skilled-bots/003-openbot-parity-build, specs/system-skilled-bots/002-openbot-parity-research/research/research.md, specs/system-skilled-bots/context/OpenBot-main/docs, .skilled/skills/system-skilled-bots/runtime/lib",
+        "scope": "specs/system-skilled-bots/003-openbot-parity-build, specs/system-skilled-bots/002-openbot-parity-research/research/research.md, specs/system-skilled-bots/context/repositories/OpenBot-main/docs, .skilled/skills/system-skilled-bots/runtime/lib",
         "question": "Parity gaps and overbuild: against OpenBot's eight parts and the 002 synthesis, what does a small team still lack after all eleven phases, and what do the plans build that is not needed or duplicates another phase or the runtime?",
         "status": "answered",
         "reason": null,
@@ -3100,7 +3100,7 @@
         "nodeId": "F-2-007",
         "parentId": "F-1-004",
         "depth": 2,
-        "scope": "specs/system-skilled-bots/003-openbot-parity-build/*/spec.md, .skilled/skills/system-skilled-bots/runtime/lib, specs/system-skilled-bots/context/OpenBot-main/docs",
+        "scope": "specs/system-skilled-bots/003-openbot-parity-build/*/spec.md, .skilled/skills/system-skilled-bots/runtime/lib, specs/system-skilled-bots/context/repositories/OpenBot-main/docs",
         "question": "Security and failure modes: secret leakage, token storage, spoofed chat users, who may approve, restarts, lost or duplicated messages and answers, concurrent approvals from terminal and chat, prompt injection through memory, skills or chat, and routine until and fatigue edge cases.",
         "status": "exhausted",
         "reason": "budget",

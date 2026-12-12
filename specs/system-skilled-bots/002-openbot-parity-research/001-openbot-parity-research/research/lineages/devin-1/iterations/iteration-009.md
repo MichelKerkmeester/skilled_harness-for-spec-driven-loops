@@ -11,11 +11,11 @@ Memory and skills mapping onto Skilled skills and the spec-kit: how a bot's lear
 - Read the BOT.md fields that bind a spec folder and a budget.
 
 ## Findings
-1. An OpenBot skill is a named way of doing a task, called with `/`, and it is made in exactly three ways: the person writes it, the bot records the steps from a demonstration, or OpenBot proposes one from conversations. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:64-70]
-2. Skills share the plugin grant table with MCP but have different ownership: a person may create personal skills and attach them only to bots they own, while administrators create deployment skills. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:327-329]
-3. OpenBot narrows the tools a run is offered by skill: a bot holding more than a handful of tools is offered, per run, only the tools of the skills that match the message. A skill declares the tools it needs, and the declaration grants nothing because the offer is intersected with what the bot was already granted. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:349-360]
-4. Authoring a skill inside a conversation suspends the run on a card showing the command, title and whole instruction; nothing is written until the person presses the button, and the four authoring tools are offered only while the bot holds `skill-creator`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:343-347]
-5. A tenant package's `skills.yaml` turns each declared skill into a deployment skill on boot, and its `tools` list is what makes tool narrowing work on a fresh deployment; the `skill-creator` slug is load-bearing because without it writing a skill in the composer quietly does nothing. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md:1500-1524]
+1. An OpenBot skill is a named way of doing a task, called with `/`, and it is made in exactly three ways: the person writes it, the bot records the steps from a demonstration, or OpenBot proposes one from conversations. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:64-70]
+2. Skills share the plugin grant table with MCP but have different ownership: a person may create personal skills and attach them only to bots they own, while administrators create deployment skills. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:327-329]
+3. OpenBot narrows the tools a run is offered by skill: a bot holding more than a handful of tools is offered, per run, only the tools of the skills that match the message. A skill declares the tools it needs, and the declaration grants nothing because the offer is intersected with what the bot was already granted. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:349-360]
+4. Authoring a skill inside a conversation suspends the run on a card showing the command, title and whole instruction; nothing is written until the person presses the button, and the four authoring tools are offered only while the bot holds `skill-creator`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:343-347]
+5. A tenant package's `skills.yaml` turns each declared skill into a deployment skill on boot, and its `tools` list is what makes tool narrowing work on a fresh deployment; the `skill-creator` slug is load-bearing because without it writing a skill in the composer quietly does nothing. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md:1500-1524]
 6. A Skilled skill is a folder with a `SKILL.md` carrying YAML frontmatter (name, description, allowed-tools, version) and optional `ROUTER.md`, references, assets and scripts; the hub reads the skill, then the router, then only the matched leaf resources. [SOURCE: .skilled/skills/sk-doc/SKILL.md:1-10] [SOURCE: .skilled/skills/sk-doc/ROUTER.md:1-20]
 7. The spec-kit owns authored spec docs and continuity: a numbered packet with `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md` and `implementation-summary.md`, strict validation, and a memory-save workflow that refreshes continuity surfaces through one canonical entrypoint. [SOURCE: .skilled/skills/system-spec-kit/SKILL.md:20-60] [SOURCE: .skilled/skills/system-spec-kit/references/memory/save-workflow.md:1-40]
 8. Skilled bots' BOT.md body is the standing instruction, and the definition already binds a spec folder and a budget, so a bot run and a spec packet are already connected. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:23-58]
@@ -38,9 +38,9 @@ Memory and skills mapping onto Skilled skills and the spec-kit: how a bot's lear
 - Partial success: none.
 
 ## Sources Consulted
-- specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md
-- specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md
-- specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md
 - .skilled/skills/sk-doc/SKILL.md
 - .skilled/skills/sk-doc/ROUTER.md
 - .skilled/skills/system-spec-kit/SKILL.md

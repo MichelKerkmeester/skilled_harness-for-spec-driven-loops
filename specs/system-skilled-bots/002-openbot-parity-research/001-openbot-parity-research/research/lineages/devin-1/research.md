@@ -16,15 +16,15 @@ Thirteen iterations of primary-source reading: OpenBot's docs and its app, deskt
 
 ## 4. The Frame: Eight Parts in Four Pairs
 
-OpenBot describes a bot as eight things in four pairs: Conversations and Routines (how work is given and when it runs by itself), Memory and Skills (what it knows and what it knows how to do), Apps and Computer (what it can reach and where it acts), Approvals and Activity (when it stops to ask and what it did). Anything else is a kind of one of these or a setting of one. The order is fixed: Conversations, Routines, Memory, Skills, Apps, Computer, Approvals, Activity. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:6-18] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:168]
+OpenBot describes a bot as eight things in four pairs: Conversations and Routines (how work is given and when it runs by itself), Memory and Skills (what it knows and what it knows how to do), Apps and Computer (what it can reach and where it acts), Approvals and Activity (when it stops to ask and what it did). Anything else is a kind of one of these or a setting of one. The order is fixed: Conversations, Routines, Memory, Skills, Apps, Computer, Approvals, Activity. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:6-18] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:168]
 
 ## 5. Conversations and Activity
 
-**OpenBot.** Conversations are server-owned transcripts. One conversation can hold several bots: the person posts once, `@Name` addresses one bot, otherwise every addressed bot runs through the headless AG-UI path one after another, and each bot answers in its own attributed thread. A group message carries author, status, `answeredBy`, a consent record and attachments, and the transcript draws the newest 200 lines. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/channels/group-chat.tsx:42-48] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/groups.ts:10-31]
+**OpenBot.** Conversations are server-owned transcripts. One conversation can hold several bots: the person posts once, `@Name` addresses one bot, otherwise every addressed bot runs through the headless AG-UI path one after another, and each bot answers in its own attributed thread. A group message carries author, status, `answeredBy`, a consent record and attachments, and the transcript draws the newest 200 lines. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/channels/group-chat.tsx:42-48] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/groups.ts:10-31]
 
-Activity is the after-the-fact record, a typed lifecycle view (routine, responsibility, handoff and related kinds) opened from a bot's page, with links back to what produced each entry. Its grouping is a pure function over the bot's activity and the person's tasks, with seven groups in fixed order: needs_you, working, scheduled, done, stopped, failed, recurring. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/bot-profile/activity.tsx:67-79] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:6-45]
+Activity is the after-the-fact record, a typed lifecycle view (routine, responsibility, handoff and related kinds) opened from a bot's page, with links back to what produced each entry. Its grouping is a pure function over the bot's activity and the person's tasks, with seven groups in fixed order: needs_you, working, scheduled, done, stopped, failed, recurring. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/bot-profile/activity.tsx:67-79] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:6-45]
 
-**Other repos.** openhuman ships the only real terminal front end: `openhuman-tui`, a conversation-first ratatui and crossterm program that embeds the core in-process, consumes the same `web_chat` event stream as its desktop app, and exposes sessions, permissions, skills, MCP, artifacts and diagnostics as slash commands. It is GPL-3.0-only, so it is a design reference, not liftable code. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:3-9] [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:8-10] [SOURCE: specs/system-skilled-bots/context/openhuman-main/Cargo.toml:35]
+**Other repos.** openhuman ships the only real terminal front end: `openhuman-tui`, a conversation-first ratatui and crossterm program that embeds the core in-process, consumes the same `web_chat` event stream as its desktop app, and exposes sessions, permissions, skills, MCP, artifacts and diagnostics as slash commands. It is GPL-3.0-only, so it is a design reference, not liftable code. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:3-9] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:8-10] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/Cargo.toml:35]
 
 **Skilled bots today.** No conversation surface. The `bots` CLI exposes run, disable, enable, pause, resume, inbox, enqueue, drain, schedule, answer and status; `answer` continues a needs-you item and `status` reports last run, delivery and open items from the status index. [SOURCE: .skilled/bin/bots.cjs:19-50]
 
@@ -32,9 +32,9 @@ Activity is the after-the-fact record, a typed lifecycle view (routine, responsi
 
 ## 6. Routines
 
-**OpenBot.** A routine is one sentence in four parts: What, Starts, Does, Until. Goals and check-ins are the same list: a goal is a routine with an outcome, a check-in a routine that only tells you. `planRoutine` returns exactly three shapes — routine, goal (with optional schedule and `runNow`), or check-in — and event starts are subscriptions of `{source, eventType}` on a goal. OpenBot bounds standing work with a 15-minute floor, a 20-enabled cap, a fatigue rule (one failure message, ten consecutive failures switch it off) and skipped rather than replayed missed windows. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:12-28] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/plan.ts:14-40] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:110-145]
+**OpenBot.** A routine is one sentence in four parts: What, Starts, Does, Until. Goals and check-ins are the same list: a goal is a routine with an outcome, a check-in a routine that only tells you. `planRoutine` returns exactly three shapes — routine, goal (with optional schedule and `runNow`), or check-in — and event starts are subscriptions of `{source, eventType}` on a goal. OpenBot bounds standing work with a 15-minute floor, a 20-enabled cap, a fatigue rule (one failure message, ten consecutive failures switch it off) and skipped rather than replayed missed windows. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:12-28] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/plan.ts:14-40] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:110-145]
 
-**Other repos.** hermes-muse runs owned cron jobs with a state machine and delivery ledger, which is more machinery than a few people need. Turnstone's scheduled tasks are server-side workstreams, not a bot file. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/AGENTS.md:1-20]
+**Other repos.** hermes-muse runs owned cron jobs with a state machine and delivery ledger, which is more machinery than a few people need. Turnstone's scheduled tasks are server-side workstreams, not a bot file. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/AGENTS.md:1-20]
 
 **Skilled bots today.** Triggers are cron, queue, git-hook and manual. Cron translation is exact by construction: every cron string either becomes launchd calendar dictionaries that fire exactly as cron or is refused with a named invariant. The drain is a strict router: claim by rename, quarantine refusals, never replay a paused or held request, retry to three, stop the pass on a setup fault with the request returned. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:3-20] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:25-38] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:3-20]
 
@@ -42,9 +42,9 @@ Activity is the after-the-fact record, a typed lifecycle view (routine, responsi
 
 ## 7. Memory
 
-**OpenBot.** Personal memory exists only in the team edition; the personal edition has none because local Intelligence is licensed without it. Facts a person adds are shared with all their bots; facts a bot picks up stay with that bot. OpenBot keeps the provenance its backend lacks — origin, review state, forming bot, importing source — and applies it before a bot sees anything; a bot-formed memory reaches only the forming bot while it holds the source app, and project-scoped results are dropped. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:370-383] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:61-62]
+**OpenBot.** Personal memory exists only in the team edition; the personal edition has none because local Intelligence is licensed without it. Facts a person adds are shared with all their bots; facts a bot picks up stay with that bot. OpenBot keeps the provenance its backend lacks — origin, review state, forming bot, importing source — and applies it before a bot sees anything; a bot-formed memory reaches only the forming bot while it holds the source app, and project-scoped results are dropped. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:370-383] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:61-62]
 
-**Other repos.** Turnstone's structured memory is the cleanest small model: four types (user, general, feedback, reference), five scopes (global, workstream, user, coordinator, project), identity tuple `(name, scope, scope_id)`, upsert on the same identity, and a body-free metadata index with explicit get. Openhuman's memory is service-shaped: recall, fetch and store over a pluggable engine in CortexDB, off without an engine. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/memory.md:1-40] [SOURCE: specs/system-skilled-bots/context/openhuman-main/docs/gitbooks/en/developing/architecture.md:225]
+**Other repos.** Turnstone's structured memory is the cleanest small model: four types (user, general, feedback, reference), five scopes (global, workstream, user, coordinator, project), identity tuple `(name, scope, scope_id)`, upsert on the same identity, and a body-free metadata index with explicit get. Openhuman's memory is service-shaped: recall, fetch and store over a pluggable engine in CortexDB, off without an engine. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/memory.md:1-40] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/docs/gitbooks/en/developing/architecture.md:225]
 
 **Skilled bots today.** None. BOT.md has no memory field, and the 28-module runtime has no memory module. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:23-58] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/README.md:1-16]
 
@@ -52,7 +52,7 @@ Activity is the after-the-fact record, a typed lifecycle view (routine, responsi
 
 ## 8. Skills
 
-**OpenBot.** A skill is a named way of doing a task called with `/`, made in three ways: written, recorded from a demonstration, or proposed from conversations. People create personal skills attachable only to bots they own; administrators create deployment skills. Skills narrow the tools a run is offered, and a skill's declaration grants nothing because it is intersected with existing grants. In-conversation authoring suspends the run on a card and writes nothing until the person presses the button. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:64-70] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:327-360]
+**OpenBot.** A skill is a named way of doing a task called with `/`, made in three ways: written, recorded from a demonstration, or proposed from conversations. People create personal skills attachable only to bots they own; administrators create deployment skills. Skills narrow the tools a run is offered, and a skill's declaration grants nothing because it is intersected with existing grants. In-conversation authoring suspends the run on a card and writes nothing until the person presses the button. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:64-70] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:327-360]
 
 **Skilled bots today.** A skill is already a folder with `SKILL.md` frontmatter (name, description, allowed-tools, version) plus optional `ROUTER.md`, references, assets and scripts; routing loads the skill, then the router, then matched leaves. The spec-kit owns authored packets and the review trail. [SOURCE: .skilled/skills/sk-doc/SKILL.md:1-10] [SOURCE: .skilled/skills/sk-doc/ROUTER.md:1-20] [SOURCE: .skilled/skills/system-spec-kit/SKILL.md:20-60]
 
@@ -60,7 +60,7 @@ Activity is the after-the-fact record, a typed lifecycle view (routine, responsi
 
 ## 9. Apps and the Vault
 
-**OpenBot.** Apps are admin-governed because they reach external systems with stored credentials: an administrator adds and switches on every app, a bot owner may grant one only where an administrator opened it, and a grant uses the asking person's own account. Every MCP call checks the grant, then the shared action policy with MCP context, then audits the result. Credentials live in a vault and are referenced by id; the vault belongs to the person, and apps and the computer both draw on it without keeping secrets of their own. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:325-341] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:414] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:105-111]
+**OpenBot.** Apps are admin-governed because they reach external systems with stored credentials: an administrator adds and switches on every app, a bot owner may grant one only where an administrator opened it, and a grant uses the asking person's own account. Every MCP call checks the grant, then the shared action policy with MCP context, then audits the result. Credentials live in a vault and are referenced by id; the vault belongs to the person, and apps and the computer both draw on it without keeping secrets of their own. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:325-341] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:414] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:105-111]
 
 **Skilled bots today.** External MCP tools go through Code Mode, and secrets come from the process environment and dotenv files, with a literal scanner (minimum length eight) and an environment allowlist. There is no vault and no per-bot secret grant. [SOURCE: .devin/skills/mcp-code-mode/SKILL.md:1-20] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:54-57] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:244-252]
 
@@ -68,7 +68,7 @@ Activity is the after-the-fact record, a typed lifecycle view (routine, responsi
 
 ## 10. Computer and Worktrees
 
-**OpenBot.** The computer is a browser, a command line and files that persist between tasks, plus folders on the person's own machine. It signs in with a vault login that fills the page without the bot reading it, and a step needing the person (a passkey, a phone code) is handed back. A folder is read-only by default, the desktop asks before every edit or command, and access ends when OpenBot stops or the person revokes it. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:78-84] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/personal-edition.md:129-142]
+**OpenBot.** The computer is a browser, a command line and files that persist between tasks, plus folders on the person's own machine. It signs in with a vault login that fills the page without the bot reading it, and a step needing the person (a passkey, a phone code) is handed back. A folder is read-only by default, the desktop asks before every edit or command, and access ends when OpenBot stops or the person revokes it. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:78-84] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/personal-edition.md:129-142]
 
 **Skilled bots today.** The computer is a worktree: `isolation: worktree` gives the run its own tree, allocated by sk-git's numbering script under a lock, outside the checkout and the Skilled tree, with shared paths linked rather than installed. Removal records and unlinks links without following them and keeps any tree that is dirty, off its base commit or stashed. The posture matrix refuses before dispatch any isolation and sandbox pair the executor kind cannot honor; native is never admitted. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:3-30] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:3-14]
 
@@ -197,32 +197,32 @@ What to keep without adopting: Kubernetes' digest pinning and verified backup be
 
 ## 17. References
 
-- `specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/routines.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/coworkers.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/personal-edition.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/automatic-learning.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/configuration.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/deployment.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/kubernetes-upgrades.md`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/managed-upgrades.md`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/groups.ts`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/plan.ts`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/auth/roles.ts`
-- `specs/system-skilled-bots/context/OpenBot-main/shared/tool-name.ts`
-- `specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/Cargo.toml`
-- `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md`
-- `specs/system-skilled-bots/context/turnstone-main/docs/governance.md`
-- `specs/system-skilled-bots/context/turnstone-main/docs/memory.md`
-- `specs/system-skilled-bots/context/turnstone-main/docs/console.md`
-- `specs/system-skilled-bots/context/OpenMausBot-main/package.json`
-- `specs/system-skilled-bots/context/OpenMausBot-main/src/state/team-chats.ts`
-- `specs/system-skilled-bots/context/OpenGhost-main/package.json`
-- `specs/system-skilled-bots/context/buzz-main/desktop/package.json`
-- `specs/system-skilled-bots/context/hermes-muse-main/desktop/plugin.js`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/coworkers.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/personal-edition.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/automatic-learning.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/configuration.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/deployment.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/kubernetes-upgrades.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/managed-upgrades.md`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/groups.ts`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/plan.ts`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/auth/roles.ts`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/shared/tool-name.ts`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/Cargo.toml`
+- `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/docs/governance.md`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/docs/memory.md`
+- `specs/system-skilled-bots/context/repositories/turnstone-main/docs/console.md`
+- `specs/system-skilled-bots/context/repositories/OpenMausBot-main/package.json`
+- `specs/system-skilled-bots/context/repositories/OpenMausBot-main/src/state/team-chats.ts`
+- `specs/system-skilled-bots/context/repositories/OpenGhost-main/package.json`
+- `specs/system-skilled-bots/context/repositories/buzz-main/desktop/package.json`
+- `specs/system-skilled-bots/context/repositories/hermes-muse-main/desktop/plugin.js`
 - `.skilled/bin/bots.cjs`
 - `.skilled/skills/system-skilled-bots/runtime/lib/README.md`
 - `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts`

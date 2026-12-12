@@ -1,7 +1,7 @@
 # Iteration 2: Phase 011 messaging channels — adapter depth and child split
 
 ## Focus
-Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels, specs/system-skilled-bots/context/tinychannels-main, specs/system-skilled-bots/context/rakazo-main): Phase 011-messaging-channels: is the adapter architecture, per-channel transport, identity linking, durable queue, approval rendering and conformance test design deep enough to one-shot, and how should it split into children (shared adapter, Telegram, Slack, Signal, WhatsApp)?
+Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels, specs/system-skilled-bots/context/repositories/tinychannels-main, specs/system-skilled-bots/context/repositories/rakazo-main): Phase 011-messaging-channels: is the adapter architecture, per-channel transport, identity linking, durable queue, approval rendering and conformance test design deep enough to one-shot, and how should it split into children (shared adapter, Telegram, Slack, Signal, WhatsApp)?
 
 ## Actions Taken
 1. Read 011's Scope, Files to Change and the full P0/P1 requirement tables (REQ-001 to REQ-023).
@@ -47,8 +47,8 @@ Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/003-openbot-pari
 - specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/plan.md:56-140
 - specs/system-skilled-bots/003-openbot-parity-build/spec.md:143-177
 - specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md (line count comparison)
-- specs/system-skilled-bots/context/tinychannels-main/ (tree listing)
-- specs/system-skilled-bots/context/rakazo-main/ (tree listing)
+- specs/system-skilled-bots/context/repositories/tinychannels-main/ (tree listing)
+- specs/system-skilled-bots/context/repositories/rakazo-main/ (tree listing)
 
 ## Assessment
 - New information ratio: 0.86

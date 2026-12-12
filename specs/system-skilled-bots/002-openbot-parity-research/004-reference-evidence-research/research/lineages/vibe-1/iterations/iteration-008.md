@@ -2,7 +2,7 @@
 
 ## Focus
 
-Net-new capabilities in `context/openhuman-full`'s 21 vendored crates, ranked by value to a small
+Net-new capabilities in `context/repositories/openhuman-full`'s 21 vendored crates, ranked by value to a small
 team. The dispatch names `openhuman-full` as the first-read repo because no earlier run studied it.
 Iteration 3 established that `openhuman-main/vendor/*` is 21 empty directories and that
 `openhuman-full` is the checkout that actually carries the code
@@ -25,24 +25,24 @@ Cross-cutting; affects every phase that cited these repos.
 
 | Repo | Licence | Evidence |
 |---|---|---|
-| `OpenBot-main` | MIT | [SOURCE: specs/system-skilled-bots/context/OpenBot-main/LICENSE:1] |
-| `OpenMausBot-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:2] |
-| `rakazo-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/rakazo-main/LICENSE:1-2] |
-| `openhuman-main` | **GPL-3.0** | [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1-2] |
-| `openhuman-full` | **GPL-3.0** | [SOURCE: specs/system-skilled-bots/context/openhuman-full/LICENSE:1-2] |
-| `OpenGhost-main` | MIT | [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1] |
-| `hermes-muse-main` | MIT | [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1] |
-| `turnstone-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/turnstone-main/LICENSE:1-2] |
-| `buzz-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/buzz-main/LICENSE:1-2] |
-| `tinychannels-main` | **GPL-3.0** | [SOURCE: specs/system-skilled-bots/context/tinychannels-main/LICENSE:1-2] |
+| `OpenBot-main` | MIT | [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1] |
+| `OpenMausBot-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:2] |
+| `rakazo-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1-2] |
+| `openhuman-main` | **GPL-3.0** | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2] |
+| `openhuman-full` | **GPL-3.0** | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/LICENSE:1-2] |
+| `OpenGhost-main` | MIT | [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1] |
+| `hermes-muse-main` | MIT | [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1] |
+| `turnstone-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1-2] |
+| `buzz-main` | Apache-2.0 | [SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1-2] |
+| `tinychannels-main` | **GPL-3.0** | [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/LICENSE:1-2] |
 
 Inside `openhuman-full`, all 21 vendored workspaces declare GPL-3.0 in their own `Cargo.toml`:
 nineteen are `license = "GPL-3.0-only"` and two are `license = "GPL-3.0-or-later"` (`tinyflows`,
-`tinyhumans-sdk`) [SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/Cargo.toml:2]
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyflows/Cargo.toml:2]
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyhumans-sdk/Cargo.toml:2]. Each
+`tinyhumans-sdk`) [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/Cargo.toml:2]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyflows/Cargo.toml:2]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyhumans-sdk/Cargo.toml:2]. Each
 workspace also ships its own `LICENSE` file whose first line is "GNU GENERAL PUBLIC LICENSE"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/LICENSE:1].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/LICENSE:1].
 
 Observed. The consequence is a rule the plan does not state and the three earlier syntheses do not
 carry: **for `openhuman-main`, `openhuman-full` and `tinychannels-main`, read the design and write
@@ -66,26 +66,26 @@ whether an inbound event should reach the agent at all.
 
 `tinyeventqueues` (89,431 lines) is "External event management and queuing: durably queue noisy
 inbound events and filter them the way a person filters noise, before they reach an agent"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:1-2].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:1-2].
 The pipeline is eight named stages:
 
 ```text
 ingress → normalize → gate → coalesce → salience → attention lanes
         → cadence / ingestion budget → dispatch (host callback)
 ```
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:8-11]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:8-11]
 
 and "every ingested event ends in exactly one terminal `Disposition`: delivered, context, digest,
 dead, or dropped with a `Reason`"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:13-15].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:13-15].
 Dedupe is built in: ingesting the same event twice yields `Disposition::Accepted` then
 `Disposition::Duplicate`
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:47-53].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:47-53].
 Storage is behind ports — `Arc<dyn QueueStore>` for work and `Arc<dyn DocumentStore>` for state — and
 time comes from an injectable `Clock` so tests drive it with a `ManualClock`
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:19-23].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:19-23].
 Configuration is two strict JSON files, `queues.json` and `pipeline.json`
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:27-30].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:27-30].
 
 Observed. The transferable idea is the **terminal disposition**. A bot that receives events from
 five transports needs an answer to "what happened to this event" that is not "it went to the agent"
@@ -100,21 +100,21 @@ Net-new. Phase 008 is the vault (where secrets are stored); nothing in the plan 
 leave the machine.
 
 `tinysecurity-egress` is "Native immutable scoped privacy and URL policy"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/lib.rs:1].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/lib.rs:1].
 Two layers:
 
 - **A URL canonicalization guard.** `parse()` rejects input longer than 8192 bytes, any control
   character or whitespace, any backslash, and any authority containing `@` or `%`
-  [SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/url_guard.rs:12-26],
+  [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/url_guard.rs:12-26],
   then validates the port before WHATWG normalization
-  [SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/url_guard.rs:27-40].
+  [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/url_guard.rs:27-40].
   The `@` rejection is the userinfo trick (`https://trusted.com@evil.com`); the `%` rejection is
   percent-encoded hostnames; the whitespace rejection is header injection.
 - **A privacy check.** `check()` rejects a request that carries a `transformation`, whose
   `DataCategory` is `Unknown`, or whose category is not in the policy's allowed set; rejects
   `PrivacyMode::LocalOnly` when the request has no local capability; and rejects
   `PrivacyMode::Sensitive` outright for `Credentials`, `Identifiers` and `OpaqueBrowserTraffic`
-  [SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/privacy.rs:7-30].
+  [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/privacy.rs:7-30].
 
 Observed. The design decision worth mirroring is that the *caller declares a data category* and the
 policy decides, rather than the policy inspecting the payload. `Unknown` is rejected rather than
@@ -128,20 +128,20 @@ Net-new. Phase 008 stores secrets; nothing scans text on the way out, and nothin
 definition for injected instructions.
 
 `tinysecurity-redact` is "Bounded native secret/identifier redaction and contextual intent scanning"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:1].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:1].
 Four bounds are constants: `MAX_INPUT = 65_536`, `MAX_OUTPUT = 131_072`, `MAX_DEPTH = 32`, and
-`MARKER = "[REDACTED]"` [SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:28-31].
+`MARKER = "[REDACTED]"` [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:28-31].
 The result type is `Sanitized<T>`, documented as "A JSON value after content sanitation, paired with
 a content-free change tally"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:33-35].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:33-35].
 The API surface includes `ScanPromptRequest`, `ScanPromptScoredRequest2` and
 `ScanToolDefinitionRequest`
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:23-26],
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:23-26],
 and the crate has separate `prompt.rs`, `score.rs`, `structured.rs` and `extended.rs` modules
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:16-20].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:16-20].
 The doc comment is explicit about what it does *not* do: "no network I/O, authorization, protocol
 sanitation or skill-package scanning"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:3-4].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:3-4].
 
 Observed. Three things to mirror. First, **the bounds are constants, not configuration** — a
 redactor with a configurable input limit is a redactor someone will raise. Second, **the change tally
@@ -157,11 +157,11 @@ Net-new. Phase 005 is memory; nothing in the plan compresses context to fit a bu
 `tinyjuice` (636,193 lines, the largest vendored crate) is "Pluggable token compression for OpenHuman
 and other Rust hosts. TinyJuice owns the reusable TokenJuice compression engine. Hosts provide
 configuration mapping, optional ML callbacks, savings attribution, and their own…"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyjuice/crates/tinyjuice/src/lib.rs:1-4].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyjuice/crates/tinyjuice/src/lib.rs:1-4].
 It ships as a loadable module: "The published `tinyjuice` crate stays bus-agnostic. This private
 workspace crate is the separately shipped native module that keeps the compression engine and its
 dependency tree out of an embedding host"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyjuice/crates/tinyjuice-module/src/lib.rs:1-4].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyjuice/crates/tinyjuice-module/src/lib.rs:1-4].
 
 Observed. The architectural decision is the finding: compression is a *separate process or module*
 with a narrow contract, not a function called inside the agent loop. That is what lets it be
@@ -175,10 +175,10 @@ Net-new. No phase covers voice.
 
 `tinyvoice` (567,904 lines) has four member crates: `tinyvoice`, `tinyvoice-bus`,
 `tinyvoice-hotkey-win` and `tinyvoice-module`
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyvoice/crates/tinyvoice-module/src/lib.rs:1-5].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyvoice/crates/tinyvoice-module/src/lib.rs:1-5].
 The module crate is a loadable `TinyBus` adapter whose "`cdylib` output is the target-specific binary
 distributed in GitHub releases"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyvoice/crates/tinyvoice-module/src/lib.rs:3-5].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyvoice/crates/tinyvoice-module/src/lib.rs:3-5].
 The existence of a `tinyvoice-hotkey-win` crate is the design signal: the push-to-talk key is
 platform-specific and is isolated in its own crate rather than branched inside the engine.
 
@@ -193,7 +193,7 @@ Net-new. No phase produces a document.
 `tinydocs` (83,976 lines) is "Agent-friendly document synthesis and text extraction in Rust.
 `tinydocs` turns a typed, validated document spec into real office-format bytes. It is built for
 hosts that let a language model produce documents"
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinydocs/crates/tinydocs/src/lib.rs:1-4].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinydocs/crates/tinydocs/src/lib.rs:1-4].
 
 Observed. The design decision is the split: the model produces a *typed, validated spec*, and a
 deterministic renderer turns it into bytes. The model never emits the file format. That is the same
@@ -254,16 +254,16 @@ below rank 4 is either already covered by a phase or by a §13 skip row, or is a
 ## Sources Consulted
 
 - `specs/system-skilled-bots/context/{OpenBot-main,OpenMausBot-main,rakazo-main,openhuman-main,openhuman-full,OpenGhost-main,hermes-muse-main,turnstone-main,buzz-main,tinychannels-main}/LICENSE`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/*/Cargo.toml` (21 workspaces)
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:1-60`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/{lib.rs,url_guard.rs,privacy.rs}`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:1-35`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyjuice/crates/{tinyjuice,tinyjuice-module}/src/lib.rs`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyvoice/crates/tinyvoice-module/src/lib.rs`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinydocs/crates/tinydocs/src/lib.rs`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinystoragedrivers/crates/tinystoragedrivers-fence/src/lib.rs`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinyconnectors/crates/tinyconnectors-sync/src/lib.rs`
-- `specs/system-skilled-bots/context/openhuman-full/vendor/tinycomputer/crates/tinycomputer-accessibility/src/lib.rs`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/*/Cargo.toml` (21 workspaces)
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:1-60`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/{lib.rs,url_guard.rs,privacy.rs}`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:1-35`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyjuice/crates/{tinyjuice,tinyjuice-module}/src/lib.rs`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyvoice/crates/tinyvoice-module/src/lib.rs`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinydocs/crates/tinydocs/src/lib.rs`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinystoragedrivers/crates/tinystoragedrivers-fence/src/lib.rs`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyconnectors/crates/tinyconnectors-sync/src/lib.rs`
+- `specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinycomputer/crates/tinycomputer-accessibility/src/lib.rs`
 - `specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md` (section 13 skip list)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/lineages/vibe-1/iterations/iteration-003.md`
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/lineages/vibe-1/steer.md` (absent)

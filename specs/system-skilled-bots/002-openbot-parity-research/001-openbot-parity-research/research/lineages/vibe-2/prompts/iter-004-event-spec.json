@@ -11,16 +11,16 @@
   ],
   "toolsUsed": ["Read", "Grep", "Bash"],
   "sourcesQueried": [
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:352",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:360",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:381",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:386",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:401",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:420",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:435",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:461",
-    "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:470",
-    "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:352",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:360",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:381",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:386",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:401",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:420",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:435",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:461",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:470",
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
   ],
   "edgeCase": "missing-dependency"
 }

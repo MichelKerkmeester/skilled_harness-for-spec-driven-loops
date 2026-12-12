@@ -20,7 +20,7 @@
     ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:299",
     ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:307",
     ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:313",
-    "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+    "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
   ],
   "edgeCase": "ambiguous-input"
 }

@@ -31,7 +31,7 @@ Reading the 003 plan's own licence machinery shows that framing was wrong in thr
 
 **What is actually missing.** Three things, and they are narrower than iteration 8 claimed:
 
-1. **The 001 synthesis's licence table omits tinychannels.** It reads: "OpenBot, OpenGhost and hermes-muse are MIT. OpenMausBot (except `enterprise/`), rakazo, turnstone and buzz are Apache-2.0. openhuman is GPL-3.0 and is design-only" [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:120]. Ten repos are named in the research topic; nine appear in that sentence. tinychannels is GPL-3.0 [SOURCE: specs/system-skilled-bots/context/tinychannels-main/LICENSE:1-2] and is absent.
+1. **The 001 synthesis's licence table omits tinychannels.** It reads: "OpenBot, OpenGhost and hermes-muse are MIT. OpenMausBot (except `enterprise/`), rakazo, turnstone and buzz are Apache-2.0. openhuman is GPL-3.0 and is design-only" [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:120]. Ten repos are named in the research topic; nine appear in that sentence. tinychannels is GPL-3.0 [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/LICENSE:1-2] and is absent.
 2. **The GPL knowledge does not reach phase 011.** Phase 011's reference repo *is* tinychannels, and the clean-room rule lives only in phase 003's research and plan. A worker briefed on 011 has no statement that its primary reference is GPL.
 3. **`THIRD_PARTY_NOTICES.md` does not exist.** AC-006 requires it to name both lifted OpenBot files with the MIT licence and copyright line [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/acceptance-criteria.md:61], and AC-010 requires a `## 010-conversations` section naming turnstone's Apache-2.0 licence and a statement of changes [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/acceptance-criteria.md:62]. Both are marked "Unmet", and the file is not present at `.skilled/skills/system-skilled-bots/THIRD_PARTY_NOTICES.md`.
 
@@ -61,15 +61,15 @@ with attribution; "mirror" means read the design and write your own.
 | 014-skilled-and-doc-alignment | turnstone `lint_hypothesis.py`; hermes-muse `check_callers.py`; buzz `check-postgres-test-discovery.py` | Apache-2.0; MIT; Apache-2.0 | Lift | Per-source notice |
 | 015-deep-review | buzz `TESTING.md` review-proven standards; OpenMausBot `evals/README.md` current pins | Apache-2.0; Apache-2.0 | Lift | Apache-2.0 + statement of changes |
 
-Sources for the licence column: [SOURCE: specs/system-skilled-bots/context/OpenBot-main/LICENSE:1]
-[SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:2]
-[SOURCE: specs/system-skilled-bots/context/rakazo-main/LICENSE:1-2]
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1-2]
-[SOURCE: specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1]
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1]
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/LICENSE:1-2]
-[SOURCE: specs/system-skilled-bots/context/buzz-main/LICENSE:1-2]
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/LICENSE:1-2].
+Sources for the licence column: [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:2]
+[SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1-2]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1]
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1]
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1-2]
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1-2]
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/LICENSE:1-2].
 
 Observed. Five of fourteen phases have a GPL-3.0 reference among their sources (003, 004, 005, 009,
 011), and two of those — 003 and 011 — have it as the *primary* reference. The plan's clean-room rule

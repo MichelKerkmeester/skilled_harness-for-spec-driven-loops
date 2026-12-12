@@ -257,10 +257,10 @@ Reference evidence for the OpenBot parity build of skilled bots. Two deliverable
 - Why blocked: Repeated iteration evidence ruled this direction out.
 - Do NOT retry: `openhuman-full/vendor/tinyconnectors` was in the node scope but not opened: the iteration budget went to tinychannels, which is the only repo holding all four transports. Carried to the net-new iteration rather than promoted to Exhausted Approaches.
 
-### `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value. -- BLOCKED (iteration 9, 1 attempts)
-- What was tried: `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value.
+### `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value. -- BLOCKED (iteration 9, 1 attempts)
+- What was tried: `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value.
 - Why blocked: Repeated iteration evidence ruled this direction out.
-- Do NOT retry: `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value.
+- Do NOT retry: `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value.
 
 ### 010's transcript envelope and message-record rules are entirely packet-internal (`contracts/records.md` section 10, `contracts/cli-json.md` section 3.1), so there is no reference to compare them with; the only reference-side transcript facts are the shared-transcript attribution and the handoff rule. -- BLOCKED (iteration 7, 1 attempts)
 - What was tried: 010's transcript envelope and message-record rules are entirely packet-internal (`contracts/records.md` section 10, `contracts/cli-json.md` section 3.1), so there is no reference to compare them with; the only reference-side transcript facts are the shared-transcript attribution and the handoff rule.
@@ -395,7 +395,7 @@ Reference evidence for the OpenBot parity build of skilled bots. Two deliverable
 - **Ranking only the five crates the topic names.** The measurement in finding 1 makes that set the smallest end of the tree; the ranking above covers all twenty-one. (iteration 9)
 - **Reading `tinyartifacts`.** The directory is `tiny-artifacts` and the crate is 6,720 lines; its value is below the resolution of this ranking. (iteration 9)
 - **Reading `tinycomputer` and `tinyvoice`.** Both are excluded surfaces in the parity synthesis, and their sizes settle the ranking without reading them. (iteration 9)
-- `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value. (iteration 9)
+- `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value. (iteration 9)
 - No crate in the tree is permissively licensed; the licence check is one file for all twenty-one. (iteration 9)
 - **`buzz`'s admin surface, `rakazo`'s auth and DB, `OpenMausBot`'s relay and devices.** Every one is named in the parity synthesis's skip list, and their sizes are platform-sized. (iteration 10)
 - **Re-reading `hermes-muse`'s skills folder.** It is a companion's prompt skills, which the plan already handles as skill bodies. (iteration 10)
@@ -430,7 +430,7 @@ Reference evidence for the OpenBot parity build of skilled bots. Two deliverable
 
 <!-- ANCHOR:next-focus -->
 ## 11. NEXT FOCUS
-Frontier node F-2-006 (depth 2, scope specs/system-skilled-bots/context/tinychannels-main/src/providers/whatsapp/api.rs, specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/api.rs, specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue): Which transports can prove a send never left (NotSent reconciliation) from their own error shape, and which must treat every ambiguous result as unknown?
+Frontier node F-2-006 (depth 2, scope specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/whatsapp/api.rs, specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/api.rs, specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue): Which transports can prove a send never left (NotSent reconciliation) from their own error shape, and which must treat every ambiguous result as unknown?
 
 <!-- /ANCHOR:next-focus -->
 

@@ -44,7 +44,7 @@ This is **Phase 16.1** of the OpenBot parity build: the first of two research ch
 
 **Dependencies**:
 - Phase 015 has merged into `system-skilled-bots`, its findings registry reads `0 0` for P0 and P1 and its strict validation passes.
-- The OpenBot source is linked at `specs/system-skilled-bots/context/OpenBot-main`.
+- The OpenBot source is linked at `specs/system-skilled-bots/context/repositories/OpenBot-main`.
 - The top orchestrator's session can start a `cli-claude-code` lineage on `claude-fable-5-2` at `medium`, which T002 probes.
 - `vibe` 3.1.2 is on PATH with the Vibe sign-in key in the keychain, which T005 checks.
 
@@ -86,7 +86,7 @@ No research has run yet, and 015's registry does not exist on this branch, so th
 
 ### In Scope
 - Run one `/deep:research:auto` with the exact command in `plan.md` section 3: an expansive fan-out with two lineages, `fable` on `cli-claude-code` with model `claude-fable-5-2` at effort `medium` for 5 iterations and `vibe` on `cli-mistral-vibe` with model `deepseek-flash` at its fixed max for 10 iterations, stop policy `max-iterations`.
-- Read three sources. The first is the OpenBot source in `specs/system-skilled-bots/context/OpenBot-main`, for gaps still open after the build. The second is web search on comparable bot, agent-scheduler and terminal UI tools. The third is the 013 run results with the 015 review findings, for friction the operator met.
+- Read three sources. The first is the OpenBot source in `specs/system-skilled-bots/context/repositories/OpenBot-main`, for gaps still open after the build. The second is web search on comparable bot, agent-scheduler and terminal UI tools. The third is the 013 run results with the 015 review findings, for friction the operator met.
 - Rank every improvement opportunity found by value against cost in one table in `research/research.md`, each row with evidence and a phase-shaped plan seed.
 - Record the fifteen iterations in the lineages' state under `research/lineages/` and in the merged registry.
 

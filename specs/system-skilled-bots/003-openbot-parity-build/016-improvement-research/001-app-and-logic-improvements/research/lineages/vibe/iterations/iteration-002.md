@@ -11,8 +11,8 @@ Frontier node F-1-004. The iteration asked where the skilled bots approvals, nee
 5. Read `activity.ts` for the group vocabulary, then checked the 013 verdict rows for the activity and answer scenarios to confirm the current behaviour is intended.
 
 ## Findings
-1. Rungs 2 to 4 of the approval ladder are unimplemented: `NOT_IMPLEMENTED_RUNGS` names `rule`, `auto-review` and `extra-vigilant`, and `decideApproval` can only return `kind` or the `bot` fallback, so a bot cannot be told to ask only under a rule or under extra vigilance. OpenBot's ladder has all four rungs. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:33] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5]
-2. There is no standing-allow store: `SCOPES` is `once` and `deny` only, and `UNSUPPORTED_SCOPES` names `always` and `conversation`, so the CLI refuses `--scope always` as `grant-scope-unsupported`. OpenBot's "Always allow here" saves a rule the operator can later remove, so the skilled bots operator re-answers the same kind of question on every run. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:46] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20]
+1. Rungs 2 to 4 of the approval ladder are unimplemented: `NOT_IMPLEMENTED_RUNGS` names `rule`, `auto-review` and `extra-vigilant`, and `decideApproval` can only return `kind` or the `bot` fallback, so a bot cannot be told to ask only under a rule or under extra vigilance. OpenBot's ladder has all four rungs. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:33] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5]
+2. There is no standing-allow store: `SCOPES` is `once` and `deny` only, and `UNSUPPORTED_SCOPES` names `always` and `conversation`, so the CLI refuses `--scope always` as `grant-scope-unsupported`. OpenBot's "Always allow here" saves a rule the operator can later remove, so the skilled bots operator re-answers the same kind of question on every run. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts:46] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20]
 3. Expiry is silent and one-way: `needsYouState` derives `expired` from the clock alone, and an expired item holds nothing, so a parked run whose question lapsed is never resumed and the operator receives no signal that the question expired. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:276] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403]
 4. One unreadable item file holds every bot in the identity: `holdForBot` returns `{ kind: 'unlistable' }` as soon as the needs-you folder cannot be listed, so a single damaged file stops every bot and the operator gets no per-bot diagnosis of which file to repair. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448]
 5. The activity feed carries no age or expiry signal: `ACTIVITY_GROUPS` is needs_you, working, scheduled, done, stopped, failed and recurring, with no ordering by how long an item has waited and no expired group, so the operator cannot triage by staleness. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27]
@@ -42,8 +42,8 @@ Frontier node F-1-004. The iteration asked where the skilled bots approvals, nee
 - `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:403`
 - `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:448`
 - `.skilled/skills/system-skilled-bots/runtime/lib/activity.ts:27`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:20`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:20`
 - `specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/scratch/verdicts-activity-screen.csv:3`
 
 ## Assessment

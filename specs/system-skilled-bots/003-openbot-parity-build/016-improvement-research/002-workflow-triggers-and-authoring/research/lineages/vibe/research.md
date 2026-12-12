@@ -254,7 +254,7 @@ Two questions were deferred rather than answered, and both are recorded in the i
 ## 13. Risks & Caveats
 
 - **Two web claims rest on secondary sources.** The GitHub ten-second timeout, no-retry and three-day redelivery facts come from a third-party guide that states it checked the docs on 2026-09-27, and the Zapier polling minutes come from a beginner's guide rather than Zapier's pricing page. The shape of both claims is safe; the exact numbers should be re-checked before either reaches a plan seed.
-- **The OpenBot snapshot has no backend package.** Its trigger models (`goalTrigger`, `goalTriggerKind`, `goalTriggerFilter`, `webhookTriggerConfig`, `emailTriggerConfig`) are generated API types only, so no signature-verification code was available to compare. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9]
+- **The OpenBot snapshot has no backend package.** Its trigger models (`goalTrigger`, `goalTriggerKind`, `goalTriggerFilter`, `webhookTriggerConfig`, `emailTriggerConfig`) are generated API types only, so no signature-verification code was available to compare. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9]
 - **The Value and Cost columns are this research's judgement.** The repo has no scoring rubric, so the calibration in section 11 is an inference defended in the Evidence cell rather than a rule cited from a file.
 - **The frontier was exhausted at the node cap.** Seven nodes were admitted and eight proposals were pruned, so iterations 8 to 15 broadened the angle rather than deepening a node. A run with a higher node cap would likely find more in the authoring and doctor areas.
 - **One finding was corrected mid-run.** Iteration 10's claim that a second start is silently inert was wrong; iteration 13 found the invariant that refuses it. Any downstream reader of iteration 10 alone would carry the error.
@@ -322,11 +322,11 @@ The ratio never fell below the 0.05 threshold, so convergence was never the reas
 
 ### OpenBot
 
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9`
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:11`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerKind.ts:9`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:9`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/webhookTriggerConfig.ts:9`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/emailTriggerConfig.ts:9`
 
 ### Web
 

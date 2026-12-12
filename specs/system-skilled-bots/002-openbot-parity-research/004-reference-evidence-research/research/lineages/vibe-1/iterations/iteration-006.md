@@ -2,7 +2,7 @@
 
 ## Focus
 
-Phase `011-messaging-channels` against `context/tinychannels-main`. The 003 synthesis already
+Phase `011-messaging-channels` against `context/repositories/tinychannels-main`. The 003 synthesis already
 names four reference files to study for this phase and records nine gaps
 [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/research.md:011-messaging-channels]. This iteration does not restate those gaps. It reads the four named files and
 extracts the *mechanisms* the plan has no counterpart for: how a capability declaration is made
@@ -19,17 +19,17 @@ among the sources as absent.
 Phase 011's `declaredCapabilities` has no vocabulary and no per-transport matrix — already recorded
 as 003 gap 2 [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/research.md:011-messaging-channels]. What the synthesis does not carry is the *rule* that makes a declaration
 mean anything. `check_feature` is documented as "Run one honesty and wire-behavior check"
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:373-377]
-and branches on `feature.declared(&fixture.capabilities())` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:391].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:373-377]
+and branches on `feature.declared(&fixture.capabilities())` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:391].
 
 - **Undeclared** must produce an explicit unsupported result: `error.unsupported && !error.retryable
   && !error.sent_before_error && error.continuation_message_ids.is_empty() &&
   error.partial_overflow.is_none()`, and for the `Ok(Some(outcome))` shape the receipt must also be
   empty — `platform_message_ids.is_empty() && primary_platform_message_id.is_none() &&
-  parts.is_empty()` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:395-415].
-  A bare `Ok(None)` is explicitly *not* acceptable [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:414].
+  parts.is_empty()` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:395-415].
+  A bare `Ok(None)` is explicitly *not* acceptable [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:414].
 - **Undeclared must not reach the provider at all**: `if !observations.is_empty() { return Err("undeclared {feature:?} reached the mock platform") }`
-  [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:421-423].
+  [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:421-423].
   The fixture clears observations before the exercise [SOURCE: specs/system-skilled-bots/context/tinychannels-conformance/src/lib.rs:390], so the assertion is exact.
 - **Declared** must succeed: `result.map_err(|error| format!("declared {feature:?} failed: {}", error.message))?`
   [SOURCE: specs/system-skilled-bots/context/tinychannels-conformance/src/lib.rs:427-428].
@@ -43,7 +43,7 @@ rules should take, and the two-way split is the part the plan lacks.
 
 003 gap 2 points at `capabilities.rs:164` for "the capability vocabulary" but does not state its
 shape. `ChannelCapabilities` is 17 fields
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:164-184]:
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:164-184]:
 `version: u32`, six flat booleans (`remote_control`, `chat_approvals`, `progressive_edits`,
 `streaming_reply_pipeline`, `history_key_ignores_thread`, `reactions`), eight typed sub-records
 (`content`, `voice_in`, `voice_out`, `events`, `addressing`, `actions`, `text`, `delivery`), one
@@ -51,8 +51,8 @@ shape. `ChannelCapabilities` is 17 fields
 
 Three details matter more than the field list:
 
-- `pub const VERSION: u32 = 2` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:187] — the record is versioned, so a consumer can tell an old adapter's record from a new one. The struct is described as "Canonical capability descriptor shared by module, host and relay v2" [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:161].
-- `unknown()` is documented as "Conservative facts for an unconfigured or unknown channel instance" [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:189-190] — the default is *pessimistic*, not optimistic. An adapter that has not been configured claims nothing.
+- `pub const VERSION: u32 = 2` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:187] — the record is versioned, so a consumer can tell an old adapter's record from a new one. The struct is described as "Canonical capability descriptor shared by module, host and relay v2" [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:161].
+- `unknown()` is documented as "Conservative facts for an unconfigured or unknown channel instance" [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:189-190] — the default is *pessimistic*, not optimistic. An adapter that has not been configured claims nothing.
 - `extensions` is the escape hatch: a provider-specific capability goes in a free-form map rather than forcing a schema change for one transport.
 
 Observed. Phase 011's capability table should be a versioned record with a pessimistic default and
@@ -61,10 +61,10 @@ an extensions map, not a flat list of booleans.
 ### F-6-3 — Account health is data on the capability record, not a send-time failure
 
 `AccountCapabilities` is a separate seven-field record
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:148-159]:
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:148-159]:
 `linked`, `configured`, `enabled`, `healthy`, `reconnecting` (all `Option<bool>`), `health:
 Option<String>`, `proactive_target: Option<String>`. It is embedded in `ChannelCapabilities` as the
-`account` field [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:182].
+`account` field [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:182].
 
 Observed. This is the missing half of 003 gap 6 ("operator prerequisites are a risk table, not a
 runbook"). The reference does not document prerequisites in prose — it puts them on the capability
@@ -78,7 +78,7 @@ go, which is the prerequisite a proactive send actually needs.
 
 003 gap 3 records that "the reference makes it an adapter policy [SOURCE: .../adapter.rs:66-68]"
 but not what the policy can say. `ChannelReceiveAckPolicy` has four variants
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:16-22]:
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:16-22]:
 `AfterReceiveRecord` (the `#[default]`), `AfterAgentDispatch`, `AfterDurableSend`, `Manual`.
 
 Observed. The four positions are the four defensible answers to "when do I tell the platform I have
@@ -92,9 +92,9 @@ choice per adapter, with the default named.
 
 The plan has retry but no failure classification. The reference has three pieces:
 
-- A fixed backoff ladder: `const BACKOFF_MS: [u64; 5] = [0, 5_000, 25_000, 120_000, 600_000]` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:11], read by `compute_backoff_ms(retry_count)` which falls back to `600_000` past the end of the array [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:24-30]. So: immediate, 5s, 25s, 2min, 10min, then 10min forever.
-- A cap: `pub const MAX_RETRIES: u32 = 5` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/types.rs:11], tested by `exceeded_max_retries` as `entry.retry_count >= MAX_RETRIES` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:143-145].
-- A permanent-error classifier: eight literal patterns — `"no conversation reference found"`, `"chat not found"`, `"user not found"`, `"bot was blocked by the user"`, `"forbidden: bot was kicked"`, `"chat_id is empty"`, `"recipient is not a valid"`, `"outbound not configured for channel"` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:13-22] — plus three substring heuristics (`"bot"`+`"not"`+`"member"`, `"ambiguous "`+`" recipient"`, `"user "`+`" not in room"`) [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:33-47]. `is_permanent_delivery_error` lowercases the message and matches on substrings.
+- A fixed backoff ladder: `const BACKOFF_MS: [u64; 5] = [0, 5_000, 25_000, 120_000, 600_000]` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:11], read by `compute_backoff_ms(retry_count)` which falls back to `600_000` past the end of the array [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:24-30]. So: immediate, 5s, 25s, 2min, 10min, then 10min forever.
+- A cap: `pub const MAX_RETRIES: u32 = 5` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/types.rs:11], tested by `exceeded_max_retries` as `entry.retry_count >= MAX_RETRIES` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:143-145].
+- A permanent-error classifier: eight literal patterns — `"no conversation reference found"`, `"chat not found"`, `"user not found"`, `"bot was blocked by the user"`, `"forbidden: bot was kicked"`, `"chat_id is empty"`, `"recipient is not a valid"`, `"outbound not configured for channel"` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:13-22] — plus three substring heuristics (`"bot"`+`"not"`+`"member"`, `"ambiguous "`+`" recipient"`, `"user "`+`" not in room"`) [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:33-47]. `is_permanent_delivery_error` lowercases the message and matches on substrings.
 
 Observed. The classifier is the finding. Without it, "chat not found" burns five attempts over
 twelve minutes and then reports a timeout, when the truth is that the chat is gone and no retry will
@@ -105,19 +105,19 @@ typed error taxonomy that requires every transport to be refactored.
 ### F-6-6 — Durability is negotiated down and the loss is reported, not failed
 
 `DeliveryDurability` has three values — `Required`, `BestEffort` (the `#[default]`), `Disabled`
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/intent.rs:15-20].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/intent.rs:15-20].
 `negotiate_delivery_durability(requested, required, supported)` computes `missing_capabilities` as
 every capability that is required but not supported, then returns
 `durability: if missing_capabilities.is_empty() { requested } else { DeliveryDurability::BestEffort }`
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:110-141]. The
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:110-141]. The
 result type carries both halves: `DurabilityNegotiation { durability, missing_capabilities }`
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/types.rs:134-137].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/types.rs:134-137].
 
 The requirements are derived from the payload, not declared by the caller:
 `required_durable_final_capabilities` maps `Text` → `Text`, `Media|Voice|Files` → `Media`, `Poll` →
 `Poll`, `PresentationBlocks|NativeChannelData|Parts` → `Payload`, and adds `ReplyTo` when
 `reply_to_id.is_some()` and `Thread` when `thread_id.is_some()`
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:148-176].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:148-176].
 
 Observed. Two things the plan lacks. First, the requirement set is *derived from the message shape*,
 so a caller cannot forget to declare that a threaded reply needs thread support. Second, a transport
@@ -129,7 +129,7 @@ or errors, which turns a degraded-but-useful send into a failure.
 
 `push_ingress` is an additive interface: its default implementation returns an explicit unsupported
 result, which the doc comment says preserves "envelope-only sinks"
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:30-40].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:30-40].
 The same pattern appears in `declared_capabilities()`, whose default is deliberately conservative —
 `ChannelCapabilities::unknown()` plus text outbound plus `send` — "so older adapters do not
 accidentally claim operations they have not implemented"
@@ -161,13 +161,13 @@ an adapter that has not been updated.
 
 ## Sources Consulted
 
-- `specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:373-430`
-- `specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:148-190`
-- `specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/adapter.rs:16-22`
-- `specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/intent.rs:15-20`
-- `specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:30-68`
-- `specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:11-176`
-- `specs/system-skilled-bots/context/tinychannels-main/src/delivery/types.rs:11,134-137`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:373-430`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:148-190`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/adapter.rs:16-22`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/intent.rs:15-20`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:30-68`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:11-176`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/types.rs:11,134-137`
 - `specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/research.md` (phase 011 section)
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/lineages/vibe-1/steer.md` (absent)
 

@@ -494,7 +494,7 @@ None
 
 ### Bounded Context Snapshot
 
-- Source pointers: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md (eight-part frame), OpenBot-main/docs/automatic-learning.md (memory and skills), hermes-muse-main/skills, openhuman-main, OpenGhost-main, .skilled/skills/system-skilled-bots/ (BOT.md, bots CLI, triggers, needs-you, worktrees, status index).
+- Source pointers: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md (eight-part frame), OpenBot-main/docs/automatic-learning.md (memory and skills), hermes-muse-main/skills, openhuman-main, OpenGhost-main, .skilled/skills/system-skilled-bots/ (BOT.md, bots CLI, triggers, needs-you, worktrees, status index).
 - Reuse candidates: OpenBot memory/skill stores, hermes-muse skill format, openhuman and OpenGhost memory layouts, Skilled skills and the spec-kit.
 - Integration points: .skilled/skills/system-skilled-bots/, .skilled/bin/bots.cjs, .skilled/skills/ skill discovery.
 - Constraints and risks: reference repos are read-only; every claim needs a [SOURCE: path:line] citation; the packet ends at a recommendation.

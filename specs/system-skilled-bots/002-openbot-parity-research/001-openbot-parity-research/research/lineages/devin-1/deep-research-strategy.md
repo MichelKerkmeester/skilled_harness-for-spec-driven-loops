@@ -564,7 +564,7 @@ Cite every claim with `[SOURCE: path:line]`. End with a ranked build order a fir
 
 ### Bounded Context Snapshot
 
-- Source pointers: `specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md` (eight-part frame), `OpenBot-main/docs/approvals.md`, `OpenBot-main/docs/routines.md`, `OpenBot-main/docs/coworkers.md`, `OpenBot-main/docs/personal-edition.md`, `OpenBot-main/desktop/` (Tauri shell), `OpenBot-main/app/` (web app), `.skilled/bin/bots.cjs` (bots CLI), `.skilled/skills/system-skilled-bots/runtime/lib/` (queue, needs-you, status index), `.skilled/skills/system-skilled-bots/*/` (author/run/schedule/status mode packets).
+- Source pointers: `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md` (eight-part frame), `OpenBot-main/docs/approvals.md`, `OpenBot-main/docs/routines.md`, `OpenBot-main/docs/coworkers.md`, `OpenBot-main/docs/personal-edition.md`, `OpenBot-main/desktop/` (Tauri shell), `OpenBot-main/app/` (web app), `.skilled/bin/bots.cjs` (bots CLI), `.skilled/skills/system-skilled-bots/runtime/lib/` (queue, needs-you, status index), `.skilled/skills/system-skilled-bots/*/` (author/run/schedule/status mode packets).
 - Reuse candidates: OpenBot Tauri desktop shell and web app conversation surfaces; other repos' TUI implementations; existing Skilled skills, spec-kit and MCP/Code Mode connectors.
 - Integration points: bots CLI subcommands, BOT.md frontmatter, trigger adapters (manual, queue, git-hook, launchd), needs-you items, worktree isolation, desktop delivery, status index.
 - Constraints and risks: all eight reference repos are read-only; every claim needs a `[SOURCE: path:line]` citation; small-team scope excludes enterprise, multi-tenant, Kubernetes, managed-upgrade and mobile work.

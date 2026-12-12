@@ -21,23 +21,23 @@ RQ2: read the ten context repos under `specs/system-skilled-bots/context` and th
 
 ## Findings
 
-1. `openhuman-tui` is the only context repo with a ratatui terminal app, and its theme is a four-variant enum: `pub enum Theme { System, Dark, Light, Mono }` at `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:5`, with `Theme::ALL: [Self; 4]` at `:27`, `name()` at `:28` and `palette()` at `:36`. That is the same four-palette shape child 020.005 TX-17 owns, already built in a ratatui crate. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:5]
+1. `openhuman-tui` is the only context repo with a ratatui terminal app, and its theme is a four-variant enum: `pub enum Theme { System, Dark, Light, Mono }` at `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:5`, with `Theme::ALL: [Self; 4]` at `:27`, `name()` at `:28` and `palette()` at `:36`. That is the same four-palette shape child 020.005 TX-17 owns, already built in a ratatui crate. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:5]
 
-2. `openhuman-tui`'s `Palette` is nine semantic slots, not per-widget colours: `background`, `surface`, `text`, `muted`, `border`, `accent`, `success`, `warning`, `error` at `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:14-24`. Every widget reads a role, never a literal. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:14]
+2. `openhuman-tui`'s `Palette` is nine semantic slots, not per-widget colours: `background`, `surface`, `text`, `muted`, `border`, `accent`, `success`, `warning`, `error` at `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:14-24`. Every widget reads a role, never a literal. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:14]
 
-3. `openhuman-tui`'s folder layout is flat modules plus two subdirectories and co-located test files: 44 `.rs` files directly in `src/`, a `src/render/` holding `overlay.rs` and `views.rs`, a `src/app/` directory, and a `_tests.rs` sibling for each module (`render.rs` with `render_tests.rs`, `theme.rs` with no test file, `composer.rs` with `composer_tests.rs`). [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:1]
+3. `openhuman-tui`'s folder layout is flat modules plus two subdirectories and co-located test files: 44 `.rs` files directly in `src/`, a `src/render/` holding `overlay.rs` and `views.rs`, a `src/app/` directory, and a `_tests.rs` sibling for each module (`render.rs` with `render_tests.rs`, `theme.rs` with no test file, `composer.rs` with `composer_tests.rs`). [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:1]
 
-4. `openhuman-tui`'s `draw` takes `(&mut Frame, &TranscriptState, &mut UiState)` at `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:22`, reads `ui.theme.palette()` at `:24`, clears `ui.hits` at `:25`, paints one full-area background block at `:26-29`, and applies the same 24x8 minimum at `:30` that our crate uses. Its module doc says "each frame owns its cell-based input targets", so hit rectangles are rebuilt per frame rather than stored in a component. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:22]
+4. `openhuman-tui`'s `draw` takes `(&mut Frame, &TranscriptState, &mut UiState)` at `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:22`, reads `ui.theme.palette()` at `:24`, clears `ui.hits` at `:25`, paints one full-area background block at `:26-29`, and applies the same 24x8 minimum at `:30` that our crate uses. Its module doc says "each frame owns its cell-based input targets", so hit rectangles are rebuilt per frame rather than stored in a component. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:22]
 
-5. `orca-main` keeps its styleguide as a folder of focused documents rather than one file: `docs/styleguide/color.md`, `components.md`, `native-chat.md`, `ux-review-rubric.md`, `ux-rules.md`, with `docs/STYLEGUIDE.md` as the index whose sections are Tokens, Color, Typography, Radius and elevation, Components, UX rules, Cross-platform, When this guide is silent. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:21]
+5. `orca-main` keeps its styleguide as a folder of focused documents rather than one file: `docs/styleguide/color.md`, `components.md`, `native-chat.md`, `ux-review-rubric.md`, `ux-rules.md`, with `docs/STYLEGUIDE.md` as the index whose sections are Tokens, Color, Typography, Radius and elevation, Components, UX rules, Cross-platform, When this guide is silent. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:21]
 
-6. `orca-main`'s token reference is a generated table with four columns, `Token | Paints | Required | When omitted`, and every optional token names its fallback chain, for example `--muted-foreground` falls back to `--foreground` mixed 70% into `--background`. The file header says it is generated from `src/shared/plugins` and must not be edited. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/reference/plugin-theme-tokens.md:1]
+6. `orca-main`'s token reference is a generated table with four columns, `Token | Paints | Required | When omitted`, and every optional token names its fallback chain, for example `--muted-foreground` falls back to `--foreground` mixed 70% into `--background`. The file header says it is generated from `src/shared/plugins` and must not be edited. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/reference/plugin-theme-tokens.md:1]
 
-7. `orca-main`'s `components.json` is a shadcn web config, not a terminal component registry: `"style": "new-york-v4"`, `"tailwind": { "cssVariables": true }`, and aliases for `components`, `ui`, `lib`, `hooks`. Its component library is React and does not carry over. [SOURCE: specs/system-skilled-bots/context/orca-main/components.json:1]
+7. `orca-main`'s `components.json` is a shadcn web config, not a terminal component registry: `"style": "new-york-v4"`, `"tailwind": { "cssVariables": true }`, and aliases for `components`, `ui`, `lib`, `hooks`. Its component library is React and does not carry over. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/components.json:1]
 
-8. `orca-main`'s `src/renderer/` holds one HTML entry point per surface (`fixtures.html`, `index.html`, `popout.html`, `space.html`, `web-index.html`), which is a gallery-by-fixture-page pattern rather than a component gallery. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/index.html:1]
+8. `orca-main`'s `src/renderer/` holds one HTML entry point per surface (`fixtures.html`, `index.html`, `popout.html`, `space.html`, `web-index.html`), which is a gallery-by-fixture-page pattern rather than a component gallery. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/index.html:1]
 
-9. Of the ten context repos, only `openhuman-main` declares `ratatui` or `crossterm` in a `Cargo.toml` (two files each). `OpenBot-main`, `OpenGhost-main`, `turnstone-main`, `hermes-muse-main`, `rakazo-main` and `OpenMausBot-main` declare neither. `buzz-main` has `crates/buzz-cli`, `tinychannels-main` has `crates/tinychannels-client` and `orca-main` has `native/orca-terminal-host`, but none of those three declares `ratatui` or `crossterm`, so they are CLI or host processes, not terminal UIs. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/Cargo.toml:1]
+9. Of the ten context repos, only `openhuman-main` declares `ratatui` or `crossterm` in a `Cargo.toml` (two files each). `OpenBot-main`, `OpenGhost-main`, `turnstone-main`, `hermes-muse-main`, `rakazo-main` and `OpenMausBot-main` declare neither. `buzz-main` has `crates/buzz-cli`, `tinychannels-main` has `crates/tinychannels-client` and `orca-main` has `native/orca-terminal-host`, but none of those three declares `ratatui` or `crossterm`, so they are CLI or host processes, not terminal UIs. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/Cargo.toml:1]
 
 10. Textual's TCSS is a real CSS dialect for a terminal UI: the guide's own table of contents lists Stylesheets, CSS files, Type selector, ID selector and CSS Variables, so a terminal app can carry a stylesheet with selectors and variables rather than a Rust constant table. [SOURCE: https://textual.textualize.io/guide/CSS/]
 
@@ -78,13 +78,13 @@ RQ2: read the ten context repos under `specs/system-skilled-bots/context` and th
 
 ## Sources Consulted
 
-- `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:5`, `:14`, `:27`, `:36`
-- `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:1`, `:22`, `:24`, `:30`
-- `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/Cargo.toml:1`
-- `specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:21`
-- `specs/system-skilled-bots/context/orca-main/docs/reference/plugin-theme-tokens.md:1`
-- `specs/system-skilled-bots/context/orca-main/components.json:1`
-- `specs/system-skilled-bots/context/orca-main/src/renderer/index.html:1`
+- `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:5`, `:14`, `:27`, `:36`
+- `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:1`, `:22`, `:24`, `:30`
+- `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/Cargo.toml:1`
+- `specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:21`
+- `specs/system-skilled-bots/context/repositories/orca-main/docs/reference/plugin-theme-tokens.md:1`
+- `specs/system-skilled-bots/context/repositories/orca-main/components.json:1`
+- `specs/system-skilled-bots/context/repositories/orca-main/src/renderer/index.html:1`
 - `https://textual.textualize.io/guide/CSS/`
 - `https://github.com/charmbracelet/lipgloss`
 - `https://github.com/vadimdemedes/ink`

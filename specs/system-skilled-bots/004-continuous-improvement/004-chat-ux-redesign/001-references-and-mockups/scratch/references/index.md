@@ -30,7 +30,7 @@ Patterns taken from these, as patterns only:
 
 ## Warp patterns
 
-Read from the clone at `MEGA/Development/Skilled/specs/system-skilled-bots/context/warp-master`. `crates/warp_tui` takes the workspace licence, `AGPL-3.0-only` (`crates/warp_tui/Cargo.toml:7`, root `Cargo.toml:27`). Only `crates/warpui` and `crates/warpui_core` are MIT, under the root `LICENSE-MIT`. Every row below comes from `warp_tui`. The spinner frame time, the menu row cap and the input row cap were checked against the source. The other rows are as a read-only study agent reported them, with their lines named.
+Read from the clone at `MEGA/Development/Skilled/specs/system-skilled-bots/context/repositories/warp-master`. `crates/warp_tui` takes the workspace licence, `AGPL-3.0-only` (`crates/warp_tui/Cargo.toml:7`, root `Cargo.toml:27`). Only `crates/warpui` and `crates/warpui_core` are MIT, under the root `LICENSE-MIT`. Every row below comes from `warp_tui`. The spinner frame time, the menu row cap and the input row cap were checked against the source. The other rows are as a read-only study agent reported them, with their lines named.
 
 | Pattern | File and lines | Licence |
 |---------|----------------|---------|

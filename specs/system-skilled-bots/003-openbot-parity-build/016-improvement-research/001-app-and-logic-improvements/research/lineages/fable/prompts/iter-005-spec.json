@@ -20,13 +20,13 @@
       ".skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/approval-ladder.ts",
       ".skilled/crates/bots-tui/README.md",
-      "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md",
+      "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md",
       "https://core.telegram.org/bots/faq",
       "https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/34087808/telegram-bot-and-the-method-getupdates"
     ]
   },
   "findings": [
-    {"label": "A failed routine run is repeated, not silent: resolveDeliveryEntries sends every failed run to onFailure or the declared targets with no streak input, so a bot with a target sends up to nine failure messages before the fatigue stop, where OpenBot sends one on the first failure after a success.", "sources": [".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts", ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts", ".skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts", "specs/system-skilled-bots/context/OpenBot-main/docs/routines.md"]},
+    {"label": "A failed routine run is repeated, not silent: resolveDeliveryEntries sends every failed run to onFailure or the declared targets with no streak input, so a bot with a target sends up to nine failure messages before the fatigue stop, where OpenBot sends one on the first failure after a success.", "sources": [".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts", ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts", ".skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts", "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md"]},
     {"label": "The WhatsApp send path is live (adapter send posts chunks, sendText true in the capability matrix), so the comment saying the build sends nothing is stale and the customer service window gap applies to real traffic.", "sources": [".skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts", ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts"]},
     {"label": "Listener liveness is already on disk as a per-channel listen lease file, so channel list and status can show listener health without a new store; Telegram redelivers unconfirmed updates on the next poll and the 24 hour retention figure is unverified.", "sources": [".skilled/skills/system-skilled-bots/runtime/lib/channel.ts", ".skilled/skills/system-skilled-bots/runtime/lib/channel-slack.ts", "https://core.telegram.org/bots/faq", "https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/34087808/telegram-bot-and-the-method-getupdates"]},
     {"label": "Every opportunity has a test seam for its first acceptance check: the crate's integration targets run against a fake bots CLI and the runtime has one vitest file per module.", "sources": [".skilled/crates/bots-tui/README.md", ".skilled/skills/system-skilled-bots/runtime/README.md"]},

@@ -42,7 +42,7 @@ This is **Phase 16.2** of the OpenBot parity build: the second of two research c
 
 **Dependencies**:
 - Phase 015 has merged into `system-skilled-bots`, its findings registry reads `0 0` for P0 and P1 and its strict validation passes.
-- The OpenBot source is linked at `specs/system-skilled-bots/context/OpenBot-main`.
+- The OpenBot source is linked at `specs/system-skilled-bots/context/repositories/OpenBot-main`.
 - The top orchestrator's session can start a `cli-claude-code` lineage on `claude-fable-5-2` at `medium`, which T002 probes.
 - `vibe` 3.1.2 is on PATH with the Vibe sign-in key in the keychain, which T005 checks.
 
@@ -84,7 +84,7 @@ No research has run yet, and 015's registry does not exist on this branch, so th
 
 ### In Scope
 - Run one `/deep:research:auto` with the exact command in `plan.md` section 3: an expansive fan-out with two lineages, `vibe` on `cli-mistral-vibe` with model `deepseek-flash` at its fixed max for 15 iterations and `fable` on `cli-claude-code` with model `claude-fable-5-2` at effort `medium` for 5 iterations, stop policy `max-iterations`.
-- Read three kinds of source. The first is the runtime: `.skilled/bin/bots.cjs`, `.skilled/skills/system-skilled-bots/runtime/lib`, the BOT.md template at `.skilled/skills/system-skilled-bots/assets/bot-template.txt` and the hub registry at `.skilled/skills/system-skilled-bots/mode-registry.json`. The second is the OpenBot source in `specs/system-skilled-bots/context/OpenBot-main`. The third is the web for comparable tools: n8n, Zapier, GitHub Actions, Temporal, agent schedulers and the ClickUp webhook docs.
+- Read three kinds of source. The first is the runtime: `.skilled/bin/bots.cjs`, `.skilled/skills/system-skilled-bots/runtime/lib`, the BOT.md template at `.skilled/skills/system-skilled-bots/assets/bot-template.txt` and the hub registry at `.skilled/skills/system-skilled-bots/mode-registry.json`. The second is the OpenBot source in `specs/system-skilled-bots/context/repositories/OpenBot-main`. The third is the web for comparable tools: n8n, Zapier, GitHub Actions, Temporal, agent schedulers and the ClickUp webhook docs.
 - Rank every workflow opportunity found by value against cost in one table in `research/research.md`, each row with evidence and a phase-shaped plan seed.
 - Record the twenty iterations in the lineages' state under `research/lineages/` and in the merged registry.
 

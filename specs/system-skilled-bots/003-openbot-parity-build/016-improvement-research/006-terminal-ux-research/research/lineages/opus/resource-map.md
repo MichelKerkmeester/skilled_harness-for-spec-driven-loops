@@ -66,20 +66,20 @@ description: "Auto-generated research resource map from convergence evidence."
 |------|--------|--------|------|
 | specs/system-skilled-bots/003-openbot-parity-build/016-improvement-research/004-claude-code-ui-parity/research/research.md | Cited | OK | Citations=2; Iterations=2 |
 | specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/013-grants-and-skills/implementation-summary.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/buzz-main/desktop/src-tauri/crates/buzz-terminal/src/lib.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/hermes-muse-main/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/scripts/setup-learning.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenGhost-main/package.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/composer.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenMausBot-main/server/cli-prompts.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/terminal-server.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/README.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/turnstone-main/turnstone/ui/spinner.py | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/buzz-main/desktop/src-tauri/crates/buzz-terminal/src/lib.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/hermes-muse-main/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/scripts/setup-learning.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenGhost-main/package.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/cli-prompts.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/terminal-server.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/Cargo.toml | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/README.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/spinner.py | Cited | OK | Citations=1; Iterations=1 |
 
 ---
 
@@ -99,6 +99,6 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/system-skilled-bots/context/openhuman-main/LICENSE | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE | Cited | OK | Citations=1; Iterations=1 |
 
 ---

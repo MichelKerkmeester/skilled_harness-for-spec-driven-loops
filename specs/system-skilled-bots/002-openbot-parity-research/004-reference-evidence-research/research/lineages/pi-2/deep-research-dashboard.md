@@ -52,7 +52,7 @@ Rules.
 
 | # | Focus | Track | Ratio | Findings | Status |
 |---|-------|-------|-------|----------|--------|
-| 1 | Frontier node F-1-004 at depth 1 of 3, scope specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels, specs/system-skilled-bots/context/tinychannels-main, specs/system-skilled-bots/context/OpenMausBot-main, specs/system-skilled-bots/context/openhuman-full/vendor/tinyconnectors: Phase 011-messaging-channels evidence pass | phase-011-messaging-channels | 0.92 | 6 | complete |
+| 1 | Frontier node F-1-004 at depth 1 of 3, scope specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels, specs/system-skilled-bots/context/repositories/tinychannels-main, specs/system-skilled-bots/context/repositories/OpenMausBot-main, specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyconnectors: Phase 011-messaging-channels evidence pass | phase-011-messaging-channels | 0.92 | 6 | complete |
 | 2 | Frontier node F-2-005 at depth 2: dedupe window retention plus the sibling depth-2 send-proof, redelivery and button-limit questions | phase-011-messaging-channels | 0.88 | 4 | complete |
 | 3 | Phases 001-activity-and-actor and 002-routine-layer: reference evidence, licences of every lift, plan-versus-reference differences and unguarded failures | phase-001-002 | 0.80 | 5 | complete |
 | 4 | Phases 003-terminal-screen and 004-computer-exposure: reference renderer properties, secret masking in the render path, and the working-place prompt line | phase-003-004 | 0.90 | 5 | complete |
@@ -144,7 +144,7 @@ Rules.
 - **Ranking only the five crates the topic names.** The measurement in finding 1 makes that set the smallest end of the tree; the ranking above covers all twenty-one. (iteration 9)
 - **Reading `tinyartifacts`.** The directory is `tiny-artifacts` and the crate is 6,720 lines; its value is below the resolution of this ranking. (iteration 9)
 - **Reading `tinycomputer` and `tinyvoice`.** Both are excluded surfaces in the parity synthesis, and their sizes settle the ranking without reading them. (iteration 9)
-- `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value. (iteration 9)
+- `tinyagents`'s internal `vendor/tinytools` is patched into the workspace through three `[patch]` entries; [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/Cargo.toml:50-64] the redirection is a build detail with no product value. (iteration 9)
 - No crate in the tree is permissively licensed; the licence check is one file for all twenty-one. (iteration 9)
 - **`buzz`'s admin surface, `rakazo`'s auth and DB, `OpenMausBot`'s relay and devices.** Every one is named in the parity synthesis's skip list, and their sizes are platform-sized. (iteration 10)
 - **Re-reading `hermes-muse`'s skills folder.** It is a companion's prompt skills, which the plan already handles as skill bodies. (iteration 10)
@@ -175,7 +175,7 @@ Rules.
 <!-- /ANCHOR:frontier -->
 <!-- ANCHOR:next-focus -->
 ## 7. NEXT FOCUS
-Frontier node F-2-006 (depth 2, scope specs/system-skilled-bots/context/tinychannels-main/src/providers/whatsapp/api.rs, specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/api.rs, specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue): Which transports can prove a send never left (NotSent reconciliation) from their own error shape, and which must treat every ambiguous result as unknown?
+Frontier node F-2-006 (depth 2, scope specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/whatsapp/api.rs, specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/api.rs, specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue): Which transports can prove a send never left (NotSent reconciliation) from their own error shape, and which must treat every ambiguous result as unknown?
 
 <!-- /ANCHOR:next-focus -->
 <!-- ANCHOR:active-risks -->

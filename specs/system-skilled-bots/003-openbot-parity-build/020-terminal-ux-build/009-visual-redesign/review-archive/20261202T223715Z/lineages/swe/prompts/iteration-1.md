@@ -39,7 +39,7 @@ correctness, security, traceability, maintainability
 
 ### Review focus (config.reviewFocus)
 
-Design-package review: (1) every VR row is buildable against the bots-tui crate as it is — the reads, files, tests and key limits it names; (2) the 53 frames in design/mockups agree with visual-spec.md and the recaptured before shots (read .txt, open PNGs); (3) Orca fidelity and citations vs `specs/system-skilled-bots/context/orca-main` (MIT, read-only; lifted parts named for THIRD_PARTY_NOTICES); (4) Orca mobile terminal: grids, key bytes, taps, keyboard, visible rows; (5) collisions with sibling children 001–008 of 020 and with parent decisions; (6) acceptance/goal rows can actually fail. Judge the plan, not missing code.
+Design-package review: (1) every VR row is buildable against the bots-tui crate as it is — the reads, files, tests and key limits it names; (2) the 53 frames in design/mockups agree with visual-spec.md and the recaptured before shots (read .txt, open PNGs); (3) Orca fidelity and citations vs `specs/system-skilled-bots/context/repositories/orca-main` (MIT, read-only; lifted parts named for THIRD_PARTY_NOTICES); (4) Orca mobile terminal: grids, key bytes, taps, keyboard, visible rows; (5) collisions with sibling children 001–008 of 020 and with parent decisions; (6) acceptance/goal rows can actually fail. Judge the plan, not missing code.
 
 Iteration-1 assignment (correctness): prove each VR row's buildability — Files cells name real paths (or `(new)` creates), test names land in named files, measured-behavior claims still hold at the current head, payload/parser claims hold (VR-14 `lastRun`), doc-internal consistency (spec↔plan↔tasks↔AC↔goal: orders, counts, identifiers), and acceptance checks are executable as written.
 

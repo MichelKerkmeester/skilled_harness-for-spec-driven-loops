@@ -18,11 +18,11 @@ Frontier node F-2-005 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 5. The status index is the one exception to one-file-per-thing: it is a SQLite database (better-sqlite3) with tables `meta`, `generations`, `runs`, `deliveries`, `items` and `retired`, because it answers cross-identity queries that a folder of files cannot. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:165]
 6. The runtime has no memory store at all: `grep -rn "memory" runtime/lib/*.ts` returns zero hits. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/ (grep, 0 hits)]
 7. The runtime has no per-person identity: `operator` appears only as a role word (an approval's origin, a failure class, a kill switch), and every state path is keyed by repository identity `owner/name`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:26] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:118]
-8. OpenBot scopes memory by organization *and* person: the collection path is `/api/v2/organizations/{organizationId}/people/{personId}/memories`, and a memory named from another organization is answered as not found. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:17]
-9. OpenBot keeps no memory at all for a single-person deployment: "A single-person OpenBot keeps no memory: every operation here answers not found there." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:10]
-10. OpenBot's per-bot dimension is the source, not the store: `MemorySource.botId` is "The Bot that reads it, and the only one that recalls what it read in." [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:659]
-11. OpenGhost keeps one bounded memory for the user across all chats: `LIMITS = { text: 400, records: 60, crowded: 28, chars: 3600 }`, and once the memory is crowded a model rewrites it shorter as one whole. [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/memory.js:11]
-12. openhuman has no user root before sign-in: `user_root` returns `None` when the config path is not under `users/` or the id is the pre-login id, so memory has no scope to attach to until someone signs in. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-core/src/memory/scope.rs:41]
+8. OpenBot scopes memory by organization *and* person: the collection path is `/api/v2/organizations/{organizationId}/people/{personId}/memories`, and a memory named from another organization is answered as not found. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:17]
+9. OpenBot keeps no memory at all for a single-person deployment: "A single-person OpenBot keeps no memory: every operation here answers not found there." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:10]
+10. OpenBot's per-bot dimension is the source, not the store: `MemorySource.botId` is "The Bot that reads it, and the only one that recalls what it read in." [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:659]
+11. OpenGhost keeps one bounded memory for the user across all chats: `LIMITS = { text: 400, records: 60, crowded: 28, chars: 3600 }`, and once the memory is crowded a model rewrites it shorter as one whole. [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:11]
+12. openhuman has no user root before sign-in: `user_root` returns `None` when the config path is not under `users/` or the id is the pre-login id, so memory has no scope to attach to until someone signs in. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-core/src/memory/scope.rs:41]
 13. The smallest store that fits the existing layout is one JSON file per person at the shared level plus one per-bot overlay inside the identity folder: `{stateRoot}/memory/{personId}.json` and `{stateRoot}/{identityKey}/memory/{botId}.json`. It adds no new concept, because the shared-versus-per-identity split already exists. [INFERENCE: based on findings 2, 4 and 7]
 14. JSONL is the wrong format for this store: `writeStateAtomic` already does a whole-file temp write, fsync and rename, and `writeStateIfChangedAtomic` skips an unchanged write, so a JSON array per person gets atomicity for free, while JSONL would need a new append-and-fsync path and a line-level parser. [INFERENCE: based on .skilled/skills/system-deep-loop/runtime/lib/deep-loop/atomic-state.ts:413]
 15. The per-bot overlay is what makes recall cheap: recall reads the person file plus the bot's overlay and dedupes by fact id, which is the same two-file read `delivery.ts` already performs for a run record plus its needs-you item. [INFERENCE: based on findings 2 and 10]
@@ -48,10 +48,10 @@ Frontier node F-2-005 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 - .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:150-200
 - .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:26
 - .skilled/skills/system-deep-loop/runtime/lib/deep-loop/atomic-state.ts:413-443
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:1-20
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:636-670
-- specs/system-skilled-bots/context/OpenGhost-main/memory.js:1-30
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-core/src/memory/scope.rs:1-70
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:1-20
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:636-670
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:1-30
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-core/src/memory/scope.rs:1-70
 
 ## Assessment
 - New information ratio: 0.94

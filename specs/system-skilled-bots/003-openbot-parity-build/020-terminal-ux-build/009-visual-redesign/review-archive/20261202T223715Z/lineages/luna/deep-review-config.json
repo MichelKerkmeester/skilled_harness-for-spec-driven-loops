@@ -51,7 +51,7 @@
     "traceability",
     "maintainability"
   ],
-  "reviewFocus": "Review the terminal redesign design package before the operator approves it. Cover every VR row buildable against the bots-tui crate as it is, with reads, files, tests and key limits; all 53 target frames in design/mockups (the .txt and PNGs) against visual-spec.md rules, sizes, each other and freshly recaptured before shots; Orca fidelity and citations against specs/system-skilled-bots/context/orca-main (MIT, read-only), lifted parts named for THIRD_PARTY_NOTICES; Orca mobile terminal grids, key bytes, taps, keyboard and visible rows; collisions with sibling children 001 to 008 of 020 and 020 parent decisions; acceptance rows and goal criteria can fail. This is a design review: no code is built yet, so judge the plan, not missing code.",
+  "reviewFocus": "Review the terminal redesign design package before the operator approves it. Cover every VR row buildable against the bots-tui crate as it is, with reads, files, tests and key limits; all 53 target frames in design/mockups (the .txt and PNGs) against visual-spec.md rules, sizes, each other and freshly recaptured before shots; Orca fidelity and citations against specs/system-skilled-bots/context/repositories/orca-main (MIT, read-only), lifted parts named for THIRD_PARTY_NOTICES; Orca mobile terminal grids, key bytes, taps, keyboard and visible rows; collisions with sibling children 001 to 008 of 020 and 020 parent decisions; acceptance rows and goal criteria can fail. This is a design review: no code is built yet, so judge the plan, not missing code.",
   "severityThreshold": "P2",
   "crossReference": {
     "core": [

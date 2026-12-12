@@ -17,7 +17,7 @@ Frontier node F-2-009 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 1. Skilled bots already skips missed launchd slots instead of replaying them: the slot-accounting module states that launchd merges every slot a sleeping host missed into one fire, and that each fire names the slot it stood for, how late it ran and which slots it stood in for before dispatch. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:1-12]
 2. Slot accounting classifies lateness as on-time, late or catch-up, with a grace window of half the schedule period clamped between 120 seconds and 7,200 seconds, and summarizes skipped slots under a retention cap. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:34-47] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:82-120]
 3. The run record already carries the skipped-slot summary (count, first and last instant, and a capped slot list) and a held-slot reason, so the missed-window evidence is durable without a new store. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:82-110] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/slot-accounting.ts:38-40]
-4. OpenMausBot's catch-up planner is a stricter explicit rule: the newest occurrence runs late if it is within 12 hours, older occurrences close as missed on one counted row, and late starts found in one scheduler pass are staggered so a long downtime does not start every routine at once. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/server/routine-catch-up.ts:1-20] [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/server/routine-catch-up.ts:23-28]
+4. OpenMausBot's catch-up planner is a stricter explicit rule: the newest occurrence runs late if it is within 12 hours, older occurrences close as missed on one counted row, and late starts found in one scheduler pass are staggered so a long downtime does not start every routine at once. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-catch-up.ts:1-20] [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-catch-up.ts:23-28]
 5. Skilled bots has no 15-minute floor: the cron translator accepts `* * * * *` and turns an all-wildcard minute and hour into `StartInterval 60`, so a bot can fire every minute if its author writes that expression. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:56-57] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:276-280]
 6. Queue triggers have no missed-window concept: a request is retried up to three times and then quarantined, and the drain treats every request in the watched folder as runnable, so a stale event is a late run rather than a skipped slot. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:43-46] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:12]
 7. The smallest change is to enforce the floor at plan or install time by measuring the schedule's shortest gap with the existing `schedulePeriodSeconds` and refusing anything under 900 seconds with a named reason; slot accounting then stays as it is. Size S, risk low. [INFERENCE: based on findings 1-5]
@@ -51,9 +51,9 @@ Frontier node F-2-009 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 - .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:276-280
 - .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:43-46
 - .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:12
-- specs/system-skilled-bots/context/OpenMausBot-main/server/routine-catch-up.ts:1-20
-- specs/system-skilled-bots/context/OpenMausBot-main/server/routine-catch-up.ts:23-28
-- specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:107-145
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-catch-up.ts:1-20
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/server/routine-catch-up.ts:23-28
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:107-145
 
 ## Assessment
 

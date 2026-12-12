@@ -13,13 +13,13 @@ Frontier node F-2-006: what the chat transcript renderer does with a bot reply t
 5. The only styled transcript line is the label: a bot reply's label picks its state marker from the reply text's own prefix, `needs you: ` for the needs-you marker and `failed: ` for the failed marker, so the run state is inferred from a string prefix rather than read from a field. [SOURCE: .skilled/crates/bots-tui/src/view/panes.rs:1439]
 6. The same prefix test is repeated in the chat detail builder, so the prefix protocol is load-bearing in two places rather than one. [SOURCE: .skilled/crates/bots-tui/src/view/panes.rs:1859]
 7. The chat detail pane is a key and value list, `conversation`, `default bot`, `messages`, `sending` and `file`, and it holds no per-reply detail, so there is no tool-call or file-touched view to open from a reply. [SOURCE: .skilled/crates/bots-tui/src/view/panes.rs:1776]
-8. turnstone renders fenced code blocks with a state toggle: a line starting with three backticks flips `in_code_block` and is drawn dim, and every line inside the block is drawn cyan with no further markdown processing. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:68]
-9. turnstone's renderer is line-buffered and keeps its fence state across lines, which is the property that lets a streamed reply be rendered a line at a time without re-parsing what came before. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:29]
-10. turnstone also renders headers, bold, italic, inline code, bullet lists and numbered lists from the same line pass, so one small renderer covers the whole markdown subset a chat reply uses. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:77]
-11. openhuman-tui has a first-class diff overlay kind, `Diff`, alongside its other overlay kinds, so a diff is a screen the operator opens rather than text in the transcript. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23]
-12. openhuman-tui builds that diff by shelling out to `git diff --no-ext-diff --stat --patch`, so the diff it shows is the working tree's own diff rather than a model's rendering of one. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22]
-13. openhuman-tui opens the result as `Overlay::new(OverlayKind::Diff, "Working-tree diff")`, which is the two-line shape of the whole feature: run the command, put the output in a titled overlay. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33]
-14. openhuman-tui can export the transcript as markdown, so the transcript's own model is markdown-shaped even though its screen is styled. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:182]
+8. turnstone renders fenced code blocks with a state toggle: a line starting with three backticks flips `in_code_block` and is drawn dim, and every line inside the block is drawn cyan with no further markdown processing. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:68]
+9. turnstone's renderer is line-buffered and keeps its fence state across lines, which is the property that lets a streamed reply be rendered a line at a time without re-parsing what came before. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:29]
+10. turnstone also renders headers, bold, italic, inline code, bullet lists and numbered lists from the same line pass, so one small renderer covers the whole markdown subset a chat reply uses. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:77]
+11. openhuman-tui has a first-class diff overlay kind, `Diff`, alongside its other overlay kinds, so a diff is a screen the operator opens rather than text in the transcript. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23]
+12. openhuman-tui builds that diff by shelling out to `git diff --no-ext-diff --stat --patch`, so the diff it shows is the working tree's own diff rather than a model's rendering of one. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22]
+13. openhuman-tui opens the result as `Overlay::new(OverlayKind::Diff, "Working-tree diff")`, which is the two-line shape of the whole feature: run the command, put the output in a titled overlay. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33]
+14. openhuman-tui can export the transcript as markdown, so the transcript's own model is markdown-shaped even though its screen is styled. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:182]
 15. gemini-cli renders diffs in its terminal UI, which is the second independent confirmation that a diff view is table stakes for an agent terminal UI. [SOURCE: https://github.com/google-gemini/gemini-cli]
 16. aider does diff review as a first-class step, showing the proposed change and asking before it is applied. [SOURCE: https://aider.chat/docs/]
 
@@ -50,13 +50,13 @@ Frontier node F-2-006: what the chat transcript renderer does with a bot reply t
 - .skilled/crates/bots-tui/src/state.rs:702
 - .skilled/crates/bots-tui/src/state.rs:3615
 - .skilled/crates/bots-tui/src/state.rs:3620
-- specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:29
-- specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:68
-- specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:77
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:182
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:29
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:68
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:77
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:182
 - https://github.com/google-gemini/gemini-cli
 - https://aider.chat/docs/
 

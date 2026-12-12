@@ -12,11 +12,11 @@ contextType: "research"
 
 On 2026-12-08 four models read Tellurion and said what our terminal app can take from it. Each wrote one report, saved in `tellurion/`. This page is the final merge. Every pick the ranking rests on was read on both sides by the last run, and each report was treated as a set of claims, not as fact.
 
-How to read a citation. A Tellurion path is under `context/Tellurion-main/macos/Sources/Features/`. A path that starts with `src/` is under `.skilled/skills/system-skilled-bots/runtime/bots-tui/`. A path that starts with `lib/` is under `.skilled/skills/system-skilled-bots/runtime/`. Size: S is under a day, M is one to three days, L is more or needs a CLI or payload change first.
+How to read a citation. A Tellurion path is under `context/repositories/Tellurion-main/macos/Sources/Features/`. A path that starts with `src/` is under `.skilled/skills/system-skilled-bots/runtime/bots-tui/`. A path that starts with `lib/` is under `.skilled/skills/system-skilled-bots/runtime/`. Size: S is under a day, M is one to three days, L is more or needs a CLI or payload change first.
 
 ## 1. The repo
 
-Tellurion is `steventsvik/Tellurion`, AGPL-3.0, cloned at `1f6e8c3d32db6559041369b3701869f3732f6048` from its default branch `custom` into `specs/system-skilled-bots/context/Tellurion-main/`. It is a macOS fork of Ghostty that runs many coding agents in tabs. Hooks report each agent's state, and the app draws it in a sidebar, a Mission Control grid and the command palette: working, needs permission, needs input, done or failed, with the task, the last action and the time in that state. Around that it adds a review inbox, undo, checks, budgets, a conflict radar, an overnight task runner, a board canvas and a phone view.
+Tellurion is `steventsvik/Tellurion`, AGPL-3.0, cloned at `1f6e8c3d32db6559041369b3701869f3732f6048` from its default branch `custom` into `specs/system-skilled-bots/context/repositories/Tellurion-main/`. It is a macOS fork of Ghostty that runs many coding agents in tabs. Hooks report each agent's state, and the app draws it in a sidebar, a Mission Control grid and the command palette: working, needs permission, needs input, done or failed, with the task, the last action and the time in that state. Around that it adds a review inbox, undo, checks, budgets, a conflict radar, an overnight task runner, a board canvas and a phone view.
 
 AGPL-3.0 means we take patterns only, never code. Its `AGENTS.md` holds text aimed at AI readers, and every run treated it as data. Nothing in the clone was built or run, and `git status` in the clone was clean after the four runs.
 

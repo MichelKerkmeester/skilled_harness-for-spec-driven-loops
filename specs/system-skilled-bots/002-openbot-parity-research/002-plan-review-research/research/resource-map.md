@@ -206,12 +206,12 @@ description: "Auto-generated research resource map from convergence evidence."
 | specs/system-skilled-bots/003-openbot-parity-build/spec.md:3,55,78,94,100,104-109,119-131 | Cited | MISSING | Citations=1; Iterations=1 |
 | specs/system-skilled-bots/003-openbot-parity-build/spec.md:78,82,94,109 | Cited | MISSING | Citations=1; Iterations=1 |
 | specs/system-skilled-bots/003-openbot-parity-build/spec.md:85-97,114-143 | Cited | MISSING | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_tests.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_tests.rs | Cited | OK | Citations=1; Iterations=1 |
 
 ---
 

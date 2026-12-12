@@ -19,7 +19,7 @@ Frontier node F-2-007 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 3. The terminal outcome is finalized in `runBot` after `runSeeded` returns, and the terminal record is written before delivery starts, so an until evaluation has a natural insertion point between the two. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:750-757]
 4. The stop-switch layer already keeps a disable file outside every checkout, reads a damaged file as still set, and lets `bots enable` clear it; an until-met transition can reuse that layer instead of inventing a second stop mechanism. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/switches.ts:1-10] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/switches.ts:56-76]
 5. The run record already carries the exit reason, dispatch snapshot, skipped-slot summary and held slot, so a completion stamp belongs on that record rather than in a new store. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:82-110] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141]
-6. OpenBot completes a goal when its stated outcome is met and switches off the routines that run it; a small-team routine layer needs only that same met transition for its own schedule, not the goal store or the multi-routine switch-off graph. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:76-92]
+6. OpenBot completes a goal when its stated outcome is met and switches off the routines that run it; a small-team routine layer needs only that same met transition for its own schedule, not the goal store or the multi-routine switch-off graph. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92]
 7. The smallest change is an optional `until` command on BOT.md, evaluated with the existing precheck runner only after a successful run: exit 0 means met, which sets a completion switch and records `untilMetAt`, while a non-zero exit means not met and the routine keeps its schedule. Size S (one schema field, one post-run call, one switch value, one status line), risk low because no scheduler, queue or launchd code changes. [INFERENCE: based on findings 1-6]
 8. The `precheck` field itself must not be reused as the `until` field: its `[SILENT]` marker means "skip this run", not "the outcome is met", so sharing the helper is correct while sharing the field would invert the meaning of a successful check. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:568] [INFERENCE: based on the precheck call site at runner.ts:931-935]
 
@@ -53,7 +53,7 @@ Frontier node F-2-007 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 - .skilled/skills/system-skilled-bots/runtime/lib/switches.ts:56-76
 - .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:82-110
 - .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:130-141
-- specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:76-92
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:76-92
 
 ## Assessment
 

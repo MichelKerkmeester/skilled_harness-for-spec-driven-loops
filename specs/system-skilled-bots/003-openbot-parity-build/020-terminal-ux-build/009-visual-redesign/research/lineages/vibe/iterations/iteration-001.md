@@ -2,7 +2,7 @@
 
 ## Focus
 
-Frontier node F-1-002 (depth 1, scope `specs/system-skilled-bots/context/orca-main/mobile`): how the Orca mobile app shows agents, sessions, replies, approvals, unread marks and notifications in a narrow space, and which of those patterns fit a 24 to 100 column terminal.
+Frontier node F-1-002 (depth 1, scope `specs/system-skilled-bots/context/repositories/orca-main/mobile`): how the Orca mobile app shows agents, sessions, replies, approvals, unread marks and notifications in a narrow space, and which of those patterns fit a 24 to 100 column terminal.
 
 The node is narrow by construction, so the iteration read the mobile theme layer first (the token, spacing, radius and type scales every mobile screen inherits), then the three surfaces the operator's complaints touch: the agent list row, the session header and sidebar row, and the ask/approval card. Desktop `main.css` was read only as the parent of the mobile token values, because `mobile-theme.ts` states it derives from it.
 
@@ -18,29 +18,29 @@ The node is narrow by construction, so the iteration read the mobile theme layer
 
 ## Findings
 
-1. Orca's stated identity is monochrome and quiet: neutral grays carry the chrome and colour is reserved for state (selection ring, destructive, git decorations), because Orca mostly hosts other tools and its own UI should recede and frame. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:5]
+1. Orca's stated identity is monochrome and quiet: neutral grays carry the chrome and colour is reserved for state (selection ring, destructive, git decorations), because Orca mostly hosts other tools and its own UI should recede and frame. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:5]
 
-2. The mobile theme derives every colour from desktop's `main.css` tokens per scheme rather than inventing inline colours, and its dark surface ladder is three steps: `bgBase #0a0a0a`, `bgPanel #171717`, `bgRaised #262626`, with row hairlines at `rgba(255,255,255,0.07)`. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:9]
+2. The mobile theme derives every colour from desktop's `main.css` tokens per scheme rather than inventing inline colours, and its dark surface ladder is three steps: `bgBase #0a0a0a`, `bgPanel #171717`, `bgRaised #262626`, with row hairlines at `rgba(255,255,255,0.07)`. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:9]
 
-3. The mobile spacing scale is `xxs 2, xs 4, xsm 6, sm 8, md 12, lg 16, lgx 20, xl 24, xxl 32`, and `layout` fixes one `screenInset` of 16 and one `groupInset` of 16 so pages and grouped lists share one left edge. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:243]
+3. The mobile spacing scale is `xxs 2, xs 4, xsm 6, sm 8, md 12, lg 16, lgx 20, xl 24, xxl 32`, and `layout` fixes one `screenInset` of 16 and one `groupInset` of 16 so pages and grouped lists share one left edge. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:243]
 
-4. Mobile radii are three shape types, not a scale: `control 12` for everything you tap, `pill 999` for badges, chips, status pills, dots and avatars, `surface 16` for everything that holds content, `floating 24` for layers over content, plus `tile 10` and `mark 4`; `concentricRadius(parent, inset)` returns `max(4, parent - inset)` so a nested shape keeps its curve parallel to its parent. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:258]
+4. Mobile radii are three shape types, not a scale: `control 12` for everything you tap, `pill 999` for badges, chips, status pills, dots and avatars, `surface 16` for everything that holds content, `floating 24` for layers over content, plus `tile 10` and `mark 4`; `concentricRadius(parent, inset)` returns `max(4, parent - inset)` so a nested shape keeps its curve parallel to its parent. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:258]
 
-5. Mobile type is one size, leading and weight per role with colour left to the call site: `pageTitle 24/30/700`, `detailTitle 18/24/600`, `navTitle 16/20/600`, `sectionHeader 13/18/500`, `rowTitle 15/20`, `rowSubtitle 13/18`, `meta 12/16` with `tabular-nums`, `badge 11/13/600`, `tabLabel 11/13/500`, `emptyTitle 17/22/600`, `emptyBody 15/20`. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:277]
+5. Mobile type is one size, leading and weight per role with colour left to the call site: `pageTitle 24/30/700`, `detailTitle 18/24/600`, `navTitle 16/20/600`, `sectionHeader 13/18/500`, `rowTitle 15/20`, `rowSubtitle 13/18`, `meta 12/16` with `tabular-nums`, `badge 11/13/600`, `tabLabel 11/13/500`, `emptyTitle 17/22/600`, `emptyBody 15/20`. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:277]
 
-6. An agent row is exactly two lines: the title resolves `conversationName` then `displayName` then `taskTitle` then the prompt then the agent-type label, and the preview is the tool line or the last assistant message collapsed to one line, with the tool preferred while the row is `needs-you` or `working` and the message preferred otherwise. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/agents/agent-list-row-text.ts:11]
+6. An agent row is exactly two lines: the title resolves `conversationName` then `displayName` then `taskTitle` then the prompt then the agent-type label, and the preview is the tool line or the last assistant message collapsed to one line, with the tool preferred while the row is `needs-you` or `working` and the message preferred otherwise. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/agents/agent-list-row-text.ts:11]
 
-7. The agent state vocabulary is eleven words, not a colour: Working, Monitoring background tasks, Blocked, Waiting for input, Interrupted, Failed, Couldn't confirm, Done, Idle, No recent update, Needs attention. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47]
+7. The agent state vocabulary is eleven words, not a colour: Working, Monitoring background tasks, Blocked, Waiting for input, Interrupted, Failed, Couldn't confirm, Done, Idle, No recent update, Needs attention. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47]
 
-8. A sidebar row is `minHeight 44` for one line and 58 with an ask under it, `borderRadius` = `radii.control`, `gap 12`, `paddingLeft 12`; the title is bold while unread, and the ask line puts the state word in the needs-you colour first and then what the agent wants, on one line. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120]
+8. A sidebar row is `minHeight 44` for one line and 58 with an ask under it, `borderRadius` = `radii.control`, `gap 12`, `paddingLeft 12`; the title is bold while unread, and the ask line puts the state word in the needs-you colour first and then what the agent wants, on one line. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120]
 
-9. Every question and every approval share one card: a title row, one inset group of rows, and a footer of Not now plus Send; the card floats where the composer was, at the composer's inset, with `radii.floating` and a hairline `floatingCardBorder`. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14]
+9. Every question and every approval share one card: a title row, one inset group of rows, and a footer of Not now plus Send; the card floats where the composer was, at the composer's inset, with `radii.floating` and a hairline `floatingCardBorder`. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14]
 
-10. The session header is one 52 pt bar carrying back, the open tab with the workspace under it, a `⋯` that becomes a bot's Items, and the tab count that opens the sidebar. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/session/MobileSessionHeader.tsx:44]
+10. The session header is one 52 pt bar carrying back, the open tab with the workspace under it, a `⋯` that becomes a bot's Items, and the tab count that opens the sidebar. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/MobileSessionHeader.tsx:44]
 
-11. Idle rows fold behind a single disclosure row labelled `{{count}} idle` with a chevron, so a long list keeps its live rows above the fold instead of scrolling past them. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/agents/MobileAgentListRows.tsx:130]
+11. Idle rows fold behind a single disclosure row labelled `{{count}} idle` with a chevron, so a long list keeps its live rows above the fold instead of scrolling past them. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/agents/MobileAgentListRows.tsx:130]
 
-12. The chat type scale is five steps and no others: 13px for anything the user reads, 12px labels and timestamps, 11px captions and uppercase category labels, 10px badges and mono pills, 12px code and tool output. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:9]
+12. The chat type scale is five steps and no others: 13px for anything the user reads, 12px labels and timestamps, 11px captions and uppercase category labels, 10px badges and mono pills, 12px code and tool output. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:9]
 
 13. Terminal translation of the surface ladder: a character grid has no fill, so Orca's three-step `bgBase`/`bgPanel`/`bgRaised` ladder cannot be reproduced as background; the only colour-free carriers of the same hierarchy are a border, an indent and a bold run, which means the ladder must be re-expressed as frame weight rather than as fill. [INFERENCE: based on mobile-theme.ts:9 and the absence of a background attribute in a ratatui cell]
 
@@ -71,22 +71,22 @@ The node is narrow by construction, so the iteration read the mobile theme layer
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:5
-- specs/system-skilled-bots/context/orca-main/docs/styleguide/color.md
-- specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:9
-- specs/system-skilled-bots/context/orca-main/docs/styleguide/ux-rules.md
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:9
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:243
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:258
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:277
-- specs/system-skilled-bots/context/orca-main/mobile/src/agents/agent-list-row-text.ts:11
-- specs/system-skilled-bots/context/orca-main/mobile/src/agents/MobileAgentListRows.tsx:130
-- specs/system-skilled-bots/context/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/MobileSessionHeader.tsx:44
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:288
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:459
+- specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:5
+- specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/color.md
+- specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:9
+- specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/ux-rules.md
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:9
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:243
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:258
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:277
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/agents/agent-list-row-text.ts:11
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/agents/MobileAgentListRows.tsx:130
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/MobileSessionHeader.tsx:44
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:288
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:459
 
 ## Assessment
 

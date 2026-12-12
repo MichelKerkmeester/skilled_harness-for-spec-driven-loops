@@ -18,41 +18,41 @@ This is the last evidence iteration the topic needs before synthesis. Iterations
 
 ## Findings
 
-1. Orca's dark ladder is three surfaces — `#0a0a0a`, `#171717`, `#262626` — with a 7% white hairline, and the mobile theme copies those three values verbatim rather than deriving them. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:459] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:9]
+1. Orca's dark ladder is three surfaces — `#0a0a0a`, `#171717`, `#262626` — with a 7% white hairline, and the mobile theme copies those three values verbatim rather than deriving them. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:459] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:9]
 
-2. The light ladder is `#ffffff`, `#fafafa`, `#f5f5f5` with `#e5e5e5` hairlines, and the mobile theme inverts the sheet order — a grey sheet under white groups — because iOS does. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:288] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:124]
+2. The light ladder is `#ffffff`, `#fafafa`, `#f5f5f5` with `#e5e5e5` hairlines, and the mobile theme inverts the sheet order — a grey sheet under white groups — because iOS does. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:288] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:124]
 
-3. Orca's identity rule is that colour is reserved for state and the chrome is neutral, so a screen reads as a frame around other tools rather than as a product of its own. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:5]
+3. Orca's identity rule is that colour is reserved for state and the chrome is neutral, so a screen reads as a frame around other tools rather than as a product of its own. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:5]
 
-4. Orca's type scale is four steps of size — 14, 13, 12, 11 — plus a 10px badge step, and the chat has its own five-step scale with a lint rule that forbids an arbitrary size inside it. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:41] [SOURCE: specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:9]
+4. Orca's type scale is four steps of size — 14, 13, 12, 11 — plus a 10px badge step, and the chat has its own five-step scale with a lint rule that forbids an arbitrary size inside it. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:41] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:9]
 
-5. Orca's spacing is one 4px unit with a 16pt screen inset and a 16pt group inset, so every page and every grouped list share one left edge. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:243]
+5. Orca's spacing is one 4px unit with a 16pt screen inset and a 16pt group inset, so every page and every grouped list share one left edge. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:243]
 
-6. Orca's density is a 44pt minimum row, 58 with an ask under it, and 13px dense rows on the desktop. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:41] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120]
+6. Orca's density is a 44pt minimum row, 58 with an ask under it, and 13px dense rows on the desktop. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:41] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120]
 
-7. Orca's radii are three shape types rather than a scale — control 12, surface 16, floating 24, plus pill 999 for badges — with a `concentricRadius` helper so a nested shape keeps its curve parallel to its parent. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:258]
+7. Orca's radii are three shape types rather than a scale — control 12, surface 16, floating 24, plus pill 999 for badges — with a `concentricRadius` helper so a nested shape keeps its curve parallel to its parent. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:258]
 
-8. Orca's elevation is three levels and no fourth: a hairline border is the default, `shadow-xs` for outline buttons, and `shadow-floating` only for popovers and toasts. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:50]
+8. Orca's elevation is three levels and no fourth: a hairline border is the default, `shadow-xs` for outline buttons, and `shadow-floating` only for popovers and toasts. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:50]
 
-9. Orca's list rows have three states and no invented fourth: idle transparent, hover `bg-accent`, current `bg-accent` plus `data-current`, and the keyboard selection must not rely on flat `bg-accent` on a light popover. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/styleguide/color.md:47]
+9. Orca's list rows have three states and no invented fourth: idle transparent, hover `bg-accent`, current `bg-accent` plus `data-current`, and the keyboard selection must not rely on flat `bg-accent` on a light popover. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/color.md:47]
 
-10. Orca's tab bar marks the active tab with a token and a separate indicator token, and the dark scheme re-inks the status inside the active tab. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:412] [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:435]
+10. Orca's tab bar marks the active tab with a token and a separate indicator token, and the dark scheme re-inks the status inside the active tab. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:412] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:435]
 
-11. Orca's status dot is a 2-unit rounded-full span, and the mobile theme carries three agent hues — working amber, done emerald, question orange — with a 12% tint for the Needs you tag. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/components/settings/updates/RemoteServerAboutRow.tsx:57] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:69]
+11. Orca's status dot is a 2-unit rounded-full span, and the mobile theme carries three agent hues — working amber, done emerald, question orange — with a 12% tint for the Needs you tag. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/components/settings/updates/RemoteServerAboutRow.tsx:57] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:69]
 
-12. Orca's agent state vocabulary is eleven words, and the row shows the state word first and then what the agent wants, on one line. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120]
+12. Orca's agent state vocabulary is eleven words, and the row shows the state word first and then what the agent wants, on one line. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120]
 
-13. Orca's empty state is a container query: under 12rem of height the icon is hidden and the gap and padding tighten, so the empty state degrades by space rather than by truncation. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/components/native-chat/host-access/native-chat-empty-state.css:5]
+13. Orca's empty state is a container query: under 12rem of height the icon is hidden and the gap and padding tighten, so the empty state degrades by space rather than by truncation. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/components/native-chat/host-access/native-chat-empty-state.css:5]
 
-14. Orca's command palette selection is a `color-mix` of 13% foreground into the background plus an inset ring, because light `--accent` is nearly identical to `--background` and the cursor would otherwise vanish. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:2268] [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:2278]
+14. Orca's command palette selection is a `color-mix` of 13% foreground into the background plus an inset ring, because light `--accent` is nearly identical to `--background` and the cursor would otherwise vanish. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:2268] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:2278]
 
-15. Orca's unread mark is a count capped at 100 on the dock badge and a bold title in the sidebar row, and its toasts use a separate notice surface so they read over chat, editor and terminal. [SOURCE: specs/system-skilled-bots/context/orca-main/src/renderer/src/attention/unread/UnreadDockBadgeSync.tsx:23] [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:50]
+15. Orca's unread mark is a count capped at 100 on the dock badge and a bold title in the sidebar row, and its toasts use a separate notice surface so they read over chat, editor and terminal. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/attention/unread/UnreadDockBadgeSync.tsx:23] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:50]
 
-16. Orca's trust decisions all go through one security surface — `DialogContent surface="security"` inside a dialog and `SecuritySurface` outside one — so a plugin theme cannot restyle an approval. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:55]
+16. Orca's trust decisions all go through one security surface — `DialogContent surface="security"` inside a dialog and `SecuritySurface` outside one — so a plugin theme cannot restyle an approval. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:55]
 
-17. Orca's chat separates three text colours by role — foreground, faint and strong — and mixes the unread colour toward the foreground so it passes contrast in both schemes. [SOURCE: specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:27] [SOURCE: specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:33]
+17. Orca's chat separates three text colours by role — foreground, faint and strong — and mixes the unread colour toward the foreground so it passes contrast in both schemes. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:27] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:33]
 
-18. Orca's mobile session header is one 52 pt bar carrying back, the open tab with its workspace, a `⋯` and the tab count. [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/components/nav-bar/NavBar.tsx:20] [SOURCE: specs/system-skilled-bots/context/orca-main/mobile/src/session/MobileSessionHeader.tsx:1]
+18. Orca's mobile session header is one 52 pt bar carrying back, the open tab with its workspace, a `⋯` and the tab count. [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/components/nav-bar/NavBar.tsx:20] [SOURCE: specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/MobileSessionHeader.tsx:1]
 
 19. Terminal translation: the three-surface ladder collapses to two states on a grid, because a cell has no fill — the canvas is the terminal default and a panel is the dim attribute plus a `─` rule. [INFERENCE: based on main.css:459 and mobile-theme.ts:9]
 
@@ -234,52 +234,52 @@ The operator header sits at column 4 with the name bold, the reply header puts `
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:5
-- specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:41
-- specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:50
-- specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md:55
-- specs/system-skilled-bots/context/orca-main/docs/styleguide/color.md:47
-- specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:9
-- specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:27
-- specs/system-skilled-bots/context/orca-main/docs/styleguide/native-chat.md:33
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:189
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:199
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:224
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:227
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:268
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:288
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:290
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:328
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:331
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:369
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:412
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:435
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:459
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:461
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:478
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:494
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:497
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:2268
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/assets/main.css:2278
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/components/native-chat/host-access/native-chat-empty-state.css:5
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/components/settings/updates/RemoteServerAboutRow.tsx:57
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/components/cmd-j/palette-live-status.tsx:211
-- specs/system-skilled-bots/context/orca-main/src/renderer/src/attention/unread/UnreadDockBadgeSync.tsx:23
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:9
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:12
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:13
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:69
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:75
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:124
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:243
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:258
-- specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts:277
-- specs/system-skilled-bots/context/orca-main/mobile/src/components/nav-bar/NavBar.tsx:20
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/MobileSessionHeader.tsx:1
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120
-- specs/system-skilled-bots/context/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47
-- specs/system-skilled-bots/context/orca-main/mobile/src/agents/agent-list-row-text.ts:11
-- specs/system-skilled-bots/context/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14
+- specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:5
+- specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:41
+- specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:50
+- specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md:55
+- specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/color.md:47
+- specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:9
+- specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:27
+- specs/system-skilled-bots/context/repositories/orca-main/docs/styleguide/native-chat.md:33
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:189
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:199
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:224
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:227
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:268
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:288
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:290
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:328
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:331
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:369
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:412
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:435
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:459
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:461
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:478
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:494
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:497
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:2268
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/assets/main.css:2278
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/components/native-chat/host-access/native-chat-empty-state.css:5
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/components/settings/updates/RemoteServerAboutRow.tsx:57
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/components/cmd-j/palette-live-status.tsx:211
+- specs/system-skilled-bots/context/repositories/orca-main/src/renderer/src/attention/unread/UnreadDockBadgeSync.tsx:23
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:9
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:12
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:13
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:69
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:75
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:124
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:243
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:258
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts:277
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/components/nav-bar/NavBar.tsx:20
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/MobileSessionHeader.tsx:1
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/tabs/MobileSessionSidebarRow.tsx:120
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/worktree/agent-lineage/agent-row-display.ts:47
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/agents/agent-list-row-text.ts:11
+- specs/system-skilled-bots/context/repositories/orca-main/mobile/src/session/native-chat/input/prompts/MobileNativeChatAsk.styles.ts:14
 - .skilled/crates/bots-tui/src/keys.rs:24
 - .skilled/crates/bots-tui/src/keys.rs:88
 - .skilled/crates/bots-tui/src/keys.rs:128

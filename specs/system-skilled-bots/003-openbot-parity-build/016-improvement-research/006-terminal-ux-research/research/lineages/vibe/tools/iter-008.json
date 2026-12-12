@@ -43,37 +43,37 @@
     {
       "id": "f-iter008-008",
       "label": "turnstone renders fenced code blocks with a state toggle: a line starting with three backticks flips in_code_block and is drawn dim, and every line inside the block is drawn cyan with no further markdown processing.",
-      "sources": ["specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:68"]
+      "sources": ["specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:68"]
     },
     {
       "id": "f-iter008-009",
       "label": "turnstone's renderer is line-buffered and keeps its fence state across lines, which is the property that lets a streamed reply be rendered a line at a time without re-parsing what came before.",
-      "sources": ["specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:29"]
+      "sources": ["specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:29"]
     },
     {
       "id": "f-iter008-010",
       "label": "turnstone also renders headers, bold, italic, inline code, bullet lists and numbered lists from the same line pass, so one small renderer covers the whole markdown subset a chat reply uses.",
-      "sources": ["specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:77"]
+      "sources": ["specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:77"]
     },
     {
       "id": "f-iter008-011",
       "label": "openhuman-tui has a first-class diff overlay kind, Diff, alongside its other overlay kinds, so a diff is a screen the operator opens rather than text in the transcript.",
-      "sources": ["specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23"]
+      "sources": ["specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23"]
     },
     {
       "id": "f-iter008-012",
       "label": "openhuman-tui builds that diff by shelling out to git diff --no-ext-diff --stat --patch, so the diff it shows is the working tree's own diff rather than a model's rendering of one.",
-      "sources": ["specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22"]
+      "sources": ["specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22"]
     },
     {
       "id": "f-iter008-013",
       "label": "openhuman-tui opens the result as Overlay::new(OverlayKind::Diff, \"Working-tree diff\"), which is the two-line shape of the whole feature: run the command, put the output in a titled overlay.",
-      "sources": ["specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33"]
+      "sources": ["specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33"]
     },
     {
       "id": "f-iter008-014",
       "label": "openhuman-tui can export the transcript as markdown, so the transcript's own model is markdown-shaped even though its screen is styled.",
-      "sources": ["specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:182"]
+      "sources": ["specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:182"]
     },
     {
       "id": "f-iter008-015",
@@ -100,13 +100,13 @@
     ".skilled/crates/bots-tui/src/state.rs:702",
     ".skilled/crates/bots-tui/src/state.rs:3615",
     ".skilled/crates/bots-tui/src/state.rs:3620",
-    "specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:29",
-    "specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:68",
-    "specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:77",
-    "specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23",
-    "specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22",
-    "specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33",
-    "specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:182",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:29",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:68",
+    "specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:77",
+    "specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/cockpit.rs:23",
+    "specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22",
+    "specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:33",
+    "specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:182",
     "https://github.com/google-gemini/gemini-cli",
     "https://aider.chat/docs/"
   ],

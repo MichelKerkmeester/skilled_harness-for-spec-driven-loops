@@ -2,7 +2,7 @@
 
 ## Focus
 
-Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/OpenBot-main, specs/system-skilled-bots/context/OpenGhost-main, specs/system-skilled-bots/context/openhuman-main, specs/system-skilled-bots/context/buzz-main, specs/system-skilled-bots/context/hermes-muse-main): Which terminal or text UIs do OpenBot-main, OpenGhost-main, openhuman-main, buzz-main and hermes-muse-main ship, what does each do better than bots-tui, and which of them ship none?
+Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/repositories/OpenBot-main, specs/system-skilled-bots/context/repositories/OpenGhost-main, specs/system-skilled-bots/context/repositories/openhuman-main, specs/system-skilled-bots/context/repositories/buzz-main, specs/system-skilled-bots/context/repositories/hermes-muse-main): Which terminal or text UIs do OpenBot-main, OpenGhost-main, openhuman-main, buzz-main and hermes-muse-main ship, what does each do better than bots-tui, and which of them ship none?
 
 ## Actions Taken
 
@@ -17,17 +17,17 @@ Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/OpenBot-
 
 ## Findings
 
-1. `openhuman-main` ships `openhuman-tui`, a ratatui 0.30 plus crossterm 0.29 terminal client of about 9600 source lines, which makes it the closest peer to bots-tui in the context set. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/Cargo.toml:78]
-2. `openhuman-tui` carries four themes, System, Dark, Light and Mono, each with an explicit RGB palette, where bots-tui has only the System and Mono palettes. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:5]
-3. `openhuman-tui` models eighteen overlay kinds, including `Diff`, `HistorySearch`, `Themes`, `Approvals`, `PlanReview`, `Artifacts` and `Files`, where bots-tui has one overlay shape for the approval and question prompt. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/cockpit.rs:8]
-4. `openhuman-tui` renders a working-tree diff in an overlay by running `git diff --no-ext-diff --stat --patch`, so a diff is a first-class view rather than transcript text. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22]
-5. `openhuman-tui` filters its slash commands with a `fuzzy_match` predicate, where bots-tui's menu filter matches a name or detail word that starts with the typed text. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/composer.rs:222]
-6. `openhuman-tui` keeps a `ViewportCache` whose height index is a dynamic Fenwick tree, so a row lookup stays logarithmic as the transcript grows; bots-tui re-wraps and re-measures the visible pane each frame. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/viewport.rs:34]
-7. `openhuman-tui` can export the transcript as Markdown through `export_markdown`, and bots-tui has no transcript export at all. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:182]
-8. `buzz-main` ships `buzz`, a clap CLI rather than a TUI, whose `help_tree` renders the whole subcommand tree in one invocation by walking clap's own command definition, so the help cannot drift from the commands that exist. [SOURCE: specs/system-skilled-bots/context/buzz-main/crates/buzz-cli/src/help_tree.rs:1]
-9. `OpenBot-main` ships no terminal UI: it is a bun workspace of `app`, `shared`, `extension`, `management-agent` and `tokens` plus a Tauri desktop and a mobile app, with no `bin` field and no CLI framework in its manifest. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/package.json:7]
-10. `OpenGhost-main` ships no terminal UI: it is an Electron desktop app whose manifest entry is `desktop/main.js`, with no `bin` field and no CLI framework. [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/package.json:7]
-11. `hermes-muse-main` ships no terminal UI: it is a Hermes plugin whose pre-run entry prints one JSON line for the host to read and whose operator surface is a web dashboard, not a terminal screen. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/hermes_muse/entry.py:3]
+1. `openhuman-main` ships `openhuman-tui`, a ratatui 0.30 plus crossterm 0.29 terminal client of about 9600 source lines, which makes it the closest peer to bots-tui in the context set. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/Cargo.toml:78]
+2. `openhuman-tui` carries four themes, System, Dark, Light and Mono, each with an explicit RGB palette, where bots-tui has only the System and Mono palettes. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:5]
+3. `openhuman-tui` models eighteen overlay kinds, including `Diff`, `HistorySearch`, `Themes`, `Approvals`, `PlanReview`, `Artifacts` and `Files`, where bots-tui has one overlay shape for the approval and question prompt. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/cockpit.rs:8]
+4. `openhuman-tui` renders a working-tree diff in an overlay by running `git diff --no-ext-diff --stat --patch`, so a diff is a first-class view rather than transcript text. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22]
+5. `openhuman-tui` filters its slash commands with a `fuzzy_match` predicate, where bots-tui's menu filter matches a name or detail word that starts with the typed text. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs:222]
+6. `openhuman-tui` keeps a `ViewportCache` whose height index is a dynamic Fenwick tree, so a row lookup stays logarithmic as the transcript grows; bots-tui re-wraps and re-measures the visible pane each frame. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/viewport.rs:34]
+7. `openhuman-tui` can export the transcript as Markdown through `export_markdown`, and bots-tui has no transcript export at all. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:182]
+8. `buzz-main` ships `buzz`, a clap CLI rather than a TUI, whose `help_tree` renders the whole subcommand tree in one invocation by walking clap's own command definition, so the help cannot drift from the commands that exist. [SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-cli/src/help_tree.rs:1]
+9. `OpenBot-main` ships no terminal UI: it is a bun workspace of `app`, `shared`, `extension`, `management-agent` and `tokens` plus a Tauri desktop and a mobile app, with no `bin` field and no CLI framework in its manifest. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/package.json:7]
+10. `OpenGhost-main` ships no terminal UI: it is an Electron desktop app whose manifest entry is `desktop/main.js`, with no `bin` field and no CLI framework. [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/package.json:7]
+11. `hermes-muse-main` ships no terminal UI: it is a Hermes plugin whose pre-run entry prints one JSON line for the host to read and whose operator surface is a web dashboard, not a terminal screen. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/hermes_muse/entry.py:3]
 
 ## Ruled Out
 
@@ -47,17 +47,17 @@ Frontier node F-1-003 (depth 1, scope specs/system-skilled-bots/context/OpenBot-
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/Cargo.toml:78
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:5
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/cockpit.rs:8
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/composer.rs:222
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/viewport.rs:34
-- specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:182
-- specs/system-skilled-bots/context/buzz-main/crates/buzz-cli/src/help_tree.rs:1
-- specs/system-skilled-bots/context/OpenBot-main/package.json:7
-- specs/system-skilled-bots/context/OpenGhost-main/package.json:7
-- specs/system-skilled-bots/context/hermes-muse-main/hermes_muse/entry.py:3
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/Cargo.toml:78
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:5
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/cockpit.rs:8
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/artifacts.rs:22
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/composer.rs:222
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/viewport.rs:34
+- specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:182
+- specs/system-skilled-bots/context/repositories/buzz-main/crates/buzz-cli/src/help_tree.rs:1
+- specs/system-skilled-bots/context/repositories/OpenBot-main/package.json:7
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/package.json:7
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/hermes_muse/entry.py:3
 
 ## Assessment
 

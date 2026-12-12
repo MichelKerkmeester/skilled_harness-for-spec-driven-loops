@@ -6,7 +6,7 @@
 - Session: fanout-swe-1796251042223-o8t7c3, generation 1, lineageMode new
 - Iteration: 3 of 10
 - Dimension: traceability — spec_code + checklist_evidence at depth: REQ↔AC↔task chains, VR rows to test names and visual-spec sections, M/DV/CC/PD/OX/Q citations to their targets, Orca §16 paths to the pinned source
-- Sources read this iteration: `spec.md` (REQ rows, Files to Change, VR row cells), `acceptance-criteria.md` (21 rows), `tasks.md` (verify cells, waves, cross-references), `goal.md` (decisions, completion criteria), `design/visual-spec.md` (§14 DV table, §16 lifted paths, §11.3, §17), `design/mockups/frames.md` + `compare.html` (M-id and CC-id coverage), `research/research.md` (OX-13 definition, SOURCE tags), `evidence/review.md`, parent `020 spec.md` (PD-1..15, eight-children statements), `003 spec.md` (row 20), `decision-record.md` (Q rows), `tests/` layout, `specs/system-skilled-bots/context/orca-main` (all 53 cited paths, 3 spot-reads).
+- Sources read this iteration: `spec.md` (REQ rows, Files to Change, VR row cells), `acceptance-criteria.md` (21 rows), `tasks.md` (verify cells, waves, cross-references), `goal.md` (decisions, completion criteria), `design/visual-spec.md` (§14 DV table, §16 lifted paths, §11.3, §17), `design/mockups/frames.md` + `compare.html` (M-id and CC-id coverage), `research/research.md` (OX-13 definition, SOURCE tags), `evidence/review.md`, parent `020 spec.md` (PD-1..15, eight-children statements), `003 spec.md` (row 20), `decision-record.md` (Q rows), `tests/` layout, `specs/system-skilled-bots/context/repositories/orca-main` (all 53 cited paths, 3 spot-reads).
 
 ## Files Reviewed
 
@@ -17,7 +17,7 @@
 - `.../009-visual-redesign/design/mockups/{frames.md,compare.html}` (M-id and CC-id citation sets)
 - `specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/spec.md:86-186` (PD rows, children count)
 - `specs/system-skilled-bots/003-openbot-parity-build/{spec.md,decision-record.md}` (row 20, Q rows)
-- `specs/system-skilled-bots/context/orca-main/` (53 cited files, 3 content spot-reads)
+- `specs/system-skilled-bots/context/repositories/orca-main/` (53 cited files, 3 content spot-reads)
 - `.skilled/crates/bots-tui/tests/` (all Breaks-named test files)
 
 ## Findings - New
@@ -46,7 +46,7 @@ None confirmed on the traceability dimension this iteration.
 
 - REQ→AC→task coverage is complete: AC-001..021 map 1:1 to REQ-001..021 (`acceptance-criteria.md:66-86`); every REQ has a verifying task or gate — design REQs on T002-T019/Z1, `vr_NN_` REQs on T101-T117, REQ-006 on T010, REQ-007 on Z2/Z5, REQ-009/012/013/015 on Z4's gate run, REQ-020 on T021, REQ-021 on T020+T119.
 - Test-name single-copy holds: `spec.md` section 3 is the only place `vr_NN_` names are spelled (29 names); tasks and AC cells verify by `ct vr_NN_` prefix — no duplicate-name drift possible; the two names repeated in AC-010/tasks (`vr_03_…`, `vr_10_…`) match spec verbatim.
-- All 53 Orca paths in `visual-spec.md` §16/§11 resolve under `specs/system-skilled-bots/context/orca-main` at in-range lines; three spot-reads confirm content: `mobile-theme.ts:165,169,173` = `statusAmber #ca8a04`, `agentQuestion #ea580c`, `statusRed #e40014`; `BotItemStatusIcon.tsx:1-4` = the status-shape comment; `bot-avatar-color.ts:6` = `DEFAULT_BOT_AVATAR_COLOR #b3dbf4`.
+- All 53 Orca paths in `visual-spec.md` §16/§11 resolve under `specs/system-skilled-bots/context/repositories/orca-main` at in-range lines; three spot-reads confirm content: `mobile-theme.ts:165,169,173` = `statusAmber #ca8a04`, `agentQuestion #ea580c`, `statusRed #e40014`; `BotItemStatusIcon.tsx:1-4` = the status-shape comment; `bot-avatar-color.ts:6` = `DEFAULT_BOT_AVATAR_COLOR #b3dbf4`.
 - M-id coverage is total: 58 `M`-files exist, all 58 are cited, none cited is missing.
 - DV-01..41 defined in `visual-spec.md` §14; every DV id cited anywhere resolves. CC-01..18 defined in `research/claude-code-shapes.md`; every CC cite in visual-spec/compare.html resolves.
 - Every file named in Breaks columns exists under `tests/` (including `tests/panes/` and `tests/answer_flow/` subdirs); only `view/sidebar.rs` is a marked `(new)` create.

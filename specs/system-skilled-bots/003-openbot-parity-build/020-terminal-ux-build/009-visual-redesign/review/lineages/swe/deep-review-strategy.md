@@ -166,7 +166,7 @@ Iteration 4 — maintainability dimension: the 58-frame grammar and build toolin
 
 - Target pointers: `specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/{spec,plan,tasks,acceptance-criteria,implementation-summary,goal}.md`, `design/visual-spec.md`, `design/mockups/frames.md` (+ frame assets under `design/mockups/`), `evidence/review.md`, `research/claude-code-shapes.md`.
 - Build surface: `.skilled/crates/bots-tui/` — `src/{app,keys,lib,main,model,state,theme}.rs`, `src/view/{banner,footer,header,mod,overlay,panes,tabs}.rs`, `tests/` suite, `design/{chat-mockups,mockups}.md`.
-- Reference surface: `specs/system-skilled-bots/context/orca-main` (MIT, read-only) for fidelity comparison and THIRD_PARTY_NOTICES naming; `research/claude-code-shapes.md` for Claude Code surface shapes.
+- Reference surface: `specs/system-skilled-bots/context/repositories/orca-main` (MIT, read-only) for fidelity comparison and THIRD_PARTY_NOTICES naming; `research/claude-code-shapes.md` for Claude Code surface shapes.
 - Sibling surface: children 001-008 of `020-terminal-ux-build` and the 020 parent decisions.
 - Behavior claims: acceptance-criteria rows and goal criteria must be able to fail.
 - Review risks: design-only packet — findings are about the plan's soundness, not missing code; 58 target frames is a large visual surface, so PNG verification is sampling plus textual frame agreement.

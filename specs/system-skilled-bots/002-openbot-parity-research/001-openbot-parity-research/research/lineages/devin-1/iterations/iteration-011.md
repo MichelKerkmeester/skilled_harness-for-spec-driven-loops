@@ -12,12 +12,12 @@ The skip list: enterprise, multi-tenant, Kubernetes, managed upgrades and mobile
 - Read the single-container deployment contract.
 
 ## Findings
-1. Multi-tenancy is structural in OpenBot, not a switch: every API resource lives under `/api/v2/organizations/{organizationId}/...`, a deployment holds more than one organization only when `OPENBOT_ORGANIZATION_AUTHORITY` is `intelligence-platform` or `ops`, and a caller who is not a member gets `ORGANIZATION_NOT_FOUND` — the same answer as for an organization that does not exist. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:31]
-2. Enterprise identity is a stack, not a setting: SSO through Google, Microsoft or Okta plus runtime SAML and OIDC providers, SCIM provisioning with a bearer token, a permanent administrator floor, and removal that deletes sessions and denies the address. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md:419-430]
-3. Kubernetes is a first-class release target with its own operator tooling: a Helm chart, a promotion command that verifies chart checksums and image digests, migration preflight, quiescence, a required verified backup, and per-release values. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/kubernetes-upgrades.md:1-30]
-4. Managed upgrades are a service relationship: the chart installs a management agent that enrolls with a team licence, heartbeats every minute over mutual TLS, and can let the vendor run upgrades — with an explicit opt-out and a documented list of what leaves the cluster. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/managed-upgrades.md:1-30]
-5. Mobile is a separate product with its own compatibility burden: a React Native app styled with Uniwind and HeroUI Native that must tolerate every server released in the last 12 months and hide features the deployment does not offer. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/mobile/AGENTS.md:1-10]
-6. The closest OpenBot shape to skilled bots is the single container: one image carrying the app, the API and Chromium, with optional embedded PostgreSQL, one published port, and a volume whose absence loses the audit trail. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/deployment.md:1-30]
+1. Multi-tenancy is structural in OpenBot, not a switch: every API resource lives under `/api/v2/organizations/{organizationId}/...`, a deployment holds more than one organization only when `OPENBOT_ORGANIZATION_AUTHORITY` is `intelligence-platform` or `ops`, and a caller who is not a member gets `ORGANIZATION_NOT_FOUND` — the same answer as for an organization that does not exist. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:31]
+2. Enterprise identity is a stack, not a setting: SSO through Google, Microsoft or Okta plus runtime SAML and OIDC providers, SCIM provisioning with a bearer token, a permanent administrator floor, and removal that deletes sessions and denies the address. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md:419-430]
+3. Kubernetes is a first-class release target with its own operator tooling: a Helm chart, a promotion command that verifies chart checksums and image digests, migration preflight, quiescence, a required verified backup, and per-release values. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/kubernetes-upgrades.md:1-30]
+4. Managed upgrades are a service relationship: the chart installs a management agent that enrolls with a team licence, heartbeats every minute over mutual TLS, and can let the vendor run upgrades — with an explicit opt-out and a documented list of what leaves the cluster. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/managed-upgrades.md:1-30]
+5. Mobile is a separate product with its own compatibility burden: a React Native app styled with Uniwind and HeroUI Native that must tolerate every server released in the last 12 months and hide features the deployment does not offer. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/mobile/AGENTS.md:1-10]
+6. The closest OpenBot shape to skilled bots is the single container: one image carrying the app, the API and Chromium, with optional embedded PostgreSQL, one published port, and a volume whose absence loses the audit trail. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/deployment.md:1-30]
 7. Skilled bots' deployment model is the opposite end: a per-user launchd job, a user-level state root outside every checkout, a file queue and a derived SQLite index — no server, no database, no tenant, no network listener. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:3-12]
 8. Skip list, with reasons [INFERENCE: based on findings 1-7]:
    - **Enterprise identity (SSO, SAML, SCIM):** needs a directory and a second population of users to administer; a few people already have OS or SSH identity (finding 2, iteration 5).
@@ -43,11 +43,11 @@ The skip list: enterprise, multi-tenant, Kubernetes, managed upgrades and mobile
 - Partial success: none.
 
 ## Sources Consulted
-- specs/system-skilled-bots/context/OpenBot-main/docs/architecture.md
-- specs/system-skilled-bots/context/OpenBot-main/docs/kubernetes-upgrades.md
-- specs/system-skilled-bots/context/OpenBot-main/docs/managed-upgrades.md
-- specs/system-skilled-bots/context/OpenBot-main/docs/deployment.md
-- specs/system-skilled-bots/context/OpenBot-main/mobile/AGENTS.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/architecture.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/kubernetes-upgrades.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/managed-upgrades.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/deployment.md
+- specs/system-skilled-bots/context/repositories/OpenBot-main/mobile/AGENTS.md
 - .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts
 
 ## Assessment

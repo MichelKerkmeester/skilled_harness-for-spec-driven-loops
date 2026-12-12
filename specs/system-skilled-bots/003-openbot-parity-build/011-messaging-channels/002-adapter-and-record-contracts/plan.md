@@ -37,7 +37,7 @@ The contracts own every channel record's fields. This child owns what they leave
 
 ### Definition of Ready
 - [ ] `rg -n '^## 1[1-6]\. ' specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md` prints the six channel sections
-- [ ] `test -f specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs` exits 0
+- [ ] `test -f specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs` exits 0
 
 ### Definition of Done
 - [ ] Each check in `tasks.md` prints what it says

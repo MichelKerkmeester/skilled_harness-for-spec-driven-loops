@@ -208,7 +208,7 @@
     ],
     "causal_summary": "A needs-you item names a question, its options, its evidence and the parked prompt, and nothing else, so an approval cannot say what kind of action it approves [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:29-47]",
     "created_at": "2026-11-25T07:13:41Z",
-    "last_save_at": "2026-12-11T15:09:19.601Z",
+    "last_save_at": "2026-12-12T16:53:54.561Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,10 +219,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fb7fb9fc988f706035ff1b9393114de1bb66bb30a2c43ca485faff4641fc4060",
+    "source_fingerprint": "sha256:bd5dcea89051b2242b57881c364d0d4b7151a7d06b79ec1db430d4c94be7e9ea",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "da6e331022e098ef47cc2904f6e54741075c0d7dc30dd16821491c708ee59773",
+      "spec.md": "10e16fd6484fac55f05872eb01c7e4a230f39df1470c29c5d0c9e2c52418c7cb",
       "plan.md": "ac13b7be3f91fee27ce0804cd74b6f653dcb7d7178f4de866ddb319953eca92b",
       "tasks.md": "fafef18cd894897ec8b4f0e4f1de8eacff2a841c34597e1efd8868de80be7c3a",
       "implementation-summary.md": "19ad50384e81cf4e749ee8c29144ce1ebd13390230b3a72250ab64ce2be50950"

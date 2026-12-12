@@ -303,7 +303,7 @@ Research how to make the bots-ui terminal app (the Rust ratatui 0.30 crate at .s
 ### Bounded Context Snapshot
 
 - Source pointers: `.skilled/crates/bots-tui/src` (lib.rs, main.rs, app.rs, event.rs, keys.rs, state.rs, model.rs, data.rs, cli.rs, terminal.rs, theme.rs, view/{mod,header,tabs,banner,footer,panes,overlay}.rs), `.skilled/crates/bots-tui/Cargo.toml`, `.skilled/crates/bots-tui/tests`, `.skilled/crates/bots-tui/README.md`, `src/README.md`, `src/view/README.md`.
-- Reuse candidates: `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui` (a ratatui app), `specs/system-skilled-bots/context/orca-main` (STYLEGUIDE, styleguide, plugin-theme-tokens, components.json, src/renderer), and the other context repos named in the topic.
+- Reuse candidates: `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui` (a ratatui app), `specs/system-skilled-bots/context/repositories/orca-main` (STYLEGUIDE, styleguide, plugin-theme-tokens, components.json, src/renderer), and the other context repos named in the topic.
 - Integration points: child `020.005` TX-17 owns `--theme` and the four palettes; child `020.008` owns the screen-capture harness; child `020.009` owns the new look; child `020.001` owns the keys.
 - Constraints and risks: no new dependency, no drawn byte and no key may change, no option or layer without a present user, read-only research, writes confined to this lineage directory.
 

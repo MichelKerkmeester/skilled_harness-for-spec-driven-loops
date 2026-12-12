@@ -51,7 +51,7 @@ Verification. Check DG-09 and DG-11 to DG-16 against the rhythm helper, the ink/
 - .skilled/crates/bots-tui/src/style/mod.rs
 - .skilled/crates/bots-tui/src/style/sheet.rs
 - .skilled/crates/bots-tui/src/lib.rs
-- /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs
+- /Users/michelkerkmeester/worktrees/public/549-system-skilled-bots-integration/specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs
 
 ## Assessment
 - New information ratio: 0.50

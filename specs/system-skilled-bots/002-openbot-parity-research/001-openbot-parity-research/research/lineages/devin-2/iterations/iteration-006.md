@@ -14,8 +14,8 @@ Frontier node F-2-010 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 
 ## Findings
 
-1. OpenBot caps a person at 20 enabled routines because a conversation is an easy place to accumulate standing work without noticing, and switching one off frees a slot. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:113-116]
-2. OpenBot's fatigue rule posts one message on the first failure after a success, switches the routine off after ten consecutive failures with a second final message, and resets the count when a person turns it back on. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:118-130]
+1. OpenBot caps a person at 20 enabled routines because a conversation is an easy place to accumulate standing work without noticing, and switching one off frees a slot. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:113-116]
+2. OpenBot's fatigue rule posts one message on the first failure after a success, switches the routine off after ten consecutive failures with a second final message, and resets the count when a person turns it back on. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:118-130]
 3. Skilled bots has neither a per-bot failure streak nor an enabled-bot cap; the only related backoff is the drain job's setup-fault backoff, which protects the drain rather than a bot's schedule. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:89]
 4. The status index already stores one row per run with `botId` and `exitReason`, built only from run records and needs-you items, so a failure streak is a query over existing rows rather than a new store. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:3-14] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:68-88]
 5. The needs-you store already models one durable operator item per run, and the delivery resolver already routes per-channel entries, so a "switched off after N failures" notice can reuse both. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:1-40] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:130-171]
@@ -43,7 +43,7 @@ Frontier node F-2-010 (depth 2, scope .skilled/skills/system-skilled-bots/runtim
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:113-130
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:113-130
 - .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:89
 - .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:3-14
 - .skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:68-88

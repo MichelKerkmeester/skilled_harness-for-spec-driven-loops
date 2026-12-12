@@ -10,13 +10,13 @@
 ## Files Reviewed
 
 - `specs/system-skilled-bots/002-openbot-parity-research/004-reference-evidence-research/research/research.md:200-232` (006), `:233-254` (007), `:301-380` (011)
-- `specs/system-skilled-bots/context/OpenBot-main/app/src/lib/approvals.ts:60-72`
-- `specs/system-skilled-bots/context/OpenBot-main/shared/tool-name.ts:13-31`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:3-6`, `:38-42`, `:46-50`, `:62-66`
-- `specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_ops.rs:1973-1979`
-- `specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_types.rs:10-14`
-- `specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_core.rs:254-265`
-- `specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/api.rs:7-23`, `:112-150`, `:150-190`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/approvals.ts:60-72`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/shared/tool-name.ts:13-31`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:3-6`, `:38-42`, `:46-50`, `:62-66`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_ops.rs:1973-1979`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_types.rs:10-14`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_core.rs:254-265`
+- `specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/api.rs:7-23`, `:112-150`, `:150-190`
 - `specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md:157-161`
 - `specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/002-adapter-and-record-contracts/design/records.md:185-189`
 - `specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/005-polling-transports/spec.md:96-102`

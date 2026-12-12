@@ -200,7 +200,7 @@
     ],
     "causal_summary": "`declaredCapabilities` had no vocabulary and no matrix, the inbound acknowledge boundary was undefined and the `seen/` folder was named once with no content",
     "created_at": "2026-11-26T00:00:17Z",
-    "last_save_at": "2026-11-27T16:26:38.189Z",
+    "last_save_at": "2026-12-12T16:53:54.677Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,12 +211,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0279e7307eb983d3ab04ee7ebeaed2b8f5fe7252f01bbc58c9e759373e42bc8a",
+    "source_fingerprint": "sha256:b89eb101bf7a5029f99da1d12964bc8d94855021eecc1e2aaa606e46374027a6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f6f6596bb3179ce3510e8e3d4558f7eb1f6a1cbab30b8ba47122cc242bb8164f",
-      "plan.md": "836c1ce5c925a18f1fb4aa2604b1ab2d0940d637ba5e8e197e48410feed3deec",
-      "tasks.md": "ea12c5324bd762c7a8e3befab493d3fb8443e710cca672057dd698419cf52839",
+      "spec.md": "464e8d8b8778b3fb9247f36ecd4aa23d3e95b73a195e1de35fb8532b4f6361d9",
+      "plan.md": "0f82275386b5ab0e7e28dec1f1b853189dade281d23a599ceaaa3bf07f98a8e3",
+      "tasks.md": "ce90bfd7e23abd23f6858a8fb110359bd8e3e90a71b649f36d073a4e079c8026",
       "implementation-summary.md": "73dc1f5a8f38f3ef22b90374dbdff8eba9327ca4f1ad71614fd24d7a78c399a1"
     },
     "last_active_at": null

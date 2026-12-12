@@ -210,7 +210,7 @@
     ],
     "causal_summary": "Skilled bots is headless by contract",
     "created_at": "2026-11-25T23:17:48Z",
-    "last_save_at": "2026-12-11T15:09:19.816Z",
+    "last_save_at": "2026-12-12T16:53:54.587Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,12 +221,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:64788383a9111b052b8c59530438df5a3c921a80385e1af66f112cfb72a06809",
+    "source_fingerprint": "sha256:c38975e943a5d69e3dbc8dff4fd4623f990583f0b486e3ff9984930fac42af68",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "57f55e465fffeda37b97337c4660d15ed36049842fc8b4bbc49171b23fbf99d5",
-      "plan.md": "d06695e02e4ca52f986bd70d7618f79e36e8268f18e27b9820c9b6fd53719d81",
-      "tasks.md": "72d99aba6c59b0c909ca50383f1e7114970e35c3a9578bedb4e75f0739e5b1f6",
+      "spec.md": "f0b420c6b94f20c5c8e898841b52fa8c90db3edfd0cc80d39f36e28f9b2aa2cd",
+      "plan.md": "7fbc79d8a9e5f1e93dd8afc3ea60101dd90716a97f920d14da1860a96281e58d",
+      "tasks.md": "8dbf1bff85cbe63354a6385392d99c2e47f8cd67bc5ec17f3d15b5151a465efc",
       "implementation-summary.md": "80887aa33ecee461884f3483a490bcb10e430975facc278c6ef399e2dbf2a566"
     },
     "last_active_at": null

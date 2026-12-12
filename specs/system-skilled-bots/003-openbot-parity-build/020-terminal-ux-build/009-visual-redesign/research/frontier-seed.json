@@ -1,18 +1,18 @@
 [
   {
     "question": "What makes the Orca desktop app look the way it does: its dark and light colour tokens, type, spacing, density, borders, radii, sidebar and worktree list, tabs and panes, status dots, badges, agent states, empty states, command palette, dialogs and chat rendering, and how does each trait translate to a ratatui character grid with and without colour?",
-    "scope": "specs/system-skilled-bots/context/orca-main/docs, specs/system-skilled-bots/context/orca-main/src/renderer",
-    "evidence": "specs/system-skilled-bots/context/orca-main/docs/STYLEGUIDE.md"
+    "scope": "specs/system-skilled-bots/context/repositories/orca-main/docs, specs/system-skilled-bots/context/repositories/orca-main/src/renderer",
+    "evidence": "specs/system-skilled-bots/context/repositories/orca-main/docs/STYLEGUIDE.md"
   },
   {
     "question": "How does the Orca mobile app show agents, sessions, replies, approvals, unread marks and notifications in a narrow space, and which of those patterns fit a 24 to 100 column terminal?",
-    "scope": "specs/system-skilled-bots/context/orca-main/mobile",
-    "evidence": "specs/system-skilled-bots/context/orca-main/mobile/src/theme/mobile-theme.ts"
+    "scope": "specs/system-skilled-bots/context/repositories/orca-main/mobile",
+    "evidence": "specs/system-skilled-bots/context/repositories/orca-main/mobile/src/theme/mobile-theme.ts"
   },
   {
     "question": "Which terminal, chat, inbox and approval surfaces do OpenBot and the other context repos have, and what do they do better than bots-ui?",
-    "scope": "specs/system-skilled-bots/context/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main",
-    "evidence": "specs/system-skilled-bots/context/OpenBot-main/README.md"
+    "scope": "specs/system-skilled-bots/context/repositories/OpenBot-main, OpenGhost-main, OpenMausBot-main, turnstone-main, rakazo-main, buzz-main, hermes-muse-main, openhuman-main, tinychannels-main",
+    "evidence": "specs/system-skilled-bots/context/repositories/OpenBot-main/README.md"
   },
   {
     "question": "Which terminal apps online run, watch, answer or chat with agents or bots, or are praised for their look, what do their layouts, headers, footers, colour, density and empty states do better than ours, and under which licence?",

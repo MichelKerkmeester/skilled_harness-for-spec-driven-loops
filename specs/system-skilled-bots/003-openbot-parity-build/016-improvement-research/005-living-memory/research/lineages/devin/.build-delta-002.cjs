@@ -1,9 +1,9 @@
 const fs = require("fs");
 const L = process.argv[2];
 const rec = fs.readFileSync(L + "/.iter-002-event.json", "utf8").trim();
-const R = "specs/system-skilled-bots/context/rakazo-main/docs/memory.md";
-const B = "specs/system-skilled-bots/context/buzz-main/";
-const T = "specs/system-skilled-bots/context/turnstone-main/";
+const R = "specs/system-skilled-bots/context/repositories/rakazo-main/docs/memory.md";
+const B = "specs/system-skilled-bots/context/repositories/buzz-main/";
+const T = "specs/system-skilled-bots/context/repositories/turnstone-main/";
 const findings = [
   ["rakazo keeps per-bot MEMORY.md notes written as the bot works, one fact per line, rewritten rather than duplicated, capped at 4 KB by merging or removing", [R]],
   ["rakazo keeps Shared memory that every bot in the space reads and keeps up to date", [R]],

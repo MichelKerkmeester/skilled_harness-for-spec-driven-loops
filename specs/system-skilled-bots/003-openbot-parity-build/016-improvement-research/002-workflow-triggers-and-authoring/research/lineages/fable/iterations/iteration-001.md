@@ -23,7 +23,7 @@ Frontier node F-1-002 (depth 1). How the ClickUp, GitHub and Linear webhook mode
 7. The runtime already owns the durable seen-key store and the "event becomes a queued run" step. `bots enqueue <id> --source <name> (--event-id <id> | --key <key>)` queues one run and reports a re-sent event as a duplicate. The key is `<source>:<event id>`, the body never takes part, and an exclusively created seen marker named by the digest of bot id and key turns a second send into `duplicate`. A ClickUp intake only has to verify the signature and call this with source `clickup` and event id `<webhook_id>:<history_item_id>`. [SOURCE: .skilled/bin/bots.cjs:46] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:143]
 8. The runtime also already ships the listener pattern a webhook intake needs. The WhatsApp transport binds loopback only and leaves the public side to the operator's tunnel, checks the HMAC over the raw bytes in constant time before any parse, caps the body at 2 MB and writes the 200 only after every message is durable. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:54] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:244]
 9. What is missing is the declaration and the filter. A definition may declare only `cron`, `queue`, `git-hook` or `manual`, each with a closed key list, so there is no place to say "ClickUp, taskStatusUpdated, after equals code review". A queued request carries a prompt string and no event payload field, so the filter has to run at intake and the matched facts have to be rendered into the prompt. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:29] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:133] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:45]
-10. OpenBot models the same need as a goal trigger: a kind per source (webhook, GitHub, Linear, Sentry, PagerDuty, email, Slack), a filter of up to 20 event types plus one dotted field path that must equal a value, a per-trigger secret OpenBot generates and can replace, and an `enabled` flag under which a trigger "acknowledges deliveries and never starts a run". That last behaviour keeps the provider from suspending the webhook while the bot is off. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:11] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts:10] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18]
+10. OpenBot models the same need as a goal trigger: a kind per source (webhook, GitHub, Linear, Sentry, PagerDuty, email, Slack), a filter of up to 20 event types plus one dotted field path that must equal a value, a per-trigger secret OpenBot generates and can replace, and an `enabled` flag under which a trigger "acknowledges deliveries and never starts a run". That last behaviour keeps the provider from suspending the webhook while the bot is off. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilter.ts:11] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTriggerFilterField.ts:10] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18]
 11. The intake cannot be a bot. `enqueue`, `run`, `drain` and `schedule` are all in the set of verbs a bot child is refused, and a child is recognised by `SKILLED_BOT_RUN_ID` or `AI_SESSION_CHILD=1`. A webhook listener or a poller must therefore be an operator-side runtime process, the way the channel listeners are, and a "poller bot" that enqueues a reviewer bot is ruled out by the child-write bar. [SOURCE: .skilled/bin/bots.cjs:211] [SOURCE: .skilled/bin/bots.cjs:250]
 
 ## Questions Answered
@@ -42,7 +42,7 @@ Frontier node F-1-002 (depth 1). How the ClickUp, GitHub and Linear webhook mode
 
 ## Dead Ends
 
-- None promoted. The OpenBot server source for trigger intake (`server/src/responsibilities`) is named by a comment but is not in the checked-in tree, so the signature and dedup code of OpenBot itself could not be read. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:22]
+- None promoted. The OpenBot server source for trigger intake (`server/src/responsibilities`) is named by a comment but is not in the checked-in tree, so the signature and dedup code of OpenBot itself could not be read. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:22]
 
 ## Edge Cases
 
@@ -67,9 +67,9 @@ Frontier node F-1-002 (depth 1). How the ClickUp, GitHub and Linear webhook mode
 - .skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:117
 - .skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts:5
 - .skilled/bin/bots.cjs:211
-- specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:19
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/events.ts:6
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18
+- specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:19
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/events.ts:6
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/api/generated/model/goalTrigger.ts:18
 
 ## Assessment
 

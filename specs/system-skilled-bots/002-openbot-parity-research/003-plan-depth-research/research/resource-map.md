@@ -101,7 +101,7 @@ description: "Auto-generated research resource map from convergence evidence."
 | specs/system-skilled-bots/003-openbot-parity-build/015-deep-review/tasks.md | Cited | OK | Citations=1; Iterations=1 |
 | specs/system-skilled-bots/003-openbot-parity-build/spec.md | Cited | OK | Citations=3; Iterations=3 |
 | specs/system-skilled-bots/003-openbot-parity-build/spec.md:102-139,144-165 | Cited | MISSING | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/OpenBot-main/docs/routines.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs | Cited | OK | Citations=1; Iterations=1 |
 
 ---

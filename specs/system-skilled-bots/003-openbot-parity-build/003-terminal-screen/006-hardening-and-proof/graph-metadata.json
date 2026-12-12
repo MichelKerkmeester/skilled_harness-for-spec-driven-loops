@@ -199,7 +199,7 @@
     ],
     "causal_summary": "The five children before this one each add a surface, and each one's own tests prove only its own surface",
     "created_at": "2026-11-25T20:22:35Z",
-    "last_save_at": "2026-12-11T15:09:19.396Z",
+    "last_save_at": "2026-12-12T16:53:53.995Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,10 +210,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:004069ce3824e040caef2c32ca821a4ccd543fc7e8071269bbcc43476d63fea0",
+    "source_fingerprint": "sha256:112118b2fde431cbc01b25f9c15127bc4a94ca506ec8d82a1d59d96d99789632",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7b752ce9fdae94a673f092f36c855d364624fc6795e8de79d23530c7e338a97b",
+      "spec.md": "3a9b99388e29a0d2640b4a23ad458df2bb06ed8a00b8e3240fd4415a4b6dc197",
       "plan.md": "1d86254815c024ceb92cf90e1be5598a96373432fc8b082483e2ac2019f64742",
       "tasks.md": "2e76da7c29151e317cc6800bea310353f7f290028d75fcc48f56797473f702da",
       "implementation-summary.md": "dc3cecbe5480b292b3c4b0f08b38966ae26faa38ef208058a9352dab49121902"

@@ -199,7 +199,7 @@
     ],
     "causal_summary": "The screen can draw an inbox item but cannot answer one",
     "created_at": "2026-11-25T20:22:34Z",
-    "last_save_at": "2026-12-11T15:09:19.410Z",
+    "last_save_at": "2026-12-12T16:53:54.462Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,12 +210,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:10f420107b071f48e111ad1e81d3edb75eecf83daf3f9193a83d84c5ac8da404",
+    "source_fingerprint": "sha256:0fcb4b8e36a5385c2b7ecce38ef026a76a3e525793f666fee055d344edac417c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ad3a70e07132ee66c7d7b4d616fd5b5f34d60f89593f6f5706a4b36f72d124e4",
-      "plan.md": "91773974c6cc65099a429cca78ef57abf62cd1f8162857795713fcf5967b57f0",
-      "tasks.md": "2ef0089a03cc093fd5afc088ed3547abfeda1cdd81bfa24ee145e5f9d4f91a77",
+      "spec.md": "cea0dd40e15a6e3890a55fb971421a9058ad7d5c9afe596851cc91448eb353ec",
+      "plan.md": "8aeaabafc55e7e11c250548d9b99a453e3feee63cf988ccfc0e58b85d1527fb2",
+      "tasks.md": "e5c379b9134ee2776ff11fca87fa08e27eb2e7a7f4b480691bc62c90b53f3205",
       "implementation-summary.md": "6aa60e3f964ae787ec6619688711c652f5300e9885d49fd21eb59948c2647144"
     },
     "last_active_at": null

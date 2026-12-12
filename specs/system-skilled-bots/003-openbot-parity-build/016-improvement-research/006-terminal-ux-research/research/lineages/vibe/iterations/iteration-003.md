@@ -2,7 +2,7 @@
 
 ## Focus
 
-Frontier node F-1-005 (depth 1, scope specs/system-skilled-bots/context/OpenMausBot-main, specs/system-skilled-bots/context/rakazo-main, specs/system-skilled-bots/context/tinychannels-main, specs/system-skilled-bots/context/turnstone-main): Which terminal or text UIs do OpenMausBot-main, rakazo-main, tinychannels-main and turnstone-main ship, what does each do better than bots-tui, and which of them ship none?
+Frontier node F-1-005 (depth 1, scope specs/system-skilled-bots/context/repositories/OpenMausBot-main, specs/system-skilled-bots/context/repositories/rakazo-main, specs/system-skilled-bots/context/repositories/tinychannels-main, specs/system-skilled-bots/context/repositories/turnstone-main): Which terminal or text UIs do OpenMausBot-main, rakazo-main, tinychannels-main and turnstone-main ship, what does each do better than bots-tui, and which of them ship none?
 
 ## Actions Taken
 
@@ -17,15 +17,15 @@ Frontier node F-1-005 (depth 1, scope specs/system-skilled-bots/context/OpenMaus
 
 ## Findings
 
-1. `turnstone-main` ships a line-oriented terminal CLI, `turnstone`, whose `TerminalUI` implements a `SessionUI` protocol over a readline REPL, so it is a text UI rather than a full-screen TUI. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:1]
-2. `turnstone-main` ships a line-buffered markdown-to-ANSI renderer that tracks fenced code blocks across lines and shows a model's control characters before rendering, where bots-tui draws transcript text with no markdown pass at all. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:1]
-3. `turnstone-main` ships a braille-frame spinner that redraws on a daemon thread every 0.08 seconds and clears its line on stop, where bots-tui has no spinner and shows a static loading body. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/spinner.py:1]
-4. `turnstone-main` suppresses colour when `NO_COLOR` is set or when stdout is not a terminal, where bots-tui reads `NO_COLOR` and `TERM=dumb` but never checks whether stdout is a tty. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:13]
-5. `turnstone-main` sets a 1000-line readline history and completes on the whole line, so its slash commands complete on tab, where bots-tui's chat history is per-bot draft recall with no completion. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:178]
-6. `tinychannels-main` ships no terminal UI: it is a Rust library workspace of five crates with no binary target and no TUI crate in any manifest. [SOURCE: specs/system-skilled-bots/context/tinychannels-main/Cargo.toml:1]
-7. `rakazo-main` ships no terminal UI: it is a pnpm workspace of `api`, `desktop`, `mobile`, `web`, `worker` and `www` apps plus web packages, with no `bin` field in its manifest. [SOURCE: specs/system-skilled-bots/context/rakazo-main/package.json:1]
-8. `OpenMausBot-main` ships no terminal UI: its only `bin` entry is `openmausbot-companion`, an HTTP sidecar that pairs a phone to the harness and draws nothing. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/companion/package.json:7]
-9. The licence split decides what may be lifted: `openhuman-main` and `tinychannels-main` are GPL-3.0, `turnstone-main`, `buzz-main`, `rakazo-main` and `OpenMausBot-main` are Apache-2.0, `hermes-muse-main`, `OpenBot-main` and `OpenGhost-main` are MIT, so the two richest terminal peers split one permissive and one copyleft. [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1]
+1. `turnstone-main` ships a line-oriented terminal CLI, `turnstone`, whose `TerminalUI` implements a `SessionUI` protocol over a readline REPL, so it is a text UI rather than a full-screen TUI. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:1]
+2. `turnstone-main` ships a line-buffered markdown-to-ANSI renderer that tracks fenced code blocks across lines and shows a model's control characters before rendering, where bots-tui draws transcript text with no markdown pass at all. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:1]
+3. `turnstone-main` ships a braille-frame spinner that redraws on a daemon thread every 0.08 seconds and clears its line on stop, where bots-tui has no spinner and shows a static loading body. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/spinner.py:1]
+4. `turnstone-main` suppresses colour when `NO_COLOR` is set or when stdout is not a terminal, where bots-tui reads `NO_COLOR` and `TERM=dumb` but never checks whether stdout is a tty. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:13]
+5. `turnstone-main` sets a 1000-line readline history and completes on the whole line, so its slash commands complete on tab, where bots-tui's chat history is per-bot draft recall with no completion. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:178]
+6. `tinychannels-main` ships no terminal UI: it is a Rust library workspace of five crates with no binary target and no TUI crate in any manifest. [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/Cargo.toml:1]
+7. `rakazo-main` ships no terminal UI: it is a pnpm workspace of `api`, `desktop`, `mobile`, `web`, `worker` and `www` apps plus web packages, with no `bin` field in its manifest. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/package.json:1]
+8. `OpenMausBot-main` ships no terminal UI: its only `bin` entry is `openmausbot-companion`, an HTTP sidecar that pairs a phone to the harness and draws nothing. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/companion/package.json:7]
+9. The licence split decides what may be lifted: `openhuman-main` and `tinychannels-main` are GPL-3.0, `turnstone-main`, `buzz-main`, `rakazo-main` and `OpenMausBot-main` are Apache-2.0, `hermes-muse-main`, `OpenBot-main` and `OpenGhost-main` are MIT, so the two richest terminal peers split one permissive and one copyleft. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1]
 
 ## Ruled Out
 
@@ -45,22 +45,22 @@ Frontier node F-1-005 (depth 1, scope specs/system-skilled-bots/context/OpenMaus
 
 ## Sources Consulted
 
-- specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:1
-- specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:178
-- specs/system-skilled-bots/context/turnstone-main/turnstone/ui/markdown.py:1
-- specs/system-skilled-bots/context/turnstone-main/turnstone/ui/spinner.py:1
-- specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:13
-- specs/system-skilled-bots/context/tinychannels-main/Cargo.toml:1
-- specs/system-skilled-bots/context/rakazo-main/package.json:1
-- specs/system-skilled-bots/context/OpenMausBot-main/companion/package.json:7
-- specs/system-skilled-bots/context/openhuman-main/LICENSE:1
-- specs/system-skilled-bots/context/turnstone-main/LICENSE:1
-- specs/system-skilled-bots/context/tinychannels-main/LICENSE:1
-- specs/system-skilled-bots/context/buzz-main/LICENSE:1
-- specs/system-skilled-bots/context/rakazo-main/LICENSE:1
-- specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1
-- specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1
-- specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:178
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/markdown.py:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/spinner.py:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:13
+- specs/system-skilled-bots/context/repositories/tinychannels-main/Cargo.toml:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/package.json:1
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/companion/package.json:7
+- specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/tinychannels-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1
 
 ## Assessment
 

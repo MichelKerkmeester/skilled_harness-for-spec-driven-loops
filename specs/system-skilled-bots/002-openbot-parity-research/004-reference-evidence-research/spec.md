@@ -73,7 +73,7 @@ $ grep -rl "openhuman-full" specs/system-skilled-bots/002-openbot-parity-researc
        0
 $ ls -d specs/system-skilled-bots/003-openbot-parity-build/0[0-9][0-9]-* | wc -l
       14
-$ for v in tinyagents tinyconnectors tinymemory tinyhumans-sdk tinysecurity; do echo "$v main=$(find specs/system-skilled-bots/context/openhuman-main/vendor/$v -type f 2>/dev/null | wc -l | tr -d ' ') full=$(find specs/system-skilled-bots/context/openhuman-full/vendor/$v -type f -not -path '*/target/*' 2>/dev/null | wc -l | tr -d ' ')"; done
+$ for v in tinyagents tinyconnectors tinymemory tinyhumans-sdk tinysecurity; do echo "$v main=$(find specs/system-skilled-bots/context/repositories/openhuman-main/vendor/$v -type f 2>/dev/null | wc -l | tr -d ' ') full=$(find specs/system-skilled-bots/context/repositories/openhuman-full/vendor/$v -type f -not -path '*/target/*' 2>/dev/null | wc -l | tr -d ' ')"; done
 tinyagents main=0 full=2188
 tinyconnectors main=0 full=504
 tinymemory main=0 full=523

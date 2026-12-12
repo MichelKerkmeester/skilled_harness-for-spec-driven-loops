@@ -20,7 +20,7 @@ Frontier node F-2-004 (depth 2, scope .skilled/skills/system-skilled-bots/, Open
 8. The item already carries `evidence: string[]`, which is the same field OpenBot's proposal review needs: "the conversations and recordings it was learned from". [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:41]
 9. The mapping is partial, not direct: a memory review is not run-scoped, but a needs-you item's `id` is the parked run's id and an open item holds the bot. Reusing the item unchanged would hold a bot on every unreviewed fact, which is the opposite of what a memory gate should do. [INFERENCE: based on .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:29 and .skilled/skills/system-skilled-bots/feature-catalog/operator-loop/needs-you-items.md:28]
 10. The smallest correct mapping is a review item with the same file shape and the same derived state but no hold and no resume: `id` becomes the memory fact id, `prompt` / `specFolder` / `resumeRequestId` drop out, and `answer` becomes `confirmed | rejected`. That keeps one operator surface (`bots inbox`) and one answer verb. [INFERENCE: based on findings 2, 3 and 9]
-11. OpenBot's three-value `reviewState` collapses to two here: `unreviewed` is the item's open state and `confirmed` is the answered state. `edited` is not a third state — it is what the answer text carries when the person rewrites the fact before confirming. [INFERENCE: based on specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:557 and .skilled/skills/system-skilled-bots/feature-catalog/operator-loop/needs-you-answer.md:22]
+11. OpenBot's three-value `reviewState` collapses to two here: `unreviewed` is the item's open state and `confirmed` is the answered state. `edited` is not a third state — it is what the answer text carries when the person rewrites the fact before confirming. [INFERENCE: based on specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:557 and .skilled/skills/system-skilled-bots/feature-catalog/operator-loop/needs-you-answer.md:22]
 
 ## Ruled Out
 - Reusing `NeedsYouItem` verbatim for memory review. Its `id` is the run id and its open state holds the bot, so a single unreviewed fact would stop every later run of that bot.
@@ -41,7 +41,7 @@ Frontier node F-2-004 (depth 2, scope .skilled/skills/system-skilled-bots/, Open
 - .skilled/skills/system-skilled-bots/feature-catalog/operator-loop/needs-you-answer.md:1-50
 - .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:1-60
 - .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:244-297
-- specs/system-skilled-bots/context/OpenBot-main/api/openapi/memory.yaml:557-572
+- specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi/memory.yaml:557-572
 
 ## Assessment
 - New information ratio: 0.91

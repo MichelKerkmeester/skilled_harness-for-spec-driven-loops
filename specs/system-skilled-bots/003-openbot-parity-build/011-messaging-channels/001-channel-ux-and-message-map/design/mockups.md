@@ -31,7 +31,7 @@ Three surfaces, four situations each, twelve mockups. The text inside every mock
 
 ## 1. TELEGRAM, INLINE KEYBOARD
 
-Plain text, no `parse_mode`, so no character of a bot-authored question needs MarkdownV2 escaping. The reference sends MarkdownV2 and retries without it when Telegram rejects the markup. [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_send.rs:375-392] Sending plain text from the start removes that second request. One button per row, each carrying its action id as `callback_data`, which fits Telegram's 64-byte limit. [SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/channel/event.rs:8-20]
+Plain text, no `parse_mode`, so no character of a bot-authored question needs MarkdownV2 escaping. The reference sends MarkdownV2 and retries without it when Telegram rejects the markup. [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_send.rs:375-392] Sending plain text from the start removes that second request. One button per row, each carrying its action id as `callback_data`, which fits Telegram's 64-byte limit. [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/channel/event.rs:8-20]
 
 ### 1.1 Telegram, S1
 
@@ -136,7 +136,7 @@ The prompt is S1's, unchanged, because `edit` is undeclared (`capabilities.md` s
 
 ## 2. SLACK, BLOCK KIT
 
-Socket Mode delivers the press as `block_actions`. The `text` field is the notification fallback and the `section` block is what the channel shows. Both escape `&`, `<` and `>` as Slack requires, so `<bots state>` arrives as `&lt;bots state&gt;` and renders as typed. [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/text.rs:45-49] A button's `action_id` and `value` both carry the action id, as the reference builds them and at most five buttons share one `actions` block. [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/blocks.rs:8-11] [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/blocks.rs:66-72]
+Socket Mode delivers the press as `block_actions`. The `text` field is the notification fallback and the `section` block is what the channel shows. Both escape `&`, `<` and `>` as Slack requires, so `<bots state>` arrives as `&lt;bots state&gt;` and renders as typed. [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/text.rs:45-49] A button's `action_id` and `value` both carry the action id, as the reference builds them and at most five buttons share one `actions` block. [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/blocks.rs:8-11] [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/blocks.rs:66-72]
 
 ### 2.1 Slack, S1
 
@@ -245,7 +245,7 @@ Signal wire, `POST /api/v1/rpc` on the local daemon:
 { "jsonrpc": "2.0", "method": "send", "params": { "account": "+15550100", "recipient": ["+15550111"], "message": "Skilled bot digest\nRun 20261125T210504Z-3f9d2b11: needs your decision\nReason: awaiting-decision\nNeeds-you item 20261125T210504Z-3f9d2b11: Which channel?\nRecord: <bots state>/skilled-scratch%2Fhello/records/20261125T210504Z-3f9d2b11.json\n\nReply with a number:\n1  email\n2  chat" }, "id": "6f1c2e8a-0b7d-4c55-9e3a-1d2f4b6a8c90" }
 ```
 
-WhatsApp wire, `POST https://graph.facebook.com/v23.0/<phone number id>/messages` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/whatsapp/api.rs:13-16]:
+WhatsApp wire, `POST https://graph.facebook.com/v23.0/<phone number id>/messages` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/whatsapp/api.rs:13-16]:
 
 ```json
 { "messaging_product": "whatsapp", "to": "15550111", "type": "text", "text": { "body": "Skilled bot digest\nRun 20261125T210504Z-3f9d2b11: needs your decision\nReason: awaiting-decision\nNeeds-you item 20261125T210504Z-3f9d2b11: Which channel?\nRecord: <bots state>/skilled-scratch%2Fhello/records/20261125T210504Z-3f9d2b11.json\n\nReply with a number:\n1  email\n2  chat" } }

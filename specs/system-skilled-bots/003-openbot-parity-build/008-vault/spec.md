@@ -104,7 +104,7 @@ The verb does not exist, and the field is parsed at four places and read at none
 ### Out of Scope
 - A secret list per bot. `secrets:` stays one name, because the field is already singular and widening it is a schema change no requirement here earns.
 - An OAuth server, per-person connections and a connector catalogue. The 002 research rules them out for a small team, and 007's `apps:` filter covers the server side. [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/lineages/vibe-2/iterations/iteration-007.md:42]
-- Encryption of the 0600 file beyond its file mode. The keychain is the encrypted store. A key file would add a second secret to protect the first, and turnstone's config-only key rule is recorded as the alternative rather than built. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:26]
+- Encryption of the 0600 file beyond its file mode. The keychain is the encrypted store. A key file would add a second secret to protect the first, and turnstone's config-only key rule is recorded as the alternative rather than built. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:26]
 - A checker invariant for store membership. The store is user-level state the checker cannot read on another host, so the runner refuses before dispatch instead. The parser's name refusal still reaches the checker as `definition.secret-name-invalid`.
 - A `bots secret run -- <command>` subcommand. It injects into a child the CLI spawns rather than into a bot run, so it cannot write `secretsUsed`.
 - A hub mode or skill for the new verb. The hub's mode registry is a separate change. The verb is reachable from the CLI, and the field it fills is documented in the feature catalog's definition contract.
@@ -235,7 +235,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Empty input: `bots secret set demo` with an empty line stores nothing and exits 2 with `secret-empty`.
 - No terminal and no piped line: `bots secret set demo < /dev/null` refuses `secret-no-input` with exit 2, so a set with nothing to read never writes an empty value.
-- Maximum input: a value of 16,384 code points is accepted on the file backend and the Linux keychain, matching rakazo's vault bound, and a longer one is refused `secret-too-long`. On the macOS keychain the bound is the 4,095 byte write line, which holds any value of at most 1,984 UTF-8 bytes. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:35]
+- Maximum input: a value of 16,384 code points is accepted on the file backend and the Linux keychain, matching rakazo's vault bound, and a longer one is refused `secret-too-long`. On the macOS keychain the bound is the 4,095 byte write line, which holds any value of at most 1,984 UTF-8 bytes. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:35]
 - Short value: a value under 8 characters is stored and injected, and no literal check sees it, because the detector skips values under `MIN_SECRET_LENGTH`. This is a stated residual (`design/threat-model.md` T9). [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:54]
 - Failure path: a name the store does not hold refuses `secret-unknown` with exit 4 before dispatch, and a store that cannot be read refuses `secret-store-unreadable` with exit 4.
 - A locked keychain: the read is killed at 10 s and the run refuses `secret-store-unreadable`.

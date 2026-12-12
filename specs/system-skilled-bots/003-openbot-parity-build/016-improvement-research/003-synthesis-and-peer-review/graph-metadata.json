@@ -50,12 +50,12 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/channel-link.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts",
-      ".skilled/crates/bots-tui/src/view/overlay.rs",
-      ".skilled/crates/bots-tui/src/keys.rs",
-      ".skilled/crates/bots-tui/tests/answer_flow.rs",
       ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts"
+      ".skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/repo-config.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts"
     ],
     "entities": [
       {
@@ -131,24 +131,6 @@
         "source": "derived"
       },
       {
-        "name": "overlay.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/view/overlay.rs",
-        "source": "derived"
-      },
-      {
-        "name": "keys.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/src/keys.rs",
-        "source": "derived"
-      },
-      {
-        "name": "answer_flow.rs",
-        "kind": "file",
-        "path": ".skilled/crates/bots-tui/tests/answer_flow.rs",
-        "source": "derived"
-      },
-      {
         "name": "installer.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
@@ -164,6 +146,24 @@
         "name": "installer.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "repo-config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "repo-config.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/repo-config.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "delivery.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts",
         "source": "derived"
       },
       {
@@ -205,7 +205,7 @@
     ],
     "causal_summary": "The two research children give two ranked tables, `IO-` and `WF-` ids, from two executors and thirty-five iterations",
     "created_at": "2026-11-29T14:31:27Z",
-    "last_save_at": "2026-11-29T17:58:30.107Z",
+    "last_save_at": "2026-12-12T16:53:59.009Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,14 +217,14 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:2a12e528595109f36771ba2f2bba68bbd5515dd6d492ea5a75bcf9aaef2dd238",
+    "source_fingerprint": "sha256:948ef8c8ae0a5b1bf9335aacb1a7ba8643f508e7d1faf1986499a319ec928253",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "be8ac0b99a928c69a83606e5fd6ce4500883ad5d18993217cd732fd88101821e",
       "plan.md": "de8ed53ff8423e3599fe8999e63cc95b00b27b139b6ca3ccefbcb6080a89a743",
       "tasks.md": "b6a8388436672a4d15dfd8f0f65944764a9eef144c625687e8f94b6af46dea8f",
       "implementation-summary.md": "a0dfdd39b0938008e4f2e7e165d7b3e53330a38ac09438c7f01718cafb9a59a9",
-      "research/research.md": "4b80d405ab88e4858d879e9486d31dd5fdbd622df5902740700cc57844b45031"
+      "research/research.md": "d7337d0955c5f8239fa2a1337ac4fdfc4e9d1112e721e42c77194c0c3282c695"
     },
     "last_active_at": null
   }

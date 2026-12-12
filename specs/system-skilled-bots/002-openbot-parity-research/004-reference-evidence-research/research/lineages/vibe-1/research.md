@@ -69,21 +69,21 @@ listed among each iteration's sources as absent. No ruling was issued, so no rul
 
 | Repo | Licence | Verb | Evidence |
 |---|---|---|---|
-| `OpenBot-main` | MIT | Lift | [SOURCE: specs/system-skilled-bots/context/OpenBot-main/LICENSE:1] |
-| `OpenMausBot-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:2] |
-| `rakazo-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/rakazo-main/LICENSE:1-2] |
-| `openhuman-main` | **GPL-3.0** | **Mirror only** | [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1-2] |
-| `openhuman-full` | **GPL-3.0** | **Mirror only** | [SOURCE: specs/system-skilled-bots/context/openhuman-full/LICENSE:1-2] |
-| `OpenGhost-main` | MIT | Lift | [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1] |
-| `hermes-muse-main` | MIT | Lift | [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1] |
-| `turnstone-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/turnstone-main/LICENSE:1-2] |
-| `buzz-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/buzz-main/LICENSE:1-2] |
-| `tinychannels-main` | **GPL-3.0** | **Mirror only** | [SOURCE: specs/system-skilled-bots/context/tinychannels-main/LICENSE:1-2] |
+| `OpenBot-main` | MIT | Lift | [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1] |
+| `OpenMausBot-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:2] |
+| `rakazo-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1-2] |
+| `openhuman-main` | **GPL-3.0** | **Mirror only** | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1-2] |
+| `openhuman-full` | **GPL-3.0** | **Mirror only** | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/LICENSE:1-2] |
+| `OpenGhost-main` | MIT | Lift | [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1] |
+| `hermes-muse-main` | MIT | Lift | [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1] |
+| `turnstone-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1-2] |
+| `buzz-main` | Apache-2.0 | Lift | [SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1-2] |
+| `tinychannels-main` | **GPL-3.0** | **Mirror only** | [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/LICENSE:1-2] |
 
 Inside `openhuman-full`, all 21 vendored workspaces declare GPL-3.0 in their own manifest: nineteen
 `GPL-3.0-only` and two `GPL-3.0-or-later` (`tinyflows`, `tinyhumans-sdk`)
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/Cargo.toml:2]
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyflows/Cargo.toml:2].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/Cargo.toml:2]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyflows/Cargo.toml:2].
 
 **What the plan already does.** `contracts/verification.md` V9 requires comparing lines between the
 reference files and the design files, and states that "A licence banner grep alone is not enough"
@@ -117,22 +117,22 @@ two have it as the primary reference (003, 011). The clean-room rule is stated f
 **Reference:** `OpenBot-main` (MIT). **Findings:** 7, shared with 002. **Iteration:** 1.
 
 **Lift.** The seven activity group titles are liftable verbatim from `ACTIVITY_GROUPS`
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:28-39].
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:28-39].
 `stopped` is a derived predicate over a nullable `stoppedAt` instant rather than a stored status
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/queries.ts:300-304].
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/queries.ts:300-304].
 `oneRowPerAction` dedupes a retried action so it appears once
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/activity-rows.ts:70-96].
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/activity-rows.ts:70-96].
 
 **Where the plan differs, and which side the evidence supports.** The plan sorts recurring routines by
 next fire; the reference never time-sorts them
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:175-192].
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:175-192].
 The evidence supports the plan here — a routine list sorted by next fire is more useful than one in
 insertion order — but the plan should say so, because a builder reading the reference will not find
 the sort.
 
 **What the plan does not guard against.** Two failures. A needs-you item and the run that raised it
 are deduped in the reference
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:147-152];
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:147-152];
 the plan has no needs_you/working dedupe rule, so the same work can appear twice on the surface. And
 `oneRowPerAction` drops an action's first row when its failure row is loaded beside it — a real
 reference bug the plan would inherit if it copied the dedupe without the fix.
@@ -146,14 +146,14 @@ reference bug the plan would inherit if it copied the dedupe without the fix.
 
 **The finding that matters.** `FIRING_FRAME` exists because a live firing read its own instruction
 and the model did nothing while the run recorded success
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/routine-firing.ts:9-13].
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/routine-firing.ts:9-13].
 The constant names the frame the routine runs in, so the model cannot mistake the routine's own text
 for the task. The plan has no equivalent, and this is the highest-severity gap in the phase: a
 routine that silently does nothing while reporting success is worse than one that fails.
 
 **Second failure.** `checkInSubject` records a live identity collision where every unnamed check-in
 matched every other one
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/routines/plan.ts:52-68]. The fix
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/routines/plan.ts:52-68]. The fix
 compares the full identity, not the subject alone.
 
 **Lift.** The cron-to-sentence and preset-to-cron helpers in `OpenMausBot` and `rakazo` are
@@ -173,17 +173,17 @@ is wrong.
 
 **Mirror these designs.** The transcript reducer ignores events for another `client_id`, so one
 process cannot corrupt another's view
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:1-12].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:1-12].
 Every entry carries a monotonic `revision` so the renderer can tell a stale frame from a fresh one
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/state.rs:21-24,45-51].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/state.rs:21-24,45-51].
 The status vocabulary has six values and separates `cancelled` from `failed` and `stale` from both
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/activity.rs:5-35].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs:5-35].
 The four tabs are a closed cycle with `ALL`, title, next and previous
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/ui_state.rs:8-36].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/ui_state.rs:8-36].
 
 **Where the plan differs.** The plan replaces control characters with `?`; the reference filters them
 out with a `safe_text` pass
-[SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:88-93].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:88-93].
 The evidence supports the reference: a `?` is a visible artifact in a transcript, and a filter is not.
 
 ---
@@ -202,7 +202,7 @@ than by omission.
 **What is worth mirroring.** `tinycomputer-accessibility` centralises the macOS AX and `IOKit` FFI
 plus a single persistent Swift helper process for focus queries, paste and overlay, and exposes
 system-permission detection for Accessibility, Input Monitoring and Microphone
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinycomputer/crates/tinycomputer-accessibility/src/lib.rs:1-8].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinycomputer/crates/tinycomputer-accessibility/src/lib.rs:1-8].
 The design point is that permission detection is a first-class query, not an error you discover when
 an action fails.
 
@@ -216,18 +216,18 @@ shared with 004, 009, 010. **Iteration:** 2.
 **Where the plan differs, and the evidence is against the plan.** The plan refuses outright when a
 memory render exceeds its budget. The reference degrades in three steps — drop lines, shorten prose,
 then refuse — with a `MIN_PROSE_CHARS` floor
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/src/render.rs:80-116]
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/src/render.rs:22]. A hard
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/src/render.rs:80-116]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/src/render.rs:22]. A hard
 refusal turns a degraded-but-useful prompt into a failure.
 
 **Second difference.** The reference uses one unit for every budget — `chars/4`, rounded up — and
 stores the measured value
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/src/render.rs:29-31]
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinymemory/src/compile/mod.rs:34-46].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/src/render.rs:29-31]
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinymemory/src/compile/mod.rs:34-46].
 The plan mixes units across phases; one unit everywhere is the cheaper discipline.
 
 **Lift.** `OpenGhost` bounds memory on read by slicing to 60 records
-[SOURCE: specs/system-skilled-bots/context/OpenGhost-main/memory.js:37], while the plan bounds only on
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/memory.js:37], while the plan bounds only on
 write. Bounding on read is what protects a long-lived store.
 
 ---
@@ -239,21 +239,21 @@ write. Bounding on read is what protects a long-lived store.
 
 **Correction to the 001 synthesis.** The action-kind classifier is not `shared/tool-name.ts`. It is
 `app/src/lib/approvals.ts` (`ActionKind` at `:62`) with `docs/approvals.md:34-45`
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/approvals.ts:62]
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:34-45]. The 001 synthesis's
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/approvals.ts:62]
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:34-45]. The 001 synthesis's
 lift table still names the wrong file
 [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:126].
 
 **Lift.** A kind of action is opened only by an allow given on that kind's own card
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:29-32]. The
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:29-32]. The
 `ConversationGrant` is keyed on bot, tool, place and account together
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:22] — a bot+tool key leaks
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:22] — a bot+tool key leaks
 across places. There is a third answer, `hand_off`, in both `RuleBehaviour` and `ActionKindPolicy`
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/approvals.ts:60-71,87].
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/approvals.ts:60-71,87].
 
 **Deferred.** `OpenGhost`'s `rules.js` carries a per-moment `CAN` capability matrix and a
 `FOREIGN_EVENTS` set
-[SOURCE: specs/system-skilled-bots/context/OpenGhost-main/rules.js:39-50]. That is a per-action policy
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/rules.js:39-50]. That is a per-action policy
 packet of its own and belongs to a later run.
 
 ---
@@ -265,13 +265,13 @@ packet of its own and belongs to a later run.
 
 **Lift.** The per-bot app refusal carries a connect-app marker and four reasons — `ConnectReason` —
 and the hint is a hint, not a state
-[SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/connect-prompt.ts:1-35]. A refusal
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/connect-prompt.ts:1-35]. A refusal
 that names why the app is not connected is actionable; one that says "not connected" is not.
 
 **From iteration 9.** `hermes-muse`'s dashboard view API is host-authenticated and read-only, and
 loads the host package by file path under a content-hashed module name so two copies do not collide
 in `sys.modules`
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/dashboard/plugin_api.py:1-17]. Read-only
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/dashboard/plugin_api.py:1-17]. Read-only
 is the right default for anything a bot renders.
 
 **Coverage note.** This is one of the two thinnest phases in the packet: one dedicated finding plus a
@@ -286,20 +286,20 @@ shared set. A later run should give it its own iteration.
 **Lift, with the cost model.** The secret matcher carries `BUILD_COST = 8` and
 `MAX_SECRET_MATCHER_STATES = 1_000_000`, scanning until building a matcher pays and refusing past the
 state cap
-[SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:16-53].
+[SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:16-53].
 That is the guard against a pathological input taking the process down.
 
 **Second lift.** The matcher returns merged ranges, so overlapping matches become one stretch rather
 than several
-[SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:5-12].
+[SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:5-12].
 The placeholder guard holds the known dev and example values and throws when a non-dev value matches
-[SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1-55].
+[SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1-55].
 
 **Where the plan differs.** The reference grants a secret to a set of bots — `VaultBots {allBots,
 botIds}` — while the plan grants to one
-[SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:40-41].
+[SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:40-41].
 And the reference never surfaces the secret store's own error, only one of three fixed refusals
-[SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:25-38].
+[SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:25-38].
 The evidence supports the reference on both: a store error can leak a path or a key name.
 
 **Coverage note.** Thinnest phase in the packet: 5 findings, one iteration, one repo.
@@ -312,12 +312,12 @@ The evidence supports the reference on both: a store error can leak a path or a 
 shared with 004, 005, 010. **Iteration:** 2.
 
 **Lift.** `OpenGhost` lists skill names and descriptions and loads one body on mention
-[SOURCE: specs/system-skilled-bots/context/OpenGhost-main/skills.js:76-78,58-62,81-96]. That is a
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:76-78,58-62,81-96]. That is a
 two-tier list: cheap index, expensive body.
 
 **Where the plan differs.** The plan's skill block omits the skill's directory and its resources. The
 reference block carries the directory, a relative-paths line and a completion note
-[SOURCE: specs/system-skilled-bots/context/OpenGhost-main/skills.js:81-96]. A skill that cannot name
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:81-96]. A skill that cannot name
 its own directory cannot reference its own files.
 
 ---
@@ -329,17 +329,17 @@ its own directory cannot reference its own files.
 
 **Lift.** `turnstone`'s `CompactionPolicy` is the named reference for the deferred conversation
 rotation
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/compaction.py:47-68,96-120].
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/compaction.py:47-68,96-120].
 `turnstone`'s `TerminalUI` with readline history and completion is the closest liftable terminal loop
 and is Apache-2.0.
 
 **From iteration 9.** Two test designs the phase needs. A scenario whose graded behaviour is
 deliberately absent from its instruction file proves the production base prompt carries the behaviour
 rather than the task text
-[SOURCE: specs/system-skilled-bots/context/buzz-main/benchmarks/buzz-dataset/README.md:21-24]. And an
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/benchmarks/buzz-dataset/README.md:21-24]. And an
 attachment eval supplies the file through an `attachments` array while deliberately omitting it from
 `setup.files`, so a model that looks on disk finds nothing
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_attachments.json:19-30].
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_attachments.json:19-30].
 
 ---
 
@@ -351,25 +351,25 @@ attachment eval supplies the file through an `attachments` array while deliberat
 feature must return an explicit unsupported result — `unsupported && !retryable && !sent_before_error
 && continuation_message_ids.is_empty() && partial_overflow.is_none()` with an empty receipt — **and
 must not reach the provider at all**; a *declared* feature must succeed
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:373-430].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-conformance/src/lib.rs:373-430].
 A capability table that nothing checks is a comment.
 
 **Mirror this record.** `ChannelCapabilities` is 17 fields with `VERSION = 2`, eight typed
 sub-records, a pessimistic `unknown()` default and an `extensions` escape hatch
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:161-190].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:161-190].
 `AccountCapabilities` puts five optional account-health booleans plus health text and
 `proactive_target` on the record
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:148-159],
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-bus/src/capabilities.rs:148-159],
 so a bot can report "configured but not linked" instead of failing at send time.
 
 **Mirror these policies.** The acknowledge point is a per-adapter declaration with four positions —
 `AfterReceiveRecord` (default), `AfterAgentDispatch`, `AfterDurableSend`, `Manual`
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:16-22].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/crates/tinychannels-runtime/src/channel/adapter.rs:16-22].
 Retries separate permanent from transient failures with eight literal patterns plus three substring
 heuristics, so a "chat not found" does not burn five attempts over twelve minutes
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:13-47]. Durability
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:13-47]. Durability
 is negotiated down to `BestEffort` with `missing_capabilities` returned rather than failed
-[SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/delivery/policy.rs:110-141].
+[SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/delivery/policy.rs:110-141].
 
 **Licence note.** This phase's primary reference is GPL-3.0 and the clean-room rule does not reach it.
 The phase already says it copies no tinychannels code; the licence should be named where a builder
@@ -388,27 +388,27 @@ and they carry exactly the artifact the phase is supposed to produce.
 **Lift the manifest shape.** A scenario is JSON with `defaults: {n_runs, max_turns}` and cases
 carrying `id`, `description`, `user_prompt`, inline `setup.files`, `expected_actions`, `match_mode`
 and a **ten-paraphrase `user_prompts` array**
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/tests.json:1-44]. The paraphrase set is the
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests.json:1-44]. The paraphrase set is the
 test: a single-prompt scenario tests the prompt, not the behaviour. `match_mode: "ordered_subset"`
 lets harmless extra steps interleave.
 
 **Lift the harness shape.** `OpenMausBot`'s evals evaluate the harness, never the models: a scripted
 engine replays deterministic turns, the runner boots a real server and freezes evidence, and scorers
 are pure functions over the frozen snapshot that never touch a server
-[SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/evals/README.md:3-21]. That freeze-then-score
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/evals/README.md:3-21]. That freeze-then-score
 seam is what makes a behaviour eval debuggable.
 
 **Lift the concurrency technique.** Gate files hold a turn open for deterministic busy windows
-[SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/evals/README.md:28]. A sleep-based
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/evals/README.md:28]. A sleep-based
 concurrency test is flaky by construction.
 
 **Lift the layer taxonomy.** Regression contracts run at k=1 and are reported per behaviour; workflow
 capability runs at k=3 and is reported as a rate; averaging them destroys both signals
-[SOURCE: specs/system-skilled-bots/context/buzz-main/benchmarks/buzz-dataset/README.md:26-39].
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/benchmarks/buzz-dataset/README.md:26-39].
 
 **Lift the falsifiability standard.** A guard whose removal fails no test protects nothing, and each
 rule carries the PR that produced it
-[SOURCE: specs/system-skilled-bots/context/buzz-main/TESTING.md:19-32].
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/TESTING.md:19-32].
 
 ---
 
@@ -419,23 +419,23 @@ rule carries the PR that produced it
 
 **Lift the skill eval.** A skill-adherence eval embeds the skill body inline as a string, so the eval
 tests the text rather than whatever the skill file currently says
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/eval_skill_adherence.json:1-55]. That is the
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/eval_skill_adherence.json:1-55]. That is the
 missing artifact for this phase: "alignment" should mean a model given the skill text does the thing.
 
 **Lift the residue linter.** Thirteen labelled regexes, one per defect a prior round fixed, plus
 structural checks, run in `--check` mode as a pre-commit hook that exits 1 on any hit
-[SOURCE: specs/system-skilled-bots/context/turnstone-main/lint_hypothesis.py:127-164]. A doc-alignment
+[SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/lint_hypothesis.py:127-164]. A doc-alignment
 pass with no memory sees the same defect return in the next edit.
 
 **Lift the generated-doc check.** Regenerate the reference in CI and `git diff --exit-code` the
 committed copy
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/.github/workflows/test.yml:26-27]. Drift
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/.github/workflows/test.yml:26-27]. Drift
 becomes impossible rather than reviewed.
 
 **Lift the removal-completeness linter.** Scan prompts, templates, skills and the install doc for 27
 removed action names, with a false-positive control: common words match only on a line naming the
 tool, distinctive names match anywhere
-[SOURCE: specs/system-skilled-bots/context/hermes-muse-main/scripts/check_callers.py:34-35].
+[SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/scripts/check_callers.py:34-35].
 
 ---
 
@@ -446,12 +446,12 @@ tool, distinctive names match anywhere
 
 **Lift the review criterion.** `buzz-main/TESTING.md`'s "Review-Proven Test Standards" is a criterion
 mined from the last 25 PRs' review threads, each rule carrying its PR number
-[SOURCE: specs/system-skilled-bots/context/buzz-main/TESTING.md:19-32]. That is the shape a deep
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/TESTING.md:19-32]. That is the shape a deep
 review needs: a rule, its evidence, and the ticket that earned it.
 
 **Lift the pin format.** `OpenMausBot`'s "Current pins" state each behaviour with its issue number and
 a negative clause saying what it is not — "Current semantics: a new message is not a cancellation"
-[SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/evals/README.md:30-36]. The negative
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/evals/README.md:30-36]. The negative
 clause is the sentence a spec usually omits and the one that prevents the most likely misreading.
 
 **What the plan does not guard against.** The 003 synthesis records that 012's recorded run goes stale
@@ -495,34 +495,34 @@ team. Size is Rust lines in the vendored workspace.
 noise, before they reach an agent", with eight named stages — ingress, normalize, gate, coalesce,
 salience, attention lanes, cadence/ingestion budget, dispatch — and exactly one terminal
 `Disposition` per event: delivered, context, digest, dead, or dropped with a `Reason`
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:1-15].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinyeventqueues/crates/tinyeventqueues/src/lib.rs:1-15].
 The transferable idea is the terminal disposition: a bot receiving events from five transports needs
 an answer to "what happened to this event" that is not "it went to the agent" or "it did not".
 
 *`tinysecurity-egress`* is a data-egress policy in two layers. A URL canonicalization guard rejects
 input over 8192 bytes, any control character or whitespace, any backslash, and any authority
 containing `@` or `%`
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/url_guard.rs:12-26].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/url_guard.rs:12-26].
 A privacy check rejects a request carrying a `transformation`, an `Unknown` data category, a category
 outside the policy, `LocalOnly` without a local capability, and `Sensitive` mode with credentials,
 identifiers or opaque browser traffic
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/privacy.rs:7-30].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-egress/src/privacy.rs:7-30].
 The design decision is that the caller declares a data category and the policy decides; `Unknown` is
 rejected rather than defaulted, so a new call site cannot opt out by forgetting.
 
 *`tinysecurity-redact`* bounds redaction with constants (`MAX_INPUT = 65_536`, `MAX_OUTPUT =
 131_072`, `MAX_DEPTH = 32`), returns a `Sanitized<T>` carrying a content-free change tally, and scans
 prompts and tool definitions as well as text
-[SOURCE: specs/system-skilled-bots/context/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:1-35].
+[SOURCE: specs/system-skilled-bots/context/repositories/openhuman-full/vendor/tinysecurity/crates/tinysecurity-redact/src/lib.rs:1-35].
 A tool's description is attacker-controlled input in any system that lets a third party contribute
 tools, and the plan has no such check.
 
 **From the other six repos.** `buzz-main/benchmarks/buzz-dataset` is a behaviour benchmark with ten
 named chat scenarios and a two-layer evaluation taxonomy
-[SOURCE: specs/system-skilled-bots/context/buzz-main/benchmarks/buzz-dataset/README.md:8-19].
+[SOURCE: specs/system-skilled-bots/context/repositories/buzz-main/benchmarks/buzz-dataset/README.md:8-19].
 `OpenMausBot-main/evals` is the best artifact in the corpus: a three-tier behaviour harness with a
 scripted engine, golden-thread replay and opt-in live smoke
-[SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/evals/README.md:9-24]. Both are
+[SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/evals/README.md:9-24]. Both are
 Apache-2.0 and liftable.
 
 ---

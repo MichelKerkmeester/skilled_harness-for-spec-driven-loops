@@ -57,7 +57,7 @@ _memory:
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-A bot reaches a person only through a macOS desktop notice and asks a question only through `bots inbox` on the host, so a team that works in a chat client walks to the machine to answer. `delivery.ts` names one channel, `desktop` and marks every other target `channel-unsupported`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:45] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:139-142] Nothing links a chat identity to a person and nothing records which prompt a button belongs to. The reference keeps that index in memory and loses it on restart. [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/approvals/mod.rs:58-70] The pre-expansion phase was the widest leaf of the packet, with 29 file rows, 23 requirements, nine modules and five transports in one Level 2 folder and no message a person reads was designed. [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/research.md:201-209]
+A bot reaches a person only through a macOS desktop notice and asks a question only through `bots inbox` on the host, so a team that works in a chat client walks to the machine to answer. `delivery.ts` names one channel, `desktop` and marks every other target `channel-unsupported`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:45] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:139-142] Nothing links a chat identity to a person and nothing records which prompt a button belongs to. The reference keeps that index in memory and loses it on restart. [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/approvals/mod.rs:58-70] The pre-expansion phase was the widest leaf of the packet, with 29 file rows, 23 requirements, nine modules and five transports in one Level 2 folder and no message a person reads was designed. [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/research.md:201-209]
 
 ### Purpose
 Put a bot in the chat the team already uses, so a question is answered where it was asked by a person the roster allows, with every message designed before it is built.
@@ -99,7 +99,7 @@ Taken on 2026-11-26 in this worktree. The CLI has no `channel` verb, no runtime 
 - The conformance suite over a fake platform, the third-party notices and the operator documents (child 007)
 
 ### Out of Scope
-- Discord and the other tinychannels providers [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/long_tail.rs:1-7]
+- Discord and the other tinychannels providers [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/long_tail.rs:1-7]
 - A hosted relay or a web UI [SOURCE: specs/system-skilled-bots/002-openbot-parity-research/001-openbot-parity-research/research/research.md:164]
 - The WhatsApp Web linked-device client, streaming output into a chat, attachments and a per-channel approval policy beyond the roster. Child 003's spec section 3 names each and why
 - A shared-host roster. The roster stays single-operator until a later packet lands the 0770 mode

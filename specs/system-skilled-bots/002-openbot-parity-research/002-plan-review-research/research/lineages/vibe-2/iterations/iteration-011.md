@@ -68,7 +68,7 @@ Frontier node F-2-006 (depth 2), deliverable pass: the second half of the resear
 - `specs/system-skilled-bots/003-openbot-parity-build/009-skills/plan.md:64-65`
 - `specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:150`
 - `specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md:174,281`
-- `specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:41-44`
+- `specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:41-44`
 - `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1508`
 
 ## Assessment

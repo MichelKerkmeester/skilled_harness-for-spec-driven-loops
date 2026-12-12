@@ -12,22 +12,22 @@ This iteration takes the `hermes-muse-main` comparison point for both halves of 
 4. Grepped `docs/DESIGN.md` for the memory-upkeep job, the compaction hook and the state store.
 
 ## Findings
-1. hermes-muse ships exactly one skill, `companion`, and a skill is a directory of markdown: `skills/companion/SKILL.md` (31 lines) plus 21 reference files under `skills/companion/references/`. There is no skill database and no per-skill record. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/SKILL.md:1]
-2. The SKILL.md frontmatter is only `name`, `description` and `version`. There is no tools list, no owner, no bot list and no review state — the fields OpenBot's `Skill` record carries are simply absent. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/SKILL.md:1]
-3. The skill body is a router, not a procedure: it names the two tools (`muse_manage` for the user's conversation, `muse_job` for its own runs) and then points at reference files by topic. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/SKILL.md:7]
-4. Field types and limits live in exactly one generated file: "All fields, types and limits are in [interface](references/interface.md). That file is generated from the code, so no other page repeats it." This is the cheapest anti-drift device in any of the reference repos. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/SKILL.md:11]
-5. hermes-muse refuses to own a second memory store: "Native memory (or the configured provider) holds what the user said about themselves. Muse does not keep a second user profile, and it never rewrites SOUL, USER or MEMORY." [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:3]
-6. Memory intake is a scheduled job, not a chat-time write: "each hour the job sees new private user messages as short excerpts", and each message is classified `saved` (with `facts`), `context` or `ignored`. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:6]
-7. The classification is a required enum on the job's submit payload, so a run cannot finish without deciding what each message was: `disposition` is required and is `saved / ignored / context`. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/interface.md:242]
-8. Secrets are excluded by construction rather than by policy: "Never save secrets: excerpts are redacted, so keep them that way." [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:9]
-9. A model's own output is not memory: "Do not save guesses or summaries Muse produced itself as if the user said them." [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:10]
-10. A full store is compacted, never truncated: merge duplicates or shorten verbose entries in the same batch that saves the new fact, and "Never delete an entry outright; Muse refuses that write". [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:11]
-11. The compaction rule is enforced in code, not prose: a `pre_tool_call` hook "refuses a native `memory` call with more removes than patches, and every change is recorded by code. Muse never writes the memory files itself." [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/docs/DESIGN.md:123]
-12. Staged writes are approved from the CLI, not a web page: `/memory approve <id>`, `/memory reject <id>` and `/memory pending` list and resolve them. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:17]
-13. A patch or remove is pinned to the exact entry it matched, so a concurrent cleanup invalidates the approval rather than silently applying to a different entry. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:19]
-14. The upkeep job is `memory-upkeep`, hourly and local, and a store at least 90% full is named in the packet as `memory_full` (at most 3 per packet). [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/docs/DESIGN.md:134] [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/docs/DESIGN.md:163]
-15. All operational state lives in one SQLite file, `muse/state-v2.db` (WAL), as `entity` rows with an `event` log kept 30 days — one store for goals, notices, receipts and watermarks. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/docs/DESIGN.md:57]
-16. The licence is MIT, so the skill directory and the memory reference are liftable with attribution. [SOURCE: specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1]
+1. hermes-muse ships exactly one skill, `companion`, and a skill is a directory of markdown: `skills/companion/SKILL.md` (31 lines) plus 21 reference files under `skills/companion/references/`. There is no skill database and no per-skill record. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/SKILL.md:1]
+2. The SKILL.md frontmatter is only `name`, `description` and `version`. There is no tools list, no owner, no bot list and no review state — the fields OpenBot's `Skill` record carries are simply absent. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/SKILL.md:1]
+3. The skill body is a router, not a procedure: it names the two tools (`muse_manage` for the user's conversation, `muse_job` for its own runs) and then points at reference files by topic. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/SKILL.md:7]
+4. Field types and limits live in exactly one generated file: "All fields, types and limits are in [interface](references/interface.md). That file is generated from the code, so no other page repeats it." This is the cheapest anti-drift device in any of the reference repos. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/SKILL.md:11]
+5. hermes-muse refuses to own a second memory store: "Native memory (or the configured provider) holds what the user said about themselves. Muse does not keep a second user profile, and it never rewrites SOUL, USER or MEMORY." [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:3]
+6. Memory intake is a scheduled job, not a chat-time write: "each hour the job sees new private user messages as short excerpts", and each message is classified `saved` (with `facts`), `context` or `ignored`. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:6]
+7. The classification is a required enum on the job's submit payload, so a run cannot finish without deciding what each message was: `disposition` is required and is `saved / ignored / context`. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/interface.md:242]
+8. Secrets are excluded by construction rather than by policy: "Never save secrets: excerpts are redacted, so keep them that way." [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:9]
+9. A model's own output is not memory: "Do not save guesses or summaries Muse produced itself as if the user said them." [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:10]
+10. A full store is compacted, never truncated: merge duplicates or shorten verbose entries in the same batch that saves the new fact, and "Never delete an entry outright; Muse refuses that write". [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:11]
+11. The compaction rule is enforced in code, not prose: a `pre_tool_call` hook "refuses a native `memory` call with more removes than patches, and every change is recorded by code. Muse never writes the memory files itself." [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/docs/DESIGN.md:123]
+12. Staged writes are approved from the CLI, not a web page: `/memory approve <id>`, `/memory reject <id>` and `/memory pending` list and resolve them. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:17]
+13. A patch or remove is pinned to the exact entry it matched, so a concurrent cleanup invalidates the approval rather than silently applying to a different entry. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:19]
+14. The upkeep job is `memory-upkeep`, hourly and local, and a store at least 90% full is named in the packet as `memory_full` (at most 3 per packet). [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/docs/DESIGN.md:134] [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/docs/DESIGN.md:163]
+15. All operational state lives in one SQLite file, `muse/state-v2.db` (WAL), as `entity` rows with an `event` log kept 30 days — one store for goals, notices, receipts and watermarks. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/docs/DESIGN.md:57]
+16. The licence is MIT, so the skill directory and the memory reference are liftable with attribution. [SOURCE: specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1]
 
 ## Ruled Out
 - Copying hermes-muse's `SKILL.md` frontmatter as a skill record. It carries three fields and no scoping, so it cannot express who may use a skill or which bot offers it; the OpenBot `Skill` record is the better shape and the Skilled `SKILL.md` frontmatter is already richer.
@@ -43,11 +43,11 @@ This iteration takes the `hermes-muse-main` comparison point for both halves of 
 - Partial success: none.
 
 ## Sources Consulted
-- specs/system-skilled-bots/context/hermes-muse-main/skills/companion/SKILL.md:1-31
-- specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/memory.md:1-29
-- specs/system-skilled-bots/context/hermes-muse-main/skills/companion/references/interface.md:240-246
-- specs/system-skilled-bots/context/hermes-muse-main/docs/DESIGN.md:9-164
-- specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/SKILL.md:1-31
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/memory.md:1-29
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/skills/companion/references/interface.md:240-246
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/docs/DESIGN.md:9-164
+- specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1
 
 ## Assessment
 - New information ratio: 1.0

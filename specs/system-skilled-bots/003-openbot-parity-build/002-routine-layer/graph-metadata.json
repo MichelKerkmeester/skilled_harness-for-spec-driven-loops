@@ -210,7 +210,7 @@
     ],
     "causal_summary": "A BOT.md declares a trigger and a body, so it says when a bot runs and nothing about what the run is for, whether it acts or only tells, or when it is done",
     "created_at": "2026-11-25T07:13:38Z",
-    "last_save_at": "2026-12-11T15:09:19.203Z",
+    "last_save_at": "2026-12-12T16:53:54.570Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,10 +221,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3b3be603811e291a7bc436fcaeec9cc5cc5ec214053344a563e79f8028b899be",
+    "source_fingerprint": "sha256:93b52e397c8747fbcebebb8aa3300d29cc5277f023c15ca98863fac9e03b9e44",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "51a12a65fe6c868a401e79d00b4725fe16d2a5b473e0de50bc03122417b76ddf",
+      "spec.md": "21da787b2c4ad2a2871f6af8b8638a397895e3301af6de79e820539171fbcaa5",
       "plan.md": "0b524fd2d52e0ccd34cbcbd5b9c703e67d6762f581eabb8684e684dc6a0b7d3d",
       "tasks.md": "9221a939c37c6b71527cd60df052accb7900d5566e7478ca6f3c9c3f9d1e11ad",
       "implementation-summary.md": "b32c2d35e6c6d9e959f0c5c48add99c2ec96cbce03d741d467dd5c27003203ee"

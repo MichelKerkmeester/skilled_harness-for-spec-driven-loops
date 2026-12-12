@@ -174,12 +174,12 @@
       "text": "Of those three, only two are acted on. `posture.ts` resolves `sandbox` against the executor matrix and refuses a kind that cannot honor it; `secrets` is carried through the definition and never resolved to any store. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:99]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -189,15 +189,15 @@
     },
     {
       "id": "finding-1-1-openbot-s-app-is-a-connected-account-not-a-plugin-the-api-describes-connections-",
-      "text": "OpenBot's **app** is a connected account, not a plugin: the API describes connections as \"a person's connections to apps: the accounts they signed in with so their Bots can act there for them, and an app's one shared account when an administrator connects it for everybody\". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63]",
+      "text": "OpenBot's **app** is a connected account, not a plugin: the API describes connections as \"a person's connections to apps: the accounts they signed in with so their Bots can act there for them, and an app's one shared account when an administrator connects it for everybody\". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -207,15 +207,15 @@
     },
     {
       "id": "finding-1-4-openbot-s-computer-is-a-per-identity-container-with-a-browser-a-command-line-and",
-      "text": "OpenBot's **computer** is a per-identity container with a browser, a command line and files that persist between tasks, and it is keyed by `person:<id>` or `bot:<id>`; each computer gets its own `HMAC-SHA256(COMPUTER_TOKEN, label)` so a bot that reads its own computer's token can open that computer and no other. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:6]",
+      "text": "OpenBot's **computer** is a per-identity container with a browser, a command line and files that persist between tasks, and it is keyed by `person:<id>` or `bot:<id>`; each computer gets its own `HMAC-SHA256(COMPUTER_TOKEN, label)` so a bot that reads its own computer's token can open that computer and no other. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:6]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -228,12 +228,12 @@
       "text": "Skilled bots **declares** a posture but has no store behind it: `BOT.md` frontmatter accepts `isolation`, `sandbox` and `secrets` as three declared strings on a `Posture` block. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -246,12 +246,12 @@
       "text": "Skilled's \"computer\" is a **git worktree, not a machine**: a bot that declares `isolation: worktree` edits in a tree of its own, placed outside the checkout, with the launcher's shared paths linked in; there is no browser, no persistent home and no command line beyond the executor's. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:5]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -264,12 +264,12 @@
       "text": "Skilled's app surface is **MCP through Code Mode**: external tools are reached by executing TypeScript against MCP servers with progressive tool loading, which gives tool access but no per-person connection record, no OAuth flow and no per-use approval. [SOURCE: .skilled/skills/mcp-code-mode/SKILL.md:1]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -282,12 +282,12 @@
       "text": "Skilled's only secret machinery is a **leak guard, not a vault**: `collectKnownSecrets` harvests env vars and `.env*` values that look like secrets, and `findSecretLiteral` refuses text that contains one before it reaches a prompt, a question/answer or a delivery message. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -297,15 +297,15 @@
     },
     {
       "id": "finding-1-2-the-vault-is-deliberately-not-one-of-the-eight-primitives-it-sits-beside-the-eig",
-      "text": "The **vault** is deliberately *not* one of the eight primitives. It \"sits beside the eight, in your settings\", holds saved logins and keys, and \"a Bot never sees what is in it\"; apps and the computer \"both draw on the vault, and neither keeps secrets of its own\". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:105]",
+      "text": "The **vault** is deliberately *not* one of the eight primitives. It \"sits beside the eight, in your settings\", holds saved logins and keys, and \"a Bot never sees what is in it\"; apps and the computer \"both draw on the vault, and neither keeps secrets of its own\". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:105]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -315,15 +315,15 @@
     },
     {
       "id": "finding-1-5-the-computer-has-a-human-handoff-built-in-a-durable-request-scoped-browser-hando",
-      "text": "The computer has a **human handoff** built in: a durable, request-scoped browser handoff with `waiting | taken | completed | cancelled | expired | interrupted`, and a secret request where a person types a value into the page and the bot never reads it. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1]",
+      "text": "The computer has a **human handoff** built in: a durable, request-scoped browser handoff with `waiting | taken | completed | cancelled | expired | interrupted`, and a secret request where a person types a value into the page and the bot never reads it. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -333,15 +333,15 @@
     },
     {
       "id": "finding-1-3-the-vault-page-is-two-stores-behind-one-page-logins-are-the-private-sign-in-form",
-      "text": "The vault page is **two stores behind one page**: logins are the private sign-in form's in both editions, keys are the personal edition's own, and the team edition keeps an admin's keys under Admin while a member stores none. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10]",
+      "text": "The vault page is **two stores behind one page**: logins are the private sign-in form's in both editions, keys are the personal edition's own, and the team edition keeps an admin's keys under Admin while a member stores none. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10]",
       "addedAtIteration": 1,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docs/how-openbot-works.md:1-181",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:63",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:1-70",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docs/how-openbot-works.md:1-181",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:63",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:1-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/manage/credentials-page.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:1-70",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:1-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:1-110",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-70",
@@ -351,649 +351,649 @@
     },
     {
       "id": "finding-2-1-a-credential-is-encrypted-and-write-only-encrypt-a-secret-and-keep-it-in-the-org",
-      "text": "A credential is **encrypted and write-only**: \"Encrypt a secret and keep it in the organization's vault under one key: a kind, a provider and a key id. A key holds one live credential, so adding one for a key that already has one replaces it, and the one it replaces is revoked in the same write … The secret is write-only: no answer includes it, now or later.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4416]",
+      "text": "A credential is **encrypted and write-only**: \"Encrypt a secret and keep it in the organization's vault under one key: a kind, a provider and a key id. A key holds one live credential, so adding one for a key that already has one replaces it, and the one it replaces is revoked in the same write … The secret is write-only: no answer includes it, now or later.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4416]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-4-a-saved-login-is-per-person-per-site-and-using-it-is-the-approval-sign-in-with-o",
-      "text": "A saved login is **per person, per site**, and using it *is* the approval: \"Sign in with one of the person's saved logins for exactly this site, which is the person's confirmation to use it this once. Refused while the password manager is off, and for a login saved for any other site.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104]",
+      "text": "A saved login is **per person, per site**, and using it *is* the approval: \"Sign in with one of the person's saved logins for exactly this site, which is the person's confirmation to use it this once. Refused while the password manager is off, and for a login saved for any other site.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-6-injection-into-a-page-is-a-masked-box-not-a-value-the-bot-calls-computer-request",
-      "text": "Injection into a page is a **masked box, not a value**: the bot calls `computer_request_secret` with a field ref and a short label, a person types into a masked box that goes straight into the field, and \"you never see it\". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:125]",
+      "text": "Injection into a page is a **masked box, not a value**: the bot calls `computer_request_secret` with a field ref and a short label, a person types into a masked box that goes straight into the field, and \"you never see it\". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:125]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-9-permissions-are-split-so-a-reader-sees-what-exists-but-never-a-secret-credential",
-      "text": "Permissions are split so a reader sees **what exists but never a secret**: `credentials:read` is \"Read which credentials the vault keeps … never a secret\", and `saved-logins:read` is \"Read which logins the signed-in person saved, never a password.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979]",
+      "text": "Permissions are split so a reader sees **what exists but never a secret**: `credentials:read` is \"Read which credentials the vault keeps … never a secret\", and `saved-logins:read` is \"Read which logins the signed-in person saved, never a password.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-7-the-bot-is-told-the-outcome-never-the-value-and-only-a-typed-value-counts-as-an-",
-      "text": "The bot is told the **outcome, never the value**, and only a typed value counts as an answer: \"only `secretEnded` naming this request as supplied is an answer; anything else is said as nothing typed, with the reason the computer gave, and the Bot is told not to submit the form.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:20]",
+      "text": "The bot is told the **outcome, never the value**, and only a typed value counts as an answer: \"only `secretEnded` naming this request as supplied is an answer; anything else is said as nothing typed, with the reason the computer gave, and the Bot is told not to submit the form.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:20]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-2-the-list-endpoint-cannot-leak-a-credential-says-what-it-is-for-and-whether-it-is",
-      "text": "The list endpoint **cannot leak**: \"A credential says what it is for and whether it is live, and never holds its secret: nothing in the API reads a secret back out.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375]",
+      "text": "The list endpoint **cannot leak**: \"A credential says what it is for and whether it is live, and never holds its secret: nothing in the API reads a secret back out.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-8-the-request-must-not-click-the-field-first-because-a-click-on-a-password-field-i",
-      "text": "The request must **not click the field first**, because a click on a password field is itself a credential typed on a website and hands that step to the person: \"Do not click or type into the field first: the value goes into the field that ref names, and clicking a password field hands that step to the person instead.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:92]",
+      "text": "The request must **not click the field first**, because a click on a password field is itself a credential typed on a website and hands that step to the person: \"Do not click or type into the field first: the value goes into the field that ref names, and clicking a password field hands that step to the person instead.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:92]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-5-the-saved-login-list-shows-site-and-username-only-a-password-is-write-only-and-t",
-      "text": "The saved-login list shows **site and username only**: \"a password is write-only, and this list can delete one but never show it. A saved login is used only when you confirm it in a sign-in form.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:27]",
+      "text": "The saved-login list shows **site and username only**: \"a password is write-only, and this list can delete one but never show it. A saved login is used only when you confirm it in a sign-in form.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:27]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-10-the-two-stores-have-different-owners-logins-belong-to-the-person-in-both-edition",
-      "text": "The two stores have **different owners**: logins belong to the person in both editions, keys belong to the organization's admin in the team edition and to the person in the personal edition. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:13]",
+      "text": "The two stores have **different owners**: logins belong to the person in both editions, keys belong to the organization's admin in the team edition and to the person in the personal edition. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:13]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-2-3-the-vault-is-per-organization-not-per-bot-and-not-global-each-organization-has-i",
-      "text": "The vault is **per organization**, not per bot and not global: \"Each organization has its own vault, and another organization's credentials are never listed.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375]",
+      "text": "The vault is **per organization**, not per bot and not global: \"Each organization has its own vault, and another organization's credentials are never listed.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375]",
       "addedAtIteration": 2,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4367-4532",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18104-18110",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:18285-18350",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:21979-22028",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-prompt.ts:118-132",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-control.ts:88-110"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4367-4532",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18104-18110",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:18285-18350",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:21979-22028",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/saved-logins.tsx:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/vault/vault-page.tsx:10-60",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/computers/secret.ts:1-45",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-prompt.ts:118-132",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-control.ts:88-110"
       ]
     },
     {
       "id": "finding-3-8-a-key-connection-is-verified-by-one-safe-read-only-call-on-demand-the-call-count",
-      "text": "A key connection is verified by **one safe read-only call, on demand**: \"The call counts against the person's own limits at the app, so make it when the person asks, never on page load.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6012]",
+      "text": "A key connection is verified by **one safe read-only call, on demand**: \"The call counts against the person's own limits at the app, so make it when the person asks, never on page load.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6012]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-3-account-mode-is-a-per-app-switch-with-two-values-personal-each-person-s-own-acco",
-      "text": "Account mode is a **per-app switch** with two values: `personal` (each person's own account) or `shared` (one account OpenBot holds for everybody in the organization). [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5556]",
+      "text": "Account mode is a **per-app switch** with two values: `personal` (each person's own account) or `shared` (one account OpenBot holds for everybody in the organization). [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5556]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-10-an-oauth-client-is-only-needed-for-a-catalogue-app-whose-vendor-won-t-let-openbo",
-      "text": "An OAuth client is only needed for a **catalogue app whose vendor won't let OpenBot register one itself**; the client secret \"is kept in the vault and never answered.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626]",
+      "text": "An OAuth client is only needed for a **catalogue app whose vendor won't let OpenBot register one itself**; the client secret \"is kept in the vault and never answered.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-1-apps-are-per-organization-and-come-from-three-sources-the-ones-from-openbot-s-ca",
-      "text": "Apps are **per organization** and come from three sources: \"the ones from OpenBot's catalogue, the ones added from the app directory, and servers added by their address.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203]",
+      "text": "Apps are **per organization** and come from three sources: \"the ones from OpenBot's catalogue, the ones added from the app directory, and servers added by their address.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-9-authorizations-are-per-action-in-one-answer-authorized-waiting-for-the-person-s-",
-      "text": "Authorizations are **per action, in one answer**: authorized, waiting for the person's consent, waiting for an administrator to set something up, or unknown. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6157]",
+      "text": "Authorizations are **per action, in one answer**: authorized, waiting for the person's consent, waiting for an administrator to set something up, or unknown. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6157]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-7-coming-back-from-a-sign-in-page-proves-nothing-confirmconnection-asks-the-app-wh",
-      "text": "Coming back from a sign-in page **proves nothing**: `confirmConnection` asks the app whether the account is really connected and records its answer, \"because a connection can be ended at the app itself.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5963]",
+      "text": "Coming back from a sign-in page **proves nothing**: `confirmConnection` asks the app whether the account is really connected and records its answer, \"because a connection can be ended at the app itself.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5963]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-6-connecting-returns-one-of-three-next-steps-consent-answers-the-address-of-the-ap",
-      "text": "Connecting returns **one of three next steps**: `consent` answers the address of the app's own sign-in page, `form` answers the boxes an app that takes a key asks for, and `connected` means the account is already connected. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5892]",
+      "text": "Connecting returns **one of three next steps**: `consent` answers the address of the app's own sign-in page, `form` answers the boxes an app that takes a key asks for, and `connected` means the account is already connected. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5892]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-2-each-app-carries-the-actions-it-offers-and-the-bots-that-may-use-each-one-so-the",
-      "text": "Each app carries **the actions it offers and the bots that may use each one**, so the grant is per app action per bot, not per app. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203]",
+      "text": "Each app carries **the actions it offers and the bots that may use each one**, so the grant is per app action per bot, not per app. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-4-switching-to-shared-is-itself-an-approval-change-it-gives-each-bot-that-uses-the",
-      "text": "Switching to shared is **itself an approval change**: it \"gives each Bot that uses the app an approval, the one in approvals or its default, and makes the app ask before every action that changes something.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5556]",
+      "text": "Switching to shared is **itself an approval change**: it \"gives each Bot that uses the app an approval, the one in approvals or its default, and makes the app ask before every action that changes something.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5556]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-3-5-the-switch-is-transactional-every-account-the-switch-leaves-behind-is-ended-at-t",
-      "text": "The switch is **transactional**: \"Every account the switch leaves behind is ended at the app's service first. Nothing changes unless all of them ended, and the problem's problems then names each account that didn't.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5556]",
+      "text": "The switch is **transactional**: \"Every account the switch leaves behind is ended at the app's service first. Nothing changes unless all of them ended, and the problem's problems then names each account that didn't.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5556]",
       "addedAtIteration": 3,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5195-5320",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5546-5575",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5617-5640",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5728",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5882-5915",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5953-5970",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6002-6020",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:6100-6175"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5195-5320",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5546-5575",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5617-5640",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5728",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5882-5915",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5953-5970",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6002-6020",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:6100-6175"
       ]
     },
     {
       "id": "finding-4-6-a-shared-computer-still-separates-bots-computer-separate-workspaces-on-gives-eve",
-      "text": "A shared computer still **separates bots**: `COMPUTER_SEPARATE_WORKSPACES: \"on\"` gives every bot without a computer of its own \"its own folder of files and its shell starts there\". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:401]",
+      "text": "A shared computer still **separates bots**: `COMPUTER_SEPARATE_WORKSPACES: \"on\"` gives every bot without a computer of its own \"its own folder of files and its shell starts there\". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:401]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-4-browser-capacity-is-bounded-by-count-idle-time-and-memory-computer-max-browsers-",
-      "text": "Browser capacity is **bounded by count, idle time and memory**: `COMPUTER_MAX_BROWSERS` defaults to 8, `COMPUTER_BROWSER_IDLE_MS` to 30 minutes, and at 85% of the container's memory it closes browsers nobody is using, least recently used first, down to ten points under. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:386]",
+      "text": "Browser capacity is **bounded by count, idle time and memory**: `COMPUTER_MAX_BROWSERS` defaults to 8, `COMPUTER_BROWSER_IDLE_MS` to 30 minutes, and at 85% of the container's memory it closes browsers nobody is using, least recently used first, down to ten points under. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:386]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-8-each-per-bot-computer-is-created-from-the-same-image-with-its-own-token-derived-",
-      "text": "Each per-bot computer is created **from the same image with its own token**, derived from the deployment token and whose computer it is, so \"a Bot that reads its own computer's token opens no other.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:461]",
+      "text": "Each per-bot computer is created **from the same image with its own token**, derived from the deployment token and whose computer it is, so \"a Bot that reads its own computer's token opens no other.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:461]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-10-egress-is-per-bot-egress-proxy-bot-is-derived-from-the-bot-s-id-so-there-is-no-f",
-      "text": "Egress is **per bot**: `EGRESS_PROXY_<BOT>` is \"derived from the Bot's id, so there is no fixed list to write out the way COMPUTER_TOKEN is.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:367]",
+      "text": "Egress is **per bot**: `EGRESS_PROXY_<BOT>` is \"derived from the Bot's id, so there is no fixed list to write out the way COMPUTER_TOKEN is.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:367]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-5-files-persist-on-two-volumes-agent-workspace-workspace-and-agent-profiles-profil",
-      "text": "Files persist on **two volumes**: `agent-workspace:/workspace` and `agent-profiles:/profiles`, the second \"so logins survive container restarts\". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:420]",
+      "text": "Files persist on **two volumes**: `agent-workspace:/workspace` and `agent-profiles:/profiles`, the second \"so logins survive container restarts\". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:420]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-9-gvisor-is-opt-in-not-default-computer-runtime-runsc-runs-every-computer-under-gv",
-      "text": "gVisor is **opt-in, not default**: `COMPUTER_RUNTIME=runsc` runs every computer under gVisor \"when the host has it. Left unset each computer is an ordinary container and shares the host kernel.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:470]",
+      "text": "gVisor is **opt-in, not default**: `COMPUTER_RUNTIME=runsc` runs every computer under gVisor \"when the host has it. Left unset each computer is an ordinary container and shares the host kernel.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:470]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-2-it-is-loopback-only-because-this-process-drives-a-browser-holding-real-logins-co",
-      "text": "It is **loopback-only** because \"this process drives a browser holding real logins; COMPUTER_TOKEN is the request control, and loopback keeps the surface off routed networks.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:360]",
+      "text": "It is **loopback-only** because \"this process drives a browser holding real logins; COMPUTER_TOKEN is the request control, and loopback keeps the surface off routed networks.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:360]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-11-start-cost-is-real-and-budgeted-a-computer-that-was-asleep-or-is-new-costs-a-nod",
-      "text": "Start cost is **real and budgeted**: a computer that was asleep or is new \"costs a node, a pod and a browser launch to come up, and on a busy day that has taken over a minute and a half\", so the server waits 180 s rather than reporting a failed step. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]",
+      "text": "Start cost is **real and budgeted**: a computer that was asleep or is new \"costs a node, a pod and a browser launch to come up, and on a busy day that has taken over a minute and a half\", so the server waits 180 s rather than reporting a failed step. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-3-the-browser-is-headed-by-default-on-the-container-s-own-x-server-because-bot-che",
-      "text": "The browser is **headed by default** on the container's own X server, because \"bot checks such as Cloudflare's challenge\" treat headless worse; `headless` is opt-in for a smaller footprint. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:381]",
+      "text": "The browser is **headed by default** on the container's own X server, because \"bot checks such as Cloudflare's challenge\" treat headless worse; `headless` is opt-in for a smaller footprint. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:381]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-1-the-computer-is-a-container-of-its-own-not-a-mode-of-the-server-entrypoint-app-b",
-      "text": "The computer is **a container of its own, not a mode of the server**: entrypoint `/app/bin/openbot-computer`, \"so what a Bot's shell can read is what this service is given below and not one setting of the server's: no database address, no keys, no licence.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:352]",
+      "text": "The computer is **a container of its own, not a mode of the server**: entrypoint `/app/bin/openbot-computer`, \"so what a Bot's shell can read is what this service is given below and not one setting of the server's: no database address, no keys, no licence.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:352]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-4-7-the-supervisor-is-the-only-holder-of-the-docker-socket-which-is-root-equivalent-",
-      "text": "The supervisor is the **only holder of the Docker socket**, which is \"root-equivalent on the host\", and it \"only exposes Bot-level verbs\". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:435]",
+      "text": "The supervisor is the **only holder of the Docker socket**, which is \"root-equivalent on the host\", and it \"only exposes Bot-level verbs\". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:435]",
       "addedAtIteration": 4,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/docker-compose.yml:342-470",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1-16",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/bot-browser.ts:1-40",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:40-90"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/docker-compose.yml:342-470",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1-16",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/bot-browser.ts:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:40-90"
       ]
     },
     {
       "id": "finding-5-1-all-three-are-apache-2-0-so-code-can-be-lifted-with-attribution-and-a-notice-sou",
-      "text": "All three are **Apache 2.0**, so code can be lifted with attribution and a NOTICE. [SOURCE: specs/system-skilled-bots/context/turnstone-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/rakazo-main/LICENSE:1]",
+      "text": "All three are **Apache 2.0**, so code can be lifted with attribution and a NOTICE. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-10-openmausbot-delegates-secrets-to-an-external-password-manager-bitwarden-beside-1",
-      "text": "OpenMausBot **delegates secrets to an external password manager**: Bitwarden (beside 1Password) connected in Settings → Vault, with `bw://<item>[/<field>]` references, values read at the moment a bot uses one and masked wherever text crosses to a bot or a transcript. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:3]",
+      "text": "OpenMausBot **delegates secrets to an external password manager**: Bitwarden (beside 1Password) connected in Settings → Vault, with `bw://<item>[/<field>]` references, values read at the moment a bot uses one and masked wherever text crosses to a bot or a transcript. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:3]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-11-openmausbot-s-computer-is-the-desktop-itself-an-electron-main-process-with-a-cua",
-      "text": "OpenMausBot's computer is **the desktop itself**: an Electron main process with a CUA host spawning `cua-driver` over a private socket, plus a `WebContentsView` pool with per-bot persist partitions driven over CDP. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:12]",
+      "text": "OpenMausBot's computer is **the desktop itself**: an Electron main process with a CUA host spawning `cua-driver` over a private socket, plus a `WebContentsView` pool with per-bot persist partitions driven over CDP. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:12]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-12-openmausbot-s-connector-is-a-host-agent-with-its-own-sandbox-profiles-an-apparmo",
-      "text": "OpenMausBot's connector is a **host agent with its own sandbox profiles** — an AppArmor profile and a seccomp JSON — rather than a cloud service. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1]",
+      "text": "OpenMausBot's connector is a **host agent with its own sandbox profiles** — an AppArmor profile and a seccomp JSON — rather than a cloud service. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-3-rakazo-injects-by-proxying-the-request-not-by-handing-over-the-value-the-bot-cal",
-      "text": "rakazo **injects by proxying the request**, not by handing over the value: the bot calls `secret_request` with `name`, `url` and `method`, and the backend decrypts and injects. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:25]",
+      "text": "rakazo **injects by proxying the request**, not by handing over the value: the bot calls `secret_request` with `name`, `url` and `method`, and the backend decrypts and injects. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:25]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-4-rakazo-states-the-boundary-as-a-rule-the-model-has-no-tool-for-reading-these-val",
-      "text": "rakazo states the boundary as a rule: \"The model has no tool for reading these values … Injecting a site credential into an AI-controlled shell command, file or arbitrary environment variable would let those commands read it, so those paths are not exposed.\" [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37]",
+      "text": "rakazo states the boundary as a rule: \"The model has no tool for reading these values … Injecting a site credential into an AI-controlled shell command, file or arbitrary environment variable would let those commands read it, so those paths are not exposed.\" [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-5-rakazo-s-computer-is-a-pluggable-sandbox-provider-e2b-daytona-boat-docker-deskto",
-      "text": "rakazo's computer is a **pluggable sandbox provider** (E2B / Daytona / Boat / Docker / desktop-fake) behind an `AgentHomeStore`, and the agent runtime runs in the API/worker process, not inside the sandbox. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:3]",
+      "text": "rakazo's computer is a **pluggable sandbox provider** (E2B / Daytona / Boat / Docker / desktop-fake) behind an `AgentHomeStore`, and the agent runtime runs in the API/worker process, not inside the sandbox. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:3]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-2-rakazo-s-secret-model-is-the-closest-to-a-drop-in-the-bot-calls-request-secret-w",
-      "text": "rakazo's secret model is the **closest to a drop-in**: the bot calls `request_secret` with a reference name and an HTTPS service origin, the value is encrypted in Postgres `vault_credentials`, and `list_secrets` returns names, destinations and auth configuration without values. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:3]",
+      "text": "rakazo's secret model is the **closest to a drop-in**: the bot calls `request_secret` with a reference name and an HTTPS service origin, the value is encrypted in Postgres `vault_credentials`, and `list_secrets` returns names, destinations and auth configuration without values. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:3]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-6-turnstone-does-per-user-mcp-server-oauth-2-1-pkce-delegation-so-each-user-author",
-      "text": "turnstone does **per-(user, MCP server) OAuth 2.1 + PKCE delegation**, so each user authorizes a remote MCP server with their own identity \"rather than sharing a single bearer token across the deployment.\" [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:3]",
+      "text": "turnstone does **per-(user, MCP server) OAuth 2.1 + PKCE delegation**, so each user authorizes a remote MCP server with their own identity \"rather than sharing a single bearer token across the deployment.\" [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:3]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-8-turnstone-keeps-tokens-in-one-encrypted-store-with-a-deployment-keyring-a-fernet",
-      "text": "turnstone keeps tokens in **one encrypted store with a deployment keyring**: a Fernet key in `config.toml`, accepted only from that file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8]",
+      "text": "turnstone keeps tokens in **one encrypted store with a deployment keyring**: a Fernet key in `config.toml`, accepted only from that file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-7-turnstone-s-per-user-oauth-is-opt-in-per-mcp-servers-row-and-dark-by-default-loc",
-      "text": "turnstone's per-user OAuth is **opt-in per `mcp_servers` row and dark by default**: \"Local-auth Turnstone installs with no `oauth_user` rows exercise zero new code paths.\" [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5]",
+      "text": "turnstone's per-user OAuth is **opt-in per `mcp_servers` row and dark by default**: \"Local-auth Turnstone installs with no `oauth_user` rows exercise zero new code paths.\" [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
       "id": "finding-5-9-turnstone-s-sandbox-is-kernel-enforced-and-layered-landlock-for-filesystem-netwo",
-      "text": "turnstone's sandbox is **kernel-enforced and layered**: Landlock for filesystem, network namespace + seccomp + HTTP CONNECT proxy for network, `setuid` drop for process, and proxy-level secret resolution so API keys never sit in sandbox memory. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:5]",
+      "text": "turnstone's sandbox is **kernel-enforced and layered**: Landlock for filesystem, network namespace + seccomp + HTTP CONNECT proxy for network, `setuid` drop for process, and proxy-level secret resolution so API keys never sit in sandbox memory. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:5]",
       "addedAtIteration": 5,
       "sources": [
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:1-35",
-        "specs/system-skilled-bots/context/turnstone-main/docs/openshell.md:1-20",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/bitwarden.md:1-40",
-        "specs/system-skilled-bots/context/OpenMausBot-main/docs/computer-use-integration.md:1-30",
-        "specs/system-skilled-bots/context/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:1-40",
-        "specs/system-skilled-bots/context/rakazo-main/docs/computer-runtime.md:1-35"
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:1-35",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/openshell.md:1-20",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/bitwarden.md:1-40",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/docs/computer-use-integration.md:1-30",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/connector/profiles/omb-home-narrow.apparmor:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:1-40",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/computer-runtime.md:1-35"
       ]
     },
     {
@@ -1007,9 +1007,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
@@ -1023,14 +1023,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
       "id": "finding-6-9-encryption-key-handling-should-follow-turnstone-s-rule-rather-than-invent-one-a-",
-      "text": "Encryption-key handling should **follow turnstone's rule rather than invent one**: a key accepted only from a config file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8]",
+      "text": "Encryption-key handling should **follow turnstone's rule rather than invent one**: a key accepted only from a config file and not from environment variables, with an ordered list for rotation where the first key encrypts new writes and all keys are tried on read. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8]",
       "addedAtIteration": 6,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:1-230",
@@ -1039,9 +1039,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
@@ -1055,9 +1055,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
@@ -1071,9 +1071,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
@@ -1087,14 +1087,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
       "id": "finding-6-3-the-smallest-injection-that-works-for-a-cli-first-product-is-a-command-variable-",
-      "text": "The smallest injection that works for a CLI-first product is a **command variable, not a page field**: the value goes into the child process environment only, so the bot's shell can use it and the prompt cannot. rakazo names this exact boundary and exposes it deliberately. [SOURCE: specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37]",
+      "text": "The smallest injection that works for a CLI-first product is a **command variable, not a page field**: the value goes into the child process environment only, so the bot's shell can use it and the prompt cannot. rakazo names this exact boundary and exposes it deliberately. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37]",
       "addedAtIteration": 6,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:1-230",
@@ -1103,9 +1103,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
@@ -1119,9 +1119,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
@@ -1135,14 +1135,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
       "id": "finding-6-10-the-store-should-be-write-only-at-every-surface-following-openbot-s-rule-that-no",
-      "text": "The store should be **write-only at every surface**, following OpenBot's rule that \"nothing in the API reads a secret back out\". [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375]",
+      "text": "The store should be **write-only at every surface**, following OpenBot's rule that \"nothing in the API reads a secret back out\". [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375]",
       "addedAtIteration": 6,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:1-230",
@@ -1151,14 +1151,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:249-290",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:52-58",
         ".skilled/bin/bots.cjs:20-60",
-        "specs/system-skilled-bots/context/rakazo-main/docs/bot-secrets.md:37",
-        "specs/system-skilled-bots/context/turnstone-main/docs/oauth-storage.md:8",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:4375"
+        "specs/system-skilled-bots/context/repositories/rakazo-main/docs/bot-secrets.md:37",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/oauth-storage.md:8",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:4375"
       ]
     },
     {
       "id": "finding-7-10-no-oauth-server-is-needed-for-a-small-team-openbot-s-own-oauth-client-is-the-exc",
-      "text": "**No OAuth server is needed for a small team**: OpenBot's own OAuth client is the exception for vendors that refuse dynamic registration, and turnstone's per-user OAuth is opt-in and dark by default. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626] [SOURCE: specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5]",
+      "text": "**No OAuth server is needed for a small team**: OpenBot's own OAuth client is the exception for vendors that refuse dynamic registration, and turnstone's per-user OAuth is opt-in and dark by default. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626] [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5]",
       "addedAtIteration": 7,
       "sources": [
         ".utcp_config.json:1-40",
@@ -1167,14 +1167,14 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
       "id": "finding-7-9-openbot-s-per-action-grant-is-the-model-to-copy-at-the-smallest-scale-each-app-c",
-      "text": "OpenBot's **per-action grant is the model to copy at the smallest scale**: \"Each app comes with the actions it offers and the Bots that may use each one.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203]",
+      "text": "OpenBot's **per-action grant is the model to copy at the smallest scale**: \"Each app comes with the actions it offers and the Bots that may use each one.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203]",
       "addedAtIteration": 7,
       "sources": [
         ".utcp_config.json:1-40",
@@ -1183,9 +1183,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1199,9 +1199,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1215,9 +1215,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1231,9 +1231,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1247,9 +1247,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1263,9 +1263,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1279,9 +1279,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1295,9 +1295,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1311,9 +1311,9 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:185-215",
         ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts:92-107",
         ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:123-128",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5203",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:5626",
-        "specs/system-skilled-bots/context/turnstone-main/docs/mcp-oauth.md:5"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5203",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:5626",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/docs/mcp-oauth.md:5"
       ]
     },
     {
@@ -1326,12 +1326,12 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
       "id": "finding-8-10-of-those-three-only-the-browser-is-genuinely-unavailable-to-a-terminal-and-it-is",
-      "text": "Of those three, **only the browser is genuinely unavailable to a terminal**, and it is unavailable for a stated reason: bot checks such as Cloudflare's challenge treat headless worse. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]",
+      "text": "Of those three, **only the browser is genuinely unavailable to a terminal**, and it is unavailable for a stated reason: bot checks such as Cloudflare's challenge treat headless worse. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]",
       "addedAtIteration": 8,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:355-440",
@@ -1339,12 +1339,12 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
       "id": "finding-8-9-openbot-s-computer-gives-three-things-a-worktree-cannot-a-headed-browser-on-its-",
-      "text": "OpenBot's computer gives **three things a worktree cannot**: a headed browser on its own X server, profiles that survive restarts, and a shell whose environment is the container's rather than the server's. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]",
+      "text": "OpenBot's computer gives **three things a worktree cannot**: a headed browser on its own X server, profiles that survive restarts, and a shell whose environment is the container's rather than the server's. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]",
       "addedAtIteration": 8,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:355-440",
@@ -1352,7 +1352,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1365,7 +1365,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1378,7 +1378,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1391,7 +1391,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1404,7 +1404,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1417,7 +1417,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1430,7 +1430,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1443,7 +1443,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1456,7 +1456,7 @@
         ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts:505-535",
         ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-60",
         ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:165-335",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1"
       ]
     },
     {
@@ -1605,9 +1605,9 @@
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
@@ -1616,9 +1616,9 @@
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
@@ -1627,31 +1627,31 @@
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
       "id": "finding-10-4-openbot-s-app-is-forty-plus-component-folders-admin-approvals-audit-bots-browser",
-      "text": "OpenBot's app is **forty-plus component folders** — `admin`, `approvals`, `audit`, `bots`, `browser`, `channels`, `computer`, `connections`, `decisions`, `delivery`, `desktop`, `gallery`, `learning`, `manage`, `memory`, `moves`, `needs-you`, `notifications`, `onboarding`, `passwords`, `plan`, `plugins`, `recorder`, `responsibilities`, `routines`, `settings`, `skills`, `tasks`, `team-grants`, `teams`, `vault`, `what-if`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/components/]",
+      "text": "OpenBot's app is **forty-plus component folders** — `admin`, `approvals`, `audit`, `bots`, `browser`, `channels`, `computer`, `connections`, `decisions`, `delivery`, `desktop`, `gallery`, `learning`, `manage`, `memory`, `moves`, `needs-you`, `notifications`, `onboarding`, `passwords`, `plan`, `plugins`, `recorder`, `responsibilities`, `routines`, `settings`, `skills`, `tasks`, `team-grants`, `teams`, `vault`, `what-if`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/]",
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
       "id": "finding-10-6-so-the-desktop-shell-adds-four-things-a-terminal-cannot-a-window-a-bundled-cli-a",
-      "text": "So the desktop shell adds **four things a terminal cannot**: a window, a bundled CLI, an auto-updater, and OS integration (a microphone on macOS, `pkexec` on Linux). [SOURCE: specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1]",
+      "text": "So the desktop shell adds **four things a terminal cannot**: a window, a bundled CLI, an auto-updater, and OS integration (a microphone on macOS, `pkexec` on Linux). [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1]",
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
@@ -1660,9 +1660,9 @@
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
@@ -1671,9 +1671,9 @@
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
@@ -1682,9 +1682,9 @@
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
@@ -1693,20 +1693,20 @@
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
       "id": "finding-10-5-the-tauri-shell-is-a-1000-800-window-wrapping-the-same-web-app-with-a-bundled-cl",
-      "text": "The Tauri shell is **a 1000×800 window wrapping the same web app**, with a bundled CLI, an auto-updater and platform signing. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1]",
+      "text": "The Tauri shell is **a 1000×800 window wrapping the same web app**, with a bundled CLI, an auto-updater and platform signing. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1]",
       "addedAtIteration": 10,
       "sources": [
         ".skilled/bin/bots.cjs:18-60",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
-        "specs/system-skilled-bots/context/OpenBot-main/desktop/ (directory listing)"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/src-tauri/tauri.conf.json:1-50",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/desktop/ (directory listing)"
       ]
     },
     {
@@ -1715,8 +1715,8 @@
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
@@ -1725,8 +1725,8 @@
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
@@ -1735,28 +1735,28 @@
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
       "id": "finding-11-7-only-admin-and-member-are-assignable-owner-is-not-in-assignablerole-source-specs",
-      "text": "Only `admin` and `member` are **assignable**; `owner` is not in `AssignableRole`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23505]",
+      "text": "Only `admin` and `member` are **assignable**; `owner` is not in `AssignableRole`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23505]",
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
       "id": "finding-11-5-openbot-has-three-roles-owner-admin-and-member-an-owner-or-an-admin-governs-it-i",
-      "text": "OpenBot has **three roles**: `owner`, `admin` and `member`. \"An owner or an admin governs it: its people, its sign-in and its policy. A member uses it.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491]",
+      "text": "OpenBot has **three roles**: `owner`, `admin` and `member`. \"An owner or an admin governs it: its people, its sign-in and its policy. A member uses it.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491]",
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
@@ -1765,8 +1765,8 @@
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
@@ -1775,8 +1775,8 @@
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
@@ -1785,18 +1785,18 @@
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
       "id": "finding-11-6-the-role-list-is-extensible-and-forward-compatible-a-client-reads-a-role-it-does",
-      "text": "The role list is **extensible and forward-compatible**: \"a client reads a role it doesn't know as a member.\" [SOURCE: specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491]",
+      "text": "The role list is **extensible and forward-compatible**: \"a client reads a role it doesn't know as a member.\" [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491]",
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
@@ -1805,134 +1805,134 @@
       "addedAtIteration": 11,
       "sources": [
         ".skilled/skills/system-skilled-bots/runtime/lib/identity.ts:20-120",
-        "specs/system-skilled-bots/context/OpenBot-main/api/openapi.yaml:23491-23510",
-        "specs/system-skilled-bots/context/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/api/openapi.yaml:23491-23510",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/team-grants/team-grants-row.tsx"
       ]
     },
     {
       "id": "finding-12-1-the-licences-differ-and-one-is-a-hazard-openbot-is-mit-openmausbot-rakazo-turnst",
-      "text": "**The licences differ, and one is a hazard.** OpenBot is **MIT**; OpenMausBot, rakazo, turnstone and buzz are **Apache 2.0**; OpenGhost and hermes-muse are **MIT**; and **openhuman is GPL-3.0** — copyleft, so nothing from it can be lifted into a permissively licensed product. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/openhuman-main/LICENSE:1]",
+      "text": "**The licences differ, and one is a hazard.** OpenBot is **MIT**; OpenMausBot, rakazo, turnstone and buzz are **Apache 2.0**; OpenGhost and hermes-muse are **MIT**; and **openhuman is GPL-3.0** — copyleft, so nothing from it can be lifted into a permissively licensed product. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {
       "id": "finding-12-6-openbot-s-shared-computer-start-ts-is-13-lines-the-container-spec-is-configurati",
-      "text": "OpenBot's `shared/computer-start.ts` is **13 lines**: the container spec is configuration, not code, so there is nothing to lift. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1]",
+      "text": "OpenBot's `shared/computer-start.ts` is **13 lines**: the container spec is configuration, not code, so there is nothing to lift. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {
       "id": "finding-12-5-openbot-s-shared-computer-token-ts-is-70-lines-of-typescript-mit-and-is-a-self-c",
-      "text": "OpenBot's `shared/computer-token.ts` is **70 lines of TypeScript, MIT**, and is a self-contained HMAC derivation with a versioned label — liftable as-is if per-bot tokens are ever needed. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1]",
+      "text": "OpenBot's `shared/computer-token.ts` is **70 lines of TypeScript, MIT**, and is a self-contained HMAC derivation with a versioned label — liftable as-is if per-bot tokens are ever needed. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {
       "id": "finding-12-2-rakazo-s-packages-core-src-integrations-vault-ts-is-174-lines-of-typescript-apac",
-      "text": "rakazo's `packages/core/src/integrations/vault.ts` is **174 lines of TypeScript**, Apache 2.0, and is the closest drop-in for the secret store's policy layer: `siteHost`, `secretAnswerRefusal` and the fixed-refusal vocabulary. [SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1]",
+      "text": "rakazo's `packages/core/src/integrations/vault.ts` is **174 lines of TypeScript**, Apache 2.0, and is the closest drop-in for the secret store's policy layer: `siteHost`, `secretAnswerRefusal` and the fixed-refusal vocabulary. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {
       "id": "finding-12-4-rakazo-s-packages-core-src-messages-secret-matcher-ts-is-199-lines-and-is-the-le",
-      "text": "rakazo's `packages/core/src/messages/secret-matcher.ts` is **199 lines** and is the leak-detection equivalent of skilled bots' `findSecretLiteral`. [SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1]",
+      "text": "rakazo's `packages/core/src/messages/secret-matcher.ts` is **199 lines** and is the leak-detection equivalent of skilled bots' `findSecretLiteral`. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {
       "id": "finding-12-3-rakazo-s-packages-core-src-node-secrets-guard-ts-is-188-lines-and-is-a-placehold",
-      "text": "rakazo's `packages/core/src/node/secrets-guard.ts` is **188 lines** and is a **placeholder guard, not a store**: it refuses dev placeholders at startup rather than holding a value. [SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1]",
+      "text": "rakazo's `packages/core/src/node/secrets-guard.ts` is **188 lines** and is a **placeholder guard, not a store**: it refuses dev placeholders at startup rather than holding a value. [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {
@@ -1940,41 +1940,41 @@
       "text": "So the reuse list is **three TypeScript files from rakazo and one from OpenBot**, all permissive, totalling about 630 lines of reference rather than code to copy wholesale. [INFERENCE: from findings 2, 3, 4 and 5]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {
       "id": "finding-12-7-turnstone-s-keyring-is-python-fernet-so-its-rule-is-liftable-and-its-code-is-not",
-      "text": "turnstone's keyring is **Python** (Fernet), so its *rule* is liftable and its code is not. [SOURCE: specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1]",
+      "text": "turnstone's keyring is **Python** (Fernet), so its *rule* is liftable and its code is not. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1]",
       "addedAtIteration": 12,
       "sources": [
-        "specs/system-skilled-bots/context/OpenBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/openhuman-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/LICENSE:1",
-        "specs/system-skilled-bots/context/turnstone-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenMausBot-main/LICENSE:1",
-        "specs/system-skilled-bots/context/OpenGhost-main/LICENSE:1",
-        "specs/system-skilled-bots/context/hermes-muse-main/LICENSE:1",
-        "specs/system-skilled-bots/context/buzz-main/LICENSE:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/integrations/vault.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
-        "specs/system-skilled-bots/context/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-token.ts:1",
-        "specs/system-skilled-bots/context/OpenBot-main/shared/computer-start.ts:1",
-        "specs/system-skilled-bots/context/turnstone-main/tests/test_mcp_crypto.py:1"
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/openhuman-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenMausBot-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/OpenGhost-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/hermes-muse-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/buzz-main/LICENSE:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/integrations/vault.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1",
+        "specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/messages/secret-matcher.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-token.ts:1",
+        "specs/system-skilled-bots/context/repositories/OpenBot-main/shared/computer-start.ts:1",
+        "specs/system-skilled-bots/context/repositories/turnstone-main/tests/test_mcp_crypto.py:1"
       ]
     },
     {

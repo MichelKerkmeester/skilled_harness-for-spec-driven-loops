@@ -101,4 +101,4 @@ RQ1: read every file of `.skilled/crates/bots-tui/src` plus its READMEs, design 
 
 ## Recommended Next Focus
 
-RQ2: how the context repos and the named outside projects organise styling, named components, component galleries and folder layout. Read `specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui` and `specs/system-skilled-bots/context/orca-main` first, because they are the two ratatui-adjacent references on disk, then the remaining context repos, then the outside projects by URL.
+RQ2: how the context repos and the named outside projects organise styling, named components, component galleries and folder layout. Read `specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui` and `specs/system-skilled-bots/context/repositories/orca-main` first, because they are the two ratatui-adjacent references on disk, then the remaining context repos, then the outside projects by URL.

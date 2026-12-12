@@ -532,13 +532,13 @@ one entry naming the one lifted file's source path, `app/src/lib/bot-lifecycle/a
 Old.
 
 ```text
-| OpenBot's two MIT files | External | Green | `app/src/lib/bot-lifecycle/activity-groups.ts` and `shared/activity-rows.ts` are in `specs/system-skilled-bots/context/OpenBot-main/` |
+| OpenBot's two MIT files | External | Green | `app/src/lib/bot-lifecycle/activity-groups.ts` and `shared/activity-rows.ts` are in `specs/system-skilled-bots/context/repositories/OpenBot-main/` |
 ```
 
 New.
 
 ```text
-| OpenBot's one lifted MIT file | External | Green | `app/src/lib/bot-lifecycle/activity-groups.ts` is in `specs/system-skilled-bots/context/OpenBot-main/` |
+| OpenBot's one lifted MIT file | External | Green | `app/src/lib/bot-lifecycle/activity-groups.ts` is in `specs/system-skilled-bots/context/repositories/OpenBot-main/` |
 ```
 
 #### A-019
@@ -741,13 +741,13 @@ Neither kind is ever counted as a failure. The count reads the bot's records new
 Old.
 
 ```text
-A completed run resets the count to zero, because the count stops at the first record that is not a failed run [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:121].
+A completed run resets the count to zero, because the count stops at the first record that is not a failed run [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:121].
 ```
 
 New.
 
 ```text
-A completed run resets the count to zero, because the count stops at a completed run [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/routines.md:121].
+A completed run resets the count to zero, because the count stops at a completed run [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/routines.md:121].
 ```
 
 #### A-030
@@ -1335,13 +1335,13 @@ Cl->>Rs: failureStreak over at most ten failed runs and the skipped refusals bet
 Old.
 
 ```text
-The sanitize rule is the one with a reference implementation to follow: replace each control character, line breaks included, with `?`, and keep ordinary Unicode. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:4-6]
+The sanitize rule is the one with a reference implementation to follow: replace each control character, line breaks included, with `?`, and keep ordinary Unicode. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:4-6]
 ```
 
 New.
 
 ```text
-The sanitize rule is the plan's own: replace each control character, line breaks included, with `?`, and keep ordinary Unicode. No reference implements it exactly. The nearest source is turnstone's `show_controls`, which replaces each control character with its Control Pictures symbol and keeps line feed and tab [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text` drops control characters and keeps line feeds, so a builder must not copy it [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93].
+The sanitize rule is the plan's own: replace each control character, line breaks included, with `?`, and keep ordinary Unicode. No reference implements it exactly. The nearest source is turnstone's `show_controls`, which replaces each control character with its Control Pictures symbol and keeps line feed and tab [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text` drops control characters and keeps line feeds, so a builder must not copy it [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93].
 ```
 
 #### A-062
@@ -1353,13 +1353,13 @@ The sanitize rule is the plan's own: replace each control character, line breaks
 Old.
 
 ```text
-| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] |
+| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] |
 ```
 
 New.
 
 ```text
-| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
+| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
 ```
 
 ### 20. `003-terminal-screen/001-ux-and-component-map/design/glyph-table.md`
@@ -1373,13 +1373,13 @@ New.
 Old.
 
 ```text
-| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] |
+| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] |
 ```
 
 New.
 
 ```text
-| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
+| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
 ```
 
 ### 21. `003-terminal-screen/001-ux-and-component-map/design/key-map.md`
@@ -1415,13 +1415,13 @@ A bracketed paste is not a key and has no row in the key table. It is never spli
 Old.
 
 ```text
-| Control characters stripped before drawing | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:4-6] |
+| Control characters stripped before drawing | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:4-6] |
 ```
 
 New.
 
 ```text
-| Control characters replaced with `?` before drawing | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
+| Control characters replaced with `?` before drawing | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
 ```
 
 ### 23. `003-terminal-screen/002-architecture-and-contracts/spec.md`
@@ -1628,13 +1628,13 @@ New.
 Old.
 
 ```text
-| REQ-021 | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] | Control characters are filtered out of drawn text, which this screen does by replacing each with `?` |
+| REQ-021 | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93] | Control characters are filtered out of drawn text, which this screen does by replacing each with `?` |
 ```
 
 New.
 
 ```text
-| REQ-021 | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89] | The nearest source replaces control characters with symbols and keeps line feed and tab. This screen replaces each with `?`, line breaks included. It copies neither turnstone's code nor openhuman's `safe_text`, which drops them |
+| REQ-021 | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89] | The nearest source replaces control characters with symbols and keeps line feed and tab. This screen replaces each with `?`, line breaks included. It copies neither turnstone's code nor openhuman's `safe_text`, which drops them |
 ```
 
 ### 29. `003-terminal-screen/003-shell-and-navigation/plan.md`
@@ -1648,13 +1648,13 @@ New.
 Old.
 
 ```text
-004's panes call it directly, and the crate holds no `sanitize.rs`. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93]
+004's panes call it directly, and the crate holds no `sanitize.rs`. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93]
 ```
 
 New.
 
 ```text
-004's panes call it directly, and the crate holds no `sanitize.rs`. The rule is the plan's own. The nearest source is turnstone's `show_controls` [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text`, which drops control characters, is not the model.
+004's panes call it directly, and the crate holds no `sanitize.rs`. The rule is the plan's own. The nearest source is turnstone's `show_controls` [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text`, which drops control characters, is not the model.
 ```
 
 ### 30. `003-terminal-screen/004-panes/spec.md`
@@ -1668,13 +1668,13 @@ New.
 Old.
 
 ```text
-[SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md, section "6. DEFECTS THE EXPANSION FIXES"] [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93]
+[SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md, section "6. DEFECTS THE EXPANSION FIXES"] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93]
 ```
 
 New.
 
 ```text
-[SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md, section "6. DEFECTS THE EXPANSION FIXES"] [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89]
+[SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md, section "6. DEFECTS THE EXPANSION FIXES"] [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89]
 ```
 
 #### A-079
@@ -1839,13 +1839,13 @@ New.
 Old.
 
 ```text
-and this child keeps no second copy of the strip. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93]
+and this child keeps no second copy of the strip. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93]
 ```
 
 New.
 
 ```text
-and this child keeps no second copy of the strip. The rule is the plan's own. The nearest source is turnstone's `show_controls` [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text` drops control characters and keeps line feeds, so a builder must not copy it [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93].
+and this child keeps no second copy of the strip. The rule is the plan's own. The nearest source is turnstone's `show_controls` [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89]. The openhuman filter `safe_text` drops control characters and keeps line feeds, so a builder must not copy it [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:87-93].
 ```
 
 ### 34. `003-terminal-screen/005-answer-flow/tasks.md`
@@ -2852,7 +2852,7 @@ returns the strictest of OpenBot's six kinds found anywhere in it, or `other`, t
 New.
 
 ```text
-returns the strictest of OpenBot's six kinds found anywhere in it, or `other`, testing them in this plan's own order, which follows the rows of OpenBot's "What asks" table [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:38-43], so a payment that also deletes reads as `pay`. No OpenBot line ranks the kinds, so the order is the plan's rule
+returns the strictest of OpenBot's six kinds found anywhere in it, or `other`, testing them in this plan's own order, which follows the rows of OpenBot's "What asks" table [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:38-43], so a payment that also deletes reads as `pay`. No OpenBot line ranks the kinds, so the order is the plan's rule
 ```
 
 #### A-138
@@ -3311,13 +3311,13 @@ Sample: `fixtures/resumed-prompt.txt`, the `deny` case.
 Old.
 
 ```text
-The six kinds in OpenBot's order, then the declaration floor, then `other`. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:5]
+The six kinds in OpenBot's order, then the declaration floor, then `other`. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:5]
 ```
 
 New.
 
 ```text
-The six kinds in this plan's own order, then the declaration floor, then `other`. The order follows the rows of OpenBot's "What asks" table, and no OpenBot line ranks the kinds. [SOURCE: specs/system-skilled-bots/context/OpenBot-main/docs/approvals.md:38-43]
+The six kinds in this plan's own order, then the declaration floor, then `other`. The order follows the rows of OpenBot's "What asks" table, and no OpenBot line ranks the kinds. [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/docs/approvals.md:38-43]
 ```
 
 ### 58. `006-approval-grants/design/fixtures/resumed-prompt.txt`
@@ -3952,7 +3952,7 @@ New.
 Old. It ends with one line feed, which the block cannot show.
 
 ```text
-| Placeholder | The value equals one of the lifted guard's dev and example placeholders, such as `dev-secret-change-me-please-32chars` [SOURCE: specs/system-skilled-bots/context/rakazo-main/packages/core/src/node/secrets-guard.ts:1] | `secret-placeholder`, exit 2 |
+| Placeholder | The value equals one of the lifted guard's dev and example placeholders, such as `dev-secret-change-me-please-32chars` [SOURCE: specs/system-skilled-bots/context/repositories/rakazo-main/packages/core/src/node/secrets-guard.ts:1] | `secret-placeholder`, exit 2 |
 ```
 
 New. empty. Delete the old text and put nothing in its place.
@@ -4099,13 +4099,13 @@ New.
 Old.
 
 ```text
-following the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/skills.js:6-7] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/plan.md, section "Prompt Section Order"]. A name that does not resolve refuses the run before dispatch as `skill-unknown`. |
+following the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:6-7] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/plan.md, section "Prompt Section Order"]. A name that does not resolve refuses the run before dispatch as `skill-unknown`. |
 ```
 
 New.
 
 ```text
-following the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/skills.js:6-7] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/plan.md, section "Prompt Section Order"]. The line after the opening tag says the block is a procedure the bot may follow and keeps the shared untrusted sentence. The next line names the skill's folder and says a relative path in the skill resolves against it, because a child that starts in the checkout would resolve the body's relative links against the wrong folder. Both lines are `contracts/prompt-sections.md` section 1.6 and are this plan's own words, so no notice entry is needed. A name that does not resolve refuses the run before dispatch as `skill-unknown`. |
+following the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:6-7] [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/plan.md, section "Prompt Section Order"]. The line after the opening tag says the block is a procedure the bot may follow and keeps the shared untrusted sentence. The next line names the skill's folder and says a relative path in the skill resolves against it, because a child that starts in the checkout would resolve the body's relative links against the wrong folder. Both lines are `contracts/prompt-sections.md` section 1.6 and are this plan's own words, so no notice entry is needed. A name that does not resolve refuses the run before dispatch as `skill-unknown`. |
 ```
 
 #### A-204
@@ -4156,13 +4156,13 @@ New.
 Old.
 
 ```text
-`renderSkillsPrompt` returns one `<skill_content name="<name>">` block per skill, the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/skills.js:6-7].
+`renderSkillsPrompt` returns one `<skill_content name="<name>">` block per skill, the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:6-7].
 ```
 
 New.
 
 ```text
-`renderSkillsPrompt` returns one `<skill_content name="<name>">` block per skill, the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/skills.js:6-7]. Each block carries the procedure label and then the folder line naming `<skilledTree>/.skilled/skills/<name>`, both as `contracts/prompt-sections.md` section 1.6 writes them.
+`renderSkillsPrompt` returns one `<skill_content name="<name>">` block per skill, the wrapper OpenGhost uses [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/skills.js:6-7]. Each block carries the procedure label and then the folder line naming `<skilledTree>/.skilled/skills/<name>`, both as `contracts/prompt-sections.md` section 1.6 writes them.
 ```
 
 #### A-207
@@ -4853,13 +4853,13 @@ On `telegram` a typed line is always a chat message, and the buttons are the one
 Old. It ends with one line feed, which the block cannot show.
 
 ```text
-| Slack 3900, counted in characters | `SLACK_TEXT_CHUNK_CHARS` and its `chars().count()` check [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/types.rs:19] [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/interact.rs:37] |
+| Slack 3900, counted in characters | `SLACK_TEXT_CHUNK_CHARS` and its `chars().count()` check [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/types.rs:19] [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/interact.rs:37] |
 ```
 
 New. It ends with one line feed, which the block cannot show.
 
 ```text
-| Slack 3900, counted in characters | `SLACK_TEXT_CHUNK_CHARS` and its `chars().count()` check [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/types.rs:19] [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/interact.rs:37]. The chunk that carries the buttons is cut at 3,000, because its text sits in a Block Kit section and Slack caps a section at 3,000 characters |
+| Slack 3900, counted in characters | `SLACK_TEXT_CHUNK_CHARS` and its `chars().count()` check [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/types.rs:19] [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/interact.rs:37]. The chunk that carries the buttons is cut at 3,000, because its text sits in a Block Kit section and Slack caps a section at 3,000 characters |
 ```
 
 #### A-243
@@ -5242,13 +5242,13 @@ and the literal check runs over the text form either way. Given a clean item for
 Old.
 
 ```text
-A `429` is retryable like a `5xx` [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_send.rs:384].
+A `429` is retryable like a `5xx` [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_send.rs:384].
 ```
 
 New.
 
 ```text
-A `429` is retryable [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/telegram/channel_send.rs:384]. A `5xx`, a transport error and a `200` whose body cannot be read are `unknown`, because the message may have reached Telegram, as a WhatsApp `5xx` is in child 006. Every other error is `failed` (`../002-adapter-and-record-contracts/design/records.md` section 4).
+A `429` is retryable [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/telegram/channel_send.rs:384]. A `5xx`, a transport error and a `200` whose body cannot be read are `unknown`, because the message may have reached Telegram, as a WhatsApp `5xx` is in child 006. Every other error is `failed` (`../002-adapter-and-record-contracts/design/records.md` section 4).
 ```
 
 #### A-263
@@ -5260,13 +5260,13 @@ A `429` is retryable [SOURCE: specs/system-skilled-bots/context/tinychannels-mai
 Old.
 
 ```text
-and the error code `ratelimited` is the same case [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/api.rs:153]. 3,900 characters per message |
+and the error code `ratelimited` is the same case [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/api.rs:153]. 3,900 characters per message |
 ```
 
 New.
 
 ```text
-and the error code `ratelimited` is the same case [SOURCE: specs/system-skilled-bots/context/tinychannels-main/src/providers/slack/api.rs:153]. A `5xx`, a transport error and a `200` whose body cannot be read are `unknown`, and every other error is `failed` (`../002-adapter-and-record-contracts/design/records.md` section 4). 3,900 characters per message, and at most 3,000 in the chunk that carries the buttons |
+and the error code `ratelimited` is the same case [SOURCE: specs/system-skilled-bots/context/repositories/tinychannels-main/src/providers/slack/api.rs:153]. A `5xx`, a transport error and a `200` whose body cannot be read are `unknown`, and every other error is `failed` (`../002-adapter-and-record-contracts/design/records.md` section 4). 3,900 characters per message, and at most 3,000 in the chunk that carries the buttons |
 ```
 
 #### A-264

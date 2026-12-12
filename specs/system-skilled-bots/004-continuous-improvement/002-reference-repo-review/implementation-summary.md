@@ -15,7 +15,7 @@ _memory:
     blockers: []
     key_files:
       - "specs/system-skilled-bots/004-continuous-improvement/002-reference-repo-review/research/research.md"
-      - "specs/system-skilled-bots/context/REFERENCE-REPOS.md"
+      - "specs/system-skilled-bots/context/repositories/REFERENCE-REPOS.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "reference-repo-review-lane"
@@ -61,10 +61,10 @@ Most durability the agent loop references sell is already in skilled bots, so th
 |------|--------|---------|
 | `specs/system-skilled-bots/004-continuous-improvement/002-reference-repo-review/research/research.md` | Created | Confirmation, claim checks, score tables and ranked adoption lists |
 | `specs/system-skilled-bots/004-continuous-improvement/002-reference-repo-review/spec.md`, `plan.md`, `tasks.md`, `implementation-summary.md` | Created | The Level 1 packet |
-| `specs/system-skilled-bots/context/REFERENCE-REPOS.md` | Created | Index of the 21 clones |
+| `specs/system-skilled-bots/context/repositories/REFERENCE-REPOS.md` | Created | Index of the 21 clones |
 | `specs/system-skilled-bots/context/<repo>-main/` (21 folders) | Created | Shallow clones, read only |
 | `research/tellurion-review.md` and `research/tellurion/` | Created | The Tellurion lane: three model reports and the merged, checked ranking |
-| `specs/system-skilled-bots/context/Tellurion-main/` | Created | Shallow clone of Tellurion, read only, indexed as the 22nd row |
+| `specs/system-skilled-bots/context/repositories/Tellurion-main/` | Created | Shallow clone of Tellurion, read only, indexed as the 22nd row |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -98,7 +98,7 @@ At the operator's request, a fresh Claude Opus high subagent then wrote its own 
 
 | Check | Result |
 |-------|--------|
-| `rg -c '^\| .* \| https://github.com/' specs/system-skilled-bots/context/REFERENCE-REPOS.md` | 22 after the Tellurion lane |
+| `rg -c '^\| .* \| https://github.com/' specs/system-skilled-bots/context/repositories/REFERENCE-REPOS.md` | 22 after the Tellurion lane |
 | `validate.sh specs/system-skilled-bots/004-continuous-improvement --recursive --strict` | PASS: `RESULT: PASSED` for the parent and both children |
 <!-- /ANCHOR:verification -->
 

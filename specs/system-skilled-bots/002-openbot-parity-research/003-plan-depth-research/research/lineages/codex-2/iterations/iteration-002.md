@@ -44,11 +44,11 @@ Frontier node F-1-004: assess phases 005-memory, 009-skills and 010-conversation
 - specs/system-skilled-bots/003-openbot-parity-build/009-skills/acceptance-criteria.md:60-67
 - specs/system-skilled-bots/003-openbot-parity-build/010-conversations/spec.md:41-55, 105-112, 192-203
 - specs/system-skilled-bots/003-openbot-parity-build/010-conversations/plan.md:62-74, 117-129
-- specs/system-skilled-bots/context/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151
-- specs/system-skilled-bots/context/OpenBot-main/app/src/lib/skills/proposal.ts:73-103
-- specs/system-skilled-bots/context/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70
-- specs/system-skilled-bots/context/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73
-- specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:176-181, 1276-1305
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/memory/memories.tsx:48-62, 132-151
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/skills/proposal.ts:73-103
+- specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/skills/proposed-skill.tsx:48-70
+- specs/system-skilled-bots/context/repositories/OpenBot-main/agent-ag2/tests/test_conversation_contract.py:52-73
+- specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:176-181, 1276-1305
 - specs/system-skilled-bots/002-openbot-parity-research/003-plan-depth-research/research/lineages/codex-2/steer.md (checked; absent)
 
 ## Assessment
