@@ -445,6 +445,7 @@ AGENTS.md §6 exempts only "a trivial fix of a few characters in one file", so a
 | Q011 | Recorded automatically: Yes, sync it (Recommended) | The private `~/.claude/CLAUDE.md` should carry the same shortened Gate 3 text as AGENTS.md; it was already byte-identical after the merge, so no copy was needed | None | `implementation-summary.md` |
 | Q018 | Wire question-tool answers into the spec gate on every runtime with a question tool | Answers given through a question tool never reached the prompt hook, so neither the first answer nor a re-ask could bind | None | REQ-010 |
 | Q019 | Make the question-tool fix in a new numbered worktree, merged locally after a clean re-review | Same isolation as the earlier rounds | None | `tasks.md` |
+| Q020 | Recorded automatically: All runtimes with a question tool | The automatic capture of the answer recorded by hand as Q018; same decision | None | REQ-010 |
 | Q016 | Recorded automatically: go for 1  but hwat if multiple sessions work on same branch at same time | The automatic capture of the answer recorded by hand as Q012; its concurrency question led to Q015 | None | REQ-009 |
 | Q017 | Recorded automatically: Yes, latest answer wins (Recommended) | The automatic capture of the answer recorded by hand as Q015; same decision | None | REQ-009 |
 <!-- /ANCHOR:operator-decisions -->
@@ -581,6 +582,25 @@ Answer:
 Yes, latest answer wins (Recommended)
 ```
 
-<!-- /ANCHOR:operator-answers-verbatim -->
+### Q020
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_015S5M2BUrrT6dtpnCTo6kZM:0 -->
 
+Question:
+```text
+Review finding P1-2: answers given through the question tool (AskUserQuestion and its equivalents) never reach the spec-gate hook, so they never bind or rebind a session; only typed prompts do. This predates today's change. How far should the fix go?
+```
+
+Options:
+```text
+Claude now, others listed (Recommended)
+All runtimes with a question tool
+Prose only
+```
+
+Answer:
+```text
+All runtimes with a question tool
+```
+
+<!-- /ANCHOR:operator-answers-verbatim -->
 ---

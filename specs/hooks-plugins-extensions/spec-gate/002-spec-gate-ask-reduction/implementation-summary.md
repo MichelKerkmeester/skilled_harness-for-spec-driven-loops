@@ -142,7 +142,7 @@ A fresh Opus high review of that fix returned PASS WITH FIXES: any cited spec pa
 8. **The spec-gate core assumes POSIX path separators.** The last review found that `isPathWithin` appends `/`, so binding and detection containment fail on Windows paths. The helper and the core's existing exempt-path checks already compared against `/` before this change, so Windows support is a separate, wider fix.
 9. **A model can still write its own per-session gate state.** The deep review noted that the per-session `<hash>.json` files under the spec-gate state folder stay exempt for tool writes, as they were before this packet. Only the shared `worktree-binding.json`, which outlives the session, is now gated. Recording who wrote a state file is a separate change.
 10. **Cursor answers through no question tool the hooks can see.** No probe has observed a Cursor question tool returning an answer, so a Cursor session binds only from a typed reply.
-11. **The Codex answer hook needs the operator's trust.** Codex runs a newly added hook only after the operator trusts it, and its payload shape comes from a local probe file rather than a tracked fixture.
+11. **The Codex answer payload comes from a local probe.** Codex runs a new hook only once the operator trusts it, which the operator did on 2026-12-12. Its payload shape comes from a local probe file rather than a tracked fixture.
 12. **Two registration tests carry stale counts.** `hook-registration-sync.vitest.ts` pins 119 bindings and the advisor settings parity test expects 9 SessionStart entries; both failed on main before this change and still fail.
 <!-- /ANCHOR:limitations -->
 
