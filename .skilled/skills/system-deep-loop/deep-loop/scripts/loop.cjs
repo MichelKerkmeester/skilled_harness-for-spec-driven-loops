@@ -11,6 +11,7 @@ const { LOOP_EXIT_PATTERN, findLoopCap } = require('./loop-patterns.cjs');
 
 const EXPECTED_COLUMNS = ['id', 'after', 'executor', 'mutates', 'evidence bar', 'verify'];
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const DEFAULT_FAILURE_CAP = 3;
 
 class UsageError extends Error {
   constructor(message) {
@@ -216,12 +217,196 @@ function detectCycle(items) {
   return hasCycle;
 }
 
+function splitShellSequence(command) {
+  const parts = [];
+  const operators = [];
+  let part = '';
+  let quote = null;
+  let escaped = false;
+
+  for (let index = 0; index < command.length; index += 1) {
+    const character = command[index];
+    if (escaped) {
+      part += character;
+      escaped = false;
+      continue;
+    }
+    if (character === '\\' && quote !== "'") {
+      part += character;
+      escaped = true;
+      continue;
+    }
+    if (quote !== null) {
+      if (character === quote) quote = null;
+      part += character;
+      continue;
+    }
+    if (character === "'" || character === '"' || character === '`') {
+      quote = character;
+      part += character;
+      continue;
+    }
+
+    const pair = command.slice(index, index + 2);
+    if (pair === '&&' || pair === '||') {
+      parts.push(part.trim());
+      operators.push(pair);
+      part = '';
+      index += 1;
+    } else if (character === ';') {
+      parts.push(part.trim());
+      operators.push(';');
+      part = '';
+    } else {
+      part += character;
+    }
+  }
+
+  parts.push(part.trim());
+  return { parts, operators, complete: quote === null && !escaped };
+}
+
+function simpleCommandExit(command) {
+  const word = String.raw`(?:[^\s"'|&;<>$\x60]+|'[^'$\x60]*'|"[^"$\x60]*")`;
+  const passing = new RegExp('^(?:(?:command|builtin)\\s+)?(?:true|:)(?:\\s+' + word + ')*$', 'i');
+  if (passing.test(command)) return 0;
+  if (/^exit\s+0$/i.test(command)) return 0;
+  if (new RegExp('^echo(?:\\s+' + word + ')*$', 'i').test(command)) return 0;
+  if (new RegExp('^printf\\s+' + word + '(?:\\s+' + word + ')*$', 'i').test(command)) return 0;
+  if (/^false$/i.test(command) || /^exit\s+[1-9]\d*$/i.test(command)) return 1;
+  return null;
+}
+
+function verifyAlwaysSucceeds(command) {
+  const sequence = splitShellSequence(String(command).trim());
+  if (!sequence.complete) return false;
+  if (sequence.parts.length === 2 && sequence.parts[1] === '' && sequence.operators[0] === ';') {
+    sequence.parts.pop();
+    sequence.operators.pop();
+  }
+  if (sequence.parts.length === 0 || sequence.parts.some((part) => part.length === 0)) return false;
+  if (sequence.operators.length !== sequence.parts.length - 1) return false;
+
+  const outcomesFor = (part) => {
+    const outcome = simpleCommandExit(part);
+    return outcome === null ? new Set([0, 1]) : new Set([outcome]);
+  };
+  let outcomes = outcomesFor(sequence.parts[0]);
+  for (let index = 0; index < sequence.operators.length; index += 1) {
+    const operator = sequence.operators[index];
+    const next = outcomesFor(sequence.parts[index + 1]);
+    if (operator === ';') {
+      outcomes = next;
+    } else if (operator === '&&') {
+      const combined = new Set();
+      for (const status of outcomes) {
+        if (status === 0) {
+          for (const nextStatus of next) combined.add(nextStatus);
+        } else {
+          combined.add(1);
+        }
+      }
+      outcomes = combined;
+    } else if (operator === '||') {
+      const combined = new Set();
+      for (const status of outcomes) {
+        if (status === 0) {
+          combined.add(0);
+        } else {
+          for (const nextStatus of next) combined.add(nextStatus);
+        }
+      }
+      outcomes = combined;
+    }
+  }
+  return outcomes.size === 1 && outcomes.has(0);
+}
+
+function parseProtectedFiles(loopText, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*protected\s*:/i.test(line));
+  if (lines.length > 1) {
+    addError(errors, 'loop.md may contain only one protected line');
+  }
+  if (lines.length === 0) return [];
+
+  const value = lines[0].replace(/^\s*protected\s*:/i, '').trim();
+  if (value.includes('|')) {
+    addError(errors, 'loop.md protected line must not contain a pipe');
+    return [];
+  }
+  const files = value.split(',').map((file) => file.trim());
+  if (files.some((file) => file.length === 0)) {
+    addError(errors, 'loop.md protected line must not contain an empty path');
+  }
+  const unique = new Set();
+  for (const file of files) {
+    if (file.length === 0) continue;
+    if (path.isAbsolute(file)) {
+      addError(errors, 'protected path "' + file + '" must be relative to the project root');
+    }
+    if (unique.has(file)) {
+      addError(errors, 'loop.md protected line lists path "' + file + '" more than once');
+    }
+    unique.add(file);
+  }
+  return files.filter((file) => file.length > 0);
+}
+
+function parseBaselineSkips(loopText, items, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*baseline\s*:/i.test(line));
+  const itemIds = new Set(items.map((item) => item.id));
+  const skips = {};
+  for (const line of lines) {
+    const match = /^\s*baseline:\s*skip\s+([a-z0-9][a-z0-9-]*)\s+because\s+(.+?)\s*$/i.exec(line);
+    if (!match) {
+      addError(errors, 'loop.md baseline skip must use "baseline: skip <id> because <reason>" with a non-empty reason');
+      continue;
+    }
+    const [, itemId, reason] = match;
+    if (!itemIds.has(itemId)) {
+      addError(errors, 'loop.md baseline skip names unknown item id "' + itemId + '"');
+    }
+    if (reason.trim().length === 0) {
+      addError(errors, 'loop.md baseline skip for "' + itemId + '" must include a non-empty reason');
+    }
+    if (Object.prototype.hasOwnProperty.call(skips, itemId)) {
+      addError(errors, 'loop.md baseline skip names item id "' + itemId + '" more than once');
+    }
+    skips[itemId] = reason.trim();
+  }
+  return skips;
+}
+
+function parseFailureCap(loopText, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*failure\s+cap\s*:/i.test(line));
+  if (lines.length > 1) {
+    addError(errors, 'loop.md may contain only one failure cap line');
+  }
+  if (lines.length === 0) return DEFAULT_FAILURE_CAP;
+
+  const value = lines[0].replace(/^\s*failure\s+cap\s*:/i, '').trim();
+  const cap = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(cap) || cap <= 0) {
+    addError(errors, 'loop.md failure cap must be a positive integer');
+    return DEFAULT_FAILURE_CAP;
+  }
+  return cap;
+}
+
 function parseLoop(loopText) {
   const errors = [];
   const tableBlocks = collectPipeBlocks(loopText);
   if (tableBlocks.length === 0) {
     addError(errors, 'loop.md must contain one six-column markdown table');
-    return { items: [], repeat: null, hasRepeatLine: false, errors };
+    return {
+      items: [],
+      repeat: null,
+      hasRepeatLine: false,
+      protectedFiles: parseProtectedFiles(loopText, errors),
+      baselineSkips: {},
+      failureCap: parseFailureCap(loopText, errors),
+      errors,
+    };
   }
   if (tableBlocks.length > 1) {
     addError(errors, 'loop.md must contain exactly one markdown table');
@@ -264,7 +449,9 @@ function parseLoop(loopText) {
       addError(errors, 'loop.md item "' + id + '" has an empty evidence bar');
     }
     if (verify.trim().length === 0) {
-      addError(errors, 'loop.md item "' + id + '" has an empty verify value');
+      addError(errors, 'loop.md item "' + id + '" has an empty verify value ""');
+    } else if (verifyAlwaysSucceeds(verify)) {
+      addError(errors, 'loop.md item "' + id + '" has an always-true verify command "' + verify.trim() + '"');
     }
 
     let after = [];
@@ -321,10 +508,13 @@ function parseLoop(loopText) {
     }
   }
 
-  return { items, repeat, hasRepeatLine, errors };
+  const protectedFiles = parseProtectedFiles(loopText, errors);
+  const baselineSkips = parseBaselineSkips(loopText, items, errors);
+  const failureCap = parseFailureCap(loopText, errors);
+  return { items, repeat, hasRepeatLine, protectedFiles, baselineSkips, failureCap, errors };
 }
 
-function checkPacket(packetDir) {
+function checkPacket(packetDir, projectRoot) {
   if (typeof packetDir !== 'string' || packetDir.trim().length === 0) {
     throw new UsageError('missing --packet directory');
   }
@@ -361,6 +551,30 @@ function checkPacket(packetDir) {
   const loop = parseLoop(contents['loop.md']);
   const errors = [...goal.errors, ...loop.errors];
 
+  const resolvedProjectRoot = projectRoot === undefined
+    ? resolveBinding(resolvedDir).project_root
+    : path.resolve(projectRoot);
+  for (const protectedFile of loop.protectedFiles || []) {
+    const filePath = path.resolve(resolvedProjectRoot, protectedFile);
+    let fileStat;
+    try {
+      fileStat = fs.statSync(filePath);
+    } catch (error) {
+      addError(errors, 'protected file "' + protectedFile + '" is missing or unreadable');
+      continue;
+    }
+    if (!fileStat.isFile()) {
+      addError(errors, 'protected path "' + protectedFile + '" is not a file');
+      continue;
+    }
+    try {
+      fs.accessSync(filePath, fs.constants.R_OK);
+      fs.readFileSync(filePath);
+    } catch (error) {
+      addError(errors, 'protected file "' + protectedFile + '" is unreadable');
+    }
+  }
+
   if (goal.shape === 'rotation' && !loop.hasRepeatLine) {
     addError(errors, 'rotation shape requires a repeat line');
   } else if (goal.shape !== null && goal.shape !== 'rotation' && loop.hasRepeatLine) {
@@ -371,25 +585,72 @@ function checkPacket(packetDir) {
     return { ok: false, errors };
   }
 
-  return {
+  const result = {
     ok: true,
     shape: goal.shape,
     cap: goal.cap,
     items: loop.items,
     repeat: loop.repeat,
   };
+  if (loop.protectedFiles.length > 0) result.protectedFiles = loop.protectedFiles;
+  if (Object.keys(loop.baselineSkips).length > 0) result.baselineSkips = loop.baselineSkips;
+  if (loop.failureCap !== DEFAULT_FAILURE_CAP) result.failureCap = loop.failureCap;
+  return result;
 }
 
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
-function contractDigests(packetDir) {
+function contractDigests(packetDir, contract, projectRoot) {
   const resolvedDir = path.resolve(packetDir);
-  return {
+  const digests = {
     goal_sha256: sha256File(path.join(resolvedDir, 'goal.md')),
     loop_sha256: sha256File(path.join(resolvedDir, 'loop.md')),
   };
+  const protectedFiles = contract && Array.isArray(contract.protectedFiles) ? contract.protectedFiles : [];
+  if (protectedFiles.length > 0) {
+    const resolvedProjectRoot = projectRoot === undefined
+      ? resolveBinding(resolvedDir).project_root
+      : path.resolve(projectRoot);
+    digests.protected_sha256 = {};
+    for (const protectedFile of protectedFiles) {
+      digests.protected_sha256[protectedFile] = sha256File(path.resolve(resolvedProjectRoot, protectedFile));
+    }
+  }
+  return digests;
+}
+
+function contractChangeReason(approved, current) {
+  if (approved.goal_sha256 !== current.goal_sha256 || approved.loop_sha256 !== current.loop_sha256) {
+    return 'goal.md or loop.md changed since the loop was approved; run rebind to re-approve';
+  }
+
+  const previousProtected = approved.protected_sha256 || {};
+  const currentProtected = current.protected_sha256 || {};
+  const paths = [...new Set([...Object.keys(previousProtected), ...Object.keys(currentProtected)])];
+  const changedPath = paths.find((protectedFile) => previousProtected[protectedFile] !== currentProtected[protectedFile]);
+  return changedPath === undefined
+    ? null
+    : 'protected file "' + changedPath + '" changed since the loop was approved; run rebind to re-approve';
+}
+
+function verifySwapReason(itemId) {
+  return 'repair verify for ' + itemId + ' differs from loop.md; edit the verify cell in loop.md, then run rebind (ADR-013-002)';
+}
+
+function findVerifySwap(contract, rows) {
+  const items = new Map(contract.items.map((item) => [item.id, item]));
+  let startIndex = 0;
+  for (let index = 0; index < rows.length; index += 1) {
+    if (rows[index].kind === 'rebind') startIndex = index + 1;
+  }
+  for (const row of rows.slice(startIndex)) {
+    if (row.status !== 'repaired' || !row.repair || typeof row.repair.new_cmd !== 'string') continue;
+    const item = items.get(row.item);
+    if (item && row.repair.new_cmd.trim() !== item.verify.trim()) return item.id;
+  }
+  return null;
 }
 
 function printResult(result) {
@@ -594,7 +855,7 @@ function ensureTrailingNewline(statePath) {
 function latestRowsByItem(rows) {
   const latest = new Map();
   for (const row of rows) {
-    if (row.kind === 'rebind') continue;
+    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
     latest.set(row.item, row);
   }
   return latest;
@@ -603,7 +864,7 @@ function latestRowsByItem(rows) {
 function latestUnitRow(rows, itemId, area, round) {
   let latest = null;
   for (const row of rows) {
-    if (row.kind === 'rebind') continue;
+    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
     if (row.item === itemId && row.area === area && (round === undefined || row.round === round)) {
       latest = row;
     }
@@ -628,7 +889,7 @@ function completedRounds(contract, rows) {
   if (contract.shape !== 'rotation' || !contract.repeat) return 0;
   let maximumRound = 0;
   for (const row of rows) {
-    if (row.kind === 'rebind') continue;
+    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
     if (Number.isInteger(row.round) && row.round > maximumRound) maximumRound = row.round;
   }
   let completed = 0;
@@ -716,8 +977,29 @@ function getStatus(contract, rows) {
   const cleanCompletedRound = completedFindings !== null && completedFindings.p0 + completedFindings.p1 === 0;
   let stop = 'continue';
   let reason = 'work remains';
+  const failureCap = contract.failureCap || DEFAULT_FAILURE_CAP;
+  let cappedFailure = null;
+  for (const item of contract.items) {
+    const areas = repeatSet.has(item.id) ? contract.repeat.areas : [null];
+    for (const area of areas) {
+      const failures = rows.filter((row) => row.kind !== 'rebind'
+        && row.kind !== 'baseline'
+        && row.item === item.id
+        && unitArea(row) === area
+        && row.status === 'failed').length;
+      if (failures >= failureCap) {
+        cappedFailure = { itemId: item.id, area, failures };
+        break;
+      }
+    }
+    if (cappedFailure) break;
+  }
 
-  if (failedItem) {
+  if (cappedFailure) {
+    stop = 'no_progress';
+    reason = unitLabel(cappedFailure.itemId, cappedFailure.area)
+      + ' failed ' + cappedFailure.failures + ' times, reaching the failure cap of ' + failureCap;
+  } else if (failedItem) {
     stop = 'blocked';
     reason = 'latest row for ' + failedItem.id + ' is failed';
   } else if (contract.shape === 'rotation') {
@@ -874,6 +1156,49 @@ function runVerify(command, projectRoot) {
   };
 }
 
+function baselineFor(rows, itemId, area) {
+  let baseline = null;
+  for (const row of rows) {
+    if (row.kind === 'baseline' && row.item === itemId && unitArea(row) === area) {
+      baseline = row;
+    }
+  }
+  return baseline;
+}
+
+function captureBaselineIfNeeded(contract, rows, unit, round, statePath, binding, digests) {
+  if (!unit.mutates || Object.prototype.hasOwnProperty.call(contract.baselineSkips || {}, unit.id)) return null;
+  const existingBaseline = baselineFor(rows, unit.id, unit.area);
+  if (existingBaseline !== null) return existingBaseline;
+
+  const item = contract.items.find((candidate) => candidate.id === unit.id);
+  const command = effectiveVerifyCommand(item, rows, unit.area);
+  const observed = runVerify(command, binding.project_root);
+  const row = {
+    ts: new Date().toISOString(),
+    packet_path: binding.packet_path,
+    worktree: binding.worktree,
+    round,
+    item: unit.id,
+    area: unit.area,
+    kind: 'baseline',
+    status: 'baseline',
+    verify: {
+      cmd: command,
+      exit: observed.exit,
+      timed_out: observed.timed_out,
+      output_tail: observed.output_tail,
+    },
+    contract: digests,
+  };
+
+  assertRegularStateFile(statePath);
+  ensureTrailingNewline(statePath);
+  fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
+  rows.push(row);
+  return row;
+}
+
 function unitArea(row) {
   return row.area === undefined ? null : row.area;
 }
@@ -881,7 +1206,7 @@ function unitArea(row) {
 function latestUnitRowFor(rows, itemId, area) {
   let latest = null;
   for (const row of rows) {
-    if (row.kind === 'rebind') continue;
+    if (row.kind === 'rebind' || row.kind === 'baseline') continue;
     if (row.item !== itemId || unitArea(row) !== area) continue;
     latest = row;
   }
@@ -961,8 +1286,20 @@ function validateRecordOptions(contract, rows, options) {
   if (options.status === 'verified') {
     throw new RefusalError('verified is recorded only by --run, which executes the item verify itself; rerun with record --packet <dir> --item ' + item.id + ' --run');
   }
-  if (options.status === 'repaired' && (!options.oldCmd || !options.reason || !options.newCmd)) {
+  if (options.status === 'repaired' && (!options.oldCmd || !options.reason || options.newCmd === undefined)) {
     throw new RefusalError('repaired status requires --old-cmd, --reason and --new-cmd');
+  }
+  if (options.status === 'repaired') {
+    const newCommand = options.newCmd.trim();
+    if (newCommand.length === 0) {
+      throw new RefusalError('repaired verify command must not be empty');
+    }
+    if (verifyAlwaysSucceeds(newCommand)) {
+      throw new RefusalError('repaired verify command "' + newCommand + '" is always true and could not fail');
+    }
+    if (newCommand !== item.verify.trim()) {
+      throw new RefusalError(verifySwapReason(item.id));
+    }
   }
   if (options.run && options.verifyCmd !== undefined && options.verifyCmd.trim() !== effectiveVerifyCommand(item, rows, options.area === undefined ? null : options.area)) {
     throw new RefusalError('record --run verifies the item\'s declared verify or its repaired verify; drop --verify-cmd');
@@ -980,8 +1317,8 @@ function runRunner(command, argv) {
       return 1;
     }
 
-    const digests = contractDigests(options.packet);
     const binding = resolveBinding(options.packet);
+    const digests = contractDigests(options.packet, contract, binding.project_root);
     const { rows, statePath } = readState(options.packet, binding, { anyBinding: command === 'rebind' });
 
     if (command !== 'rebind') {
@@ -991,8 +1328,13 @@ function runRunner(command, argv) {
           approved = row.contract;
         }
       }
-      if (approved && (approved.goal_sha256 !== digests.goal_sha256 || approved.loop_sha256 !== digests.loop_sha256)) {
-        throw new RefusalError('goal.md or loop.md changed since the loop was approved; run rebind to re-approve');
+      if (approved) {
+        const changeReason = contractChangeReason(approved, digests);
+        if (changeReason) throw new RefusalError(changeReason);
+      }
+      const swappedItem = findVerifySwap(contract, rows);
+      if (swappedItem !== null) {
+        throw new RefusalError(verifySwapReason(swappedItem));
       }
     }
 
@@ -1003,7 +1345,11 @@ function runRunner(command, argv) {
     }
     if (command === 'next') {
       const status = getStatus(contract, rows);
-      printResult({ round: status.round, ready: getReadyItems(contract, rows, status), stop: status.stop });
+      const ready = getReadyItems(contract, rows, status);
+      if (ready.length > 0 && ready[0].mutates) {
+        captureBaselineIfNeeded(contract, rows, ready[0], status.round, statePath, binding, digests);
+      }
+      printResult({ round: status.round, ready, stop: status.stop });
       return 0;
     }
     if (command === 'rebind') {
@@ -1032,6 +1378,9 @@ function runRunner(command, argv) {
       exit: options.exit === undefined ? null : options.exit,
     };
     if (options.run) {
+      if (item.mutates) {
+        captureBaselineIfNeeded(contract, rows, { id: item.id, area, mutates: item.mutates }, status.round, statePath, binding, digests);
+      }
       const command = effectiveVerifyCommand(item, rows, area);
       const observed = runVerify(command, binding.project_root);
       recordedStatus = observed.exit === 0 && !observed.timed_out ? 'verified' : 'failed';
@@ -1041,6 +1390,14 @@ function runRunner(command, argv) {
         timed_out: observed.timed_out,
         output_tail: observed.output_tail,
       };
+    }
+
+    if (recordedStatus === 'verified' && item.mutates
+      && !Object.prototype.hasOwnProperty.call(contract.baselineSkips || {}, item.id)) {
+      const baseline = baselineFor(rows, item.id, area);
+      if (baseline && baseline.verify && baseline.verify.exit === 0 && baseline.verify.timed_out !== true) {
+        throw new RefusalError('verified is refused because the baseline already passed for ' + unitLabel(item.id, area));
+      }
     }
 
     if (recordedStatus === 'verified' && contract.shape === 'rotation' && isRepeat && (
