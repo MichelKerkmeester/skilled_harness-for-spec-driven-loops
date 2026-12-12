@@ -12,7 +12,8 @@
     "hooks-plugins-extensions/hook-platform/006-file-relative-adapter-imports",
     "hooks-plugins-extensions/hook-platform/007-hub-index-gap-links",
     "hooks-plugins-extensions/hook-platform/008-hook-library-cleanup-and-readme-rewrite",
-    "hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync"
+    "hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync",
+    "hooks-plugins-extensions/hook-platform/010-registration-count-pins"
   ],
   "manual": {
     "depends_on": [],
