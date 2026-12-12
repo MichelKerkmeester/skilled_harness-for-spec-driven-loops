@@ -1,5 +1,5 @@
 {
-  "manifestHash": "b36b224e01004c4a036181afc4209456bb6535a40ab695f6765cb7de01560d0e",
+  "manifestHash": "f26a3021d7c4e1d65290bc243a52af0e1f6cb6786b0bdd8b34e1e4243fc45f28",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -96662,6 +96662,9 @@
     "re pin preceded by red run": [
       "re-pin preceded by red run"
     ],
+    "re pin the hook registry binding count": [
+      "re pin the hook registry binding count"
+    ],
     "re pin vendored skilled": [
       "re-pin vendored skilled"
     ],
@@ -99171,6 +99174,18 @@
     ],
     "registerhooks is not a function": [
       "registerHooks is not a function"
+    ],
+    "registration count pins": [
+      "registration count pins"
+    ],
+    "registration count pins implementation summary": [
+      "registration count pins implementation summary"
+    ],
+    "registration count pins plan": [
+      "registration count pins plan"
+    ],
+    "registration count pins tasks": [
+      "registration count pins tasks"
     ],
     "registration drift fix": [
       "registration drift fix"

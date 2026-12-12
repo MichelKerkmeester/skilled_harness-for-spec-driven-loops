@@ -1,5 +1,5 @@
 {
-  "corpusHash": "204e044c72a6660c0b56dd82cc1062424e07e2be50f90563d48e523b59822874",
+  "corpusHash": "32c125de774235f9c6def835cc874231ff98ded3b1742b26459ae4da60159475",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30930,
+  "includedPathCount": 30934,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -11235,6 +11235,10 @@
     "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/plan.md",
     "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/spec.md",
     "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/tasks.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/implementation-summary.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/plan.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/spec.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/tasks.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/001-research/implementation-summary.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/001-research/plan.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/001-research/research/research.md",
@@ -30954,7 +30958,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "b36b224e01004c4a036181afc4209456bb6535a40ab695f6765cb7de01560d0e",
+  "manifestHash": "f26a3021d7c4e1d65290bc243a52af0e1f6cb6786b0bdd8b34e1e4243fc45f28",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31481,11 +31485,19 @@
       "reason": "duplicate of an already-indexed document"
     },
     {
+      "path": ".skilled/hooks/spec-gate/claude/spec-gate-answer.mjs",
+      "reason": "symlink not followed"
+    },
+    {
       "path": ".skilled/hooks/spec-gate/claude/spec-gate-classify.mjs",
       "reason": "symlink not followed"
     },
     {
       "path": ".skilled/hooks/spec-gate/claude/spec-gate-enforce.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/codex/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -31506,6 +31518,10 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/cursor/spec-gate-prebind.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/devin/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -31534,6 +31550,10 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/pi/spec-gate-enforce.ts",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/vibe/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -32990,6 +33010,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/scratch",
       "reason": "excluded directory"
     },
     {

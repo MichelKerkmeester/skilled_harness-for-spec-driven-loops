@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7849,
-    "ok": 21449,
+    "ok": 21453,
     "valid-empty-list": 1582
   },
-  "documentsScanned": 30930,
+  "documentsScanned": 30934,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b36b224e01004c4a036181afc4209456bb6535a40ab695f6765cb7de01560d0e",
+  "manifestHash": "f26a3021d7c4e1d65290bc243a52af0e1f6cb6786b0bdd8b34e1e4243fc45f28",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 31,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 47519,
+      "ok": 47524,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -59080,11 +59080,19 @@
       "reason": "duplicate of an already-indexed document"
     },
     {
+      "path": ".skilled/hooks/spec-gate/claude/spec-gate-answer.mjs",
+      "reason": "symlink not followed"
+    },
+    {
       "path": ".skilled/hooks/spec-gate/claude/spec-gate-classify.mjs",
       "reason": "symlink not followed"
     },
     {
       "path": ".skilled/hooks/spec-gate/claude/spec-gate-enforce.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/codex/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -59105,6 +59113,10 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/cursor/spec-gate-prebind.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/devin/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -59133,6 +59145,10 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/pi/spec-gate-enforce.ts",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/vibe/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -60589,6 +60605,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/scratch",
       "reason": "excluded directory"
     },
     {
