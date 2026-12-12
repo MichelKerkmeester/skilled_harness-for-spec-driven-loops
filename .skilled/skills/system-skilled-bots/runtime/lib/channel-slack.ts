@@ -35,11 +35,13 @@ import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
 import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
-import { readNeedsYouItem } from './needs-you.js';
+import { createListenerBackoff } from './listener-backoff.js';
+import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 
 import type { SendErrorWithWait } from './channel-queue.js';
+import type { ListenerRejection } from './needs-you.js';
 import type { SecretStoreOptions } from './secrets.js';
 import type {
   ChannelAdapter,
@@ -69,7 +71,7 @@ export const SLACK_SECTION_CHARS = 3000;
 /** How many buttons share one actions block, because the provider refuses a longer row. */
 export const SLACK_BUTTONS_PER_BLOCK = 5;
 
-/** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. */
+/** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. After a failed connect each further failure doubles it up to the shared cap. */
 export const SLACK_RECONNECT_MS = 2_000;
 
 /** The Web API error codes that mean the provider rejected the token. */
@@ -149,6 +151,8 @@ export interface SlackTransport extends ChannelAdapter {
   probe(): Promise<ProbeResult>;
   /** Handle one socket frame as the socket loop does, and return the acknowledge it sent or null. Exported so a test drives it. */
   receive(frame: string): string | null;
+  /** Why the loop stopped on a rejected token, or null while it has not. */
+  rejection(): ListenerRejection | null;
 }
 
 /** The channel name every record this transport writes carries. */
@@ -313,6 +317,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   let socket: SocketLike | null = null;
   // A one-use socket URL, not a credential, so it may outlive the probe that read it.
   let pendingUrl: string | null = null;
+  let rejected: ListenerRejection | null = null;
 
   // ─── the call ───
 
@@ -847,6 +852,14 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     running = true;
     startedAt = now().toISOString();
     sink = next;
+    const backoff = createListenerBackoff(SLACK_RECONNECT_MS);
+
+    /** Wait out one failed connect, logging only the failure that opens a row. */
+    const failed = async (line: string): Promise<void> => {
+      const step = backoff.fail();
+      if (step.first) log(line);
+      await sleep(step.waitMs);
+    };
 
     while (running) {
       let url = pendingUrl;
@@ -856,27 +869,44 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         const secret = resolveSecret(options.stateRoot, options.identity, options.secretName, secretOptions);
         if (!secret.ok) {
           const detail = secret.detail === undefined ? secret.reason : `${secret.reason}: ${secret.detail}`;
-          log(`bots: slack connect failed: ${detail}`);
-          await sleep(SLACK_RECONNECT_MS);
+          await failed(`bots: slack connect failed: ${detail}`);
           continue;
         }
 
         const app = secret.value;
         const opened = await call('apps.connections.open', app, {});
         if (opened.kind !== 'ok') {
-          log(redactToken(`bots: slack connect failed: ${describe('apps.connections.open', opened)}`, app));
-          await sleep(SLACK_RECONNECT_MS);
+          const detail = redactToken(describe('apps.connections.open', opened), app);
+          // The probe's own check: a rejected token never heals on its own, so the loop ends with one notice instead of reconnecting forever.
+          if (isRejectedToken(opened)) {
+            const raised = raiseListenerRejection({
+              stateRoot: options.stateRoot,
+              identity: options.identity,
+              channel: CHANNEL,
+              fix: `check secrets ${options.secretName} (xapp-) and ${options.secretName}-bot (xoxb-)`,
+              detail,
+              now: now(),
+            });
+            rejected = raised.ok
+              ? { itemId: raised.value.itemId, detail }
+              : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` };
+            running = false;
+            break;
+          }
+          await failed(`bots: slack connect failed: ${detail}`);
           continue;
         }
 
         const openedUrl = opened.body.url;
         url = typeof openedUrl === 'string' ? openedUrl : null;
         if (url === null) {
-          log('bots: slack connect failed: apps.connections.open returned no url');
-          await sleep(SLACK_RECONNECT_MS);
+          await failed('bots: slack connect failed: apps.connections.open returned no url');
           continue;
         }
       }
+
+      const failures = backoff.succeed();
+      if (failures > 0) log(`bots: slack recovered after ${failures} failed connects`);
 
       // A stop that landed during the connect await leaves no socket to close, so the loop ends before it opens one.
       if (!running) break;
@@ -1071,5 +1101,6 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     send,
     probe,
     receive,
+    rejection: () => rejected,
   };
 }
