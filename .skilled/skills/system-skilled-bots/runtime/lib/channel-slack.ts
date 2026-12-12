@@ -33,7 +33,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -457,6 +457,23 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     if (!queued.ok) log(`bots: ${CHANNEL} reply not queued: ${queued.reason}`);
   };
 
+  /**
+   * Take one message that is not text.
+   *
+   * A linked chat is told once that attachments are not supported yet, so the
+   * message is not dropped in silence. Every other sender is dropped without a
+   * reply, the way an unlinked press is, and a redelivery is dropped here.
+   */
+  const takeAttachment = (event: InboundEvent): void => {
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, event.messageId) !== null) return;
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
+    // A damaged links file must not drop a message, so the event stays unacknowledged.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    const tell = link.ok && claimAttachmentNotice(options.stateRoot, options.identity, CHANNEL, event.chatId, now());
+    markSeen(event.messageId, null);
+    if (tell) queueReply(ATTACHMENTS_REPLY, event);
+  };
+
   // ─── the inbound pipeline ───
 
   /**
@@ -691,6 +708,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       const event = asRecord(payload.event);
       if (event === null) return null;
       if (event.type !== 'message') return null;
+      // A message that shares a file is an attachment even when it carries text, so attachmentOf takes it.
+      if (Array.isArray(event.files) && event.files.length > 0) return null;
       if (typeof event.text !== 'string') return null;
       if (event.bot_id !== undefined) return null;
       if (event.subtype !== undefined) return null;
@@ -737,6 +756,33 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     return null;
   };
 
+  /**
+   * The attachment one envelope carries, or null when it carries none.
+   *
+   * A person's message that shares a file is the one shape, whether or not it
+   * also carries text, because the file is what this transport cannot take.
+   */
+  const attachmentOf = (envelope: Record<string, unknown>, messageId: string): InboundEvent | null => {
+    if (envelope.type !== 'events_api') return null;
+    const event = asRecord(asRecord(envelope.payload)?.event);
+    if (event === null || event.type !== 'message' || event.bot_id !== undefined) return null;
+    const files = Array.isArray(event.files) ? event.files : [];
+    if (event.subtype !== 'file_share' && !(event.subtype === undefined && files.length > 0)) return null;
+
+    const seconds = Number(event.ts);
+    return {
+      messageId,
+      chatId: String(event.channel ?? ''),
+      threadId: typeof event.thread_ts === 'string' && event.thread_ts !== '' ? event.thread_ts : null,
+      isGroup: event.channel_type !== 'im',
+      senderId: String(event.user ?? ''),
+      text: '',
+      actionId: null,
+      timestampUnixMs: Number.isFinite(seconds) ? Math.round(seconds * 1000) : now().getTime(),
+      raw: envelope,
+    };
+  };
+
   /** Send one acknowledge when a socket is open. A frame before start has no socket, so the acknowledge is only returned. */
   const sendAck = (ack: string): void => {
     if (socket !== null) socket.send(ack);
@@ -771,7 +817,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     const ack = JSON.stringify({ envelope_id: envelopeId });
 
     const event = eventOf(envelope, messageId);
-    if (event === null) {
+    const attachment = event === null ? attachmentOf(envelope, messageId) : null;
+    if (event === null && attachment === null) {
       // Not an event, so the seen record is written before the acknowledge and the frame reaches no handler.
       markSeen(messageId, null);
       sendAck(ack);
@@ -779,7 +826,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     }
 
     try {
-      takeEvent(event, sink);
+      if (event !== null) takeEvent(event, sink);
+      else if (attachment !== null) takeAttachment(attachment);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       // A provider string can reach this line, so it is redacted against the bot token, read here and dropped with the call.

@@ -17,11 +17,13 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, unlinkSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { NETWORK_CHANNEL_NAMES } from './channel.js';
 import { BOT_ID_PATTERN, readAgentsFile, readDefinition } from './definition.js';
 import { buildBotPrompt, collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { escapeReservedTags } from './memory.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, writeStateFile } from './state-root.js';
 
+import type { NetworkChannelName } from './channel.js';
 import type { KnownSecrets } from './dispatch.js';
 import type { Result } from './repo-config.js';
 
@@ -108,7 +110,7 @@ export function conversationFile(stateRoot: string, identity: string, conversati
 }
 
 /** The messaging channels whose chats keep a conversation of their own. */
-export const NETWORK_CHAT_CHANNELS = ['telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const NETWORK_CHAT_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES;
 
 /** The longest readable part a channel conversation id carries before its hash. */
 const READABLE_CHAT_MAX = 48;
