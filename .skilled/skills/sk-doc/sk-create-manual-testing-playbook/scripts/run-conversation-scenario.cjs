@@ -2826,6 +2826,22 @@ function writeHistory(ctx, dir) {
 }
 
 /**
+ * Read the text a script answer types into a chat prompt.
+ *
+ * A chat prompt has no dialog to drive, so the free-text `other` a dialog would offer is typed as
+ * the reply line itself.
+ *
+ * @param {Object} answer - Script answer with one of `select`, `other` or `reply`.
+ * @returns {string|null} Text to type, or null when the answer belongs to a dialog.
+ */
+function chatAnswerText(answer) {
+  if (!answer) return null;
+  if (typeof answer.reply === 'string') return answer.reply;
+  if (typeof answer.other === 'string') return answer.other;
+  return null;
+}
+
+/**
  * Wait for the subject to ask, answer what it asks, then settle.
  *
  * A settled turn means: the ready marker is the last marker on screen, nothing busy follows it, and
@@ -2920,12 +2936,12 @@ async function waitForSettle(ctx, turn, dir) {
       changedAt = Date.now();
     } else if (Date.now() - changedAt >= SETTLE_MS && isIdle(ctx, screen)) {
       // A question asked in plain chat leaves the subject idle, so it is only seen once the screen
-      // settles, and only text written after this turn's typed line can hold it.
+      // settles, and only text written after this turn's typed line can hold it. A chat prompt has
+      // no dialog, so an entry written with either `reply` or `other` answers it.
       const chatText = textAfterSentLine(screen, turn.send, adapter.echoGlyph);
       const chatEntry = entries.find((candidate) => (
         !candidate.consumed
-        && candidate.answer
-        && typeof candidate.answer.reply === 'string'
+        && chatAnswerText(candidate.answer) !== null
         && candidate.re.test(chatText)
       ));
       if (chatEntry) {
@@ -2933,7 +2949,8 @@ async function waitForSettle(ctx, turn, dir) {
         questionCount += 1;
         writeQuestion(dir, questionCount, screen);
         await sleep(chatEntry.delayMs);
-        sendSteps(ctx, turn.key, 'question', adapter.answerKeys(null, chatEntry.answer));
+        const reply = { reply: chatAnswerText(chatEntry.answer) };
+        sendSteps(ctx, turn.key, 'question', adapter.answerKeys(null, reply));
         lastScreen = null;
         changedAt = Date.now();
         await sleep(POLL_MS);
@@ -3916,6 +3933,7 @@ module.exports = {
   snapshotRepo,
   guardScratch,
   textAfterSentLine,
+  chatAnswerText,
   detectQuotaScreen,
   codexConfigPath,
   readHookTrustConfig,

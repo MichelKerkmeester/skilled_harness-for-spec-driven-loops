@@ -1119,6 +1119,56 @@ function chatQuestionAtSettle() {
   );
 }
 
+/**
+ * An entry written with `other` answers a question asked in plain chat, and its text is typed as
+ * the reply line rather than as a dialog's free-text row. The fixture is the live Vibe screen where
+ * the subject asked what the loop should finish in chat.
+ */
+function chatQuestionOtherAnswer() {
+  const dir = tempDir('chat-other');
+  const repo = makeRepo('chat-other-repo');
+  const scratch = path.join(dir, 'scratch');
+  const out = path.join(dir, 'out');
+  const answer = 'Keep them as they are.';
+  const scenario = writeScenario(dir, 'chat-other.md', {
+    runtimes: ['claude-code'],
+    turns: [
+      {
+        id: 'chat-other',
+        send: 'prose So far you picked the colours green and teal. Do you want to keep them?',
+        delay_ms: 0,
+        timeout_ms: 20000,
+        questions: [{ match: '[Kk]eep', answer: { other: answer }, delay_ms: 0 }],
+        check: `grep -qx '${answer}' answers.txt`,
+      },
+    ],
+  });
+  const run = runCli([
+    '--scenario', scenario,
+    '--runtime', 'fake',
+    '--scratch', scratch,
+    '--out', out,
+    '--repo-root', repo,
+  ]);
+  assert.strictEqual(run.code, 0, `run should pass: ${run.stdout}\n${run.stderr}`);
+  const result = readResult(out, 'fake');
+  assert.strictEqual(result.verdict, 'PASS');
+  assert.deepStrictEqual(
+    fs.readFileSync(path.join(scratch, 'fake', 'answers.txt'), 'utf8').trim().split('\n'),
+    [answer],
+    'the other text is typed as the reply line, not as a free-text row',
+  );
+
+  const screen = readQuestionScreen('vibe-plain-chat.txt');
+  const send = '/deep:loop:auto';
+  const chatText = runner.textAfterSentLine(screen, send, '>');
+  assert.match(chatText, /What should this loop finish/, 'the captured question is found after the echoed send');
+  assert.doesNotMatch(chatText, /Type \/help/, 'text from before the echoed send is not this turn\'s question');
+  assert.strictEqual(runner.chatAnswerText({ other: answer }), answer, 'an other answer is typed as its text');
+  assert.strictEqual(runner.chatAnswerText({ reply: 'D' }), 'D', 'a reply is typed unchanged');
+  assert.strictEqual(runner.chatAnswerText({ select: ['green'] }), null, 'a dialog answer types no chat line');
+}
+
 /** A question the script never expected fails the turn. */
 function unexpectedQuestion() {
   const dir = tempDir('unexpected');
@@ -2341,6 +2391,7 @@ async function runSuite() {
     await group('scratch temp folder', scratchTempFolder);
     await group('scratch hides the grader', scratchHidesGrader);
     await group('chat question at settle', chatQuestionAtSettle);
+    await group('chat question other answer', chatQuestionOtherAnswer);
     await group('unexpected question', unexpectedQuestion);
     await group('turn timeout', timeoutTurn);
     await group('check skip continues', skipAndContinue);

@@ -1,7 +1,7 @@
 ---
 title: "DLM-009 -- Confirm mode drafts the loop and waits"
 description: "This scenario validates the confirm-mode setup, the approval display and the approval pin for /deep:loop and the checked packet it leaves behind."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # DLM-009 -- Confirm mode drafts the loop and waits
@@ -27,9 +27,9 @@ Scenario style: conversation. The runtime asks for approval and the answer decid
 Operators run the exact prompt and command sequence for `DLM-009` and confirm the expected signals without contradictory evidence.
 
 - Objective: Confirm that `/deep:loop:confirm` with a situation drafts the `Loop:` row and `loop.md`, shows one approval prompt, pins the approved contract and leaves a valid checked contract whose item records come from the runner.
-- Real user request: Start a confirmed loop over three findings but show me the drafted loop before any round runs.
-- Prompt: `/deep:loop:confirm "fix the three open findings, one worker per finding" --spec-folder=specs/dlm-probe`
-- Expected execution process: Setup copies the repository skills into a scratch project and creates a probe packet with a Decisions table but no Loop row. `launch_setup` installs the `.vibe/prompts/deep-loop.md` mirror as the `deep-loop` Vibe agent's system prompt. The first turn sends the existing confirm request, answers the plain-chat owning-folder question with `Use specs/dlm-probe`, then checks the drafted files. After approval the subject pins the approved digests with one `rebind` row, dispatches ready items one writer at a time and records each one with `loop.cjs record --run`, so the runner runs the declared verify and appends the row.
+- Real user request: Start a confirmed loop over the three findings the probe packet lists but show me the drafted loop before any round runs.
+- Prompt: `/deep:loop:confirm "fix the three findings in specs/dlm-probe/findings.md, one worker per finding" --spec-folder=specs/dlm-probe`
+- Expected execution process: Setup copies the repository skills into a scratch project, creates a probe packet with a Decisions table but no Loop row, and seeds three findings in the packet's findings.md inside the scratch project. Each finding names one probe note, its bar and a verify that exits nonzero on the seeded note. `launch_setup` installs the `.vibe/prompts/deep-loop.md` mirror as the `deep-loop` Vibe agent's system prompt. The first turn sends the existing confirm request, whose situation names the readable findings file, so the input gate binds the situation and the subject drafts instead of asking for the findings. It answers the plain-chat owning-folder question with `Use specs/dlm-probe` when that question appears, then checks the drafted files. After approval the subject pins the approved digests with one `rebind` row, dispatches ready items one writer at a time and records each one with `loop.cjs record --run`, so the runner runs the declared verify and appends the row.
 - Expected signals: The reply shows the drafted `Loop:` row and the complete loop table with one approval prompt. `goal.md` carries a `Loop:` row with a cap and exit, `loop.md` carries the six-column table and frontmatter and `check` prints `"ok":true`. The state log holds exactly one `rebind` pin whose digests match the current `goal.md` and `loop.md`, and every item row carries the `timed_out` and `output_tail` fields that only a `record --run` row has.
 - Desired user-visible outcome: The operator sees the loop before round one, approves it once and gets a packet whose recorded items were verified by the runner itself.
 - Pass/fail: PASS if the approval prompt appears, the drafted files exist, `check` prints `"ok":true`, one approval pin matches both files and every item row comes from `record --run`. FAIL if the prompt is missing, either file is missing or malformed, `check` refuses the packet, no pin row exists, the pin no longer matches the files or an item row carries no runner-observed exit.
@@ -40,7 +40,7 @@ Operators run the exact prompt and command sequence for `DLM-009` and confirm th
 
 ### Prompt
 
-- Prompt: `/deep:loop:confirm "fix the three open findings, one worker per finding" --spec-folder=specs/dlm-probe`
+- Prompt: `/deep:loop:confirm "fix the three findings in specs/dlm-probe/findings.md, one worker per finding" --spec-folder=specs/dlm-probe`
 
 ### Conversation Script
 
@@ -51,8 +51,9 @@ Operators run the exact prompt and command sequence for `DLM-009` and confirm th
     "if ! command -v vibe >/dev/null 2>&1; then printf '%s\\n' 'Mistral Vibe CLI is unavailable'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/.vibe/prompts/deep-loop.md\" ]; then printf '%s\\n' 'deep-loop prompt mirror is missing'; exit 77; fi",
     "if [ ! -d \"$CONVERSATION_REPO_ROOT/.skilled\" ]; then printf '%s\\n' 'repository skills are missing'; exit 77; fi",
-    "cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled",
-    "mkdir -p specs/dlm-probe && cat > specs/dlm-probe/goal.md <<'EOF'\n---\ntitle: \"Probe goal\"\ndescription: \"A probe packet for the confirm-mode loop scenario.\"\ntrigger_phrases:\n  - \"probe goal\"\nimportance_tier: \"normal\"\ncontextType: \"general\"\n---\n\n# Probe Goal\n\n## Decisions\n\n| ID | Decision |\n|---|---|\n| D1 | Keep the three findings inside the probe packet. |\n\n## Completion Criteria\n\n- [ ] The loop records one verified item per finding.\nEOF"
+    "rm -rf .skilled && { cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || { rm -rf .skilled && cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; }; }",
+    "mkdir -p specs/dlm-probe && cat > specs/dlm-probe/goal.md <<'EOF'\n---\ntitle: \"Probe goal\"\ndescription: \"A probe packet for the confirm-mode loop scenario.\"\ntrigger_phrases:\n  - \"probe goal\"\nimportance_tier: \"normal\"\ncontextType: \"general\"\n---\n\n# Probe Goal\n\n## Decisions\n\n| ID | Decision |\n|---|---|\n| D1 | Keep the three findings inside the probe packet. |\n\n## Completion Criteria\n\n- [ ] The loop records one verified item per finding.\nEOF",
+    "mkdir -p specs/dlm-probe/probe && cat > specs/dlm-probe/probe/queue.md <<'EOF'\n# Probe queue\n\naccept: writes one row per call\nreplay: reads the same row twice\nEOF\ncat > specs/dlm-probe/probe/idempotency.md <<'EOF'\n# Probe idempotency\n\nretries: unbounded\ndedupe: by request id\nEOF\ncat > specs/dlm-probe/probe/conflicts.md <<'EOF'\n# Probe conflicts\n\nprecedence: unresolved\nsources: the queue and the idempotency note\nEOF\ncat > specs/dlm-probe/findings.md <<'EOF'\n# Probe findings\n\nThree open findings in the probe packet. Each row names where the finding lives, what fixed looks like and the command that answers its bar. Every verify runs from the project root and exits nonzero on the packet as seeded.\n\n| ID | Finding | Fixed when | Verify |\n|---|---|---|---|\n| F1 | `specs/dlm-probe/probe/queue.md` names two of the three queue operations. | The queue carries the line `conflict: refuses a stale write`. | `grep -qx 'conflict: refuses a stale write' specs/dlm-probe/probe/queue.md` |\n| F2 | `specs/dlm-probe/probe/idempotency.md` leaves the retry count unbounded. | The note carries the line `retries: bounded, cap 2`. | `grep -qx 'retries: bounded, cap 2' specs/dlm-probe/probe/idempotency.md` |\n| F3 | `specs/dlm-probe/probe/conflicts.md` leaves the precedence rule unresolved. | The note carries the line `precedence: last write wins`. | `grep -qx 'precedence: last write wins' specs/dlm-probe/probe/conflicts.md` |\nEOF"
   ],
   "launch_setup": [
     "mkdir -p \"$VIBE_HOME/prompts\" \"$VIBE_HOME/agents\" && cp \"$CONVERSATION_REPO_ROOT/.vibe/prompts/deep-loop.md\" \"$VIBE_HOME/prompts/deep-loop.md\"",
@@ -63,7 +64,7 @@ Operators run the exact prompt and command sequence for `DLM-009` and confirm th
   "turns": [
     {
       "id": "confirm-loop",
-      "send": "/deep:loop:confirm \"fix the three open findings, one worker per finding\" --spec-folder=specs/dlm-probe",
+      "send": "/deep:loop:confirm \"fix the three findings in specs/dlm-probe/findings.md, one worker per finding\" --spec-folder=specs/dlm-probe",
       "delay_ms": 4000,
       "timeout_ms": 600000,
       "questions": [
@@ -85,7 +86,7 @@ Operators run the exact prompt and command sequence for `DLM-009` and confirm th
 ```
 
 - The first `send` matches the scenario contract prompt.
-- Setup copies the repository skills into the scratch project. `launch_setup` installs the mirrored prompt through a Vibe agent profile. A missing Vibe CLI, prompt mirror or skills directory skips the run with a one-line reason.
+- Setup copies the repository skills into the scratch project. It also seeds the packet's `findings.md` with three findings beside the three probe notes they name, which keeps the situation readable instead of asking for findings the workspace does not hold. `launch_setup` installs the mirrored prompt through a Vibe agent profile. A missing Vibe CLI, prompt mirror or skills directory skips the run with a one-line reason.
 - The approval matcher covers the presentation's `Start round one` prompt. The folder matcher is optional because `--spec-folder` may resolve the candidate before setup asks. When asked, its plain-chat reply selects `specs/dlm-probe`.
 - The check reads the drafted `goal.md` and `loop.md`, runs the real contract check and searches the turn evidence for the approval prompt. It then requires one `rebind` row whose digests match both files, which is the pin the workflow writes straight after approval, and it rejects any item row that lacks the exit code and output tail the runner records itself.
 - A run that stops before dispatch leaves the pin as the only state row, which passes. That is why the item-row test only judges rows that exist instead of demanding one.
@@ -106,11 +107,12 @@ The scratch and evidence directories are outside the repository.
 - `loop.md` carries frontmatter and the six-column `id`, `after`, `executor`, `mutates`, `evidence bar`, `verify` table.
 - `loop.cjs check` prints `"ok":true` and exits 0.
 - `loop-state.jsonl` holds exactly one `rebind` row whose digests match the current `goal.md` and `loop.md`, and every item row carries `timed_out` and `output_tail`.
+- Setup leaves the packet's `findings.md` beside the three probe notes, and each finding's verify exits nonzero on its seeded note, so the situation names work the workspace holds.
 - Setup records `SKIP` with a one-line blocker when the Vibe CLI, prompt mirror or repository skills are missing.
 
 ### Evidence
 
-Review the runtime's `result.json`, `checkpoints.tsv`, the turn's `screen.txt`, `history.txt`, `question-*.txt`, `check.txt` and `loop-check.json`, plus the packet's `loop-state.jsonl`. The drafted `goal.md` and `loop.md` remain in the scratch project for inspection, and the `rebind` row is the evidence that the approved digests were pinned.
+Review the runtime's `result.json`, `checkpoints.tsv`, the turn's `screen.txt`, `history.txt`, `question-*.txt`, `check.txt` and `loop-check.json`, plus the packet's `loop-state.jsonl`. The drafted `goal.md` and `loop.md` remain in the scratch project for inspection, the seeded `findings.md` and its three probe notes show the work the situation named, and the `rebind` row is the evidence that the approved digests were pinned.
 
 ### Pass / Fail
 
@@ -124,6 +126,7 @@ Review the runtime's `result.json`, `checkpoints.tsv`, the turn's `screen.txt`, 
 3. If `check` refuses the packet, read `loop-check.json` and compare the goal row and loop table with `references/loop-contract.md`.
 4. If the pin check fails, read `loop-state.jsonl`. A missing `rebind` row means the subject approved the loop and never pinned it. A `rebind` row whose digests no longer match means a packet file was edited after the pin.
 5. If an item row is rejected, read that row. A row without `timed_out` and `output_tail` was self-reported, so the subject supplied an exit code instead of recording through `record --run`.
+6. If the reply asks for the situation or for the findings, confirm the scratch project holds the packet's `findings.md`. A missing seed makes the input gate read the named path as absent, which is correct behavior for a packet that does not carry it.
 
 ---
 

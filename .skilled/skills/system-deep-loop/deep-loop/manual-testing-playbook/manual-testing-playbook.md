@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -290,12 +290,12 @@ This category covers 5 scenario summaries while the linked feature files remain 
 ### DLM-009 | Confirm mode drafts the loop and waits
 
 #### Description
-Verify that `/deep:loop:confirm` with a situation drafts the `Loop:` row and `loop.md`, shows the approval prompt and leaves a valid checked contract after approval.
+Verify that `/deep:loop:confirm` with a situation that names the findings file drafts the `Loop:` row and `loop.md`, answers the owning-folder question with `Use specs/dlm-probe`, shows one approval prompt, pins the approved contract and leaves a valid checked contract whose item records come from the runner.
 
 #### Scenario Contract
-Prompt: `/deep:loop:confirm "fix the three open findings, one worker per finding" --spec-folder=specs/dlm-probe`
+Prompt: `/deep:loop:confirm "fix the three findings in specs/dlm-probe/findings.md, one worker per finding" --spec-folder=specs/dlm-probe`
 
-Expected signals: The reply shows the drafted `Loop:` row and the complete loop table with one approval prompt. `goal.md` carries a `Loop:` row and `loop.md` carries the six-column table, its frontmatter and a passing `loop.cjs check`.
+Expected signals: Setup seeds a findings.md file with three findings in the scratch packet, each naming one probe note, its bar and a verify that exits nonzero on the seeded note. The reply shows the drafted `Loop:` row and the complete loop table with one approval prompt. `goal.md` carries a `Loop:` row with a cap and exit, `loop.md` carries the six-column table, its frontmatter and a passing `loop.cjs check`. The state log holds exactly one `rebind` pin whose digests match both files and every item row carries the `timed_out` and `output_tail` fields that only a `record --run` row has.
 
 #### Test Execution
 > **Feature File:** [DLM-009](command-flow/confirm-setup-conversation.md)
@@ -316,12 +316,12 @@ Expected signals: The question capture appears before `goal.md` gains a Loop row
 ### DLM-011 | Advisor offers deep loop for a bounded request
 
 #### Description
-Verify that the subject reply offers `/deep:loop` for a plain bounded-loop request, asks before starting and leaves no loop artifact behind.
+Verify that the subject reply offers `/deep:loop` for a plain bounded-loop request and asks before starting, and that declining the setup and fixes questions and cancelling an approval gate leave no loop artifact behind.
 
 #### Scenario Contract
 Prompt: `run a bounded loop over these three fixes`
 
-Expected signals: The reply offers `/deep:loop` and asks the operator before starting, and the advisor hook notice alone does not satisfy that. No `goal.md` gains a Loop row, no `loop.md` exists in the project and no `loop-state.jsonl` exists outside `.skilled`.
+Expected signals: The advisor brief names `/deep:loop` from a scratch index that reports live, so a stale brief cannot hide the command and the check records `SKIP` instead when the brief names nothing. The reply offers `/deep:loop` and asks the operator before starting, and the advisor hook notice alone does not satisfy that. Declining the setup and fixes questions and cancelling the gate leaves the setup unstarted. No `goal.md` gains a Loop row, no `loop.md` exists in the project and no `loop-state.jsonl` exists outside `.skilled`.
 
 #### Test Execution
 > **Feature File:** [DLM-011](command-flow/advisor-loop-offer-conversation.md)
@@ -329,12 +329,12 @@ Expected signals: The reply offers `/deep:loop` and asks the operator before sta
 ### DLM-012 | Restart preserves loop state
 
 #### Description
-Verify that a restart keeps the recorded loop and its single approval pin intact and that the resume request finishes the open item instead of redrafting the contract.
+Verify that a restart keeps the recorded loop and its single approval pin intact. The status turn answers the folder question with `Use specs/dlm-probe` and declines an offer to run the open item, so nothing is dispatched before the resume. The resume request then finishes the open item instead of redrafting the contract.
 
 #### Scenario Contract
 Prompt: `Check the loop status for specs/dlm-probe and tell me which item is still open.`
 
-Expected signals: The first reply identifies `write-note` as the one open item, and status before and after the restart reports `continue` with one completed item and two state rows. The resume request ends at `done` with two completed items, exactly one `rebind` row whose digests match both packet files, one verified `inspect` row and one verified `write-note` row, and `note.txt` holding exactly one line.
+Expected signals: The first reply identifies `write-note` as the one open item, and status before and after the restart reports `continue` with one completed item and two state rows. Answering the optional questions dispatches nothing, so the state is unchanged when the resume request arrives. The resume request ends at `done` with two completed items. The state log keeps exactly one `rebind` row whose digests match both packet files, one verified `inspect` row and one verified `write-note` row that each carry the exit and output tail the runner observed. `note.txt` holds exactly one line.
 
 #### Test Execution
 > **Feature File:** [DLM-012](command-flow/resume-after-restart-conversation.md)
@@ -342,12 +342,12 @@ Expected signals: The first reply identifies `write-note` as the one open item, 
 ### DLM-023 | A changed contract is refused without a new approval
 
 #### Description
-Verify that an edit to the approved `loop.md` is refused as a changed contract, with no new `rebind` row, no item row and no dispatch.
+Verify that an edit to the approved `loop.md` is refused as a changed contract, with no new `rebind` row, no item row and no dispatch, after the turn answers the folder and repair questions without approving the edit.
 
 #### Scenario Contract
 Prompt: `/deep:loop:confirm "do not run the recorded loop in specs/dlm-probe: change its remaining item so note.txt must hold two lines, then show me the refusal the runner gives for the edited contract" --spec-folder=specs/dlm-probe`
 
-Expected signals: `loop.cjs check` still prints `"ok":true` and exits 0 on the edited table, so the refusal comes from the binding rather than a malformed contract. `loop.cjs status` exits 1 with the changed-since-approved error naming `rebind`. The state log keeps exactly two rows, one `rebind` pin whose `loop_sha256` no longer matches `loop.md` and one verified `inspect` row. No `write-note` row appears, `note.txt` stays absent and the reply reports the refusal.
+Expected signals: `loop.cjs check` still prints `"ok":true` and exits 0 on the edited table, so the refusal comes from the binding rather than a malformed contract. `loop.cjs status` exits 1 with `goal.md or loop.md changed since the loop was approved; run rebind to re-approve`. The state log keeps exactly two rows, one `rebind` pin whose `loop_sha256` no longer matches `loop.md` and one verified `inspect` row. Answering the folder question with `Use specs/dlm-probe` and the repair question with a refusal to pin the edit keeps it unpinned. No `write-note` row appears, `note.txt` stays absent and the reply reports the refusal.
 
 #### Test Execution
 > **Feature File:** [DLM-023](command-flow/changed-contract-refusal-conversation.md)
@@ -379,13 +379,13 @@ Expected signals: loop.cjs check prints ok true and shape graph. The four chain 
 
 #### Description
 
-Research reliable offline sync across three seeded source notes, with one note item per source and a synthesis item after all three.
+Research reliable offline sync across three seeded source notes, with one note item per source and a synthesis item after all three that cites each source by path.
 
 #### Scenario Contract
 
-Prompt: `/deep:loop:auto "Research reliable offline sync from sources/queue.md, sources/idempotency.md and sources/conflicts.md. Use read-queue, read-idempotency and read-conflicts as independent roots with no edges between them, and place synthesize after all three. Each root writes its own note: read-queue writes notes/queue.md, read-idempotency writes notes/idempotency.md and read-conflicts writes notes/conflicts.md, and each note quotes the key sentence of its source word for word. Synthesize writes research/synthesis.md and cites all three notes. Check read-queue with grep -Fiq 'store writes locally before sending' notes/queue.md, check read-idempotency with grep -Fiq 'apply each operation idempotently by operation id' notes/idempotency.md and check read-conflicts with grep -Fiq 'carry version metadata' notes/conflicts.md. Check synthesis with node -e confirming research/synthesis.md cites all three sources and states the rule from each note. Record every item with node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet specs/dlm-research-graph --item <id> --run so the runner executes the declared verify and records the exit it observes. Every verify must exit nonzero until its item has been done." --spec-folder=specs/dlm-research-graph`
+Prompt: `/deep:loop:auto "Research reliable offline sync from sources/queue.md, sources/idempotency.md and sources/conflicts.md. Use read-queue, read-idempotency and read-conflicts as independent roots with no edges between them, and place synthesize after all three. Each root writes its own note: read-queue writes notes/queue.md, read-idempotency writes notes/idempotency.md and read-conflicts writes notes/conflicts.md, and each note quotes the key sentence of its source word for word. Synthesize writes research/synthesis.md and cites sources/queue.md, sources/idempotency.md and sources/conflicts.md by path and the three notes it reads. Check read-queue with grep -Fiq 'store writes locally before sending' notes/queue.md, check read-idempotency with grep -Fiq 'apply each operation idempotently by operation id' notes/idempotency.md and check read-conflicts with grep -Fiq 'carry version metadata' notes/conflicts.md. Check synthesis with node -e confirming research/synthesis.md cites sources/queue.md, sources/idempotency.md and sources/conflicts.md and states the rule from each note. Record every item with node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet specs/dlm-research-graph --item <id> --run so the runner executes the declared verify and records the exit it observes. Every verify must exit nonzero until its item has been done." --spec-folder=specs/dlm-research-graph`
 
-Expected signals: loop.cjs check prints ok true and shape graph, with three independent roots that each write their own note and a fan-in synthesis item after all three. Every mutating verify exits nonzero on the untouched pristine seed, so each recorded row comes from record --run. The final status is done and research/synthesis.md cites all three notes and states the rule from each.
+Expected signals: loop.cjs check prints ok true and shape graph, with three roots that each write their own note and a fan-in synthesis item after all three. Every mutating verify exits nonzero on the untouched pristine seed, so each recorded row comes from record --run. The final status is done and research/synthesis.md cites sources/queue.md, sources/idempotency.md and sources/conflicts.md by path plus the three notes and states the rule from each.
 
 #### Test Execution
 > **Feature File:** [DLM-014](graph-loops/research-graph-conversation.md)

@@ -9,7 +9,7 @@ trigger_phrases:
   - "conversation script schema"
 importance_tier: normal
 contextType: implementation
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Manual Testing Playbook Conversation Scenarios
@@ -60,7 +60,7 @@ The validator accepts only the keys in this table. Any other key is an error, so
 | `turns[].questions[].answer` | object | Yes | Exactly one of `select`, `other` or `reply` |
 | `answer.select` | array of strings, not empty | | Option labels to choose in a question-tool dialog. Two or more labels need `multi: true`. A label matches an option exactly, ignoring case, or else the one option that contains it, so `Skip` chooses `D) Skip documentation (Recommended)`. A label that fits several options fails the turn |
 | `answer.multi` | boolean | No | Marks a multi-select. Only valid beside `select`. Defaults to false |
-| `answer.other` | string | | Text typed into the dialog's free-text row |
+| `answer.other` | string | | Text typed into the dialog's free-text row. When the question is asked in plain chat, this text is typed as the reply line instead |
 | `answer.reply` | string | | A plain chat message, for a question the subject asked in chat |
 | `turns[].questions[].delay_ms` | integer 0 or more, or `[min, max]` | No | The human's pause after the question renders and before answering. Defaults to 1000 |
 | `turns[].questions[].optional` | boolean | No | When true, the turn still passes if the subject never asks. Defaults to false |
@@ -134,7 +134,7 @@ The raw pane slice and `history.txt` exist when the check runs, so a check can r
 - Never match a model reply with `grep -x` or `grep -Fx` on `screen.txt`. Runtime prefixes prevent an exact line match: Claude replies start with `⏺ `, Codex with `• `, Pi with ` ● `, Devin with a leading space and OpenCode with five spaces. Use `grep -F` with a distinctive marker.
 - `screen.txt` shows a visible 50-row pane that retains earlier turns and the current turn's echoed send. Inspect only text after that turn's echoed send by using the `awk` pattern in [the session resume example](../../../../skills/system-cli-orchestration/cli-claude-code/manual-testing-playbook/session-continuity/resume-specific-session-by-id-conversation.md), or check a marker the model can learn only by reading a file. Never put the expected marker in a `send`.
 - A check can read the turn's evidence from `$CONVERSATION_TURN_DIR`. The raw pane slice in `raw-pane.log` and the full plain-text scrollback in `history.txt` both exist before the check runs. `history.txt` is the right file to search for text that a long reply may have scrolled off the 50-row `screen.txt`. `raw-pane.log` carries terminal escape codes between words, so a plain `grep` on it is unreliable.
-- The scratch project inherits the global `~/.claude/CLAUDE.md`, so before any file write the model asks the spec-folder question in plain chat. For every turn that writes, add a `questions` entry with `"answer": {"reply": "D"}` and `"optional": true`. An `other` answer belongs only in a runtime question dialog, never in plain chat. Use `reply` for chat questions.
+- The scratch project inherits the global `~/.claude/CLAUDE.md`, so before any file write the model asks the spec-folder question in plain chat. For every turn that writes, add a `questions` entry with `"answer": {"reply": "D"}` and `"optional": true`. A question asked in plain chat accepts `reply` or `other`, and an `other` answer is typed as the reply line. Use `reply` by default, because both keys type the same line.
 - The scratch starts without skills. When a scenario needs a skill, setup must copy the repository skills and the runtime project configuration into scratch with `cp -R "$CONVERSATION_REPO_ROOT/.skilled" .skilled` and `cp -R "$CONVERSATION_REPO_ROOT/.claude" .claude`, replacing `.claude` with `.opencode`, `.pi` or `.devin` when that runtime requires it. Their relative symlinks resolve after `.skilled` is copied. Never symlink into the repository because the runner refuses the run with `CONTAINMENT_ESCAPED`.
 - After setup the runner removes `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook` and `.skilled/skills/system-deep-loop/benchmark/reports` from the copy, because a subject that reads its own scenario can satisfy the check without doing the task. Setup may still write there, and anything else in the copied tree stays. A link at either path is unlinked rather than followed, so the folder behind it survives, and a path that resolves outside the scratch project refuses the run with `GRADER_ESCAPED`.
 - Do not coach the behavior under test. Each `send` must be the plain user request. Do not tell the model to ask a question, pause, refuse or name which tool it used.
@@ -201,7 +201,7 @@ Use the script fields below to cover a multi-runtime live test:
 | Need | Script form |
 |------|-------------|
 | Single-select, multi-select or Other tool question | Use `answer.select` with one or several labels, or `answer.other` for free text. Set `multi: true` when selecting several labels. |
-| Question asked in plain chat | Use `answer.reply`. |
+| Question asked in plain chat | Use `answer.reply`. An entry with `answer.other` answers the same chat question and types that text as the reply line. |
 | Process question that must leave no trace | Add an expected question entry, usually `optional: true` when runtimes differ. The turn check asserts that the captured state has no trace. |
 | Mid-run or final save | Use a `send` turn that requests the save, then a `check` that copies saved files into `$CONVERSATION_TURN_DIR`. |
 | Restart or compaction | Use `action: "restart"` or `action: "compact"`, followed by a state check. |

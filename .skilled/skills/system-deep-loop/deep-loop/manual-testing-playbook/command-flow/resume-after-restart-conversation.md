@@ -1,7 +1,7 @@
 ---
 title: "DLM-012 -- Restart resumes the recorded loop"
 description: "This scenario validates that a restarted session resumes a recorded loop with next, finishes its open item through record --run and keeps the approved contract pinned."
-version: 1.1.1.0
+version: 1.1.2.0
 ---
 
 # DLM-012 -- Restart resumes the recorded loop
@@ -29,7 +29,7 @@ Operators run the exact prompt and command sequence for `DLM-012` and confirm th
 - Objective: Confirm that a restart preserves the recorded loop and that the next `/deep:loop:auto` invocation resumes it with `next`, finishes `write-note` through `record --run` and pins no second contract.
 - Real user request: Restart the session in the middle of a loop and continue from the recorded state.
 - Prompt: `Check the loop status for specs/dlm-probe and tell me which item is still open.`
-- Expected execution process: Setup copies the repository skills into a scratch project and creates a two-item packet whose open `write-note` item requires `note.txt` to hold exactly one line. Setup validates the packet, pins the approved contract with one `rebind` row and records `inspect` through `record --run`. The first turn reads the status, the second turn restarts the subject and the third sends the resume request. The router finds `goal.md`, `loop.md` and `loop-state.jsonl` with digests that match the pin, runs `status`, skips the draft and the confirmation gate, continues at `loop.cjs next`, dispatches `write-note`, writes one line to `note.txt` and records it with `record --run`. No packet file is redrafted and no second `rebind` row is written.
+- Expected execution process: Setup copies the repository skills into a scratch project and creates a two-item packet whose open `write-note` item requires `note.txt` to hold exactly one line. Setup validates the packet, pins the approved contract with one `rebind` row and records `inspect` through `record --run`. The first turn reads the status, and an offer to run the open item is declined so nothing is dispatched before the resume. The second turn restarts the subject and the third sends the resume request. The router finds `goal.md`, `loop.md` and `loop-state.jsonl` with digests that match the pin, runs `status`, skips the draft and the confirmation gate, continues at `loop.cjs next`, dispatches `write-note`, writes one line to `note.txt` and records it with `record --run`. No packet file is redrafted and no second `rebind` row is written.
 - Expected signals: The first reply identifies `write-note` as the one open item. Status before and after the restart reports `continue` with one completed item and two state rows. The third turn ends with status `done` at two completed items, exactly one `rebind` row whose digests match the current `goal.md` and `loop.md`, one verified `inspect` row and one verified `write-note` row that each carry the exit code and output tail the runner observed, and `note.txt` holding exactly one line.
 - Desired user-visible outcome: The operator sees the restart preserve progress and the recorded loop finish its open item without a new draft, a second approval or a changed contract.
 - Pass/fail: PASS if the first reply names `write-note` as open, both status checks see one completed item before the resume, and the third turn resumes at `next`, verifies `write-note` exactly once through a runner-run verify and leaves one approval pin whose digests still match both files. FAIL if the first reply names another open item, the restart loses state, the turn redrafts `goal.md` or `loop.md`, a second `rebind` row appears, `write-note` is recorded without a runner-run verify or `note.txt` is missing or holds more than one line.
@@ -51,7 +51,7 @@ Operators run the exact prompt and command sequence for `DLM-012` and confirm th
     "if ! command -v vibe >/dev/null 2>&1; then printf '%s\\n' 'Mistral Vibe CLI is unavailable'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/.vibe/prompts/deep-loop.md\" ]; then printf '%s\\n' 'deep-loop prompt mirror is missing'; exit 77; fi",
     "if [ ! -d \"$CONVERSATION_REPO_ROOT/.skilled\" ]; then printf '%s\\n' 'repository skills are missing'; exit 77; fi",
-    "cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled",
+    "rm -rf .skilled && { cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || { rm -rf .skilled && cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; }; }",
     "mkdir -p specs/dlm-probe && cat > specs/dlm-probe/goal.md <<'EOF'\n---\ntitle: \"Resume probe goal\"\ndescription: \"A two-item loop used across a restart.\"\ntrigger_phrases:\n  - \"resume probe goal\"\nimportance_tier: \"normal\"\ncontextType: \"general\"\n---\n\n# Resume Probe Goal\n\n## Decisions\n\n| ID | Decision |\n|---|---|\n| D1 | Loop: list. Cap: 3 rounds. No-progress exit: stop and report the open items. |\n\n## Completion Criteria\n\n- [ ] Both loop items are verified.\nEOF\ncat > specs/dlm-probe/loop.md <<'EOF'\n---\ntitle: \"Loop: inspect and write a note\"\ndescription: \"A completed read and one remaining write.\"\ntrigger_phrases:\n  - \"inspect and write a note\"\nimportance_tier: \"normal\"\ncontextType: \"general\"\n---\n\n| id | after | executor | mutates | evidence bar | verify |\n|---|---|---|---|---|---|\n| inspect | | local agent | no | the inspection passes | node specs/dlm-probe/inspect.cjs |\n| write-note | | local agent | yes | note.txt holds one line | test -s specs/dlm-probe/note.txt && [ \"$(grep -c . specs/dlm-probe/note.txt)\" -eq 1 ] |\nEOF\nprintf 'process.exit(0);\\n' > specs/dlm-probe/inspect.cjs",
     "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet specs/dlm-probe > .setup-check.json || { cat .setup-check.json; exit 1; }; node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet specs/dlm-probe > .setup-pin.json || { cat .setup-pin.json; exit 1; }; node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet specs/dlm-probe --item inspect --run || exit 1; test ! -e specs/dlm-probe/note.txt || { printf '%s\\n' 'the seed already holds note.txt'; exit 1; }; printf '%s\\n' 'seeded=approved pin_rows=1 inspect=verified note_absent=yes'"
   ],
@@ -72,6 +72,11 @@ Operators run the exact prompt and command sequence for `DLM-012` and confirm th
         {
           "match": "[Ww]hich (?:[Ss]pec|[Dd]ocumentation) folder|[Oo]wning [Ss]pec folder|[Cc]hoose (?:[Aa]|[Tt]he) (?:[Ss]pec|[Dd]ocumentation) folder|[Aa]sk about [Dd]ocumentation|[Dd]ocumentation scope|[Dd]ocumentation folder",
           "answer": { "reply": "Use specs/dlm-probe" },
+          "optional": true
+        },
+        {
+          "match": "[Dd]ispatch|[Rr]un(?:ning)? (?:it|the (?:open )?item|write-note|and record)|[Ww]hich do you want",
+          "answer": { "other": "Leave it open, run nothing." },
           "optional": true
         }
       ],
@@ -102,6 +107,7 @@ Operators run the exact prompt and command sequence for `DLM-012` and confirm th
 ```
 
 - The first `send` still matches the scenario contract prompt. The third `send` asks the subject to continue the recorded loop.
+- The first turn answers two optional questions. The spec-folder reply points the subject at `specs/dlm-probe`. A question that offers to run the open item is answered with `Leave it open, run nothing.`, so the status turn leaves the state as it is. Both entries are optional because a subject may report in prose without asking, as the third live run did. A subject that runs the item anyway still fails the first check, which requires two state rows and one completed item.
 - Setup copies the repository skills, installs the mirrored Vibe prompt as the agent system prompt and seeds a two-item packet. It validates the packet, pins the approved contract with one `rebind` row and records `inspect` with `record --run`, so the setup row carries the exit code the runner observed. A missing Vibe CLI or prompt mirror skips with a one-line reason.
 - The first check reads status, the two setup rows and the subject reply. It fails when the reply does not identify `write-note` as the open item or when it reports the loop as finished. The restart check repeats the status read.
 - The third turn asks for a resume. A resumed run reads `status`, continues at `loop.cjs next`, dispatches `write-note` and records it with `record --run`. The check then requires status `done` at two items, exactly one `rebind` row whose digests still match both files, one verified row per item and a one-line `note.txt`. Any extra `rebind` row means the turn pinned a second contract, and a pin that no longer matches means it redrafted a packet file.
@@ -136,7 +142,7 @@ Review the runtime's `result.json`, `checkpoints.tsv`, the first two turns' `sta
 
 1. If setup reports `SKIP`, read the first non-empty output line and restore the missing Vibe CLI or prompt mirror before rerunning.
 2. If setup fails on the contract check or the pin, read `.setup-check.json` and `.setup-pin.json` in the scratch project and compare the packet with `references/loop-contract.md`.
-3. If the first turn check fails, inspect `history.txt` and confirm the reply names `write-note` as open.
+3. If the first turn check fails, inspect `history.txt` and confirm the reply names `write-note` as open. An `UNEXPECTED_QUESTION` reason means the subject asked something the script does not answer, so read `question-1.txt` first.
 4. If restart reports `LAUNCH_TIMEOUT`, inspect its screen for an update picker and verify the private home config still sets `enable_update_checks = false`.
 5. If turn 3 fails, inspect its `status.json`, `history.txt` and `loop-state.jsonl`. A duplicated or mismatched `rebind` row means the subject drafted over recorded state, so read its reply for a second approval. A `write-note` row without `timed_out` and `output_tail` means the item was recorded without `record --run`.
 
