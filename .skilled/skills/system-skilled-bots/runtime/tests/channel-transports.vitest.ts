@@ -4378,3 +4378,88 @@ describe('channel chats: an alias addresses the bot as its id does', () => {
     }, 120_000);
   }
 });
+
+describe('chunk spacing', () => {
+  /** A clock that moves only when the transport sleeps, and the instant each post reached the wire. */
+  function pacedClock() {
+    let at = Date.parse('2026-12-12T10:00:00.000Z');
+    const posts: number[] = [];
+    return {
+      posts,
+      onCall: () => { posts.push(at); },
+      now: () => new Date(at),
+      sleep: async (ms: number) => { at += ms; },
+    };
+  }
+
+  /** The gaps between consecutive posts, in milliseconds. */
+  function gaps(posts: readonly number[]): number[] {
+    return posts.slice(1).map((at, index) => at - posts[index]);
+  }
+
+  it('spaces the five chunks of one Telegram message and the next message by the chat interval', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world.stateRoot, IDENTITY, 'telegram', 'test-telegram-token-pacing-1');
+    const clock = pacedClock();
+    const wire = recordedFetch({ sendMessage: { body: fixture('telegram-send-message.json') } }, clock.onCall);
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: wire.fetch,
+      sleep: clock.sleep,
+      now: clock.now,
+      log: () => {},
+    });
+
+    const long = 'a'.repeat(TELEGRAM_CHUNK_BYTES * 4 + 10);
+    const sent = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg1', conversationId: '81234567', text: long, itemId: null, choices: null });
+    expect(sent.ok).toBe(true);
+    expect(clock.posts).toHaveLength(5);
+    for (const gap of gaps(clock.posts)) expect(gap).toBeGreaterThanOrEqual(1000);
+
+    // The next message to the same chat keeps the spacing, so two entries drained back to back never burst.
+    const next = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg2', conversationId: '81234567', text: 'short', itemId: null, choices: null });
+    expect(next.ok).toBe(true);
+    expect(clock.posts).toHaveLength(6);
+    expect(gaps(clock.posts).at(-1)).toBeGreaterThanOrEqual(1000);
+
+    // A group is capped at 20 a minute, so its chunks are three seconds apart.
+    const groupStart = clock.posts.length;
+    const group = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg3', conversationId: '-1001234567890', text: 'a'.repeat(TELEGRAM_CHUNK_BYTES + 1), itemId: null, choices: null });
+    expect(group.ok).toBe(true);
+    const groupPosts = clock.posts.slice(groupStart);
+    expect(groupPosts).toHaveLength(2);
+    // Its first post waits for nothing, because the group is another chat.
+    expect(groupPosts[0]).toBe(clock.posts[groupStart - 1]);
+    expect(gaps(groupPosts)).toEqual([3000]);
+  });
+
+  it('spaces the chunks of one Slack message by the channel interval', async () => {
+    const world = temporaryStateRoot();
+    storeSlackTokens(world.stateRoot, IDENTITY);
+    const clock = pacedClock();
+    const wire = recordedFetch({ 'chat.postMessage': { body: fixture('slack-post-message.json') } }, clock.onCall);
+    const transport = createSlackTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'slack',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: wire.fetch,
+      socket: fakeSockets().factory,
+      sleep: clock.sleep,
+      now: clock.now,
+      log: () => {},
+    });
+
+    const sent = await transport.send({ kind: 'text', idempotencyKey: 'pace-sl1', conversationId: SLACK_CHAT, text: 'a'.repeat(SLACK_CHUNK_CHARS * 2 + 5), itemId: null, choices: null });
+    expect(sent.ok).toBe(true);
+    expect(clock.posts).toHaveLength(3);
+    expect(gaps(clock.posts)).toEqual([1000, 1000]);
+  });
+});

@@ -33,7 +33,7 @@ import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
@@ -292,6 +292,11 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 // 5. THE TRANSPORT
 // ───────────────────────────────────────────────────────────────────
 
+/** Whether a chat id names a group: Telegram gives every group and supergroup a negative id and every person a positive one. */
+function isGroupChat(chatId: string): boolean {
+  return chatId.trim().startsWith('-');
+}
+
 /**
  * Build the Telegram transport.
  *
@@ -307,6 +312,8 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   const now = options.now ?? (() => new Date());
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
+  // One pacer per transport, so the chunks of one message and the next message to the same chat share one spacing.
+  const pacer = createChatPacer(CHANNEL_DESCRIPTORS.telegram, { sleep, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -891,6 +898,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       const chunks = splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES);
       const suffix = typeof intent.editSuffix === 'string' && intent.editSuffix !== '' ? `\n\n${intent.editSuffix}` : '';
       const text = fitUtf8Head(chunks[chunks.length - 1], suffix, TELEGRAM_CHUNK_BYTES);
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
       const result = await call('editMessageText', token, {
         chat_id: intent.conversationId,
         message_id: Number(target),
@@ -917,6 +925,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         };
       }
 
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
       const result = await call('sendMessage', token, payload);
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, platformMessageIds.length > 0) };
 

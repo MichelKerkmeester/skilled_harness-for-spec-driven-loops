@@ -90,6 +90,9 @@ export const WHATSAPP_VERIFY_TOKEN_SUFFIX = '-verify-token';
 /** The suffix of the phone number id, the number this host serves. */
 export const WHATSAPP_PHONE_NUMBER_ID_SUFFIX = '-phone-number-id';
 
+/** Meta's error code for too many messages to one recipient in a short time, the pair rate limit. */
+export const WHATSAPP_PAIR_RATE_LIMIT = 131056;
+
 /**
  * The line a chat is sent when it names no bot this host runs. It names
  * neither the address tried nor the bots this host runs, so a stranger learns
@@ -200,7 +203,7 @@ type ChunkResult =
   | { kind: 'ok'; id: string }
   | { kind: 'transport'; message: string }
   | { kind: 'unreadable'; status: number; retryAfterMs: number | null }
-  | { kind: 'refused'; status: number; retryAfterMs: number | null; detail: string | null };
+  | { kind: 'refused'; status: number; retryAfterMs: number | null; detail: string | null; code: number | null };
 
 /** What one Graph send call produced when it did not succeed. */
 type ChunkFailure = Exclude<ChunkResult, { kind: 'ok' }>;
@@ -955,6 +958,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
 
     const error = asRecord(asRecord(parsed)?.error);
     let detail: string | null = null;
+    const code = typeof error?.code === 'number' && Number.isInteger(error.code) ? error.code : null;
     if (error !== null) {
       const parts = [error.code, error.message]
         .filter((part) => typeof part === 'string' || typeof part === 'number')
@@ -962,7 +966,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
       if (parts.length > 0) detail = parts.join(' ');
     }
 
-    return { kind: 'refused', status: response.status, retryAfterMs, detail };
+    return { kind: 'refused', status: response.status, retryAfterMs, detail, code };
   };
 
   /**
@@ -1004,6 +1008,12 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     }
 
     const message = result.detail === null ? rejected : `${rejected}: ${result.detail}`;
+    // The pair rate limit caps sends to one recipient, so only that chat backs off and every other chat keeps draining.
+    if (result.kind === 'refused' && result.code === WHATSAPP_PAIR_RATE_LIMIT) {
+      const error = failed('rate-limited', message, true, landed);
+      if (result.retryAfterMs !== null) error.retryAfterMs = result.retryAfterMs;
+      return error;
+    }
     return failed('rejected', message, false, landed);
   };
 

@@ -701,6 +701,31 @@ function threadOf(entry: QueueEntry, listed: readonly QueueEntry[]): string | nu
   return null;
 }
 
+/** The chat one entry goes to. A platform thread inside the chat shares the chat's pace, so it is not part of the key. */
+function chatKey(entry: QueueEntry): string {
+  return `${entry.channel}\u0000${entry.conversationId}`;
+}
+
+/**
+ * The key of the earlier entry one entry waits behind in its chat, or null when it may go.
+ *
+ * An earlier entry of the same chat that is in flight, here or in another
+ * drain, or in back-off holds the chat: a later entry would overtake it, and a
+ * run's first message could end up under its own follow-up. An earlier entry
+ * that is due and untried holds nothing, because a full pass sends it first
+ * and a drain of one key never touches it.
+ */
+function headBefore(entry: QueueEntry, listed: readonly QueueEntry[], elsewhere: ReadonlySet<string>, now: Date): string | null {
+  const chat = chatKey(entry);
+  for (const other of listed) {
+    if (other.idempotencyKey === entry.idempotencyKey) return null;
+    if (chatKey(other) !== chat) continue;
+    if (other.state === 'sending' || elsewhere.has(other.idempotencyKey)) return other.idempotencyKey;
+    if (other.state === 'queued' && !isDue(other, now)) return other.idempotencyKey;
+  }
+  return null;
+}
+
 /**
  * Send every due entry once, in queue order.
  *
@@ -714,6 +739,10 @@ function threadOf(entry: QueueEntry, listed: readonly QueueEntry[]): string | nu
  * outcome is written, and a sending entry whose claim owner is still alive is
  * left for that owner. A claim left by a drain that stopped is taken over once,
  * so a queued entry is never skipped for good.
+ *
+ * Each chat keeps its order: an entry waits while an earlier entry of the same
+ * chat is in flight or in back-off, and goes in the same pass once that head
+ * reached a final state.
  */
 export async function drainQueue(input: DrainInput): Promise<DrainReport> {
   const now = input.now ?? new Date();
@@ -752,6 +781,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       advance(stopped, 'unknown');
       stopped.nextAttemptAt = null;
       write(stopped);
+      // The listed copy follows the file, so the chat this entry headed is no longer held behind it.
+      Object.assign(entry, stopped);
       if (recordOutcome(input.stateRoot, input.identity, stopped)) recorded = true;
       report.unknown.push(stopped);
       report.lines.push({
@@ -766,6 +797,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
   }
 
   const due = entries.filter((entry) => entry.state === 'queued' && isDue(entry, now));
+  // Entries another live drain holds the claim on, so they are in flight even though the listed copy reads queued.
+  const elsewhere = new Set<string>();
 
   for (const entry of due) {
     const transport = input.transports[entry.channel];
@@ -774,7 +807,15 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       continue;
     }
 
+    // The listed copies carry every outcome of this pass, so a head delivered a moment ago lets the next entry go.
+    const head = headBefore(entry, listed, elsewhere, now);
+    if (head !== null) {
+      report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: 'queued', note: `waits for ${head} in its chat` });
+      continue;
+    }
+
     if (!takeClaim(input.stateRoot, input.identity, entry.idempotencyKey, now)) {
+      elsewhere.add(entry.idempotencyKey);
       report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: 'queued', note: 'held by another drain' });
       continue;
     }
@@ -783,6 +824,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       // Another drain may have moved the entry between the list and the claim, so the file is read again before it goes sending.
       const claimed = readQueueEntry(input.stateRoot, input.identity, entry.idempotencyKey);
       if (!claimed.ok || claimed.value.state !== 'queued' || !isDue(claimed.value, now)) {
+        // The listed copy follows the file, so a later entry of the chat sees where this one now stands.
+        if (claimed.ok) Object.assign(entry, claimed.value);
         report.lines.push({
           key: entry.idempotencyKey,
           channel: entry.channel,
@@ -850,6 +893,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       const onDisk = settled.ok ? settled.value : null;
       if (onDisk !== null && onDisk.state === 'failed' && onDisk.error?.kind === 'platform-failed') {
         // The platform's own report is the outcome, so the send's result never overwrites it.
+        Object.assign(entry, onDisk);
         report.lines.push({ key: onDisk.idempotencyKey, channel: onDisk.channel, state: 'failed', note: onDisk.error?.message ?? null });
         report.failed += 1;
         continue;

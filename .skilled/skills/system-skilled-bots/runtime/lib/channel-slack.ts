@@ -32,7 +32,7 @@ import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -299,6 +299,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     options.socket ?? ((url: string) => new (globalThis as unknown as { WebSocket: new (url: string) => SocketLike }).WebSocket(url));
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const now = options.now ?? (() => new Date());
+  // One pacer per transport, so the chunks of one message and the next message to the same channel share one spacing.
+  const pacer = createChatPacer(CHANNEL_DESCRIPTORS.slack, { sleep, now });
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
 
@@ -964,6 +966,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         const cut = fitSlackHead(last, suffix, SLACK_SECTION_CHARS);
         payload = { channel: intent.conversationId, ts: target, text: cut, blocks: [{ type: 'section', text: { type: 'mrkdwn', text: cut } }] };
       }
+      // Slack's limit is per channel whatever its kind, so the group floor equals the chat floor and the flag is not read.
+      await pacer.wait(intent.conversationId, false);
       const result = await call('chat.update', bot, payload);
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, false, 'chat.update') };
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
@@ -995,6 +999,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         payload.blocks = blocksFor(chunk, itemId, labels);
       }
 
+      await pacer.wait(intent.conversationId, false);
       const result = await call('chat.postMessage', bot, payload);
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, platformMessageIds.length > 0) };
 

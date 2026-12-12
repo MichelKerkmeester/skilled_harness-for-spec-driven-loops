@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "head of line"` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
-- [ ] `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t spacing` exits 0.
-- [ ] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t thread` exits 0.
-- [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "head of line"` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t spacing` exits 0.
+- [x] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t thread` exits 0.
+- [x] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,17 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Baseline | Done | baseline: `npx vitest run --no-coverage` 107 files, 2000 tests passed, exit 0, on `BASE` = `0b276ed2397` |
+| Measured behavior | Done | measured: re-run 2026-12-12, no drift (line 768, no interval field, lines 32 and 35) |
+| Build | Done | Interval on the descriptor, per-chat pacer in Telegram and Slack, head-of-line gate in the drain, WhatsApp `131056` backs off one chat |
+| Final gates | Done | 107 files, 2009 tests passed, exit 0 (+9 new); typecheck exit 0; the four drain tests fail on `BASE` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Gate narrowed to D1's wording | An earlier entry blocks only while in flight (sending, or claimed by another live drain) or in back-off (queued and not due). An untried, due entry holds nothing, so a one-key drain (`bots channel send`) is not held behind an entry it never touches. The existing approval test `answers only a delivered prompt` depends on that. |
+| Pacing scope | The pacer spaces every post one transport instance makes to a chat, so it covers both the chunks of one entry and the next entry drained in the same pass. It is in memory, so two processes are not spaced against each other. |
+| WhatsApp code | `131056` is read from the body's numeric `error.code`; this overlaps the sibling offline-classification build, recorded as a seam. |
 <!-- /ANCHOR:log -->

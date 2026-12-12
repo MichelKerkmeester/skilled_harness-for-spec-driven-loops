@@ -16,6 +16,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BUTTON_LABEL_MAX, drawnButtonLabels } from '../lib/channel.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
+import { createWhatsAppTransport, WHATSAPP_PAIR_RATE_LIMIT } from '../lib/channel-whatsapp.js';
 import {
   BACKOFF_MS,
   chatTarget,
@@ -592,5 +593,133 @@ describe('a reply target that names a thread', () => {
     expect(splitChatThread('signal', 'group:ab#cd')).toEqual({ chatId: 'group:ab#cd', threadId: null });
     expect(splitChatThread('telegram', '-100123#7')).toEqual({ chatId: '-100123', threadId: '7' });
     expect(chatTarget('whatsapp', '15550122', '7')).toBe('whatsapp:15550122');
+  });
+});
+
+describe('per-chat order in the drain', () => {
+  const START = Date.parse('2026-12-12T10:00:00.000Z');
+
+  /** Queue one text entry at a fixed instant, so the queue order is the order a test names. */
+  function queueAt(world: BotWorld, key: string, channel: 'telegram' | 'slack' | 'whatsapp', conversationId: string, offsetMs: number, runId: string | null = null): void {
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel, conversationId, text: key, runId, now: new Date(START + offsetMs) });
+    if (!queued.ok) throw new Error(queued.reason);
+  }
+
+  /** The keys a fake transport was asked to send, in order. */
+  function sentKeys(fake: FakeTransport): (string | undefined)[] {
+    return sends(fake).map((call) => call.intent?.idempotencyKey);
+  }
+
+  it('holds a chat behind a backed-off head of line while another chat drains', async () => {
+    const world = botWorld();
+    const [a1, a2, a3, b1] = ['a', 'b', 'c', 'd'].map((letter) => `send-${letter.repeat(32)}`);
+    queueAt(world, a1, 'telegram', '81234567', 0);
+    queueAt(world, a2, 'telegram', '81234567', 1);
+    queueAt(world, a3, 'telegram', '81234567', 2);
+    queueAt(world, b1, 'telegram', '99887766', 3);
+
+    const fake = fakeTransport({ sends: [err({ kind: 'rate-limited', retryable: true })] });
+    const first = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + 10) });
+    expect(sentKeys(fake)).toEqual([a1, b1]);
+    expect(entryOf(world, a1)).toMatchObject({ state: 'queued', attempts: 1 });
+    expect(entryOf(world, a2).state).toBe('queued');
+    expect(entryOf(world, a3).state).toBe('queued');
+    expect(entryOf(world, b1).state).toBe('delivered');
+    expect(first.lines).toContainEqual({ key: a2, channel: 'telegram', state: 'queued', note: `waits for ${a1} in its chat` });
+
+    // While the head is still in back-off, nothing of its chat goes.
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + 20) });
+    expect(sentKeys(fake)).toEqual([a1, b1]);
+
+    // Once the head is due and lands, the rest of the chat follows in the same pass, in order.
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + 10 + BACKOFF_MS[1]) });
+    expect(sentKeys(fake)).toEqual([a1, b1, a1, a2, a3]);
+    for (const key of [a1, a2, a3]) expect(entryOf(world, key).state).toBe('delivered');
+  });
+
+  it('holds a chat behind a head of line another live drain is sending, and lets an untried earlier entry pass a one-key drain', async () => {
+    const world = botWorld();
+    const [head, later, untried, wanted] = ['e', 'f', 'g', 'h'].map((letter) => `send-${letter.repeat(32)}`);
+    queueAt(world, head, 'telegram', '81234567', 0);
+    queueAt(world, later, 'telegram', '81234567', 1);
+    queueAt(world, untried, 'telegram', '99887766', 2);
+    queueAt(world, wanted, 'telegram', '99887766', 3);
+    writeStateFile(queueEntryFile(world.stateRoot, IDENTITY, head), { ...entryOf(world, head), state: 'sending' });
+    writeFileSync(join(queueFolder(world.stateRoot, IDENTITY), `${head}.claim`), `${JSON.stringify({ pid: process.pid, at: new Date(START).toISOString() }, null, 2)}\n`);
+
+    const fake = fakeTransport();
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: later, now: new Date(START + 10) });
+    expect(entryOf(world, later).state).toBe('queued');
+
+    // An earlier entry that was never tried is neither in flight nor in back-off, so it holds nothing.
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: wanted, now: new Date(START + 10) });
+    expect(sentKeys(fake)).toEqual([wanted]);
+    expect(entryOf(world, untried).state).toBe('queued');
+  });
+
+  it('keeps a backed-off first message as the thread parent of its run', async () => {
+    const world = botWorld();
+    const runId = '20261212T100000Z-0a1b2c3d';
+    const opener = `notice-${runId}-slack`;
+    const followUp = `send-${'i'.repeat(32)}`;
+    queueAt(world, opener, 'slack', 'C07ADA0002', 0, runId);
+    queueAt(world, followUp, 'slack', 'C07ADA0002', 1, runId);
+
+    const fake = fakeTransport({ name: 'slack', sends: [err({ kind: 'rate-limited', retryable: true })] });
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { slack: fake }, now: new Date(START + 10) });
+    expect(sentKeys(fake)).toEqual([opener]);
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { slack: fake }, now: new Date(START + 10 + BACKOFF_MS[1]) });
+    const sent = sends(fake);
+    expect(sentKeys(fake)).toEqual([opener, opener, followUp]);
+    expect(sent.slice(0, 2).every((call) => call.intent?.threadId === null)).toBe(true);
+    const parent = entryOf(world, opener).platformMessageIds[0];
+    expect(parent).toBeDefined();
+    expect(sent[2]?.intent?.threadId).toBe(parent);
+  });
+
+  it(`backs off only the chat a WhatsApp ${WHATSAPP_PAIR_RATE_LIMIT} names while another chat sends in the same drain`, async () => {
+    const world = botWorld();
+    for (const [name, value] of [['whatsapp', 'test-whatsapp-token-pacing-1'], ['whatsapp-phone-number-id', '100000000000001']]) {
+      const stored = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
+      if (!stored.ok) throw new Error(stored.reason);
+    }
+    const [a1, a2, b1] = ['j', 'k', 'l'].map((letter) => `send-${letter.repeat(32)}`);
+    queueAt(world, a1, 'whatsapp', '15550101', 0);
+    queueAt(world, a2, 'whatsapp', '15550101', 1);
+    queueAt(world, b1, 'whatsapp', '15550202', 2);
+
+    const posted: string[] = [];
+    const transport = createWhatsAppTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'whatsapp',
+      env: world.env,
+      resolveEnv: world.env,
+      listenPort: 0,
+      log: () => {},
+      fetch: async (_url, init) => {
+        const to = String((JSON.parse(init.body) as { to: unknown }).to);
+        posted.push(to);
+        const limited = to === '15550101';
+        const body = limited
+          ? { error: { message: '(#131056) (Business Account, Consumer Account) pair rate limit hit', type: 'OAuthException', code: WHATSAPP_PAIR_RATE_LIMIT } }
+          : { messaging_product: 'whatsapp', contacts: [{ input: to, wa_id: to }], messages: [{ id: `wamid.pacing-${to}` }] };
+        return { status: limited ? 400 : 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+      },
+    });
+
+    const now = new Date(START + 10);
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { whatsapp: transport }, now });
+    expect(posted).toEqual(['15550101', '15550202']);
+    expect(entryOf(world, a1)).toMatchObject({
+      state: 'queued',
+      attempts: 1,
+      nextAttemptAt: new Date(now.getTime() + BACKOFF_MS[1]).toISOString(),
+      error: { kind: 'rate-limited', retryable: true, sentBeforeError: false },
+    });
+    expect(entryOf(world, a2).state).toBe('queued');
+    expect(entryOf(world, b1).state).toBe('delivered');
   });
 });
