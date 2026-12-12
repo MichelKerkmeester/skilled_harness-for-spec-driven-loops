@@ -57,12 +57,13 @@ A Telegram `getUpdates` 401 and a Slack `apps.connections.open` failure that the
 | `.skilled/skills/system-skilled-bots/runtime/lib/listener-backoff.ts` | Created | The capped doubling wait and the open-row and close-row signals the three listeners log from |
 | `.skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts` | Modified | `poll-rejected` on a `getUpdates` 401, the terminal branch, `rejection()`, backoff for failed polls |
 | `.skilled/skills/system-skilled-bots/runtime/lib/channel-slack.ts` | Modified | The terminal branch on a rejected connect, `rejection()`, backoff for failed connects |
-| `.skilled/skills/system-skilled-bots/runtime/lib/channel-signal.ts` | Modified | Reads the shared backoff; same waits and cap, logs once per fault row |
-| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Modified | `raiseListenerRejection`, `openListenerRejection`, `listenerNoticeBotId` and the `ListenerRejection` type. No new item kind |
+| `.skilled/skills/system-skilled-bots/runtime/lib/channel-signal.ts` | Modified | Reads the shared backoff; same waits and cap while the daemon stays down, logs once per fault row, and closes a row as soon as a stream connects |
+| `.skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts` | Modified | `raiseListenerRejection`, `openListenerRejection`, `listenerNoticeBotId` and the `ListenerRejection` type. No new item kind. The raise moves the identity's generation stamp so status and the screen show the notice, and a write that throws becomes a `notice-write-failed` refusal |
+| `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` | Modified | Section 3.10 row reclassed to exit 0 with the item id, a new exit-1 row for a notice that cannot be written, the explaining paragraph rewritten, section 3.23 records the reclass; version 1.1.2.0 |
 | `.skilled/skills/system-skilled-bots/runtime/lib/README.md` | Modified | Rows for the new module and the changed ones |
 | `.skilled/bin/bots.cjs` | Modified | The listen verb raises or reuses the notice on a probe rejection, reads `rejection()` after the loop, exits 0 with one line |
-| `.skilled/skills/system-skilled-bots/runtime/tests/listener-credentials.vitest.ts` | Created | Rejected-token fixtures for both listeners, the restart case and the backoff cases |
-| `.skilled/skills/system-skilled-bots/runtime/tests/cli-channel.vitest.ts` | Modified | The `rejected` case: exit 0 and one line, mid-loop and on the restart probe |
+| `.skilled/skills/system-skilled-bots/runtime/tests/listener-credentials.vitest.ts` | Created | Rejected-token fixtures for both listeners with a status-row check, the restart case, the backoff cases and a Signal case for a second outage after a connect |
+| `.skilled/skills/system-skilled-bots/runtime/tests/cli-channel.vitest.ts` | Modified | Two `rejected` cases: exit 0 and one line, mid-loop and on the restart probe; exit 1 and the no-item line when the notice cannot be written |
 | `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts` | Modified | The two probe-rejection cases now expect exit 0 and the item id in the line |
 <!-- /ANCHOR:what-built -->
 
@@ -82,10 +83,12 @@ The fixtures were written first. With the base `channel-telegram.ts` and `channe
 | Decision | Rationale |
 |----------|-----------|
 | Reuse the `failure-notice` kind with bot id `listen:<channel>` | It already holds no bot, queues no resume and is answered only by `dismiss`, so the answer path, status and the screen need no change. The spec allowed a new kind only if none fit |
-| A probe rejection also raises the notice and exits 0, not 1 | Decision D1 makes a rejected credential terminal with exit 0. A kept-alive restart meets the rejection on its probe, so exit 1 there would keep the job restarting under the on-failure rule phase 005 adds. This changes the earlier contract (`contracts/refusals.md` section 3.10 of the parity build, exit 1). The two tests that pinned exit 1 now pin exit 0 |
+| A probe rejection also raises the notice and exits 0, not 1 | Decision D1 makes a rejected credential terminal with exit 0. A kept-alive restart meets the rejection on its probe, so exit 1 there would keep the job restarting under the on-failure rule phase 005 adds. The parity build's `contracts/refusals.md` section 3.10 is updated with it, and section 3.23 records the reclass. The two tests that pinned exit 1 now pin exit 0 |
 | The provider's words go into the notice's evidence, never its question | The question is classified for the approval ladder, and a provider body is not text this host chose |
 | A notice that cannot be written exits 1 | Without the notice the operator has nothing to see, so the stop is reported as a failure |
-| Signal logs once per fault row too | All three listeners share the helper. Signal's waits and cap are unchanged and its tests pass unmodified |
+| Signal logs once per fault row too, and a connect closes the row | All three listeners share the helper. A row closes when the events request answers 200 with a body, so a later separate drop is logged again and waits from the base. While the daemon stays down the waits and cap are unchanged, and its tests pass unmodified |
+| The notice moves the generation stamp | The status index refreshes an identity only when its stamp moves, and every other item writer stamps; without it `bots status` and the screen never showed the notice |
+| The refusal contract changes in the same change | The contracts folder's rule: a phase that changes a shape edits the contract in the same change |
 | A Telegram 409 conflict keeps its own fixed 2 s wait, unlogged | A second poller is not an outage, as before |
 <!-- /ANCHOR:decisions -->
 
@@ -94,21 +97,28 @@ The fixtures were written first. With the base `channel-telegram.ts` and `channe
 <!-- ANCHOR:verification -->
 ## Verification
 
-Run in `.skilled/skills/system-skilled-bots/runtime` on 2026-12-12, on a machine shared with other builders (load average 15 to 22).
+Run in `.skilled/skills/system-skilled-bots/runtime` on 2026-12-12, on a machine shared with other builders (load average 15 to 22). The numbers below are from the final state, after the review fixes.
 
 | Check | Result |
 |-------|--------|
-| `npx vitest run --no-coverage tests/listener-credentials.vitest.ts` | `Tests  6 passed (6)`, 0 failed |
-| `-t telegram`, `-t slack`, `-t backoff`, `-t restart` on that file | 2, 2, 3 and 1 passed, 0 failed each |
-| `npx vitest run --no-coverage tests/cli-channel.vitest.ts -t 'rejected'` | `Tests  1 passed | 24 skipped (25)`, 0 failed |
-| `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t 'signal'` | `Tests  9 passed | 75 skipped (84)`, 0 failed |
-| `npx vitest run --no-coverage tests/listener-credentials.vitest.ts tests/channel-transports.vitest.ts` | `Tests  90 passed (90)`, 0 failed |
+| `npx vitest run --no-coverage tests/listener-credentials.vitest.ts tests/channel-transports.vitest.ts` | `Tests  91 passed (91)`, 0 failed |
+| `npx vitest run --no-coverage tests/cli-channel.vitest.ts -t 'rejected'` | `Tests  2 passed | 24 skipped (26)`, 0 failed |
 | `npm run typecheck` | exit 0 |
-| `npx vitest run --no-coverage`, whole suite, base `0b276ed2397` (run in the clean integration worktree) | `Tests  2 failed | 1998 passed (2000)`: `queue-property` and `race`, both timeouts under load |
-| `npx vitest run --no-coverage`, whole suite, this change | `Tests  3 failed | 2004 passed (2007)`: `action-kind` (a 100 ms timing bound read 127 ms), `isolation` (30 s timeout) and `queue-property` (120 s timeout). None of the three files imports a changed module |
-| Rerun of those three files alone, this change and base | Both print `Tests  1 failed | 40 passed (41)`: `action-kind` and `isolation` pass, `queue-property` times out the same way on the base |
+| `npx vitest run --no-coverage`, whole suite, this change | `Test Files  108 passed (108)`, `Tests  2009 passed (2009)`, 0 failed |
+| `npx vitest run --no-coverage`, whole suite, base `0b276ed2397` (run in the clean integration worktree) | `Tests  2 failed | 1998 passed (2000)`: `queue-property` and `race`, both load timeouts that passed in the final run here |
+| Tests that fail without the fix | Base loops: 5 of the 6 first cases fail. Stamp call removed: the telegram case fails with `expected [] to deeply equal [ 'listen-telegram-…' ]`. Signal connect hook removed: the Signal case fails with waits `[2000, 4000, 8000]`. Throw not caught: the no-notice CLI case fails with `bots: EEXIST` |
+| `validate.sh --strict` on `specs/system-skilled-bots/003-openbot-parity-build` after the contract edit | 21 `RESULT: PASSED`, 0 failed, the same warnings as the base |
 
-Delta: +7 tests (6 in the new file, 1 `rejected` case), all passing. No failure is new to this change: the one failure that repeats alone repeats on the base too. The whole suite does not print 0 failed on this shared machine, so that part of the gate is reported, not claimed.
+Delta: +9 tests (7 in the new file, 2 `rejected` cases), all passing.
+
+### Review fixes
+
+| Finding | Fix |
+|---------|-----|
+| The notice did not move the generation stamp, so status and the screen never showed it | `raiseListenerRejection` stamps after the write; the telegram case asserts the status report lists the notice row |
+| The refusal contract still said exit 1 | `refusals.md` section 3.10 and its paragraph updated, section 3.23 added, version 1.1.2.0 |
+| A Signal outage after a connect was not logged | The stream reports its connect, which closes the fault row; new Signal case |
+| No test pinned the exit-1 path | New CLI case with a file where the needs-you folder belongs; the write throw now becomes a refusal so the line prints |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -128,6 +138,5 @@ Delta: +7 tests (6 in the new file, 1 `rejected` case), all passing. No failure 
 ## Known Limitations
 
 1. **No live revoked token was tried.** Creating and revoking a token is an operator action; scripted fixtures stand in.
-2. **The parity build's refusal contract still says exit 1.** `specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md` section 3.10 is outside this phase's scope and needs a one-row update to exit 0 with the item id.
-3. **A Slack socket that opens and then fails at once is not backed off.** Only a failed `apps.connections.open` counts as a fault, as before.
+2. **A Slack socket that opens and then fails at once is not backed off.** Only a failed `apps.connections.open` counts as a fault, as before.
 <!-- /ANCHOR:limitations -->

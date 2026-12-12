@@ -13,11 +13,13 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
+import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTelegramTransport, TELEGRAM_POLL_RETRY_MS } from '../lib/channel-telegram.js';
 import { createListenerBackoff, LISTENER_BACKOFF_MAX_MS } from '../lib/listener-backoff.js';
 import { listenerNoticeBotId, listNeedsYouItems } from '../lib/needs-you.js';
 import { setSecret } from '../lib/secrets.js';
+import { statusReport } from '../lib/status.js';
 import { needsYouFile } from '../lib/state-root.js';
 import { temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp } from './support.js';
@@ -137,6 +139,8 @@ describe('listener credentials telegram', () => {
     const sleeps: number[] = [];
     const logs: string[] = [];
     const transport = telegramOver(world, wire, sleeps, logs);
+    // The status index exists before the rejection, so the notice shows only if its write moved the identity's stamp.
+    expect(statusReport({ stateRoot: world.stateRoot, env: world.env }).ok).toBe(true);
 
     await transport.start({ push: () => {} });
 
@@ -153,6 +157,10 @@ describe('listener credentials telegram', () => {
     expect(notice.question).toContain('bots secret set telegram');
     expect(notice.evidence[0]).toContain('getUpdates rejected with HTTP 401');
     expect(transport.rejection()).toEqual({ itemId: notice.id, detail: notice.evidence[0] });
+
+    const status = statusReport({ stateRoot: world.stateRoot, env: world.env });
+    if (!status.ok) throw new Error(status.reason);
+    expect(status.value.rows.filter((row) => row.kind === 'needs-you').map((row) => row.kind === 'needs-you' && row.itemId)).toEqual([notice.id]);
 
     // The token never reaches the notice, its log or the stored file.
     expect(readFileSync(needsYouFile(world.stateRoot, world.identity, notice.id), 'utf8')).not.toContain(TELEGRAM_TOKEN);
@@ -275,5 +283,45 @@ describe('listener credentials backoff', () => {
     expect(logs).toEqual(['bots: slack connect failed: apps.connections.open failed: HTTP 500 internal_error']);
     expect(wire.calls).toHaveLength(4);
     expect(notices(world, 'slack')).toHaveLength(1);
+  });
+
+  it('logs a separate signal outage again once a stream has connected in between', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world, 'signal', '+15550100');
+    const sleeps: number[] = [];
+    const logs: string[] = [];
+    let calls = 0;
+    let transport: ReturnType<typeof createSignalTransport> | null = null;
+    // Down, then a stream that connects and drops mid-read, then down again, then the stop.
+    const fetch = (async () => {
+      calls += 1;
+      if (calls === 2) {
+        const body = new ReadableStream<Uint8Array>({ pull(controller) { controller.error(new Error('stream reset')); } });
+        return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+      }
+      if (calls === 4) void transport?.stop();
+      throw new Error('connect ECONNREFUSED');
+    }) as unknown as typeof globalThis.fetch;
+    transport = createSignalTransport({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'signal',
+      env: world.env,
+      resolveEnv: world.env,
+      daemonUrl: 'http://127.0.0.1:1',
+      fetch,
+      sleep: (ms) => waitTurn(sleeps, ms),
+      log: (line) => { logs.push(line); },
+    });
+
+    await transport.start({ push: () => {} });
+
+    // The connect closed the first row, so the drop opens a second one at the base wait and is logged.
+    expect(sleeps).toEqual([2_000, 2_000, 4_000]);
+    expect(logs).toHaveLength(3);
+    expect(logs[0]).toContain('ECONNREFUSED');
+    expect(logs[1]).toBe('bots: signal recovered after 1 failed connects');
+    expect(logs[2]).toContain('stream reset');
   });
 });

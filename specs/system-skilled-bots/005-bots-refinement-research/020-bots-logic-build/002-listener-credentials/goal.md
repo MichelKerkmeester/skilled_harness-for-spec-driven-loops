@@ -54,7 +54,7 @@ Frozen choices. Changing one is an amendment.
 - [x] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t telegram` prints 0 failed with a 401 fixture that raises one item and polls no more.
 - [x] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t slack` prints 0 failed with a token_revoked fixture that raises one item.
 - [x] `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t backoff` prints 0 failed with waits capped at 60 s.
-- [ ] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
+- [x] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,13 +73,14 @@ and findings belong here.
 | Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
 | Suite baseline | Done | Whole-suite baseline on base `0b276ed2397`: `Tests  2 failed | 1998 passed (2000)`, the two failures `queue-property` and `race` timing out under a load average near 20 |
 | Phase built | Done | Telegram 2, Slack 2, backoff 3 and restart 1 passed, 0 failed; `cli-channel -t rejected` 1 passed; typecheck exit 0 |
-| Whole suite after | Reported | `Tests  3 failed | 2004 passed (2007)`, all three in files this change does not touch; alone, only `queue-property` fails, and it fails the same way on the base |
+| Whole suite after | Reported | First run `Tests  3 failed | 2004 passed (2007)`, all load timeouts in untouched files |
+| Review fixes | Done | Stamp, contract, Signal connect and exit-1 test; whole suite `Tests  2009 passed (2009)`, 0 failed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| Probe rejection | The start probe's rejection now raises or reuses the notice and exits 0, not 1, so a kept-alive restart is not a crash loop. The parity build's `contracts/refusals.md` section 3.10 still says exit 1 and needs a one-row update outside this phase |
+| Probe rejection | The start probe's rejection now raises or reuses the notice and exits 0, not 1, so a kept-alive restart is not a crash loop. The parity build's `contracts/refusals.md` section 3.10 is updated in the same change, with section 3.23 recording the reclass |
 | No new item kind | The existing `failure-notice` kind fits (holds no bot, `dismiss` only), with bot id `listen:<channel>` |
-| Whole-suite gate | Not 0 failed on this shared machine; see the row above |
+| Whole-suite gate | 0 failed in the final run |
 <!-- /ANCHOR:log -->

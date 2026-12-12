@@ -211,6 +211,8 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
   // A stream before start has nowhere to deliver, so the field starts as a sink that drops and start replaces it.
   let sink: ChannelSink = { push: () => {} };
   let inFlight: AbortController | null = null;
+  // Called once a stream is open, so the listen loop can close a fault row at the connect rather than at the stream's end.
+  let onConnected: () => void = () => {};
   // Only a stop sets this, and it is never cleared, so a transport instance runs one loop and no second one.
   let stopped = false;
   let releaseStop: () => void = () => {};
@@ -633,6 +635,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
         return { ok: false, detail: redactToken(`GET /api/v1/events returned no body at ${base}`, account) };
       }
 
+      onConnected();
       const reader = body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -848,6 +851,12 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
     startedAt = now().toISOString();
     sink = next;
     const backoff = createListenerBackoff(SIGNAL_RECONNECT_MS, SIGNAL_RECONNECT_MAX_MS);
+    /** Close the fault row a reconnect ends, so a later, separate outage is logged again. */
+    const recovered = (): void => {
+      const failures = backoff.succeed();
+      if (failures > 0) log(`bots: signal recovered after ${failures} failed connects`);
+    };
+    onConnected = recovered;
 
     while (!stopped) {
       const result = await streamOnce();
@@ -855,8 +864,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
 
       if (result.ok) {
         // A stream that ended normally waits the first value again, not the grown one.
-        const failures = backoff.succeed();
-        if (failures > 0) log(`bots: signal recovered after ${failures} failed connects`);
+        recovered();
         await pause(SIGNAL_RECONNECT_MS);
         continue;
       }

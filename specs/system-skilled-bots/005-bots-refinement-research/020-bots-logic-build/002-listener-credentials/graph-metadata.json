@@ -50,12 +50,12 @@
       ".skilled/skills/system-skilled-bots/runtime/lib/channel-slack.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/channel-signal.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts",
+      "specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/runtime/tests/listener-credentials.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/cli-channel.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts",
-      "specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md",
       "scratch/credential-checks.md",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
     ],
@@ -127,6 +127,12 @@
         "source": "derived"
       },
       {
+        "name": "refusals.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md",
+        "source": "derived"
+      },
+      {
         "name": "README.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
@@ -154,12 +160,6 @@
         "name": "channel-transports.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "refusals.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/003-openbot-parity-build/contracts/refusals.md",
         "source": "derived"
       },
       {
@@ -207,7 +207,7 @@
     ],
     "causal_summary": "Telegram maps every non-409 `getUpdates` status to `poll-failed`, logs it and sleeps `TELEGRAMPOLLRETRYMS` (5,000 ms) forever, though its probe already tells a 401 apart",
     "created_at": "2026-12-12T19:15:42Z",
-    "last_save_at": "2026-12-12T21:02:32.946Z",
+    "last_save_at": "2026-12-12T21:37:45.418Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e66b6bb2d8149c7ba02a90a12bbc20160cda22c6a920893c59aaeff77b430313",
+    "source_fingerprint": "sha256:daaa4b70ea154b7646a315946bafb8f6a77c7c2de5546185a385b1617692a837",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0b84c242cc387e7329d750850646eb66878b3c566585bccb13b57d9fa0a57952",
       "plan.md": "c6be6dcd60903db8f7c3833f5c7a899c40b10712ac9cad9d9ffe65bc1e4f34e6",
-      "tasks.md": "bde08633354ab0793be9d969e7c9be80ea6676b7f77edd66bda25c7be3e22880",
-      "implementation-summary.md": "040cca734bd167da0db69a9e037dab1dc2d4306b4ac60f151f59b566d71dcaf2"
+      "tasks.md": "efe6e8958b753c85ebe159f2b70d64d5c1e11529a0163858a59edc2fd12d8fd1",
+      "implementation-summary.md": "4f1cea818f25322c46dc76d8e680741b68b0406177d7f12271b893e88b7c1087"
     },
     "last_active_at": null
   }

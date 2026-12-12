@@ -959,7 +959,15 @@ export function raiseListenerRejection(input: ListenerRejectionInput): Result<{ 
       grantedAt: null,
     },
   } satisfies NeedsYouItem;
-  const written = writeNeedsYouItem(stateRoot, item);
+  // A folder that cannot be written throws, and the listener still has to stop and say so, so the throw becomes a refusal.
+  let written: Result<string>;
+  try {
+    written = writeNeedsYouItem(stateRoot, item);
+  } catch (error: unknown) {
+    return { ok: false, reason: 'notice-write-failed', detail: error instanceof Error ? error.message : String(error) };
+  }
   if (!written.ok) return written;
+  // The status index refreshes an identity only when its stamp moves, so the notice is stamped or status never shows it.
+  writeGenerationStamp(stateRoot, identity, now);
   return { ok: true, value: { itemId: id, raised: true } };
 }

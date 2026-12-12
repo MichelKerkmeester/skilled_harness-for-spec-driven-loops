@@ -899,4 +899,21 @@ describe('bots channel listen after a rejected credential', () => {
     expect(restarted.stderr.trim()).toBe(`bots: telegram rejected the credential: set a new one with bots secret set telegram; needs-you item ${itemId}`);
     expect(listNeedsYouItems(world.stateRoot, world.identity).items.filter((listing) => listing.item.botId === 'listen:telegram')).toHaveLength(1);
   }, 120_000);
+
+  it('exits 1 and says so when the rejected credential notice cannot be written', async () => {
+    const world = temporaryStateRoot();
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-rejected-3', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+    // A file where the needs-you folder belongs, so no notice can be written there.
+    const folder = identityStatePaths(world.stateRoot, world.identity).needsYou;
+    mkdirSync(dirname(folder), { recursive: true });
+    writeFileSync(folder, 'not a folder\n');
+
+    const run = await listenOver(world, { deleteWebhook: UNAUTHORIZED });
+    expect(run.code).toBe(1);
+    const lines = run.stderr.split('\n').filter((line) => line !== '');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^bots: telegram rejected the credential: set a new one with bots secret set telegram; no needs-you item was written: /);
+    expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
+  }, 120_000);
 });
