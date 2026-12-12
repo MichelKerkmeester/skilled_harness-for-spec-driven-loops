@@ -50,6 +50,7 @@ contextType: "general"
 - [ ] T008 Install the keymap: Ctrl+P opens the palette everywhere, `/` opens it from the panel and page and types in the composer and other text fields, no Ctrl+K palette, digits pick, the Esc ladder, a real Enter per row (`$C/src/keys/`). Verify: `cargo test --locked --test render_keys` prints 0 failed with the `slash` and `ctrl_p` cases, and `rg -c 'Alt\+[1-4]' $C/tests/golden/keys.txt` prints 0.
 - [ ] T009 Add the palette homes and panel filters (`$C/src/state/palette.rs`, `$C/src/update/shell.rs`). Verify: `cargo test --locked --lib palette -- ask answered conversations health settings` prints 0 failed.
 - [ ] T010 Rewrite the mapped tests (`$C/tests/`). Verify: every row of `scratch/test-map.md` names a passing test or a reason, and `cargo test --locked --test panes` prints 0 failed.
+- [ ] T014 Migrate the 46 answer_flow tests to the question card; all pass (`$C/tests/answer_flow.rs`, `$C/tests/answer_flow/*.rs`). Verify: `cargo test --locked --test answer_flow` prints 0 failed, and no test in it opens the docked panel. Carried from 004's AC-001 by the parent decision D012.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -227,7 +228,7 @@ N/A: the phase adds no dependency and no data handling.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 10 | 0/10 |
+| P0 Items | 11 | 0/11 |
 | P1 Items | 15 | 0/15 |
 | P2 Items | 0 | 0/0 |
 

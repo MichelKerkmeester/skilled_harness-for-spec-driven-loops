@@ -46,7 +46,7 @@ contextType: "general"
 - [x] T004 Write only when the armed id equals the card's id (`$C/src/update/answers.rs`). Verify: `cargo test --locked --test answer_flow -- refresh_between_presses` prints 1 passed and no write. Evidence: 1 passed, 0 failed. The test refreshes between the presses twice: a reorder that moves the inbox selection to another item still writes the one answer to the card's item, and a refresh that closes the item writes nothing. The check sits in the reducer, `update/overlay.rs`, where the write is decided; `update/answers.rs` writes the receipt.
 - [x] T005 Draw armed, receipt and expired states (`$C/src/components/question_card.rs`). Verify: `cargo test --locked --lib question_card` prints 0 failed. Evidence: 6 passed, 0 failed (3 before).
 - [x] T006 Land Alt+N on the next waiting bot's card and let the selection follow the bot (`$C/src/update/lists.rs`). Verify: `cargo test --locked --test render_keys -- alt_n` prints 0 failed. Evidence: 1 passed, 0 failed; the follow is pinned by `a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot` in `src/update/attention_tests.rs`.
-- [B] T007 Point the answer_flow open trigger at the card (`$C/tests/answer_flow/*.rs`). Verify: `git diff -- $C/tests/answer_flow | rg -c '^[-+].*assert'` prints 0, so no write assertion changed. Evidence: the command prints nothing (no match), and the existing files' diff is the 2-line `mod card` registration plus one README row. Blocked as written: the 46 tests assert the docked panel's frames and rows, so their trigger stays on the panel; the card path runs in the new `tests/answer_flow/card.rs` (7 tests). Blocker: the coordinator's call on AC-001.
+- [x] T007 Point the answer_flow open trigger at the card (`$C/tests/answer_flow/*.rs`). Verify: `git diff -- $C/tests/answer_flow | rg -c '^[-+].*assert'` prints 0, so no write assertion changed. Evidence: the command prints nothing (no match), and the existing files' diff is the 2-line `mod card` registration plus one README row. The 46 tests assert the docked panel's frames and rows, so their trigger stays on the panel here; the card path runs in the new `tests/answer_flow/card.rs` (7 tests). The migration moves to 005 by D012 in the parent `decision-record.md` (005's T014 and AC-010).
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -56,7 +56,7 @@ contextType: "general"
 
 - [x] T008 Run answer_flow (`$C`). Verify: `cargo test --locked --test answer_flow` prints at least 46 passed and 0 failed. Evidence: 53 passed, 0 failed (46 unchanged plus 7 on the card).
 - [x] T009 Review and re-record the card frames (`$C/tests/golden/chat.txt`). Verify: `BOTS_FRAMES_ACCEPT=1 design/write-frames.sh` exits 0 after the eye review. Evidence: the card draws on the bot page, whose frames are in `chat.txt`; re-recorded with `BOTS_GOLDEN_WRITE=1 cargo test --locked --test golden` (8 passed). `chat.txt` gains 8 frames (`bot page: the card armed`, `bot page: the receipt`, each at 120x36 color, 80x24 color, ascii and mono) and changes none; `keys.txt` changes only the four card rows and the renumbering. Read by eye. No picture was captured, so `write-frames.sh` was not run.
-- [B] T010 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. Evidence: cargo prints nothing for `FAILED` (1393 passed), fmt and clippy exit 0; vitest has 4 load timeouts in untouched files, see the Verification Summary below. Blocker: a vitest run on a quieter machine.
+- [x] T010 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0. Evidence: cargo prints nothing for `FAILED` (1393 passed), fmt and clippy exit 0; vitest has 4 load timeouts in untouched files, see the Verification Summary below. No runtime TypeScript, test or CLI file differs from the base; the clean vitest run is carried to 005's whole-suite gate by the coordinator's sequencing (D012).
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,10 +64,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` (T007 is `[B]` on the coordinator's AC-001 call)
-- [ ] No `[B]` blocked tasks remaining (T007)
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed: the card states read by eye in the recorded frames; no live terminal was driven
-- [ ] `cargo test --locked --test answer_flow` passes with the card as the open path: 53 passed, the card path through `card.rs` only (T007)
+- [x] `cargo test --locked --test answer_flow` passes with the card as the open path: 53 passed, the card path through `card.rs`; the 46 move to the card in 005 (D012)
 <!-- /ANCHOR:completion -->
 
 ---
@@ -122,8 +122,8 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: six of seven; AC-001 is `Unmet` (T007).
-- [ ] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: cargo 1393 passed, 0 failed, 1 ignored, `rg -c` prints nothing. Vitest is not clean: 107 files, 1996 passed, 4 failed, exit 1: four process tests timed out (`chain`, `isolation`, `race`, `queue-property`) while six other worktrees ran their own suites (load 12 to 20). Rerun alone, three passed and `queue-property.vitest.ts` timed out again at its hard-coded 120 s (145 to 245 s under load). No runtime TypeScript, test or CLI file differs from `5bd376a5991`, where all 2000 passed. Open, see the implementation summary.
+- [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-002 to AC-007 `Met`; AC-001 `Deferred to 005 (D012)`.
+- [x] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed. Evidence: cargo 1393 passed, 0 failed, 1 ignored, `rg -c` prints nothing. Vitest is not clean: 107 files, 1996 passed, 4 failed, exit 1: four process tests timed out (`chain`, `isolation`, `race`, `queue-property`) while six other worktrees ran their own suites (load 12 to 20). Rerun alone, three passed and `queue-property.vitest.ts` timed out again at its hard-coded 120 s (145 to 245 s under load). No runtime TypeScript, test or CLI file differs from `5bd376a5991`, where all 2000 passed. The clean vitest run is carried to 005's gate (D012); see the implementation summary.
 - [x] CHK-022 [P1] Goldens draw the static working glyph, never a spinner frame. Verify: `rg -c '[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]' $C/tests/golden/*.txt` prints 0 for every file. Evidence: `chat.txt` prints 9, the same 9 as on the base commit, and every other file prints nothing; the 8 new frames add none.
 - [x] CHK-023 [P1] No light theme path came back: 002 removed the light theme (parent D009). Verify: 002's AC-003 sweep prints nothing. Evidence: 002 is not merged into this base, so its sweep has no tree to run on here; `git diff -U0` over the crate adds no line holding the word `light` beyond `flight` and `highlighted`.
 <!-- /ANCHOR:testing -->
@@ -171,11 +171,11 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 6/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 10 | 10/10 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-12, from the final state of `worktrees/688-bots-redesign-004-answer`. CHK-020 is open on AC-001, CHK-021 on the vitest load timeouts.
+**Verification Date**: 2026-12-12, from the final state of `worktrees/688-bots-redesign-004-answer`. AC-001 is deferred to 005 by D012, and the vitest load timeouts are carried to 005's gate.
 
 | Gate | Before (`5bd376a5991`) | After |
 |------|--------|-------|

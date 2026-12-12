@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-12T23:30:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Built the card answer, Alt+N landing and receipt"
-    next_safe_action: "Coordinator decides AC-001 (the 46 tests on the card path), then merge after 002 and 003"
+    next_safe_action: "Merge after 002 and 003; 005 migrates the 46 tests to the card"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs"
@@ -23,10 +23,10 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-019-004"
       parent_session_id: null
-    completion_pct: 90
-    open_questions:
-      - "AC-001: may the 46 answer_flow tests stay on the docked path until 005 removes it, with the card path pinned by its own tests?"
-    answered_questions: []
+    completion_pct: 95
+    open_questions: []
+    answered_questions:
+      - "AC-001 is deferred to 005 (D012): the 46 answer_flow tests move to the card when the docked panel is removed"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -42,7 +42,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-inline-answer |
-| **Completed** | 2026-12-12, AC-001 left open |
+| **Completed** | 2026-12-12, AC-001 deferred to 005 (D012) |
 | **Level** | 2 |
 | **Base** | `5bd376a5991` on `worktrees/688-bots-redesign-004-answer`, built beside 002 |
 <!-- /ANCHOR:metadata -->
@@ -136,7 +136,7 @@ The two presses are pinned by a test that bites: with the arm press changed to s
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The 46 answer_flow tests still open the docked panel.** They pass unchanged, and no assertion line in the existing files changed. Their frame and row assertions describe the docked panel (`assert_frame("Decision overlay, ...")`, `line_row(.., "    1. Approve once")`, the footer row 23), so they cannot run with the card as the open path without rewriting what they assert. The card path has its own 7 tests in `tests/answer_flow/card.rs`. AC-001 is left `Unmet` for the coordinator.
+1. **The 46 answer_flow tests still open the docked panel.** They pass unchanged, and no assertion line in the existing files changed. Their frame and row assertions describe the docked panel (`assert_frame("Decision overlay, ...")`, `line_row(.., "    1. Approve once")`, the footer row 23), so they cannot run with the card as the open path without rewriting what they assert. The card path has its own 7 tests in `tests/answer_flow/card.rs`. AC-001 is deferred to 005 by D012 in the parent `decision-record.md`: the 46 move onto the card once, when 005 removes the panel.
 2. **No terminal caret on the card's typed line.** The line draws `> text` and edits at the caret, but the terminal cursor is not placed there as the panel does.
 3. **The read-only card still names `Alt+2 → inbox`.** Changing it re-records 003's frames; Alt+N answers too, and the hint should change when 005 removes the Inbox tab.
 4. **`next_needs_you` is now unused outside its test.** It was the old Alt+N walk; left in `state/attention.rs` to keep that file's diff small beside 002.

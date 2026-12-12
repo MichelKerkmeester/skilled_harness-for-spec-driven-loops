@@ -60,6 +60,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-007 | REQ-007 | Given each zone, When the footer draws, Then it names that zone's keys and each row's Enter | `cargo test --locked --test render_keys -- footer_follows_focus` | Unmet | - |
 | AC-008 | REQ-008 | Given the test map, When the phase closes, Then every removed test names its rewrite or its reason | `scratch/test-map.md` reviewed; the summary lists it | Unmet | - |
 | AC-009 | REQ-003 | Given the panel or the page focused, When `/` is pressed, Then the palette opens; Given the composer or another text field, When `/` is pressed, Then a slash is typed and no palette opens | `cargo test --locked --test render_keys -- slash` prints 0 failed with one case per zone and one per text field | Unmet | - |
+| AC-010 | REQ-008 | Given the docked panel removed, When the 46 answer_flow tests are migrated to the question card, Then all pass and none opens the docked panel (carried from 004's AC-001 by D012) | T014: `cargo test --locked --test answer_flow` prints 0 failed | Unmet | - |
 
 ### Status values
 
