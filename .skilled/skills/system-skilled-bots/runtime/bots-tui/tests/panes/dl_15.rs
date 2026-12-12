@@ -15,7 +15,7 @@ use ratatui::Terminal;
 use super::support::*;
 use bots_tui::ids::{BotId, Tab};
 use bots_tui::layout::frame::{bands, body_rect};
-use bots_tui::screens::chat::chat_pane;
+use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{ChatMode, Payload, State};
 use bots_tui::style::look::Tier;
 use bots_tui::style::Theme;

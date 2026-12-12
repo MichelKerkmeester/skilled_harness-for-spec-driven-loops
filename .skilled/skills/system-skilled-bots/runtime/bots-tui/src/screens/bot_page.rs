@@ -1,8 +1,9 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: Chat Screen
+// MODULE: Bot Page Screen
 // ───────────────────────────────────────────────────────────────────
 
-//! Draws the chat pane: its title, the transcript window and the composer.
+//! Draws the selected bot's page as one timeline: its title, the schedule line on top, then the
+//! turns, the run events and the open questions in time order, newest last, and the composer.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -17,7 +18,10 @@ use crate::components::empty_state::{note_line, CHAT_ERROR_NOTE};
 use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
 use crate::components::pane_title::chat_title;
 use crate::components::picker_row::{chat_picker_lines, chat_picker_row_title, picker_window};
+use crate::components::question_card::card_line;
+use crate::components::schedule_line::{schedule_line, unread_line};
 use crate::components::scroll_marker;
+use crate::components::timeline_event::{day_line, event_line};
 use crate::components::turn;
 use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
@@ -25,13 +29,14 @@ use crate::ids::{BotId, Tab};
 use crate::layout::chat::{
     chat_ask_item, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
-    chat_search_line, chat_transcript_rows, chat_window, chat_window_rows, file_list_window,
-    rename_line, viewer_lines, viewer_max, viewer_rows, viewer_width, ChatLine,
+    chat_search_line, chat_top_rows, chat_transcript_rows, chat_window, chat_window_rows,
+    file_list_window, rename_line, viewer_lines, viewer_max, viewer_rows, viewer_width, ChatLine,
 };
 use crate::layout::pane::{geometry, PaneKind};
 use crate::state::{
     chat_held, chat_held_step_words, chat_queued_line, file_list_matches, notice_key_label,
-    picker_rows, refusal_of, refusal_words, ChatMode, NoticeKey, PaneState, PickerRow, State,
+    page_has_events, page_items, page_schedule, page_stale, page_unread, picker_rows, refusal_of,
+    refusal_words, shown_timeline, ChatMode, NoticeKey, PageItem, PaneState, PickerRow, State,
 };
 use crate::style::look::Look;
 use crate::text::draft::{draft_caret, draft_index_at};
@@ -48,10 +53,12 @@ const STALE_NOTE: &str = "  Messages from the last successful read stay on scree
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// One transcript line, styled by the message it belongs to.
+/// One page line, styled by the entry it belongs to: a turn's line here, and a day line, a run or
+/// a question card's line through the bot page, out of the page's items.
 fn chat_line(
     state: &State,
     look: &Look,
+    items: &[PageItem],
     line: &ChatLine,
     bot: &BotId,
     width: usize,
@@ -79,7 +86,57 @@ fn chat_line(
             None => Line::from(""),
         },
         ChatLine::StaleNote => note_line(look, STALE_NOTE, width),
+        ChatLine::Day(_) | ChatLine::Event(_) | ChatLine::Card(..) => {
+            timeline_line(state, look, items, line, &bot.0, width).unwrap_or_default()
+        }
         ChatLine::Blank => Line::from(""),
+    }
+}
+
+/// The rows the page draws above its timeline: the schedule line, then the line naming a source
+/// that did not read. As many as `chat_top_rows` counts, so the rows below never move.
+pub fn top_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    let mut lines = Vec::new();
+    if chat_top_rows(state) == 0 {
+        return lines;
+    }
+    if let Some(schedule) = page_schedule(state) {
+        lines.push(schedule_line(
+            state,
+            look,
+            &schedule,
+            page_stale(state),
+            width,
+        ));
+    }
+    if let Some(unread) = page_unread(state) {
+        let error = shown_timeline(state).and_then(|shown| shown.error.as_deref());
+        lines.push(unread_line(look, unread, error, width));
+    }
+    lines
+}
+
+/// One timeline line the transcript does not draw itself: a day line, a run or a line of a
+/// question card, absent for every other line.
+pub fn timeline_line(
+    state: &State,
+    look: &Look,
+    items: &[PageItem],
+    line: &ChatLine,
+    bot: &str,
+    width: usize,
+) -> Option<Line<'static>> {
+    match line {
+        ChatLine::Day(day) => Some(day_line(state, look, *day, width)),
+        ChatLine::Event(at) => match items.get(*at)? {
+            PageItem::Run(run) => Some(event_line(state, look, run, width)),
+            _ => None,
+        },
+        ChatLine::Card(at, row) => match items.get(*at)? {
+            PageItem::Card(card) => Some(card_line(state, look, bot, card, *row, width)),
+            _ => None,
+        },
+        _ => None,
     }
 }
 
@@ -137,10 +194,11 @@ fn transcript_lines(
     rows: usize,
 ) -> Vec<Line<'static>> {
     let window = chat_window(state, width, rows);
+    let items = page_items(state);
     // The transcript reads plain on the page: no exchange stands on a sheet of its own.
     let lines: Vec<Line<'static>> = window
         .iter()
-        .map(|line| chat_line(state, look, line, bot, width))
+        .map(|line| chat_line(state, look, &items, line, bot, width))
         .collect();
     let mut padded = vec![Line::from(""); transcript_pad(rows, lines.len())];
     padded.extend(lines);
@@ -192,7 +250,7 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
     let width = geometry(area, kind).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
-    let pad = transcript_pad(rows, window.len());
+    let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
     let mut keys: Vec<Option<bool>> = vec![None; body.lines.len()];
     for (at, line) in window.iter().enumerate() {
         let end = match line {
@@ -242,8 +300,11 @@ fn welcome_form(state: &State) -> Option<Form> {
             };
             Some(Form::Refused(lines))
         }
+        // A page with runs or questions draws them, so the block stands only on a page with nothing
+        // to tell yet.
         _ if state.chat.rows.messages.is_empty()
-            && state.chat_view.sending_to_chosen().is_none() =>
+            && state.chat_view.sending_to_chosen().is_none()
+            && !page_has_events(state) =>
         {
             Some(Form::Ready(bot.0.clone()))
         }
@@ -257,7 +318,11 @@ pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16)
         return None;
     }
     let (form, rows, head) = match state.chat_view.bot.as_ref() {
-        Some(_) => (welcome_form(state)?, chat_transcript_rows(state), 0),
+        Some(_) => (
+            welcome_form(state)?,
+            chat_transcript_rows(state),
+            chat_top_rows(state),
+        ),
         None => {
             let kind = if state.sidebar() {
                 PaneKind::SidebarPage
@@ -546,7 +611,7 @@ pub fn transcript_rows(
     let width = geometry(area, kind).width;
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
-    let pad = transcript_pad(rows, window.len());
+    let pad = chat_top_rows(state) + transcript_pad(rows, window.len());
     let from = list.x.saturating_add(2);
     window
         .iter()
@@ -575,12 +640,13 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
     };
     let width = viewer_width(state);
     let lines = viewer_lines(state);
+    let items = page_items(state);
     let top = state.viewer.unwrap_or(0).min(viewer_max(state));
     lines
         .iter()
         .skip(top)
         .take(viewer_rows(state))
-        .map(|line| chat_line(state, look, line, bot, width))
+        .map(|line| chat_line(state, look, &items, line, bot, width))
         .collect()
 }
 
@@ -620,12 +686,15 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
             ellipsis,
         ))
     };
-    let head = 0;
+    // The schedule line and the line naming a source that did not read stand above the timeline.
+    let top = top_lines(state, look, g.width);
+    let head = top.len();
     let mut lines: Vec<Line<'static>> = Vec::new();
     let mut composer: Option<Composer> = None;
     if mode == ChatMode::Picking {
         lines.extend(chat_picker_lines(state, look, g.width, g.visible));
     } else if let Some(bot) = bot {
+        lines.extend(top);
         match pane {
             _ if welcome_form(state).is_some() => {
                 if let Some(form) = welcome_form(state) {

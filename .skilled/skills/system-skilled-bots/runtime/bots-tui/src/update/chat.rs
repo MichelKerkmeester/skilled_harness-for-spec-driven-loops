@@ -20,7 +20,7 @@ use crate::text::draft::{
     wrap_draft, PASTE_CHIP_LINES,
 };
 
-use super::reads::issue_chat_fetch;
+use super::reads::{issue_chat_fetch, issue_page_fetch};
 use super::{apply, readline_edit};
 use crate::state::{
     chat_bots, chat_held, file_list_matches, file_list_passes, history_matches, history_preview,
@@ -419,7 +419,7 @@ pub(super) fn choose_chat_bot(state: &mut State, bot: BotId) -> Vec<Effect> {
         }
     }
     state.chat_view.mode = ChatMode::Main;
-    issue_chat_fetch(state).into_iter().collect()
+    issue_page_fetch(state)
 }
 
 /// Opens the Chat tab on a failed run's bot with an unsent line asking what went wrong, so the
@@ -2126,11 +2126,17 @@ mod on_chat_action {
         assert_eq!(state.chat_view.mode, ChatMode::Main);
         assert_eq!(
             effects,
-            vec![Effect::Fetch {
-                surface: Surface::Chat,
-                bot: Some(BotId("digest".to_string())),
-                generation: 1,
-            }]
+            vec![
+                Effect::Fetch {
+                    surface: Surface::Chat,
+                    bot: Some(BotId("digest".to_string())),
+                    generation: 1,
+                },
+                Effect::FetchShow {
+                    bot: BotId("digest".to_string()),
+                    generation: 1,
+                },
+            ]
         );
     }
 

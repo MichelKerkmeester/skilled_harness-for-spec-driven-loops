@@ -56,7 +56,7 @@ use self::lists::{
     clamp_scroll, on_drill_action, on_list_action, open_next_waiting, show_bot, show_bot_step,
 };
 use self::overlay::{on_overlay_action, overlay_on_paste};
-use self::reads::{issue_chat_fetch, issue_fetch, on_fetched, refresh};
+use self::reads::{issue_fetch, issue_page_fetch, on_fetched, on_shown, refresh};
 use self::shell::{on_shell_action, scroll_help};
 
 // ───────────────────────────────────────────────────────────────────
@@ -334,7 +334,7 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             }
             // The first status read names the bots, so the chat pane can choose one and read it.
             if surface == Surface::Status && chat_first_choice(state) {
-                effects.extend(issue_chat_fetch(state));
+                effects.extend(issue_page_fetch(state));
             }
             // A status read that ends the pending state is the first one that can filter the other
             // reads, so the panes' own reads are issued now instead of at the next poll.
@@ -347,7 +347,7 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
                         effects.extend(issue_fetch(&mut state.routines, Surface::Routines, None));
                     }
                     Tab::Chat => {
-                        effects.extend(issue_chat_fetch(state));
+                        effects.extend(issue_page_fetch(state));
                     }
                     Tab::Inbox => {}
                 }
@@ -386,6 +386,14 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             on_chat_sent(state, bot, conversation, text, outcome)
         }
         Msg::ConversationsListed { bot, outcome } => on_conversations_listed(state, bot, outcome),
+        Msg::Shown {
+            bot,
+            generation,
+            outcome,
+        } => {
+            on_shown(state, bot, generation, outcome);
+            Vec::new()
+        }
         Msg::Renamed {
             bot,
             conversation,
@@ -659,7 +667,7 @@ fn select_rows(state: &State) -> Vec<(u16, crate::selection::Row)> {
         return Vec::new();
     }
     let area = crate::layout::frame::body_rect(state);
-    crate::screens::chat::transcript_rows(state, &plain_look(), area)
+    crate::screens::bot_page::transcript_rows(state, &plain_look(), area)
         .into_iter()
         .map(|(y, kind)| {
             let kind = match kind {
@@ -765,7 +773,7 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
     }
     let area = crate::layout::frame::body_rect(state);
     let look = plain_look();
-    if let Some(picked) = crate::screens::chat::picker_row_at(state, &look, area, column, row) {
+    if let Some(picked) = crate::screens::bot_page::picker_row_at(state, &look, area, column, row) {
         let (bot, conversation) = match picked {
             PickerRow::Bot(bot) => (bot, None),
             PickerRow::Conversation(bot, conversation) => (bot, Some(conversation)),
@@ -774,7 +782,7 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
         state.chat_view.picker_conversation = conversation;
         return Some(update(state, Msg::Key(Key::Enter)));
     }
-    if let Some(target) = crate::screens::chat::welcome_at(state, &look, area, column, row) {
+    if let Some(target) = crate::screens::bot_page::welcome_at(state, &look, area, column, row) {
         use crate::components::welcome::Target;
         return Some(match target {
             // The composer takes the keys as `Enter` at rest gives them, and a focused one stays.
@@ -789,7 +797,7 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
     }
     // A queued line is sent as typed and no key edits it, so a click on it focuses the composer
     // under it, as `Enter` at rest does, and leaves the line as it is.
-    if crate::screens::chat::queued_at(state, &look, area, column, row) {
+    if crate::screens::bot_page::queued_at(state, &look, area, column, row) {
         if state.chat_view.mode != ChatMode::Typing {
             return Some(update(state, Msg::Key(Key::Enter)));
         }
@@ -798,7 +806,9 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
     // A click in the composer focuses it, as `Enter` at rest does, and in a focused composer puts
     // the caret on the clicked cell, so a wide character or a wrapped row is reached the way the
     // arrows reach it.
-    if let Some(index) = crate::screens::chat::composer_index_at(state, &look, area, column, row) {
+    if let Some(index) =
+        crate::screens::bot_page::composer_index_at(state, &look, area, column, row)
+    {
         // At rest the composer shows no draft, so the click focuses it and keeps the caret; a
         // focused composer draws the draft, so the click puts the caret on the clicked cell.
         if state.chat_view.mode != ChatMode::Typing {
@@ -810,13 +820,13 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
         state.chat_view.caret = index.min(state.chat_view.draft.chars().count());
         return Some(Vec::new());
     }
-    if let Some(key) = crate::screens::chat::notice_at(state, &look, area, column, row) {
+    if let Some(key) = crate::screens::bot_page::notice_at(state, &look, area, column, row) {
         return Some(match key {
             NoticeKey::Resend => update(state, Msg::Key(Key::Enter)),
             NoticeKey::Retry => apply(state, Action::Refresh),
         });
     }
-    let earlier = crate::screens::chat::marker_at(state, &look, area, column, row)?;
+    let earlier = crate::screens::bot_page::marker_at(state, &look, area, column, row)?;
     state.chat_view.scroll_from_bottom = if earlier { chat_max_scroll(state) } else { 0 };
     Some(Vec::new())
 }

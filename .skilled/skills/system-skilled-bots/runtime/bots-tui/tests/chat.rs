@@ -14,6 +14,8 @@ mod identity;
 mod snapshot;
 #[path = "chat/support.rs"]
 mod support;
+#[path = "chat/timeline.rs"]
+mod timeline;
 
 use bots_tui::components::pane_frame::Composer;
 use bots_tui::ids::{BotId, Surface, Tab};
@@ -23,7 +25,7 @@ use bots_tui::layout::chat::ChatLine;
 use bots_tui::layout::frame::body_rect;
 use bots_tui::model::{ConversationSummary, Message, Role, StatusPayload, StatusRow, Transcript};
 use bots_tui::screens;
-use bots_tui::screens::chat::chat_pane;
+use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{
     ChatError, ChatMode, ChatSending, Effect, FailKind, Msg, NoticeKey, Palette, Payload, Read,
     Size, Source, State, StatusLine,

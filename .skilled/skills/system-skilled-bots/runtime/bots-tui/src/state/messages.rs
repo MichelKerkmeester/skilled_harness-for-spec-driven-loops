@@ -11,7 +11,8 @@
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
 use crate::keys::Key;
 use crate::model::{
-    ActivityGroup, ConversationSummary, InboxItem, Routine, StatusPayload, Transcript,
+    ActivityGroup, ConversationSummary, InboxItem, Routine, StatusPayload, TimelinePayload,
+    Transcript,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -172,6 +173,15 @@ pub enum Msg {
         /// The payload or the composed failure.
         outcome: Result<Read, ReadError>,
     },
+    /// One bot's `show` read's reply.
+    Shown {
+        /// The bot the timeline belongs to.
+        bot: BotId,
+        /// The generation the read was issued at.
+        generation: u64,
+        /// The payload or the composed failure.
+        outcome: Result<Read, ReadError>,
+    },
     /// The checkout's branch the read worker found after a status read, sent only when it differs
     /// from the last one sent.
     Branch {
@@ -209,6 +219,8 @@ pub enum Payload {
     Chat(Transcript),
     /// The `chat --list --json` payload: one bot's conversations, newest first.
     Conversations(Vec<ConversationSummary>),
+    /// The `show --json` payload: one bot's timeline.
+    Timeline(TimelinePayload),
 }
 
 /// A write that exited 0.
@@ -342,6 +354,13 @@ pub enum Effect {
         conversation: Option<String>,
         /// The title as typed.
         title: String,
+    },
+    /// One read of the shown bot's timeline, run on the read worker.
+    FetchShow {
+        /// The bot whose timeline to read.
+        bot: BotId,
+        /// The generation the read is issued at.
+        generation: u64,
     },
     /// One read of the chosen bot's conversation list, run on the read worker.
     ListConversations {

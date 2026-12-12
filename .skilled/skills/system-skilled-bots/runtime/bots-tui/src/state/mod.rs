@@ -36,6 +36,9 @@ mod rows;
 /// The status line, the outcome marks, the toasts and the counts the tab strip, the status bar and the pane titles draw.
 pub mod status;
 
+/// One bot's page as one timeline: the `show` read per bot and the order the page draws it in.
+mod timeline;
+
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
@@ -105,6 +108,11 @@ pub use rows::{
 };
 
 pub(crate) use rows::{activity_keys, activity_row_keys, inbox_keys, routine_keys};
+
+pub use timeline::{
+    page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
+    parked_item_id, shown_timeline, utc_day, PageItem, Shown, Timelines, Unread,
+};
 
 pub use status::{
     bot_count, finished_run, first_run, is_notice, open_count, read_failure_text, spinner_moving,
@@ -255,6 +263,8 @@ pub struct State {
     pub chat: Remote<Transcript>,
     /// The chat pane's bot, mode, draft, history, scroll, send in flight and picker highlight.
     pub chat_view: ChatView,
+    /// Every bot's `show` read, which the bot page draws its schedule, runs and questions from.
+    pub timelines: Timelines,
     /// The decision or choice overlay, when open.
     pub overlay: Option<Overlay>,
     /// The prompt's cursor, reset each time a prompt opens or closes.
@@ -393,6 +403,7 @@ impl Default for State {
             routines_view: Default::default(),
             chat: Default::default(),
             chat_view: Default::default(),
+            timelines: Default::default(),
             overlay: Default::default(),
             overlay_view: Default::default(),
             palette: Default::default(),

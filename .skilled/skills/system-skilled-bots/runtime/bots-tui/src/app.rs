@@ -345,6 +345,7 @@ impl<'t, B: Backend> App<'t, B> {
                 | Effect::Answer { .. }
                 | Effect::Verb { .. }
                 | Effect::ListConversations { .. }
+                | Effect::FetchShow { .. }
                 | Effect::RenameConversation { .. } => {
                     if let Some(worker) = &self.worker {
                         worker.submit(&effect);

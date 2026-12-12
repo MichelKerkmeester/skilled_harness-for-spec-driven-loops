@@ -14,7 +14,8 @@ use crate::ids::{Surface, Tab};
 use crate::model::{InboxItem, ItemState, Role};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
-    ChatFailed, ChatMode, NoticeKey, PaneState, Source, State, StatusLine,
+    page_item_at, page_items, page_schedule, page_unread, utc_day, ChatFailed, ChatMode, NoticeKey,
+    PageItem, PaneState, Source, State, StatusLine,
 };
 use crate::style::metrics::{CHAT_ASK_ROWS, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS};
 use crate::text::draft::wrap_draft;
@@ -65,9 +66,19 @@ pub enum ChatLine {
     FailedNote,
     /// The note a stale transcript draws under its messages.
     StaleNote,
+    /// The line where the page's day changes, holding the UTC day it changes to.
+    Day(i64),
+    /// The run at this index of the page's items.
+    Event(usize),
+    /// One line of the question card at this index of the page's items, then which of its
+    /// `CARD_LINES` it is.
+    Card(usize, usize),
     /// An empty line.
     Blank,
 }
+
+/// The lines a question card takes on the page: its head, its question and its answers.
+pub const CARD_LINES: usize = 3;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. THE PANE AND ITS ROWS
@@ -125,11 +136,30 @@ pub fn chat_ask_item(state: &State) -> Option<&InboxItem> {
         return None;
     }
     let bot = state.chat_view.bot.as_ref()?;
+    // A question the page already draws as a card is said there, so the row never says it twice.
+    let carded: Vec<String> = page_items(state)
+        .into_iter()
+        .filter_map(|item| match item {
+            PageItem::Card(card) => Some(card.id.0),
+            _ => None,
+        })
+        .collect();
     state
         .inbox
         .rows
         .iter()
         .find(|item| item.state == ItemState::Open && item.bot_id == bot.0)
+        .filter(|item| !carded.contains(&item.id.0))
+}
+
+/// The rows the page draws above its timeline: the schedule line once the bot's timeline has read,
+/// and the line that names a source it could not read. None under a bare composer, where every row
+/// the body has goes to the conversation.
+pub fn chat_top_rows(state: &State) -> usize {
+    if !chat_composer_framed(state) {
+        return 0;
+    }
+    usize::from(page_schedule(state).is_some()) + usize::from(page_unread(state).is_some())
 }
 
 /// The row under the notice that gives a held composer's next step once the transcript holds
@@ -280,7 +310,8 @@ pub fn chat_search_line(state: &State) -> Option<String> {
 /// The rows above the transcript's window: the row the folded ask takes and the rows of the lines
 /// that dock above the composer. The caption stands on the pane's first row and takes none.
 pub(super) fn chat_head_rows(state: &State) -> usize {
-    usize::from(chat_ask_item(state).is_some())
+    chat_top_rows(state)
+        + usize::from(chat_ask_item(state).is_some())
         + usize::from(chat_notice_row(state))
         + usize::from(chat_held_step(state).is_some())
         + usize::from(chat_search_line(state).is_some())
@@ -466,22 +497,59 @@ pub fn chat_turn_lines(state: &State, index: usize, width: usize) -> Vec<TextLin
 // 5. THE TRANSCRIPT WINDOW
 // ───────────────────────────────────────────────────────────────────
 
-/// Every display line of the transcript in file order, with the working line and the stale note after it.
+/// Every display line of the page in time order, with the working line and the stale note after it.
 ///
 /// A turn is its text lines and the facts line under them, and one blank line stands between two
-/// turns, so a reply never sits against the message above it.
+/// turns, so a reply never sits against the message above it. A run is one line, and runs in a row
+/// stand together under one blank; a question is a card of `CARD_LINES` under a blank of its own. A
+/// day line stands where the page's day changes, so the first entry carries none.
 pub fn chat_lines(state: &State, width: usize) -> Vec<ChatLine> {
+    page_lines(state, &page_items(state), width)
+}
+
+/// The display lines of the page's items, the items as `page_items` gives them.
+pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLine> {
     let mut lines = Vec::new();
-    for index in 0..state.chat.rows.messages.len() {
-        if index > 0 {
-            lines.push(ChatLine::Blank);
+    let mut day: Option<i64> = None;
+    let mut last_was_run = false;
+    for (at, item) in items.iter().enumerate() {
+        let item_day = page_item_at(state, item).map(utc_day);
+        if let (Some(before), Some(now)) = (day, item_day) {
+            if now != before {
+                lines.push(ChatLine::Blank);
+                lines.push(ChatLine::Day(now));
+                last_was_run = false;
+            }
         }
-        lines.extend(
-            chat_turn_lines(state, index, width)
-                .into_iter()
-                .map(ChatLine::Text),
-        );
-        lines.push(ChatLine::Meta(index));
+        day = item_day.or(day);
+        match item {
+            PageItem::Message(index) => {
+                if !lines.is_empty() {
+                    lines.push(ChatLine::Blank);
+                }
+                lines.extend(
+                    chat_turn_lines(state, *index, width)
+                        .into_iter()
+                        .map(ChatLine::Text),
+                );
+                lines.push(ChatLine::Meta(*index));
+                last_was_run = false;
+            }
+            PageItem::Run(_) => {
+                if !lines.is_empty() && !last_was_run {
+                    lines.push(ChatLine::Blank);
+                }
+                lines.push(ChatLine::Event(at));
+                last_was_run = true;
+            }
+            PageItem::Card(_) => {
+                if !lines.is_empty() {
+                    lines.push(ChatLine::Blank);
+                }
+                lines.extend((0..CARD_LINES).map(|row| ChatLine::Card(at, row)));
+                last_was_run = false;
+            }
+        }
     }
     if let Some(failed) = chat_failed_turn(state) {
         if !lines.is_empty() {
@@ -507,6 +575,23 @@ pub fn chat_lines(state: &State, width: usize) -> Vec<ChatLine> {
         lines.push(ChatLine::StaleNote);
     }
     lines
+}
+
+/// Whether a display line opens an entry of the page: a turn's first line, a run or a card's head.
+/// A window at rest is cut only at such a line, so no entry draws without its start.
+fn opens_entry(line: &ChatLine) -> bool {
+    matches!(
+        line,
+        ChatLine::Text(TextLine { first: true, .. }) | ChatLine::Event(_) | ChatLine::Card(_, 0)
+    )
+}
+
+/// Whether a display line is part of an entry of the page rather than a marker, a blank or a day.
+fn entry_line(line: &ChatLine) -> bool {
+    matches!(
+        line,
+        ChatLine::Text(_) | ChatLine::Meta(_) | ChatLine::Event(_) | ChatLine::Card(..)
+    )
 }
 
 /// The transcript's display lines holding the search text, as indexes into `chat_lines`, oldest
@@ -652,7 +737,7 @@ fn rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
     let turns: Vec<usize> = lines
         .iter()
         .enumerate()
-        .filter(|(_, line)| matches!(line, ChatLine::Text(TextLine { first: true, .. })))
+        .filter(|(_, line)| opens_entry(line))
         .map(|(index, _)| index)
         .collect();
     // The oldest turn whose lines all fit under the marker rows opens the window.
@@ -663,12 +748,10 @@ fn rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
             marker: true,
         };
     }
-    if turns.last().is_some_and(|at| {
-        len - rows <= *at
-            && !lines[at + rows - 2..len]
-                .iter()
-                .any(|line| matches!(line, ChatLine::Text(_) | ChatLine::Meta(_)))
-    }) {
+    if turns
+        .last()
+        .is_some_and(|at| len - rows <= *at && !lines[at + rows - 2..len].iter().any(entry_line))
+    {
         return tail;
     }
     if let Some(at) = turns.last().copied() {
@@ -699,7 +782,12 @@ fn rest_lines(lines: &[ChatLine], rows: usize) -> Vec<ChatLine> {
     if rest.end < lines.len() {
         let hidden = lines[rest.end..]
             .iter()
-            .filter(|line| matches!(line, ChatLine::Text(_)))
+            .filter(|line| {
+                matches!(
+                    line,
+                    ChatLine::Text(_) | ChatLine::Event(_) | ChatLine::Card(..)
+                )
+            })
             .count();
         window.push(ChatLine::Below(hidden));
     }
@@ -743,15 +831,14 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
     let mut end = len - scroll;
     if len > rows {
         let keeps = |line: &ChatLine| {
-            matches!(
-                line,
-                ChatLine::Text(_)
-                    | ChatLine::Meta(_)
-                    | ChatLine::Working
-                    | ChatLine::StaleNote
-                    | ChatLine::FailedText(_)
-                    | ChatLine::FailedNote
-            )
+            entry_line(line)
+                || matches!(
+                    line,
+                    ChatLine::Working
+                        | ChatLine::StaleNote
+                        | ChatLine::FailedText(_)
+                        | ChatLine::FailedNote
+                )
         };
         if let Some(first) = lines.iter().position(keeps) {
             end = lines[..end]

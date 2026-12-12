@@ -33,10 +33,10 @@ use crate::state::{FailKind, Payload, Scope};
 
 pub use argv::{verb, Program};
 pub use parse::{
-    first_line, parse_conversations, parse_payload, parse_transcript, parse_transcript_as,
-    refusal_name, run_helper,
+    first_line, parse_conversations, parse_payload, parse_timeline, parse_transcript,
+    parse_transcript_as, refusal_name, run_helper,
 };
-pub use read::{chat_list, chat_transcript, chat_transcript_in, read, read_refresh};
+pub use read::{chat_list, chat_transcript, chat_transcript_in, read, read_refresh, show};
 pub use write::{
     answer, answer_detached, chat_send, chat_send_in, chat_send_watched, rename, send_verb,
     send_verb_detached, send_verb_unbounded,
