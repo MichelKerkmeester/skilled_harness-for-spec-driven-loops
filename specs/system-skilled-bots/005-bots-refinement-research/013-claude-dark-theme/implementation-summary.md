@@ -138,7 +138,7 @@ The reopened scope was built in a new git worktree, `worktrees/679-bots-claude-c
 | Reopened: reopen this packet rather than start a new one | The operator answered "Reopen 013". |
 | Reopened: build in a new git worktree | The operator answered "New git worktree". |
 | Reopened: enforce the design document by a test | The operator answered "Enforced by a test", so `design_md` fails when the sheet and `DESIGN.md` drift. |
-| Reopened: change the dark page only | The operator answered "Dark only", so the light sheet keeps `Structure::Boxed`. |
+| Reopened: change the dark page only | The operator answered "Dark only", so the light sheet keeps `Structure::Boxed`. **Amended 2026-12-12:** the light theme is removed altogether by decision D009 in `specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/decision-record.md`. |
 | Reopened: working takes the orange and needs-you the periwinkle | Claude Code spends its orange on the spinner and its verb alone, and draws what waits on you in periwinkle. The first pass had the two the other way round. |
 | Phase 1: no purple anywhere on the dark page | The operator chose Orca's neutral chrome; this replaces the periwinkle of the reopened scope. |
 | Phase 1: needs-you is `#d77757` for its glyph and its words | The operator chose one orange for what waits on you, with no light orange. |

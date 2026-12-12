@@ -68,7 +68,6 @@ This packet fixes no reported finding, so the addendum lists the surfaces that r
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
 | `tests/golden/lists.txt` size sweep | Draws every size | re-record | `cargo test --locked --test golden` |
-| Light compact column | Light layout | held by `golden_light` | `cargo test --locked --test golden -- golden_light` |
 <!-- /ANCHOR:affected-surfaces -->
 
 

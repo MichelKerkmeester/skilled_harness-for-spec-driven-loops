@@ -192,7 +192,7 @@
     ],
     "causal_summary": "A bot's messages live on the Chat tab, its runs on Activity, its schedule on Routines and its questions on Inbox, so reading what one bot did means visiting four tabs",
     "created_at": "2026-12-12T16:56:04Z",
-    "last_save_at": "2026-12-12T17:10:32.402Z",
+    "last_save_at": "2026-12-12T17:23:56.706Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,12 +202,12 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:619927a4c1ef1a3930865798df2b3842c36545f661b6b2e5b3bc7ca8c49bc943",
+    "source_fingerprint": "sha256:66d2e051b6f80f740129d93e58ad174ddfcb651aa77269ac1cdcb4401389ce06",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "18c9297426b5fa1fa5b293d34c1a8911695f6c16d677a885e9265bea9c54582d",
-      "plan.md": "979c255bd4fc2ff748c5bbea4fb7c3810e79c8174e9b408e06b2970742bae5ab",
-      "tasks.md": "fcfc4452080828619853239c94b1ab1a1cf4775ded84def40707883d2416bf09"
+      "plan.md": "05c86ef3a70092fec18d099efb45903dcf52406d1b2dffd2f3a2c483356c1e77",
+      "tasks.md": "65c5d4ddcc620c3dd02fd005217a3c4ffdc377463608e303bfa23db56b0aca36"
     },
     "last_active_at": null
   }

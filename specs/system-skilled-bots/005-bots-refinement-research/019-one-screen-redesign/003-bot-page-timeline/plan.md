@@ -74,7 +74,6 @@ This packet fixes no reported finding, so the addendum lists the surfaces that r
 | `tests/chat` suite (194 tests) | Pins the chat page | update fixtures, keep send assertions | `cargo test --locked --test chat` |
 | `answer_flow` (46 tests) | Pins answering | not a consumer yet | `cargo test --locked --test answer_flow` |
 | Gallery STATES table | One entry per component state | add the three components | `cargo test --locked --test gallery` |
-| Light sheet chat frames | Boxed light chat | held by `golden_light` | `cargo test --locked --test golden -- golden_light` |
 <!-- /ANCHOR:affected-surfaces -->
 
 
@@ -116,7 +115,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-- **Trigger**: A chat send test fails or a light frame changes inks.
+- **Trigger**: A chat send test fails or a dark frame outside the page changes.
 - **Procedure**: Revert the phase commit; 002's panel keeps working with the old chat pane.
 <!-- /ANCHOR:rollback -->
 

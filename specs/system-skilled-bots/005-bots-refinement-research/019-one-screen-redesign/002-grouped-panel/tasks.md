@@ -23,7 +23,7 @@ contextType: "general"
 | `[P]` | Parallelizable |
 | `[B]` | Blocked |
 
-`C` is `.skilled/skills/system-skilled-bots/runtime/bots-tui`, the crate. `R` is `.skilled/skills/system-skilled-bots/runtime`, the runtime. `L` is `$R/lib`. `B` is `.skilled/bin/bots.cjs`, the CLI. Run every verify command from the worktree root with these set, every `cargo` command from `$C` and every `npx vitest` command from `$R`. The baseline on `7b5485c2759` is `cargo test --locked --no-fail-fast` 1350 passed, 0 failed, 1 ignored, and the runtime `npx vitest run --no-coverage` 1975 passed, both from that commit's message.
+`K` is `.skilled/skills/system-skilled-bots`, the skill. `C` is `$K/runtime/bots-tui`, the crate. `R` is `.skilled/skills/system-skilled-bots/runtime`, the runtime. `L` is `$R/lib`. `B` is `.skilled/bin/bots.cjs`, the CLI. Run every verify command from the worktree root with these set, every `cargo` command from `$C` and every `npx vitest` command from `$R`. The baseline on `7b5485c2759` is `cargo test --locked --no-fail-fast` 1350 passed, 0 failed, 1 ignored, and the runtime `npx vitest run --no-coverage` 1975 passed, both from that commit's message.
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 <!-- /ANCHOR:notation -->
@@ -33,9 +33,21 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the light-sheet frames from main at 80x24, 104x30 and 140x40 for every screen (`$C/tests/golden/light.txt`, `$C/tests/golden.rs`). Verify: `cargo test --locked --test golden -- golden_light` prints 1 passed on the unchanged tree.
+The light theme is removed first, before any panel work, so no later phase builds a light path (parent decision D009). The build order is the list order: T003, then T001 and T013 to T022, then T002. T013 to T022 were added when the operator dropped the light theme on 2026-12-12; T001 changed from recording a light snapshot, which the removal makes moot, to removing the light sheet. Each removal task runs the whole cargo suite before the next starts.
+
+- [ ] T003 Record the baselines in `goal.md` before any removal (`$C`). Verify: `rg -n 'baseline' goal.md` prints the cargo pass count, the vitest pass count and the light sweep's 596 lines.
+- [ ] T001 Remove the light sheet and every light override in `src/style`: the light sheet in `sheet.rs`, `ThemeName::Light` and `Polarity::Light` in `look.rs`, the light pick in `style/mod.rs`, the boxed structure kept only for light, and `style/README.md`'s light passages (`$C/src/style/`). Verify: `rg -n -i 'ThemeName::Light|Polarity::Light|light' $C/src/style | rg -v -i highlight` prints nothing and `cargo test --locked --lib style` prints 0 failed.
+- [ ] T013 Remove the light branches in the components and screens that drew the boxed light look or light inks (`$C/src/components/`, `$C/src/screens/`). Verify: `rg -n -i 'light' $C/src/components $C/src/screens | rg -v -i 'highlight|flight'` prints nothing and `cargo test --locked --test panes` prints 0 failed.
+- [ ] T014 Remove theme switching: the theme list overlay (`components/theme_list.rs`, `ThemeList`, `theme_choices`), its Alt+T key rows and `Action::OpenThemes`, the `Themes` context, and the `theme` and `launch_theme` state fields (`$C/src/components/theme_list.rs`, `$C/src/state/`, `$C/src/keys/shell.rs`, `$C/src/update/overlay.rs`). Verify: `rg -n 'OpenThemes|ThemeList|theme_list|theme_choices|launch_theme' $C/src $C/tests` prints nothing and `cargo test --locked --test render_keys` prints 0 failed.
+- [ ] T015 Ignore an old `--theme light` with a one-line notice: `bots-ui` (`$C/src/lib.rs` parse and usage line) and `bots ui` (`.skilled/bin/bots.cjs` `UI_THEMES`, the help lines and the pass-through) accept `system`, `dark`, `mono` and the old value held in a `REMOVED_THEME` constant; light draws dark and prints `the light theme was removed; drawing dark` once on stderr, and `system` draws dark with no notice. Verify: `cargo test --locked --lib -- removed_theme` prints 0 failed and `npx vitest run --no-coverage tests/cli-ui.vitest.ts` prints 0 failed with the notice case.
+- [ ] T016 Remove terminal background detection used only to pick light: the background colour query, the mode 2031 colour-scheme reports and their redraw (`$C/src/terminal.rs`), the `BOTS_NO_BG_QUERY` switch (`$C/src/main.rs`) and the polarity on `Ground`. A part a dark path still reads stays and is listed with its reader in `implementation-summary.md`. Verify: `rg -n 'BOTS_NO_BG_QUERY|2031|Polarity' $C/src` prints nothing or only the listed lines, and `cargo test --locked --test pty_smoke` prints 0 failed.
+- [ ] T017 Remove light goldens and light-only tests: light frames in `tests/golden/*.txt` and the gallery, light cases in `golden.rs`, `gallery.rs`, `panes.rs`, `chat.rs`, `chat/support.rs`, `render_keys.rs`, `end_to_end.rs`, `pty_smoke.rs`, `src/keys/tests.rs` and the `src/lib.rs` test table, and light cases in the runtime vitest files (`$C/tests/`, `$C/src/`, `$R/tests/`). A test that exists only for light is deleted; a test with one light case loses that case. Verify: `rg -n -i 'light' $C/tests $R/tests | rg -v -i 'highlight|flight|REMOVED_THEME|light theme was removed'` prints nothing, both suites print 0 failed, and the dropped test count is in `implementation-summary.md`.
+- [ ] T018 Remove light pictures: `desktop/92-theme-list-light.png`, `desktop/104-chat-rows-light.png`, the theme-list pictures (`components/desktop/theme-list.png` and the terminal-screen theme-list frames), and their rows in `index.md` and `contact-sheet.html` (`$K/assets/screenshots/`). Verify: `find $K/assets -iname '*light*' ! -iname '*highlight*'` prints nothing and `rg -n -i 'light|theme-list' $K/assets/screenshots | rg -v -i highlight` prints nothing.
+- [ ] T019 Remove light passages from the design files: `DESIGN.md` light sections and colour-table rows, `mockups.md`, `chat-mockups.md`, `design/README.md`, and point `tests/design_md.rs` at the dark table only (`$C/design/`, `$C/tests/design_md.rs`). Verify: `rg -n -i 'light' $C/design | rg -v -i 'highlight|flight'` prints nothing and `cargo test --locked --test design_md` prints 0 failed.
+- [ ] T020 Remove light passages from the crate and skill docs: the crate `README.md`, every `src/*/README.md` and `tests/README.md`, `tests/chat/README.md`, `$K/runtime/README.md`, `$K/runtime/tests/README.md`, `$K/USER-GUIDE.md` (the `--theme light` example included), `$K/skilled-bot-status/references/terminal-screen.md`, `$K/assets/architecture-map.html` and `$K/THIRD-PARTY-NOTICES.md` where it names a light theme. Verify: the T022 sweep prints nothing for these paths.
+- [ ] T021 Remove light passages from the feature catalog and the playbook: `feature-catalog/terminal-screen/terminal-screen.md`; delete `manual-testing-playbook/terminal-screen/themes-and-theme-list.md` and its row in `manual-testing-playbook.md`; rewrite `crisp-panes.md`, `short-and-narrow-terminals.md`, `real-window-look.md`, `claude-code-look.md`, `markdown-and-code-rendering.md` and `conversations/chat-failed-send.md` for the dark page only (`$K/feature-catalog/`, `$K/manual-testing-playbook/`). Verify: `test -e $K/manual-testing-playbook/terminal-screen/themes-and-theme-list.md` exits 1 and the T022 sweep prints nothing for these paths.
+- [ ] T022 Sweep the /bots command docs and their runtime mirrors, then the whole footprint (`.skilled/commands/bots/`, `.opencode/commands/bots/`, `.claude/commands/bots/`). Verify: `rg -n -i 'light' .skilled/skills/system-skilled-bots .skilled/bin/bots.cjs .skilled/commands/bots .opencode/commands/bots .claude/commands/bots --glob '!**/node_modules/**' --glob '!**/target/**' | rg -v -i 'highlight|flight|slightly|loadLight|LIGHT_VERBS|lightListen|light set|light load|REMOVED_THEME|light theme was removed'` prints nothing, and `find $K -iname '*light*' ! -iname '*highlight*' -not -path '*/node_modules/*' -not -path '*/target/*'` prints nothing.
 - [ ] T002 Add the frame-writer guard (`$C/design/write-frames.sh`). Verify: with 11 changed frames and no `BOTS_FRAMES_ACCEPT`, the script exits non-zero and prints `refusing to copy` and the frame names.
-- [ ] T003 Record the baselines in `goal.md` (`$C`). Verify: `rg -n 'baseline' goal.md` prints the cargo pass count.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -57,7 +69,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [ ] T010 Review every changed frame by eye against the one-screen mockup, then re-record (`$C/tests/golden/`). Verify: `BOTS_FRAMES_ACCEPT=1 design/write-frames.sh` exits 0 and the changed frame names are in `implementation-summary.md`.
-- [ ] T011 Check the light snapshot (`$C/tests/golden/light.txt`). Verify: `cargo test --locked --test golden -- golden_light` prints 0 failed, or each changed light frame is listed with its reason and the masked-ink diff is empty.
+- [ ] T011 Re-run the light sweep after the panel work, so no light path came back with it (`$K`, `$C`). Verify: the T022 sweep prints nothing.
 - [ ] T012 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, vitest prints 0 failed, clippy exits 0.
 <!-- /ANCHOR:phase-3 -->
 
@@ -69,7 +81,7 @@ contextType: "general"
 - [ ] All tasks marked `[x]`
 - [ ] No `[B]` blocked tasks remaining
 - [ ] Manual verification passed
-- [ ] `tests/golden/light.txt` exists and `golden_light` passes
+- [ ] The light sweep (T022, AC-003) prints nothing and `bots-ui --theme light` prints the one notice line
 <!-- /ANCHOR:completion -->
 
 ---
@@ -127,7 +139,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 - [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
 - [ ] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed.
 - [ ] CHK-022 [P1] Goldens draw the static working glyph, never a spinner frame. Verify: `rg -c '[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]' $C/tests/golden/*.txt` prints 0 for every file.
-- [ ] CHK-023 [P1] The light frames are unchanged or every change is listed with its reason. Verify: `cargo test --locked --test golden -- golden_light` prints `0 failed`.
+- [ ] CHK-023 [P1] No light theme path is left. Verify: the T022 sweep prints nothing.
 <!-- /ANCHOR:testing -->
 
 ---

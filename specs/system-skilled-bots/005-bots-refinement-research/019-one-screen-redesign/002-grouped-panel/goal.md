@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel"
     last_updated_at: "2026-12-12T18:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
+    recent_action: "Amended D3 for the light theme removal"
     next_safe_action: "Execute against the completion criteria"
     blockers: []
     key_files: []
@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Show every bot exactly once, in the group of its most urgent state, under a one-line header.
+**Objective:** Remove the light theme first, then show every bot exactly once, in the group of its most urgent state, under a one-line header.
 
 ### Decisions
 
@@ -43,7 +43,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | Needs you, Failed and Working open; Scheduled, Done and Idle folded. |
 | D2 | The band and bold name draw only in the focused zone; 16 colours and mono use a reverse-video name, never `❯`. |
-| D3 | The light snapshot from main and the frame-writer guard land before any frame changes. |
+| D3 | The light theme is removed in full before any panel work, and the frame-writer guard lands before any frame changes. An old `--theme light` draws dark with one notice line. |
 | D4 | One rank function orders the panel, the header counts and Alt+N. |
 
 <!-- /ANCHOR:directive -->
@@ -55,7 +55,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [ ] `cargo test --locked --test panes -- panel` prints 0 failed.
-- [ ] `cargo test --locked --test golden` prints 0 failed, `golden_light` included.
+- [ ] `cargo test --locked --test golden` prints 0 failed, and the light sweep in AC-003 prints nothing.
 - [ ] `write-frames.sh` refuses an 11-frame change without `BOTS_FRAMES_ACCEPT=1`.
 - [ ] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
 <!-- /ANCHOR:completion -->
@@ -74,6 +74,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Light removal added | Done | 2026-12-12: the operator dropped the light theme (parent D009); the light snapshot task became the removal, listed first |
 
 ### Deviations and findings
 

@@ -108,7 +108,7 @@
         "source": "derived"
       },
       {
-        "name": "Operator Decisions All",
+        "name": "Operator Decisions",
         "kind": "proper_noun",
         "path": "decision-record.md",
         "source": "derived"
@@ -140,18 +140,18 @@
     ],
     "causal_summary": "The bots terminal screen shows one picture of the operator's bots through four tabs",
     "created_at": "2026-12-12T16:56:00Z",
-    "last_save_at": "2026-12-12T17:08:46.623Z",
+    "last_save_at": "2026-12-12T17:23:50.095Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:cf2a97a84d0659212279961d0c6c81b996b3d6bc35a360094a84980a08afc4cb",
+    "source_fingerprint": "sha256:c977efb907e5b5edccfe497109f54a4053d51c4b36636b4ddb9da3a1797d2d38",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "20b4e62b9865841c51d32fbca574752f7bcb837f898141e85a75d61824d3a319",
-      "decision-record.md": "68372087af2186592845caa7c8c179953c779eb1f4fd176b052264de60f2b6f2"
+      "spec.md": "e01aeaba147c1e3bbdb1c841e96fca87cfd22137096e61444037de8b8a633191",
+      "decision-record.md": "98354cbf55648cbf2ceeb84ffaea2db8669a5f80acafa0c4ae2e6016006c878a"
     },
     "last_active_at": null
   }

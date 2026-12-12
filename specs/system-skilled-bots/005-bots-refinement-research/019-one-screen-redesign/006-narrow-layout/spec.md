@@ -141,7 +141,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Dependency | 005's Panel and Page focus | Tab cannot move between stacked parts | 006 starts after 005's handoff row. |
-| Risk | The light sheet's compact column changes with the shared split | Med | `golden_light` and the listed-change rule from 002. |
+| Risk | The compact column changes with the shared split | Med | The size sweep and the column tests; the light theme is gone since 002, so only dark frames move. |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -177,7 +177,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Dimension | Score | Notes |
 |-----------|-------|-------|
 | Scope | 10/25 | About 600 LOC over about 14 files |
-| Risk | 6/25 | Shared with the light sheet |
+| Risk | 6/25 | Shared split with the compact column |
 | Research | 4/20 | Mockups give the arrangement |
 | **Total** | **20/70** | **Level 2** |
 <!-- /ANCHOR:complexity -->

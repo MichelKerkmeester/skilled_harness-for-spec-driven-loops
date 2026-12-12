@@ -54,7 +54,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [ ] `cargo test --locked --test chat` prints 0 failed.
-- [ ] `cargo test --locked --test golden -- golden_chat golden_light` prints 0 failed.
+- [ ] `cargo test --locked --test golden -- golden_chat` prints 0 failed.
 - [ ] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
 <!-- /ANCHOR:completion -->
 

@@ -42,7 +42,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | The tabbed model is deleted only after the panel, page and card are complete. |
-| D2 | Ctrl+P is the only palette key; digits pick answers. |
+| D2 | Ctrl+P opens the palette everywhere and `/` opens it from the panel and page (never inside a text field); no Ctrl+K palette; digits pick answers. |
 | D3 | Orphaned features live in the palette and help, never in a new tab. |
 | D4 | Tests of removed screens are rewritten, not dropped, when they pin an edge case. |
 

@@ -47,7 +47,7 @@ contextType: "general"
 - [ ] T005 Remove `Tab`, `active_tab`, `DrillOrigin`, `RowFilters` and `state/rows.rs` (`$C/src/ids.rs`, `$C/src/state/mod.rs`). Verify: `rg -c 'Tab::|DrillOrigin|RowFilters' $C/src` prints nothing.
 - [ ] T006 Add the Panel, Page, Composer and Card contexts (`$C/src/state/context.rs`). Verify: `cargo test --locked --lib context` prints 0 failed.
 - [ ] T007 Map Tab and Shift+Tab to `Key::Tab` after the paste-burst check (`$C/src/event.rs`, `$C/src/keys/mod.rs`). Verify: `cargo test --locked --lib event -- tab paste_with_tab` prints 0 failed.
-- [ ] T008 Install the keymap: Ctrl+P only, digits pick, the Esc ladder, a real Enter per row (`$C/src/keys/`). Verify: `cargo test --locked --test render_keys` prints 0 failed and `rg -c 'Alt\+[1-4]' $C/tests/golden/keys.txt` prints 0.
+- [ ] T008 Install the keymap: Ctrl+P opens the palette everywhere, `/` opens it from the panel and page and types in the composer and other text fields, no Ctrl+K palette, digits pick, the Esc ladder, a real Enter per row (`$C/src/keys/`). Verify: `cargo test --locked --test render_keys` prints 0 failed with the `slash` and `ctrl_p` cases, and `rg -c 'Alt\+[1-4]' $C/tests/golden/keys.txt` prints 0.
 - [ ] T009 Add the palette homes and panel filters (`$C/src/state/palette.rs`, `$C/src/update/shell.rs`). Verify: `cargo test --locked --lib palette -- ask answered conversations health settings` prints 0 failed.
 - [ ] T010 Rewrite the mapped tests (`$C/tests/`). Verify: every row of `scratch/test-map.md` names a passing test or a reason, and `cargo test --locked --test panes` prints 0 failed.
 <!-- /ANCHOR:phase-2 -->
@@ -128,7 +128,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 - [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
 - [ ] CHK-021 [P0] The whole Rust and runtime suites pass. Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, and `npx vitest run --no-coverage` prints 0 failed.
 - [ ] CHK-022 [P1] Goldens draw the static working glyph, never a spinner frame. Verify: `rg -c '[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]' $C/tests/golden/*.txt` prints 0 for every file.
-- [ ] CHK-023 [P1] The light frames are unchanged or every change is listed with its reason. Verify: `cargo test --locked --test golden -- golden_light` prints `0 failed`.
+- [ ] CHK-023 [P1] No light theme path came back: 002 removed the light theme (parent D009). Verify: 002's AC-003 sweep prints nothing.
 - [ ] CHK-024 [P1] No coverage lost. Verify: every row of `scratch/test-map.md` names a passing test or a reason.
 <!-- /ANCHOR:testing -->
 
@@ -173,7 +173,7 @@ N/A: this phase fixes no reported finding, so no finding class applies.
 <!-- ANCHOR:arch-verify -->
 ## L3+: Architecture Verification
 
-- [ ] CHK-100 [P0] ADR-001 and ADR-002 are followed. Verify: `plan.md` names both and the key table shows Ctrl+P as the only palette row.
+- [ ] CHK-100 [P0] ADR-001 and ADR-002 are followed. Verify: `plan.md` names both and the key table shows Ctrl+P (every context) and `/` (panel and page only) as the two palette rows and no Ctrl+K palette row.
 - [ ] CHK-101 [P1] All ADRs have status. Verify: `rg -c 'Status\*\*: Accepted' plan.md` prints 2.
 - [ ] CHK-102 [P1] Alternatives documented. Verify: each ADR holds an Alternatives Rejected line.
 <!-- /ANCHOR:arch-verify -->

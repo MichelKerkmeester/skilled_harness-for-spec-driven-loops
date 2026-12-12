@@ -47,7 +47,7 @@ This is **Phase 8** of the one-screen redesign of the bots terminal screen, wher
 **Deliverables**:
 - DESIGN.md section 5 and `tests/design_md.rs` for the one screen
 - READMEs, USER-GUIDE, the terminal-screen reference and the playbook terminal-screen pages
-- Every terminal-screen and component picture retaken headless with `capture.sh --no-window`, the contact sheet and index version bumped
+- Every terminal-screen and component picture retaken headless with `capture.sh --no-window`, the contact sheet and index version bumped; dark only, since 002 removed the light theme and its pictures (parent D009)
 - `design/mockups.md` and `chat-mockups.md` regenerated through the guard; the before and after page
 <!-- /ANCHOR:phase-context -->
 

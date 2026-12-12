@@ -53,7 +53,7 @@ The new view is complete after 004, so this phase deletes the tabbed screens, th
 Context stack over one key table.
 
 ### Key Components
-- **`state/context.rs`**: `stack_of` returns Panel, Page, Composer, Card, Palette, Help, Themes, Health or TooSmall.
+- **`state/context.rs`**: `stack_of` returns Panel, Page, Composer, Card, Palette, Help, Health or TooSmall; the Themes context went with the light theme in 002.
 - **`keys/*`**: One table; the footer, help and palette read it.
 - **`state/palette.rs`**: Commands `ask`, `answered today`, `conversations`, `health`, `settings`; no `filter` row command.
 - **`event.rs`**: `KeyCode::Tab` and `BackTab` to `Key::Tab`, after the paste-burst check.
@@ -97,7 +97,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 |-----------|-------|-------|
 | Unit | Context stack, Esc ladder, palette commands | cargo test --lib |
 | Integration | Every key per context; PTY smoke; end to end | tests/render_keys, tests/pty_smoke, tests/end_to_end |
-| Manual | Tab, Alt+N and Ctrl+P in macOS Terminal and one other terminal | The built screen |
+| Manual | Tab, Alt+N, Ctrl+P and `/` in macOS Terminal and one other terminal | The built screen |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -210,7 +210,7 @@ Setup ──► Implementation ──► Verification
 
 ### ADR-002: Ctrl+P is the only palette key and digits pick answers
 
-**Status**: Accepted
+**Status**: Accepted, amended 2026-12-12 by parent decision D010
 
 **Context**: Ctrl+K deletes to the end of the line while typing, and bare digits for tabs would collide with digit answers on the card.
 
@@ -222,6 +222,8 @@ Setup ──► Implementation ──► Verification
 
 **Alternatives Rejected**:
 - Ctrl+K outside typing only: two palette keys, one of which fails where the operator types.
+
+**Amendment (2026-12-12, parent D010)**: The operator answered "/ opens commands too". Ctrl+P still opens the palette everywhere, and `/` now opens it too while the panel or the page has focus. Inside the message box and any other field that takes text, `/` types a slash. There is still no Ctrl+K palette. The consequence "operators used to `/` must learn Ctrl+P" no longer holds outside text fields; help and the coach line name both keys.
 
 ---
 

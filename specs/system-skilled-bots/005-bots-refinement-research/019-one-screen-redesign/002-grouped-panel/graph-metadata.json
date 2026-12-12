@@ -42,7 +42,8 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      ".skilled/bin/bots.cjs",
+      "tests/README.md"
     ],
     "entities": [
       {
@@ -79,6 +80,12 @@
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "tests/README.md",
         "source": "derived"
       },
       {
@@ -166,6 +173,12 @@
         "source": "derived"
       },
       {
+        "name": "Setup The",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
         "name": "Completion Criteria",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -176,23 +189,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots column ranks bots by attention but draws them as one flat list, and the Activity tab lists one row per run, open item, live run, queued run and cron fire, so one bot shows up several times",
     "created_at": "2026-12-12T16:56:03Z",
-    "last_save_at": "2026-12-12T17:08:53.080Z",
+    "last_save_at": "2026-12-12T17:23:53.414Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,12 +203,12 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:a33dbd043f2651ae9222ba0bf41ceaae0a150301ce4ab8c0381fe2a7faa9cbc2",
+    "source_fingerprint": "sha256:6b14513ca612870d24e192e74de14d710a08fb87971983663ce22ce14eac074a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "90c9a5020ed543f89bc0207bc719ac9c545ccb2c5579ed67318fcea8f1a78f59",
-      "plan.md": "95f86f38e828c9b54a49e5613b047d7ac32287d66d3f74520a7facaad2945e2d",
-      "tasks.md": "958908a4f54ca5a9365cb39f7a7c3f8a55749d53aaecfd657f91e569f15b18f4"
+      "spec.md": "254566794389d3745ec27e352c18eaa55ccab79ec4dcf3fd0b0aa3900d137495",
+      "plan.md": "20ac9f9856d9bf74bd7eb7587204c79de0ec3fc051ebc68ee8db9aabab0b2590",
+      "tasks.md": "6a72a1b7f20005328131a64b4be4e298d356aa5d75df41e778afc41822bf9b3d"
     },
     "last_active_at": null
   }

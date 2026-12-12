@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 2: grouped-panel"
-description: "Draws the grouped bots panel and the header line, and adds the two safeguards that protect the light theme and the approved mockups before any frame changes."
+description: "Removes the light theme first, then draws the grouped bots panel and the header line, and adds the guard that protects the approved mockups before any frame changes."
 trigger_phrases:
   - "grouped panel plan"
 importance_tier: "normal"
@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | cargo test: unit, panes, golden, gallery, architecture |
 
 ### Overview
-The light snapshot and the frame-writer guard land first. Then `attention::rank` grows to six groups, `bot_panel` draws them from `BoardPayload` with folds, the header line replaces the strip, and the sheet gains the reverse-video selected name for the tiers that cannot paint a band.
+The light theme is removed first, item by item: the sheet and its overrides, theme switching, background detection, light frames and tests, pictures and docs, with an old `--theme light` drawing dark behind one notice line. The frame-writer guard follows. Then `attention::rank` grows to six groups, `bot_panel` draws them from `BoardPayload` with folds, the header line replaces the strip, and the sheet gains the reverse-video selected name for the tiers that cannot paint a band.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -36,7 +36,7 @@ The light snapshot and the frame-writer guard land first. Then `attention::rank`
 
 ### Definition of Ready
 - [ ] 001's handoff row is met
-- [ ] The light snapshot is recorded from main before the first code change
+- [ ] The baselines and the light sweep count are recorded before the first code change
 
 ### Definition of Done
 - [ ] Every acceptance row is Met
@@ -72,7 +72,7 @@ This packet fixes no reported finding, so the addendum lists the surfaces that r
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
 | `tests/golden/lists.txt` size sweep | Draws the shell at every size | re-record | `cargo test --locked --test golden` |
-| Light boxed look, `compact_column` | Light sheet's own column | held by the snapshot | `golden_light` |
+| Light sheet, theme list, `--theme light`, light frames, pictures and docs | The light theme | remove | the AC-003 sweep prints nothing |
 | `design/mockups.md` and the packet copy | Byte copy of the approved design | guarded | `write-frames.sh` refusal output |
 | Alt+N order | Reads `attention::rank` | update | `cargo test --locked --test render_keys -- alt_n` |
 <!-- /ANCHOR:affected-surfaces -->
@@ -83,7 +83,7 @@ This packet fixes no reported finding, so the addendum lists the surfaces that r
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-Setup records the light snapshot from main and adds the frame-writer guard. Implementation grows the rank to six groups, draws the panel and the header line, and sets the selection tiers. Verification re-records goldens after an eye review and runs the whole suite.
+Setup records the baselines, removes the light theme item by item and adds the frame-writer guard. Implementation grows the rank to six groups, draws the panel and the header line, and sets the selection tiers. Verification re-records goldens after an eye review and runs the whole suite.
 
 Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Verification phase checkboxes and task state.
 <!-- /ANCHOR:phases -->
@@ -116,8 +116,8 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-- **Trigger**: A light frame changes inks or box structure, or the suite fails.
-- **Procedure**: Revert the phase commit; the light snapshot and the guard can stay, as they only add checks.
+- **Trigger**: A dark frame changes where the light removal should have left it alone, or the suite fails.
+- **Procedure**: Revert the phase commit; the guard can stay, as it only adds a check. The light removal is reverted only with the operator's yes, since D009 asks for it.
 <!-- /ANCHOR:rollback -->
 
 ---
@@ -135,7 +135,7 @@ Setup ──► Implementation ──► Verification
 | Phase | Depends On | Blocks |
 |-------|------------|--------|
 | Setup | 001 landed | Implementation |
-| Implementation | Light snapshot recorded | Verification |
+| Implementation | Light theme removed | Verification |
 | Verification | Implementation | 003-bot-page-timeline |
 <!-- /ANCHOR:phase-deps -->
 

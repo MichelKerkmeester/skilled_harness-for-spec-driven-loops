@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 5: remove-tabs-keymap"
-description: "The tab type, three list screens and their key rows still exist beside the new panel and page, so the screen carries two models of the same bots. This phase deletes the tabs and dead screens, installs the one-screen keymap (Tab focus, Alt+N, Ctrl+P only) and gives the orphaned features homes in help and the palette."
+description: "The tab type, three list screens and their key rows still exist beside the new panel and page, so the screen carries two models of the same bots. This phase deletes the tabs and dead screens, installs the one-screen keymap (Tab focus, Alt+N, Ctrl+P everywhere and `/` from the panel and page) and gives the orphaned features homes in help and the palette."
 trigger_phrases:
   - "remove tabs keymap"
   - "phase 5 remove tabs keymap"
@@ -19,9 +19,9 @@ contextType: "general"
 
 ## EXECUTIVE SUMMARY
 
-The tabbed screen and the one screen now live side by side: 691 `Tab::` references, the Activity, Inbox and Routines screens and about 70 key rows describe a model the operator replaced. This phase deletes them, adds the Panel, Page, Composer and Card contexts with Tab and Shift+Tab to move focus, keeps Ctrl+P as the only palette key, and gives multi-bot asks, the answered history, health and settings a home in the palette. The proof is `rg -c 'Tab::'` printing 0 across the crate with every suite green.
+The tabbed screen and the one screen now live side by side: 691 `Tab::` references, the Activity, Inbox and Routines screens and about 70 key rows describe a model the operator replaced. This phase deletes them, adds the Panel, Page, Composer and Card contexts with Tab and Shift+Tab to move focus, opens the palette with Ctrl+P everywhere and with `/` from the panel and the page, and gives multi-bot asks, the answered history, health and settings a home in the palette. The proof is `rg -c 'Tab::'` printing 0 across the crate with every suite green.
 
-**Key Decisions**: delete the tabs last, after the new view is complete (ADR-001); Ctrl+P is the only palette key and digits pick answers (ADR-002)
+**Key Decisions**: delete the tabs last, after the new view is complete (ADR-001); Ctrl+P everywhere and `/` from the panel and page open the palette, and digits pick answers (ADR-002, amended by parent D010)
 
 **Critical Dependencies**: 004-inline-answer, because the card must answer before the Inbox tab and docked panel can go
 
@@ -59,7 +59,7 @@ This is **Phase 5** of the one-screen redesign of the bots terminal screen, wher
 **Deliverables**:
 - No `Tab` type, no tab strip, no Activity, Inbox or Routines screen, no `detail_block`, `picker_row`, `inbox_row` or docked `overlay_panel` drawing
 - Contexts Panel, Page, Composer, Card; `Key::Tab` with Tab and Shift+Tab toggling focus
-- Ctrl+P the only palette key; digits pick answers; one Esc ladder
+- Ctrl+P opens the palette everywhere and `/` opens it from the panel and page; no Ctrl+K palette; digits pick answers; one Esc ladder
 - Palette homes: `ask @a @b <text>`, `answered today`, `is:answered` and `is:needs` panel filters, `conversations`, health and settings overlays
 <!-- /ANCHOR:phase-context -->
 
@@ -95,7 +95,7 @@ exit=1
 ### In Scope
 - Delete `ids::Tab`, `active_tab`, `tab_bar`, `screens/activity.rs`, `inbox.rs`, `routines.rs`, `body.rs`, `detail_block`, `picker_row`, `inbox_row`, the docked `overlay_panel` drawing, `keys/lists.rs`, `DrillOrigin`, `RowFilters` and `state/rows.rs`.
 - Add the Panel, Page, Composer and Card contexts in `state/context.rs`, and `Key::Tab` with an `event.rs` mapping that leaves paste-burst detection intact.
-- Install the keymap: Tab and Shift+Tab toggle focus, Alt+N next waiting, Alt+J and Alt+K step bots, Ctrl+P the only palette key (no Ctrl+K, `/` types), digits pick answers, one Esc ladder, and a real Enter on every row kind.
+- Install the keymap: Tab and Shift+Tab toggle focus, Alt+N next waiting, Alt+J and Alt+K step bots, Ctrl+P opens the palette everywhere, `/` opens it while the panel or page has focus and types a slash in the message box and any other text field, no Ctrl+K palette, digits pick answers, one Esc ladder, and a real Enter on every row kind.
 - Give the orphaned features homes: palette `ask @a @b <text>`, `answered today`, `conversations`; panel filters `is:answered` and `is:needs`; health and settings as palette overlays; the footer and help follow the focused zone.
 - Rewrite, not delete, the tests that pin edge cases of the removed screens, and regenerate the key table and help.
 
@@ -111,7 +111,7 @@ exit=1
 | `$C/src/ids.rs`, `$C/src/state/mod.rs`, `$C/src/state/rows.rs` | Modify, Delete | No `Tab`, `DrillOrigin`, `RowFilters`; `focus_zone` stays |
 | `$C/src/screens/activity.rs`, `inbox.rs`, `routines.rs`, `body.rs` | Delete | The three list screens and the tab body |
 | `$C/src/components/tab_bar.rs`, `detail_block.rs`, `picker_row.rs`, `inbox_row.rs`, `overlay_panel.rs` | Delete | Parts no screen draws any more |
-| `$C/src/keys/lists.rs`, `shell.rs`, `chat.rs`, `overlay.rs`, `mod.rs`; `$C/src/event.rs` | Delete, Modify | New contexts, `Key::Tab`, Ctrl+P only, the Esc ladder |
+| `$C/src/keys/lists.rs`, `shell.rs`, `chat.rs`, `overlay.rs`, `mod.rs`; `$C/src/event.rs` | Delete, Modify | New contexts, `Key::Tab`, Ctrl+P and `/` palette rows, the Esc ladder |
 | `$C/src/state/context.rs`, `palette.rs`, `help.rs`; `$C/src/update/shell.rs`, `lists.rs`, `mod.rs` | Modify | Contexts, palette homes, panel filters, click routing |
 | `$C/tests/render_keys.rs`, `panes/*.rs`, `pty_smoke.rs`, `end_to_end.rs`, `architecture.rs`, `gallery.rs`, `golden/*.txt` | Modify | Rewritten for the one screen |
 <!-- /ANCHOR:scope -->
@@ -128,7 +128,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-001 | `rg -c 'Tab::'` over `$C/src` and `$C/tests` prints nothing, and the deleted files no longer exist. |
 | REQ-002 | Tab and Shift+Tab toggle focus between the panel and the page, mapped in `event.rs` without breaking paste-burst detection. |
-| REQ-003 | Ctrl+P is the only key that opens the palette in every context; Ctrl+K keeps deleting to the end of the line while typing, and `/` types a slash in the composer. |
+| REQ-003 | Ctrl+P opens the palette in every context, the composer included. `/` opens it while the panel or the page has focus, and types a slash in the composer and any other field that takes text. Ctrl+K opens no palette and keeps deleting to the end of the line while typing (parent D010, amending D005). |
 | REQ-004 | Every feature only a removed tab reached has a home: the answered history (`is:answered`, `answered today`), multi-bot asks (`ask @a @b <text>`), the conversation list (`conversations`), health and settings (palette overlays). |
 
 ### P1 - Required (complete OR user-approved deferral)
@@ -206,7 +206,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |---------|-------------|--------|------------|------------|
 | R-001 | Coverage lost with deleted tests | H | M | REQ-008 mapping table in the summary |
 | R-002 | Tab key breaks paste detection (`paste_burst.rs:46` sees `KeyCode::Tab`) | M | M | A paste test with a tab character in the burst |
-| R-003 | A light frame changes inks with the layout | M | L | `golden_light` and the listed-change rule |
+| R-003 | A light path returns with the deleted tab code | L | L | 002's light sweep (AC-003) prints nothing |
 
 ---
 
@@ -231,7 +231,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 12. OPEN QUESTIONS
 
-- None. Decision 5 settles the palette key; decision 8 settles the homes.
+- None. Decision 5 as amended by D010 (2026-12-12) settles the palette keys; decision 8 settles the homes.
 <!-- /ANCHOR:questions -->
 
 ---

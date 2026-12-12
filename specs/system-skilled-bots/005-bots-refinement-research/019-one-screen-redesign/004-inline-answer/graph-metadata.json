@@ -192,7 +192,7 @@
     ],
     "causal_summary": "An open question is answered in a panel docked over the list, reached by jumping to the Inbox tab, so the operator leaves the bot's page to answer it",
     "created_at": "2026-12-12T16:56:06Z",
-    "last_save_at": "2026-12-12T17:13:58.353Z",
+    "last_save_at": "2026-12-12T17:23:59.962Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,12 +202,12 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:9a3144cd8d42963c4e7ec64589fc0af78e13d246baa950d9e89de4f0faae5993",
+    "source_fingerprint": "sha256:13ee1b419b9bc6118b4ffdcb693afeca34c4fb26876def6f998de2190bdd30ae",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "36a8bb25dcc3fefe48ca805f8c12fe8e2e10b334c38d8a1b4ba1118b0478bd2c",
       "plan.md": "ca432426f27e9cf2bbf67668f1b275a7b9025298f7dbbe271a59386460f3ffe1",
-      "tasks.md": "0f220e013f54ca9b712e05521b21a8e552276482597907733a3a71dc9b003919"
+      "tasks.md": "4d989db0d07bb367e9e03442c5e3ca413183256dc4bf8c76d035287777d22543"
     },
     "last_active_at": null
   }

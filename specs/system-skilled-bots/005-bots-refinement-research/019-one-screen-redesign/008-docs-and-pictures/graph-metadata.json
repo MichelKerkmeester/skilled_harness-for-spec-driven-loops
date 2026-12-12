@@ -194,7 +194,7 @@
     ],
     "causal_summary": "DESIGN.md mentions tabs 18 times, `keys/README.md` documents `SHELLSPLIT` and Alt+1..4, and the 116 desktop and 16 mobile screenshots all show the tabbed screen",
     "created_at": "2026-12-12T16:56:18Z",
-    "last_save_at": "2026-12-12T17:09:15.492Z",
+    "last_save_at": "2026-12-12T17:24:09.800Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,10 +204,10 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:35ec8078cb34c1ed2fd90d751d0de84f5ec3d09f0c47c6beb01c9ad7f7eb1bea",
+    "source_fingerprint": "sha256:192e00d49150fd40f8640d89c02be38fbefc64e695e4b504d4f6cdae4ac4cb89",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0868ae008c150bd377ecea68f3751227d0b8e7669a87e5a55d7c4d7dd746d459",
+      "spec.md": "23b005cfd23ba6916304a2a90b9ce2b93556773bfed82d4599c84eaeaa4329a3",
       "plan.md": "fa2300cfaa4144044d479918a83a38f6d7d0614c680668bba231405b6a5a9c91",
       "tasks.md": "4247efb9013ad250382ab525571ab290bcbf3d2ff2c70c090e99e008be9659ae"
     },

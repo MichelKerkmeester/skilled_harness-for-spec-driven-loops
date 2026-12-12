@@ -53,12 +53,13 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|-----|---------------------|--------------|--------|--------|
 | AC-001 | REQ-001 | Given the finished tree, When `rg -c 'Tab::' $C/src $C/tests` runs, Then it prints nothing | T012 output | Unmet | - |
 | AC-002 | REQ-002 | Given the panel focused, When Tab is pressed, Then the page has focus; When a paste holds a tab, Then it is pasted, not a focus move | `cargo test --locked --lib event -- tab paste_with_tab` | Unmet | - |
-| AC-003 | REQ-003 | Given the composer, When Ctrl+P is pressed, Then the palette opens; When Ctrl+K is pressed, Then the line is cut to the end | `cargo test --locked --test render_keys -- ctrl_p ctrl_k` | Unmet | - |
+| AC-003 | REQ-003 | Given the composer, When Ctrl+P is pressed, Then the palette opens; When Ctrl+K is pressed, Then the line is cut to the end and no palette opens | `cargo test --locked --test render_keys -- ctrl_p ctrl_k` | Unmet | - |
 | AC-004 | REQ-004 | Given the palette, When `answered today`, `ask @a @b hi`, `conversations`, `health` or `settings` runs, Then each reaches its home | `cargo test --locked --lib palette` | Unmet | - |
 | AC-005 | REQ-005 | Given a card, When a digit is pressed, Then that answer is picked and nothing else switches | `cargo test --locked --test render_keys -- digits` | Unmet | - |
 | AC-006 | REQ-006 | Given typing on an armed card with a filter on, When Esc is pressed four times, Then typing, arming, the filter and page focus undo in that order and the screen stays open | `cargo test --locked --lib keys -- esc_ladder` | Unmet | - |
 | AC-007 | REQ-007 | Given each zone, When the footer draws, Then it names that zone's keys and each row's Enter | `cargo test --locked --test render_keys -- footer_follows_focus` | Unmet | - |
 | AC-008 | REQ-008 | Given the test map, When the phase closes, Then every removed test names its rewrite or its reason | `scratch/test-map.md` reviewed; the summary lists it | Unmet | - |
+| AC-009 | REQ-003 | Given the panel or the page focused, When `/` is pressed, Then the palette opens; Given the composer or another text field, When `/` is pressed, Then a slash is typed and no palette opens | `cargo test --locked --test render_keys -- slash` prints 0 failed with one case per zone and one per text field | Unmet | - |
 
 ### Status values
 

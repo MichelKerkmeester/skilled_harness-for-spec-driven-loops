@@ -32,7 +32,7 @@ _memory:
 <!-- ANCHOR:operator-decisions -->
 ## Operator Decisions
 
-The decisions of the first pass and the reopened scope are recorded in `implementation-summary.md`'s Key Decisions. The rows below are the operator's choices for the phase-1 Orca look, built as `7b5485c2759`. The citation relink that followed as `f7e7277393a` was a path fix, not an operator decision, and is carried by T035.
+The decisions of the first pass and the reopened scope are recorded in `implementation-summary.md`'s Key Decisions. Its "change the dark page only" row, which kept the light theme's boxed look, was amended on 2026-12-12: decision D009 in `specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/decision-record.md` removes the light theme. The rows below are the operator's choices for the phase-1 Orca look, built as `7b5485c2759`. The citation relink that followed as `f7e7277393a` was a path fix, not an operator decision, and is carried by T035.
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|

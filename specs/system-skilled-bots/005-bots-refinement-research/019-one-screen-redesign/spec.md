@@ -74,7 +74,7 @@ One screen: every bot once on the left in the group of its most urgent state, an
 - The stacked layout under 100 columns, the CLI short help and aliases, the four /bots:* commands re-pointed, and the docs and pictures retaken.
 
 ### Out of Scope
-- A new colour or look: the Orca-style dark sheet from 013 stays, and the light theme keeps its inks and boxed structure.
+- A new colour or look: the Orca-style dark sheet from 013 stays. The light theme is removed, not restyled (decision D009, which amends D007).
 - Removing any old CLI verb: they stay as aliases.
 - Merging /bots:run and /bots:schedule.
 
@@ -84,8 +84,9 @@ One screen: every bot once on the left in the group of its most urgent state, an
 |-----------|-------------|-------|-------------|
 | `.skilled/bin/bots.cjs`, `runtime/lib/board.ts`, `runtime/lib/timeline.ts` | Modify, Create | 001, 007 | The two reads, then short help, aliases and bare `bots` |
 | `runtime/bots-tui/src/state/`, `screens/`, `components/` | Modify, Create, Delete | 002 to 006 | Panel, page, card, keymap, stacked layout |
-| `runtime/bots-tui/tests/` and `tests/golden/` | Modify, Create | 002 to 006 | Light snapshot, rewritten key and pane tests, re-recorded frames |
+| `runtime/bots-tui/tests/` and `tests/golden/` | Modify, Create, Delete | 002 to 006 | Light frames and light-only tests removed in 002, rewritten key and pane tests, re-recorded frames |
 | `runtime/bots-tui/design/write-frames.sh` | Modify | 002 | The frame-writer guard |
+| `runtime/bots-tui/src/style/`, theme list, `--theme`, light pictures and light passages in every bots doc | Modify, Delete | 002 | The light theme removed first, before any new screen work (D009) |
 | `.skilled/commands/bots/`, `mode-registry.json`, `hub-router.json`, routing fixtures | Modify | 007 | Commands and routing re-pointed |
 | `runtime/bots-tui/design/DESIGN.md`, READMEs, USER-GUIDE, `assets/screenshots/` | Modify, Create | 008 | Docs and pictures for the one screen |
 <!-- /ANCHOR:scope -->
@@ -100,10 +101,10 @@ One screen: every bot once on the left in the group of its most urgent state, an
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-runtime-reads/ | `bots list` and `bots show <bot>`, answered items readable, the timeline joined on item id, the payload contract bump plan | Pending |
-| 2 | 002-grouped-panel/ | The grouped panel and header line in place of the bots column, Activity list and tab strip; reverse-video selection at low colour; the light snapshot and frame-writer guard | Pending |
+| 2 | 002-grouped-panel/ | The grouped panel and header line in place of the bots column, Activity list and tab strip; reverse-video selection at low colour; the light theme removed first, and the frame-writer guard | Pending |
 | 3 | 003-bot-page-timeline/ | The bot page as one timeline: schedule line, messages, run events, read-only cards, composer | Pending |
 | 4 | 004-inline-answer/ | Answering on the card: first Enter arms the least-granting answer, second sends, receipt, Alt+N | Pending |
-| 5 | 005-remove-tabs-keymap/ | Tabs and dead screens removed, Tab focus, Ctrl+P only, palette and help homes for orphaned features | Pending |
+| 5 | 005-remove-tabs-keymap/ | Tabs and dead screens removed, Tab focus, Ctrl+P everywhere and `/` from the panel and page, palette and help homes for orphaned features | Pending |
 | 6 | 006-narrow-layout/ | The stacked layout under 100 columns and its height rules | Pending |
 | 7 | 007-cli-commands/ | Short help, aliases with stderr notices, bare `bots`, `bots setup channel`, contract 2, the four /bots:* commands and routing | Pending |
 | 8 | 008-docs-and-pictures/ | DESIGN.md, READMEs, headless pictures with `--no-window`, mockups and a before and after page | Pending |
@@ -121,7 +122,7 @@ One screen: every bot once on the left in the group of its most urgent state, an
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
 | 001-runtime-reads | 002-grouped-panel | `bots list --json` and `bots show <bot> --json` work and the four old reads keep their bytes | The 001 acceptance rows are Met and both suites report 0 failed |
-| 002-grouped-panel | 003-bot-page-timeline | The panel draws each bot once; `tests/golden/light.txt` and the frame-writer guard exist | `golden_light` passes and `write-frames.sh` refuses an 11-frame change |
+| 002-grouped-panel | 003-bot-page-timeline | The panel draws each bot once; no light theme path is left and the frame-writer guard exists | 002's light sweep (AC-003) prints nothing and `write-frames.sh` refuses an 11-frame change |
 | 003-bot-page-timeline | 004-inline-answer | The page draws one timeline from `bots show` and chat sends are unchanged | `cargo test --locked --test chat` prints 0 failed |
 | 004-inline-answer | 005-remove-tabs-keymap | The card answers with two presses and all 46 answer_flow tests pass on it | `cargo test --locked --test answer_flow` prints at least 46 passed |
 | 005-remove-tabs-keymap | 006-narrow-layout | No `Tab::` reference is left and the key table holds no tab row | `rg -c 'Tab::'` prints nothing and every suite passes |
@@ -134,7 +135,7 @@ One screen: every bot once on the left in the group of its most urgent state, an
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- Does the one-screen layout apply to the light theme too? Decision 7 keeps the light theme's look, and removing the tabs changes every screen's structure. Default taken in the plan: the layout changes for both themes, the light inks and boxed structure never do, and each child lists every light frame it changes with its reason against the snapshot recorded from main in 002. The operator confirms or overrides this before 002 starts.
+- Answered 2026-12-12: the question of whether the one-screen layout applies to the light theme is moot. The operator dropped the light theme (D009, amending D007), so 002 removes it first and no later phase builds a light path.
 - How many past runs can one bot's timeline show? UNKNOWN until 001 reads the activity snapshot depth in `runtime/lib/status-index.ts`; 001 names the fallback to run records if the depth is under 20 runs.
 <!-- /ANCHOR:questions -->
 
