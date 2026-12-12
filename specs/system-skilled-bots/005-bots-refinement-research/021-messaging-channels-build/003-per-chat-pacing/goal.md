@@ -81,7 +81,8 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
-| Gate narrowed to D1's wording | An earlier entry blocks only while in flight (sending, or claimed by another live drain) or in back-off (queued and not due). An untried, due entry holds nothing, so a one-key drain (`bots channel send`) is not held behind an entry it never touches. The existing approval test `answers only a delivered prompt` depends on that. |
+| Gate after review | Any earlier entry of a chat that is still queued or sending holds the chat, except an entry the drain's hook held this pass. A one-key drain (`bots channel send`) takes the earlier open entries of its chat too, so a manual send never overtakes a head whose back-off ran out. The first build let an untried due entry pass, which the review showed lets a send overtake an expired back-off. The approval test `answers only a delivered prompt` now queues its delivered prompt first, because it used a one-key drain only to leave the other prompt undelivered. |
 | Pacing scope | The pacer spaces every post one transport instance makes to a chat, so it covers both the chunks of one entry and the next entry drained in the same pass. It is in memory, so two processes are not spaced against each other. |
-| WhatsApp code | `131056` is read from the body's numeric `error.code`; this overlaps the sibling offline-classification build, recorded as a seam. |
+| WhatsApp code | After merging the offline-classification build, its classifier is the single mapping for `131056` (`pair-rate-limited`); this build's duplicate constant and branch were dropped. |
+| Claim age | A claim older than `CLAIM_MAX_AGE_MS` (15 minutes) counts as stale, so a sending head whose drain died and whose process id was reused is ended `unknown` and releases its chat. |
 <!-- /ANCHOR:log -->

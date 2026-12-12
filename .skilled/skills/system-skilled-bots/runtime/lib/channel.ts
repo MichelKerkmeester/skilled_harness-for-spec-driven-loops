@@ -247,8 +247,9 @@ export function createChatPacer(
       const previous = lastSlot.get(chatId);
       const at = clock.now().getTime();
       const slot = previous === undefined ? at : Math.max(at, previous + interval);
-      if (slot > at) await clock.sleep(slot - at);
+      // The slot is taken before the sleep, so a second wait that starts during this one queues behind it rather than sharing it.
       lastSlot.set(chatId, slot);
+      if (slot > at) await clock.sleep(slot - at);
     },
   };
 }

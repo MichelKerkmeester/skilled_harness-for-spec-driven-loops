@@ -4439,6 +4439,48 @@ describe('chunk spacing', () => {
     expect(gaps(groupPosts)).toEqual([3000]);
   });
 
+  it('spaces an edit after a post to the same chat', async () => {
+    const world = temporaryStateRoot();
+    storeSecret(world.stateRoot, IDENTITY, 'telegram', 'test-telegram-token-pacing-2');
+    const clock = pacedClock();
+    const wire = recordedFetch(
+      {
+        sendMessage: { body: fixture('telegram-send-message.json') },
+        editMessageText: { body: { ok: true, result: { message_id: 601 } } },
+      },
+      clock.onCall,
+    );
+    const transport = createTelegramTransport({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: world.checkoutRoot,
+      secretName: 'telegram',
+      env: world.env,
+      resolveEnv: world.env,
+      fetch: wire.fetch,
+      sleep: clock.sleep,
+      now: clock.now,
+      log: () => {},
+    });
+
+    const posted = await transport.send({ kind: 'text', idempotencyKey: 'pace-tg-edit1', conversationId: '81234567', text: 'Which channel?', itemId: null, choices: null });
+    expect(posted.ok).toBe(true);
+    const edited = await transport.send({
+      kind: 'edit',
+      idempotencyKey: 'pace-tg-edit2',
+      conversationId: '81234567',
+      text: 'Which channel?',
+      itemId: null,
+      choices: null,
+      editMessageId: '601',
+      editSuffix: 'Answered merge by ada from the terminal.',
+      editForm: 'text',
+    });
+    expect(edited.ok).toBe(true);
+    expect(wire.calls.map((call) => call.method)).toEqual(['sendMessage', 'editMessageText']);
+    expect(gaps(clock.posts)).toEqual([1000]);
+  });
+
   it('spaces the chunks of one Slack message by the channel interval', async () => {
     const world = temporaryStateRoot();
     storeSlackTokens(world.stateRoot, IDENTITY);

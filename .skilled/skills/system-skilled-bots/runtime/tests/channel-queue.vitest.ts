@@ -20,6 +20,7 @@ import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import {
   BACKOFF_MS,
   chatTarget,
+  CLAIM_MAX_AGE_MS,
   drainQueue,
   enqueueChannel,
   failDeliveredEntry,
@@ -641,7 +642,7 @@ describe('per-chat order in the drain', () => {
     for (const key of [a1, a2, a3]) expect(entryOf(world, key).state).toBe('delivered');
   });
 
-  it('holds a chat behind a head of line another live drain is sending, and lets an untried earlier entry pass a one-key drain', async () => {
+  it('holds a chat behind a head of line another live drain is sending, and sends an untried earlier entry first in a one-key drain', async () => {
     const world = botWorld();
     const [head, later, untried, wanted] = ['e', 'f', 'g', 'h'].map((letter) => `send-${letter.repeat(32)}`);
     queueAt(world, head, 'telegram', '81234567', 0);
@@ -652,13 +653,69 @@ describe('per-chat order in the drain', () => {
     writeFileSync(join(queueFolder(world.stateRoot, IDENTITY), `${head}.claim`), `${JSON.stringify({ pid: process.pid, at: new Date(START).toISOString() }, null, 2)}\n`);
 
     const fake = fakeTransport();
-    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: later, now: new Date(START + 10) });
+    const held = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: later, now: new Date(START + 10) });
     expect(entryOf(world, later).state).toBe('queued');
+    expect(held.lines).toContainEqual({ key: later, channel: 'telegram', state: 'queued', note: `waits for ${head} in its chat` });
 
-    // An earlier entry that was never tried is neither in flight nor in back-off, so it holds nothing.
+    // A one-key drain tries the earlier entry of its chat first, so the wanted message never overtakes it.
     await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: wanted, now: new Date(START + 10) });
-    expect(sentKeys(fake)).toEqual([wanted]);
-    expect(entryOf(world, untried).state).toBe('queued');
+    expect(sentKeys(fake)).toEqual([untried, wanted]);
+    expect(entryOf(world, untried).state).toBe('delivered');
+    expect(entryOf(world, wanted).state).toBe('delivered');
+  });
+
+  it('never lets a manual send overtake a head of line whose back-off ran out', async () => {
+    const world = botWorld();
+    const [head, manual] = ['m', 'n'].map((letter) => `send-${letter.repeat(32)}`);
+    queueAt(world, head, 'telegram', '81234567', 0);
+    const fake = fakeTransport({ sends: [err({ kind: 'rate-limited', retryable: true })] });
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + 10) });
+    expect(entryOf(world, head)).toMatchObject({ state: 'queued', attempts: 1 });
+
+    // While the head is still in back-off, the manual send stays queued behind it.
+    queueAt(world, manual, 'telegram', '81234567', 20);
+    const early = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: manual, now: new Date(START + 30) });
+    expect(sentKeys(fake)).toEqual([head]);
+    expect(early.lines).toContainEqual({ key: manual, channel: 'telegram', state: 'queued', note: `waits for ${head} in its chat` });
+
+    // Once the head's wait ran out, the manual send's drain sends the head first, then the manual message.
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, only: manual, now: new Date(START + 10 + BACKOFF_MS[1]) });
+    expect(sentKeys(fake)).toEqual([head, head, manual]);
+    expect(entryOf(world, head).state).toBe('delivered');
+    expect(entryOf(world, manual).state).toBe('delivered');
+  });
+
+  it('releases a chat whose head of line has a sending claim past the age limit, as unknown and never resent', async () => {
+    const world = botWorld();
+    const [head, later] = ['o', 'p'].map((letter) => `send-${letter.repeat(32)}`);
+    queueAt(world, head, 'telegram', '81234567', 0);
+    queueAt(world, later, 'telegram', '81234567', 1);
+    writeStateFile(queueEntryFile(world.stateRoot, IDENTITY, head), { ...entryOf(world, head), state: 'sending', attempts: 1 });
+    // The claim names a live process, as a reused process id would, but it is older than any send can run.
+    writeFileSync(join(queueFolder(world.stateRoot, IDENTITY), `${head}.claim`), `${JSON.stringify({ pid: process.pid, at: new Date(START).toISOString() }, null, 2)}\n`);
+
+    const fake = fakeTransport();
+    const fresh = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + CLAIM_MAX_AGE_MS) });
+    expect(entryOf(world, head).state).toBe('sending');
+    expect(fresh.lines).toContainEqual({ key: later, channel: 'telegram', state: 'queued', note: `waits for ${head} in its chat` });
+
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + CLAIM_MAX_AGE_MS + 1) });
+    expect(entryOf(world, head).state).toBe('unknown');
+    expect(report.unknown.map((entry) => entry.idempotencyKey)).toEqual([head]);
+    expect(sentKeys(fake)).toEqual([later]);
+    expect(entryOf(world, later).state).toBe('delivered');
+  });
+
+  it('tries an entry whose next attempt time does not parse rather than holding its chat', async () => {
+    const world = botWorld();
+    const [head, later] = ['q', 'r'].map((letter) => `send-${letter.repeat(32)}`);
+    queueAt(world, head, 'telegram', '81234567', 0);
+    queueAt(world, later, 'telegram', '81234567', 1);
+    writeStateFile(queueEntryFile(world.stateRoot, IDENTITY, head), { ...entryOf(world, head), nextAttemptAt: 'not a time' });
+
+    const fake = fakeTransport();
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: fake }, now: new Date(START + 10) });
+    expect(sentKeys(fake)).toEqual([head, later]);
   });
 
   it('keeps a backed-off first message as the thread parent of its run', async () => {
