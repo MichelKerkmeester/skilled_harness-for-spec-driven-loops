@@ -781,6 +781,40 @@ function grantBot(id: string, options: string[] = []): string {
   return `---\nid: ${id}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nEmail the weekly notes when they are ready.\nSTUB:decide=Email the weekly notes to the team?\n${options.map((option) => `STUB:option=${option}\n`).join('')}`;
 }
 
+describe('a standing grant and the injection warnings of the request', () => {
+  /** A queued run of a granted bot whose request carries the given warnings, and the item it parked. */
+  async function grantedRun(severity: 'high' | 'medium' | null) {
+    const world = botWorld();
+    writeBot(world, 'grant-send', grantBot('grant-send'));
+    approveBots(world);
+    const kind = classifyAction('Email the weekly notes to the team?');
+    if (!kind.ok) throw new Error(kind.reason);
+    const granted = writeStandingGrant(world.stateRoot, IDENTITY, { botId: 'grant-send', kind: kind.value, grantedBy: 'ada', hours: 1 });
+    if (!granted.ok) throw new Error(granted.reason);
+    const warnings = severity === null ? {} : { injectionWarnings: [{ rule: severity === 'high' ? 'override-instructions' : 'role-hijack', severity }] };
+    const outcome = await runBot(world.input('grant-send', { request: { kind: 'queued', requestId: 'rq-flag', source: 'test', firedSlot: null, prompt: '', ...warnings } }));
+    if (outcome.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${outcome.kind}`);
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.itemId);
+    if (!item.ok) throw new Error(item.reason);
+    const events = readFileSync(record(world, outcome).evidence.observabilityStream as string, 'utf8');
+    return { item: item.value, events };
+  }
+
+  it('asks the operator when the request tripped a high injection rule, though a live grant covers the kind', async () => {
+    const { item, events } = await grantedRun('high');
+    expect(item.answer).toBeNull();
+    expect(events).toContain('injection-warning-high');
+  }, 60_000);
+
+  it('lets the grant answer when the request tripped only a medium rule or none', async () => {
+    for (const severity of ['medium', null] as const) {
+      const { item, events } = await grantedRun(severity);
+      expect(item.answer, String(severity)).toMatchObject({ text: 'approve', by: 'ada' });
+      expect(events).not.toContain('injection-warning-high');
+    }
+  }, 120_000);
+});
+
 describe('IO-31 a live standing grant answers a parked question', () => {
   it('settles the question approve by the granting operator and queues its resume', async () => {
     const world = botWorld();
@@ -1324,6 +1358,38 @@ describe('memory in a run', () => {
     expect(failed.kind).toBe('failed');
     expect(listNeedsYouItems(failedWorld.stateRoot, IDENTITY).items).toEqual([]);
   });
+
+  it('memory proposal: a full memory raises no item and records memory-full', async () => {
+    const world = botWorld();
+    const own = botMemoryFile(world.stateRoot, IDENTITY, 'manual-ok');
+    if (!own.ok) throw new Error(own.reason);
+    for (let index = 0; index < 60; index += 1) expect(appendMemoryEntry(own.value, memoryEntry(`f${index}`)).ok).toBe(true);
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers ISO dates.\n') }));
+    expect(outcome.kind).toBe('completed');
+    expect(listNeedsYouItems(world.stateRoot, IDENTITY).items).toEqual([]);
+    const rec = record(world, outcome);
+    expect(rec.postRunCauses).toMatchObject([{ cause: 'memory-proposal-full' }]);
+    expect(readFileSync(rec.evidence.observabilityStream as string, 'utf8')).toContain('"reason":"memory-full"');
+  }, 60_000);
+
+  it('memory proposal: a fact already stored or already proposed raises no second item', async () => {
+    const world = botWorld();
+    expect(appendMemoryEntry(sharedMemoryFile(world.stateRoot), memoryEntry('the sales sheet is Q3')).ok).toBe(true);
+    const stored = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] general The sales sheet is Q3\n') }));
+    expect(stored.kind).toBe('completed');
+    expect(listNeedsYouItems(world.stateRoot, IDENTITY).items).toEqual([]);
+    expect(readFileSync(record(world, stored).evidence.observabilityStream as string, 'utf8')).toContain('"reason":"fact-stored"');
+
+    const first = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers ISO dates.\n') }));
+    const again = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers  ISO dates.\n') }));
+    expect([first.kind, again.kind]).toEqual(['completed', 'completed']);
+    const items = listNeedsYouItems(world.stateRoot, IDENTITY).items;
+    expect(items).toHaveLength(1);
+    expect(items[0]?.item.runId).toBe(first.runId);
+    expect(readFileSync(record(world, again).evidence.observabilityStream as string, 'utf8')).toContain('"reason":"fact-proposed"');
+    // A skipped proposal is no fault of the run, so it leaves no post-run cause behind.
+    expect(record(world, again).postRunCauses).toEqual([]);
+  }, 120_000);
 
   it('remember type', async () => {
     const world = botWorld();

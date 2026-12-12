@@ -35,8 +35,8 @@ contextType: "implementation"
 
 The failed reasons are listed before the table is written, so no reason falls through to the default retry unseen.
 
-- [ ] T001 Link every gitignored `node_modules` folder under `.skilled/` from the checkout into this worktree, then record the suite baselines in `goal.md` section 4 before any change (`$P/goal.md`). Verify: `npx vitest run --no-coverage` prints its pass count, and `rg -n 'baseline' $P/goal.md` prints that count.
-- [ ] T002 List every failed reason dispatch and the runner can return, with file and line, in `$P/scratch/failed-reasons.md` (`$L/dispatch.ts`, `$L/runner.ts`). Verify: `rg -c 'maxDurationReached|timeout' $P/scratch/failed-reasons.md` prints a number above 1.
+- [x] T001 Link every gitignored `node_modules` folder under `.skilled/` from the checkout into this worktree, then record the suite baselines in `goal.md` section 4 before any change (`$P/goal.md`). Verify: `npx vitest run --no-coverage` prints its pass count, and `rg -n 'baseline' $P/goal.md` prints that count. Evidence: six missing `node_modules` links added; baseline on `0b276ed2397` was 3 failed, 1997 passed (2000), all three load timeouts, recorded in goal.md section 4.
+- [x] T002 List every failed reason dispatch and the runner can return, with file and line, in `$P/scratch/failed-reasons.md` (`$L/dispatch.ts`, `$L/runner.ts`). Verify: `rg -c 'maxDurationReached|timeout' $P/scratch/failed-reasons.md` prints a number above 1. Evidence: `scratch/failed-reasons.md` lists 19 reasons with file and line.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -44,12 +44,12 @@ The failed reasons are listed before the table is written, so no reason falls th
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write the table-driven `routeOutcome` test with one row per listed reason (`$R/tests/request-queue.vitest.ts`). Verify: `npx vitest run --no-coverage tests/request-queue.vitest.ts -t 'routeOutcome'` fails on the maxDurationReached row before the next task.
-- [ ] T004 Route `maxDurationReached` to quarantine (`$L/request-drain.ts`). Verify: `npx vitest run --no-coverage tests/request-queue.vitest.ts -t 'routeOutcome'` prints 0 failed.
-- [ ] T005 Add the timeout retry opt-in, default off, and document it in the template (`$L/definition.ts`, `$K/assets/bot-template.txt`, `$L/request-drain.ts`). Verify: `npx vitest run --no-coverage tests/request-queue.vitest.ts tests/definition.vitest.ts` prints 0 failed with a timeout row for each setting.
-- [ ] T006 Skip grants for a request with a `high` injection warning (`$L/runner.ts`). Verify: `npx vitest run --no-coverage tests/runner.vitest.ts -t 'injection'` prints 0 failed with a granted kind that asks.
-- [ ] T007 Check memory room and duplicates before raising a memory-proposal item (`$L/runner.ts`, `$L/memory.ts`). Verify: `npx vitest run --no-coverage tests/runner.vitest.ts -t 'memory proposal'` prints 0 failed with a full-memory case and a repeated-fact case that raise no item.
-- [ ] T008 Print the drifted files and record `approval-renewed-over-drift` on a manual run (`$L/approval.ts`, `$L/runner.ts`, `$B`). Verify: `npx vitest run --no-coverage tests/approval.vitest.ts tests/cli-run.vitest.ts -t drift` prints 0 failed.
+- [x] T003 Write the table-driven `routeOutcome` test with one row per listed reason (`$R/tests/request-queue.vitest.ts`). Verify: `npx vitest run --no-coverage tests/request-queue.vitest.ts -t 'routeOutcome'` fails on the maxDurationReached row before the next task. Evidence: before the fix the table failed 3 rows (maxDurationReached twice, timeout without opt-in), 24 passed.
+- [x] T004 Route `maxDurationReached` to quarantine (`$L/request-drain.ts`). Verify: `npx vitest run --no-coverage tests/request-queue.vitest.ts -t 'routeOutcome'` prints 0 failed. Evidence: `-t routeOutcome` printed 28 passed, 0 failed.
+- [x] T005 Add the timeout retry opt-in, default off, and document it in the template (`$L/definition.ts`, `$K/assets/bot-template.txt`, `$L/request-drain.ts`). Verify: `npx vitest run --no-coverage tests/request-queue.vitest.ts tests/definition.vitest.ts` prints 0 failed with a timeout row for each setting. Evidence: `tests/request-queue.vitest.ts tests/definition.vitest.ts` printed 76 passed before the drain test was added; the drain test then passed with the routeOutcome set (28 passed).
+- [x] T006 Skip grants for a request with a `high` injection warning (`$L/runner.ts`). Verify: `npx vitest run --no-coverage tests/runner.vitest.ts -t 'injection'` prints 0 failed with a granted kind that asks. Evidence: `-t injection` printed 2 passed; with the guard switched off the high-warning case failed.
+- [x] T007 Check memory room and duplicates before raising a memory-proposal item (`$L/runner.ts`, `$L/memory.ts`). Verify: `npx vitest run --no-coverage tests/runner.vitest.ts -t 'memory proposal'` prints 0 failed with a full-memory case and a repeated-fact case that raise no item. Evidence: `-t 'memory proposal'` printed 2 passed; with the check switched off both failed. `memory.ts` needed no change: the runner reuses `checkMemoryAppend`.
+- [x] T008 Print the drifted files and record `approval-renewed-over-drift` on a manual run (`$L/approval.ts`, `$L/runner.ts`, `$B`). Verify: `npx vitest run --no-coverage tests/approval.vitest.ts tests/cli-run.vitest.ts -t drift` prints 0 failed. Evidence: `tests/approval.vitest.ts tests/cli-run.vitest.ts -t drift` printed 3 passed.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -57,11 +57,11 @@ The failed reasons are listed before the table is written, so no reason falls th
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T009 Run the checker over the shipped recipes and this repository's bots (`$K/scripts/bot-check.cjs`). Verify: `node $K/scripts/bot-check.cjs .` prints no failure that was not in the baseline.
-- [ ] T010 Run the whole gates for the suites this phase touches (`$R`). Verify: `npx vitest run --no-coverage` prints 0 failed and `npm run typecheck` exits 0.
-- [ ] T011 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing.
-- [ ] T012 Write `implementation-summary.md` in the shape of `.skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md`, naming every changed file and the commands that proved it (`$P/implementation-summary.md`). Verify: `rg -c '0 failed' $P/implementation-summary.md` prints a number above 0.
-- [ ] T013 Validate this phase folder (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict --quiet` prints `RESULT: PASSED`.
+- [x] T009 Run the checker over the shipped recipes and this repository's bots (`$K/scripts/bot-check.cjs`). Verify: `node $K/scripts/bot-check.cjs .` prints no failure that was not in the baseline. Evidence: `bot-check.cjs .` exits 2 on `definitions-missing` before and after (this repository has no `bots/` folder); the template filled with `retry_timeout: true` checks clean (exit 0, 0 FAIL), and the recipe gate passes in the full suite.
+- [x] T010 Run the whole gates for the suites this phase touches (`$R`). Verify: `npx vitest run --no-coverage` prints 0 failed and `npm run typecheck` exits 0. Evidence: final run 2036 passed, 0 failed, exit 0; `npm run typecheck` exit 0.
+- [x] T011 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing. Evidence: every row Met.
+- [x] T012 Write `implementation-summary.md` in the shape of `.skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md`, naming every changed file and the commands that proved it (`$P/implementation-summary.md`). Verify: `rg -c '0 failed' $P/implementation-summary.md` prints a number above 0. Evidence: implementation-summary.md written.
+- [x] T013 Validate this phase folder (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict --quiet` prints `RESULT: PASSED`. Evidence: validate.sh --strict printed RESULT: PASSED.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -69,10 +69,10 @@ The failed reasons are listed before the table is written, so no reason falls th
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] The routeOutcome table routes maxDurationReached to quarantine and the runtime suite prints 0 failed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
+- [x] The routeOutcome table routes maxDurationReached to quarantine and the runtime suite prints 0 failed
 <!-- /ANCHOR:completion -->
 
 ---

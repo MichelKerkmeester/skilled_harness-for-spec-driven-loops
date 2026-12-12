@@ -49,7 +49,7 @@ import {
 import { classifyAction, clipAction, declaredKinds, grantKinds, mentionedKinds, wordKind } from './action-kind.js';
 import { resolveActor } from './actor.js';
 import { decideApproval } from './approval-ladder.js';
-import { approveDefinition, checkApproval, digestOf } from './approval.js';
+import { approveDefinition, checkApproval, digestOf, driftedFiles } from './approval.js';
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
 import { definitionPath, parseDefinition, readAgentsFile } from './definition.js';
@@ -82,8 +82,8 @@ import {
 import { resolveIdentity } from './identity.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
-import { botMemoryFile, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
+import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
+import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { readRepoConfig } from './repo-config.js';
@@ -270,6 +270,8 @@ export interface RunBotInput {
   namingScript?: string;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
   senders?: DeliverySenders;
+  /** Told the files a manual run approves anew because they changed since the last approval. Called only when some did. */
+  onApprovalOverDrift?: (files: string[]) => void;
 }
 
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
@@ -491,6 +493,42 @@ function buildRecord(
     ...(seed.noUpdate === true ? { noUpdate: true } : {}),
     ...(seed.harnessSession !== undefined && seed.harnessSession !== null ? { harnessSession: seed.harnessSession } : {}),
   };
+}
+
+/**
+ * Why a remembered fact raises no review item, or null when it may. Memory with no room for the
+ * fact would make the operator review what confirm refuses, and a fact already stored, in the
+ * shared file or the bot's own, or already waiting in an open proposal of the same bot, would ask
+ * twice. A file that cannot be read blocks nothing, so the item is raised as before.
+ */
+function memoryProposalBlock(
+  stateRoot: string,
+  identity: string,
+  botId: string,
+  runId: string,
+  type: MemoryType,
+  fact: string,
+): { reason: 'memory-full' | 'fact-stored' | 'fact-proposed'; detail: string | null } | null {
+  const own = botMemoryFile(stateRoot, identity, botId);
+  if (!own.ok) return null;
+  const wanted = fact.toLowerCase();
+  const same = (text: string | null | undefined): boolean => typeof text === 'string' && collapseText(text).toLowerCase() === wanted;
+  try {
+    for (const path of [sharedMemoryFile(stateRoot), own.value]) {
+      if (readMemoryFile(path).entries.some((entry) => same(entry.text))) return { reason: 'fact-stored', detail: null };
+    }
+    const waiting = listNeedsYouItems(stateRoot, identity).items.some(
+      ({ item, state }) => state === 'open' && item.kind === 'memory-proposal' && item.proposalBotId === botId && same(item.proposalFact),
+    );
+    if (waiting) return { reason: 'fact-proposed', detail: null };
+    // The entry is the one confirm would append, so the room check here is the one confirm runs.
+    const draft = { type, date: new Date().toISOString().slice(0, 10), actor: 'unknown', source: `bot:${botId} (run ${runId})`, text: fact, runId };
+    const room = checkMemoryAppend(own.value, draft, { botId });
+    if (!room.ok && room.reason === 'memory-full') return { reason: 'memory-full', detail: room.detail ?? null };
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 function observe(seed: RecordSeed, event: string, status: string, extra: Record<string, unknown> = {}): void {
@@ -1270,6 +1308,14 @@ async function runSeeded(
 
   if (request.kind === 'manual') {
     try {
+      // A manual run still approves a drifted definition, but never unseen: the operator is told
+      // which files changed and the run's evidence keeps it, since an edited precheck or
+      // personality would otherwise ride the approval silently.
+      const drifted = driftedFiles(approval);
+      if (drifted.length > 0) {
+        observe(seed, 'approval-renewed-over-drift', 'running', { detail: drifted.join(', ') });
+        input.onApprovalOverDrift?.(drifted);
+      }
       approveDefinition({ ...approval, by: 'manual-run' });
     } catch (error: unknown) {
       // The manual run itself needs no approval; an unattended run left unapproved refuses visibly.
@@ -1886,7 +1932,11 @@ async function runSeeded(
         const named = mentionedKinds(signal.question);
         // Every kind the bot declared must be the granted kind too, so a second token cannot ask for another action.
         const declaredOnly = declaredKinds(signal.question).every((declared) => declared === classified.value);
+        // Request text that tripped a high injection rule may be what steered the run to this action, so
+        // no standing grant answers for it and the operator is asked. The scan still refuses nothing.
+        const flagged = (seed.injectionWarnings ?? []).some((warning) => warning.severity === 'high');
         const checked =
+          !flagged &&
           (signal.options === null || signal.options.length === 0) &&
           wordKind(signal.question) === classified.value &&
           named.length === 1 &&
@@ -1895,6 +1945,7 @@ async function runSeeded(
           grantKinds(signal.question).includes(classified.value)
             ? checkStandingGrant(context.stateRoot, context.identity, input.botId, classified.value, created)
             : { decision: decideApproval({ kind: classified.value }), grant: null };
+        if (flagged) observe(seed, 'standing-grant', 'skipped', { reason: 'injection-warning-high' });
         // A chat-started run names its conversation on the item, so the resumed answer is appended where the person asked.
         const conversationId = request.kind === 'queued' || request.kind === 'resume' ? request.conversationId ?? null : null;
         // The chat and the message it answers travel on the item too, so its resume answers that chat and only while that message stands.
@@ -2020,6 +2071,7 @@ async function runSeeded(
     const remember = result.kind === 'completed' && answer !== null ? parseRememberMarker(answer) : { kind: 'none' as const };
     if (remember.kind === 'remember') {
       const fact = collapseText(remember.fact);
+      let skippedProposal: string | null = null;
       if (!(MEMORY_TYPES as readonly string[]).includes(remember.type) || fact === '') {
         // The type is never guessed, because a guessed type is a wrong fact about where the fact came from.
         postRunCauses.push({ cause: 'remember-type-invalid', names: [], detail: null });
@@ -2028,8 +2080,15 @@ async function runSeeded(
         postRunCauses.push({ cause: 'remember-fact-too-long', names: [], detail: String(fact.length) });
       } else {
         const match = findSecretLiteral(fact, known);
+        const blocked = match === null ? memoryProposalBlock(context.stateRoot, context.identity, input.botId, runId, remember.type as MemoryType, fact) : null;
         if (match !== null) {
           postRunCauses.push({ cause: 'memory-proposal-secret', names: [match.name], detail: null });
+        } else if (blocked !== null) {
+          // Confirm would refuse a fact memory has no room for, and a repeated fact is already known or
+          // already waits, so no review item is raised and the reason is kept where status reads it.
+          skippedProposal = blocked.reason;
+          observe(seed, 'memory-proposal', 'skipped', { reason: blocked.reason });
+          if (blocked.reason === 'memory-full') postRunCauses.push({ cause: 'memory-proposal-full', names: [], detail: blocked.detail });
         } else {
           const created = new Date();
           const question = `Remember this fact for ${input.botId}: ${fact}`;
@@ -2071,7 +2130,8 @@ async function runSeeded(
           }
         }
       }
-      observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
+      if (skippedProposal !== null) observe(seed, 'remember', 'skipped', { reason: skippedProposal });
+      else observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
     }
     if (tree !== null && seed.evidence.worktree && exit.needsYouItemId !== null) {
       // The answer resumes this run in this same tree, so the tree waits with the item.

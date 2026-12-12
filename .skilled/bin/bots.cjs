@@ -4282,6 +4282,8 @@ async function main(argv) {
       resolveEnv,
       actor: parsed.options.as === undefined ? undefined : parsed.options.as.trim(),
       ...(request ? { request } : {}),
+      // A run typed by hand approves what it runs, so the operator sees what changed before trusting it again.
+      onApprovalOverDrift: (files) => process.stderr.write(`bots: ${parsed.id} approved over drift: ${files.join(', ')} changed since the last approval\n`),
     });
     const line = describeOutcome(parsed.id, outcome);
     (outcome.kind === 'completed' || outcome.kind === 'awaiting-decision' ? process.stdout : process.stderr).write(`${line}\n`);

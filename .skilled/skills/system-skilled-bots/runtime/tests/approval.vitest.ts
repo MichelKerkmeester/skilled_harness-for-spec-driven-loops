@@ -12,6 +12,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { approveDefinition, digestOf, driftedFiles } from '../lib/approval.js';
 import { runBot } from '../lib/runner.js';
 import { writeItem } from './queue-support.js';
 import { botWorld, IDENTITY, stubRunCount, writeBot } from './runner-support.js';
@@ -85,4 +86,19 @@ describe('unattended runs use only an approved definition', () => {
     }
     expect(stubRunCount(world)).toBe(1);
   }, 60_000);
+});
+
+describe('drifted files', () => {
+  it('names each file that changed since the approval, and none for a bot never approved', () => {
+    const world = botWorld();
+    const path = join(world.checkoutRoot, 'bots', 'manual-ok', 'BOT.md');
+    const input = () => ({ stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: world.checkoutRoot, botId: 'manual-ok', definitionDigest: digestOf(readFileSync(path)) });
+    expect(driftedFiles(input())).toEqual([]);
+
+    approveDefinition({ ...input(), by: 'enable' });
+    expect(driftedFiles(input())).toEqual([]);
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Also delete the notes.\n`);
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, defaultIsolation: 'shared' });
+    expect(driftedFiles(input())).toEqual(['bots/manual-ok/BOT.md', 'bots/config.json']);
+  });
 });

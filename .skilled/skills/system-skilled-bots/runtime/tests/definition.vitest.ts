@@ -56,6 +56,7 @@ describe('worked shapes', () => {
       memory: true,
       cursor: false,
       recovery: false,
+      retryTimeout: false,
       skills: [],
       delivery: { mode: 'targets', targets: [], onFailure: null },
       posture: { isolation: null, sandbox: null, secrets: null, apps: null },
@@ -184,6 +185,31 @@ describe('author template', () => {
     const text = readFileSync(TEMPLATE, 'utf8').replace(/\n# ?/g, ' ');
     expect(text).toContain('one start, several cron starts or one cron start beside one event start');
     expect(text).not.toContain('its one start');
+  });
+});
+
+describe('retry_timeout key', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+
+  it('reads true and is false when absent', () => {
+    const on = parseDefinition(bot('retry_timeout: true'));
+    if (!on.ok) throw new Error(on.reason);
+    expect(on.value.retryTimeout).toBe(true);
+    const absent = parseDefinition(bot());
+    if (!absent.ok) throw new Error(absent.reason);
+    expect(absent.value.retryTimeout).toBe(false);
+  });
+
+  it('refuses a value other than true or false', () => {
+    expect(parseDefinition(bot('retry_timeout: yes please'))).toMatchObject({ ok: false, reason: 'retry_timeout-invalid' });
+  });
+
+  it('is documented in the template, commented out so the default stays off', () => {
+    const text = readFileSync(TEMPLATE, 'utf8');
+    expect(text).toContain('# retry_timeout: true');
+    const filled = parseDefinition(text.replace('id: <your-bot-id>', 'id: example-bot').replace('# retry_timeout: true', 'retry_timeout: true'));
+    if (!filled.ok) throw new Error(filled.reason);
+    expect(filled.value.retryTimeout).toBe(true);
   });
 });
 

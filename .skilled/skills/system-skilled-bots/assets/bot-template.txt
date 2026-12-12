@@ -64,6 +64,10 @@ precheck: null
 # Default: false. true runs a request again when the drain that started its run died, at most twice a day, and tells
 # the run it recovers the interrupted one so it checks what already happened before it acts.
 # recovery: true
+# Default: false. A queued run that hits its executor timeout is quarantined, since it may have edited files before
+# it stopped. true runs it again within the request's three attempts. A run that used its whole maxDurationMinutes
+# budget is never run again, whatever this says.
+# retry_timeout: true
 # Spec folder bound before dispatch. Default: none.
 spec_folder: null
 version: 1.0.0.0

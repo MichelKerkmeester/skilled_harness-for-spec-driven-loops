@@ -18,7 +18,8 @@
       "drain grants and review items plan",
       "drain grants and review items tasks",
       "drain grants and review items acceptance criteria",
-      "drain grants and review items goal"
+      "drain grants and review items goal",
+      "drain grants and review items summary"
     ],
     "key_topics": [
       "drain",
@@ -35,14 +36,21 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts",
       ".skilled/bin/bots.cjs",
+      "scratch/failed-reasons.md",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
     ],
     "entities": [
@@ -77,9 +85,51 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "request-drain.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+        "source": "derived"
+      },
+      {
+        "name": "definition.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bot-template.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "approval.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "failed-reasons.md",
+        "kind": "doc",
+        "path": "scratch/failed-reasons.md",
         "source": "derived"
       },
       {
@@ -147,53 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow Dispatch",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`NORETRYFAILURES` in `request-drain.ts` holds four reasons, and every other `failed` reason returns `retry`, so a run that ended on `maxDurationReached` (dispatch.ts line 1053) is dispatched again within the three-attempt bound, often after it edited files",
     "created_at": "2026-12-12T19:15:41Z",
-    "last_save_at": "2026-12-12T19:36:59.480Z",
+    "last_save_at": "2026-12-12T21:17:15.621Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +209,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:54462dbf5cbc1176609a21fe495f3d1cd02485deb9bdb2fd4d0d67b3811011d6",
+    "source_fingerprint": "sha256:c7cd362882e63c14357da71000dc84fffce035c4e5633e21700cbbb185da83f6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "03fcc5af5fbde842b89c0d16045b522dc8b29b4d6b226006ce93a3c612d28e82",
+      "spec.md": "ea2dab947b2dbed0f46011e7069e52278db5046cd872533e05d8b089945c3c98",
       "plan.md": "e5091d40d61db11100a768173042147513684aaf33ea1ba71a0bad471503c5d2",
-      "tasks.md": "debe30ed9a785f4a8e8fdc5cf34c43273d216e124af2bc3ae5202e8ce4d5db4c"
+      "tasks.md": "e591c53bd533283e1917363b285bf2c4f2ed33719f54ea8674a29e5c11a3844f",
+      "implementation-summary.md": "6f79ecd69e66a5f3e6e06e1e5e1d1f1aa6854afcc8f0d31dff7c373bfa258cd5"
     },
     "last_active_at": null
   }
