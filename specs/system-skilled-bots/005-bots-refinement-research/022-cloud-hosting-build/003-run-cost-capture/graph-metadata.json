@@ -18,7 +18,9 @@
       "run cost capture plan",
       "run cost capture tasks",
       "run cost capture acceptance criteria",
-      "run cost capture goal"
+      "run cost capture goal",
+      "run cost capture summary",
+      "costSource executor tokens unreported"
     ],
     "key_topics": [
       "run",
@@ -35,13 +37,20 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/bin/bots.cjs"
     ],
     "entities": [
@@ -73,6 +82,48 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-cost.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-cost.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
         "source": "derived"
       },
       {
@@ -146,53 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The runner writes `costUsd: null` and `costSource: null` for every executor kind, because no kind reports its spend to the runner yet",
     "created_at": "2026-12-12T19:16:18Z",
-    "last_save_at": "2026-12-12T19:37:48.917Z",
+    "last_save_at": "2026-12-12T23:37:21.017Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +209,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7c8d40b517387be936fef2717f614f0a4389ccf2e837380b8da8e8f63bbe3936",
+    "source_fingerprint": "sha256:e9292ea618430a7ecf2627ddad5c07506cd7acb48a5c2eec48a688c7e1ed4528",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4cfeafa20c742798c5330a25aa8fc734340a9c398bf61b8a8882666563088bec",
+      "spec.md": "38f7d565e0c01a1f27c4fa3462e407bb3b87be6dd6364756d569bba27bce5730",
       "plan.md": "8e83dfc7327f5249fee59b316b63b142d5db9c93f42c263be8c4196f63c9b51b",
-      "tasks.md": "b7576a868e4d8bb2188596e522fd87ab9c6e43fefdf4a88e362d4d69edbcbd0c"
+      "tasks.md": "50ec4d658730675e599bc2a109d47092de14130cc36a30f7f09a5cd19bfb825f",
+      "implementation-summary.md": "d5323b214bb59b313f29c88eb68ee71ebf26432f779556751158b546c2acb74a"
     },
     "last_active_at": null
   }

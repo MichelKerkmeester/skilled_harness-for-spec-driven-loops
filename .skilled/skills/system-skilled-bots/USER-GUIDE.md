@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.83.0
+version: 1.2.84.0
 ---
 
 # Skilled Bots User Guide
@@ -859,6 +859,8 @@ bots runs
 ```
 
 The seven fields are the dispatch instant, the repository, the bot, the run, the exit reason, the duration and the cost. A duration that was not measured prints `duration -` and a cost that was not measured prints `cost -`, never `0`. A measured cost prints `cost $<n>`.
+
+The run record keeps where its cost came from in `budget.measured.costSource`. `executor` is a dollar figure the executor printed itself: Claude Code's `total_cost_usd` or the summed step costs of OpenCode. `tokens@<date>` is a cost priced from the token counts a Codex or DeepSeek Harness JSON stream printed, at the list prices read on that date. That figure is what the same tokens would cost on the API, even for a run billed to a subscription. The cost stays null with a reason when it is not known: `unreported` for output with no usage figure, such as the plain text of Cursor, Devin, pi, Vibe or a Codex run without its JSON stream, `unpriced:<model>` for tokens of a model the price table does not list, and `parse-error` for a stream with a line that did not read. A run that never started a child keeps both fields null. No cost caps a run yet.
 
 `bots runs --json` prints `{version: 1, runs: [...], skipped: [...]}`. Each run carries `identity`, `botId`, `runId`, `dispatchedAt`, `exitReason`, `exitClass`, `durationMinutes` and `costUsd`.
 

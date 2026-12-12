@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-003"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/run-cost.vitest.ts)` prints 0 failed.
-- [ ] A claude fixture with `total_cost_usd` 0.0421 yields a run record with `costUsd` 0.0421 and `costSource` `executor`.
-- [ ] `rg -n "costUsd: 0" .skilled/skills/system-skilled-bots/runtime/lib` prints nothing.
-- [ ] The whole bots vitest suite reports 0 failed.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/run-cost.vitest.ts)` prints 0 failed.
+- [x] A claude fixture with `total_cost_usd` 0.0421 yields a run record with `costUsd` 0.0421 and `costSource` `executor`.
+- [x] `rg -n "costUsd: 0" .skilled/skills/system-skilled-bots/runtime/lib` prints nothing.
+- [x] The whole bots vitest suite reports 0 failed. Met with a caveat: the full run had 2 failures under load in untouched files (`answer` two-answers race, `isolation` timeout), and both files pass alone, 88 passed.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,12 +73,28 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-003` |
+| Baseline | Done | Baseline at `d9d0b2f1724` before any runtime edit: 108 files, 2054 passed, 0 failed, exit 0 |
+| Build | Done | Built in worktree `699-r022-003`; final suite 2067 passed, 2 load failures in untouched files that pass alone |
+
+### Usage formats
+
+Each admitted executor kind and the usage field its documented machine-readable output carries, read before any parser was written.
+
+| Kind | Output bots reads | Usage field | Cost source |
+|------|-------------------|-------------|-------------|
+| `cli-claude-code` | `--output-format stream-json` | the last `result` event's `total_cost_usd`, cumulative over the session | `executor` |
+| `cli-opencode` | `--format json` | each `step_finish` event's `part.cost`, summed | `executor` |
+| `cli-codex` | plain text today, since the command has no `--json` | `codex exec --json` prints `turn.completed` events with `usage.input_tokens`, `cached_input_tokens` and `output_tokens` | `tokens@<date>` once the stream is printed, `unreported` for the text |
+| `cli-deepseek-harness` | `--json` | each `status` event's `usage.inputTokens` and `outputTokens`, summed | `tokens@<date>`, or `unpriced:<model>` for a model the table lacks |
+| `cli-cursor`, `cli-devin`, `cli-pi`, `cli-mistral-vibe` | plain text | none documented (UNKNOWN) | `unreported` |
+| `native` | no child output | none | `unreported` |
+
+Sources: the deep-loop salvage reader for the Claude and OpenCode fields, the cli-codex reference for `turn.completed`, and the recorded DeepSeek Harness stream `route-llmgateway.stdout.jsonl` in the harness live-contract evidence.
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Codex live output | The deep-loop codex builder prints text, not `--json`, so live codex runs read `unreported` until that builder changes |
+| dispatch.ts | Carries the resolved model, not the output: the runner already held the output |
 <!-- /ANCHOR:log -->

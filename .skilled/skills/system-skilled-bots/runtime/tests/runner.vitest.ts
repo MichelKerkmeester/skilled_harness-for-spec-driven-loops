@@ -315,6 +315,57 @@ describe('manual run, happy path', () => {
   });
 });
 
+describe('run cost on the record', () => {
+  const COST_FIXTURES = join(import.meta.dirname, 'fixtures', 'run-cost');
+
+  /** A child that prints a recorded usage stream and an answer, with the model its builder would resolve. */
+  function printStream(fixtureName: string, model: string | null, answerEvent: string): CommandBuilder {
+    const text = `${answerEvent}\n${readFileSync(join(COST_FIXTURES, fixtureName), 'utf8')}`;
+    return () => ({
+      command: process.execPath,
+      // The trailing `--` keeps a session flag the runner appends for this kind out of node's own options.
+      args: ['-e', `process.stdout.write(${JSON.stringify(text)})`, '--'],
+      ...(model !== null ? { effectiveConfig: { model } } : {}),
+    });
+  }
+
+  it('records the cost a claude run reported, and bots runs prints it', async () => {
+    const world = botWorld();
+    writeBot(world, 'cc-cost', '---\nid: cc-cost\ntrigger: {kind: manual}\nruntime: {kind: cli-claude-code}\nisolation: shared\nsandbox: read-only\n---\nTidy the notes.\n');
+    const answer = JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'All tidy.' }] } });
+    const outcome = await runBot(world.input('cc-cost', { buildCommand: printStream('claude-stream.jsonl', 'claude-opus-5-5', answer) }));
+    expect(outcome.kind).toBe('completed');
+    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0421, costSource: 'executor' });
+    const runs = runCli(world, ['runs']);
+    expect(runs.status).toBe(0);
+    expect(runs.stdout).toContain('cost $0.0421');
+  });
+
+  it('prices a codex run at the model its builder resolved', async () => {
+    const world = botWorld();
+    const answer = JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text: 'All tidy.' } });
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: printStream('codex-exec.jsonl', 'gpt-6-sol', answer) }));
+    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0456, costSource: 'tokens@2026-12-12' });
+  });
+
+  it('keeps an unknown cost null with its reason, never zero', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('All tidy.\n') }));
+    expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: null, costSource: 'unreported' });
+  });
+
+  it('still reads a record written before costs were captured, and prints cost - for it', () => {
+    const world = botWorld();
+    const old = writeRecord(world.stateRoot, { identity: IDENTITY, botId: 'manual-ok', runId: '20261101T120000Z-00000000', dispatchedAt: '2026-11-01T12:00:00.000Z', repositoryPath: world.checkoutRoot });
+    expect(old.budget.measured).toMatchObject({ costUsd: null, costSource: null });
+    const read = readRunRecord(world.stateRoot, IDENTITY, '20261101T120000Z-00000000');
+    expect(read.ok).toBe(true);
+    const runs = runCli(world, ['runs']);
+    expect(runs.status).toBe(0);
+    expect(runs.stdout.trim().split('\n').at(-1)?.endsWith('\tcost -')).toBe(true);
+  });
+});
+
 describe('refusals before dispatch', () => {
   it('refuses disabled, paused, failing and silent prechecks with a record each and no dispatch', async () => {
     const world = botWorld();
