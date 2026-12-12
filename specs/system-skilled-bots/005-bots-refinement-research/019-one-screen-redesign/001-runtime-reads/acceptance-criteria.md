@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads"
     last_updated_at: "2026-12-12T18:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion Met with its evidence"
+    next_safe_action: "Commit the phase"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-001"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 001-runtime-reads
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the fixture repo, When `node $B list --json` runs, Then each bot id appears once and its group follows the precedence | `node $B list --json --repo <fixture> \| jq -r '.rows[].id' \| sort \| uniq -d` prints nothing; the board vitest case passes | Unmet | - |
-| AC-002 | REQ-002 | Given a bot with a chat-origin question, When `node $B show <bot> --json` runs, Then the question appears as one `item` entry | `npx vitest run tests/timeline.vitest.ts` prints 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given an answered item, When `show --answered` or `inbox --json --all --with status` runs, Then the answer is printed and the exit is 0 | The T008 command prints exit 0 with an `answer` key | Unmet | - |
-| AC-004 | REQ-004 | Given the saved old outputs, When the four old reads run again, Then each prints the same bytes | T011: four `diff` runs exit 0 | Unmet | - |
-| AC-005 | REQ-005 | Given documents with and without `answer`, When the crate parses them, Then both parse | `cargo test --locked --lib model` prints 0 failed | Unmet | - |
-| AC-006 | REQ-006 | Given the new verbs, When the drift test runs, Then usage and `VERB_SPECS` agree | `npx vitest run` prints 0 failed, the drift test included | Unmet | - |
+| AC-001 | REQ-001 | Given the fixture repo, When `node $B list --json` runs, Then each bot id appears once and its group follows the precedence | `node $B list --json --repo <fixture> \| jq -r '.rows[].id' \| sort \| uniq -d` prints nothing; the board vitest case passes. Observed: `list --json` on the fixture world: 15 rows, 0 duplicate ids; `board.vitest.ts` precedence cases pass | Met | - |
+| AC-002 | REQ-002 | Given a bot with a chat-origin question, When `node $B show <bot> --json` runs, Then the question appears as one `item` entry | `npx vitest run tests/timeline.vitest.ts` prints 0 failed. Observed: `timeline.vitest.ts` dedup case passes, 0 failed | Met | - |
+| AC-003 | REQ-003 | Given an answered item, When `show --answered` or `inbox --json --all --with status` runs, Then the answer is printed and the exit is 0 | The T008 command prints exit 0 with an `answer` key. Observed: `inbox --json --all --with status` exit 0 with an `answer` key; `show --answered` case passes | Met | - |
+| AC-004 | REQ-004 | Given the saved old outputs, When the four old reads run again, Then each prints the same bytes | T011: four `diff` runs exit 0. Observed: four `diff` runs against `scratch/before/` exit 0 | Met | - |
+| AC-005 | REQ-005 | Given documents with and without `answer`, When the crate parses them, Then both parse | `cargo test --locked --lib model` prints 0 failed. Observed: `cargo test --locked --lib model` 17 passed, 0 failed | Met | - |
+| AC-006 | REQ-006 | Given the new verbs, When the drift test runs, Then usage and `VERB_SPECS` agree | `npx vitest run` prints 0 failed, the drift test included. Observed: `command-assets.vitest.ts` passes with `list` and `show` recorded; whole vitest 1990 passed | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every row is Met with evidence observed from the final state on 2026-12-12.
 <!-- /ANCHOR:closure -->

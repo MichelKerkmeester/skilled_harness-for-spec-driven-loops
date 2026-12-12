@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P0 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -195,7 +195,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- How deep is the activity snapshot per bot? UNKNOWN until T002 reads `lib/status-index.ts`; the edge case above names the fallback.
+- How deep is the activity snapshot per bot? Answered: `lib/status-index.ts` keeps no per-bot cap, and retention keeps 1000 run rows per identity shared by its bots, so `show` shows up to its 200-run cap and the run-record fallback is not needed.
 <!-- /ANCHOR:questions -->
 
 ---

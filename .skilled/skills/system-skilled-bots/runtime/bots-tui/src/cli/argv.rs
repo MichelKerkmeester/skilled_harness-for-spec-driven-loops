@@ -92,6 +92,32 @@ impl Program {
         argv
     }
 
+    /// The argv of the board read, every bot of the checkout once.
+    pub fn list_argv(&self) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("list".to_string());
+        argv.push("--json".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv
+    }
+
+    /// The argv of one bot's timeline read, with the answered questions when asked. The `--` ends
+    /// the options, so a bot id is never read as a flag.
+    pub fn show_argv(&self, bot: &BotId, answered: bool) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("show".to_string());
+        argv.push("--json".to_string());
+        if answered {
+            argv.push("--answered".to_string());
+        }
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
+        argv.push(bot.0.clone());
+        argv
+    }
+
     /// The argv of the chat transcript read. The `--` ends the options, so a bot id is never read as a flag.
     pub fn chat_transcript_argv(&self, bot: &BotId) -> Vec<String> {
         let mut argv = self.leading.clone();

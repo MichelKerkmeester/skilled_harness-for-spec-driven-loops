@@ -80,7 +80,7 @@ const OWNERS: Record<string, readonly string[]> = {
 };
 
 /** The verbs no route runs: the CLI or the screen owns them, so no asset may claim one. */
-const CLI_ONLY = ['secret', 'runs', 'setup', 'ui', 'intake'];
+const CLI_ONLY = ['secret', 'runs', 'setup', 'ui', 'intake', 'list', 'show'];
 
 /**
  * The options a route leaves to its operator, each with the reason.

@@ -44,8 +44,16 @@ const USAGE = [
   '  enable <id>    lift a disable; for an installed schedule, recheck it and let it fire',
   '  pause <id>     hold a bot\'s runs after the lease until resumed',
   '  resume <id>    lift a pause (not the resume of a parked run)',
+  '  list [--json] [--state <group>]',
+  '                 every bot of this repository once, in its most urgent group: needs_you,',
+  '                 failed, working, scheduled, done or idle, with its schedule, next fire',
+  '                 and open questions; --state keeps one group, read-only',
+  '  show <bot> [--json] [--answered]',
+  '                 one bot\'s timeline, oldest first: its schedule, messages, runs and',
+  '                 open questions, the newest 200 runs at most; --answered adds the',
+  '                 answered questions with their answers, read-only',
   '  inbox [--json] [--all]',
-  '  inbox --json --with <status,activity,routines>',
+  '  inbox --json [--all] --with <status,activity,routines>',
   '                 list open and expired needs-you items, each with the kind of',
   '                 action it approves, the rung that made the bot ask and the',
   '                 scope granted; --all adds the answered ones, --json prints one document',
@@ -217,7 +225,7 @@ const USAGE = [
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'light', 'mono'];
@@ -232,6 +240,9 @@ const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired
 const STATUS_OPTIONS = ['rebuild', 'json', 'all', 'unregister'];
 // The reads --with may name, in the order the screen draws them.
 const WITH_NAMES = ['status', 'activity', 'routines'];
+// The groups bots list places a bot in, most urgent first, mirroring BOARD_GROUPS in the runtime's
+// board module. The list is repeated here because the --state refusal runs before the runtime loads.
+const BOARD_GROUPS = ['needs_you', 'failed', 'working', 'scheduled', 'done', 'idle'];
 const REMEMBER_OPTIONS = ['bot', 'type', 'as', 'list', 'json', 'forget'];
 // The transports a channel verb can name, mirroring CONFIGURED_CHANNELS in the runtime's channel
 // module. The list is repeated here because these refusals run before the runtime loads.
@@ -299,10 +310,12 @@ const VERB_SPECS = {
   workflow: { ids: 1, options: ['json'] },
   ui: { ids: 0, options: ['ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'theme', 'download', 'nerd-font', 'terminal'] },
   setup: { ids: 0, options: ['check', 'remove', 'json'] },
+  list: { ids: 0, options: ['json', 'state'] },
+  show: { ids: 1, options: ['json', 'answered'] },
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -428,7 +441,6 @@ function checkRemember(parsed) {
 function checkWith(parsed) {
   const { options } = parsed;
   if (options.json !== true) return '--with needs --json';
-  if (options.all === true) return '--with takes no --all';
   const names = options.with.split(',');
   if (names.some((name) => name === '')) return '--with needs at least one name';
   const unknown = names.find((name) => !WITH_NAMES.includes(name));
@@ -758,6 +770,9 @@ function parseArgs(argv) {
     if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
     return { verb, id: undefined, args: ids.slice(0, 1), options };
   }
+  if (verb === 'list' && options.state !== undefined && !BOARD_GROUPS.includes(options.state)) {
+    return { error: `--state takes ${BOARD_GROUPS.join(', ')}` };
+  }
   if (spec.ids === 1 && !ids[0]) return { error: `${verb} needs a bot id` };
   if (spec.ids === 0 && ids.length > 0) return { error: `${verb} takes no id` };
   if (ids.length > spec.ids) return { error: `unexpected argument: ${ids[spec.ids]}` };
@@ -838,6 +853,8 @@ const LIGHT_VERBS = new Map([
   ['runs', []],
   ['routines', []],
   ['inbox', [['needsYou', 'needs-you']]],
+  ['list', [['needsYou', 'needs-you']]],
+  ['show', [['needsYou', 'needs-you'], ['conversation', 'conversation']]],
 ]);
 
 // The same shape loadRuntime answers, filled from the modules a read verb uses. `runner` is the
@@ -3139,32 +3156,151 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
   return 0;
 }
 
+// The machine form of a read verb, keeping only the options that say where to read.
+function jsonPart(parsed) {
+  const options = { json: true };
+  if (parsed.options.repo !== undefined) options.repo = parsed.options.repo;
+  if (parsed.options['skilled-tree'] !== undefined) options['skilled-tree'] = parsed.options['skilled-tree'];
+  return { ...parsed, options };
+}
+
+// Run one read verb into memory, so its bytes, its exit code and its stderr can be kept or folded.
+// A verb that throws is reported the way the entry point reports one.
+async function captureRead(verb) {
+  let stdout = '';
+  let stderr = '';
+  const io = {
+    stdout: { write: (text) => { stdout += text; return true; } },
+    stderr: { write: (text) => { stderr += text; return true; } },
+  };
+  let code;
+  try {
+    code = await verb(io);
+  } catch (error) {
+    code = 1;
+    stderr += `bots: ${error instanceof Error ? error.message : String(error)}\n`;
+  }
+  return { code, stdout, stderr };
+}
+
+// The document a captured read printed, or null when it failed. Its stderr is passed on either way,
+// so a note such as an unreadable item still reaches the operator.
+function capturedDocument(read) {
+  process.stderr.write(read.stderr);
+  if (read.code !== 0) return null;
+  try {
+    return JSON.parse(read.stdout);
+  } catch {
+    return null;
+  }
+}
+
+// Every bot of this checkout once, in its most urgent group. It folds the four reads the screen
+// already makes, each run exactly as its own verb runs, so the board can never disagree with them.
+async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  const part = jsonPart(parsed);
+  const reads = [
+    ['inbox', await captureRead((io) => inboxVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io))],
+    ['status', await captureRead((io) => statusVerb(rt, part, checkoutRoot, resolveEnv, io))],
+    ['activity', await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io))],
+    ['routines', await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io))],
+  ];
+  const documents = {};
+  for (const [name, read] of reads) {
+    const document = capturedDocument(read);
+    // A board missing one source would place bots in the wrong group, so a failed source fails the read.
+    if (document === null) return read.code === 0 ? rt.runner.EXIT_CODES.runFailure : read.code;
+    documents[name] = document;
+  }
+  const board = await runtimeModule('board');
+  const checkout = documents.status.checkout ?? { identity: null, bots: [] };
+  const payload = board.buildBoard({
+    identity: checkout.identity,
+    bots: checkout.bots,
+    activity: documents.activity,
+    items: documents.inbox.items,
+    routines: documents.routines.routines,
+  });
+  const rows = parsed.options.state === undefined ? payload.rows : payload.rows.filter((row) => row.group === parsed.options.state);
+  if (parsed.options.json === true) {
+    process.stdout.write(`${JSON.stringify({ ...payload, rows }, null, 2)}\n`);
+    return 0;
+  }
+  if (rows.length === 0) {
+    process.stdout.write(parsed.options.state === undefined ? 'bots: no bots\n' : `bots: no bots in ${parsed.options.state}\n`);
+    if (parsed.options.state === undefined) process.stdout.write(`${EMPTY_TEACHING.status}\n`);
+    return 0;
+  }
+  for (const line of board.formatBoard({ ...payload, rows })) process.stdout.write(`${line}\n`);
+  return 0;
+}
+
+// One bot's whole story. A source that does not read is marked in the payload instead of failing
+// the read, so a broken transcript still leaves the runs and questions to read.
+async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  const json = parsed.options.json === true;
+  const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
+  if (!resolved.ok) {
+    const name = rt.conversation.cleanMessageText(parsed.id);
+    process.stderr.write(resolved.reason === 'bot-unknown' ? `bots: no bot named ${name}\n` : `bots: ${resolved.reason}: ${name}\n`);
+    return 2;
+  }
+  const botId = resolved.value;
+  const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+  if (!context.ok) {
+    writeRefusal(process.stderr, rt, context, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const { stateRoot, identity } = context.value;
+  const part = jsonPart(parsed);
+  const inbox = capturedDocument(await captureRead((io) => inboxVerb(rt, { ...part, options: { ...part.options, all: true } }, checkoutRoot, skilledTree, resolveEnv, io)));
+  const activity = capturedDocument(await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io)));
+  const routines = capturedDocument(await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io)));
+  let messages = null;
+  try {
+    const file = rt.conversation.conversationFile(stateRoot, identity, botId);
+    if (file.ok) {
+      const read = rt.conversation.readConversation(file.value);
+      if (read.skippedLines > 0) process.stderr.write(`bots: ${read.skippedLines} line(s) of ${file.value} did not parse and were skipped\n`);
+      messages = read.messages;
+    } else {
+      process.stderr.write(`bots: read failed: the transcript of ${botId} (${file.reason})\n`);
+    }
+  } catch (error) {
+    process.stderr.write(`bots: read failed: the transcript of ${botId} (${error instanceof Error ? error.message : String(error)})\n`);
+  }
+  const timeline = await runtimeModule('timeline');
+  const payload = timeline.buildTimeline({
+    botId,
+    identity,
+    messages,
+    activity,
+    items: inbox === null ? null : inbox.items,
+    routine: routines === null ? null : (routines.routines.find((row) => row.botId === botId) ?? null),
+    answered: parsed.options.answered === true,
+  });
+  if (json) {
+    process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+    return 0;
+  }
+  const lines = timeline.formatTimeline(payload);
+  if (lines.length === 0) process.stdout.write(`bots: nothing yet for ${botId}\n`);
+  for (const line of lines) process.stdout.write(`${line}\n`);
+  return 0;
+}
+
 // One process answers several reads for the terminal screen, so the screen draws its panes from one
 // spawn instead of one per pane. Each part runs into its own capture, so a part's bytes are the
 // bytes its own verb prints, and a part that throws is reported the way the entry point reports one.
 async function refreshVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
-  const options = { json: true };
-  if (parsed.options.repo !== undefined) options.repo = parsed.options.repo;
-  if (parsed.options['skilled-tree'] !== undefined) options['skilled-tree'] = parsed.options['skilled-tree'];
-  const part = { ...parsed, options };
+  const part = jsonPart(parsed);
   const parts = {};
   const capture = async (name, verb) => {
-    let stdout = '';
-    let stderr = '';
-    const io = {
-      stdout: { write: (text) => { stdout += text; return true; } },
-      stderr: { write: (text) => { stderr += text; return true; } },
-    };
-    let code;
-    try {
-      code = await verb(io);
-    } catch (error) {
-      code = 1;
-      stderr += `bots: ${error instanceof Error ? error.message : String(error)}\n`;
-    }
-    parts[name] = { code, stdout, stderr };
+    parts[name] = await captureRead(verb);
   };
-  await capture('inbox', (io) => inboxVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io));
+  // --all reaches the inbox part alone: on status it would mean hidden identities, which is another read.
+  const inboxPart = parsed.options.all === true ? { ...part, options: { ...part.options, all: true } } : part;
+  await capture('inbox', (io) => inboxVerb(rt, inboxPart, checkoutRoot, skilledTree, resolveEnv, io));
   for (const name of parsed.options.with.split(',')) {
     if (name === 'status') await capture('status', (io) => statusVerb(rt, part, checkoutRoot, resolveEnv, io));
     else if (name === 'activity') await capture('activity', (io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io));
@@ -3910,7 +4046,7 @@ async function main(argv) {
     return 0;
   }
   if (parsed.error) return usageExit(parsed.error);
-  // A refresh answers several reads from one process, so it needs the machine form and no --all.
+  // A refresh answers several reads from one process, so it needs the machine form.
   if (parsed.options.with !== undefined) {
     const problem = checkWith(parsed);
     if (problem) return usageExit(problem);
@@ -4020,6 +4156,8 @@ async function main(argv) {
   if (parsed.verb === 'status') return statusVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'activity') return activityVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'routines') return routinesVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
+  if (parsed.verb === 'list') return boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
+  if (parsed.verb === 'show') return timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'runs') return parsed.args[0] === 'show' ? runShowVerb(rt, parsed, checkoutRoot, resolveEnv) : runsVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'stop') return stopVerb(rt, parsed, checkoutRoot, resolveEnv);
   if (parsed.verb === 'chat') return chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);

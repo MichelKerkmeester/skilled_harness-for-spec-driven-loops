@@ -1874,7 +1874,6 @@ describe('PF-06 one call answers several reads', () => {
     const world = botWorld();
     const cases: Array<[string[], string]> = [
       [['inbox', '--with', 'status'], 'bots: --with needs --json'],
-      [['inbox', '--json', '--all', '--with', 'status'], 'bots: --with takes no --all'],
       [['inbox', '--json', '--with', ''], 'bots: --with needs at least one name'],
       [['inbox', '--json', '--with', 'status,'], 'bots: --with needs at least one name'],
       [['inbox', '--json', '--with', 'status,runs'], 'bots: --with names status, activity or routines: runs'],

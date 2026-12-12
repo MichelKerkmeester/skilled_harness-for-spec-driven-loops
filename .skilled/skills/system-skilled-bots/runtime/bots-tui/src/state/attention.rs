@@ -432,6 +432,7 @@ mod tests {
 
     fn item(id: &str, bot: &str, at: &str) -> InboxItem {
         InboxItem {
+            answer: None,
             id: ItemId(id.to_string()),
             bot_id: bot.to_string(),
             kind: None,

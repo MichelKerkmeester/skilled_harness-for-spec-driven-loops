@@ -18,7 +18,8 @@
       "runtime reads plan",
       "runtime reads tasks",
       "runtime reads acceptance criteria",
-      "runtime reads goal"
+      "runtime reads goal",
+      "runtime reads implementation summary"
     ],
     "key_topics": [
       "runtime",
@@ -35,14 +36,18 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/board.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/timeline.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/board.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/argv.rs"
     ],
@@ -78,9 +83,33 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "board.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/board.ts",
+        "source": "derived"
+      },
+      {
+        "name": "timeline.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/timeline.ts",
+        "source": "derived"
+      },
+      {
+        "name": "board.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/board.vitest.ts",
         "source": "derived"
       },
       {
@@ -166,35 +195,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The screen draws its picture from four reads (status, activity, routines and inbox) and still cannot show one bot's history: the CLI has no verb that lists each bot once and no verb that returns one bot's messages, runs and questions together",
     "created_at": "2026-12-12T16:56:01Z",
-    "last_save_at": "2026-12-12T17:13:51.897Z",
+    "last_save_at": "2026-12-12T17:38:22.923Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +207,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f22afd06830874548b6c6128a8b67ebf4ac994ee6e46ec2c8d52e82f4aff8481",
+    "source_fingerprint": "sha256:10ce81d348737fcc9a85912db2c25e72e4e5b36756fe577c3b4f535dfac88451",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7225589ca94a85cae3f3e0550969b53269fbaa08125df306a1c0ad6ac8d8f8f8",
+      "spec.md": "a467a546ad36bdb3d145e7419660915407147e978024667b2f9801b9871bd8d2",
       "plan.md": "0cfd915c40e7808674166f87abad88e25e824b526fff26cf8e089c7f9d20a171",
-      "tasks.md": "a7f78a5d00bb6c84097e14491333f67f787d2d16833617a82a1ae7e8fd9c1297"
+      "tasks.md": "1aa8352d9e1ef6ca325eaafb79fe63a925a7abc398225f3e7479b67849324fdb",
+      "implementation-summary.md": "4508d182f9dac5d34ea7e2d54dc7790cb7a6b250113c5fd55c634b6d55e82ed2"
     },
     "last_active_at": null
   }

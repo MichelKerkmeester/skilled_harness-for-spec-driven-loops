@@ -7,6 +7,7 @@
 mod common;
 
 use std::ffi::OsStr;
+use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
@@ -17,6 +18,7 @@ use unicode_width::UnicodeWidthStr;
 
 use bots_tui::cli::{
     answer, chat_list, chat_send_in, chat_transcript_in, read, send_verb, send_verb_unbounded,
+    Program,
 };
 use bots_tui::ids::{BotId, Surface};
 use bots_tui::model::{StatusPayload, StatusRow};
@@ -409,4 +411,38 @@ fn io_33_a_named_send_passes_the_conversation() {
             .any(|line| line.starts_with("chat --message - --conversation standup --repo ")),
         "{lines:?}"
     );
+}
+
+/// The board read names no bot and asks for the machine form of this checkout.
+#[test]
+fn the_list_read_asks_for_the_board_of_the_checkout() {
+    let program = Program::production(Path::new("/skilled"), Path::new("/repo"));
+    assert_eq!(
+        program.list_argv(),
+        vec![
+            "/skilled/.skilled/bin/bots.cjs",
+            "list",
+            "--json",
+            "--repo",
+            "/repo"
+        ]
+    );
+}
+
+/// The timeline read keeps a bot id that starts with a dash after the `--`, so the CLI never reads
+/// it as a flag, and asks for answered questions only when told to.
+#[test]
+fn the_show_read_ends_the_options_before_the_bot() {
+    let program = Program::production(Path::new("/skilled"), Path::new("/repo"));
+    let bot = BotId("-all".to_string());
+    let plain = program.show_argv(&bot, false);
+    assert_eq!(plain[plain.len() - 2..], ["--", "-all"]);
+    assert!(!plain.iter().any(|word| word == "--answered"));
+    let answered = program.show_argv(&bot, true);
+    let ends = answered.iter().position(|word| word == "--").unwrap_or(0);
+    let flag = answered
+        .iter()
+        .position(|word| word == "--answered")
+        .unwrap_or(usize::MAX);
+    assert!(flag < ends, "{answered:?}");
 }
