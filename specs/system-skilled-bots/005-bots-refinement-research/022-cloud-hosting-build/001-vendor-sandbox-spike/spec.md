@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Review |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -46,7 +46,7 @@ This is **Phase 1** of the cloud hosting build, which moves system-skilled-bots 
 
 **Deliverables**:
 - `scripts/cloud-spike.cjs`, which starts one task per vendor and reports id, url and completion
-- Fake `claude` and `codex` executables printing the documented shapes
+- Fake `claude` and `codex` executables printing the documented shapes, in `scripts/cloud-spike-fakes/`
 - A vitest file that runs the harness against the fakes and a loopback fake of the scheduled-task API trigger
 <!-- /ANCHOR:phase-context -->
 
@@ -80,8 +80,9 @@ exit 1
 ### In Scope
 - Add `scripts/cloud-spike.cjs` with `--vendor claude|codex|routine`, which starts one task, records the returned id and url, polls status on a bounded interval and prints one JSON result.
 - Parse the documented shapes: `claude -p "<msg>" --cloud <session-id> --output-format json` returns `{ok, session_id, url}`, and `codex cloud exec` then `codex cloud status <id>` report a task id and state.
+- Learn when a Claude cloud session or a fired scheduled task finished from the reply file its Stop hook writes into `BOTS_SPIKE_REPLY_DIR`, because the Claude CLI has no status call for a cloud session.
 - Post to a Claude Code cloud scheduled task API trigger for `--vendor routine`, with the URL and bearer token read from `BOTS_SPIKE_ROUTINE_URL` and `BOTS_SPIKE_ROUTINE_TOKEN`, never from an argument.
-- Add fake `claude` and `codex` executables under `scripts/fixtures/cloud-spike/` and a vitest file that runs the harness against them and a loopback fake trigger.
+- Add fake `claude` and `codex` executables under `scripts/cloud-spike-fakes/` and a vitest file that runs the harness against them and a loopback fake trigger.
 - Refuse to call a real vendor binary unless `--live` is passed, so a test or a stray run never spends plan usage.
 
 ### Out of Scope
@@ -94,8 +95,8 @@ exit 1
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | .skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs | Create | The spike harness |
-| .skilled/skills/system-skilled-bots/scripts/fixtures/cloud-spike/claude | Create | Fake claude that prints the documented cloud JSON |
-| .skilled/skills/system-skilled-bots/scripts/fixtures/cloud-spike/codex | Create | Fake codex with `cloud exec` and `cloud status` |
+| .skilled/skills/system-skilled-bots/scripts/cloud-spike-fakes/claude | Create | Fake claude that prints the documented cloud JSON |
+| .skilled/skills/system-skilled-bots/scripts/cloud-spike-fakes/codex | Create | Fake codex with `cloud exec` and `cloud status` |
 | .skilled/skills/system-skilled-bots/runtime/tests/cloud-spike.vitest.ts | Create | Runs the harness against the fakes and a loopback trigger |
 | .skilled/skills/system-skilled-bots/scripts/README.md | Modify | One entry for the harness and its `--live` switch |
 <!-- /ANCHOR:scope -->
@@ -110,9 +111,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | With the fakes first on PATH, `node $S/scripts/cloud-spike.cjs --vendor claude --task noop` exits 0 and prints one JSON object with `vendor`, `id`, `url`, `state` and `finished` keys. |
+| REQ-001 | With the fakes first on PATH and `BOTS_SPIKE_REPLY_DIR` set, `node $S/scripts/cloud-spike.cjs --vendor claude --task noop` exits 0 and prints one JSON object with `vendor`, `id`, `url`, `state` and `finished` keys. |
 | REQ-002 | The same command with `--vendor codex` starts the task with `codex cloud exec`, polls `codex cloud status <id>` and prints the same keys. |
-| REQ-003 | Without `--live`, the harness refuses any vendor binary outside `scripts/fixtures/cloud-spike/` with exit 2 and a one-line reason. |
+| REQ-003 | Without `--live`, the harness refuses any vendor binary outside `scripts/cloud-spike-fakes/` with exit 2 and a one-line reason. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -147,8 +148,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- How does `codex cloud status` report completion? UNKNOWN until OA6 runs the harness live; the fake uses a `state` field and the parser keeps the raw text beside it.
-- Does a Claude cloud session report completion without polling? UNKNOWN; the harness polls on a bounded interval either way.
+- Answered from the Codex source: `codex cloud status <id>` prints `[PENDING]`, `[READY]`, `[APPLIED]` or `[ERROR]` before the task title and exits 1 for every state but READY. The fake prints that text and the parser keeps the raw text beside the state. Codex removed `codex cloud` upstream on 2026-12-02, so OA6 needs a Codex release from before that change, and phase 008 should target `codex exec --cloud` instead.
+- Answered from the Claude Code docs: the Claude CLI has no status call for a cloud session. The one published completion signal is a Stop hook that writes `<session_id>.txt` when a turn ends, so the harness polls for that file and reports `started` and unfinished without it.
+- Does a real `claude --cloud <task> --output-format json` print `{ok, session_id, url}` on start? UNKNOWN; the docs publish that JSON for a follow-up send and for `--environment`. The harness also reads the `Session ID:` and `View:` text lines, and OA6 records what the real CLI prints.
 <!-- /ANCHOR:questions -->
 
 ---

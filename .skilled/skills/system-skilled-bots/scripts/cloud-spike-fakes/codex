@@ -1,0 +1,67 @@
+#!/bin/sh
+# Fake `codex` for the cloud spike harness, printing what `codex cloud exec`
+# and `codex cloud status` print: exec prints the task URL on one line, and
+# status prints a `[STATE] title` line, an environment line and a diff line,
+# exiting 1 for every state except READY.
+#
+# The first status call for a task answers PENDING and the next answers
+# FAKE_CODEX_FINAL (READY by default, or ERROR or APPLIED). The poll count per
+# task lives in FAKE_CODEX_STATE_DIR; without it, status answers the final
+# state at once.
+set -eu
+
+task_id="task_e_fakecloudspike0001"
+
+[ "${1:-}" = "cloud" ] || { echo "error: this fake answers only 'codex cloud'" >&2; exit 2; }
+shift
+
+case "${1:-}" in
+  exec)
+    shift
+    env_id=""
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --env)
+          [ "$#" -ge 2 ] || break
+          env_id="$2"
+          shift 2
+          ;;
+        *)
+          shift
+          ;;
+      esac
+    done
+    if [ -z "$env_id" ]; then
+      echo "error: the following required arguments were not provided: --env <ENV_ID>" >&2
+      exit 2
+    fi
+    printf 'https://chatgpt.com/codex/tasks/%s\n' "$task_id"
+    ;;
+  status)
+    [ "$#" -ge 2 ] || { echo "error: the following required arguments were not provided: <TASK_ID>" >&2; exit 2; }
+    state="${FAKE_CODEX_FINAL:-READY}"
+    if [ -n "${FAKE_CODEX_STATE_DIR:-}" ]; then
+      count_file="$FAKE_CODEX_STATE_DIR/$2.polls"
+      count=0
+      if [ -f "$count_file" ]; then
+        count=$(cat "$count_file")
+      fi
+      count=$((count + 1))
+      printf '%s\n' "$count" > "$count_file"
+      if [ "$count" -lt 2 ]; then
+        state="PENDING"
+      fi
+    fi
+    printf '[%s] Spike task\nenv-fake  •  0s ago\n' "$state"
+    if [ "$state" = "READY" ] || [ "$state" = "APPLIED" ]; then
+      printf '+5/-2 • 3 files\n'
+    else
+      printf 'no diff\n'
+    fi
+    [ "$state" = "READY" ] || exit 1
+    ;;
+  *)
+    echo "error: this fake answers only 'cloud exec' and 'cloud status'" >&2
+    exit 2
+    ;;
+esac

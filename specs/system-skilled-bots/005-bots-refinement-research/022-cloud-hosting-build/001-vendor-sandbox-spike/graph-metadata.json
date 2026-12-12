@@ -17,7 +17,8 @@
       "claude cloud codex cloud harness",
       "vendor sandbox spike plan",
       "vendor sandbox spike tasks",
-      "vendor sandbox spike goal"
+      "vendor sandbox spike goal",
+      "vendor sandbox spike implementation summary"
     ],
     "key_topics": [
       "vendor",
@@ -31,15 +32,22 @@
       "plan",
       "tasks",
       "goal",
-      "hosting"
+      "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/cloud-spike.vitest.ts",
+      ".skilled/skills/system-skilled-bots/scripts/README.md",
+      ".skilled/package.json",
+      ".claude/settings.json",
+      "scripts/README.md",
       ".skilled/bin/bots.cjs"
     ],
     "entities": [
@@ -68,6 +76,42 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "cloud-spike.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "cloud-spike.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/cloud-spike.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/scripts/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "package.json",
+        "kind": "config",
+        "path": ".skilled/package.json",
+        "source": "derived"
+      },
+      {
+        "name": "settings.json",
+        "kind": "config",
+        "path": ".claude/settings.json",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -75,6 +119,12 @@
       },
       {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Review",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -104,12 +154,6 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -128,6 +172,12 @@
         "source": "derived"
       },
       {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
         "name": "Pattern Adapter",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -140,71 +190,31 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow Harness",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "one",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decisions Frozen",
-        "kind": "proper_noun",
-        "path": "goal.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The cloud hosting research ranks handing PR-producing bots to the vendors' cloud sandboxes (`claude --cloud`, a Claude Code cloud scheduled task fired through its API trigger, and `codex cloud exec`) as the cheap isolation path, but its open question 5 is still open: can a bots run start one, get a session or task id, and learn when the work finished? Bots has no code that calls any of these surfaces, so phase 008 cannot be designed against a known contract",
     "created_at": "2026-12-12T19:16:05Z",
-    "last_save_at": "2026-12-12T19:37:48.868Z",
+    "last_save_at": "2026-12-12T22:28:30.314Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9c0fb970d4887c2d92b9cd8a50f6da12f9b0140e3aa48fdfdaf424c644b613e2",
+    "source_fingerprint": "sha256:afaeeb031714c15c1faae2f175d2548712a50e1d23030bfde9dea9ead859740d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5c285b7420a8192b4c0c6317720c2478f4fc4017efac9562448d33f4a9e1a123",
-      "plan.md": "b96e54b96dc43b323e6cae3eaf1d0f95f031038da77d87b41f0629ec73d60285",
-      "tasks.md": "ed8cf9d50401ff301a9a16afae1448fe44ee5e9890c5ec4567b38d02341ffb32"
+      "spec.md": "fd7f44fab2705e28c55b4ca99ab40b2a8eab2eec57f86f5532bfd234c1111c73",
+      "plan.md": "898cf41467330e85d03b9c75be9cda8778eef440cc2bffcaa78146e09ed82f9f",
+      "tasks.md": "9a55aac0ff744d502ff4b7c3723d6d6958e9782015f8d494b10f6d535519cd2b",
+      "implementation-summary.md": "6c150c8392d6e3a6a1418f36bb81b91e6276d3c532975ddab3ab14d689cd48c5"
     },
     "last_active_at": null
   }

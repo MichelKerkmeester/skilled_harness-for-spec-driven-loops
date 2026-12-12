@@ -33,8 +33,8 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`.
-- [ ] T002 Copy the documented vendor shapes into the two fakes (`$S/scripts/fixtures/cloud-spike/`). Verify: `$S/scripts/fixtures/cloud-spike/claude -p x --cloud s1 --output-format json` prints a JSON object with `ok`, `session_id` and `url`.
+- [x] T001 Record the baselines before any edit (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and its passed count is written in `goal.md` section 4 as `Baseline`. Evidence: on base `54a8389784c` the suite printed 2 failed, 2027 passed (2029), 107 files, exit 1. Both failures are load timeouts in untouched files (`queue-property` at 120 s, a `race` hook at 10 s) at a load average near 15, so 0 failed did not hold on this host before any edit. Recorded in `goal.md` section 4.
+- [x] T002 Copy the documented vendor shapes into the two fakes (`$S/scripts/cloud-spike-fakes/`). Verify: `$S/scripts/cloud-spike-fakes/claude -p x --cloud s1 --output-format json` prints a JSON object with `ok`, `session_id` and `url`. Evidence: printed `{"ok":true,"session_id":"session_01FAKECLOUDSPIKE0001","url":"https://claude.ai/code/session_01FAKECLOUDSPIKE0001"}`, exit 0. The fakes moved out of `scripts/fixtures/` because `bot-check.vitest.ts` requires that folder to hold only bot-check fixtures (see `goal.md` deviations).
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,11 +42,11 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Add the harness with the claude adapter and the live switch (`$S/scripts/cloud-spike.cjs`). Verify: with the fakes first on PATH, `node $S/scripts/cloud-spike.cjs --vendor claude --task noop` exits 0 and prints `"finished":true`.
-- [ ] T004 Add the codex adapter (`$S/scripts/cloud-spike.cjs`). Verify: the same command with `--vendor codex` exits 0 and prints a non-empty `id`.
-- [ ] T005 Add the routine adapter that reads its URL and token from the environment (`$S/scripts/cloud-spike.cjs`). Verify: against a loopback fake, `--vendor routine` exits 0 and its output holds no copy of the token.
-- [ ] T006 Add the test file with one case per vendor, the live refusal and the missing binary (`$T/cloud-spike.vitest.ts`). Verify: `(cd $R && npx vitest run tests/cloud-spike.vitest.ts)` prints 0 failed.
-- [ ] T007 Document the harness and `--live` (`$S/scripts/README.md`). Verify: `rg -n -- "--live" $S/scripts/README.md` prints one line.
+- [x] T003 Add the harness with the claude adapter and the live switch (`$S/scripts/cloud-spike.cjs`). Verify: with the fakes first on PATH, `node $S/scripts/cloud-spike.cjs --vendor claude --task noop` exits 0 and prints `"finished":true`. Evidence: with `BOTS_SPIKE_REPLY_DIR` set, exit 0 and `"state":"done","finished":true,"completion":"reply-file"`. Without it, exit 4 and `"state":"started","finished":false`, because the Claude CLI has no status call (see `goal.md` deviations).
+- [x] T004 Add the codex adapter (`$S/scripts/cloud-spike.cjs`). Verify: the same command with `--vendor codex` exits 0 and prints a non-empty `id`. Evidence: with `--codex-env env-fake`, exit 0, `"id":"task_e_fakecloudspike0001"`, `"polls":2`, `"state":"done"`.
+- [x] T005 Add the routine adapter that reads its URL and token from the environment (`$S/scripts/cloud-spike.cjs`). Verify: against a loopback fake, `--vendor routine` exits 0 and its output holds no copy of the token. Evidence: the test `fires with the bearer and beta header and never prints the token` passes, and a 401 that echoes the token is scrubbed; with the scrub removed that second case fails.
+- [x] T006 Add the test file with one case per vendor, the live refusal and the missing binary (`$T/cloud-spike.vitest.ts`). Verify: `(cd $R && npx vitest run tests/cloud-spike.vitest.ts)` prints 0 failed. Evidence: 11 passed (11), 1 file, exit 0.
+- [x] T007 Document the harness and `--live` (`$S/scripts/README.md`). Verify: `rg -n -- "--live" $S/scripts/README.md` prints one line. Evidence: one line, `47:` the `cloud-spike.cjs` key-files row.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,9 +54,9 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Check the live switch refuses a real binary (`$S/scripts/cloud-spike.cjs`). Verify: with an executable named `claude` outside the fixtures folder first on PATH, the harness without `--live` exits 2.
-- [ ] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0.
-- [ ] T010 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo|022-|T0[0-9]{2})'` prints nothing.
+- [x] T008 Check the live switch refuses a real binary (`$S/scripts/cloud-spike.cjs`). Verify: with an executable named `claude` outside the fixtures folder first on PATH, the harness without `--live` exits 2. Evidence: exit 2 with one stderr line `cloud-spike: refused: <tmp>/claude is not a spike fake; pass --live to call a real vendor CLI`, and the stand-in's marker file was never written.
+- [ ] T009 Run the whole gates (`$R`). Verify: `(cd $R && npx vitest run --no-coverage)` prints 0 failed, and `npm --prefix $R run typecheck` exits 0. Evidence: typecheck exit 0. The suite printed 2 failed, 2038 passed (2040), 108 files, exit 1. The 11 new tests pass. The two failures are the baseline's: the same `queue-property` test timing out at 120 s and the same `race` hook timing out at 10 s, at a load average near 11. Rerun alone once, both files failed again the same way (2 failed, 3 passed of 5, exit 1) at a load average near 10. Delta against the baseline: +1 file, +11 tests, +11 passed, failures unchanged at 2. Open until the suite runs on a quieter host or the merged tree.
+- [x] T010 Check the whole diff for bypass flags and ephemeral labels (all changed files). Verify: `git diff -U0 | rg -n -i '^\+.*(dangerously|bypassPermissions|skip-permissions|yolo|022-|T0[0-9]{2})'` prints nothing. Evidence: run over the code diff under `.skilled/skills/system-skilled-bots` with the new files added as intent-to-add, rg exit 1, no line. The spec docs are left out because their own folder path holds `022-`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,10 +64,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every success criterion in `spec.md` holds, with its evidence in `goal.md` section 4
-- [ ] The harness field mapping is written in `plan.md` section 3
+- [ ] All tasks marked `[x]` (open: T009, the full suite on this host)
+- [x] No `[B]` blocked tasks remaining
+- [x] Every success criterion in `spec.md` holds, with its evidence in `goal.md` section 4
+- [x] The harness field mapping is written in `plan.md` section 3
 <!-- /ANCHOR:completion -->
 
 ---

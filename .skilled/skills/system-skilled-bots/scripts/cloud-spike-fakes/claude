@@ -1,0 +1,59 @@
+#!/bin/sh
+# Fake `claude` for the cloud spike harness. It answers only the cloud-session
+# calls, with the shapes the Claude Code docs publish: `{ok, session_id, url}`
+# with --output-format json, and the `Session ID:` and `View:` lines without it.
+#
+# `--cloud <task>` starts a session. `--cloud <session_id>` queues a follow-up
+# into that session. When BOTS_SPIKE_REPLY_DIR is set, a start also writes
+# `<session_id>.txt` there, standing in for the Stop hook a real cloud session
+# runs when its turn ends.
+#
+# Test switches: FAKE_CLOUD_FAIL=1 exits 1 with an error line on stderr, as a
+# disabled organization policy does. FAKE_CLOUD_NO_REPLY=1 starts a session
+# that never finishes.
+set -eu
+
+cloud=""
+format="text"
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --cloud)
+      [ "$#" -ge 2 ] || { echo "Error: --cloud needs a task or a session id" >&2; exit 1; }
+      cloud="$2"
+      shift 2
+      ;;
+    --output-format)
+      [ "$#" -ge 2 ] || { echo "Error: --output-format needs a value" >&2; exit 1; }
+      format="$2"
+      shift 2
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
+if [ -n "${FAKE_CLOUD_FAIL:-}" ]; then
+  echo "Error: Cloud sessions are disabled by your organization's policy." >&2
+  exit 1
+fi
+[ -n "$cloud" ] || { echo "Error: this fake answers only --cloud calls" >&2; exit 1; }
+
+case "$cloud" in
+  session_*|cse_*)
+    session="$cloud"
+    ;;
+  *)
+    session="session_01FAKECLOUDSPIKE0001"
+    if [ -n "${BOTS_SPIKE_REPLY_DIR:-}" ] && [ -z "${FAKE_CLOUD_NO_REPLY:-}" ]; then
+      printf 'done\n' > "$BOTS_SPIKE_REPLY_DIR/$session.txt"
+    fi
+    ;;
+esac
+url="https://claude.ai/code/$session"
+
+if [ "$format" = "json" ]; then
+  printf '{"ok":true,"session_id":"%s","url":"%s"}\n' "$session" "$url"
+else
+  printf 'Sent to cloud session.\nSession ID: %s\nView: %s?from=cli&m=0\n' "$session" "$url"
+fi
