@@ -1120,7 +1120,9 @@ function channelStep(options: FirstRunOptions, channel: ConfiguredChannel): Setu
  * The first-run step table, in dependency order.
  *
  * The state root comes first because every later step writes into it, and the
- * config follows because every later step reads it. Later steps append to this
+ * config follows because every later step reads it. The commit trigger comes
+ * before the checker, because the checker fails a git-hook bot until the
+ * repository sets the key that step offers. Later steps append to this
  * array, so the order here is the order a run and a plan both walk. The
  * channels come last, one offer each, because a chat is the one part of setup
  * an operator may leave for later.
@@ -1133,9 +1135,9 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
     stateStep(options),
     configStep(options),
     botStep(options),
+    commitTriggerStep(options),
     checkerStep(options),
     drainStep(options),
-    commitTriggerStep(options),
     cargoToolStep(options),
     screenStep(options),
     fontStep(options),

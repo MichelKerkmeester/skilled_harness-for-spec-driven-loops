@@ -18,7 +18,7 @@ import {
   parseExecutorConfig,
   resolveSandboxMode,
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { resolveIsolation } from './definition.js';
+import { RUNTIME_KEYS, resolveIsolation } from './definition.js';
 import { READABLE_LOG_FORMATS } from './dispatch.js';
 
 import type { ExecutorConfig, ExecutorKind, SandboxMode } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
@@ -41,8 +41,8 @@ const SANDBOX_VALUES: readonly SandboxMode[] = ['read-only', 'workspace-write', 
 /** Sandbox surfaces that enforce a read-only posture without an OS boundary: a tool or approval gate. */
 const READ_ONLY_GATE_SURFACES = new Set(['permission-mode', 'tool-allowlist', 'permission-config']);
 
-/** Runtime keys the runner forwards to the executor config; the rest stay with the definition. */
-const FORWARDED_RUNTIME_KEYS = ['model', 'reasoningEffort', 'serviceTier'] as const;
+/** Runtime keys the runner forwards to the executor config: every key the parser allows past `kind`, so the two never drift. */
+const FORWARDED_RUNTIME_KEYS = RUNTIME_KEYS.filter((key) => key !== 'kind');
 
 // ───────────────────────────────────────────────────────────────────
 // 2. MATRIX
