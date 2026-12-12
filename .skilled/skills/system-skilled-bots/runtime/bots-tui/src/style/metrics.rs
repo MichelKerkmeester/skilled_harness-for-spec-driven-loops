@@ -18,7 +18,7 @@ pub const MIN_ROWS: u16 = 8;
 /// logic to work out the body rows.
 pub const CHROME_ROWS: u16 = 2;
 
-/// The frame rows from which a ruled look gives each pane a title row under the rule beneath the
+/// The frame rows from which the frame gives each pane a title row under the rule beneath the
 /// tab strip, rather than setting the title on that rule. Read by the frame and by the key logic,
 /// so both count the row it takes.
 pub const TITLE_ROW_FROM_ROWS: u16 = 24;
@@ -27,22 +27,18 @@ pub const TITLE_ROW_FROM_ROWS: u16 = 24;
 /// first or last cell, read by the frame and by the key logic that measures the main region.
 pub const BODY_MARGIN: u16 = 1;
 
-/// The width from which the frame draws the bots sidebar beside the pane, read by the key logic so
-/// a key measures the pane the sidebar leaves rather than the whole terminal.
-pub const SIDEBAR_FROM: u16 = 132;
-
-/// The width from which the ruled look draws the bots column, read by the key logic beside
-/// `SIDEBAR_FROM`, which the boxed look keeps.
+/// The width from which the frame draws the bots column beside the pane, read by the key logic so a
+/// key measures the pane the column leaves rather than the whole terminal.
 pub const RULED_SIDEBAR_FROM: u16 = 100;
 
-/// The fewest columns the ruled look's bots column takes, its rule included.
+/// The fewest columns the bots column takes, its rule included.
 pub const RULED_SIDEBAR_MIN: u16 = 25;
 
-/// The most columns the ruled look's bots column takes, its rule included, so a wide terminal
+/// The most columns the bots column takes, its rule included, so a wide terminal
 /// gives its columns to the list and its detail rather than to the names.
 pub const RULED_SIDEBAR_MAX: u16 = 40;
 
-/// The text rows from which a ruled list draws the selected row's detail under the list, below a
+/// The text rows from which a list draws the selected row's detail under the list, below a
 /// thin rule, rather than the list alone.
 pub const STACK_FROM_ROWS: u16 = 14;
 
@@ -60,25 +56,12 @@ pub fn stack_rows(rows: u16) -> Option<u16> {
     (rows >= STACK_FROM_ROWS).then(|| (rows * 2 / 5).clamp(STACK_DETAIL_MIN, STACK_DETAIL_MAX))
 }
 
-/// Whether a frame of `rows` rows in a ruled look gives each pane a title row of its own, under a
-/// rule of the frame's own beneath the tab strip. A shorter frame keeps the title on that rule, so
-/// a short terminal loses no row of its list.
-pub fn titles_rows(ruled: bool, rows: u16) -> bool {
-    ruled && rows >= TITLE_ROW_FROM_ROWS
+/// Whether a frame of `rows` rows gives each pane a title row of its own, under a rule of the
+/// frame's own beneath the tab strip. A shorter frame keeps the title on that rule, so a short
+/// terminal loses no row of its list.
+pub fn titles_rows(rows: u16) -> bool {
+    rows >= TITLE_ROW_FROM_ROWS
 }
-
-/// The columns the bots column's pane takes at the body's left edge, its rule included, read by
-/// the body split so the column of bots and the panes beside it stay aligned.
-pub const SIDEBAR_WIDTH: u16 = 30;
-
-/// The width from which the frame draws the bots column in its one-line compact form, below the
-/// full column's width: the main region it leaves is still wide enough for the detail pane, so
-/// the column never costs the reader the selected row's details.
-pub const COMPACT_COLUMN_FROM: u16 = 107;
-
-/// The columns the compact bots column takes, its rule included: each bot's tile and its state
-/// glyph between the two sides.
-pub const COMPACT_COLUMN_WIDTH: u16 = 6;
 
 /// The columns a list keeps beside the sidebar, so its rows stay one width as the frame widens
 /// rather than growing with every column the terminal gains.

@@ -10,7 +10,6 @@
 
 use crate::ids::{BotId, ItemId, Tab};
 use crate::model::{ActivityGroup, ActivityRow, ItemState, RunState};
-use crate::style::metrics::{DOCK_FROM_ROWS, DOCK_ROWS};
 
 use super::State;
 
@@ -164,19 +163,11 @@ pub fn activity_folding(state: &State) -> bool {
             1 + rows
         })
         .sum();
-    // A narrow pane tall enough to dock the selected row's detail gives the dock its rows.
+    // A pane tall enough to stack the selected row's detail under the list gives it its rows.
     let body = state.body_rows();
-    let docked = !state.detail_column() && body >= usize::from(DOCK_FROM_ROWS);
-    let stacked = match state.ruled() {
-        true => crate::style::metrics::stack_rows(u16::try_from(body).unwrap_or(u16::MAX))
-            .map_or(0, usize::from),
-        false => 0,
-    };
-    let room = body.saturating_sub(if docked {
-        usize::from(DOCK_ROWS)
-    } else {
-        stacked
-    });
+    let stacked = crate::style::metrics::stack_rows(u16::try_from(body).unwrap_or(u16::MAX))
+        .map_or(0, usize::from);
+    let room = body.saturating_sub(stacked);
     lines + gaps > room
 }
 

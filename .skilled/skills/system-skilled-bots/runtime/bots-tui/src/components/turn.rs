@@ -29,8 +29,8 @@ use crate::text::{clip, printable};
 
 /// One line of a message's text, drawn as its turn draws it.
 ///
-/// Every line of the operator's turn stands behind the turn's mark, the light page's accent bar or
-/// the dark page's grey prompt mark on the message band, and a reply opens on its own mark with the
+/// Every line of the operator's turn stands behind the turn's mark, the page's grey prompt mark on
+/// the message band, and a reply opens on its own mark with the
 /// text after it under the same column, so the mark alone names the operator's turn at every tier.
 pub fn text_line(state: &State, look: &Look, text: &TextLine, width: usize) -> Line<'static> {
     let Some(message) = state.chat.rows.messages.get(text.index) else {
@@ -284,7 +284,7 @@ mod tests {
     use crate::model::{parse_utc, Transcript};
     use crate::state::{Remote, Size};
     use crate::style::look::Tier;
-    use crate::style::sheet::{LIGHT, SHEET};
+    use crate::style::sheet::SHEET;
 
     /// The fixture instant, and the instant a week before it.
     const NOW: &str = "2026-11-25T21:14:04.000Z";
@@ -337,40 +337,11 @@ mod tests {
         }
     }
 
-    /// On the boxed light sheet the operator's turn is plain text on the page with the bar in
-    /// front, at every tier, so the transcript reads as lines and not as blocks.
-    #[test]
-    fn the_operators_turn_is_plain_text_behind_the_bar() {
-        for tier in [Tier::Rgb, Tier::C256] {
-            let look = Look::new(&LIGHT, tier, false, false);
-            let state = state(vec![message(
-                Role::Human,
-                "what changed?\nand since when?",
-                WEEK_AGO,
-            )]);
-            let line = text_line(&state, &look, &text(&state, 0, 80), 80);
-            let words: String = line
-                .spans
-                .iter()
-                .map(|span| span.content.as_ref())
-                .collect();
-            assert_eq!(words.trim_end(), "\u{258e} what changed?");
-            for span in &line.spans {
-                assert!(
-                    span.style
-                        .bg
-                        .is_none_or(|fill| fill == ratatui::style::Color::Reset),
-                    "a span of the turn draws a fill at {tier:?}"
-                );
-            }
-        }
-    }
-
-    /// A wrapped line of the operator's turn stands behind the bar as its first line does, so
+    /// A wrapped line of the operator's turn stands behind the mark as its first line does, so
     /// the message reads as one block and its text keeps one column.
     #[test]
-    fn every_line_of_your_turn_stands_behind_the_bar() {
-        let look = Look::new(&LIGHT, Tier::Rgb, false, false);
+    fn every_line_of_your_turn_stands_behind_the_mark() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
         let state = state(vec![message(
             Role::Human,
             "what changed?\nand since when?",
@@ -389,7 +360,7 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        assert_eq!(words.trim_end(), "\u{258e} and since when?");
+        assert_eq!(words.trim_end(), "\u{276f} and since when?");
     }
 
     /// At the 16-colour tier, under mono and in ASCII no band draws on the dark page, so its mark
@@ -439,7 +410,7 @@ mod tests {
             (
                 Role::Bot,
                 "failed: environment",
-                "\u{25cf} ",
+                "\u{2717} ",
                 state_color(&look, &RunState::Failed),
             ),
             (

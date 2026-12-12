@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter",
+  "description": "Phase 13: matrix-adapter",
+  "keywords": [
+    "phase",
+    "matrix-adapter"
+  ],
+  "lastUpdated": "2026-12-12T19:17:01.054Z",
+  "specId": "013",
+  "folderSlug": "matrix-adapter",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

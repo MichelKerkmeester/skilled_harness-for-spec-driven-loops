@@ -215,7 +215,7 @@ pub fn on_drill_action(state: &mut State, action: Action) -> Vec<Effect> {
 /// Keeps the selection when it survives a read, else falls to the nearest row.
 pub fn reconcile_selection(state: &mut State, surface: Surface) {
     match surface {
-        Surface::Status | Surface::Chat => return,
+        Surface::Status | Surface::Chat | Surface::Board => return,
         Surface::Activity => {
             let keys = activity_keys(state);
             if keys.is_empty() {

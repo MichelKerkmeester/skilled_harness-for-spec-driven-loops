@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui component pictures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Component reference
@@ -66,8 +66,7 @@ Inputs are the arguments besides the area, the look and the width.
 | 29 | highlight | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs` | line tag, line | rust, diff (2) | md_block, code_keyword, code_string, code_comment, code_number, code_added, code_removed | [highlight.png](./desktop/highlight.png) |
 | 30 | markdown | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | rendered line, highlight | inline, block, quote, tasks, table and rule (3) | turn_text, md_bold, md_italic, md_code, md_heading, md_bullet, md_block, code_keyword, code_string, code_comment | [markdown.png](./desktop/markdown.png) |
 | 31 | selection_mark | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/selection_mark.rs` | the covered cells | two rows (1) | selection | [selection-mark.png](./desktop/selection-mark.png) |
-| 32 | sidebar | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | state, shown bot, width, rows | four bots, an unseen run, beside the pane, a bot that never ran, compact, compact with shared letters (6) | row, row_meta, row_selected, tile, tab_underline, mark_needs_you, mark_failed | [sidebar.png](./desktop/sidebar.png) |
-| 33 | theme_list | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/theme_list.rs` | state | four themes, mono alone (2) | pane_title, row, row_selected, focus_mark | [theme-list.png](./desktop/theme-list.png) |
+| 32 | sidebar | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | state, shown bot, width, rows | four bots, an unseen run, beside the pane, a bot that never ran (4) | row, row_meta, row_selected, tile, tab_underline, mark_needs_you, mark_failed | [sidebar.png](./desktop/sidebar.png) |
 | 34 | welcome | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | state, form, width | ready, loading, refused, no bot, folded (5) | row, row_meta, row_selected | [welcome.png](./desktop/welcome.png) |
 | 35 | chat_status | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/chat_status.rs` | state, width | wide, narrow, no branch (3) | hint, mark_needs_you, the branch icon | [chat-status.png](./desktop/chat-status.png) |
 | 36 | health_page | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/health_page.rs` | state | blocks, calm (2) | panel, pane_title, row, row_selected, flag_failed, hint, separator | [health-page.png](./desktop/health-page.png) |

@@ -105,8 +105,8 @@ fn io_25_filter_alone_clears_it() {
     );
 }
 
-/// A filter that keeps no row says nothing matches on the row a page's own title takes and names
-/// the filter the reader typed.
+/// A filter that keeps no row says nothing matches on the first row under the pane's title and
+/// names the filter the reader typed.
 #[test]
 fn io_25_filter_that_matches_nothing_says_so() {
     let mut state = base(80, 24, Tab::Activity);
@@ -117,7 +117,7 @@ fn io_25_filter_that_matches_nothing_says_so() {
     let drawn = frame(&state);
     let rows: Vec<&str> = drawn.lines().collect();
     assert_eq!(
-        in_pane(rows[2]),
+        in_pane(rows[3]),
         " Nothing matches zzz.",
         "the body's first row does not name the filter the miss came from:\n{drawn}"
     );

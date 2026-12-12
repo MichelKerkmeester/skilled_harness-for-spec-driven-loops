@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.5.0.0
+version: 1.5.1.0
 ---
 
 # Terminal screen captures
@@ -33,7 +33,7 @@ taken: 2026-12-12, one headless run of the desktop set from 11:27 to 11:29 UTC a
 font: JetBrainsMono Nerd Font 15, line height 1.33, the fallbacks Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji
 window: skipped
 
-This set retakes every frame for the dark page matched to Claude Code's dark mode: no box anywhere, full-width grey `#888888` rules with the bold pane titles on them and a grey `│` between two panes, the active tab and the picked row in periwinkle with no chip and no band, periwinkle for what waits on you, Claude orange only for a run at work, grey for every hint and footer key, your own chat line behind a grey `❯` on a `#373737` band and a reply behind `⏺`, and permission prompts with dashed `╌` rules. The light pictures, shots 92 and 104, keep the boxed light look. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark `⏺` draws from the Apple Color Emoji fallback, the one face of the renderer that holds it, so the pictures show it in its emoji colours where a terminal draws it in the cell's own ink. 130 of the 132 frames changed; the two that came out byte-identical, shots 71 and 76, draw the too-small line alone. The two light pictures differ from the set before only in the fixture ages, which read one day older, so the light look is unchanged.
+This set retakes every frame for the dark page matched to Claude Code's dark mode: no box anywhere, full-width grey `#888888` rules with the bold pane titles on them and a grey `│` between two panes, the active tab and the picked row in periwinkle with no chip and no band, periwinkle for what waits on you, Claude orange only for a run at work, grey for every hint and footer key, your own chat line behind a grey `❯` on a `#373737` band and a reply behind `⏺`, and permission prompts with dashed `╌` rules. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark `⏺` draws from the Apple Color Emoji fallback, the one face of the renderer that holds it, so the pictures show it in its emoji colours where a terminal draws it in the cell's own ink. 130 of the 132 frames changed; the two that came out byte-identical, shots 71 and 76, draw the too-small line alone.
 
 Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. A real-window shot, when a set takes one, sits in `desktop/` too, with a `window-` filename prefix. This set took no window shots, so the Window column is `-` throughout.
 
@@ -41,9 +41,9 @@ The screen opens on the Chat tab with the input focused, so every Activity, Inbo
 
 Shot 56 leaves the input with `Esc` and waits for it to read `Enter to type` before it presses `?`, so the help panel lists the keys of the Chat tab at rest, `Alt+S health` among them. A `?` pressed while the input is typing lists the typing keys first.
 
-Shots 97 to 104 cover the input and transcript work: the history search (`Ctrl+R`), the transcript search with its matches (`Ctrl+F`), the transcript viewer (`Ctrl+O`), the earlier-messages line naming the newest operator line above the window while scrolled, the dim queued line under a working send, the `@` file list open and narrowed, and the Chat tab in the Light theme. The `@` file list lists the folder the screen was started in, which for this set is the capture harness's own folder, so its paths are the harness files. The external editor hand-off (`Ctrl+G`) leaves the screen for the editor, so it has no shot.
+Shots 97 to 103 cover the input and transcript work: the history search (`Ctrl+R`), the transcript search with its matches (`Ctrl+F`), the transcript viewer (`Ctrl+O`), the earlier-messages line naming the newest operator line above the window while scrolled, the dim queued line under a working send and the `@` file list open and narrowed. The `@` file list lists the folder the screen was started in, which for this set is the capture harness's own folder, so its paths are the harness files. The external editor hand-off (`Ctrl+G`) leaves the screen for the editor, so it has no shot.
 
-A picture whose state ends in `-light` (shots 92 and 104) is drawn on Light's own page, a near-white background with dark default text, because the Light theme leaves the page colour to a light terminal. Every other picture is drawn on the dark default page.
+Every picture is drawn on the dark default page.
 
 Shots 105 to 111 draw the six fixture conversations the scenarios lane seeded, one per conversation and one scrolled up in the markdown one. All seven were taken in the same run as the rest. Each serves its conversation as the Chat transcript (`chat-transcript=file:conv-<name>.json`), renamed to the bot the screen opens on, `archive`, because the screen refuses a transcript that names another conversation. Their renderer looks in Arial Unicode and then Apple Color Emoji, so the CJK, the Arabic and the rocket emoji of shot 108 draw. Arabic draws in isolated forms from left to right, which says nothing about a real terminal.
 
@@ -145,7 +145,6 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 89 | chat-held | - | - | `wait not a bot in this repository ; key Escape` | 140x40 | settled | desktop/89-chat-held.png | - |
 | 90 | chat-notice-row | - | - | `wait Message archive ; type h ; wait ❯ h ; type i ; wait ❯ hi ; key Enter` | 140x40 | settled | desktop/90-chat-notice-row.png | - |
 | 91 | chat-start | - | - | `wait Message archive` | 140x40 | settled | desktop/91-chat-start.png | - |
-| 92 | theme-list-light | - | - | `wait Message archive ; key Escape ; key M-t ; wait Theme ; key Down ; key Down` | 140x40 | settled | desktop/92-theme-list-light.png | - |
 | 93 | chat-markdown | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait fn cache_key` | 140x40 | settled | desktop/93-chat-markdown.png | - |
 | 94 | chat-selection | - | `SSH_CONNECTION=shot TMUX=` | `wait Three merges ; type <Esc>[<0;37;26M ; type <Esc>[<32;60;26M ; type <Esc>[<32;80;26M ; type <Esc>[<0;80;26m` | 140x40 | settled | desktop/94-chat-selection.png | - |
 | 95 | chat-jump-to-bottom | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key Enter ; type a ; wait ❯ a ; key Enter ; wait 6 messages ; type b ; wait ❯ b ; key Enter ; wait 8 messages ; type c ; wait ❯ c ; key Enter ; wait 10 messages ; type d ; wait ❯ d ; key Enter ; wait 12 messages ; key Escape ; key PgUp` | 140x40 | settled | desktop/95-chat-jump-to-bottom.png | - |
@@ -157,7 +156,6 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 101 | chat-queued | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait is the release ready? ; key Enter ; type h ; wait ❯ h ; type i ; wait ❯ hi ; key Enter ; wait hello · working ; type t ; wait ❯ t ; type h ; wait ❯ th ; type a ; wait ❯ tha ; type n ; wait ❯ than ; type k ; wait ❯ thank ; type s ; wait ❯ thanks ; key Enter ; nosettle` | 140x40 | nosettle | desktop/101-chat-queued.png | - |
 | 102 | chat-file-list | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key Enter ; wait Enter send ; type @ ; wait Enter insert` | 140x40 | settled | desktop/102-chat-file-list.png | - |
 | 103 | chat-file-list-narrowed | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key Enter ; wait Enter send ; type @ ; wait Enter insert ; type s ; wait ❯ @s ; type t ; wait ❯ @st ; type a ; wait ❯ @sta ; type t ; wait ❯ @stat` | 140x40 | settled | desktop/103-chat-file-list-narrowed.png | - |
-| 104 | chat-rows-light | `--theme light` | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter` | 140x40 | settled | desktop/104-chat-rows-light.png | - |
 | 105 | chat-fixture-markdown-every-block | - | - | `wait Message archive` | 140x40 | settled | desktop/105-chat-fixture-markdown-every-block.png | - |
 | 106 | chat-fixture-code-languages | - | - | `wait Message archive` | 140x40 | settled | desktop/106-chat-fixture-code-languages.png | - |
 | 107 | chat-fixture-long-wrapped | - | - | `wait Message archive` | 140x40 | settled | desktop/107-chat-fixture-long-wrapped.png | - |

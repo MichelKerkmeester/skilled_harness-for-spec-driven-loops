@@ -91,9 +91,6 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     if state.health.is_some() {
         return vec![Context::Health];
     }
-    if state.themes.is_some() {
-        return vec![Context::Themes];
-    }
     if detail_open(state) {
         return vec![Context::Detail];
     }

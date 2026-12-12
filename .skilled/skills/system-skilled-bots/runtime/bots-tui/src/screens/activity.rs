@@ -511,7 +511,7 @@ fn find_row<'a>(groups: &[&'a ActivityGroup], selected: &ActivityKey) -> Option<
 mod tests {
     use super::*;
 
-    use crate::model::{InboxItem, ItemState, StatusPayload, StatusRow};
+    use crate::model::{StatusPayload, StatusRow};
     use crate::state::{Remote, Size};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
@@ -642,88 +642,5 @@ mod tests {
         assert_eq!(words(&body.title), "Activity \u{b7} stale 1m");
         assert_eq!(body.title.spans[1].style, title_weight(&look));
         assert_eq!(words(&body.lines[0]), "Group 1");
-    }
-
-    /// A body too narrow for the detail column and tall enough to spare the bottom rows docks four
-    /// lines of the selected row's page there, so the facts of the row a reader stands on stay on
-    /// screen while the list keeps the rows above them.
-    #[test]
-    fn a_narrow_tall_body_docks_the_selected_rows_page() {
-        let look = look();
-        let separator = look.glyph(|glyphs| glyphs.separator);
-        let arrow = look.glyph(|glyphs| glyphs.arrow_to);
-        let mark = look.glyph(|glyphs| glyphs.needs_you);
-        let at = "2026-11-25T21:12:04.000Z";
-        let counted = ActivityGroup {
-            id: "needs_you".to_string(),
-            title: "Needs you".to_string(),
-            rows: vec![ActivityRow {
-                bot_id: "hello".to_string(),
-                state: RunState::NeedsYou,
-                at: at.to_string(),
-                actor: Some("ada".to_string()),
-                ..ActivityRow::default()
-            }],
-        };
-        let mut state = state_at(46, 36, vec![counted]);
-        // The fixture instant every payload is written at, so the dock reads the ages the frames do.
-        state.now = 1_795_641_244_000;
-        let key = activity_key(&state.activity.rows[0], &state.activity.rows[0].rows[0]);
-        state.activity_view.selected = Some(key);
-        state.inbox.rows = vec![InboxItem {
-            id: crate::ids::ItemId("item".to_string()),
-            bot_id: "hello".to_string(),
-            question: "Ship the release?".to_string(),
-            state: ItemState::Open,
-            at: at.to_string(),
-            expires_at: "2026-11-26T17:44:04.000Z".to_string(),
-            ..InboxItem::default()
-        }];
-
-        // The dock is the boxed light frame's; the ruled frame stacks the detail instead.
-        state.launch_theme = crate::style::look::ThemeName::Light;
-        let body = activity_pane(&state, &look, Rect::new(0, 0, 46, 31));
-        assert_eq!(body.kind, PaneKind::List);
-        assert_eq!(body.detail.len(), 4, "the dock holds four lines");
-        let head = format!("hello  needs you {separator} 2m ago");
-        assert_eq!(words(&body.detail[0]), head);
-        let ask = format!("{mark} Ship the release?");
-        assert_eq!(words(&body.detail[1]), ask);
-        let words_line = format!(
-            "Wants your approval {separator} {} {arrow} inbox",
-            crate::keys::inbox_key()
-        );
-        assert_eq!(words(&body.detail[2]), words_line);
-        let actor = format!("by ada {separator} 21:12");
-        assert_eq!(words(&body.detail[3]), actor);
-        assert!(
-            body.lines.len() <= 25,
-            "the list built {} lines over a dock of six rows",
-            body.lines.len()
-        );
-
-        // A body one row short of the dock height draws the list alone, so no row is given to a
-        // dock the pane cannot hold.
-        let short = activity_pane(&state, &look, Rect::new(0, 0, 46, 27));
-        assert!(
-            short.detail.len() > 4,
-            "a body below the dock height docks {} lines",
-            short.detail.len()
-        );
-        assert!(
-            short.lines.len() <= 27,
-            "the list built {} lines over a body of 27 rows",
-            short.lines.len()
-        );
-
-        // The ruled frame stacks the whole page under the list instead, its first line the bot and
-        // what it does now, and the list keeps the rows above it.
-        state.launch_theme = crate::style::look::ThemeName::System;
-        let stacked = activity_pane(&state, &look, Rect::new(0, 0, 46, 31));
-        assert_eq!(stacked.kind, PaneKind::Stacked);
-        assert!(stacked.detail.len() > 4, "{} lines", stacked.detail.len());
-        assert!(words(&stacked.detail[0]).starts_with("hello"));
-        let g = crate::layout::pane::geometry(Rect::new(0, 0, 46, 31), PaneKind::Stacked);
-        assert!(stacked.lines.len() <= g.visible);
     }
 }

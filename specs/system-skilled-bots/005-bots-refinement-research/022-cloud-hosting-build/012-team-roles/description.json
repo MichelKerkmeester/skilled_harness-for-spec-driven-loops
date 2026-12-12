@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles",
+  "description": "Phase 12: team-roles",
+  "keywords": [
+    "phase",
+    "team-roles"
+  ],
+  "lastUpdated": "2026-12-12T19:16:39.264Z",
+  "specId": "012",
+  "folderSlug": "team-roles",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "022-cloud-hosting-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -346,13 +346,20 @@ mod on_shell_action {
         assert_eq!(state.active_tab, Tab::Inbox);
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1)
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1)
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
 
         let mut state = state_on(Tab::Chat);

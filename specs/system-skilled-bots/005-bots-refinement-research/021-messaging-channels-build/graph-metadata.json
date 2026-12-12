@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research",
+  "children_ids": [
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "messaging channels build phase parent spec",
+      "bots messaging channels build",
+      "send queue hardening and new channels",
+      "messaging channels build goal",
+      "messaging channels build loop",
+      "messaging channels build decisions"
+    ],
+    "key_topics": [
+      "messaging",
+      "channels",
+      "phase",
+      "parent",
+      "spec",
+      "bots",
+      "send",
+      "queue",
+      "hardening",
+      "new",
+      "goal",
+      "loop"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      ".skilled/bin/bots.cjs",
+      "001-offline-send-classification/goal.md",
+      "002-channel-names-and-hygiene/goal.md",
+      "003-per-chat-pacing/goal.md",
+      "004-per-part-cursor/goal.md",
+      "005-channel-verb-policy/goal.md",
+      "006-prompt-escalation/goal.md",
+      "007-discord-adapter/goal.md",
+      "008-ntfy-notify/goal.md",
+      "009-ntfy-answers/goal.md",
+      "010-email-channel/goal.md",
+      "011-degradation-ladder/goal.md",
+      "012-reconcile-dead-letter/goal.md",
+      "013-matrix-adapter/goal.md",
+      "014-imessage-host-mac/goal.md",
+      "015-web-push-pwa/goal.md",
+      "016-teams-channel/goal.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "1. DURABLE DIRECTIVE",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "2. BINDING",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "3. COMPLETION CRITERIA",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "4. LOG",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Planning Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Wording As Received The",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Code",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "decision-record.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The bots runtime has a sound local-first channel layer with five transports, but its send queue misbehaves on an ordinary laptop day",
+    "created_at": "2026-12-12T19:16:21Z",
+    "last_save_at": "2026-12-12T19:37:17.548Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:a5efd93d3f7b5775947f6bebd194a6489f0528b9c7afd4fceda5e68d208eb7c2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0519d3a8c6a69fadbb831cbd7c46e85071088926e7321d7b83d21b3be5e4cb08",
+      "decision-record.md": "2ecfaeada059779829aeb33fb876b1c0a05d79f4fc9bb6ad3005f256c682b7c0"
+    },
+    "last_active_at": null
+  }
+}

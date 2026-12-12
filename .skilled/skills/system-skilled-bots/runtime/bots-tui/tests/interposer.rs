@@ -4,8 +4,8 @@
 
 //! Runs this test binary again as a child on a pseudo-terminal, where it installs the input
 //! interposer and the terminal guard the way the screen does, then panics or returns. The parent
-//! reads the terminal afterwards: raw mode off, mode 2031 off and the real terminal back on
-//! descriptor 0, on a panic as on a clean return.
+//! reads the terminal afterwards: raw mode off, the alternate screen left and the real terminal
+//! back on descriptor 0, on a panic as on a clean return.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -200,8 +200,7 @@ fn interposer_child() {
         return;
     }
     let installed = bots_tui::input::install().expect("the interposer installs");
-    let guard = Guard::install_following(Arc::new(CrosstermModes), false, true)
-        .expect("the guard installs");
+    let guard = Guard::install_with(Arc::new(CrosstermModes), false).expect("the guard installs");
     bots_tui::input::start().expect("the copy thread starts");
     let _ = crossterm::event::poll(Duration::from_millis(20));
     println!("{READY} fd0={} raw={}\r", tty_name(0), !is_cooked(0));
@@ -226,8 +225,8 @@ fn interposer_child() {
     println!("{BACK} fd0={} cooked={}", tty_name(0), is_cooked(0));
 }
 
-/// A panic with the interposer in leaves the terminal as the shell had it: mode 2031 turned off
-/// after it was turned on, the panic printed after that, and the real terminal back on descriptor
+/// A panic with the interposer in leaves the terminal as the shell had it: the alternate screen
+/// left after it was entered, the panic printed after that, and the real terminal back on descriptor
 /// 0 with raw mode off.
 #[test]
 fn a_panic_restores_the_real_terminal() {
@@ -239,11 +238,15 @@ fn a_panic_restores_the_real_terminal() {
         !out[ready..].starts_with(&format!("{READY} fd0={path} ")),
         "descriptor 0 was the real terminal under the interposer:\n{out}"
     );
-    let on = out.find("\x1b[?2031h").expect("mode 2031 was turned on");
-    let off = out.rfind("\x1b[?2031l").expect("mode 2031 was turned off");
+    let on = out
+        .find("\x1b[?1049h")
+        .expect("the alternate screen was entered");
+    let off = out
+        .rfind("\x1b[?1049l")
+        .expect("the alternate screen was left");
     assert!(
         on < off,
-        "mode 2031 was not turned off after it was turned on"
+        "the alternate screen was not left after it was entered"
     );
     let died = out.find(PANIC).expect("the child panicked");
     assert!(
@@ -256,7 +259,7 @@ fn a_panic_restores_the_real_terminal() {
     );
 }
 
-/// A clean return puts the real terminal back on descriptor 0, cooked, with mode 2031 off.
+/// A clean return puts the real terminal back on descriptor 0, cooked, off the alternate screen.
 #[test]
 fn a_clean_return_puts_the_real_terminal_back() {
     let (out, path) = run_child("return");
@@ -268,7 +271,7 @@ fn a_clean_return_puts_the_real_terminal_back() {
         out.contains(&format!("{BACK} fd0={path} cooked=true")),
         "descriptor 0 is not the real terminal, cooked, after the return:\n{out}"
     );
-    assert!(out.rfind("\x1b[?2031l") > out.find("\x1b[?2031h"));
+    assert!(out.rfind("\x1b[?1049l") > out.find("\x1b[?1049h"));
 }
 
 /// Bytes left in the pseudo-terminal's output queue do not hold the restore: the child that wrote

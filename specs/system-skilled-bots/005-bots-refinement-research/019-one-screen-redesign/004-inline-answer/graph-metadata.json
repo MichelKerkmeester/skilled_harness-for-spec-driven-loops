@@ -195,7 +195,7 @@
     ],
     "causal_summary": "An open question is answered in a panel docked over the list, reached by jumping to the Inbox tab, so the operator leaves the bot's page to answer it",
     "created_at": "2026-12-12T16:56:06Z",
-    "last_save_at": "2026-12-12T20:54:38.317Z",
+    "last_save_at": "2026-12-12T21:20:58.587Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,7 +206,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9cfba1bcc8c16881dd659c69ac91422eddd0ea024400ad3d1c0159e131be42a2",
+    "source_fingerprint": "sha256:8cc36a255bdc42e37f8ab9b74dbe522c45aaf321ac5e2f817c75594794a80c55",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "1159011b302ef951efd27ce05d4879fa435b9208e80284787d0073ad0d18f983",

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy",
+  "description": "Phase 5: channel-verb-policy",
+  "keywords": [
+    "phase",
+    "channel-verb-policy"
+  ],
+  "lastUpdated": "2026-12-12T19:16:41.664Z",
+  "specId": "005",
+  "folderSlug": "channel-verb-policy",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

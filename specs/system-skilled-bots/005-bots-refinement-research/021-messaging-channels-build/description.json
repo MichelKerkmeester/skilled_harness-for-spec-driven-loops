@@ -1,0 +1,24 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build",
+  "description": "Messaging channels build: send-queue hardening, a per-channel verb policy and new channels",
+  "keywords": [
+    "messaging",
+    "channels",
+    "send-queue",
+    "hardening",
+    "per-channel",
+    "verb",
+    "policy",
+    "new"
+  ],
+  "lastUpdated": "2026-12-12T19:16:21.383Z",
+  "specId": "021",
+  "folderSlug": "messaging-channels-build",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

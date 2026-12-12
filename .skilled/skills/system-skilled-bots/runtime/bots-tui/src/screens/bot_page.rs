@@ -1063,7 +1063,7 @@ mod tests {
             .expect("the failed send draws its row");
         assert_eq!(
             words(notice),
-            "● Not sent: the bots listener is not running · Enter sends it again"
+            "✗ Not sent: the bots listener is not running · Enter sends it again"
         );
         assert_eq!(notice.spans[0].style, look.role(|roles| roles.mark_failed));
         assert_eq!(
@@ -1103,7 +1103,7 @@ mod tests {
             .unwrap_or_else(|| panic!("no failed turn: {drawn:#?}"));
         let under = &drawn[at + 1];
         assert!(
-            under.starts_with(&format!("  \u{25cf} {reason}")),
+            under.starts_with(&format!("  \u{2717} {reason}")),
             "{under:?}"
         );
         assert!(under.ends_with("Enter sends it again"), "{under:?}");

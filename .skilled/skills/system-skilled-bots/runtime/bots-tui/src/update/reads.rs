@@ -11,8 +11,8 @@
 use crate::ids::{BotId, EpochMs, ItemId, Surface, Tab};
 use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width};
 use crate::model::{
-    parse_utc, ActivityGroup, ActivityRow, InboxItem, Role, Routine, RunState, StatusPayload,
-    Transcript,
+    parse_utc, ActivityGroup, ActivityRow, BoardRow, InboxItem, Role, Routine, RunState,
+    StatusPayload, Transcript,
 };
 
 use super::chat::{off_rest_lines, reconcile_picker};
@@ -45,7 +45,7 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
         if let Some(effect) = issue_fetch(&mut state.inbox, Surface::Inbox, None) {
             effects.push(effect);
         }
-        // The tab strip every tab shares reports the Activity read, so every tab reads it, in
+        // The header line every tab shares reports the Activity read, so every tab reads it, in
         // the same call as the inbox.
         if let Some(effect) = issue_fetch(&mut state.activity, Surface::Activity, None) {
             effects.push(effect);
@@ -64,6 +64,11 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
             effects.push(effect);
         }
         effects = merge_refresh(effects);
+        // The board answers in a call of its own, which the bots panel groups by, so it never joins
+        // the merged read and stands after it.
+        if let Some(effect) = issue_fetch(&mut state.board, Surface::Board, None) {
+            effects.push(effect);
+        }
     }
     state.next_poll_at = state.now + if state.quiet { 10_000 } else { 5_000 };
     state.quiet = true;
@@ -87,7 +92,7 @@ pub(super) fn merge_refresh(effects: Vec<Effect>) -> Vec<Effect> {
                 Surface::Inbox | Surface::Activity | Surface::Routines | Surface::Status => {
                     Some((*surface, *generation))
                 }
-                Surface::Chat => None,
+                Surface::Chat | Surface::Board => None,
             },
             _ => None,
         })
@@ -256,6 +261,8 @@ pub(super) enum RowsSnapshot {
     Routines(Vec<Routine>),
     /// The `chat --transcript --json` messages.
     Chat(Transcript),
+    /// The `list --json` rows.
+    Board(Vec<BoardRow>),
 }
 
 /// The rows the surface holds now, cloned so a landed read can be compared to them.
@@ -266,6 +273,7 @@ pub(super) fn rows_snapshot(state: &State, surface: Surface) -> RowsSnapshot {
         Surface::Inbox => RowsSnapshot::Inbox(state.inbox.rows.clone()),
         Surface::Routines => RowsSnapshot::Routines(state.routines.rows.clone()),
         Surface::Chat => RowsSnapshot::Chat(state.chat.rows.clone()),
+        Surface::Board => RowsSnapshot::Board(state.board.rows.clone()),
     }
 }
 
@@ -277,6 +285,7 @@ pub(super) fn rows_changed(state: &State, snapshot: &RowsSnapshot) -> bool {
         RowsSnapshot::Inbox(rows) => state.inbox.rows != *rows,
         RowsSnapshot::Routines(rows) => state.routines.rows != *rows,
         RowsSnapshot::Chat(rows) => state.chat.rows != *rows,
+        RowsSnapshot::Board(rows) => state.board.rows != *rows,
     }
 }
 
@@ -312,6 +321,7 @@ pub(super) fn generation_of(state: &State, surface: Surface) -> u64 {
         Surface::Inbox => state.inbox.generation,
         Surface::Routines => state.routines.generation,
         Surface::Chat => state.chat.generation,
+        Surface::Board => state.board.generation,
     }
 }
 
@@ -323,6 +333,7 @@ pub(super) fn set_in_flight(state: &mut State, surface: Surface, in_flight: bool
         Surface::Inbox => state.inbox.in_flight = in_flight,
         Surface::Routines => state.routines.in_flight = in_flight,
         Surface::Chat => state.chat.in_flight = in_flight,
+        Surface::Board => state.board.in_flight = in_flight,
     }
 }
 
@@ -471,6 +482,13 @@ pub(super) fn store_read(state: &mut State, surface: Surface, payload: Payload) 
             state.chat.last_ok_at = Some(now);
             state.chat.error = None;
         }
+        Surface::Board => {
+            if let Payload::Board(rows) = payload {
+                state.board.rows = rows;
+            }
+            state.board.last_ok_at = Some(now);
+            state.board.error = None;
+        }
     }
 }
 
@@ -482,6 +500,7 @@ pub(super) fn mark_read_failed(state: &mut State, surface: Surface, line: String
         Surface::Inbox => state.inbox.error = Some(line),
         Surface::Routines => state.routines.error = Some(line),
         Surface::Chat => state.chat.error = Some(line),
+        Surface::Board => state.board.error = Some(line),
     }
 }
 
@@ -703,6 +722,61 @@ mod tests {
     };
     use crate::update::update;
 
+    /// The board read is its own call on every refresh, never folded into the merged read, and
+    /// its fixture lands every bot once; a failed board read keeps the rows of the last good one
+    /// and names the failure, which the panel marks stale.
+    #[test]
+    fn the_board_reads_on_each_refresh_and_a_failure_keeps_its_rows() {
+        let mut state = State {
+            active_tab: Tab::Activity,
+            ..State::default()
+        };
+        let effects = update(&mut state, Msg::Tick { now: 0 });
+        assert!(effects.contains(&Effect::Fetch {
+            surface: Surface::Board,
+            bot: None,
+            generation: 1,
+        }));
+        let payload = crate::cli::parse_payload(
+            Surface::Board,
+            include_str!("../../tests/fixtures/payloads/board.json"),
+        )
+        .expect("the board fixture parses");
+        deliver(&mut state, Surface::Board, 1, payload);
+        let ids: Vec<&str> = state.board.rows.iter().map(|row| row.id.as_str()).collect();
+        assert_eq!(ids, ["digest", "hello", "nightly-report", "archive"]);
+        assert!(!state.board.in_flight);
+
+        state.board.generation = 2;
+        on_fetched(
+            &mut state,
+            Surface::Board,
+            2,
+            Err(ReadError {
+                kind: FailKind::Exit(1),
+                line: "bots: index locked".to_string(),
+            }),
+        );
+        assert_eq!(
+            state.board.rows.len(),
+            4,
+            "the failed read keeps the last rows"
+        );
+        assert!(state.board.error.is_some());
+        let look = crate::style::look::Look::new(
+            &crate::style::sheet::SHEET,
+            crate::style::look::Tier::C16,
+            false,
+            false,
+        );
+        let title: String = crate::screens::bot_panel::title(&state, &look)
+            .spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect();
+        assert!(title.ends_with("stale"), "{title:?}");
+    }
+
     #[test]
     fn stale_generation_is_dropped() {
         let mut state = State {
@@ -735,13 +809,20 @@ mod tests {
         let effects = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1),
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1),
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
         assert_eq!(state.next_poll_at, 5000);
 
@@ -752,13 +833,20 @@ mod tests {
         let effects = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1)
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1)
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
     }
 
@@ -771,13 +859,20 @@ mod tests {
         let first = update(&mut state, Msg::Tick { now: 0 });
         assert_eq!(
             first,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1),
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1),
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
 
         let second = update(&mut state, Msg::Tick { now: 5000 });
@@ -807,13 +902,20 @@ mod tests {
         let effects = refresh(&mut state);
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 1),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1),
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 1),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1),
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
 
         let mut state = State {
@@ -843,6 +945,11 @@ mod tests {
                     bot: BotId("hello".to_string()),
                     generation: 1,
                 },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                },
             ]
         );
 
@@ -866,6 +973,11 @@ mod tests {
                     surface: Surface::Status,
                     bot: None,
                     generation: 1,
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
                 },
             ]
         );

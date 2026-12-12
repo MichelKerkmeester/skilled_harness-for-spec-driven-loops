@@ -44,6 +44,7 @@ pub(super) fn unchanged(surface: Surface) -> Result<Read, ReadError> {
         Surface::Inbox => Payload::Inbox(Vec::new()),
         Surface::Routines => Payload::Routines(Vec::new()),
         Surface::Chat => Payload::Chat(Transcript::default()),
+        Surface::Board => Payload::Board(Vec::new()),
     };
     Ok(Read {
         payload,

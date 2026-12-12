@@ -344,7 +344,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 68);
+    assert_eq!(SHELL_ROWS.len(), 66);
 }
 
 /// Alt plus a digit selects the tab that digit numbers, on the main and the inbox stacks.
@@ -510,8 +510,6 @@ fn palette_up_and_down_move_the_selection() {
     let mut state = crate::state::State {
         size: crate::state::Size { cols: 80, rows: 24 },
         active_tab: Tab::Routines,
-        // The window these counts pin is the boxed light frame's, whose list takes the body.
-        launch_theme: crate::style::look::ThemeName::Light,
         ..crate::state::State::default()
     };
     // A landed routine names the bot its six verbs act on, so the menu holds more than two entries.
@@ -521,10 +519,10 @@ fn palette_up_and_down_move_the_selection() {
     }];
     state.routines_view.selected = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
-    // The six verbs, the filter command, the six keys of the Routines list, the theme key, the
-    // next-waiting key and the health key.
+    // The six verbs, the filter command, the five keys of the Routines list beside its stacked
+    // detail, the next-waiting key and the health key.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 16);
+    assert_eq!(count, 14);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -562,8 +560,6 @@ fn list_keys_move_the_selection() {
     let mut state = State {
         size: Size { cols: 80, rows: 24 },
         active_tab: Tab::Inbox,
-        // The pages these counts pin are the boxed light frame's, whose list takes the body.
-        launch_theme: crate::style::look::ThemeName::Light,
         ..State::default()
     };
     state.inbox.generation = 1;
@@ -592,15 +588,14 @@ fn list_keys_move_the_selection() {
     update(&mut state, Msg::Key(Key::Up));
     assert_eq!(state.inbox_view.selected, Some(ItemId("i0".to_string())));
 
+    // A page is the rows the list keeps above the selected item's stacked detail.
     update(&mut state, Msg::Key(Key::PageDown));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i20".to_string())));
-    // The scroll is the first display line the pane draws: a heading and two lines an item, with
-    // the caption on the pane's rule, so `i20` and the bot line under it end the window.
-    assert_eq!(state.inbox_view.scroll, 23);
+    assert_eq!(state.inbox_view.selected, Some(ItemId("i12".to_string())));
+    assert_eq!(state.inbox_view.scroll, 15);
     update(&mut state, Msg::Key(Key::PageDown));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i39".to_string())));
+    assert_eq!(state.inbox_view.selected, Some(ItemId("i24".to_string())));
     update(&mut state, Msg::Key(Key::PageUp));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i19".to_string())));
+    assert_eq!(state.inbox_view.selected, Some(ItemId("i12".to_string())));
 
     assert_eq!(
         resolve(
@@ -880,7 +875,7 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on every tab.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 64);
+    assert_eq!(CHAT_ROWS.len(), 63);
     assert_eq!(
         CHAT_ROWS
             .iter()
@@ -893,7 +888,7 @@ fn chat_rows_keep_their_count() {
             .iter()
             .filter(|row| row.context == Context::Chat)
             .count(),
-        53
+        52
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS
@@ -920,10 +915,10 @@ fn the_inbox_key_reads_the_key_table() {
     assert_eq!(super::inbox_key(), "Alt+2");
 }
 
-/// A composer that types resolves against its own context alone, so the theme, health and palette
-/// pages stay one key away while a line is being written.
+/// A composer that types resolves against its own context alone, so the health and palette pages
+/// stay one key away while a line is being written, and Alt+T opens nothing.
 #[test]
-fn the_composer_binds_theme_health_and_palette_keys() {
+fn the_composer_binds_health_and_palette_keys() {
     // A 0x0 size is the too-small context, where only Ctrl+D is bound, so the size is set here.
     let mut state = crate::state::State {
         size: crate::state::Size { cols: 80, rows: 24 },
@@ -935,10 +930,7 @@ fn the_composer_binds_theme_health_and_palette_keys() {
     assert_eq!(stack, vec![Context::Chat]);
     let cond = crate::state::cond(&state);
     assert!(cond.typing, "the composer is not typing");
-    assert_eq!(
-        resolve(&stack, &Key::Alt('t'), &cond),
-        Some(Action::OpenThemes)
-    );
+    assert_eq!(resolve(&stack, &Key::Alt('t'), &cond), None);
     assert_eq!(
         resolve(&stack, &Key::Alt('s'), &cond),
         Some(Action::OpenHealth)

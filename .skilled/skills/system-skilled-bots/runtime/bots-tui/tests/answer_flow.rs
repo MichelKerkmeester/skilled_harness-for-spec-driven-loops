@@ -205,7 +205,7 @@ fn io_16_f105_a_timed_out_answer_names_the_command_to_re_run() {
     assert!(
         rows[23]
             .trim_end()
-            .ends_with("\u{25cf} bots-ui: answer timed out after 1s, it may have landed"),
+            .ends_with("\u{2717} bots-ui: answer timed out after 1s, it may have landed"),
         "{:?}",
         rows[23]
     );

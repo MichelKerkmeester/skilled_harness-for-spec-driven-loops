@@ -11,7 +11,7 @@
 
 use bots_tui::cli::Program;
 use bots_tui::components::footer_keys;
-use bots_tui::components::sidebar::{compact_lines, sidebar_lines};
+use bots_tui::components::sidebar::sidebar_lines;
 use bots_tui::components::status_line::status_text;
 use bots_tui::ids::{BotId, Surface, Tab};
 use bots_tui::keys::{FooterLine, Key};
@@ -183,26 +183,6 @@ fn id_the_full_bots_column_names_the_bot_by_its_alias() {
         !lines.iter().any(|line| line.contains(" hello")),
         "{joined}"
     );
-}
-
-/// A compact tile is the shortest leading part of the shown name no other shown name shares, so an
-/// alias that shares a first letter with another bot takes two letters and every tile stays unique.
-#[test]
-fn id_a_compact_tile_reads_the_shortest_unique_part_of_the_shown_name() {
-    let mut state = support::base(120, 30);
-    land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(aliased_status(&[("archive", "dora")])),
-    );
-    let tiles: Vec<String> = compact_lines(&state, &look(), None, 20)
-        .iter()
-        .map(|line| text(line).trim_end().to_string())
-        .collect();
-    let joined = tiles.join("|");
-    assert!(tiles.iter().any(|tile| tile.starts_with("DO")), "{joined}");
-    assert!(tiles.iter().any(|tile| tile.starts_with("DI")), "{joined}");
-    assert!(!tiles.iter().any(|tile| tile.starts_with('A')), "{joined}");
 }
 
 /// The Activity rows and the Inbox rows name a bot by its alias.

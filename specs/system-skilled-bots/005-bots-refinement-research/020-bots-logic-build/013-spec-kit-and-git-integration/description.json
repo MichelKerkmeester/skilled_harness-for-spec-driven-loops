@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration",
+  "description": "Phase 13: spec-kit-and-git-integration",
+  "keywords": [
+    "phase",
+    "spec-kit-and-git-integration"
+  ],
+  "lastUpdated": "2026-12-12T19:16:06.794Z",
+  "specId": "013",
+  "folderSlug": "spec-kit-and-git-integration",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "020-bots-logic-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

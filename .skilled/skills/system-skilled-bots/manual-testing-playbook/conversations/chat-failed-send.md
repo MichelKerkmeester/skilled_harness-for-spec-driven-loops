@@ -1,7 +1,7 @@
 ---
 title: "BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply"
 description: "This scenario proves that a chat send whose executor prints `partial output` to stderr and exits 1 draws the failed turn `✗ failed: crash` with its facts line, puts the send's exit line beside `Enter sends it again` on the notice row above the composer's top rule, keeps the sent line in the draft and in the history, so a `Ctrl+U` clear followed by `Up` brings it back, and that the resend against a succeeding stand-in lands `⏺ The report is ready.` while the file after exit holds four messages with the failed reply and the good reply both kept."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-081 -- A failed chat send draws the failed turn and the notice row, and the resend lands the reply
@@ -48,7 +48,7 @@ The resend is the other half. A failed turn is not a lost message: the line is s
 
 > **Executor stand-in.** `pui` and `pbots` put the world's `bin` and the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to the stand-in this scenario writes rather than to a model. The first stand-in prints one line to its stderr and exits 1, so the send appends a failed turn.
 
-> **The size matters.** Open the screen at 120 columns by 30 rows. The wholeness of the row is the point: at 120 columns the pane is 118 columns wide, and the notice row comes to 66 columns, so it is not cut and no `…` stands on it. The tab strip, the status bar, the pane's caption row and one blank row take four rows, so the pane holds 26 text rows, the terminal's rows less 4, and the composer draws between its two grey rules, or in one rounded frame drawn in the accent on the light page, from 9 text rows out. With 8 text rows or fewer the composer is one bare row with no frame, so a failure has no row of its own above it and its line moves to the status bar's right end.
+> **The size matters.** Open the screen at 120 columns by 30 rows. The wholeness of the row is the point: at 120 columns the pane is 118 columns wide, and the notice row comes to 66 columns, so it is not cut and no `…` stands on it. The tab strip, the status bar, the pane's caption row and one blank row take four rows, so the pane holds 26 text rows, the terminal's rows less 4, and the composer draws between its two grey rules from 9 text rows out. With 8 text rows or fewer the composer is one bare row with no frame, so a failure has no row of its own above it and its line moves to the status bar's right end.
 
 ### Commands
 

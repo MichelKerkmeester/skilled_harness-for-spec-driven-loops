@@ -86,11 +86,6 @@ pub enum Msg {
         /// The terminal's rows.
         rows: u16,
     },
-    /// The terminal switched its colour scheme, reported under mode 2031.
-    ColorScheme {
-        /// The scheme is dark.
-        dark: bool,
-    },
     /// The terminal's window or pane gained or lost focus, reported under mode 1004.
     Focus {
         /// The terminal now has focus.
@@ -219,6 +214,8 @@ pub enum Payload {
     Chat(Transcript),
     /// The `chat --list --json` payload: one bot's conversations, newest first.
     Conversations(Vec<ConversationSummary>),
+    /// The `list --json` payload: every bot once, in its most urgent group.
+    Board(Vec<crate::model::BoardRow>),
     /// The `show --json` payload: one bot's timeline.
     Timeline(TimelinePayload),
 }
