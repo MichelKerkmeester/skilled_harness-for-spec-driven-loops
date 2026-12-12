@@ -74,12 +74,13 @@ and findings belong here.
 | Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
 | Runtime suite baseline | Recorded | On `0b276ed2397`: 3 failed, 1997 passed (2000), typecheck exit 0; the three failures were load timeouts in drain-lanes, queue-property and race |
 | Phase built | Done | routeOutcome table, timeout opt-in, grant guard, memory checks and drift notice; every acceptance row Met |
+| Review fixes | Done | Two P1 and six P2 findings fixed. Full suite 2045 passed, 2 failed: queue-property and race timed out at 120 s, alone too, as in the baseline before any change |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
+| Resume runs | Closed in the review fixes: a resume carries the parked run's warnings and its parked prompt is scanned |
 | `memory.ts` unchanged | The runner reuses `checkMemoryAppend`, the check confirm runs, so memory.ts needed no edit |
-| Resume runs | A resumed run carries no injection warnings of its own, so the grant guard covers queued runs only; a resume of a flagged run is left open |
 | `action-kind-invalid` retries | It repeats on every attempt like `decision-marker-empty`, yet still routes to retry; outside this phase |
 <!-- /ANCHOR:log -->

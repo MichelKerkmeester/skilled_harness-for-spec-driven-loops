@@ -80,6 +80,7 @@ import {
   workingPlaceLine,
 } from './dispatch.js';
 import { resolveIdentity } from './identity.js';
+import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
@@ -273,6 +274,43 @@ export interface RunBotInput {
   /** Told the files a manual run approves anew because they changed since the last approval. Called only when some did. */
   onApprovalOverDrift?: (files: string[]) => void;
 }
+
+/**
+ * Every reason a failed run can end on: the ones dispatch and this runner name, and the dispatch
+ * failure reasons the audited executor runner writes, which dispatch passes on as they are. A
+ * parked question whose item could not be written fails as `needs-you-item-refused:<reason>`, a
+ * prefix rather than one reason. The drain routes each one, and its routing test holds a row for
+ * every entry, so a reason added without a route fails there instead of retrying unseen.
+ */
+export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
+  PROVIDER_UNAVAILABLE,
+  'executor-unavailable',
+  'executor-command-invalid',
+  READ_ONLY_UNCONFINED,
+  'recursion-guard',
+  'recursion-guard-lineage',
+  'recursion-guard-stack',
+  'recursion-guard-ancestry',
+  'recursion-guard-env',
+  'recursion-guard-lockfile',
+  VIBE_RUN_UNFINISHED,
+  'maxDurationReached',
+  'timeout',
+  'crash',
+  'missing_output',
+  'invalid_output',
+  'model_mismatch',
+  'other',
+  'dispatch_receipt_write_failed',
+  STALLED,
+  STOPPED_BY_OPERATOR,
+  'action-kind-invalid',
+  'decision-marker-empty',
+  POSTCHECK_FAILED,
+  'error',
+  RESULT_EVENT_UNRECORDED,
+  'runner-error',
+]);
 
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
 export type RunOutcome =
@@ -508,6 +546,7 @@ function memoryProposalBlock(
   runId: string,
   type: MemoryType,
   fact: string,
+  actor: string | null,
 ): { reason: 'memory-full' | 'fact-stored' | 'fact-proposed'; detail: string | null } | null {
   const own = botMemoryFile(stateRoot, identity, botId);
   if (!own.ok) return null;
@@ -521,8 +560,9 @@ function memoryProposalBlock(
       ({ item, state }) => state === 'open' && item.kind === 'memory-proposal' && item.proposalBotId === botId && same(item.proposalFact),
     );
     if (waiting) return { reason: 'fact-proposed', detail: null };
-    // The entry is the one confirm would append, so the room check here is the one confirm runs.
-    const draft = { type, date: new Date().toISOString().slice(0, 10), actor: 'unknown', source: `bot:${botId} (run ${runId})`, text: fact, runId };
+    // The entry is drafted the way confirm writes it, under the actor confirm resolves the same way
+    // for this run's operator, so the room check here is the one confirm runs.
+    const draft = { type, date: new Date().toISOString().slice(0, 10), actor: actor ?? 'unknown', source: `bot:${botId} (run ${runId})`, text: fact, runId };
     const room = checkMemoryAppend(own.value, draft, { botId });
     if (!room.ok && room.reason === 'memory-full') return { reason: 'memory-full', detail: room.detail ?? null };
   } catch {
@@ -1307,19 +1347,28 @@ async function runSeeded(
   }
 
   if (request.kind === 'manual') {
+    // A manual run still approves a drifted definition, but never unseen: the operator is told
+    // which files changed and the run's evidence keeps it, since an edited precheck or
+    // personality would otherwise ride the approval silently. The drift is read on its own, so a
+    // read that fails never stops the approval, as it did not before the notice existed.
+    let drifted: string[] = [];
     try {
-      // A manual run still approves a drifted definition, but never unseen: the operator is told
-      // which files changed and the run's evidence keeps it, since an edited precheck or
-      // personality would otherwise ride the approval silently.
-      const drifted = driftedFiles(approval);
-      if (drifted.length > 0) {
-        observe(seed, 'approval-renewed-over-drift', 'running', { detail: drifted.join(', ') });
-        input.onApprovalOverDrift?.(drifted);
-      }
+      drifted = driftedFiles(approval);
+    } catch {
+      drifted = [];
+    }
+    let approved = false;
+    try {
       approveDefinition({ ...approval, by: 'manual-run' });
+      approved = true;
     } catch (error: unknown) {
       // The manual run itself needs no approval; an unattended run left unapproved refuses visibly.
       observe(seed, 'approval-unwritten', 'running', { detail: error instanceof Error ? error.message : String(error) });
+    }
+    // The notice says the approval was renewed, so it is given only once the approval is written.
+    if (approved && drifted.length > 0) {
+      observe(seed, 'approval-renewed-over-drift', 'running', { detail: drifted.join(', ') });
+      input.onApprovalOverDrift?.(drifted);
     }
   }
 
@@ -1370,7 +1419,19 @@ async function runSeeded(
     seed.grant = granted !== null && granted.scope !== null && granted.grantedBy !== null
       ? { itemId: resumeItem.id, kind: granted.kind, scope: granted.scope, by: granted.grantedBy, ...(grantId !== undefined ? { grantId } : {}) }
       : null;
+    // A resumed run continues the parked run's request, so it carries that request's warnings on,
+    // and a chain of resumes stays flagged.
+    if (seed.injectionWarnings === undefined) {
+      const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
+      const carried = parked.ok ? parked.value.record.request.injectionWarnings : undefined;
+      if (carried !== undefined && carried.length > 0) seed.injectionWarnings = carried;
+    }
   }
+  // The warnings stored at enqueue cover the request's own text, but a run is given more: a chat run
+  // gets every earlier message of its conversation, and a resumed run starts from the parked prompt.
+  // So the outside text the run is actually given is scanned again here, for the grant check only.
+  const givenText = request.kind === 'queued' ? request.prompt : resumeItem !== null ? resumeItem.prompt : '';
+  const givenTextFlagged = [...(seed.injectionWarnings ?? []), ...scanInboundText(givenText)].some((warning) => warning.severity === 'high');
   const hold = holdForBot(context.stateRoot, context.identity, input.botId);
   if (hold?.kind === 'open') {
     if (seed.slot) {
@@ -1436,7 +1497,8 @@ async function runSeeded(
 
   const specFolder = resumeItem?.specFolder ?? definition.specFolder;
   const budgetSeconds = (definition.budget.maxDurationMinutes * minuteMs) / 1000;
-  const boundIsBudget = budgetSeconds < definition.budget.timeoutSeconds;
+  // A budget equal to the timeout is still the budget: a run stopped there used its whole budget and is never run again.
+  const boundIsBudget = budgetSeconds <= definition.budget.timeoutSeconds;
   const boundSeconds = boundIsBudget ? budgetSeconds : definition.budget.timeoutSeconds;
 
   const key = leaseKey(context.identity, input.botId, specFolder);
@@ -1932,20 +1994,22 @@ async function runSeeded(
         const named = mentionedKinds(signal.question);
         // Every kind the bot declared must be the granted kind too, so a second token cannot ask for another action.
         const declaredOnly = declaredKinds(signal.question).every((declared) => declared === classified.value);
-        // Request text that tripped a high injection rule may be what steered the run to this action, so
-        // no standing grant answers for it and the operator is asked. The scan still refuses nothing.
-        const flagged = (seed.injectionWarnings ?? []).some((warning) => warning.severity === 'high');
-        const checked =
-          !flagged &&
+        const eligible =
           (signal.options === null || signal.options.length === 0) &&
           wordKind(signal.question) === classified.value &&
           named.length === 1 &&
           declaredOnly &&
           // A word that also has a common sense outside its kind classifies the question but never earns it a grant.
-          grantKinds(signal.question).includes(classified.value)
-            ? checkStandingGrant(context.stateRoot, context.identity, input.botId, classified.value, created)
-            : { decision: decideApproval({ kind: classified.value }), grant: null };
-        if (flagged) observe(seed, 'standing-grant', 'skipped', { reason: 'injection-warning-high' });
+          grantKinds(signal.question).includes(classified.value);
+        const looked = eligible
+          ? checkStandingGrant(context.stateRoot, context.identity, input.botId, classified.value, created)
+          : { decision: decideApproval({ kind: classified.value }), grant: null };
+        // Outside text the run was given that tripped a high injection rule may be what steered it to this
+        // action, so no standing grant answers for it and the operator is asked. The scan still refuses nothing.
+        const checked = givenTextFlagged && looked.grant !== null ? { decision: decideApproval({ kind: classified.value }), grant: null } : looked;
+        if (givenTextFlagged && looked.grant !== null) {
+          observe(seed, 'standing-grant', 'skipped', { reason: 'injection-warning-high', detail: looked.grant.grantId });
+        }
         // A chat-started run names its conversation on the item, so the resumed answer is appended where the person asked.
         const conversationId = request.kind === 'queued' || request.kind === 'resume' ? request.conversationId ?? null : null;
         // The chat and the message it answers travel on the item too, so its resume answers that chat and only while that message stands.
@@ -2080,7 +2144,7 @@ async function runSeeded(
         postRunCauses.push({ cause: 'remember-fact-too-long', names: [], detail: String(fact.length) });
       } else {
         const match = findSecretLiteral(fact, known);
-        const blocked = match === null ? memoryProposalBlock(context.stateRoot, context.identity, input.botId, runId, remember.type as MemoryType, fact) : null;
+        const blocked = match === null ? memoryProposalBlock(context.stateRoot, context.identity, input.botId, runId, remember.type as MemoryType, fact, seed.actor ?? null) : null;
         if (match !== null) {
           postRunCauses.push({ cause: 'memory-proposal-secret', names: [match.name], detail: null });
         } else if (blocked !== null) {

@@ -48,6 +48,9 @@
       ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
       ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+      ".skilled/skills/system-skilled-bots/feature-catalog/requests/queue-drain.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts",
       ".skilled/bin/bots.cjs",
       "scratch/failed-reasons.md",
@@ -115,6 +118,24 @@
         "source": "derived"
       },
       {
+        "name": "run-record.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+        "source": "derived"
+      },
+      {
+        "name": "queue-drain.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/feature-catalog/requests/queue-drain.md",
+        "source": "derived"
+      },
+      {
+        "name": "bot-definition.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+        "source": "derived"
+      },
+      {
         "name": "approval.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/approval.ts",
@@ -179,29 +200,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Table",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`NORETRYFAILURES` in `request-drain.ts` holds four reasons, and every other `failed` reason returns `retry`, so a run that ended on `maxDurationReached` (dispatch.ts line 1053) is dispatched again within the three-attempt bound, often after it edited files",
     "created_at": "2026-12-12T19:15:41Z",
-    "last_save_at": "2026-12-12T21:17:15.621Z",
+    "last_save_at": "2026-12-12T22:38:19.202Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +215,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c7cd362882e63c14357da71000dc84fffce035c4e5633e21700cbbb185da83f6",
+    "source_fingerprint": "sha256:e03932cca2fa77735617519e05f1cee0d7f604cffc61ae765861c20aff0794d7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ea2dab947b2dbed0f46011e7069e52278db5046cd872533e05d8b089945c3c98",
       "plan.md": "e5091d40d61db11100a768173042147513684aaf33ea1ba71a0bad471503c5d2",
-      "tasks.md": "e591c53bd533283e1917363b285bf2c4f2ed33719f54ea8674a29e5c11a3844f",
-      "implementation-summary.md": "6f79ecd69e66a5f3e6e06e1e5e1d1f1aa6854afcc8f0d31dff7c373bfa258cd5"
+      "tasks.md": "5783eee2802da0d13ad8e63384add64451e6665c90d2cccf0f3f23d3fc16ebe6",
+      "implementation-summary.md": "86a02c52ee6593a43c005841a7cc1098c49d372c3cb1c5bb66e5e3cb6acecf27"
     },
     "last_active_at": null
   }

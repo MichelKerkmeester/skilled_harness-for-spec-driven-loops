@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import * as dispatchModule from '../lib/dispatch.js';
 import { routeOutcome } from '../lib/request-drain.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { buildRequest, eventDigest } from '../lib/request-record.js';
@@ -28,6 +29,8 @@ import {
   readQuarantineReasons,
   retryRequest,
 } from '../lib/request-queue.js';
+import * as runRecordModule from '../lib/run-record.js';
+import { FAILED_RUN_REASONS } from '../lib/runner.js';
 import { REQUEST_FOLDERS } from '../lib/state-root.js';
 import { drain } from './queue-support.js';
 import { botWorld, FIXTURE_BOTS, writeBot } from './runner-support.js';
@@ -425,6 +428,12 @@ describe('routeOutcome', () => {
     { reason: 'recursion-guard', route: 'retry' },
     { reason: 'recursion-guard-ancestry', route: 'retry' },
     { reason: 'vibe-run-unfinished', route: 'retry' },
+    // The runner turns this one into a refusal before the drain sees it, so its row only keeps the list whole.
+    { reason: 'read-only-unconfined', route: 'retry' },
+    { reason: 'recursion-guard-lineage', route: 'retry' },
+    { reason: 'recursion-guard-stack', route: 'retry' },
+    { reason: 'recursion-guard-env', route: 'retry' },
+    { reason: 'recursion-guard-lockfile', route: 'retry' },
     { reason: 'maxDurationReached', route: 'quarantine' },
     { reason: 'maxDurationReached', retryTimeout: true, route: 'quarantine' },
     { reason: 'timeout', route: 'quarantine' },
@@ -468,18 +477,43 @@ describe('routeOutcome', () => {
     expect(byBot.get('run-retries')).toBe('retry');
   });
 
-  it('holds a row for every failed reason the runner and dispatch name as a literal', () => {
-    // A reason with no row would fall through to the default retry unseen, so a new literal fails here first.
+  it('holds a row for every reason a failed run can end on', () => {
+    const rows = new Set(FAILED_ROUTES.map((row) => row.reason));
+    expect(FAILED_RUN_REASONS.filter((reason) => !rows.has(reason))).toEqual([]);
+    expect(rows.has('needs-you-item-refused:item-unwritable')).toBe(true);
+  });
+
+  it('lists every reason dispatch, the runner and the audited executor runner can name', () => {
+    // A reason left off the list would fall through to the default retry unseen, so a new one fails here first.
     const lib = resolve(import.meta.dirname, '..', 'lib');
+    const constants: Record<string, unknown> = { ...dispatchModule, ...runRecordModule };
     const named = new Set<string>();
     for (const file of ['dispatch.ts', 'runner.ts']) {
-      for (const line of readFileSync(join(lib, file), 'utf8').split('\n')) {
-        if (!/clean: false|kind: 'failed'|exit = \{/.test(line)) continue;
-        for (const match of line.matchAll(/reason: '([^']+)'/g)) named.add(match[1] as string);
+      const text = readFileSync(join(lib, file), 'utf8');
+      // Each failure object, one line or many, up to its first closing brace.
+      for (const start of text.matchAll(/clean: false|kind: 'failed'|exit = \{|ended = \{/g)) {
+        const object = text.slice(start.index, text.indexOf('}', start.index));
+        // A literal a condition compares against is not a reason the object can carry.
+        const reason = (/reason:([^,\n]+)/.exec(object)?.[1] ?? '').replace(/[!=]==\s*'[^']*'/g, '');
+        for (const literal of reason.matchAll(/'([^']+)'/g)) named.add(literal[1] as string);
+        for (const name of reason.matchAll(/\b[A-Z][A-Z_]+\b(?!\.)/g)) {
+          const value = constants[name[0]];
+          if (typeof value !== 'string') throw new Error(`unresolved reason constant ${name[0]} in ${file}`);
+          named.add(value);
+        }
       }
     }
-    expect(named.size).toBeGreaterThan(3);
-    const rows = new Set(FAILED_ROUTES.map((row) => row.reason));
-    expect([...named].filter((reason) => !rows.has(reason))).toEqual([]);
+    // Dispatch passes the audited runner's failure rows on as they are, so its whole reason union counts.
+    const audit = readFileSync(resolve(lib, '..', '..', '..', 'system-deep-loop', 'runtime', 'lib', 'deep-loop', 'executor-audit.ts'), 'utf8');
+    for (const union of ['DispatchFailureReason', 'RecursionGuardFailureReason']) {
+      const body = new RegExp(`export type ${union} =([^;]+);`).exec(audit)?.[1] ?? '';
+      const members = [...body.matchAll(/'([^']+)'/g)].map((match) => match[1] as string);
+      expect(members.length, union).toBeGreaterThan(0);
+      for (const member of members) named.add(member);
+    }
+    // A parked run's exit is no failure; a completed run's exit names a member of a stop table, skipped above.
+    named.delete(runRecordModule.AWAITING_DECISION);
+    expect(named.size).toBeGreaterThan(15);
+    expect([...named].filter((reason) => !FAILED_RUN_REASONS.includes(reason))).toEqual([]);
   });
 });
