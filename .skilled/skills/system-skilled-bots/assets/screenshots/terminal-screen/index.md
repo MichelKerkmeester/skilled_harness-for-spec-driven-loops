@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.6.0.0
+version: 1.6.1.0
 ---
 
 # Terminal screen captures
@@ -26,14 +26,14 @@ Open a picture from the tables below, or `contact-sheet.html` to see every frame
 
 ### Run record
 
-Head: 4df28a94b3ec154f8bce64d3644f16ce2ccbf07c
+Head: 5d58342a53df208fe4c035e5edea3254ddc43652 for the 61 pictures retaken with the narrow layout and the new reply mark; 4df28a94b3ec154f8bce64d3644f16ce2ccbf07c for the rest
 tree: clean
-bots-ui: bots-ui 0.1.0 contract 2, release build sha256 2e86f275ee007383a2dd439ceed4948cdcf7e781b0b6e95432018cda34036e5e
-taken: 2026-12-12, one headless run of the desktop set from 21:27 to 21:31 UTC and the phone set at 21:31 UTC, with shots 52, 55, 77 to 81, 94, 102 and 103 retaken from the same binary after their waits and expected text were fitted to the one-screen layout, and shots 118 and 119 added in two more runs
+bots-ui: bots-ui 0.1.0 contract 2, release build sha256 6029834bb018fdc5ea2e228154148de332faaa56ad6149891e5d1018ba4ddb84 for the retaken pictures; 2e86f275ee007383a2dd439ceed4948cdcf7e781b0b6e95432018cda34036e5e for the rest
+taken: 2026-12-12, one headless run of the desktop set from 21:27 to 21:31 UTC and the phone set at 21:31 UTC, with shots 52, 55, 77 to 81, 94, 102 and 103 retaken from the same binary after their waits and expected text were fitted to the one-screen layout, and shots 118 and 119 added in two more runs; 2026-12-12, one more headless run of both sets from 23:20 to 23:23 UTC on the later binary, with shots 102 and 103 retaken from the harness folder, of which the 61 pictures this change draws differently were kept
 font: JetBrainsMono Nerd Font 15, line height 1.33, the fallbacks Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji
 window: skipped
 
-This set retakes every frame for the one-screen layout: the grouped bots panel down the left, with its Needs you, Failed and folded Done groups, beside the shown surface or the bot page, and a header line in place of the tab strip. The bot page draws its schedule line under the title and a waiting question as a card in its timeline. Every picture is a headless capture with `--no-window`; none is a photograph of a real window. All 129 pictures kept from the last set, 113 desktop and 16 phone, changed, the two new ones are 118 and 119, and shot 21, the tab strip, is gone with its picture because the screen no longer draws a tab strip. The set is dark only: the light theme is removed, so the light shots 92 and 104 stay out of the shot list. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark `⏺` draws from the Apple Color Emoji fallback, the one face of the renderer that holds it, so the pictures show it in its emoji colours where a terminal draws it in the cell's own ink.
+This set retakes every frame for the one-screen layout: the grouped bots panel down the left, with its Needs you, Failed and folded Done groups, beside the shown surface or the bot page, and a header line in place of the tab strip. The bot page draws its schedule line under the title and a waiting question as a card in its timeline. Every picture is a headless capture with `--no-window`; none is a photograph of a real window. All 129 pictures kept from the last set, 113 desktop and 16 phone, changed, the two new ones are 118 and 119, and shot 21, the tab strip, is gone with its picture because the screen no longer draws a tab strip. The set is dark only: the light theme is removed, so the light shots 92 and 104 stay out of the shot list. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark is a plain white `●`, which every face of the renderer holds, so it draws in the cell's own ink as a terminal draws it.
 
 Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. A real-window shot, when a set takes one, sits in `desktop/` too, with a `window-` filename prefix. This set took no window shots, so the Window column is `-` throughout.
 
@@ -52,6 +52,8 @@ Shot 112 serves a status payload that gives two bots an alias, `daily` for `dige
 Shots 114 to 117 came in with the 2026-12-08 set. Shot 114 opens the health page with `Alt+S` in the default fixture world, where `hello` and `digest` are held by a waiting question and `archive` has a launchd job that is not loaded, so the page draws three blocks and not the calm line. Shot 115 opens the command menu and types `answer`, which leaves the two `answer <bot>: <question>` entries, one for each waiting item. Shots 116 and 117 serve a status payload in which `hello`'s last run failed with `crash (environment)`, as `refresh-failed-ask.json` and `status-failed-ask.json`, which `make-failed-ask.cjs` in the harness folder writes from the fixture CLI's own refresh, the way shot 112's alias payloads are made. With `hello` chosen on the Chat tab the footer offers `a ask` (shot 116), and after `a` the input holds the unsent line `Run 20261125T211304Z-e7d1c0a5 failed: crash (environment). What went wrong?` (shot 117).
 
 Shots 53 to 55 wait for the typed filter as `/r`, `/ru` and `/run`, the way the command menu now echoes it. Shots 77 to 80 expect the tight pane title, because the tight screen has no tab strip to name, and shot 81 expects the panel's `Bots 4`. Shots 102 and 103 were taken with the harness folder as the working folder, so the `@` file list lists the harness files as before. Shot 118 moves to the next waiting bot with `Alt+N` and presses `Enter` once, which arms Approve once on the question card of hello's page. Shot 119 presses `Enter` again, which sends it and leaves the receipt `Approved once` naming the next waiting question. The fixture's item has an expiry in the past, so the armed card reads `expired` at its right edge while it still takes the answer.
+
+The later run retook both sets on the binary that stacks the bots panel above the page under 100 columns, draws the reply mark as `●` and names the bot alone on the composer's frame. Its pictures replaced the 49 desktop pictures whose frame held the old reply mark or the bot icon and the 10 phone pictures whose frame now stacks the panel or draws the new mark. Every other picture of that run differed from the published one only by a read age, a clock time or a temp path, or came out byte-identical, so the published picture was kept. The phone portrait shots at 46x36 draw the panel above the page, and the picks in shots 04 and 06 open the page over it, leaving the shown bot's two lines and `Esc all bots`. The landscape shots at 92x12 draw the page alone, because twelve rows cannot hold the panel and the page. Shots 120 and 121 show the stacked layout at 80x24: the panel above the page at start-up, and the page opened over it after a pick from the bot picker.
 
 Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the capture's own tmux buffer, which no client reads. Its drag starts at column 42 of row 26, where the reply now begins beside the panel.
 
@@ -172,6 +174,8 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 117 | chat-failed-ask-draft | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait a ask ; key a` | 140x40 | settled | desktop/117-chat-failed-ask-draft.png | - |
 | 118 | card-armed | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter` | 140x40 | settled | desktop/118-card-armed.png | - |
 | 119 | card-receipt | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter ; wait armed: Approve once ; key Enter` | 140x40 | settled | desktop/119-card-receipt.png | - |
+| 120 | stacked-list | - | - | `wait Message archive ; key Escape ; wait Enter to type` | 80x24 | settled | desktop/120-stacked-list.png | - |
+| 121 | stacked-page | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday?` | 80x24 | settled | desktop/121-stacked-page.png | - |
 
 Phone shots were taken in the same run from the same binary. They sit at 46x36 in portrait and 92x12 in landscape.
 
