@@ -134,6 +134,7 @@ Built in worktree `693-r021-002` from `0b276ed2397`. Each fix's acceptance comma
 2. **`bots channel setup` keeps its own copy of the warning text.** `channel-setup.ts` was outside this phase's file list, so its literal line was not switched to `QUICK_TUNNEL_WARNING`; the two read the same today.
 3. **The one-time attachment notice can be lost to a crash.** The marker is claimed before the reply is queued, so a crash between the two leaves the chat marked as told with no reply sent. It is a one-time courtesy line and the window is narrow, so the order stays.
 4. **A late platform failure on a pruned entry finds nothing.** `failDeliveredEntry` reads the queue entry, so a failure reported more than 14 days after the send cannot move it. No provider reports that late.
+5. **A finished entry whose prompt record is damaged or unreadable is never swept.** Retention cannot tell whether that prompt is still open, so it keeps the entry, the safe default. Such an entry stays until the needs-you file reads again or is removed by hand.
 
 ### Seams for the merge
 

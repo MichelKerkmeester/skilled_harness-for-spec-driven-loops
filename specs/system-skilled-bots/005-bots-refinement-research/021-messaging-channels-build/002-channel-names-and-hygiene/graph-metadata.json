@@ -202,7 +202,7 @@
     ],
     "causal_summary": "The channel names are typed out in seven lists across the runtime and the CLI, so a new channel must touch all of them",
     "created_at": "2026-12-12T19:16:34Z",
-    "last_save_at": "2026-12-12T21:34:47.497Z",
+    "last_save_at": "2026-12-12T21:40:39.395Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +212,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c3644813937bd99d84d257e0b902522fa78d56dada7d0ec2e7e69f2a86812622",
+    "source_fingerprint": "sha256:affaa0790ea2ed3d8684e78f34136e60509b53fecee212d555b8c2f84472c01e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "909535ce324e54034d175fda1326e8bcd199c205f57ebf4fa90389350a03fb7c",
       "plan.md": "5ade2963223d25efaa4536808268c039eecc8d40aeb1c5b1d04896475c5f9dd1",
       "tasks.md": "c9c5691f52c30157f06382f9bba3f4518207211c7bdf651b8aafbabc1d57fd16",
-      "implementation-summary.md": "b6e9d4a1157cd2c89d464f4f8837a7aa3ea828c3cd1c5fb7c284711edef5916d"
+      "implementation-summary.md": "068ee1f8f34d4d5b859a45d9515f8e5810d5461819e47a4d94d14c386db7a23a"
     },
     "last_active_at": null
   }
