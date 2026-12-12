@@ -371,7 +371,7 @@ test('Gate-3 delivery flag off preserves byte-identical baseline output', () => 
   ].join('\n');
   const mutationNotice = [
     'SPEC FOLDER QUESTION - this session has no bound spec folder and a file mutation is about to run.',
-    'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. With a question tool, name the spec folder in the question and put the full path in each A to C label, so the answer binds the session. Then continue:',
+    'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. With a question tool, name the spec folder in the question and put the full path in each A to C label and start the D label with D) Skip, so the answer binds the session. Then continue:',
     'A) Use an existing spec folder - reply with its path, e.g. specs/<track>/<NNN-name>',
     'B) Create a new spec folder for new or unrelated work - reply with its path, e.g. specs/<track>/<NNN-name> (it does not have to exist yet)',
     'C) A related folder, a phase child, a new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track - reply with its path',
@@ -3060,7 +3060,6 @@ test('a typed rebind needs an answer-shaped turn naming one existing folder', (t
 
   say(typed, `what is the status of ${secondSpecFolderRel} right now?`);
   say(typed, 'that was renamed from specs/042-old-name last week');
-  say(typed, 'specs/042-old-name');
   say(typed, `unlike ${firstSpecFolderRel}, use ${secondSpecFolderRel}`);
   assert.equal(bound(typed), firstSpecFolderRel);
 
@@ -3123,6 +3122,34 @@ test('a question-tool skip needs a spec-folder question and a real skip answer',
   assert.equal(answerTool('Which spec folder should the docs go in?', 'Defer it').reason, 'no_path');
   assert.equal(core.readGateState(stateDir, session).status, 'satisfied');
   assert.equal(answerTool('Which spec folder should the docs go in?', 'D) Skip').status, 'skipped');
+});
+
+test('a typed rebind takes menu echoes and a new folder, and a skip takes skip labels', (t) => {
+  const { worktreeRoot, firstSpecFolderRel, secondSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const say = (sessionID, prompt) => core.classifyIntent({ prompt, sessionID, projectDir: worktreeRoot });
+  const bound = (sessionID) => core.readGateState(stateDir, sessionID).boundSpecFolder?.path;
+  const session = nextSessionID();
+  say(session, 'implement the first change');
+  say(session, `A, ${firstSpecFolderRel}`);
+  for (const [prompt, expected] of [
+    [`Option A: ${secondSpecFolderRel}`, secondSpecFolderRel],
+    [`A) Existing: ${firstSpecFolderRel}`, firstSpecFolderRel],
+    [`use option C, ${secondSpecFolderRel}`, secondSpecFolderRel],
+    ['B specs/track/009-new', 'specs/track/009-new'],
+    [`what about ${firstSpecFolderRel}?`, 'specs/track/009-new'],
+  ]) {
+    say(session, prompt);
+    assert.equal(bound(session), expected, prompt);
+  }
+  for (const label of ['Skip for now', 'Skip (no spec folder)', 'D) Skip documentation']) {
+    const fresh = nextSessionID();
+    say(fresh, 'implement a small change');
+    const result = core.bindQuestionToolAnswer({
+      questionText: 'Which spec folder?', answerText: label, sessionID: fresh, projectDir: worktreeRoot, env: {},
+    });
+    assert.equal(result.status, 'skipped', label);
+  }
 });
 
 test('question-tool readers pass the header so a header-only spec topic still binds', async () => {

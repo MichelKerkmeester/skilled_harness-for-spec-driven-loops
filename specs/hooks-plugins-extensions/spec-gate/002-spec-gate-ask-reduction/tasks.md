@@ -103,6 +103,7 @@ A fresh Opus high review of Phase 5 found that any cited spec path rebound a ses
 - [x] T031 Tell the model to name the spec folder in the question and put the full path in each A to C label (AGENTS.md, SKILL.md, the hook notice, the README). Verify: Gate 3 stays at 14 lines under 2,570 bytes and `agents-md-check.cjs` passes. [EVIDENCE: 14 lines, 2,564 bytes; STATUS=OK]
 - [x] T032 Rerun every suite (`scratch/final-suite.txt`). Verify: all exit 0. [EVIDENCE: node 223/0, menu+Vibe+OpenCode 35/0, vitest 170/0, Pi typecheck clean]
 - [x] T033 Fix Opus medium re-review round 1: a typed rebind accepts only a menu letter and a known lead-in and no question mark, auto-bound sessions follow the same rule for a full path, and a question-tool skip needs a spec-folder or spec-packet question and a bare D, D) Skip or Skip answer. Verify: the two new regression tests pass and fail on the previous core. [EVIDENCE: node 225/0; previous core 0 pass 2 fail]
+- [x] T034 Fix Opus medium re-review round 2: a typed rebind accepts a planned or scaffolded folder like every other answer path, takes menu echoes such as `Option A: <path>` and `A) Existing: <path>`, a skip takes any answer starting with Skip, the notice and AGENTS.md ask for a `D) Skip` label, and the answer-parser doc comment sits on its function again. Verify: `a typed rebind takes menu echoes and a new folder, and a skip takes skip labels` passes and fails on the previous core. [EVIDENCE: node 226/0; previous core 0 pass 1 fail; Gate 3 14 lines, 2,568 bytes]
 
 ---
 

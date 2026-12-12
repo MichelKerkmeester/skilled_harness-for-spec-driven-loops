@@ -74,14 +74,14 @@ Trigger: EACH new user message (re-evaluate even in ongoing conversations)
 Every write, to a file or to continuity state, lives in a spec folder or a recorded skip. **The spec-gate hook decides when to ask, not you:** never run this gate yourself, and never ask on a turn it left quiet, except for new work as below. Its machine contract is `system-spec-kit/shared/gate-3-classifier.ts` (`classifyPrompt()`). Read-only turns never open it.
 
 - **Act on the hook:** a notice starting `SPEC FOLDER QUESTION` or a denied write gets one ask, one option recommended. A notice starting `SPEC GATE: bound` gets a one-line announce ("Using `<path>`, say otherwise"), then continue. A one-file edit of 10 lines or fewer is a logged skip. With no live hook (`/doctor:setup` reports it), ask once before the session's first write.
-- **Options (stable labels, recommend one, full spec path in A-C labels), via the `communication-handoff.md` §5 tool:**
+- **Options (stable labels, recommend one, paths in A-C labels, D as `D) Skip`), via the `communication-handoff.md` §5 tool:**
   - **A) Existing** - Continue in the detected/current spec or its current phase child when the work fits. **Reply with the folder path.**
   - **B) New** - A new top-level packet, only when no existing one suits. Decide independently whether it is standard or phased. **Reply with a new folder path.**
   - **C) Related** - Another existing packet, a child of a phase parent, a standard packet split into phases once it meets both thresholds, a sub-track of the track (existing, or proposed as a whole-track map), or a series parent for a different change to the same artifact. **Reply with the folder or child path.**
   - **D) Skip** - Explicitly skip documentation after the required warning or when an exemption applies. Never the default.
 - **Which to choose:** `system-spec-kit/references/workflows/quick-reference.md` §8 and §9 for the priority, `system-spec-kit/references/structure/phase-definitions.md` §2 for the two phase thresholds and the series parent.
 - **Router commands:** evaluate Gate 3 per selected route. A read-only route needs no write path; a writing one is bound like any mutation.
-- **The answer holds for the ENTIRE session**, and in a linked worktree for its later sessions too. A relaunch hop is the same session. Ask once more when new work falls outside the bound packet or a skip (`quick-reference.md` §8), or the user asks.
+- **The answer holds for the ENTIRE session**, and in a linked worktree for its later sessions too. A relaunch hop is the same session. Ask once more when new work falls outside the bound packet or a skip (`quick-reference.md` §8), or when asked.
 - **Autonomous child-dispatch exemption.** `AI_SESSION_CHILD=1` marks a non-interactive worker bound to a lineage directory. Gate 3 is PRE-RESOLVED; there Law 4, Halt Conditions, Logic-Sync, Escalation and stop-for-yes are record-and-continue; acting outside it is barred.
 
 #### GATE 4: SKILL-OWNED WORKFLOW TIEBREAKERS

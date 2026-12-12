@@ -182,7 +182,7 @@ export function boundNotice(path, reason) {
 // that cannot remember a delivery still stops asking after the first answer.
 export const GATE_3_MUTATION_NOTICE = [
   'SPEC FOLDER QUESTION - this session has no bound spec folder and a file mutation is about to run.',
-  'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. With a question tool, name the spec folder in the question and put the full path in each A to C label, so the answer binds the session. Then continue:',
+  'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. With a question tool, name the spec folder in the question and put the full path in each A to C label and start the D label with D) Skip, so the answer binds the session. Then continue:',
   `A) ${GATE_3_CHOICE_EXISTING} - reply with its path, e.g. specs/<track>/<NNN-name>`,
   `B) ${GATE_3_CHOICE_NEW} - reply with its path, e.g. specs/<track>/<NNN-name> (it does not have to exist yet)`,
   'C) A related folder, a phase child, a new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track - reply with its path',
@@ -548,9 +548,9 @@ export function bindGate3Answer(request = {}) {
 // Matches a question that asks where work should be documented, so that an
 // answer to any other question is never read as a spec-folder choice.
 const SPEC_QUESTION_TEXT_REGEX = /\bspec[- ]?folders?\b|\bspec packets?\b/i;
-// A skip is the menu's D option or the word skip on its own, never any answer
-// that merely starts with D ("D) No") or uses skip in a sentence.
-const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:D\s*$|D\s*[).:,-]\s*skip\b|skip\s*(?:it)?\s*[.!]?\s*$)/i;
+// A skip is a bare D, a D) Skip label or an answer that starts with skip,
+// never any answer that merely starts with D ("D) No").
+const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:D\s*$|D\s*[).:,-]\s*skip\b|skip\b)/i;
 
 /**
  * Bind, rebind or skip a session from the answer a question tool returned
@@ -1381,6 +1381,32 @@ export function isAnswerAttempt(promptText) {
   );
 }
 
+// A typed rebind of a bound session must look like an answer, not like a
+// sentence that happens to cite a packet: one spec path, optionally after a
+// menu letter and one of these lead-ins. Any other word ("see", "review",
+// "delete") or a question mark means the packet is being talked about, not
+// chosen.
+const TYPED_REBIND_SHAPE_REGEX = new RegExp('^'
+  + '(?:(?:use option|use|go with|option|choose|pick) )?'
+  + '(?:[a-d] )?'
+  + '(?:(?:existing|new|related) )?'
+  + '(?:(?:use|option|go with|move to|switch to|put it in|bind to|rebind to) )?$');
+const SPEC_PATH_GLOBAL_REGEX = new RegExp(SPEC_PATH_REGEX.source, 'g');
+
+function extractTypedRebindPath(promptText) {
+  const text = typeof promptText === 'string' ? promptText.trim() : '';
+  if (!text) return null;
+  const paths = [...new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || [])
+    .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')))];
+  if (paths.length !== 1 || text.includes('?')) return null;
+  const words = text.replace(SPEC_PATH_GLOBAL_REGEX, ' ')
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => word.replace(/[^a-z0-9]/g, ''))
+    .filter(Boolean);
+  return TYPED_REBIND_SHAPE_REGEX.test(words.map((word) => `${word} `).join('')) ? paths[0] : null;
+}
+
 /**
  * Parse a candidate Gate-3 answer when the gate is open or the session has a
  * reusable binding eligible for rebinding. The guard is enforced HERE, not
@@ -1395,44 +1421,6 @@ export function isAnswerAttempt(promptText) {
  * @param {boolean} [isOpen=true] - true for an open gate or a rebindable state
  * @returns {null | { type: 'skip' } | { type: 'binding', path: string }}
 */
-// A typed rebind of a bound session must look like an answer, not like a
-// sentence that happens to cite a packet: one spec path, optionally after a
-// menu letter and one of these lead-ins. Any other word ("see", "review",
-// "delete") or a question mark means the packet is being talked about, not
-// chosen.
-const TYPED_REBIND_LEAD_INS = new Set([
-  '', 'use', 'option', 'go with', 'move to', 'switch to', 'put it in', 'bind to', 'rebind to',
-]);
-const SPEC_PATH_GLOBAL_REGEX = new RegExp(SPEC_PATH_REGEX.source, 'g');
-
-function extractTypedRebindPath(promptText) {
-  const text = typeof promptText === 'string' ? promptText.trim() : '';
-  if (!text) return null;
-  const paths = [...new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || [])
-    .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')))];
-  if (paths.length !== 1 || text.includes('?')) return null;
-  const rest = text.replace(SPEC_PATH_GLOBAL_REGEX, ' ')
-    .replace(/^\s*[a-dA-D](?=[,.:)\s]|$)[,.:)]?/, ' ')
-    .toLowerCase()
-    .split(/\s+/)
-    .map((word) => word.replace(/[^a-z0-9]/g, ''))
-    .filter(Boolean)
-    .join(' ');
-  return TYPED_REBIND_LEAD_INS.has(rest) ? paths[0] : null;
-}
-
-function specFolderExists(candidatePath, workspaceRoot) {
-  try {
-    const validation = validateSpecFolderBinding(
-      { path: candidatePath, source: 'prior_answer' },
-      { workspaceRoot },
-    );
-    return Boolean(validation.valid && validation.resolvedAbsolutePath);
-  } catch (_) {
-    return false;
-  }
-}
-
 export function answerParse(promptText, isOpen = true) {
   if (!isOpen) return null;
   const text = typeof promptText === 'string' ? promptText.trim() : '';
@@ -2159,7 +2147,7 @@ export function classifyIntent(request) {
       && (state.status === 'satisfied' || state.status === 'skipped')) {
       const typedPath = extractTypedRebindPath(prompt);
       if (typedPath && typedPath !== boundSpecFolder?.path
-        && specFolderExists(typedPath, dir)) {
+        && acceptPriorAnswerBinding(typedPath, dir).accepted) {
         answer = { type: 'binding', path: typedPath };
       }
     }

@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The AGENTS.md Gate 3 section tells the model to pass every gate \"BEFORE using ANY tool\" and to re-evaluate on each user message, and it lists four options, five exception classes and a classifier contract",
     "created_at": "2026-12-12T07:52:56Z",
-    "last_save_at": "2026-12-12T16:46:26.820Z",
+    "last_save_at": "2026-12-12T16:56:26.820Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3b9cf06c53784d2f790c89593056b4ee8726e7548e6dfb4b62eaeb9072425e69",
+    "source_fingerprint": "sha256:d11e798b16f0a166108995218ab599ea9f17e3542d91fe20505d05247d6c3e90",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "dfd83a6bbfa6c06264f4767c0cc657ecdc4669ec91d96e20ea8724e8fe2e9ea2",
       "plan.md": "afcab15bb3bc2598043b5f7c20f2db05c1d725a68183bcb102d0d8e148a5902a",
-      "tasks.md": "3db8f4e380fda551c2bc2805fa4021779743036a113577553060425f4320f0e8",
+      "tasks.md": "d2cec995eee16d2372b46cbd2c8f279a6f9485d51d8280d96e852dd1307d822d",
       "decision-record.md": "f0b479b0ce78d358d449e2c5157ad4dc5acba8b540c972c5d3bbf820624c501f",
-      "implementation-summary.md": "89687f903c6b102c34d1660a7a5bb8b5650f2bcad66ad39aaaec40d25e5f0c59"
+      "implementation-summary.md": "8bb5bc04f0abcbf9c02e79c1354083e4cde46f170efef3ccf5035b9592016c1b"
     },
     "last_active_at": null
   }
