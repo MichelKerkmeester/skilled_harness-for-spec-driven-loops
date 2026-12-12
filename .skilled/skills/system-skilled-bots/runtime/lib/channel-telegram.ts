@@ -33,7 +33,7 @@ import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
@@ -190,7 +190,20 @@ interface TelegramMessage {
   date?: unknown;
   message_thread_id?: unknown;
   is_topic_message?: unknown;
+  photo?: unknown;
+  document?: unknown;
+  video?: unknown;
+  voice?: unknown;
+  audio?: unknown;
+  animation?: unknown;
+  video_note?: unknown;
+  sticker?: unknown;
+  location?: unknown;
+  contact?: unknown;
 }
+
+/** The message fields that carry an attachment, so a message holding any of them is answered once per chat. */
+const TELEGRAM_ATTACHMENT_FIELDS: readonly (keyof TelegramMessage)[] = ['photo', 'document', 'video', 'voice', 'audio', 'animation', 'video_note', 'sticker', 'location', 'contact'];
 
 /** The fields of the message a press answers, the part of a callback query this transport reads. */
 interface TelegramCallbackMessage {
@@ -453,6 +466,23 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     if (!queued.ok) log(`bots: ${CHANNEL} reply not queued: ${queued.reason}`);
   };
 
+  /**
+   * Take one message that is not text.
+   *
+   * A linked chat is told once that attachments are not supported yet, so the
+   * message is not dropped in silence. Every other sender is dropped without a
+   * reply, the way an unlinked press is, and a redelivery is dropped here.
+   */
+  const takeAttachment = (event: InboundEvent): void => {
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, event.messageId) !== null) return;
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
+    // A damaged links file must not drop a message, so the event stays unacknowledged.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    const tell = link.ok && claimAttachmentNotice(options.stateRoot, options.identity, CHANNEL, event.chatId, now());
+    markSeen(event.messageId, null);
+    if (tell) queueReply(ATTACHMENTS_REPLY, event);
+  };
+
   // ─── the inbound pipeline ───
 
   /**
@@ -666,10 +696,11 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   /**
    * Take one update.
    *
-   * A typed message and a press that carries an action id are events. An
-   * edited message, a bot's own message, a sticker and a press that carries no
-   * action id are not, so each is acknowledged with a seen record and the
-   * acknowledge never runs ahead of one.
+   * A typed message and a press that carries an action id are events. A
+   * photo, a file, a voice note or a sticker is an attachment, answered once
+   * per chat. An edited message, a bot's own message and a press that carries
+   * no action id are neither, so each is acknowledged with a seen record and
+   * the acknowledge never runs ahead of one.
    */
   const handleUpdate = (update: TelegramUpdate, token: string): { emitted: boolean } => {
     const messageId = `update:${update.update_id}`;
@@ -696,6 +727,22 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         void call('sendChatAction', token, typing).catch(() => {});
       }
       return { emitted: taken.emitted };
+    }
+
+    if (message !== undefined && TELEGRAM_ATTACHMENT_FIELDS.some((field) => message[field] !== undefined)) {
+      const chat = message.chat;
+      takeAttachment({
+        messageId,
+        chatId: String(chat?.id ?? ''),
+        threadId: message.is_topic_message === true && typeof message.message_thread_id === 'number' ? String(message.message_thread_id) : null,
+        isGroup: chat?.type !== 'private',
+        senderId: String(message.from?.id ?? chat?.id ?? ''),
+        text: '',
+        actionId: null,
+        timestampUnixMs: (typeof message.date === 'number' ? message.date : 0) * 1000,
+        raw: update,
+      });
+      return { emitted: false };
     }
 
     /**

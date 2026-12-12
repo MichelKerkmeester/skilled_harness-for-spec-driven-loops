@@ -26,7 +26,7 @@ import {
 } from '../lib/channel-approval.js';
 import { rosterAdd } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, readQueueEntry } from '../lib/channel-queue.js';
-import { REPLIES } from '../lib/channel.js';
+import { promptOpenElsewhereReply, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
 import { needsYouFile } from '../lib/state-root.js';
@@ -561,6 +561,35 @@ describe('bots channel approval', () => {
         answer: b.fn,
       }),
     ).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: j.id, actor: 'ada' }) });
+  });
+
+  it('tells a press from another chat that the prompt is open in the chat that holds it', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    prompt(made, i.id, 'telegram', '81234567');
+    const a = answerer(made);
+
+    const fromSignal = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: a.fn });
+    expect(fromSignal).toEqual({ kind: 'reply', text: 'This prompt is open in telegram, so this press was not recorded. Answer it there.', itemId: i.id, reason: 'item-open-elsewhere' });
+
+    const fromOtherTelegram = ask(made, { channel: 'telegram', conversation: { id: '55555555', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: a.fn });
+    expect(fromOtherTelegram).toMatchObject({ kind: 'reply', text: promptOpenElsewhereReply({ channel: 'telegram', sameChannel: true }), reason: 'item-open-elsewhere' });
+    expect(fromOtherTelegram).toMatchObject({ text: expect.stringContaining('open in another telegram chat') });
+    expect(a.calls.count).toBe(0);
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: null } });
+  });
+
+  it('answers a press from the second chat once the holding chat\'s entry is gone, the fallback that stays', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    prompt(made, i.id, 'telegram', '81234567');
+    const removed = removePromptEntry(made.stateRoot, IDENTITY, i.id, { channel: 'telegram', conversation: '81234567' });
+    if (!removed.ok) throw new Error(removed.reason);
+
+    const a = answerer(made);
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: a.fn });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }) });
+    expect(a.calls.count).toBe(1);
   });
 
   it('replaces an expired entry with the next chat', () => {

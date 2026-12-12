@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { enqueueChannel, listQueueEntries, promptEditKey, promptForm } from './channel-queue.js';
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, drawnButtonLabels, withStateLock } from './channel.js';
+import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, drawnButtonLabels, promptOpenElsewhereReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
@@ -703,8 +703,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
   }
 
   if (entry !== undefined && (entry.channel !== input.channel || entry.conversation !== input.conversation.id)) {
-    // The index holds one chat per item, so another chat's press answers nothing.
-    return replyOutcome(null, itemId, 'item-unknown');
+    // The index holds one chat per item, so another chat's press answers nothing and is told where the prompt is open.
+    const text = promptOpenElsewhereReply({ channel: entry.channel, sameChannel: entry.channel === input.channel });
+    return replyOutcome(text, itemId, 'item-open-elsewhere');
   }
 
   let choices: string[];

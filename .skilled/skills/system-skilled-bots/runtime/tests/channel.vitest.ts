@@ -5,9 +5,10 @@
 // Bots channel: the adapter contract, the config entry, the reply table and
 // token redaction.
 
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -15,8 +16,11 @@ import {
   acquireListenLease,
   CAPABILITY_KEYS,
   CAPABILITY_MATRIX,
+  CHANNEL_DESCRIPTORS,
   CHANNEL_NAMES,
   channelConfigFile,
+  CONFIGURED_CHANNELS,
+  NETWORK_CHANNEL_NAMES,
   checkDeclared,
   listenLeaseFile,
   readChannelConfig,
@@ -24,6 +28,8 @@ import {
   redactToken,
   REPLIES,
 } from '../lib/channel.js';
+import { NETWORK_CHAT_CHANNELS } from '../lib/conversation.js';
+import { CHAT_CHANNELS, DELIVERY_CHANNELS } from '../lib/delivery.js';
 import { fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, REAL_CHECKOUT } from './support.js';
 
@@ -307,5 +313,39 @@ describe('IO-13 listener health reads the listen lease', () => {
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
     plantLease(world, 2147483646, new Date().toISOString());
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
+  });
+});
+
+describe('the channel names come from one list', () => {
+  const LIB = resolve(import.meta.dirname, '..', 'lib');
+  const CLI = resolve(import.meta.dirname, '..', '..', '..', '..', 'bin', 'bots.cjs');
+
+  it('derives every runtime and CLI list from the one list', () => {
+    const network = CHANNEL_NAMES.filter((name) => name !== 'terminal');
+    expect(NETWORK_CHANNEL_NAMES).toEqual(network);
+    expect(CONFIGURED_CHANNELS).toEqual(network);
+    expect(CHAT_CHANNELS).toEqual(network);
+    expect(NETWORK_CHAT_CHANNELS).toEqual(network);
+    expect(DELIVERY_CHANNELS).toEqual(['desktop', ...network]);
+    expect(Object.keys(CHANNEL_DESCRIPTORS)).toEqual([...CHANNEL_NAMES]);
+    expect(Object.keys(CAPABILITY_MATRIX)).toEqual([...CHANNEL_NAMES]);
+
+    const { channelLists } = createRequire(import.meta.url)(CLI) as { channelLists: () => { network: string[]; listen: string[] } };
+    expect(channelLists().network).toEqual(network);
+    expect(channelLists().listen).toEqual([...network, 'terminal']);
+  });
+
+  it('finds no second hard-coded list in the runtime or the CLI', () => {
+    // A line naming three or more channels is a list, and the one list in the channel module is the only one allowed.
+    const quoted = /'(?:telegram|slack|signal|whatsapp)'/g;
+    const files = [...readdirSync(LIB).filter((name) => name.endsWith('.ts')).map((name) => join(LIB, name)), CLI];
+    const lists: string[] = [];
+    for (const file of files) {
+      readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
+        if ((line.match(quoted) ?? []).length >= 3) lists.push(`${file.slice(file.lastIndexOf('/') + 1)}:${index + 1}: ${line.trim()}`);
+      });
+    }
+    expect(lists).toHaveLength(1);
+    expect(lists[0]).toMatch(/^channel\.ts:\d+: export const CHANNEL_NAMES = \['terminal', 'telegram', 'slack', 'signal', 'whatsapp'\] as const;$/);
   });
 });

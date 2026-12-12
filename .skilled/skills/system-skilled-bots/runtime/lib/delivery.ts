@@ -30,12 +30,14 @@ import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
+import { NETWORK_CHANNEL_NAMES } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, readRunRecord, writeRunRecord } from './run-record.js';
 import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
 
+import type { NetworkChannelName } from './channel.js';
 import type { Delivery } from './definition.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
@@ -46,15 +48,15 @@ import type { DeliveryEntry, DeliveryState, RunExit, RunRecord } from './run-rec
 // ───────────────────────────────────────────────────────────────────
 
 /** Channels a target may name. A target is `<channel>` or `<channel>:<address>`. */
-export const DELIVERY_CHANNELS = ['desktop', 'telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const DELIVERY_CHANNELS: readonly DeliveryChannel[] = ['desktop', ...NETWORK_CHANNEL_NAMES];
 
 /** One channel a delivery target may name. */
-export type DeliveryChannel = (typeof DELIVERY_CHANNELS)[number];
+export type DeliveryChannel = 'desktop' | NetworkChannelName;
 
 /** The chat channels, which queue their notice instead of sending it here. The terminal is never one, because its transport reads the open needs-you items itself. */
-export const CHAT_CHANNELS = ['telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const CHAT_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES;
 /** One chat channel, whose notice is queued instead of sent here. */
-export type ChatChannel = (typeof CHAT_CHANNELS)[number];
+export type ChatChannel = NetworkChannelName;
 
 /** Whether a channel queues its notice instead of sending it here. */
 function isChatChannel(channel: string): channel is ChatChannel {
