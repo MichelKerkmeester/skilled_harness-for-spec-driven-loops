@@ -14,7 +14,7 @@ use unicode_width::UnicodeWidthStr;
 use super::common::frames;
 use bots_tui::ids::{Surface, Tab};
 use bots_tui::keys::Key;
-use bots_tui::layout::frame::split_body;
+use bots_tui::layout::frame::split_in;
 use bots_tui::model::{
     parse_utc, ActivityGroup, ActivityPayload, InboxItem, InboxPayload, Routine, RoutinesPayload,
     RunState, StatusPayload, Transcript,
@@ -120,6 +120,13 @@ pub fn base(cols: u16, rows: u16, tab: Tab) -> State {
         ..State::default()
     };
     land(&mut state, Payload::Status(status_fixture()));
+    state
+}
+
+/// The state with its page expanded over the stacked bots panel, as a narrow terminal shows a
+/// page once the operator opened it, so a test of the page's own rows reads all but the strip.
+pub fn opened(mut state: State) -> State {
+    state.page_expanded = true;
     state
 }
 
@@ -325,14 +332,14 @@ pub fn draw_body(state: &State, cols: u16, rows: u16, opts: Options) -> (Vec<Str
     terminal
         .draw(|frame| {
             // The pane draws into the rectangle the shell gives it: the body less its margins and,
-            // from the sidebar's width, the column of bots.
+            // from the sidebar's width, the column of bots, or under 100 columns the rows the bots
+            // panel stacked above it leaves. A pane draws the same on any row, so it is set at the
+            // body's top, where these tests read it.
             let theme = screens::drawn_theme(state, &opts);
             let state = &*screens::aligned(state, &theme);
-            let body = split_body(
-                bots_tui::layout::frame::bands_titled(frame.area(), state.title_row()).body,
-                state.column_width(),
-            )
-            .main;
+            let band = bots_tui::layout::frame::bands_titled(frame.area(), state.title_row()).body;
+            let page = split_in(band, state, state.title_row()).main;
+            let body = ratatui::layout::Rect::new(page.x, band.y, page.width, page.height);
             let mut theme = theme;
             theme.titled = state.title_row();
             count = screens::body::draw(frame, body, state, &theme);

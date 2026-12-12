@@ -313,11 +313,15 @@ fn ui_28_no_color_and_a_dumb_term_draw_mono() {
 fn frame_loader_reads_frame_1() {
     let frame = load_frame("Shell, Activity tab, rows", "80x24");
     assert_eq!(frame.len(), 24);
-    // The pane's title, on its own row under the rule beneath the tab strip, counts the runs.
+    // The bots panel stacked above the page names itself on the row under the rule beneath the
+    // header line, and the pane's title under the panel's rule counts the runs.
+    assert_eq!(frame[2].trim(), "Bots 4", "{frame:#?}");
     assert!(
-        frame[2].starts_with("   Activity \u{b7} 2 need you \u{b7} 1 working \u{b7} 1 failed"),
-        "{:?}",
-        frame[2]
+        frame
+            .iter()
+            .any(|row| row
+                .starts_with("   Activity \u{b7} 2 need you \u{b7} 1 working \u{b7} 1 failed")),
+        "{frame:#?}"
     );
     for line in &frame {
         assert_eq!(line.width(), 80, "{line:?}");

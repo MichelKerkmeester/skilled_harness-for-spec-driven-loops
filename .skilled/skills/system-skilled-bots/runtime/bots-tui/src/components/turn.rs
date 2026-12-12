@@ -404,7 +404,7 @@ mod tests {
             (
                 Role::Bot,
                 "Three merges landed.",
-                "\u{23fa} ",
+                "\u{25cf} ",
                 look.role(|roles| roles.turn_text),
             ),
             (

@@ -33,7 +33,7 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::detail_block::chat_detail;
 use crate::components::{footer_keys, header, overlay_panel, panel, rule, status_line, too_small};
 use crate::ids::Tab;
-use crate::layout::frame::split_body;
+use crate::layout::frame::split_in;
 use crate::layout::overlay;
 use crate::state::{Size, State};
 use crate::style::ascii::ascii_symbol;
@@ -163,7 +163,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         overflow.as_deref(),
     );
     footer_keys::draw(frame, b.footer, state, &look, &status);
-    let split = split_body(b.body, state.column_width());
+    let split = split_in(b.body, state, look.titles_rows());
     // The frame lays the rule under the tab strip across the whole width before the panes,
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
     let kept = crate::layout::palette::pane(state, overlay::split(split.main, state).0);
@@ -178,7 +178,10 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     } else if kept.height >= crate::layout::pane::RULED_FROM_ROWS {
         frame_rules(frame, b.body, &look);
     }
-    draw_sidebar(frame, split.sidebar, state, &look);
+    match split.stacked {
+        true => draw_stacked_panel(frame, split.sidebar, b.body, state, &look),
+        false => draw_sidebar(frame, split.sidebar, state, &look),
+    }
     // Every pane and every panel draws into the main rectangle, so a column of bots stays whole
     // and a panel never opens across the divider. A panel that is open takes the bottom of that
     // rectangle, so the pane above it is laid out in the rows it keeps and the list it holds
@@ -409,6 +412,62 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     );
     crate::components::pane_frame::band(frame, area, &lines, look);
     frame.render_widget(Paragraph::new(lines), area);
+}
+
+/// Draws the bots panel stacked across the top of a narrow body: its title and its groups, or the
+/// shown bot's two lines while the page is expanded, over a rule across the body's whole width
+/// that parts it from the page under it, as the frame's own rules run.
+fn draw_stacked_panel(
+    frame: &mut Frame,
+    panel: Option<Rect>,
+    body: Rect,
+    state: &State,
+    look: &Look,
+) {
+    let Some(pane) = panel else {
+        return;
+    };
+    let rule_row = pane.bottom().saturating_sub(1);
+    let line = Line::styled(
+        look.glyph(|glyphs| glyphs.rule)
+            .repeat(usize::from(body.width)),
+        look.role(|roles| roles.pane_rule),
+    );
+    frame
+        .buffer_mut()
+        .set_line(body.x, rule_row, &line, body.width);
+    // The text keeps the columns the page under it keeps, so the two read as one page.
+    let text = Rect::new(
+        pane.x.saturating_add(2),
+        pane.y,
+        pane.width.saturating_sub(4),
+        pane.height.saturating_sub(1),
+    );
+    let width = usize::from(text.width);
+    if state.page_over_panel() {
+        // The strip names `Esc` only where that key gives the list back, not while an open
+        // panel takes it.
+        let lines = bot_panel::strip_lines(state, look, width, state.page_expanded);
+        crate::components::pane_frame::band(frame, text, &lines, look);
+        frame.render_widget(Paragraph::new(lines), text);
+        return;
+    }
+    let title = bot_panel::title(state, look);
+    let rows = text.height.saturating_sub(1);
+    let list = Rect::new(text.x, text.y.saturating_add(1), text.width, rows);
+    // A titled frame names the panel on its own first row, and a shorter one sets the count on
+    // the rule under the header line, a blank at each side of it.
+    if look.titles_rows() {
+        let caption = rule::caption_line(width, &title, false, look);
+        frame
+            .buffer_mut()
+            .set_line(text.x, pane.y, &caption, text.width);
+    } else {
+        rule::title_on_rule(frame, (text.x, pane.y), text.width, &title, false, look);
+    }
+    let lines = bot_panel::lines(state, look, width, usize::from(rows));
+    crate::components::pane_frame::band(frame, list, &lines, look);
+    frame.render_widget(Paragraph::new(lines), list);
 }
 
 /// Draws the thin rule down the right edge of the bots column, in the divider's quiet role. A

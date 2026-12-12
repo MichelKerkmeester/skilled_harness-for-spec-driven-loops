@@ -1,7 +1,7 @@
 ---
 title: "BOT-082 -- Several chat turns, the history walk and the clear that keeps its line"
 description: "This scenario proves that three sends stack six messages under a climbing title and push the oldest line under the earlier marker, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that the first page up from the window at rest ends on the line that window opened on and the second reaches the top of the conversation, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept, and that the read after exit counts ten messages with the two-line text stored whole."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-082 -- Several chat turns, the history walk and the clear that keeps its line
@@ -102,7 +102,7 @@ The welcome block stands between the title and the composer row, so the block ab
 
 - Action: type `one` and press `Enter`, wait for the reply, then type `two` and press `Enter` and wait, then type `three` and press `Enter` and wait.
 - Expected: each send puts the line out, draws the working line where the reply will land for the frames it is out, and adds the working word to the pane's title; the stub answers fast, so the landed state is what an eye follows.
-- Expected: the pane's title climbs with each exchange, `pb-chat · one · 2 messages`, then `pb-chat · one · 4 messages`, then `pb-chat · one · 6 messages`, one count per human message and its reply. The middle segment is the conversation's own title, `one`, which its first human message gives it. The conversation list read draws it between the bot and the count, so the caption reads `pb-chat · 0 messages` until the first send and carries the title beside the bot from then on. Each turn opens on its own mark, the operator's on the grey `❯` and the reply on `⏺`, with the facts line two columns in under it.
+- Expected: the pane's title climbs with each exchange, `pb-chat · one · 2 messages`, then `pb-chat · one · 4 messages`, then `pb-chat · one · 6 messages`, one count per human message and its reply. The middle segment is the conversation's own title, `one`, which its first human message gives it. The conversation list read draws it between the bot and the count, so the caption reads `pb-chat · 0 messages` until the first send and carries the title beside the bot from then on. Each turn opens on its own mark, the operator's on the grey `❯` and the reply on `●`, with the facts line two columns in under it.
 - Expected: after the third reply, the six messages and the blank rows between them take seventeen rows and no longer fit the window of 15 rows this size holds, so whole turns leave the window from the top and the earlier marker counts the lines they took. The rows the window draws, top first:
 
 ```text
@@ -111,13 +111,13 @@ The welcome block stands between the title and the composer row, so the block ab
 ❯ two
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 
 ❯ three
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 ```
 
@@ -135,13 +135,13 @@ The welcome block stands between the title and the composer row, so the block ab
 ❯ three
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 
 ❯ three again
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 ```
 
@@ -176,14 +176,14 @@ The welcome block stands between the title and the composer row, so the block ab
 ❯ three again
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 
 ❯ first line
 ❯ second line
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 ```
 
@@ -195,13 +195,13 @@ The welcome block stands between the title and the composer row, so the block ab
   ↑ 8 lines above · PgUp · two
 
 
-⏺ stub done
+● stub done
   pb-chat · now
 
 ❯ three
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 
 ❯ three again
@@ -215,13 +215,13 @@ The welcome block stands between the title and the composer row, so the block ab
 ❯ one
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 
 ❯ two
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 
   ↓ 6 newer messages · Jump to bottom · End

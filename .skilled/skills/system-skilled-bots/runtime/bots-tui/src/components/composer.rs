@@ -177,8 +177,8 @@ fn chat_bare_composer(
 
 /// One edge of the input's rounded frame across the width.
 ///
-/// The top edge names the bot the line goes to after its corner, with the bot's icon in front of
-/// the name under the Nerd Font, and either edge carries at its far end the count of draft rows
+/// The top edge names the bot the line goes to after its corner, and either edge carries at its
+/// far end the count of draft rows
 /// the frame cannot show: the rows above the drawn ones on the top edge and the rows below them on
 /// the bottom one. The top edge also carries the word stash while a draft is set aside, so the
 /// reader knows Ctrl+S brings it back. A count or the stash that the width cannot hold is dropped
@@ -222,14 +222,7 @@ fn frame_edge(
             .map(|field| UnicodeWidthStr::width(field.as_str()) + 3)
             .sum()
     };
-    let name = title.map(|title| {
-        let icon = look.glyph(|glyphs| glyphs.bot);
-        if icon.is_empty() {
-            format!(" {title} ")
-        } else {
-            format!(" {icon} {title} ")
-        }
-    });
+    let name = title.map(|title| format!(" {title} "));
     // The corners, the rule cell after the first one and at least one rule cell of fill.
     let fixed = 2 + usize::from(name.is_some()) + 1;
     let name_width = name.as_deref().map_or(0, UnicodeWidthStr::width);
@@ -479,15 +472,15 @@ mod tests {
         assert!(!top.contains('╮') && !top.contains('╭'), "{top}");
     }
 
-    /// Under the Nerd Font the bot's icon stands in front of its name on the frame's top edge, and
-    /// without the font the name stands alone.
+    /// The frame's top edge names the bot alone under the Nerd Font too, so no icon a face draws
+    /// wider than its cell stands cut off in front of the name.
     #[test]
-    fn the_frame_names_the_bot_with_its_icon_under_the_nerd_font() {
+    fn the_frame_names_the_bot_alone_under_the_nerd_font() {
         let state = state_with(TALL_ROWS, ChatMode::Main, "");
         let font = look().with_nerd_font(true);
         let block = chat_composer_block(&state, &font, &hello(), COLS.into(), true);
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
-        assert!(top.starts_with("── \u{f06a9} hello ─"), "{top}");
+        assert!(top.starts_with("── hello ─"), "{top}");
     }
 
     /// At rest the one line between the rules is the muted hint in a single weight, so it never

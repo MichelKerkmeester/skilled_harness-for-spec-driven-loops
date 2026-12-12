@@ -14,7 +14,7 @@ use ratatui::Terminal;
 use super::support::*;
 use bots_tui::ids::Tab;
 use bots_tui::keys::Key;
-use bots_tui::layout::frame::{body_rect, split_body};
+use bots_tui::layout::frame::body_rect;
 use bots_tui::layout::pane::{geometry, Geometry};
 use bots_tui::model::ItemState;
 use bots_tui::state::{Payload, State};
@@ -38,8 +38,9 @@ const NEEDS_YOU: char = '?';
 const FAILED: char = '\u{2717}';
 const DONE: char = '\u{2713}';
 
-/// The two bodies a list row is read at: the split list and the narrow one with a docked detail.
-const SIZES: [(u16, u16); 2] = [(120, 40), (46, 36)];
+/// The two bodies a list row is read at: the split list and the narrow one with a docked detail,
+/// opened under the stacked panel's strip, three rows taller to hold the strip and its rule.
+const SIZES: [(u16, u16); 2] = [(120, 40), (46, 39)];
 
 // ───────────────────────────────────────────────────────────────────
 // 1. THE DRAW
@@ -93,7 +94,7 @@ fn shell(state: &State, options: &Options) -> Buffer {
 /// A state on one tab with the inbox read and then the activity read landed, so a needs-you row
 /// draws the question it waits on and the sidebar names every bot's state.
 fn reading(cols: u16, rows: u16, tab: Tab) -> State {
-    let mut state = base(cols, rows, tab);
+    let mut state = opened(base(cols, rows, tab));
     land(&mut state, Payload::Inbox(inbox_fixture()));
     land(&mut state, Payload::Activity(activity_fixture()));
     state
@@ -106,8 +107,7 @@ fn list_geometry(state: &State) -> Geometry {
 
 /// The column of bots, present where the body is wide enough to spare it and has read one.
 fn sidebar_of(size: &str, state: &State) -> Rect {
-    let body = bots_tui::layout::frame::state_bands(state).body;
-    split_body(body, state.column_width())
+    bots_tui::layout::frame::state_split(state)
         .sidebar
         .unwrap_or_else(|| panic!("{size} draws no sidebar column"))
 }

@@ -38,6 +38,46 @@ pub const RULED_SIDEBAR_MIN: u16 = 25;
 /// gives its columns to the list and its detail rather than to the names.
 pub const RULED_SIDEBAR_MAX: u16 = 40;
 
+/// The fewest rows the bots panel keeps above the page under `RULED_SIDEBAR_FROM`, its title row
+/// included, so a narrow terminal still shows which bots need the operator.
+pub const STACKED_PANEL_MIN: u16 = 8;
+
+/// The fewest rows the page keeps under a stacked panel, its title row and its bottom rule
+/// included: the schedule line, five timeline rows and the composer line between them.
+pub const STACKED_PAGE_MIN: u16 = 9;
+
+/// The fewest rows a stacked panel shrinks to on a short terminal before the frame drops it and
+/// gives the page every row, as a terminal too short for both always did.
+pub const STACKED_PANEL_FLOOR: u16 = 3;
+
+/// The rows a stacked panel keeps above its rule while the page is expanded: the shown bot's two
+/// lines, so the page takes all but those and the rule under them.
+pub const STACKED_PANEL_EXPANDED: u16 = 2;
+
+/// The rows a stacked panel and the page under it share in a body band of `height` rows: every
+/// row but, on a titled frame, the rule under the panel, since there the page's first row is its
+/// own title row. A shorter frame sets the page's title on that rule, so the page counts it.
+pub fn stacked_rows(height: u16, titled: bool) -> u16 {
+    height.saturating_sub(u16::from(titled))
+}
+
+/// The rows the bots panel takes above the page on a narrow terminal, its title row included and
+/// the rule under it left out, for `avail` rows shared by the panel and the page: half of what is
+/// left once the page's title row, its bottom rule and one more row are set aside, so an 80x24
+/// page keeps its framed composer and five transcript rows, and at least `STACKED_PANEL_MIN`,
+/// or the shown bot's two lines while the page is expanded. The
+/// page keeps `STACKED_PAGE_MIN` first, so a short terminal shrinks the panel, and below
+/// `STACKED_PANEL_FLOOR` rows it draws none. The geometry, the draw and the click all read it here.
+pub fn stacked_panel_rows(avail: u16, expanded: bool) -> Option<u16> {
+    let want = match expanded {
+        true => STACKED_PANEL_EXPANDED,
+        false => STACKED_PANEL_MIN.max(avail.saturating_sub(3) / 2),
+    };
+    let room = avail.saturating_sub(STACKED_PAGE_MIN);
+    let floor = want.min(STACKED_PANEL_FLOOR);
+    (room >= floor).then(|| want.min(room))
+}
+
 /// The text rows from which a list draws the selected row's detail under the list, below a
 /// thin rule, rather than the list alone.
 pub const STACK_FROM_ROWS: u16 = 14;

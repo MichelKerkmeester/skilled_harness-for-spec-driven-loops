@@ -56,20 +56,52 @@ fn from_100_columns_the_ruled_column_grows_with_the_width() {
     }
 }
 
-/// Below 100 columns the ruled frame keeps the list and the detail stacked under it with no
-/// column of bots.
+/// Below 100 columns no column draws: the bots stack above the page across the whole width, their
+/// count on the body's first row and the page's title under the rule that ends them, and the page
+/// keeps its list with the selected row's detail.
 #[test]
 fn below_100_columns_no_column_draws() {
     let state = landed(99, 30);
     assert_eq!(state.column_width(), 0);
+    let split = bots_tui::layout::frame::state_split(&state);
+    let panel = split.sidebar.expect("99 columns stacks the bots");
+    assert!(split.stacked);
     let drawn = draw_frame(&state, 99, 30, Options::default());
-    assert!(drawn[2].starts_with("   Activity"), "{drawn:#?}");
+    assert_eq!(drawn[2].trim(), "Bots 4", "{drawn:#?}");
+    let rule = usize::from(panel.bottom() - 1);
+    assert_eq!(drawn[rule], "\u{2500}".repeat(99), "{drawn:#?}");
+    assert!(drawn[rule + 1].starts_with("   Activity"), "{drawn:#?}");
+    assert!(
+        !drawn.iter().any(|row| row.contains('\u{2502}')),
+        "a stacked frame draws a divider: {drawn:#?}"
+    );
+    // Opened, the page takes the list's rows and draws the selected row's detail under its list.
+    let opened = State {
+        page_expanded: true,
+        ..landed(99, 30)
+    };
+    let drawn = draw_frame(&opened, 99, 30, Options::default());
     assert!(
         drawn
             .iter()
             .any(|row| row.contains("hello \u{b7} 1 needs you")),
         "{drawn:#?}"
     );
+}
+
+/// At 100 columns the bots stand beside the page as a column, and one column narrower they stack
+/// above it: the same bots, drawn once in either arrangement.
+#[test]
+fn the_column_breakpoint_sits_between_99_and_100_columns() {
+    let wide = landed(100, 30);
+    assert!(wide.sidebar() && !wide.stacked());
+    let narrow = landed(99, 30);
+    assert!(narrow.stacked() && !narrow.sidebar());
+    for (state, cols) in [(&wide, 100u16), (&narrow, 99)] {
+        let drawn = draw_frame(state, cols, 30, Options::default());
+        let counts = drawn.iter().filter(|row| row.contains("Bots 4")).count();
+        assert_eq!(counts, 1, "{cols} columns names the bots once: {drawn:#?}");
+    }
 }
 
 /// The panel lists every bot the checkout defines, and a bot that never ran stands last, in the

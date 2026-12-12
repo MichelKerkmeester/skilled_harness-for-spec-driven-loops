@@ -264,6 +264,9 @@ fn composer_state(cols: u16, rows: u16) -> State {
     land(&mut state, Payload::Chat(chat_fixture()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = "zq7".to_string();
+    // Under 100 columns the bots panel stacks above the page, and a draft is typed on a page the
+    // operator opened there, expanded under the shown bot's strip.
+    state.page_expanded = true;
     state
 }
 
@@ -340,9 +343,11 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
         drawn[row]
     );
 
-    let state = composer_state(80, 13);
-    assert_eq!(state.body_rows(), 9, "80x13 leaves a body of nine rows");
-    let drawn = draw_frame(&state, 80, 13, boxed());
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
+    // leaves the nine body rows 80x13 left before the panel stacked.
+    let state = composer_state(80, 15);
+    assert_eq!(state.body_rows(), 9, "80x15 leaves a body of nine rows");
+    let drawn = draw_frame(&state, 80, 15, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with("     \u{276f} zq7"),
@@ -563,12 +568,22 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
             titled == 1,
             "the title row at {cols}x{rows}"
         );
+        // Under 100 columns the bots panel stacks above the page and takes its rows and, on a
+        // titled frame, the rule under it, so the state counts the rows the frame leaves the page.
+        let panel = state.stacked_panel_rows().map_or(0, |rows| rows + titled);
         assert_eq!(
             state.body_rows(),
-            usize::from(height - 2 - titled),
+            usize::from(height - 2 - titled - panel),
             "the state's body rows at {cols}x{rows}"
         );
+        assert_eq!(
+            state.body_rows(),
+            usize::from(bots_tui::layout::frame::body_rect(&state).height - 2),
+            "the state and the frame disagree at {cols}x{rows}"
+        );
     }
+    // At 80x24 the stacked panel keeps eight rows over its rule and the page ten text rows.
+    assert_eq!(base(80, 24, Tab::Activity).body_rows(), 10);
 }
 
 /// On the dark page the header line stands on the page itself: its brand in bold, its counts in
@@ -987,19 +1002,15 @@ use std::ops::Range;
 
 use bots_tui::model::StatusPayload;
 
-/// The frame row a body's first row draws on at 80 by 24, under the tab strip, the frame's rule and
-/// the pane's title row.
-const BODY_TOP: u16 = 3;
-
 /// The frame column a pane's text starts in: the body's margin, the pane's rule and its padding.
 const TEXT_LEFT: u16 = 3;
 
-/// The body band's rows at one size, so a page is read inside its band rather than off the top bar.
-fn body_band(cols: u16, rows: u16) -> Range<u16> {
-    let body = bands(Rect::new(0, 0, cols, rows)).body;
-    // A frame tall enough for titles gives the pane's title a row of its own above its text.
-    let titled = u16::from(bots_tui::style::metrics::titles_rows(rows));
-    body.top() + 1 + titled..body.bottom() - 1
+/// The page's text rows in a state's frame, so a page is read inside its own rows rather than off
+/// the top bar or the bots panel stacked above it: the rows under the pane's title row, or under
+/// the rule a short frame sets that title on, down to the rule above the status bar.
+fn body_band(state: &State) -> Range<u16> {
+    let page = bots_tui::layout::frame::body_rect(state);
+    page.top() + 1..page.bottom() - 1
 }
 
 /// A state on one tab whose status read landed and names no bot, which draws the first-run page.
@@ -1015,8 +1026,9 @@ fn no_bot_state(cols: u16, rows: u16, tab: Tab) -> State {
 }
 
 /// Asserts a page draws its title in the body's first row at the body's own first column, bold.
-fn assert_page_title(cells: &Buffer, cols: u16, name: &str, title: &str) {
-    let first = row_at(cells, BODY_TOP, cols);
+fn assert_page_title(cells: &Buffer, state: &State, name: &str, title: &str) {
+    let (cols, top) = (state.size.cols, body_band(state).start);
+    let first = row_at(cells, top, cols);
     assert!(
         first.contains(title),
         "{name} does not open on {title:?} in the body's first row: {first:?}"
@@ -1027,9 +1039,7 @@ fn assert_page_title(cells: &Buffer, cols: u16, name: &str, title: &str) {
         "{name} starts {title:?} away from the pane's first text column: {first:?}"
     );
     assert!(
-        cells[(TEXT_LEFT, BODY_TOP)]
-            .modifier
-            .contains(Modifier::BOLD),
+        cells[(TEXT_LEFT, top)].modifier.contains(Modifier::BOLD),
         "{name} draws {title:?} with no bold weight: {first:?}"
     );
 }
@@ -1072,7 +1082,6 @@ fn assert_no_centring(
 #[test]
 fn vr_08_empty_panes_start_where_the_first_row_would() {
     let (cols, rows) = (80u16, 24u16);
-    let band = body_band(cols, rows);
     let pages = [
         ("Activity, empty", "No items yet"),
         ("Inbox, empty, banner hidden", "Nothing needs you"),
@@ -1092,8 +1101,10 @@ fn vr_08_empty_panes_start_where_the_first_row_would() {
         ),
     ];
     for (heading, title) in pages {
-        let cells = drawn_cells(&frame_state(heading, cols, rows), cols, rows, &boxed());
-        assert_page_title(&cells, cols, heading, title);
+        let state = frame_state(heading, cols, rows);
+        let band = body_band(&state);
+        let cells = drawn_cells(&state, cols, rows, &boxed());
+        assert_page_title(&cells, &state, heading, title);
         // The empty activity page carries the bots under its sentence, so only the words above
         // that column are the page's own.
         let stop = (heading == "Activity, empty").then_some("Bots ");
@@ -1105,46 +1116,35 @@ fn vr_08_empty_panes_start_where_the_first_row_would() {
     land(&mut state, Payload::Activity(activity_fixture()));
     state.filters.activity = "zzz".to_string();
     let cells = drawn_cells(&state, cols, rows, &boxed());
+    let band = body_band(&state);
     assert_page_title(
         &cells,
-        cols,
+        &state,
         "Activity, filter miss",
         "Nothing matches zzz.",
     );
     assert_no_centring(&cells, cols, &band, "Activity, filter miss", None);
 
-    // A body too narrow for the bots sidebar names the bots under the page's sentence instead of
-    // leaving them off the screen.
+    // Under 100 columns the bots panel stacked above the page names the bots, so the empty page
+    // under it names none a second time.
     let bots = status_fixture()
         .rows
         .iter()
         .filter(|row| row.kind == "bot")
         .count();
-    let caption = format!(" Bots {bots}");
-    let cells = drawn_cells(
-        &frame_state("Activity, empty", cols, rows),
-        cols,
-        rows,
-        &boxed(),
-    );
-    // The page's rows are read from the body's first row, so the bots' row is counted from there.
-    let drawn: Vec<String> = band
-        .clone()
-        .map(|y| in_pane(&row_at(&cells, y, cols)))
-        .collect();
-    let at = drawn
-        .iter()
-        .position(|row| *row == caption)
-        .unwrap_or_else(|| panic!("the empty activity tab draws no {caption:?}: {drawn:?}"));
-    assert!(at >= 2, "the bots leave no page above them: {drawn:?}");
+    let caption = format!("Bots {bots}");
+    let state = frame_state("Activity, empty", cols, rows);
+    let cells = drawn_cells(&state, cols, rows, &boxed());
+    let page = body_band(&state);
+    let drawn: Vec<String> = (0..rows).map(|y| row_at(&cells, y, cols)).collect();
+    let (above, under) = drawn.split_at(usize::from(page.start));
     assert!(
-        drawn[at - 2].starts_with(" with what it is doing"),
-        "the bots do not follow the page's sentence: {drawn:?}"
+        above.iter().any(|row| row.trim() == caption),
+        "the stacked panel draws no {caption:?}: {above:?}"
     );
-    assert_eq!(
-        drawn[at - 1],
-        "",
-        "no blank row separates the sentence from the bots: {drawn:?}"
+    assert!(
+        !under.iter().any(|row| row.contains(&caption)),
+        "the empty page names the bots under the panel that names them: {under:?}"
     );
 }
 
@@ -1160,7 +1160,7 @@ fn vr_08_first_run_names_the_next_command() {
     let (cols, rows) = (140u16, 40u16);
     let state = no_bot_state(cols, rows, Tab::Activity);
     let drawn = draw_frame(&state, cols, rows, boxed());
-    let page: Vec<String> = body_band(cols, rows)
+    let page: Vec<String> = body_band(&state)
         .map(|y| in_pane(&drawn[usize::from(y)]))
         .collect();
     assert_eq!(
@@ -1192,7 +1192,7 @@ fn vr_08_first_run_names_the_next_command() {
     let (cols, rows) = (80u16, 16u16);
     let state = no_bot_state(cols, rows, Tab::Activity);
     let drawn = draw_frame(&state, cols, rows, boxed());
-    let short: Vec<String> = body_band(cols, rows)
+    let short: Vec<String> = body_band(&state)
         .map(|y| in_pane(&drawn[usize::from(y)]))
         .collect();
     assert!(

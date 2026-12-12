@@ -116,8 +116,10 @@ fn io_25_filter_that_matches_nothing_says_so() {
     assert_eq!(state.filters.activity, "zzz");
     let drawn = frame(&state);
     let rows: Vec<&str> = drawn.lines().collect();
+    // The page's first text row stands under its title row, below the stacked bots panel.
+    let first = usize::from(bots_tui::layout::frame::body_rect(&state).y) + 1;
     assert_eq!(
-        in_pane(rows[3]),
+        in_pane(rows[first]),
         " Nothing matches zzz.",
         "the body's first row does not name the filter the miss came from:\n{drawn}"
     );
