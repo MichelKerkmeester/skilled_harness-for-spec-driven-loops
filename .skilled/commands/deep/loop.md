@@ -66,9 +66,10 @@ Thin router for building and running a bounded, verified loop in its owning pack
 The following content lives only in `.skilled/commands/deep/assets/deep-loop-presentation.txt`:
 
 - the consolidated setup prompt and the auto fail-fast display
-- the `:confirm` approval display of the drafted Loop row and `loop.md`
+- the `:confirm` approval display of the drafted Loop row, complete `loop.md` and its `protected:` paths
+- the verify-change rebind approval, the baseline-passed display and the failure-cap stop display
 - the Contract refused display and the Item failed display, which stay separate
-- the round line, the result displays, the examples and the next-step suggestions
+- the round line, the other result displays, the examples and the next-step suggestions
 
 Read that asset before showing any prompt or result. In `:auto`, continue to the first round after `loop.cjs check` passes. Stop after three failed `:auto` contract checks and report Contract refused instead of drafting a fourth version.
 
@@ -76,4 +77,6 @@ Read that asset before showing any prompt or result. In `:auto`, continue to the
 
 ## 6. WORKFLOW SUMMARY
 
-The workflow resumes a packet whose recorded state still matches its contract. Otherwise it drafts and checks the loop and applies the confirmation gate when selected. It then dispatches ready items through the AI and records each item with `loop.cjs record --run`, so the runner runs the declared verify from the project root, stores the exit code it observed with a short output tail and appends the verified or failed row itself. The workflow never reports an exit code it did not observe and never records a self-reported success. It closes by reporting the runner's stop value, reason, open_items and findings as printed, keeping Contract refused apart from Item failed. When stop is `no_progress` or `capped` with open P0 or P1 findings, it carries out the goal.md Loop row's no-progress exit instead of reporting the loop as finished.
+The workflow resumes a packet whose recorded state still matches its contract. Otherwise it drafts and checks the loop, then applies the confirmation gate when selected. The draft may list `protected: <path>, <path>` files relative to the project root, `baseline: skip <id> because <reason>` lines with a non-empty reason and an optional positive integer `failure cap: <n>`, which defaults to 3. `loop.cjs check` refuses empty or always-true verify commands. Before offering a ready mutating item, `next` appends a `kind: "baseline"` row unless that item has a baseline skip. A `record --run` that would verify an item whose baseline exited zero is refused with `verified is refused because the baseline already passed for <item>`.
+
+Each approved `protected:` file is pinned in the contract's `protected_sha256` field. A changed protected file or a repaired verify command that differs from the `loop.md` cell requires an operator-approved `rebind`. The latter refusal is `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`. The failure cap counts `failed` rows per item, or per item and area for repeat work. Reaching it returns `stop: no_progress` with a reason naming the unit and count. The orchestrator reports `stop`, `reason`, `open_items` and `findings` as printed, keeps Contract refused apart from Item failed and takes the goal.md Loop row's no-progress exit when open P0 or P1 findings remain.

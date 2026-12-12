@@ -1,19 +1,19 @@
 ---
 title: "Stop values"
-description: "Resolves the loop stop as continue, done, blocked, no_progress or capped."
+description: "Resolves loop stops from failure caps, failed items, completion and rotation progress."
 trigger_phrases:
   - "Stop values"
   - "loop stop condition"
   - "no_progress stop"
   - "capped loop"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Stop values
 
 ## 1. OVERVIEW
 
-Resolves the loop stop as continue, done, blocked, no_progress or capped.
+Resolves loop stops from failure caps, failed items, completion and rotation progress.
 
 The runner returns one stop value from `next` and `status`. Only `continue` allows another dispatch. The other four values close the loop, and the close reports the printed stop, reason, open items and findings.
 
@@ -23,25 +23,29 @@ The runner returns one stop value from `next` and `status`. Only `continue` allo
 
 ### Stop Order
 
-The runner evaluates the stop in this order.
+The runner checks a per-unit failure cap first. `loop.md` may set `failure cap: <n>`, which must be a positive integer and defaults to 3. The cap counts `failed` rows only. A `baseline` row, a `rebind` row or a `repaired` row does not increase the count. Rotation repeat units are counted separately for each item and area. Reaching the cap sets `no_progress` and names the unit and count in `reason`.
+
+If no unit has reached its failure cap, the runner evaluates the other stop conditions in this order.
 
 1. `blocked` when the latest row for a non-repeat item is `failed`, or when the latest row for any area of a repeat item is `failed`.
 2. `done` when every list or graph item is verified, or when the last completed rotation has no P0 or P1 findings and every non-repeat item is verified.
-3. `no_progress` when the last completed rotation fixed nothing and P0 or P1 findings remain.
-4. `capped` when completed rotations reach the cap.
+3. `no_progress` for a completed rotation that fixed nothing while P0 or P1 findings remain.
+4. `capped` when unresolved findings remain and completed rotations reach the goal's rotation cap.
 5. `continue` in every other case.
 
-A clean completed rotation outranks the cap because `done` is checked first. A rotation with a cap of zero reports `capped` before any round runs.
+The `no_progress` value therefore covers both a failure-cap stop and the existing rotation no-progress stop. Its `reason` distinguishes them. The failure-cap check precedes `blocked`, so a unit at the cap cannot be recorded again even when its latest row is `failed`.
+
+A clean completed rotation outranks the rotation cap because `done` is checked first. A rotation with a goal cap of zero reports `capped` before any round runs.
 
 ### Reasons And Ready Work
 
-Each stop carries a reason. The blocked reason names the failed item. The rotation-done reason states that the last completed round has no open findings. The list and graph done reason states that every item is verified. The no-progress reason states that the last completed round left findings and fixed none. The capped reason states that the completed round count reached the cap. The continue reason states that work remains.
+Each stop carries a reason. A failure-cap reason has the form `<item> failed <count> times, reaching the failure cap of <cap>`. The blocked reason names the failed item. The rotation-done reason states that the last completed round has no open findings. The list and graph done reason states that every item is verified. A rotation no-progress reason states that the last completed round left findings and fixed none. The rotation-capped reason states that the completed round count reached the cap. The continue reason states that work remains.
 
 When the stop is not `continue`, `next` returns an empty ready array. The orchestrator does not dispatch after any close value.
 
 ### Records At A Stop
 
-The stop also decides whether a write lands. Every record is refused while the stop is `done`, `capped` or `no_progress`, including a `failed` or `repaired` row, and that refusal names the stop and its reason. A `blocked` stop still accepts records, because the unit whose latest row is `failed` or `repaired` has to stay recordable for the loop to recover. A cap and a no-progress exit therefore hold at the write, not only at the dispatch.
+The stop also decides whether a write lands. Every record is refused while the stop is `done`, `capped` or `no_progress`, including a `failed` or `repaired` row. A failure-cap refusal reads `record is refused while the loop stop is no_progress (<item> failed <count> times, reaching the failure cap of <cap>)`. A `blocked` stop still accepts records below the failure cap, because the unit whose latest row is `failed` or `repaired` has to stay recordable for the loop to recover. The cap and rotation no-progress exit therefore hold at the write, not only at dispatch.
 
 ### Close Reporting
 
@@ -55,7 +59,7 @@ At the close, the workflow reports the values `status` printed and never derives
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the stop order, reasons and the empty ready rule. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the failure-cap count, stop order, reasons and the empty ready rule. |
 | `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the five stop values and their order. |
 | `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines the close report and the no-progress exit rule. |
 
@@ -63,7 +67,7 @@ At the close, the workflow reports the values `status` printed and never derives
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers every stop value, the zero cap, the empty ready list after a stop and the record refusal at every terminal stop. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers default and configured failure caps, list, graph and rotation stops, the empty ready list after a stop and record refusals at terminal stops. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the done and no_progress stops for completed rotations. |
 
 ---

@@ -1,19 +1,19 @@
 ---
 title: "Status command"
-description: "Reports loop progress, open items, findings and the current stop."
+description: "Reports loop progress, open items, findings and stop reasons, including failure caps."
 trigger_phrases:
   - "Status command"
   - "loop.cjs status"
   - "loop progress"
   - "open loop items"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Status command (loop.cjs status)
 
 ## 1. OVERVIEW
 
-Reports loop progress, open items, findings and the current stop.
+Reports loop progress, open items, findings and stop reasons, including failure caps.
 
 `status` is the read side of the runner. It computes the loop state from the contract and the recorded rows, then prints one JSON line with the stop, its reason and the progress behind it. The workflow calls it once at the close and reports the printed values.
 
@@ -29,11 +29,13 @@ For a rotation, `round` is the completed round count plus one. For a list or gra
 
 ### Stop Selection
 
-The stop is chosen in a fixed order. `blocked` wins when the latest row for a non-repeat item is `failed`, or when the latest row for any area of a repeat item is `failed`. `done` follows when every list or graph item is verified, or when the last completed rotation has no P0 or P1 findings and every non-repeat item is verified. `no_progress` follows when the last completed rotation fixed nothing and P0 or P1 findings remain. `capped` follows when completed rotations reach the cap. `continue` covers every other case.
+The runner reads `failure cap: <n>` from `loop.md`, defaulting to 3. It counts `failed` rows for each list or graph item and for each rotation item and area. `baseline` and `rebind` rows do not count, and `repaired` rows do not add a failure. When the count reaches the cap, `stop` is `no_progress` and `reason` names the unit and count, such as `inspect failed 3 times, reaching the failure cap of 3`.
+
+The cap check runs first, before the `blocked` and completion checks. If no unit reached the cap, `blocked` wins when the latest row for a non-repeat item is `failed`, or when the latest row for any area of a repeat item is `failed`. `done` follows when every list or graph item is verified, or when the last completed rotation has no P0 or P1 findings and every non-repeat item is verified. Rotation `no_progress` follows when the last completed rotation fixed nothing and P0 or P1 findings remain. `capped` follows when unresolved findings remain and completed rotations reach the goal's rotation cap. `continue` covers every other case.
 
 ### Close Behavior
 
-At the close, the workflow reports `stop`, `reason`, `open_items` and `findings` exactly as printed. It never derives or rounds them. A `no_progress` or `capped` stop with open P0 or P1 findings takes the no-progress exit from the goal row and reports the findings as follow-ups instead of reporting the loop as finished.
+At the close, the workflow reports `stop`, `reason`, `open_items` and `findings` exactly as printed. It never derives or rounds them. Every record is refused after a `no_progress` stop, including when the failure cap caused that stop. That refusal reads `record is refused while the loop stop is no_progress (<reason>)`. A `no_progress` or `capped` stop with open P0 or P1 findings takes the no-progress exit from the goal row and reports the findings as follow-ups instead of reporting the loop as finished.
 
 ### Refusals
 
@@ -55,7 +57,7 @@ A contract failure, an invalid state row or a state binding mismatch prints an `
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers every stop value, round math, open items, the list and graph finding sums and the rotation rollups. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers every stop value, the default and configured failure caps, per-area counting, record refusal at the cap, round math, open items and finding rollups. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md` | Manual playbook | Checks the done and no_progress stops for completed rotations. |
 
 ---

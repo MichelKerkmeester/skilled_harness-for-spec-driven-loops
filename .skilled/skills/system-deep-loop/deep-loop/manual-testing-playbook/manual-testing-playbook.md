@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -36,7 +36,7 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 
 ## 1. OVERVIEW
 
-This playbook defines 23 scenarios in six categories for the `deep-loop` mode. The scenarios cover the runner contract, dispatch selection, recording guards, stop values, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
+This playbook defines 28 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
 
 Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `status` and `rebind` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
 
@@ -157,7 +157,7 @@ This section records wave planning for the playbook. It is not a runtime support
 
 ## 7. CONTRACT VALIDATION
 
-This category covers 2 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-001 | Contract shape acceptance and refusal
 
@@ -185,11 +185,37 @@ Expected signals: The uncapped goal exits 1 with a `loop_cap` line naming the mi
 #### Test Execution
 > **Feature File:** [DLM-002](contract-validation/goal-lint-loop-cap.md)
 
+### DLM-024 | A protected file edit requires rebind
+
+#### Description
+Verify that `check` accepts a protected file, `rebind` pins its digest and `next` refuses after that file changes.
+
+#### Scenario Contract
+Prompt: `Change a protected file after approving the loop and show the runner's refusal.`
+
+Expected signals: `check` prints `"protectedFiles":["protected.txt"]` and exits 0. After the file changes, `next` exits 1 with `protected file "protected.txt" changed since the loop was approved; run rebind to re-approve`.
+
+#### Test Execution
+> **Feature File:** [DLM-024](contract-validation/protected-file-change-refused.md)
+
+### DLM-026 | An always-true verify is refused
+
+#### Description
+Verify that `check` and `record --status repaired` both refuse the always-true command `true`.
+
+#### Scenario Contract
+Prompt: `Check a loop with true as its verify command, then try repairing a valid loop with true.`
+
+Expected signals: `check` exits 1 with `loop.md item "inspect" has an always-true verify command "true"`. The repaired record exits 1 with `repaired verify command "true" is always true and could not fail`.
+
+#### Test Execution
+> **Feature File:** [DLM-026](contract-validation/always-true-verify-refused.md)
+
 ---
 
 ## 8. DISPATCH AND RECORDING
 
-This category covers 3 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-003 | Next returns at most one mutating item
 
@@ -230,11 +256,24 @@ Expected signals: The command exits 2 and prints `"ok":false` with a usage line 
 #### Test Execution
 > **Feature File:** [DLM-005](dispatch-and-recording/record-unknown-flag.md)
 
+### DLM-027 | A passing baseline blocks a verified record
+
+#### Description
+Verify that a mutating item's baseline runs before its first record and a passing baseline refuses the later verified result.
+
+#### Scenario Contract
+Prompt: `Record a mutating item whose verify already passes and show why the runner refuses the result.`
+
+Expected signals: `record --run` exits 1 with `verified is refused because the baseline already passed for update-note`. The state file contains a `kind: "baseline"` row with `verify.exit: 0` and no verified row.
+
+#### Test Execution
+> **Feature File:** [DLM-027](dispatch-and-recording/passing-baseline-refused.md)
+
 ---
 
 ## 9. STOP AND STATUS
 
-This category covers 1 scenario summary while the linked feature file remains the canonical execution contract.
+This category covers 2 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-006 | Status reports each stop value
 
@@ -249,11 +288,24 @@ Expected signals: The four status calls print the matching stop values and reaso
 #### Test Execution
 > **Feature File:** [DLM-006](stop-and-status/status-stop-values.md)
 
+### DLM-028 | The failure cap stops with no_progress
+
+#### Description
+Verify that two failed rows for one list item reach the configured failure cap, produce `no_progress` and refuse another record.
+
+#### Scenario Contract
+Prompt: `Fail one list item's verification twice, then show its status and what happens to a third record.`
+
+Expected signals: Both failed records exit 0 with `status: "failed"` and `verify.exit: 1`. `status` exits 0 with `"stop":"no_progress"` and reason `inspect failed 2 times, reaching the failure cap of 2`. The next record exits 1 with the matching stop refusal.
+
+#### Test Execution
+> **Feature File:** [DLM-028](stop-and-status/failure-cap-no-progress.md)
+
 ---
 
 ## 10. STATE BINDING
 
-This category covers 2 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 3 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-007 | Rebind re-approves an edited contract
 
@@ -280,6 +332,19 @@ Expected signals: The symlink packet exits 1 with `loop-state.jsonl must be a re
 
 #### Test Execution
 > **Feature File:** [DLM-008](state-binding/regular-state-file-guard.md)
+
+### DLM-025 | A verify swap requires editing and rebind
+
+#### Description
+Verify that a repaired row cannot change the declared verify until the operator edits the verify cell and rebinds the contract.
+
+#### Scenario Contract
+Prompt: `Try a different repair verify, edit the declared verify and show that the runner accepts it only after rebind.`
+
+Expected signals: The first repaired record exits 1 with `repair verify for inspect differs from loop.md; edit the verify cell in loop.md, then run rebind`. After the verify cell changes, `next` exits 1 with the changed-contract refusal. `rebind` and the matching repaired record exit 0, and the next ready item uses `test -e new-note.txt`.
+
+#### Test Execution
+> **Feature File:** [DLM-025](state-binding/verify-swap-needs-rebind.md)
 
 ---
 
@@ -516,7 +581,7 @@ Expected signals: There are two roots, critique follows both, rewrite follows cr
 
 | Test File | Covered Surface | Playbook Overlap |
 |---|---|---|
-| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind and state-file guards | DLM-001, DLM-003 to DLM-008, DLM-012 |
+| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind and state-file guards | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-028 |
 | `scripts/tests/loop-patterns.test.cjs` | Cap grammar and no-progress exit grammar shared with the goal lint | DLM-002 |
 
 ---
@@ -536,12 +601,17 @@ Related hub files:
 |---|---|---|---|
 | DLM-001 | Contract shape acceptance and refusal | Contract Validation | [DLM-001](contract-validation/check-contract-shapes.md) |
 | DLM-002 | Goal lint refuses an uncapped Loop row | Contract Validation | [DLM-002](contract-validation/goal-lint-loop-cap.md) |
+| DLM-024 | A protected file edit requires rebind | Contract Validation | [DLM-024](contract-validation/protected-file-change-refused.md) |
+| DLM-026 | An always-true verify is refused | Contract Validation | [DLM-026](contract-validation/always-true-verify-refused.md) |
 | DLM-003 | Next returns at most one mutating item | Dispatch and Recording | [DLM-003](dispatch-and-recording/next-single-writer.md) |
 | DLM-004 | Record refuses an unverified row | Dispatch and Recording | [DLM-004](dispatch-and-recording/record-verified-guard.md) |
 | DLM-005 | Record refuses an unknown flag | Dispatch and Recording | [DLM-005](dispatch-and-recording/record-unknown-flag.md) |
+| DLM-027 | A passing baseline blocks a verified record | Dispatch and Recording | [DLM-027](dispatch-and-recording/passing-baseline-refused.md) |
 | DLM-006 | Status reports each stop value | Stop and Status | [DLM-006](stop-and-status/status-stop-values.md) |
+| DLM-028 | The failure cap stops with no_progress | Stop and Status | [DLM-028](stop-and-status/failure-cap-no-progress.md) |
 | DLM-007 | Rebind re-approves an edited contract | State Binding | [DLM-007](state-binding/rebind-edited-contract.md) |
 | DLM-008 | State log must be a regular file | State Binding | [DLM-008](state-binding/regular-state-file-guard.md) |
+| DLM-025 | A verify swap requires editing and rebind | State Binding | [DLM-025](state-binding/verify-swap-needs-rebind.md) |
 | DLM-009 | Confirm mode drafts the loop and waits | Command Flow | [DLM-009](command-flow/confirm-setup-conversation.md) |
 | DLM-010 | Auto mode asks for a missing situation | Command Flow | [DLM-010](command-flow/auto-missing-situation-conversation.md) |
 | DLM-011 | Advisor offers deep loop for a bounded request | Command Flow | [DLM-011](command-flow/advisor-loop-offer-conversation.md) |

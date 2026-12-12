@@ -636,7 +636,7 @@ function contractChangeReason(approved, current) {
 }
 
 function verifySwapReason(itemId) {
-  return 'repair verify for ' + itemId + ' differs from loop.md; edit the verify cell in loop.md, then run rebind (ADR-013-002)';
+  return 'repair verify for ' + itemId + ' differs from loop.md; edit the verify cell in loop.md, then run rebind';
 }
 
 function findVerifySwap(contract, rows) {

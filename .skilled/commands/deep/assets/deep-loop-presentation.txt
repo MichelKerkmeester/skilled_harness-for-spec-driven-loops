@@ -41,10 +41,18 @@ STATUS=FAIL ERROR="<field> missing"
 
 ### Approval Display
 
-In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`, then ask:
+In `:confirm`, show the drafted `Loop:` row from `goal.md`, then the complete `loop.md`. Also show the paths from the `protected:` line as project-root-relative paths, or show `Protected files: none`. Then ask:
 
 ```text
 Start round one of this loop? A) approve  B) edit the loop first  C) cancel
+```
+
+### Rebind Approval Display
+
+When rebind is required after a verify change, protected file change, baseline skip edit or packet move, show the exact runner error, the complete `loop.md` and the protected file paths. For a changed protected file, show its path and current diff. Wait for explicit approval before running:
+
+```text
+Approve the updated loop contract and rebind? A) approve  B) edit the contract  C) cancel
 ```
 
 ### Resume
@@ -75,9 +83,36 @@ Findings: <findings>
 STATUS=OK STOP=<stop>
 ```
 
+### Baseline Already Passed
+
+Use this when `record --run` exits 1 with `verified is refused because the baseline already passed for <item>`. Read the matching `kind: baseline` row and show its `verify.exit` and `verify.output_tail`. The refused command appended no verified row, but the baseline row remains.
+
+```text
+Deep loop refused verification
+Baseline refusal: verified is refused because the baseline already passed for <item>
+Baseline row: kind=baseline  verify.exit=<verify.exit>
+Baseline output tail: <verify.output_tail>
+Verified row written: none
+Repair: If the untouched state already meets the evidence bar, add `baseline: skip <id> because <reason>` to loop.md with a non-empty reason. Show the edited contract for approval, run `loop.cjs rebind --packet '<spec_folder>'` and retry `record --run`.
+STATUS=FAIL ERROR="verified is refused because the baseline already passed for <item>"
+```
+
+### Failure Cap Stop
+
+Use this first when `stop` is `no_progress` and `reason` contains `reaching the failure cap`. It applies to list, graph and rotation loops. The cap counts `failed` rows per item, or per item and area for repeat work. `repaired` rows do not count.
+
+```text
+Deep loop stopped at the failure cap
+Stop: no_progress
+Reason: <reason>
+Open items: <open_items>
+Findings: <findings>
+STATUS=FAIL ERROR="<reason>"
+```
+
 ### Stopped With Open Findings
 
-Use this when `stop` is `no_progress` or `capped` and `findings` shows open P0 or P1.
+Use this when `stop` is `no_progress` or `capped`, `findings` shows open P0 or P1 and `reason` does not name the failure cap.
 
 ```text
 Deep loop stopped before it finished
@@ -90,12 +125,12 @@ STATUS=FAIL ERROR="stopped at <stop> with open findings"
 
 ### Contract Refused
 
-Use this when a runner command exits 1 because it refused the contract, the state binding or the stop state. No row was written and no item ran.
+Use this when a runner command exits 1 because it refused the contract, the state binding or the stop state. The refused command appended no row and did not run a verify.
 
 ```text
 Deep loop refused the contract
 Contract refused: <errors array>
-Rows written: none
+Row appended by this refused command: none
 Repair: <the contract or binding to fix. After the operator approves an edited goal.md or loop.md, loop.cjs rebind>
 STATUS=FAIL ERROR="<first error>"
 ```
@@ -113,7 +148,7 @@ Repair: <fix what the verify checks, then record the same item with record --run
 STATUS=FAIL ERROR="item <item id> failed with exit <observed exit code>"
 ```
 
-Never merge the two. A refused contract leaves the state log untouched, while a failed item adds one row and leaves that item unfinished. When the bar itself was wrong, record a repaired row with the new verify and its reason first, then record the item with `--run` so the runner runs the new command.
+Never merge the two. A Contract refused result appends no row for that command, while an Item failed result adds one row and leaves that item unfinished. A baseline-passed refusal is separate because its baseline row remains. A repaired row's `--new-cmd` must match the item's `verify` cell in `loop.md`. If the new command differs, edit that cell, get approval, run `rebind` and then retry the repaired record and record the item with `--run`.
 
 ### Cancelled
 
@@ -136,6 +171,8 @@ STATUS=CANCELLED ACTION=cancelled
 |-----------|-------------------|--------|
 | `stop` is `done` | `/speckit:save` | Record the loop result in the packet's continuity |
 | Stopped with open findings | `/deep:loop:confirm` with the follow-ups as the situation | The open findings need their own bounded loop |
+| Baseline already passed | `/deep:loop:confirm` with the item and whether its untouched state meets the evidence bar | A baseline skip needs a non-empty reason and an approved rebind |
+| Failure cap reached | `/deep:loop:confirm` with the failed item and intended recovery | The cap stopped further records for that item |
 | Contract refused | `/deep:loop` after the repair, or `loop.cjs rebind` once the operator approves the edited contract | The recorded state is intact, so a rerun resumes it instead of drafting again |
 | Item failed | `/deep:loop` once `loop.cjs record --item <id> --run` accepts the fixed item | The failed row keeps that item recoverable, and the resume continues with the remaining rounds |
 

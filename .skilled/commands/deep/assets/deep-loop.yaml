@@ -15,14 +15,18 @@ workflow:
         on_exit_0:
           proceed_to: phase_loop
           note: "step_draft_packet, step_check_contract, gate_confirm and step_pin_contract are skipped and the run continues at step_get_next. A resume writes no packet file and binds no new situation, because the recorded goal.md Loop row and loop.md already name the work."
-        on_exit_1: "Read the errors array. When it names a changed goal.md or loop.md, or a different packet or worktree, report Contract refused and take no further step, so the recorded state survives and nothing is redrafted over it. The repair is node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet '{spec_folder}', run only after the operator approves the edited or moved contract. When the errors instead name a missing or unreadable packet file, continue at step_draft_packet and draft from the resolved situation."
+        on_exit_1: "Read the errors array. If it contains `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`, route to gate_rebind_approval after updating the verify cell. If it contains `protected file \"<path>\" changed since the loop was approved; run rebind to re-approve`, route to gate_rebind_approval after reviewing that file. Do not redraft over either refusal. For another changed goal.md or loop.md contract, or a different packet or worktree, route to gate_rebind_approval after the operator approves the contract or binding repair. A missing or unreadable packet file continues to step_draft_packet."
         on_exit_2: "Stop and report the usage or missing-file error."
       step_draft_packet:
         action: "Draft the Loop decision row in goal.md and the matching loop.md table."
         requirements:
           - "Use the resolved situation and one supported shape: list, rotation or graph."
           - "Keep the cap, dependencies, repeat areas and no-progress exit consistent with loop-contract.md."
+          - "Offer the optional `protected: <path>, <path>` line for verify inputs that must stay pinned. Paths resolve from the project root and must name readable files."
+          - "When an untouched tree may already meet a mutating item's evidence bar, offer `baseline: skip <id> because <reason>`. The item id must exist and the reason must be non-empty. Otherwise leave the line out so a baseline that exits zero will refuse a later verified row."
+          - "Offer `failure cap: <n>` when the default of 3 failed rows per item, or per item and area for repeat work, should change. The value must be a positive integer."
           - "Write each verify cell as one command that exits nonzero when the row's evidence bar is unmet, as loop-contract.md requires. The runner runs that command itself, so it must be runnable from the project root without arguments the AI supplies."
+          - "Do not use an empty or always-true verify. `check` refuses an empty value with `loop.md item \"<id>\" has an empty verify value \"\"` and an always-true value with `loop.md item \"<id>\" has an always-true verify command \"<command>\"`."
           - "Open loop.md with the frontmatter block loop-contract.md shows, before the table, so strict spec validation accepts the packet."
       step_check_contract:
         action: "Validate goal.md and loop.md with the loop runner."
@@ -31,14 +35,14 @@ workflow:
           limit: 3
           applies_to: auto
           on_exhausted: "Stop after the third failed check. Report Contract refused with the errors array of that check, write no round line and dispatch no item. Never draft a fourth version in one run."
-        on_exit_0: "Continue only when the JSON result has ok:true."
-        on_exit_1: "Do not start a round. Fix the contract against loop-contract.md and rerun check. In :auto, count every failed check and stop once three checks have failed. Continue only after exit 0."
+        on_exit_0: "Continue only when the JSON result has `ok:true`. Read `protectedFiles`, `baselineSkips` and `failureCap` from that result when present."
+        on_exit_1: "Print the errors array and do not start a round. This includes `protected file \"<path>\" is missing or unreadable` and `protected path \"<path>\" is not a file`. It also includes empty or always-true verify refusals and failure-cap or baseline-skip format errors. Fix the contract against loop-contract.md and rerun check. In :auto, count every failed check and stop once three checks have failed. Continue only after exit 0."
         on_exit_2: "Stop and report the usage or missing-file error."
       gate_confirm:
         applies_to: confirm
         type: approval_gate
         purpose: "Approve the drafted packet loop and pin the approved contract before its first round."
-        present: "Show the drafted Loop decision row and the complete loop.md."
+        present: "Show the drafted Loop decision row and the complete loop.md. Also list every path from its `protected:` line as project-root-relative, or say `Protected files: none`."
         wait_for: "Explicit approval to start round one."
         on_approval:
           proceed_to: step_pin_contract
@@ -49,11 +53,27 @@ workflow:
         applies_to: auto
         action: "Proceed to step_pin_contract after step_check_contract exits 0."
       step_pin_contract:
-        action: "Pin the digests of the goal.md and loop.md that were approved or checked, so an edit made after this point is refused instead of silently entering the state log."
+        action: "Pin the digests of goal.md and loop.md plus each listed protected file under `protected_sha256`, so a later edit is refused instead of silently entering the state log."
         command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet '{spec_folder}'"
-        on_exit_0: "Continue to phase_loop. The rebind row carries the approved digest, so next, record and status refuse a goal.md or loop.md that changed after this point, and the resume check still recognises this packet as resumable."
+        on_exit_0: "Continue to phase_loop. The rebind row carries the approved digests, so next, record and status refuse a changed goal.md or loop.md and any changed protected file. The resume check still recognises this packet as resumable."
         on_exit_1: "Print the errors array as Contract refused and report the loop as BLOCKED. Do not start a round."
         on_exit_2: "Stop and report the usage or missing-file error."
+      gate_rebind_approval:
+        type: approval_gate
+        purpose: "Approve a contract edit, changed protected file or packet binding before rebind pins its new digest."
+        applies_when:
+          - "The runner error is `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`."
+          - "The runner error is `protected file \"<path>\" changed since the loop was approved; run rebind to re-approve`."
+          - "The operator elects to add a baseline skip after the baseline already passed."
+        prepare: "For a verify change, update that item's `verify` cell in loop.md to the intended command. For a baseline skip, add `baseline: skip <id> because <reason>` with a non-empty reason. For a protected file change, review the changed path and its current contents. Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet '{spec_folder}'` and continue only when its JSON result has `ok:true`."
+        present: "Show the exact refusal errors, the complete edited loop.md and all `protected:` paths. When a protected file changed, show its path and current diff."
+        wait_for: "Explicit operator approval of the edited contract, changed protected file or moved packet binding. This approval is required in :auto and :confirm."
+        on_approval:
+          command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet '{spec_folder}'"
+          on_exit_0: "Retry the refused runner command. If the refused command was `record --status repaired`, its `--new-cmd` must now match the `verify` cell, then record the item with `record --run`."
+          on_exit_1: "Print the errors array as Contract refused. Do not retry the item."
+          on_exit_2: "Stop and report the usage or missing-file error."
+        on_rejection: { status: "BLOCKED" }
 
   phase_loop:
     purpose: Dispatch and verify ready work until the runner returns a stop value
@@ -63,8 +83,9 @@ workflow:
         action: "Ask the runner for the current round, ready items and stop value."
         command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs next --packet '{spec_folder}'"
         outputs: [round, ready, stop]
+        baseline_capture: "Before returning the first ready mutating unit, unless its id is in `baselineSkips`, append a row with `kind: baseline`, `status: baseline` and `verify.cmd`, `verify.exit`, `verify.timed_out` and `verify.output_tail`. A baseline with `verify.exit: 0` does not count as a verified row."
         on_exit_0: "Continue to step_check_stop with the printed round, ready and stop."
-        on_exit_1: "Do not dispatch and do not treat the error line as a stop value. Print its errors array and stop with status BLOCKED, naming the refused contract or state binding to repair. Report this exit as Contract refused: no row was written and no item failed. When the error says the state is bound to a different packet or worktree, or that goal.md or loop.md changed since approval, the repair is node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet '{spec_folder}', run only after the operator approves the moved or edited contract."
+        on_exit_1: "Do not dispatch and do not treat the error line as a stop value. Print its errors array. If it contains `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`, route to gate_rebind_approval after updating the verify cell. If it contains `protected file \"<path>\" changed since the loop was approved; run rebind to re-approve`, route to gate_rebind_approval after reviewing the file. For a state bound to another packet or worktree, or a changed goal.md or loop.md, use gate_rebind_approval after the contract or binding is approved. Otherwise report Contract refused and stop. The refused `next` command appended no row and dispatched no item."
         on_exit_2: "Stop and report the usage or missing-file error."
       step_check_stop:
         branch_on: "next.stop"
@@ -91,10 +112,17 @@ workflow:
         status_rules:
           verified: "Written only by the runner, when its own run of the verify exits 0. The AI never selects this status and never supplies the exit code."
           failed: "Written by the runner when its own run of the verify exits nonzero or times out. Report it as Item failed with the exit and the output tail the runner stored, then follow recovery. Use failed_record_command only when the row must be failed without asking the runner to run the verify, such as an executor that never printed a required COUNTS line. Omit --exit there rather than claiming an exit the runner did not observe."
-          repaired: "Use repaired_record_command when a repair changes the verify command. Set old_verify, repair_reason and new_verify to the observed values and include the real exit code. This row is not completion. Record the item with --run again, so the runner runs the new command and decides verified or failed."
-        recovery: "A failed row closes the run at stop blocked with no ready item, and it leaves that item recoverable. Fix what the verify checks and record the same item with --run again, which the runner accepts while its latest row is failed or repaired. When the bar itself was wrong, record repaired with the new command and reason first, then record with --run. When the work cannot pass its bar in this run, call step_get_next, let it report blocked and close with Item failed and the observed exit."
-        on_fail: "Stop with status BLOCKED when record exits nonzero. A refusal wrote no row, so print its errors array as Contract refused and do not call next again: the refused row left the item unfinished, so re-dispatching it would repeat the same failure."
+          repaired: >-
+            Use repaired_record_command when a repair changes the verify command. Set old_verify, repair_reason and new_verify to the observed values and include the real exit code. The runner refuses an empty command with `repaired verify command must not be empty`, an always-true command with `repaired verify command "<command>" is always true and could not fail` and a `new_cmd` that differs from loop.md with `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`. Route a different command refusal to gate_rebind_approval. After approval, retry the repaired record with `--new-cmd` matching loop.md, then record with --run.
+        recovery: "A failed row closes the run at stop blocked and leaves that item recoverable. Fix what the verify checks and record the same item with --run again, which the runner accepts while its latest row is failed or repaired. When the bar itself was wrong, record repaired with the new command and reason first, then record with --run. If the new command differs from loop.md, the repaired row is refused and must go through gate_rebind_approval. When the work cannot pass its bar in this run, call step_get_next, let it report blocked and close with Item failed and the observed exit."
+        on_fail: >-
+          Stop before another dispatch. If errors[0] is `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`, route to gate_rebind_approval. If errors[0] is `verified is refused because the baseline already passed for <item>`, route to step_baseline_passed. If errors[0] is `protected file "<path>" changed since the loop was approved; run rebind to re-approve`, route to gate_rebind_approval. If errors[0] starts `record is refused while the loop stop is no_progress (` and contains `reaching the failure cap`, run `status` and use the Failure Cap Stop display. For other refusals, print the errors array as Contract refused and do not call next again.
         after_all_ready: { goto: step_get_next }
+      step_baseline_passed:
+        applies_when: "record --run exits 1 with `verified is refused because the baseline already passed for <item>`."
+        action: "Read the matching `kind: baseline` row and show the separate Baseline Already Passed display with `verify.exit` and `verify.output_tail`. The command wrote no verified row, but the baseline row remains. Stop unless the untouched state already meets the evidence bar and the operator approves a `baseline: skip <id> because <reason>` line."
+        on_approved_skip: "Edit loop.md, run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet '{spec_folder}'`, route through gate_rebind_approval, then retry with `record --run`."
+        on_rejection: { status: "BLOCKED" }
 
   phase_close:
     purpose: Report the bounded loop result
@@ -108,5 +136,6 @@ workflow:
         on_exit_2: "Stop and report the usage or missing-file error."
       step_report:
         action: "Report stop, reason, open_items and findings exactly as the runner printed them, never derived by the AI."
-        failure_labels: "Contract refused means a runner command exited 1 because it refused the contract, the binding or the stop state, so no row was written. Item failed means a row exists for an item whose verify did not pass, carrying the exit code the runner observed. Report each under its own display and never merge them into one refusal."
+        failure_labels: "Contract refused means a runner command exited 1 and wrote no row for that command. Item failed means a row exists for an item whose verify did not pass, carrying the exit code the runner observed. A baseline-passed refusal is separate: its baseline row remains, but no verified row was written. Report each under its own display and never merge them."
+        failure_cap_rule: "When stop is `no_progress` and reason contains `reaching the failure cap`, use the Failure Cap Stop display regardless of findings or loop shape. The cap counts failed rows only, by item and by item plus area for repeat work. `repaired` rows do not count."
         no_progress_rule: "When stop is no_progress or capped and findings shows open P0 or P1, carry out the no-progress exit the goal.md Loop row declares, reporting the open findings as follow-ups as that row says, instead of reporting the loop as finished."

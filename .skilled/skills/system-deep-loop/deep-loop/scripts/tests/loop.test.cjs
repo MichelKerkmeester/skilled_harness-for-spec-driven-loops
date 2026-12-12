@@ -573,7 +573,7 @@ test('repaired records refuse empty, always-true and swapped verifies without ch
     { command: '', error: 'repaired verify command must not be empty' },
     { command: '   ', error: 'repaired verify command must not be empty' },
     { command: alwaysTrueVerify, error: 'repaired verify command "true" is always true and could not fail' },
-    { command: 'node other.cjs', error: 'repair verify for inspect differs from loop.md; edit the verify cell in loop.md, then run rebind (ADR-013-002)' },
+    { command: 'node other.cjs', error: 'repair verify for inspect differs from loop.md; edit the verify cell in loop.md, then run rebind' },
   ];
 
   for (const invalid of invalidCommands) {
@@ -597,7 +597,7 @@ test('a stored verify swap stays refused until the verify cell is rebound', (t) 
   for (const command of ['next', 'status']) {
     const result = runCli([command, '--packet', packetDir]);
     assert.equal(result.status, 1);
-    assert.ok(readJsonResult(result).errors[0].includes('ADR-013-002'));
+    assert.ok(readJsonResult(result).errors[0].includes('repair verify for inspect differs from loop.md; edit the verify cell in loop.md, then run rebind'));
   }
 
   fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
@@ -1232,11 +1232,12 @@ test('deep-loop workflow stops on runner error exits instead of reporting an und
 
   for (const step of [getNext, status]) {
     assert.match(step, /on_exit_1: "[^\n]*errors array/);
-    assert.match(step, /on_exit_1: "[^\n]*BLOCKED/);
     assert.match(step, /on_exit_2: "[^\n]*usage/);
   }
+  assert.match(status, /on_exit_1: "[^\n]*BLOCKED/);
   assert.match(getNext, /on_exit_1: "[^\n]*do not treat the error line as a stop value/i);
-  assert.match(dispatch, /on_fail: "[^\n]*BLOCKED[^\n]*record exits nonzero/);
+  assert.match(dispatch, /on_fail: >-[\s\S]*Stop before another dispatch/);
+  assert.match(dispatch, /For other refusals, print the errors array as Contract refused and do not call next again/);
 });
 
 test('record refuses every invalid item and area binding without changing state', (t) => {
