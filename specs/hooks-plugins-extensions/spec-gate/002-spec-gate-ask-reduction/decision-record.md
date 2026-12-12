@@ -451,6 +451,11 @@ AGENTS.md §6 exempts only "a trivial fix of a few characters in one file", so a
 | Q023 | Recorded automatically: Then run round 4 (Recommended) | The automatic capture of the answer recorded by hand as Q022; same decision | None | `tasks.md` |
 | Q016 | Recorded automatically: go for 1  but hwat if multiple sessions work on same branch at same time | The automatic capture of the answer recorded by hand as Q012; its concurrency question led to Q015 | None | REQ-009 |
 | Q017 | Recorded automatically: Yes, latest answer wins (Recommended) | The automatic capture of the answer recorded by hand as Q015; same decision | None | REQ-009 |
+| Q024 | Recorded automatically: Merge locally (Recommended) | Round 4 left three small findings, all fixed with failing-first tests and every suite green, so the work was ready to land | None | `tasks.md` |
+| Q025 | Recorded automatically: Re-pin both (Recommended) | Two registration tests carried counts that were already stale on main; re-pinning them is tracked in its own hook-platform packet | None | `9c7777f4ec5` |
+| Q026 | Recorded automatically: Delete it (Recommended) | The mid-task handoff note described work that was already merged, and an unclaimed note could not be completed or cancelled | None | None |
+| Q027 | Recorded automatically: I mean make sure we dont forget to use session-handover | The operator wants each withdrawn hand-over prepared again so the remaining work reaches a fresh session | None | None |
+| Q028 | Recorded automatically: Stop watch, hand over (Recommended) | The artifact comment watch was the likely background task holding the hop; the unwatch call failed with HTTP 403 and the operator then chose to stay in this session | None | None |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -643,6 +648,102 @@ Then stop
 Answer:
 ```text
 Then run round 4 (Recommended)
+```
+
+### Q024
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_0112t8fbiRLRZxhfGtbwQ2pd:0 -->
+
+Question:
+```text
+Round 4 (the last) of the spec-gate question-tool review found 3 small issues (down from 8), now fixed in worktree 683 as 843c439e3c8: tests 227/35/170 pass, validation PASSED, each fix has a test that fails on the old code. Should I merge it into main?
+```
+
+Options:
+```text
+Merge locally (Recommended)
+Leave unmerged
+```
+
+Answer:
+```text
+Merge locally (Recommended)
+```
+
+### Q025
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01C3cx977oGmn15UNBeyrA62:0 -->
+
+Question:
+```text
+Two registration tests on main fail on stale expected counts (hook-registration-sync.vitest.ts pins 119 bindings, now 124; the advisor settings parity test expects 9 SessionStart entries, now 10). Both failed on main before today's spec-gate work. What should I do with them?
+```
+
+Options:
+```text
+Re-pin both (Recommended)
+Leave them
+```
+
+Answer:
+```text
+Re-pin both (Recommended)
+```
+
+### Q026
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01C3cx977oGmn15UNBeyrA62:1 -->
+
+Question:
+```text
+The handoff note I wrote mid-task (.skilled/skills/.state/session-handover/handoffs/20261212T163256Z-4b281574-…md) is still marked open, but all its work is done and merged; the helper refuses to complete or cancel an unclaimed note. What should I do with it?
+```
+
+Options:
+```text
+Delete it (Recommended)
+Keep it
+```
+
+Answer:
+```text
+Delete it (Recommended)
+```
+
+### Q027
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01LYMrZEzCZN8TJrcjQoWxaD:0 -->
+
+Question:
+```text
+"Use in session handover": what should I do?
+```
+
+Options:
+```text
+Note tells next session (Recommended)
+Change the handover hook
+Hand over right now
+```
+
+Answer:
+```text
+I mean make sure we dont forget to use session-handover
+```
+
+### Q028
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_016cjyzHxPeHyLMw71AqtsCT:0 -->
+
+Question:
+```text
+The session handover keeps waiting on "1 background task", most likely the comment watch on the before/after artifact page I published today. Stop that watch so the hop can go ahead?
+```
+
+Options:
+```text
+Stop watch, hand over (Recommended)
+Keep watch, stay here
+```
+
+Answer:
+```text
+Stop watch, hand over (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
