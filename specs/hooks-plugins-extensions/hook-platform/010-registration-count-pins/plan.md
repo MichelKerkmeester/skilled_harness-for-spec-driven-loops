@@ -43,7 +43,7 @@ Change one literal in each of two tests, `hook-registration-sync.vitest.ts` and 
 
 ### Definition of Done
 - [ ] All acceptance criteria met
-- [ ] `hook-registration-sync.vitest.ts` prints `12 passed (12)` and `settings-driven-invocation-parity.vitest.ts` prints `41 passed (41)`
+- [x] `hook-registration-sync.vitest.ts` prints `12 passed (12)` and `settings-driven-invocation-parity.vitest.ts` prints `41 passed (41)`
 - [ ] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 

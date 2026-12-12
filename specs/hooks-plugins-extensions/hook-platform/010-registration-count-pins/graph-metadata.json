@@ -32,7 +32,7 @@
       "two"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -98,12 +98,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Problem Statement Two",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -117,6 +111,12 @@
       },
       {
         "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -190,8 +190,8 @@
     ],
     "causal_summary": "Two registration tests pin counts that deliberate hook commits have since changed, so both fail on a registry that is correct",
     "created_at": "2026-12-12T19:11:32Z",
-    "last_save_at": "2026-12-12T19:14:23.653Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-12T19:15:38.576Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -199,13 +199,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:40db138e0a861c2439dd7a5170c3e3151712b8852d8ee7044ab046d041cdaac4",
+    "source_fingerprint": "sha256:6744672ea6fa9fa51a5aa904f9afa200b87bc3399ed163d7494b029ca17d2339",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5d08c249291cabe7cb3e30babb09e452decb90dd5c04464ca336f2de9bc12e44",
-      "plan.md": "fb6ee6e954e26415629fe67f99886709176ec373c1a08f55d31051e84c3b3346",
-      "tasks.md": "2d6cab0fa6726928046b98b56b573f9b95172e28c6f25b59ceadd2a5f009e982",
-      "implementation-summary.md": "6553522e5a69c6e0970e9f1f382780d4f10d3d13854c5fea19fa568fc746a3c0"
+      "spec.md": "3fb13defb738d315aa4506b25e5d47c7df484e4a87f9e063548e65780867a5fd",
+      "plan.md": "ee61a28c720e6105a121ed549a22931c47e3e3ea104c9affccb1d3307b673581",
+      "tasks.md": "9509767e535c9a52e996eda401a0a2b64316cdad696d6a06e1728b8579ba8038",
+      "implementation-summary.md": "a86c9828bd7c2b39fc6e3a7d82431cf48766c3dee4419dece08d2669733061d7"
     },
     "last_active_at": null
   }

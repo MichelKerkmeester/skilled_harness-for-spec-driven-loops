@@ -1,4 +1,5 @@
 {
+  "level": "1",
   "specFolder": "hooks-plugins-extensions/hook-platform/010-registration-count-pins",
   "description": "Re-pin the hook registry binding count and the Claude SessionStart entry count in two registration tests",
   "keywords": [
@@ -14,14 +15,15 @@
     "registration",
     "tests"
   ],
-  "lastUpdated": "2026-12-12T19:11:32.190Z",
+  "lastUpdated": "2026-12-12T19:15:38.576Z",
   "specId": "010",
   "folderSlug": "registration-count-pins",
   "parentChain": [
     "hooks-plugins-extensions",
     "hook-platform"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "1"
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "12-12-26_20-15__re-pinned-two-stale-registration-test-counts-the.md"
+  ]
 }

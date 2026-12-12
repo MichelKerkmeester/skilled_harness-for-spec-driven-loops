@@ -8,17 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/hook-platform/010-registration-count-pins"
-    last_updated_at: "2026-12-12T19:11:31Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialize continuity block"
-    next_safe_action: "Replace template defaults on first save"
+    last_updated_at: "2026-12-12T19:15:38Z"
+    last_updated_by: "generate-context"
+    recent_action: "Re-pinned both registration counts; both tests pass on main"
+    next_safe_action: "Verify packet with strict validation; no work remains"
+    packet_purpose: "Purpose: Both registration tests pass on main again, pinned to the counts the current registry and Claude settings really hold."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts"
+      - ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:3f5e73b7d6ae69c00b9ae0568ff5a0db6d2e83c9edf564dcac6a814b10b3dd54"
       session_id: "scaffold-010-registration-count-pins"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "4b281574-38bc-4b4b-92d5-5281c052dbd1"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-12T19:15:38Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---

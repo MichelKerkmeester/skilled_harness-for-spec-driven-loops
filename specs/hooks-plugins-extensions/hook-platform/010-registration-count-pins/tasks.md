@@ -55,7 +55,7 @@ contextType: "general"
 
 - [x] T005 Run the registry sync test (`hook-registration-sync.vitest.ts`). Verify: `npx vitest run runtime/cli/tests/hook-registration-sync.vitest.ts` from `system-spec-kit` prints `12 passed (12)`, exit 0. [EVIDENCE: 12 passed (12), exit 0]
 - [x] T006 Run the advisor parity test (`settings-driven-invocation-parity.vitest.ts`). Verify: `npx vitest run tests/hooks/settings-driven-invocation-parity.vitest.ts` from `system-skilled-advisor/runtime` prints `41 passed (41)`, exit 0. [EVIDENCE: 41 passed (41), exit 0]
-- [ ] T007 Rerun both tests on main after the merge (both files). Verify: the same two lines, exit 0.
+- [x] T007 Rerun both tests on main after the merge (both files). Verify: the same two lines, exit 0. [EVIDENCE: main `cd67f593789`, 12 passed (12) and 41 passed (41), both exit 0]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,7 +64,7 @@ contextType: "general"
 ## Completion Criteria
 <!-- FILL: Keep the three completion lines and add the one artifact that proves the phase is done. GOOD: `--keep 3` leaves 3 archives and the suite passes. WEAK: Work is complete. -->
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] Both test files pass in the worktree
 <!-- /ANCHOR:completion -->
