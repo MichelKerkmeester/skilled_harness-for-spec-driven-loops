@@ -18,7 +18,8 @@
       "headless executor logins plan",
       "headless executor logins tasks",
       "headless executor logins acceptance criteria",
-      "headless executor logins goal"
+      "headless executor logins goal",
+      "headless executor logins implementation summary"
     ],
     "key_topics": [
       "headless",
@@ -35,16 +36,19 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".pi/custom-providers.md",
+      ".skilled/bin/bots.cjs",
+      "runtime/tests/README.md",
       ".pi/models.json",
-      ".skilled/bin/bots.cjs"
+      "tests/README.md"
     ],
     "entities": [
       {
@@ -78,21 +82,33 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "custom-providers.md",
         "kind": "doc",
         "path": ".pi/custom-providers.md",
         "source": "derived"
       },
       {
-        "name": "models.json",
-        "kind": "config",
-        "path": ".pi/models.json",
-        "source": "derived"
-      },
-      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/tests/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "models.json",
+        "kind": "config",
+        "path": ".pi/models.json",
         "source": "derived"
       },
       {
@@ -178,23 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "On a Linux host three executor logins break or change billing: the child env allowlist keeps `USER` and `LOGNAME` for the claude OAuth Keychain lookup, pi's repo providers read keys with a `!security` Keychain command, and Vibe's sign-in key read returns null off macOS, so Vibe falls back to a plain Mistral key that bills the API budget",
     "created_at": "2026-12-12T19:16:16Z",
-    "last_save_at": "2026-12-12T19:37:48.961Z",
+    "last_save_at": "2026-12-12T23:28:55.256Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +206,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dfa875401dbe866c39c64943bb768ea57d646a82bf73d2cf49aac09cad5a249f",
+    "source_fingerprint": "sha256:7c24d73e5b556a12ce70aa94b401824173ccb5f9c8eb48f3bf348eb4d48dbce9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2bb0efd8a45fb48bb59775b928ba3a0df54b19d20e45c231a2d58044ae1ccd36",
+      "spec.md": "e525927fc920eab2fd0615e069b69a4c43c38ba2dda6e0352ab2969cfee73908",
       "plan.md": "cd0c9d191b081c95e3e700947b044aa942446bdf9403c4df806a4949e0bacd89",
-      "tasks.md": "a0bcb2977475457e1447bba4743bff4d7883b78ca358e7d0ff055fc715c65c8b"
+      "tasks.md": "96fd0937f0d039c954f288a3e36a05e2340d043a37e3739a222b584b6dd3b123",
+      "implementation-summary.md": "371e64dd3d6912b8eae026eb4c999c64a98eb3f5a71da5008da9e81078b63195"
     },
     "last_active_at": null
   }

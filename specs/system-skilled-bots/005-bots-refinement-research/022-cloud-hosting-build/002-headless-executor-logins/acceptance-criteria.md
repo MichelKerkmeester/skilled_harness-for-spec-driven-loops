@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-002"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 002-headless-executor-logins
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a fake claude and an empty HOME, When the probe runs with and without the token, Then it passes and fails respectively | `(cd $R && npx vitest run tests/executor-login.vitest.ts)` prints 0 failed, both cases included | Unmet | - |
-| AC-002 | REQ-002 | Given a job env with ANTHROPIC_API_KEY, When it installs without --metered, Then the install is refused and no unit file exists | `(cd $R && npx vitest run tests/installer.vitest.ts)` prints 0 failed, the refusal and the no-file check included | Unmet | - |
-| AC-003 | REQ-003 | Given a linux platform stub and a plain Mistral key, When a Vibe bot dispatches, Then it is refused unless the bot opts in | `(cd $R && npx vitest run tests/executor-login.vitest.ts)` prints 0 failed, both the refusal and the opt-in case included | Unmet | - |
-| AC-004 | REQ-004 | Given a fake that passes its status check but fails a prompt, When the probe runs, Then it fails | The probe test case for a status-only fake prints 0 failed | Unmet | - |
-| AC-005 | REQ-005 | Given the amended SKILL.md files, When grepped, Then each names both paths | `rg -n 'setup-token' .skilled/skills/system-cli-orchestration/cli-claude-code/SKILL.md` and `rg -n -i 'shared host' .skilled/skills/system-cli-orchestration/cli-codex/SKILL.md` each print at least one line | Unmet | - |
-| AC-006 | REQ-006 | Given the docs, When grepped, Then both sections exist | `rg -n 'CLAUDE_CODE_OAUTH_TOKEN' $S/INSTALL-GUIDE.md` and `rg -n 'LLMGATEWAY_API_KEY' .pi/custom-providers.md` each print at least one line | Unmet | - |
+| AC-001 | REQ-001 | Given a fake claude and an empty HOME, When the probe runs with and without the token, Then it passes and fails respectively | Observed: `tests/executor-login.vitest.ts` 11 passed, 0 failed. The fake claude passes with `CLAUDE_CODE_OAUTH_TOKEN` and fails `not logged in` without it, HOME an empty folder | Met | - |
+| AC-002 | REQ-002 | Given a job env with ANTHROPIC_API_KEY, When it installs without --metered, Then the install is refused and no unit file exists | Observed: `tests/installer.vitest.ts -t metered` 3 passed: the refusal leaves no file in the agents folder, no scheduler call and no install record, and `--metered` installs. The systemd case refuses with no unit and no job document | Met | - |
+| AC-003 | REQ-003 | Given a linux platform stub and a plain Mistral key, When a Vibe bot dispatches, Then it is refused unless the bot opts in | Observed: in `tests/executor-login.vitest.ts`, platform `linux` with a plain key returns `vibe-metered-key` with no dispatch, and `metered: true` dispatches. Against the base tree the same refusal case fails, the run dispatching clean | Met | - |
+| AC-004 | REQ-004 | Given a fake that passes its status check but fails a prompt, When the probe runs, Then it fails | Observed: the status-only case passes its `auth status` check (exit 0, `Logged in`) and the probe still fails `not logged in` | Met | - |
+| AC-005 | REQ-005 | Given the amended SKILL.md files, When grepped, Then each names both paths | Observed: `rg setup-token` on cli-claude-code prints 5 lines, `rg -i 'shared host'` on cli-codex prints 1 | Met | - |
+| AC-006 | REQ-006 | Given the docs, When grepped, Then both sections exist | Observed: `rg CLAUDE_CODE_OAUTH_TOKEN` on the install guide prints 1 line, `rg LLMGATEWAY_API_KEY` on custom-providers prints 4 | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+Every row is Met, each by a command run in worktree `698-r022-002` on 2026-12-13.
 <!-- /ANCHOR:closure -->

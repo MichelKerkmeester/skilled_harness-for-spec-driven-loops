@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-002"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -53,9 +53,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/executor-login.vitest.ts)` prints 0 failed.
-- [ ] An install whose job env names `ANTHROPIC_API_KEY` without `--metered` is refused with `metered-key-in-unit`, pinned by a passing installer test.
-- [ ] `rg -n setup-token .skilled/skills/system-cli-orchestration/cli-claude-code/SKILL.md` prints at least one line.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/executor-login.vitest.ts)` prints 0 failed.
+- [x] An install whose job env names `ANTHROPIC_API_KEY` without `--metered` is refused with `metered-key-in-unit`, pinned by a passing installer test.
+- [x] `rg -n setup-token .skilled/skills/system-cli-orchestration/cli-claude-code/SKILL.md` prints at least one line.
 - [ ] The whole bots vitest suite and the deep-loop vitest suite each report 0 failed.
 <!-- /ANCHOR:completion -->
 
@@ -73,12 +73,16 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-002` |
+| Baseline | Done | Base `54a8389784c`, run from a clean export of that commit with `specs/` linked: `npx vitest run --no-coverage` 2027 passed, 2 failed (2029), 107 files, both failures load timeouts in `queue-property` and `race`. `npm run typecheck` exit 0. A first run inside the worktree was stopped and discarded, because files changed under it |
+| Token location | Decided: the vault | A vault secret reaches a dispatch today only as `SKILLED_BOT_SECRET_<NAME>`, which the deep-loop caller-key gate admits and Claude does not read, so the name needed a bridge. The bridge lives in bots dispatch, not in the shared gate: `withLoginToken` reads the vault entry `claude-code-oauth-token` and sets `CLAUDE_CODE_OAUTH_TOKEN` on the environment the dispatch starts from, which the allowlist already admits through the `CLAUDE_CODE_` prefix. No `EnvironmentFile=` was needed |
+| Build | Done | Built in worktree `698-r022-002`, see `implementation-summary.md` |
+| Final gates | Partly met | Bots suite 2044 passed, 0 failed, typecheck exit 0. Deep-loop full run 4140 passed, 11 failed, all load-timing cases in `tests/stress/cli-adapter/`, which this phase does not touch. Each failing file passed on rerun, so criterion 4 stays open until one full deep-loop run exits 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Files beyond the spec's list | `first-run-setup.ts` holds the setup table, so the step is wired there while its logic sits in `setup-steps.ts`. `runner.ts` and `run-context.ts` carry the vault token, the opt-in and the `vibe-metered-key` refusal record. `definition.ts` and the bot template carry the `metered` key, because a bot has no other config to opt in with. `systemd-seams.ts` reads the user manager's environment. The `/bots:schedule` command doc and its mirrors, `schedule-lifecycle.md`, `bot-definition.md`, `USER-GUIDE.md` and `tests/README.md` describe the new flag, key and refusals |
+| What a job's environment is | No code path puts a metered key into a rendered job file today, so a check of the file alone could never fire. The check also reads the systemd user manager's environment (`systemctl --user show-environment`), because every user unit inherits it, and a key in an `environment.d` file is the real trap on a Linux host. On macOS the check reads the job file only, since reading launchd's environment would make the installer suite reach the real scheduler |
+| The probe's place in the walk | The step is last in the table, after the channels, because it is the only step that spends an executor call. A passed probe is recorded with the kinds it covered, and `--check` reads that record rather than spending a call, so a re-proof happens when the set of kinds changes |
 <!-- /ANCHOR:log -->

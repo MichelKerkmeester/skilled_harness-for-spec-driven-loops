@@ -73,7 +73,9 @@ import {
   READ_ONLY_UNCONFINED,
   runsOutsideCheckout,
   sessionIdFor,
+  VIBE_METERED_KEY,
   VIBE_RUN_UNFINISHED,
+  withLoginToken,
   WORKING_PLACE_BRANCH_CLAUSE,
   WORKING_PLACE_FOLDER_MARKER,
   WORKING_PLACE_PREFIX,
@@ -1781,7 +1783,9 @@ async function runSeeded(
         prompt,
         cwd: workDir,
         runId,
-        parentEnv: env,
+        // A headless login token kept in the vault reaches the child the way an exported one would.
+        parentEnv: withLoginToken(posture.value.executor.kind, env, { stateRoot: context.stateRoot, identity: context.identity, options: { env } }),
+        metered: definition.metered,
         boundSeconds,
         boundIsBudget,
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),
@@ -1828,6 +1832,11 @@ async function runSeeded(
       // The tree was made before the builder could refuse, and no child touched it.
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
       return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', outcome.detail, null, nonce);
+    }
+    // Off macOS a plain Mistral key bills the API budget, and no bot chose that, so no child was started.
+    if (outcome.reason === VIBE_METERED_KEY) {
+      settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+      return refusalRecord(context.stateRoot, seed, 'vibe-metered-key', outcome.detail, null, nonce);
     }
 
     const postRunCauses: PostRunCause[] = [];

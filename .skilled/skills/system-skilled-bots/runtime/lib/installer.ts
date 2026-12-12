@@ -88,6 +88,7 @@ import {
   writeStateFile,
 } from './state-root.js';
 import { readSwitch } from './switches.js';
+import { parsePlistXml } from './systemd-render.js';
 import { runSystemctl, systemdSeams } from './systemd-seams.js';
 
 import type { Translation } from './cron-translator.js';
@@ -228,6 +229,16 @@ export const IDENTITY_CHANGED = 'identity-changed';
 /** An install whose job, under its own environment, would resolve another identity or state root than the installing shell. */
 export const JOB_ENV_DIVERGES = 'job-env-diverges';
 
+/** An install whose job environment would carry a metered provider key the operator did not choose. */
+export const METERED_KEY_IN_UNIT = 'metered-key-in-unit';
+
+/**
+ * Provider keys that bill an API budget rather than a plan. In print mode Claude Code takes an
+ * `ANTHROPIC_API_KEY` over its OAuth login whenever one is present, so a stray key in a job's
+ * environment moves every run to metered billing without a word.
+ */
+export const METERED_KEYS = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'MISTRAL_API_KEY'] as const;
+
 /** The PATH launchd gives a per-user job. */
 export const LAUNCHD_PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
 
@@ -291,6 +302,12 @@ export interface InstallerSeams {
   plutil(args: string[]): CommandResult;
   /** Runs the definition checker over a checkout. */
   checker(checkoutRoot: string, env: NodeJS.ProcessEnv): { exitCode: number; lines: string[] };
+  /**
+   * The variable names the scheduler gives every job it starts beside the job file's own, or null when they
+   * cannot be read. systemd's user manager hands its environment to every user unit, so the systemd seams read
+   * it. The launchd seams leave this out, so on macOS the check reads the job file alone.
+   */
+  schedulerEnvironment?(): string[] | null;
 }
 
 /** What `.skilled` resolves to in one repository. */
@@ -398,6 +415,8 @@ export interface InstallInput {
   team?: string;
   /** The operator's full-access grant, from bots schedule install --full-access. The command line refuses it without a tty. */
   fullAccess?: boolean;
+  /** The operator's choice of metered billing, from bots schedule install --metered, so a metered provider key may reach the job. */
+  metered?: boolean;
   seams?: Partial<InstallerSeams>;
   now?: Date;
 }
@@ -1147,6 +1166,25 @@ function holdingClone(seams: InstallerSeams, plistPath: string, checkoutRoot: st
 }
 
 /**
+ * The metered provider keys a job would start with: the ones its rendered file
+ * sets and the ones the scheduler hands every job. Only names are read, never a value.
+ *
+ * @param rendered - The job document as the renderer wrote it.
+ * @param seams - The scheduler seams, whose environment read may be absent.
+ * @returns The metered key names, sorted, empty when the job would carry none.
+ */
+export function meteredKeysInJob(rendered: string, seams: Pick<InstallerSeams, 'schedulerEnvironment'>): string[] {
+  const names = new Set<string>();
+  const parsed = parsePlistXml(rendered);
+  const environment = parsed.ok ? parsed.value.EnvironmentVariables : null;
+  if (environment !== null && typeof environment === 'object' && !Array.isArray(environment)) {
+    for (const name of Object.keys(environment)) names.add(name);
+  }
+  for (const name of seams.schedulerEnvironment?.() ?? []) names.add(name);
+  return METERED_KEYS.filter((key) => names.has(key)).sort();
+}
+
+/**
  * Install or reinstall one bot's schedule, the repository's drain job, one channel listener's kept-alive job or one service job.
  *
  * A refusal before the move leaves the agents folder exactly as it was. A
@@ -1156,9 +1194,12 @@ function holdingClone(seams: InstallerSeams, plistPath: string, checkoutRoot: st
  * A service job with no tool path takes the one on PATH, and a tunnel with no
  * spec keeps the kind its last install recorded.
  *
+ * A job that runs bots and would start with a metered provider key is
+ * refused `metered-key-in-unit` unless the install says `metered`.
+ *
  * @returns The report, a preflight refusal, `intake-poll-team-invalid`,
- *   `label-kill-switch`, `label-held-by-clone`, or `install-step-failed`
- *   naming the step and the state it left.
+ *   `metered-key-in-unit`, `label-kill-switch`, `label-held-by-clone`, or
+ *   `install-step-failed` naming the step and the state it left.
  */
 export function installSchedule(input: InstallInput): Result<InstallReport> {
   const seams = seamsFor(input);
@@ -1357,6 +1398,18 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     });
   }
   if (!rendered.ok) return rendered;
+  // A job that runs bots must never move them to metered billing unless the operator said so, and
+  // the refusal lands before any file is written. A host tool's job runs no executor, so it is not read.
+  if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && input.metered !== true) {
+    const metered = meteredKeysInJob(rendered.value, seams);
+    if (metered.length > 0) {
+      return {
+        ok: false,
+        reason: METERED_KEY_IN_UNIT,
+        detail: `the job's environment names ${metered.join(', ')}, which bills an API budget; remove it from the scheduler's environment, or pass --metered to choose metered billing. Nothing changed`,
+      };
+    }
+  }
   steps.push({ step: 'render', status: 0, detail: null });
 
   // Lint a private copy, so a file that fails never reaches the agents folder.

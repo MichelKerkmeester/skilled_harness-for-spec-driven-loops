@@ -57,6 +57,7 @@ describe('worked shapes', () => {
       memory: true,
       cursor: false,
       recovery: false,
+      metered: false,
       skills: [],
       delivery: { mode: 'targets', targets: [], onFailure: null },
       posture: { isolation: null, sandbox: null, secrets: null, apps: null },

@@ -30,15 +30,19 @@ import { basename, dirname, join, resolve, sep } from 'node:path';
 import { checkChannel, setupChannel } from './channel-setup.js';
 import { CONFIGURED_CHANNELS } from './channel.js';
 import { readDefinition } from './definition.js';
+import { probeExecutorLogin, withLoginToken } from './dispatch.js';
 import { findOnPath, HOST_TOOLS, installPlan, uninstallPlan } from './host-tools.js';
 import { resolveIdentity } from './identity.js';
 import { detectSkilledTree, DRAIN_ID } from './installer.js';
+import { validatePosture } from './posture.js';
 import { parseRepoConfig, readRepoConfig } from './repo-config.js';
 import {
   checkDocument,
   checkExit,
   checkSteps,
   deleteSetupScope,
+  EXECUTOR_LOGIN_STEP,
+  executorLoginStep,
   FIRST_RUN_SCOPE,
   isSettled,
   readSetupRecord,
@@ -54,6 +58,7 @@ import type { SecretBackend, SecretStoreOptions } from './secrets.js';
 import type {
   CheckDocument,
   CheckRow,
+  LoginProber,
   RunOutcome,
   ScopeRecord,
   SetupStep,
@@ -214,6 +219,8 @@ export interface FirstRunOptions {
   secretOptions?: SecretStoreOptions;
   /** The platform and the font folders the font step reads, so a test hands in a fake folder. */
   fonts?: { platform: NodeJS.Platform; folders: string[] };
+  /** The login probe for one executor kind, defaulting to one real round trip through the bot dispatch. */
+  loginProbe?: LoginProber;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -491,6 +498,56 @@ export function gitHookBots(checkoutRoot: string): string[] {
     if (hooked) ids.push(id);
   }
   return ids;
+}
+
+/**
+ * The executor kinds the checkout's bots use, each once and sorted, with the
+ * native kind left out because it calls no executor.
+ *
+ * A definition that does not parse is left out, as the checker step reports it.
+ *
+ * @param checkoutRoot - The repository checkout that holds the bots/ folder.
+ * @returns The kinds in use.
+ */
+export function executorKindsInUse(checkoutRoot: string): string[] {
+  const kinds = new Set<string>();
+  for (const id of listBotIds(checkoutRoot)) {
+    const definition = readDefinition(join(checkoutRoot, 'bots', id, 'BOT.md'));
+    if (!definition.ok || definition.value.runtime.kind === 'native') continue;
+    kinds.add(definition.value.runtime.kind);
+  }
+  return [...kinds].sort();
+}
+
+/**
+ * The real login probe: one kind's fixed prompt sent through the bot dispatch,
+ * with the executor config, the metered choice and the login token the first
+ * bot of that kind would run with.
+ */
+function dispatchLoginProbe(options: FirstRunOptions): LoginProber {
+  return async (kind) => {
+    const config = readRepoConfig(options.checkoutRoot);
+    if (!config.ok) return { kind, ok: false, detail: config.reason };
+    for (const id of listBotIds(options.checkoutRoot)) {
+      const definition = readDefinition(join(options.checkoutRoot, 'bots', id, 'BOT.md'));
+      if (!definition.ok || definition.value.runtime.kind !== kind) continue;
+      const posture = validatePosture(definition.value, config.value);
+      if (!posture.ok) return { kind, ok: false, detail: posture.reason };
+      const parentEnv = withLoginToken(kind, options.host.env, {
+        stateRoot: options.stateRoot,
+        identity: options.identity,
+        options: options.secretOptions ?? { env: options.host.env },
+      });
+      const result = await probeExecutorLogin({
+        executor: posture.value.executor,
+        cwd: options.checkoutRoot,
+        parentEnv,
+        metered: definition.value.metered,
+      });
+      return { kind, ok: result.ok, detail: result.detail };
+    }
+    return { kind, ok: false, detail: 'no bot uses this kind' };
+  };
 }
 
 /**
@@ -1124,8 +1181,9 @@ function channelStep(options: FirstRunOptions, channel: ConfiguredChannel): Setu
  * before the checker, because the checker fails a git-hook bot until the
  * repository sets the key that step offers. Later steps append to this
  * array, so the order here is the order a run and a plan both walk. The
- * channels come last, one offer each, because a chat is the one part of setup
- * an operator may leave for later.
+ * channels follow, one offer each, because a chat is the one part of setup
+ * an operator may leave for later. The executor login proof closes the table,
+ * because it is the only step that spends an executor call.
  *
  * @param options - The checkout, the identity, the terminal and the host.
  * @returns One step per unit of work, in the order a run walks them.
@@ -1142,6 +1200,14 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
     screenStep(options),
     fontStep(options),
     ...CONFIGURED_CHANNELS.map((channel) => channelStep(options, channel)),
+    // Last, because it is the one step that spends an executor call.
+    executorLoginStep({
+      kinds: () => executorKindsInUse(options.checkoutRoot),
+      probe: options.loginProbe ?? dispatchLoginProbe(options),
+      confirm: (commands) => options.io.confirm(commands),
+      out: (line) => options.io.out(line),
+      recorded: () => recordedStep(options, EXECUTOR_LOGIN_STEP),
+    }),
   ];
 }
 

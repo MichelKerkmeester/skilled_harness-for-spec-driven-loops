@@ -84,6 +84,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'agents-md-too-large': { reason: 'agents-md-too-large', class: 'author' },
   'agents-md-unreadable': { reason: 'agents-md-unreadable', class: 'author' },
   'read-only-unconfined': { reason: 'read-only-unconfined', class: 'environment' },
+  'vibe-metered-key': { reason: 'vibe-metered-key', class: 'operator' },
   'result-ledger-unbound': { reason: 'result-ledger-unbound', class: 'environment' },
   'worktree-refused': { reason: 'worktree-refused', class: 'operator' },
   'worktree-setup-failed': { reason: 'worktree-setup-failed', class: 'environment' },

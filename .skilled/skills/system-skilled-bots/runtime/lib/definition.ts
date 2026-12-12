@@ -95,6 +95,8 @@ export interface BotDefinition {
   cursor: boolean;
   /** Whether a request whose drain died after its run had started is run again as a recovery, at most twice a day. Absent reads as false. */
   recovery: boolean;
+  /** Whether the operator chose metered billing for this bot, so a plain provider key may stand in for a plan sign-in. Absent reads as false. */
+  metered: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
   skills: string[];
   delivery: Delivery;
@@ -167,6 +169,7 @@ const FRONTMATTER_KEYS = new Set([
   'memory',
   'cursor',
   'recovery',
+  'metered',
   'delivery',
   'isolation',
   'sandbox',
@@ -447,6 +450,9 @@ export function parseDefinition(text: string): Result<BotDefinition> {
   if (raw.recovery !== undefined && typeof raw.recovery !== 'boolean') {
     return { ok: false, reason: 'recovery-invalid', detail: 'expected true or false' };
   }
+  if (raw.metered !== undefined && typeof raw.metered !== 'boolean') {
+    return { ok: false, reason: 'metered-invalid', detail: 'expected true or false' };
+  }
   if (raw.cursor !== undefined && typeof raw.cursor !== 'boolean') {
     return { ok: false, reason: 'cursor-invalid', detail: 'expected true or false' };
   }
@@ -510,6 +516,7 @@ export function parseDefinition(text: string): Result<BotDefinition> {
       memory: raw.memory ?? true,
       cursor: raw.cursor === true,
       recovery: raw.recovery === true,
+      metered: raw.metered === true,
       skills: skills.value,
       delivery: resolvedDelivery,
       posture: {

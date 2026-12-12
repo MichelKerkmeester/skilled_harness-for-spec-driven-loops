@@ -32,6 +32,8 @@ import {
   installSchedule,
   JOB_ENV_DIVERGES,
   jobEnv,
+  METERED_KEY_IN_UNIT,
+  meteredKeysInJob,
   LAUNCHD_PATH,
   launchdJobEnv,
   LISTEN_THROTTLE_SECONDS,
@@ -2447,5 +2449,40 @@ describe('WF-17 the clickup intake records the team it polls', () => {
 
     expect(renderIntakePlist({ ...input, team: '9001' }).ok).toBe(true);
     expect(renderIntakePlist({ ...input, team: '12;x' })).toMatchObject({ ok: false, reason: 'intake-poll-team-invalid' });
+  });
+});
+
+describe('a metered provider key never reaches a job unless the install chose it', () => {
+  it('refuses metered-key-in-unit, writes no job file and tells the scheduler nothing', () => {
+    const world = installWorld();
+    const seams = { ...world.seams, schedulerEnvironment: () => ['PATH', 'ANTHROPIC_API_KEY'] };
+    const refused = installSchedule(world.input('digest', { seams }));
+    expect(refused).toMatchObject({ ok: false, reason: METERED_KEY_IN_UNIT });
+    expect(!refused.ok && refused.detail).toContain('ANTHROPIC_API_KEY');
+    expect(!refused.ok && refused.detail).toContain('--metered');
+    expect(filesUnder(world.agentsDir)).toEqual([]);
+    expect(world.scheduler.verbs()).toEqual([]);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, 'digest')).toBeNull();
+  });
+
+  it('installs the same job once the install says --metered', () => {
+    const world = installWorld();
+    const seams = { ...world.seams, schedulerEnvironment: () => ['OPENAI_API_KEY'] };
+    const report = mustInstall(world, 'digest', { seams, metered: true });
+    expect(existsSync(report.plistPaths[0] as string)).toBe(true);
+  });
+
+  it('reads the names a job file sets as well as the scheduler\'s, and never a value', () => {
+    const plist = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+      '<plist version="1.0"><dict><key>Label</key><string>x</string>',
+      '<key>EnvironmentVariables</key><dict><key>MISTRAL_API_KEY</key><string>value-never-read</string></dict>',
+      '</dict></plist>',
+    ].join('\n');
+    expect(meteredKeysInJob(plist, {})).toEqual(['MISTRAL_API_KEY']);
+    expect(meteredKeysInJob(plist, { schedulerEnvironment: () => ['ANTHROPIC_API_KEY', 'HOME'] })).toEqual(['ANTHROPIC_API_KEY', 'MISTRAL_API_KEY']);
+    // A scheduler whose environment cannot be read adds nothing, and a job with no metered key passes.
+    expect(meteredKeysInJob(plist.replace('MISTRAL_API_KEY', 'XDG_STATE_HOME'), { schedulerEnvironment: () => null })).toEqual([]);
   });
 });

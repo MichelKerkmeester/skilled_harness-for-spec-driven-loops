@@ -78,7 +78,12 @@ claude auth login        # interactive OAuth (browser flow)
 # claude setup-token     # non-interactive OAuth token for CI/CD
 ```
 
-**Authentication**: cli-claude-code authenticates through the Claude subscription OAuth only — `claude auth login` (interactive browser flow) or `claude setup-token` (a non-interactive OAuth token for CI/CD). It does not use an `ANTHROPIC_API_KEY`.
+**Authentication**: cli-claude-code authenticates through the Claude subscription OAuth by default. On a machine with a browser that is `claude auth login`. A host with no keychain and no browser, such as an always-on Linux VM, takes one of two paths:
+
+- **A host one operator runs**: mint a token once with `claude setup-token` and give it to the child as `CLAUDE_CODE_OAUTH_TOKEN`. The token stays on the operator's own subscription, and no keychain read is involved. Whether the terms allow that token on an always-on host is an open question for Anthropic, so treat it as the default for one operator only.
+- **A shared host several people use**: use an `ANTHROPIC_API_KEY` instead, because a setup token belongs to one person's subscription. An API key bills the API budget, not a plan.
+
+In print mode (`-p`) Claude Code takes `ANTHROPIC_API_KEY` over the OAuth login whenever the key is set, so set it only where metered billing is the choice. A stray key in a scheduled job's environment would move every run to metered billing without a word.
 
 ### Provider Auth Pre-Flight (Claude Subscription OAuth)
 

@@ -17,6 +17,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 | `repo` | No | Optional consumer checkout, passed as --repo <path>. Defaults to the current working directory. |
 | `skilled_tree` | No | Optional primary Skilled checkout, passed as --skilled-tree <path> on schedule install only, when the operator gives it. |
 | `full_access` | No | Optional. Pass --full-access on schedule install only, when the request asks for it. Without it a definition's danger-full-access sandbox is capped to workspace-write. The flag needs a tty. |
+| `metered` | No | Optional. Pass --metered on schedule install only, when the operator chooses metered billing. Without it an install whose job would start with ANTHROPIC_API_KEY, OPENAI_API_KEY or MISTRAL_API_KEY is refused metered-key-in-unit and nothing is written. |
 | `port` | No | Optional. Pass --port <n> on schedule install intake:<provider> only, a whole number from 1024 to 65535. |
 | `team` | No | Optional. Pass --team <id> on schedule install intake:clickup only, a ClickUp team id of 1 to 20 digits. |
 
@@ -28,6 +29,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 - bot_id: [value or default]
 - repo: [value or default]
 - full_access: [value or default]
+- metered: [value or default]
 - port: [value or default]
 - team: [value or default]
 
@@ -38,7 +40,7 @@ Reply with the missing value, or "go" to proceed.
 
 ```text
 /bots:schedule needs a missing input: [field].
-Usage: /bots:schedule <preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--port <n>] [--team <id>] [:auto|:confirm]
+Usage: /bots:schedule <preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [:auto|:confirm]
 
 STATUS=FAIL ERROR="Missing required input: [field]"
 ```
