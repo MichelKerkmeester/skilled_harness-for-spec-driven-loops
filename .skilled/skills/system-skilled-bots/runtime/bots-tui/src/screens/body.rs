@@ -16,7 +16,7 @@ use crate::components::first_run::first_run_body;
 use crate::components::pane_frame::{paint, paint_open};
 use crate::ids::Tab;
 use crate::screens::activity::activity_pane;
-use crate::screens::chat::chat_pane;
+use crate::screens::bot_page::chat_pane;
 use crate::screens::inbox::inbox_pane;
 use crate::screens::routines::routines_pane;
 use crate::state::{first_run, ChatMode, State};

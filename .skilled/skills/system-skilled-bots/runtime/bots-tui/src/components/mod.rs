@@ -51,10 +51,14 @@ pub mod pane_title;
 pub mod panel;
 /// The chat picker's rows and the note under them.
 pub mod picker_row;
+/// One open question on a bot's page as a read-only card.
+pub mod question_card;
 /// One routine's four display lines, the first carrying the focus mark.
 pub mod routine_row;
 /// The rule under the tab bar.
 pub mod rule;
+/// The first line of a bot's page: what starts the bot and when it runs next.
+pub mod schedule_line;
 /// The markers naming the messages a scrolled transcript hides above and below.
 pub mod scroll_marker;
 /// The mark an in-app text selection leaves on the cells it covers.
@@ -65,6 +69,8 @@ pub mod sidebar;
 pub mod status_line;
 /// The marker glyph a run state draws and the colour it draws in.
 pub mod status_mark;
+/// One run on a bot's page as one line, and the line where the page's day changes.
+pub mod timeline_event;
 /// The line drawn below the size floor.
 pub mod too_small;
 /// The transcript turn: its label line and its text line.

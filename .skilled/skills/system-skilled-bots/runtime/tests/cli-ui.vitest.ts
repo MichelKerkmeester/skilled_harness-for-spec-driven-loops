@@ -257,7 +257,7 @@ describe('bots ui', () => {
 // step, so each one also names the build command and the verbs that still work.
 describe('IO-07 ui refusal fallback', () => {
   const BUILD = 'cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml';
-  const FALLBACK = 'Meanwhile bots status, bots activity, bots inbox and bots routines show the same data';
+  const FALLBACK = 'Meanwhile bots list and bots show <bot> show the same data';
 
   it('names the build command and the fallback verbs for ui-unavailable', () => {
     const tree = tempDir('bots-tree-');

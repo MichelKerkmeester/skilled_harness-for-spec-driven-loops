@@ -78,6 +78,66 @@
       }
     },
     {
+      "id": "status-bots-list",
+      "prompt": "bots list",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "status-list-my-bots",
+      "prompt": "list my bots and the group each one is in",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "status-bots-show-bot",
+      "prompt": "bots show nightly-digest",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
+      "id": "status-bot-timeline",
+      "prompt": "open the bot timeline for nightly-digest",
+      "expectedAction": "route",
+      "expectedSelectionKind": "single",
+      "expectedModes": [
+        "skilled-bot-status"
+      ],
+      "gold": {
+        "expectedIntents": [
+          "skilled-bot-status"
+        ],
+        "expectedResources": []
+      }
+    },
+    {
       "id": "run-answer-needs-you",
       "prompt": "answer the release bot's needs-you question",
       "expectedAction": "route",

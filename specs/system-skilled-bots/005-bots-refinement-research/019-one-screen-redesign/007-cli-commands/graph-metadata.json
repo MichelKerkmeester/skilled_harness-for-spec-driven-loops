@@ -18,7 +18,8 @@
       "cli commands plan",
       "cli commands tasks",
       "cli commands acceptance criteria",
-      "cli commands goal"
+      "cli commands goal",
+      "cli commands implementation summary"
     ],
     "key_topics": [
       "cli",
@@ -35,17 +36,20 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/commands/README.txt",
       ".skilled/bin/bots.cjs",
+      "feature-catalog/feature-catalog.md",
+      "manual-testing-playbook/manual-testing-playbook.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/contract.ts",
-      ".skilled/skills/system-skilled-bots/mode-registry.json",
-      ".skilled/commands/README.txt"
+      ".skilled/skills/system-skilled-bots/mode-registry.json"
     ],
     "entities": [
       {
@@ -79,9 +83,33 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.txt",
+        "kind": "file",
+        "path": ".skilled/commands/README.txt",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
         "source": "derived"
       },
       {
@@ -94,12 +122,6 @@
         "name": "mode-registry.json",
         "kind": "config",
         "path": ".skilled/skills/system-skilled-bots/mode-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "README.txt",
-        "kind": "file",
-        "path": ".skilled/commands/README.txt",
         "source": "derived"
       },
       {
@@ -173,29 +195,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`bots --help` prints a flat 181-line list of 25 top-level verbs, so the ten an operator uses daily are hard to find",
     "created_at": "2026-12-12T16:56:17Z",
-    "last_save_at": "2026-12-12T17:09:11.096Z",
+    "last_save_at": "2026-12-12T19:02:19.026Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,14 +207,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7b2879a4cdb07e33fb7ba2020e6d9463be8fddc71ccaf46832cb1257dbfa1083",
+    "source_fingerprint": "sha256:645ca21175794b4bc11d531787c0c88f40be5c7db47dc9d87d16f8ee3cd727a6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e02a24e9e2230ab5bbaf613dbd7a4112e0ba3647a68c60cb2abef3390beb9308",
+      "spec.md": "afe3deccb196ee4a7e473efbd69a537812e4c297cbdcb14eaee0acd58df43463",
       "plan.md": "d7b6203d550588c68c1cb25733babc41d830ff740ffc89778a69a3e87de6c758",
-      "tasks.md": "17a0837fe570c63a0f6a8a35cc9b5b08b10aeb73de8f38d9bff7d802d5571ace"
+      "tasks.md": "f310becb47870fa9940a66538e848e33630fcd90b024066cb1f267d6b3ff7ef2",
+      "implementation-summary.md": "3431e16265dc3b04fb46968fa0b9c9df64bc45cafc4c46a1f0fe9298b05a7ed7"
     },
     "last_active_at": null
   }

@@ -13,7 +13,7 @@ use ratatui::Terminal;
 use super::support::*;
 use bots_tui::ids::Tab;
 use bots_tui::model::{InboxItem, ItemState};
-use bots_tui::state::{Group, Msg, Payload, State, Zone};
+use bots_tui::state::{Effect, Group, Msg, Payload, State, Zone};
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
 use bots_tui::update::update;
@@ -224,4 +224,39 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     assert_eq!(state.zone, Zone::Pane);
     let buffer = cells(&state, &colour);
     assert_ne!(buffer[(PANEL.start as u16 + 2, digest as u16)].bg, band);
+}
+
+/// On the bot page a click on a bot's line in the panel makes it the page's bot and asks for its
+/// timeline, so the page beside the panel always draws the bot the panel picked.
+#[test]
+fn panel_click_hands_the_bot_to_the_page() {
+    let mut state = base(SIZE.0, SIZE.1, Tab::Chat);
+    land(&mut state, Payload::Inbox(inbox_fixture()));
+    state.mouse = true;
+    let colour = Options {
+        tier: Tier::Rgb,
+        ..Options::default()
+    };
+    let rows = panel_rows(&cells(&state, &colour));
+    let row = name_row(&rows, "nightly-report");
+    let effects = update(
+        &mut state,
+        Msg::Click {
+            column: 6,
+            row: row as u16,
+        },
+    );
+    assert_eq!(
+        state.chat_view.bot.as_ref().map(|bot| bot.0.as_str()),
+        Some("nightly-report")
+    );
+    assert_eq!(bots_tui::state::shown_bot(&state), Some("nightly-report"));
+    assert_eq!(state.zone, Zone::Panel);
+    assert!(
+        effects.iter().any(|effect| matches!(
+            effect,
+            Effect::FetchShow { bot, .. } if bot.0 == "nightly-report"
+        )),
+        "{effects:?}"
+    );
 }

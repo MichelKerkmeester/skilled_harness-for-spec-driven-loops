@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -118,7 +118,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | `bots --help` lists about 10 verbs in at most 40 lines, and `bots help all` lists every verb `VERB_SPECS` holds. |
-| REQ-002 | Each old verb in the alias table runs the new form with the same stdout and exit code and prints exactly one notice line on stderr. |
+| REQ-002 | Each old verb in the alias table keeps its own stdout and exit status, equal to the same call's without the notice, and prints exactly one notice line on stderr. Reworded 2026-12-12 after the operator answered "Keep own output" (D011). |
 | REQ-003 | No notice prints under `--json`, under `SKILLED_BOTS_SCHEDULED_FIRE`, or for an installed job or git-hook form. |
 | REQ-004 | The four /bots:* commands route to the new verbs: /bots:status runs `list` and `show`, and its allowlist still accepts the old reads. |
 

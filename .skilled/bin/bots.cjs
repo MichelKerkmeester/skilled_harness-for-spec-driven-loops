@@ -34,6 +34,7 @@ const SETUP_BOOTSTRAP = path.resolve(__dirname, '..', 'skills', 'system-skilled-
 const USAGE = [
   'usage: bots <verb> [id] [--repo <path>] [--skilled-tree <path>]',
   '       a bare -- ends the options, so free text that starts with a dash can follow it',
+  '       bots with no verb opens the screen on a terminal and prints bots list otherwise',
   '',
   'verbs:',
   '  run <id> [--schedule-index <n>] [--as <name>]',
@@ -147,11 +148,12 @@ const USAGE = [
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
   '                 run one transport until stopped: telegram, slack, signal, whatsapp or terminal',
-  '  channel setup <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
+  '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
   '                 and link this terminal\'s operator, asking a typed yes before any install;',
-  '                 --check reports each step and changes nothing, --remove undoes what setup did',
+  '                 --check reports each step and changes nothing, --remove undoes what setup did;',
+  '                 channel setup <channel> is the old name and keeps working',
   '  setup [--check [--json]] [--remove]',
   '                 set this repository up for bots in one guided run: the runtime',
   '                 dependencies, the state root, bots/config.json, a first bot from',
@@ -222,6 +224,50 @@ const USAGE = [
   '  2. a rule, 3. auto-review, 4. extra vigilant',
   'rungs 2 to 4 are not implemented, because no store supplies them.',
 ].join('\n');
+
+// The help an operator sees first: the verbs of a working day, with the rest one command away. A
+// usage refusal prints this too, so a typo is answered with the short list and not the full one.
+const SHORT_USAGE = [
+  'usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]',
+  '       bots with no verb opens the screen on a terminal and prints bots list otherwise',
+  '',
+  'verbs:',
+  '  list [--json] [--state <group>]      every bot once, in its most urgent group',
+  '  show <bot> [--json] [--answered]     one bot\'s timeline: schedule, messages, runs, questions',
+  '  run <bot>                            run one bot now',
+  '  stop <bot>                           end the bot\'s run in flight',
+  '  chat <bot> [--message <text>]        talk to a bot; each message is one run',
+  '  answer <item-id> <text> [--scope once|deny|always]',
+  '                                       answer a question a bot is waiting on',
+  '  schedule install|uninstall|preview <bot>',
+  '                                       a cron bot\'s schedule, or a drain, listener or intake job',
+  '  enable|disable|pause|resume <bot>    the switches: stop or hold a bot\'s runs, and lift them',
+  '  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots',
+  '  ui                                   open the terminal screen',
+  '',
+  'bots help all lists every verb with its options, and the exit codes.',
+  'status, activity, routines and inbox are now bots list; runs show and activity --explain are',
+  'now bots show; channel setup is now setup channel. The old names keep working.',
+].join('\n');
+
+/**
+ * The old names of the reads and of channel setup, each with the name that replaced it.
+ *
+ * An old name keeps working with its own output, so a script, an installed job and a screen built
+ * for the old reads go on as before. When a person types one, one line on stderr names the new
+ * verb. Under --json, or inside a scheduled fire, nothing is said: stdout and job logs stay clean.
+ * The forms installed jobs and the git hook run, run --schedule-index, drain --scheduled, channel
+ * listen, intake listen and enqueue --git-commit, are current names and are never listed here.
+ */
+const VERB_ALIASES = Object.freeze([
+  { words: ['channel', 'setup'], now: 'setup channel' },
+  { words: ['runs', 'show'], now: 'show <bot>' },
+  { words: ['activity'], option: 'explain', now: 'show <bot>' },
+  { words: ['activity'], now: 'list' },
+  { words: ['status'], now: 'list' },
+  { words: ['routines'], now: 'list' },
+  { words: ['inbox'], now: 'list' },
+]);
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
@@ -368,8 +414,41 @@ function missingValue(name, value) {
 
 function usageExit(message, stream = process.stderr) {
   if (message) stream.write(`bots: ${message}\n`);
-  stream.write(`${USAGE}\n`);
+  stream.write(`${SHORT_USAGE}\n`);
   return 2;
+}
+
+/**
+ * The one line an old verb name prints on stderr, or null when it prints nothing.
+ *
+ * @param {string[]} argv - The arguments after the script name
+ * @param {Object} env - The environment, read for the scheduled-fire marker
+ * @returns {string|null} The notice, or null for a current name, a --json call, a scheduled fire or a bot run
+ */
+function aliasNotice(argv, env) {
+  // A scheduled fire and a bot's own child are machine callers, and their stderr is a log.
+  const scheduled = env[SCHEDULED_FIRE_ENV];
+  if ((typeof scheduled === 'string' && scheduled !== '') || isBotChild(env)) return null;
+  const parsed = parseArgs(argv);
+  if (parsed.error || parsed.help) return null;
+  // --with is the screen's combined read and needs --json, so it is a machine call as well.
+  if (parsed.options.json === true || parsed.options.with !== undefined) return null;
+  const words = barWords(argv);
+  const alias = VERB_ALIASES.find((entry) => entry.words.every((word, index) => words[index] === word)
+    && (entry.option === undefined || parsed.options[entry.option] !== undefined));
+  if (alias === undefined) return null;
+  const old = alias.option === undefined ? alias.words.join(' ') : `${alias.words.join(' ')} --${alias.option}`;
+  return `bots: '${old}' is now 'bots ${alias.now}'; the old name keeps working`;
+}
+
+/**
+ * What bare bots does: the screen when a person sits at a terminal, the list when it is piped.
+ *
+ * @param {{ stdinTty: boolean, stdoutTty: boolean }} io - Whether stdin and stdout are terminals
+ * @returns {'ui'|'list'} The verb bare bots runs
+ */
+function bareVerb(io) {
+  return io.stdinTty && io.stdoutTty ? 'ui' : 'list';
 }
 
 // The OS user's name, or null when the lookup fails, so a name that cannot be read never matches.
@@ -670,11 +749,20 @@ function parseArgs(argv) {
     positional.push(token);
   }
   const [verb, ...ids] = positional;
-  if (!verb) return { error: 'no verb given' };
-  const spec = VERB_SPECS[verb];
+  if (!verb) {
+    // Bare bots names no verb on purpose, and main picks the screen or the list for it. An option
+    // beyond the common two still needs a verb to belong to.
+    const extra = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name));
+    if (extra !== undefined) return { error: 'no verb given' };
+    return { bare: true, verb: undefined, id: undefined, args: [], options };
+  }
+  // setup channel is channel setup under its new name, so it takes channel setup's options.
+  const channelSetup = verb === 'setup' && ids[0] === 'channel';
+  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb];
   if (!spec) return { error: `unknown verb: ${verb}` };
   const misplaced = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !spec.options.includes(name));
-  if (misplaced) return { error: `${verb} takes no --${misplaced}` };
+  if (misplaced) return { error: `${channelSetup ? 'setup channel' : verb} takes no --${misplaced}` };
+  if (channelSetup) return parseChannel('channel', ['setup', ...ids.slice(1)], options);
   if (options.theme !== undefined && options.theme !== REMOVED_THEME && !UI_THEMES.includes(options.theme)) {
     return { error: `--theme takes ${UI_THEMES.join(', ')}` };
   }
@@ -2533,13 +2621,13 @@ async function runChannelVerb(argv, transports, io = {}) {
   const parsed = parseArgs(argv);
   if (parsed.help) { stdout.write(`${USAGE}\n`); return 0; }
   const problem = parsed.error ?? (parsed.verb === 'channel' ? null : 'runChannelVerb takes the channel verb');
-  if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${USAGE}\n`); return 2; }
+  if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }
   // A bot child that linked a chat or wrote the roster could answer its own questions, so the
   // channel group writes nothing inside a bot run. Listing the roster is a read and stays open.
   const read = (parsed.args[0] === 'roster' && parsed.args[1] === 'list') || parsed.args[0] === 'list';
   if (!read && isBotChild(env)) { stderr.write('bots: child-write-refused: channel runs no write inside a bot run\n'); return 2; }
   const actorProblem = checkActorOptions(parsed);
-  if (actorProblem) { stderr.write(`bots: ${actorProblem.message}\n`); stderr.write(`${USAGE}\n`); return 2; }
+  if (actorProblem) { stderr.write(`bots: ${actorProblem.message}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }
   // A listener on a chat channel reads the queue, the secret check and the actor, so it loads those
   // three and never the runner. The terminal channel answers in place and drains a request, so it
   // takes the full load.
@@ -2596,7 +2684,7 @@ async function runSetupVerb(argv, io = {}) {
   const parsed = parseArgs(argv);
   if (parsed.help) { stdout.write(`${USAGE}\n`); return 0; }
   const problem = parsed.error ?? (parsed.verb === 'setup' ? null : 'runSetupVerb takes the setup verb');
-  if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${USAGE}\n`); return 2; }
+  if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }
   const checkoutRoot = checkoutRootFrom(parsed.options.repo);
   // The tree a flag or the config names decides the crate a build uses and the tree the drain job
   // runs from, the same tree bots ui starts the screen from. It is read again at each use, because
@@ -2737,7 +2825,7 @@ async function runIntakeVerb(argv, io = {}) {
   if (bar !== null) { stderr.write(`${bar}\n`); return 2; }
   const parsed = parseArgs(argv);
   const problem = parsed.error ?? (parsed.verb === 'intake' ? null : 'runIntakeVerb takes the intake verb');
-  if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${USAGE}\n`); return 2; }
+  if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }
   const provider = parsed.args[1];
   const rt = await loadLight([]);
   const checkoutRoot = checkoutRootFrom(parsed.options.repo);
@@ -3908,7 +3996,7 @@ async function uiVerb(parsed) {
   } else {
     const crateDir = path.join(skilledTree, '.skilled', 'skills', 'system-skilled-bots', 'runtime', 'bots-tui');
     if (!fs.existsSync(crateDir)) {
-      process.stderr.write(`bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in ${skilledTree}. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots status, bots activity, bots inbox and bots routines show the same data\n`);
+      process.stderr.write(`bots: ui-unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in ${skilledTree}. The screen ships only in a source checkout, so build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml. Meanwhile bots list and bots show <bot> show the same data\n`);
       return 4;
     }
     bin = path.join(crateDir, 'target', 'release', 'bots-ui');
@@ -3936,7 +4024,7 @@ async function uiVerb(parsed) {
         stderr: process.stderr,
       });
       if (!built) {
-        process.stderr.write(`bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or on macOS download the checked release with bots ui --download. Meanwhile bots status, bots activity, bots inbox and bots routines show the same data\n`);
+        process.stderr.write(`bots: ui-not-built: no bots-ui binary at ${bin}. Build it with cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml, or on macOS download the checked release with bots ui --download. Meanwhile bots list and bots show <bot> show the same data\n`);
         return 4;
       }
     }
@@ -4049,9 +4137,24 @@ async function main(argv) {
     process.stderr.write(`${grantsBar}\n`);
     return 2;
   }
-  const parsed = parseArgs(argv);
+  // help is a word and not a verb, so it never reaches the verb table: bots help prints the short
+  // list and bots help all the full one.
+  const words = barWords(argv);
+  if (words[0] === 'help') {
+    if (words.length === 1) {
+      process.stdout.write(`${SHORT_USAGE}\n`);
+      return 0;
+    }
+    if (words.length === 2 && words[1] === 'all') {
+      process.stdout.write(`${USAGE}\n`);
+      return 0;
+    }
+    return usageExit('help takes all, or nothing');
+  }
+  let parsed = parseArgs(argv);
   if (parsed.help) {
-    process.stdout.write(`${USAGE}\n`);
+    // --help after a verb shows that verb among all the others; alone it shows the daily verbs.
+    process.stdout.write(`${words.length === 0 ? SHORT_USAGE : USAGE}\n`);
     return 0;
   }
   if (parsed.error) return usageExit(parsed.error);
@@ -4059,6 +4162,10 @@ async function main(argv) {
   if (parsed.options.with !== undefined) {
     const problem = checkWith(parsed);
     if (problem) return usageExit(problem);
+  }
+  if (parsed.bare) {
+    if (bareVerb({ stdinTty: process.stdin.isTTY === true, stdoutTty: process.stdout.isTTY === true }) === 'ui') return uiVerb(parsed);
+    parsed = { ...parsed, verb: 'list' };
   }
   // The screen starts a separate binary and reads no bot state, so it runs before
   // the child refusals and before the runtime loads.
@@ -4297,8 +4404,13 @@ function noScheduleWarning(id) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 if (require.main === module) {
-  main(process.argv.slice(2)).then(
+  const argv = process.argv.slice(2);
+  main(argv).then(
     (code) => {
+      // The pointer to an old name's new verb comes last, so a refusal or a row a script reads
+      // first on stderr is still the verb's own first line.
+      const notice = aliasNotice(argv, process.env);
+      if (notice !== null) process.stderr.write(`${notice}\n`);
       process.exitCode = code;
     },
     (error) => {
@@ -4312,4 +4424,4 @@ if (require.main === module) {
 // 14. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { parseArgs, VERB_SPECS, USAGE, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };
+module.exports = { parseArgs, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };

@@ -1,0 +1,434 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Timeline
+// ───────────────────────────────────────────────────────────────────
+
+//! One bot's page as one timeline: the `show` read kept per bot, and the order the page draws its
+//! turns, run events and questions in, newest last.
+//!
+//! The turns come from the transcript read, because the send, queue and failure paths already live
+//! there and a line the operator just sent must draw before any read returns. The `show` read adds
+//! what the transcript does not hold: the schedule, the runs and the questions. A reply and the run
+//! that wrote it share a run id, so that run folds into the reply rather than drawing twice, and a
+//! parked-question message folds into the question's card.
+
+// ───────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ───────────────────────────────────────────────────────────────────
+
+use std::collections::{BTreeMap, HashSet};
+
+use crate::ids::EpochMs;
+use crate::model::TimelinePayload;
+use crate::model::{parse_utc, ItemEntry, ItemState, Role, RunEntry, ScheduleEntry, TimelineEntry};
+
+use super::State;
+
+// ───────────────────────────────────────────────────────────────────
+// 2. TYPES
+// ───────────────────────────────────────────────────────────────────
+
+/// The last `show` read of one bot: its payload, kept through a failed read, and that failure.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Shown {
+    /// The payload of the last read that landed, absent before one has.
+    pub payload: Option<TimelinePayload>,
+    /// The failure line of the newest read, absent once a read lands again.
+    pub error: Option<String>,
+}
+
+/// Every bot's `show` read, and the one fetch that may be out.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Timelines {
+    /// The reads by bot id.
+    pub by_bot: BTreeMap<String, Shown>,
+    /// The generation of the newest fetch issued.
+    pub generation: u64,
+    /// A fetch is out and its reply has not landed.
+    pub in_flight: bool,
+    /// The bot the newest fetch asked for.
+    pub asked: Option<String>,
+}
+
+/// One entry of the shown bot's page, in the order the page draws them.
+#[derive(Clone, Debug, PartialEq)]
+pub enum PageItem {
+    /// The transcript message at this index.
+    Message(usize),
+    /// One run the transcript holds no reply for.
+    Run(RunEntry),
+    /// One question, drawn as a read-only card.
+    Card(ItemEntry),
+}
+
+/// What the page says about a source that did not read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unread {
+    /// Every read so far failed, so the page holds no run and no question.
+    Timeline,
+    /// The runs did not read.
+    Runs,
+    /// The questions did not read.
+    Questions,
+    /// Neither the runs nor the questions read.
+    RunsAndQuestions,
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 3. CORE LOGIC
+// ───────────────────────────────────────────────────────────────────
+
+impl Timelines {
+    /// One bot's read, absent before a fetch for it landed or failed.
+    pub fn of(&self, bot: &str) -> Option<&Shown> {
+        self.by_bot.get(bot)
+    }
+}
+
+/// The shown bot's `show` read, absent while no bot is chosen or none has landed for it.
+pub fn shown_timeline(state: &State) -> Option<&Shown> {
+    let bot = state.chat_view.bot.as_ref()?;
+    state.timelines.of(&bot.0)
+}
+
+/// The shown bot's last good payload.
+fn shown_payload(state: &State) -> Option<&TimelinePayload> {
+    shown_timeline(state)?.payload.as_ref()
+}
+
+/// The schedule line of the shown bot: its entry, or the default for a bot with none, absent until
+/// the bot's first `show` read landed.
+pub fn page_schedule(state: &State) -> Option<ScheduleEntry> {
+    let payload = shown_payload(state)?;
+    Some(
+        payload
+            .entries
+            .iter()
+            .find_map(|entry| match entry {
+                TimelineEntry::Schedule(line) => Some(line.clone()),
+                _ => None,
+            })
+            .unwrap_or_default(),
+    )
+}
+
+/// Whether the shown bot's last `show` read failed while an older payload still draws.
+pub fn page_stale(state: &State) -> bool {
+    shown_timeline(state).is_some_and(|shown| shown.payload.is_some() && shown.error.is_some())
+}
+
+/// Which of the page's sources did not read, absent when every one did.
+pub fn page_unread(state: &State) -> Option<Unread> {
+    let shown = shown_timeline(state)?;
+    let Some(payload) = &shown.payload else {
+        return shown.error.as_ref().map(|_| Unread::Timeline);
+    };
+    match (payload.runs == "error", payload.items == "error") {
+        (true, true) => Some(Unread::RunsAndQuestions),
+        (true, false) => Some(Unread::Runs),
+        (false, true) => Some(Unread::Questions),
+        (false, false) => None,
+    }
+}
+
+/// The id of the question a parked-question message names, the way the runtime writes it:
+/// `needs you: <question> (item <id>)`.
+pub fn parked_item_id<'a>(role: &Role, text: &'a str) -> Option<&'a str> {
+    if *role != Role::Bot || !text.starts_with("needs you: ") {
+        return None;
+    }
+    let inner = text.strip_suffix(')')?;
+    let (_, id) = inner.rsplit_once("(item ")?;
+    (!id.is_empty() && !id.contains(char::is_whitespace)).then_some(id)
+}
+
+/// The instant an entry sorts by; one that does not parse sorts after every one that does, so an
+/// entry with a broken time still draws, at the newest end.
+fn sort_key(at: &str) -> EpochMs {
+    parse_utc(at).unwrap_or(EpochMs::MAX)
+}
+
+/// The shown bot's page in draw order, oldest first: the transcript's turns in file order, with
+/// the runs and questions of the `show` read placed among them by time.
+///
+/// An entry at the same instant as a turn draws after it, and a run before a question at one
+/// instant, so equal times give one order whatever order the reads arrived in. A run that wrote a
+/// reply the transcript holds folds into that reply. A working run is left out while a send to the
+/// bot is out, because the working line under the operator's turn already stands for it. A message
+/// that parked a question the page draws as a card folds into that card.
+pub fn page_items(state: &State) -> Vec<PageItem> {
+    let messages = &state.chat.rows.messages;
+    let Some(payload) = shown_payload(state) else {
+        return (0..messages.len()).map(PageItem::Message).collect();
+    };
+    let replied: HashSet<&str> = messages
+        .iter()
+        .filter(|message| message.role == Role::Bot)
+        .filter_map(|message| message.run_id.as_deref())
+        .collect();
+    let sending = state.chat_view.sending_to_chosen().is_some();
+    let mut extras: Vec<(EpochMs, u8, PageItem)> = Vec::new();
+    for entry in &payload.entries {
+        match entry {
+            TimelineEntry::Run(run) => {
+                if run.run_id.as_deref().is_some_and(|id| replied.contains(id)) {
+                    continue;
+                }
+                if sending && run.state == "working" {
+                    continue;
+                }
+                extras.push((sort_key(&run.at), 0, PageItem::Run(run.clone())));
+            }
+            TimelineEntry::Item(item) if item.state == ItemState::Open => {
+                extras.push((sort_key(&item.at), 1, PageItem::Card(item.clone())));
+            }
+            _ => {}
+        }
+    }
+    // A stable sort keeps the read's own order among entries of one instant and one kind.
+    extras.sort_by_key(|(at, kind, _)| (*at, *kind));
+    let carded: HashSet<&str> = extras
+        .iter()
+        .filter_map(|(_, _, item)| match item {
+            PageItem::Card(card) => Some(card.id.0.as_str()),
+            _ => None,
+        })
+        .collect();
+    let mut items = Vec::with_capacity(messages.len() + extras.len());
+    let mut pending = extras.iter().peekable();
+    for (index, message) in messages.iter().enumerate() {
+        let at = sort_key(&message.at);
+        while let Some((_, _, extra)) = pending.next_if(|(extra_at, _, _)| *extra_at < at) {
+            items.push(extra.clone());
+        }
+        if parked_item_id(&message.role, &message.text).is_some_and(|id| carded.contains(id)) {
+            continue;
+        }
+        items.push(PageItem::Message(index));
+    }
+    items.extend(pending.map(|(_, _, extra)| extra.clone()));
+    items
+}
+
+/// Whether the shown page holds a run or a question beside its turns.
+pub fn page_has_events(state: &State) -> bool {
+    page_items(state)
+        .iter()
+        .any(|item| !matches!(item, PageItem::Message(_)))
+}
+
+/// The instant one page item happened at, absent when its time does not parse.
+pub fn page_item_at(state: &State, item: &PageItem) -> Option<EpochMs> {
+    let at = match item {
+        PageItem::Message(index) => &state.chat.rows.messages.get(*index)?.at,
+        PageItem::Run(run) => &run.at,
+        PageItem::Card(card) => &card.at,
+    };
+    parse_utc(at)
+}
+
+/// The day an instant falls on, counted in whole UTC days since the epoch.
+pub fn utc_day(at: EpochMs) -> i64 {
+    at.div_euclid(86_400_000)
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use crate::ids::{BotId, ItemId};
+    use crate::model::{Message, Transcript};
+
+    fn message(id: &str, role: Role, at: &str, text: &str, run: Option<&str>) -> Message {
+        Message {
+            id: id.to_string(),
+            bot_id: "hello".to_string(),
+            role,
+            text: text.to_string(),
+            at: at.to_string(),
+            run_id: run.map(str::to_string),
+            by: "ada".to_string(),
+        }
+    }
+
+    fn run(at: &str, id: &str, state: &str) -> TimelineEntry {
+        TimelineEntry::Run(RunEntry {
+            at: at.to_string(),
+            run_id: Some(id.to_string()),
+            state: state.to_string(),
+            ..RunEntry::default()
+        })
+    }
+
+    fn item(at: &str, id: &str) -> TimelineEntry {
+        TimelineEntry::Item(ItemEntry {
+            id: ItemId(id.to_string()),
+            at: at.to_string(),
+            question: "Ship it?".to_string(),
+            state: ItemState::Open,
+            ..ItemEntry::default()
+        })
+    }
+
+    fn page(messages: Vec<Message>, entries: Vec<TimelineEntry>) -> State {
+        let mut state = State::default();
+        state.chat_view.bot = Some(BotId("hello".to_string()));
+        state.chat.rows = Transcript {
+            messages,
+            ..Transcript::default()
+        };
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    entries,
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        state
+    }
+
+    /// Runs and questions land among the turns by time, oldest first.
+    #[test]
+    fn timeline_orders_entries_among_the_turns() {
+        let state = page(
+            vec![
+                message("m1", Role::Human, "2026-11-25T21:00:00.000Z", "go", None),
+                message("m2", Role::Human, "2026-11-25T21:10:00.000Z", "again", None),
+            ],
+            vec![
+                item("2026-11-25T21:20:00.000Z", "i1"),
+                run("2026-11-25T21:05:00.000Z", "r1", "failed"),
+            ],
+        );
+        let items = page_items(&state);
+        assert!(matches!(items[0], PageItem::Message(0)));
+        assert!(matches!(&items[1], PageItem::Run(run) if run.state == "failed"));
+        assert!(matches!(items[2], PageItem::Message(1)));
+        assert!(matches!(&items[3], PageItem::Card(card) if card.id.0 == "i1"));
+    }
+
+    /// At one instant a turn draws first, then a run, then a question, whatever the read's order.
+    #[test]
+    fn timeline_breaks_an_equal_time_tie_by_kind() {
+        let at = "2026-11-25T21:00:00.000Z";
+        let state = page(
+            vec![message("m1", Role::Human, at, "go", None)],
+            vec![item(at, "i1"), run(at, "r1", "done")],
+        );
+        let items = page_items(&state);
+        assert!(matches!(items[0], PageItem::Message(0)));
+        assert!(matches!(items[1], PageItem::Run(_)));
+        assert!(matches!(items[2], PageItem::Card(_)));
+    }
+
+    /// A reply and the run that wrote it share a run id, so the run draws once, as the reply.
+    #[test]
+    fn timeline_folds_a_run_into_its_reply() {
+        let state = page(
+            vec![
+                message("m1", Role::Human, "2026-11-25T21:00:00.000Z", "go", None),
+                message(
+                    "m2",
+                    Role::Bot,
+                    "2026-11-25T21:01:00.000Z",
+                    "done",
+                    Some("r1"),
+                ),
+            ],
+            vec![
+                run("2026-11-25T21:00:30.000Z", "r1", "done"),
+                run("2026-11-25T21:30:00.000Z", "r2", "done"),
+            ],
+        );
+        let items = page_items(&state);
+        assert_eq!(items.len(), 3, "{items:?}");
+        assert!(matches!(&items[2], PageItem::Run(run) if run.run_id.as_deref() == Some("r2")));
+    }
+
+    /// A parked-question message folds into the question's card, so the question draws once.
+    #[test]
+    fn timeline_draws_a_parked_question_once() {
+        let state = page(
+            vec![message(
+                "m1",
+                Role::Bot,
+                "2026-11-25T21:00:00.000Z",
+                "needs you: Ship it? (item i1)",
+                Some("r1"),
+            )],
+            vec![item("2026-11-25T21:00:00.000Z", "i1")],
+        );
+        let items = page_items(&state);
+        assert_eq!(items.len(), 1, "{items:?}");
+        assert!(matches!(items[0], PageItem::Card(_)));
+    }
+
+    /// With no `show` read the page is the transcript alone, and a failed first read says so.
+    #[test]
+    fn timeline_without_a_read_is_the_transcript() {
+        let mut state = page(
+            vec![message(
+                "m1",
+                Role::Human,
+                "2026-11-25T21:00:00.000Z",
+                "go",
+                None,
+            )],
+            Vec::new(),
+        );
+        state.timelines.by_bot.clear();
+        assert_eq!(page_items(&state), vec![PageItem::Message(0)]);
+        assert_eq!(page_schedule(&state), None);
+        assert_eq!(page_unread(&state), None);
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: None,
+                error: Some("bots-ui: show timed out".to_string()),
+            },
+        );
+        assert_eq!(page_unread(&state), Some(Unread::Timeline));
+        assert!(!page_stale(&state));
+    }
+
+    /// A failed run read marks the runs, and a failure after a good read marks the page stale.
+    #[test]
+    fn timeline_marks_a_failed_source() {
+        let mut state = page(Vec::new(), Vec::new());
+        if let Some(payload) = state
+            .timelines
+            .by_bot
+            .get_mut("hello")
+            .and_then(|shown| shown.payload.as_mut())
+        {
+            payload.runs = "error".to_string();
+        }
+        assert_eq!(page_unread(&state), Some(Unread::Runs));
+        state.timelines.by_bot.get_mut("hello").unwrap().error = Some("timed out".to_string());
+        assert!(page_stale(&state));
+    }
+
+    /// Only the exact parked shape names an item.
+    #[test]
+    fn timeline_reads_the_parked_item_id() {
+        assert_eq!(
+            parked_item_id(&Role::Bot, "needs you: Ship? (item 20261125T-ab)"),
+            Some("20261125T-ab")
+        );
+        assert_eq!(
+            parked_item_id(&Role::Human, "needs you: Ship? (item a)"),
+            None
+        );
+        assert_eq!(parked_item_id(&Role::Bot, "Ship? (item a)"), None);
+    }
+}

@@ -67,7 +67,7 @@ use crate::style::look::{ThemeName, Tier};
 // ───────────────────────────────────────────────────────────────────
 
 /// The payload contract major this binary reads.
-pub const CONTRACT: u32 = 1;
+pub const CONTRACT: u32 = 2;
 
 /// The `--theme` value of the theme the screen no longer draws. An old launch line or shell alias
 /// may still pass it, so it draws dark behind one notice rather than failing.
@@ -558,7 +558,7 @@ mod args {
     fn version_flag_prints_the_contract() {
         let parsed = parse_args(&strings(&["--version"])).expect("--version parses");
         assert!(parsed.version);
-        assert!(version_line().ends_with(" contract 1"));
+        assert!(version_line().ends_with(" contract 2"));
         assert_eq!(main_with(&strings(&["--version"])), 0);
     }
 

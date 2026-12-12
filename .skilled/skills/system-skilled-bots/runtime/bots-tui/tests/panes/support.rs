@@ -92,6 +92,8 @@ pub fn surface_of(payload: &Payload) -> Surface {
         Payload::Chat(_) => Surface::Chat,
         Payload::Conversations(_) => Surface::Chat,
         Payload::Board(_) => Surface::Board,
+        // A timeline is read for one bot and lands through its own message, not a surface read.
+        Payload::Timeline(_) => panic!("a timeline lands through Msg::Shown"),
     }
 }
 

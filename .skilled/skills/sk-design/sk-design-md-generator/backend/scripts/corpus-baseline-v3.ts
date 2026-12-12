@@ -65,7 +65,7 @@ export interface DeliteralizedCorpusFixture {
 export const CORPUS_BASELINE_V3: CorpusBaselineV3 = {
   baselineVersion: 1,
   schemaVersion: V3_SCHEMA.version,
-  retrievalGenerationHash: 'sha256:bf2d3f25bbb4c1ffbcd28e77c1310960def1783d9aac0b81fda7e435ca745d9c',
+  retrievalGenerationHash: 'sha256:a8f262abccb0c8101705b278dc91d24b422b2a6c373edad20b6551688447ce16',
   bundleCount: 1_341,
   sectionCount: { p10: 12, median: 13, p90: 14 },
   tokenAxes: {

@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/e79b761d-f476-4c5d-8943-e31a58664e4d)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 T1 Energy speaks the visual language of precision manufacturing: a warm cream canvas, charcoal typography rendered in whisper-light weight, and rounded geometry that softens industrial subject matter. The interface is nearly colorless by design — every element earns its presence through scale, spacing, and shape rather than hue. Navigation floats as a dark pill against the pale surface, imagery uses dramatically rounded 80px corners that echo engineered curves, and content sections breathe with generous 48px gaps. The overall feel is that of a technical specification sheet rendered as a website — precise, confident, and unadorned.
 
 ## Tokens — Colors
@@ -29,14 +33,14 @@ T1 Energy speaks the visual language of precision manufacturing: a warm cream ca
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| label | 12px | 1.3 | 0.12px | `--text-label` |
-| body-sm | 14px | 1.3 | 0.14px | `--text-body-sm` |
-| body | 16px | 1.4 | 0.16px | `--text-body` |
-| subheading | 22px | 1.3 | 0.22px | `--text-subheading` |
-| heading | 32px | 1.2 | 0.32px | `--text-heading` |
-| display | 52px | 1 | 0.52px | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| label | — | — | 12px | 1.3 | 0.12px | `--text-label` |
+| body-sm | — | — | 14px | 1.3 | 0.14px | `--text-body-sm` |
+| body | — | — | 16px | 1.4 | 0.16px | `--text-body` |
+| subheading | — | — | 22px | 1.3 | 0.22px | `--text-subheading` |
+| heading | — | — | 32px | 1.2 | 0.32px | `--text-heading` |
+| display | — | — | 52px | 1 | 0.52px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 

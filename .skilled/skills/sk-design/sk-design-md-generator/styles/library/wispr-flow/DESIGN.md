@@ -3,6 +3,10 @@
 
 **Theme:** mixed
 
+**Source:** [Refero style](https://styles.refero.design/style/ac53825c-1e06-4ae0-8489-cace5c5e0339)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Wispr Flow reads like an editorial broadsheet rebuilt for software: a warm cream canvas (#ffffeb) hosts weight-400 Eb Garamond at display sizes (48–120px) that commands through sheer scale rather than weight, while Figtree handles every interactive surface. Pages alternate between bright cream chambers and deep near-black rooms, separated by 2px ink borders and oversized corner radii (40–80px) that make each section feel rounded like a polished pebble. The palette stays disciplined to four working colors — cream, black, lavender (#f0d7ff) for primary actions, and forest teal (#034f46) for inner accents — with an occasional ember orange (#ffa946) punctuating active states.
 
 ## Tokens — Colors
@@ -38,16 +42,16 @@ Wispr Flow reads like an editorial broadsheet rebuilt for software: a warm cream
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 14px | 1.3 | — | `--text-caption` |
-| body-sm | 16px | 1.3 | — | `--text-body-sm` |
-| body | 20px | 1.3 | — | `--text-body` |
-| subheading | 24px | 1.3 | — | `--text-subheading` |
-| heading-sm | 32px | 1.3 | -0.96px | `--text-heading-sm` |
-| heading | 48px | 0.95 | — | `--text-heading` |
-| heading-lg | 64px | 0.95 | -1.92px | `--text-heading-lg` |
-| display | 120px | 0.85 | -3.6px | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 14px | 1.3 | 0px | `--text-caption` |
+| body-sm | — | — | 16px | 1.3 | 0px | `--text-body-sm` |
+| body | — | — | 20px | 1.3 | 0px | `--text-body` |
+| subheading | — | — | 24px | 1.3 | 0px | `--text-subheading` |
+| heading-sm | — | — | 32px | 1.3 | -0.96px | `--text-heading-sm` |
+| heading | — | — | 48px | 0.95 | 0px | `--text-heading` |
+| heading-lg | — | — | 64px | 0.95 | -1.92px | `--text-heading-lg` |
+| display | — | — | 120px | 0.85 | -3.6px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 
@@ -255,17 +259,22 @@ This design is deliberately shadowless. All cards rely on flat fill + 2px ink bo
   /* Typography — Scale */
   --text-caption: 14px;
   --leading-caption: 1.3;
+  --tracking-caption: 0px;
   --text-body-sm: 16px;
   --leading-body-sm: 1.3;
+  --tracking-body-sm: 0px;
   --text-body: 20px;
   --leading-body: 1.3;
+  --tracking-body: 0px;
   --text-subheading: 24px;
   --leading-subheading: 1.3;
+  --tracking-subheading: 0px;
   --text-heading-sm: 32px;
   --leading-heading-sm: 1.3;
   --tracking-heading-sm: -0.96px;
   --text-heading: 48px;
   --leading-heading: 0.95;
+  --tracking-heading: 0px;
   --text-heading-lg: 64px;
   --leading-heading-lg: 0.95;
   --tracking-heading-lg: -1.92px;
@@ -350,17 +359,22 @@ This design is deliberately shadowless. All cards rely on flat fill + 2px ink bo
   /* Typography — Scale */
   --text-caption: 14px;
   --leading-caption: 1.3;
+  --tracking-caption: 0px;
   --text-body-sm: 16px;
   --leading-body-sm: 1.3;
+  --tracking-body-sm: 0px;
   --text-body: 20px;
   --leading-body: 1.3;
+  --tracking-body: 0px;
   --text-subheading: 24px;
   --leading-subheading: 1.3;
+  --tracking-subheading: 0px;
   --text-heading-sm: 32px;
   --leading-heading-sm: 1.3;
   --tracking-heading-sm: -0.96px;
   --text-heading: 48px;
   --leading-heading: 0.95;
+  --tracking-heading: 0px;
   --text-heading-lg: 64px;
   --leading-heading-lg: 0.95;
   --tracking-heading-lg: -1.92px;

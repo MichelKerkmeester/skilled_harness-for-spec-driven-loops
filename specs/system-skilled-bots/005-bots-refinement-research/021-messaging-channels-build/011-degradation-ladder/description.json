@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder",
+  "description": "Phase 11: degradation-ladder",
+  "keywords": [
+    "phase",
+    "degradation-ladder"
+  ],
+  "lastUpdated": "2026-12-12T19:16:55.862Z",
+  "specId": "011",
+  "folderSlug": "degradation-ladder",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

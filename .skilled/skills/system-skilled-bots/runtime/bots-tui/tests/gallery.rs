@@ -31,6 +31,8 @@ mod lists;
 mod panels;
 #[path = "gallery/states.rs"]
 mod states;
+#[path = "gallery/timeline.rs"]
+mod timeline;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. IMPORTS
@@ -58,8 +60,8 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 153 states.
-const STATES: [(&str, usize); 34] = [
+/// number of gallery entries it holds. The counts add up to the library's 163 states.
+const STATES: [(&str, usize); 37] = [
     ("activity_row", 12),
     ("chat_status", 3),
     ("composer", 7),
@@ -83,13 +85,16 @@ const STATES: [(&str, usize); 34] = [
     ("pane_frame", 4),
     ("pane_title", 3),
     ("picker_row", 4),
+    ("question_card", 2),
     ("routine_row", 2),
     ("rule", 3),
+    ("schedule_line", 3),
     ("scroll_marker", 6),
     ("selection_mark", 1),
     ("sidebar", 4),
     ("status_line", 7),
     ("status_mark", 8),
+    ("timeline_event", 5),
     ("too_small", 1),
     ("turn", 8),
     ("welcome", 5),
@@ -163,6 +168,7 @@ fn all() -> Vec<Entry> {
         .chain(chat::entries())
         .chain(states::entries())
         .chain(panels::entries())
+        .chain(timeline::entries())
         .collect()
 }
 

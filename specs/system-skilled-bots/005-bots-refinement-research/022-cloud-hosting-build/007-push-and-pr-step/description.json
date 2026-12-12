@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step",
+  "description": "Phase 7: push-and-pr-step",
+  "keywords": [
+    "phase",
+    "push-and-pr-step"
+  ],
+  "lastUpdated": "2026-12-12T19:16:28.576Z",
+  "specId": "007",
+  "folderSlug": "push-and-pr-step",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "022-cloud-hosting-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

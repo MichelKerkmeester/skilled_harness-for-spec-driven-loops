@@ -1,5 +1,5 @@
 {
-  "corpusHash": "0e0e1e508291c2e09ae126972ecb4f2fe1089cc1654ecadb029c0fc082fcd49b",
+  "corpusHash": "eb47e77c01a7ae1119eadeb0cac8aff3d7904d8cdbde9d75d7e4c8bc92737aa1",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30864,
+  "includedPathCount": 30985,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -141,6 +141,7 @@
     ".skilled/hooks/mcp-route-guard/lib/README.md",
     ".skilled/hooks/mcp-route-guard/pi/README.md",
     ".skilled/hooks/mcp-route-guard/tests/README.md",
+    ".skilled/hooks/native-mcp-advisory/README.md",
     ".skilled/hooks/overlay-guard/README.md",
     ".skilled/hooks/overlay-guard/claude/README.md",
     ".skilled/hooks/overlay-guard/codex/README.md",
@@ -895,6 +896,7 @@
     ".skilled/skills/mcp-tooling/mcp-figma/changelog/v1.2.3.0.md",
     ".skilled/skills/mcp-tooling/mcp-figma/changelog/v1.2.4.0.md",
     ".skilled/skills/mcp-tooling/mcp-figma/changelog/v1.2.5.0.md",
+    ".skilled/skills/mcp-tooling/mcp-figma/changelog/v1.3.0.0.md",
     ".skilled/skills/mcp-tooling/mcp-figma/examples/README.md",
     ".skilled/skills/mcp-tooling/mcp-figma/examples/optional-mcp-context.md",
     ".skilled/skills/mcp-tooling/mcp-figma/feature-catalog/a11y-and-analysis/a11y-and-analysis.md",
@@ -6859,6 +6861,7 @@
     ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.7.0.md",
     ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.8.0.md",
     ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.4.9.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-devin/changelog/v1.5.0.0.md",
     ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/availability-probe.md",
     ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/default-invocation.md",
     ".skilled/skills/system-cli-orchestration/cli-devin/manual-testing-playbook/cli-invocation/hallucination-fixture-fabricated-flag.md",
@@ -7274,6 +7277,7 @@
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.4.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.5.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/context-leaf-agent.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-research-agent-iterations.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/manual-testing-playbook/agent-routing/deep-review-agent-audit.md",
@@ -7750,6 +7754,16 @@
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/next-single-writer.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-unknown-flag.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/blocked-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/debug-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/doc-alignment-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/feature-build-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/feature-recursive-improvement-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/migration-diamond-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/prompt-self-improvement-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/research-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/review-graph-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/skill-self-improvement-graph-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rebind-edited-contract.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/regular-state-file-guard.md",
@@ -10611,6 +10625,11 @@
     "specs/commands/007-alignment-lane-runner/002-devin-lane/spec.md",
     "specs/commands/007-alignment-lane-runner/002-devin-lane/tasks.md",
     "specs/commands/007-alignment-lane-runner/spec.md",
+    "specs/commands/008-unified-local-alignment/goal.md",
+    "specs/commands/008-unified-local-alignment/implementation-summary.md",
+    "specs/commands/008-unified-local-alignment/plan.md",
+    "specs/commands/008-unified-local-alignment/spec.md",
+    "specs/commands/008-unified-local-alignment/tasks.md",
     "specs/hooks-plugins-extensions/ask-surface-guard/001-ask-surface-enforcement/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/ask-surface-guard/001-ask-surface-enforcement/decision-record.md",
     "specs/hooks-plugins-extensions/ask-surface-guard/001-ask-surface-enforcement/implementation-summary.md",
@@ -12396,6 +12415,23 @@
     "specs/hooks-plugins-extensions/spec-gate/001-spec-gate-question-noise/resume-prompt.md",
     "specs/hooks-plugins-extensions/spec-gate/001-spec-gate-question-noise/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/001-spec-gate-question-noise/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/decision-record.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/deep-review-dashboard.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/deep-review-strategy.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/iterations/iteration-001.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/iterations/iteration-002.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/iterations/iteration-003.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/prompts/iteration-1.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/prompts/iteration-2.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/prompts/iteration-3.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/resource-map.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/review-report.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/scope-sweep.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/tasks.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/plan.md",
@@ -12566,6 +12602,11 @@
     "specs/mcp/mcp-code-mode/003-code-mode-js-yaml-override/plan.md",
     "specs/mcp/mcp-code-mode/003-code-mode-js-yaml-override/spec.md",
     "specs/mcp/mcp-code-mode/003-code-mode-js-yaml-override/tasks.md",
+    "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/acceptance-criteria.md",
+    "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/implementation-summary.md",
+    "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/plan.md",
+    "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/spec.md",
+    "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/tasks.md",
     "specs/mcp/mcp-tooling/clickup-figma/001-vendored-copy-review-fixes/acceptance-criteria.md",
     "specs/mcp/mcp-tooling/clickup-figma/001-vendored-copy-review-fixes/goal.md",
     "specs/mcp/mcp-tooling/clickup-figma/001-vendored-copy-review-fixes/implementation-summary.md",
@@ -12580,6 +12621,13 @@
     "specs/mcp/mcp-tooling/clickup-figma/003-clickup-doc-divider-spacing/plan.md",
     "specs/mcp/mcp-tooling/clickup-figma/003-clickup-doc-divider-spacing/spec.md",
     "specs/mcp/mcp-tooling/clickup-figma/003-clickup-doc-divider-spacing/tasks.md",
+    "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/acceptance-criteria.md",
+    "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/decision-record.md",
+    "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/goal.md",
+    "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/implementation-summary.md",
+    "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/plan.md",
+    "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/spec.md",
+    "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/tasks.md",
     "specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli/001-cli-versus-mcp/acceptance-criteria.md",
     "specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli/001-cli-versus-mcp/goal.md",
     "specs/mcp/mcp-tooling/mcp-obsidian/001-official-obsidian-cli/001-cli-versus-mcp/implementation-summary.md",
@@ -16656,6 +16704,13 @@
     "specs/system-cli-orchestration/model-rosters/010-openscale-concurrency-limit/plan.md",
     "specs/system-cli-orchestration/model-rosters/010-openscale-concurrency-limit/spec.md",
     "specs/system-cli-orchestration/model-rosters/010-openscale-concurrency-limit/tasks.md",
+    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/acceptance-criteria.md",
+    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/decision-record.md",
+    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/goal.md",
+    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/implementation-summary.md",
+    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/plan.md",
+    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/spec.md",
+    "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/tasks.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/implementation-summary.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/plan.md",
     "specs/system-cli-orchestration/opencode-platform/001-layer-3-own-paths-baseline/spec.md",
@@ -19222,6 +19277,11 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/010-integration-polish/plan.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/010-integration-polish/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/010-integration-polish/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/research.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/goal.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/review/deep-review-dashboard.md",
@@ -21867,6 +21927,7 @@
     "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme/spec.md",
@@ -21881,6 +21942,66 @@
     "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/plan.md",
     "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -30888,7 +31009,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "bd3e1406d060b324f76b806caf7f7aa7c80f7d9c84b2fcfbb4db96d17f45d01b",
+  "manifestHash": "7c7a783b8bd74460fe3d89a6b74049bacee814946ce45d08b4d4e6c1d18c267d",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31160,6 +31281,10 @@
     },
     {
       "path": ".skilled/hooks/mcp-route-guard/vibe/mcp-route-guard.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/native-mcp-advisory/opencode/native-mcp-advisory.js",
       "reason": "symlink not followed"
     },
     {
@@ -32559,6 +32684,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/commands/008-unified-local-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/ask-surface-guard/001-ask-surface-enforcement/research/lineages",
       "reason": "excluded directory"
     },
@@ -33879,6 +34008,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/spec-gate/z_archive",
       "reason": "excluded directory"
     },
@@ -34031,6 +34164,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/mcp/mcp-code-mode/004-native-mcp-migration-advisory/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/mcp/mcp-code-mode/z_archive",
       "reason": "excluded directory"
     },
@@ -34040,6 +34177,10 @@
     },
     {
       "path": "specs/mcp/mcp-tooling/clickup-figma/003-clickup-doc-divider-spacing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/mcp/mcp-tooling/clickup-figma/004-figma-console-mcp-code-mode/scratch",
       "reason": "excluded directory"
     },
     {
@@ -37227,6 +37368,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-cli-orchestration/model-rosters/011-devin-swe-2-1-only-roster/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-cli-orchestration/model-rosters/z_archive",
       "reason": "excluded directory"
     },
@@ -38700,6 +38845,38 @@
     },
     {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/010-integration-polish/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/dispatch-receipts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/scratch",
       "reason": "excluded directory"
     },
     {
@@ -40664,6 +40841,122 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/015-alignment-residuals/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/016-skilled-integration-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/017-messaging-channels-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/018-cloud-hosting-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "bd3e1406d060b324f76b806caf7f7aa7c80f7d9c84b2fcfbb4db96d17f45d01b",
+  "manifestHash": "7c7a783b8bd74460fe3d89a6b74049bacee814946ce45d08b4d4e6c1d18c267d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -1164,6 +1164,9 @@
     ],
     "004 feature catalogs implementation summary": [
       "004-feature-catalogs implementation summary"
+    ],
+    "004 figma console mcp code mode operator decisions": [
+      "004-figma-console-mcp-code-mode operator decisions"
     ],
     "004 fix claude freshness schema harness": [
       "004-fix-claude-freshness-schema-harness"
@@ -2980,6 +2983,9 @@
     ],
     "011 deep review f 001 f 002 f 004 f 006": [
       "011 deep-review F-001 F-002 F-004 F-006"
+    ],
+    "011 devin swe 2 1 only roster operator decisions": [
+      "011-devin-swe-2-1-only-roster operator decisions"
     ],
     "011 embedding stack hardening changelog index": [
       "011-embedding-stack-hardening changelog index"
@@ -7787,6 +7793,9 @@
     "092 epic review on main": [
       "092 epic review on main"
     ],
+    "1 341 refero styles": [
+      "1,341 Refero styles"
+    ],
     "10 adherence angles": [
       "10 adherence angles"
     ],
@@ -9146,6 +9155,9 @@
     ],
     "adversarial verification round": [
       "adversarial verification round"
+    ],
+    "advise the ai at session start to ask": [
+      "advise the ai at session start to ask"
     ],
     "advisor 018 001": [
       "advisor-018-001"
@@ -12763,6 +12775,9 @@
     ],
     "answer flow tasks": [
       "answer flow tasks"
+    ],
+    "answer in place": [
+      "answer in place"
     ],
     "answer log cutoff fix": [
       "answer log cutoff fix"
@@ -17278,6 +17293,21 @@
     "bot needs a decision": [
       "bot needs a decision"
     ],
+    "bot page timeline": [
+      "bot page timeline"
+    ],
+    "bot page timeline acceptance criteria": [
+      "bot page timeline acceptance criteria"
+    ],
+    "bot page timeline goal": [
+      "bot page timeline goal"
+    ],
+    "bot page timeline plan": [
+      "bot page timeline plan"
+    ],
+    "bot page timeline tasks": [
+      "bot page timeline tasks"
+    ],
     "bot posture matrix": [
       "bot posture matrix"
     ],
@@ -17325,6 +17355,9 @@
     ],
     "bot schedule lifecycle": [
       "bot schedule lifecycle"
+    ],
+    "bot schedule line": [
+      "bot schedule line"
     ],
     "bot secret literal check": [
       "bot secret literal check"
@@ -17431,6 +17464,9 @@
     "bots channel setup whatsapp": [
       "bots channel setup whatsapp"
     ],
+    "bots channel support research": [
+      "bots channel support research"
+    ],
     "bots chat": [
       "bots chat"
     ],
@@ -17454,6 +17490,9 @@
     ],
     "bots cli runtime": [
       "bots cli runtime"
+    ],
+    "bots cloud hosting": [
+      "bots cloud hosting"
     ],
     "bots column attention acceptance": [
       "bots column attention acceptance"
@@ -17512,6 +17551,12 @@
     "bots grants list routing": [
       "bots grants list routing"
     ],
+    "bots header line": [
+      "bots header line"
+    ],
+    "bots height rules": [
+      "bots height rules"
+    ],
     "bots help block": [
       "bots help block"
     ],
@@ -17536,11 +17581,20 @@
     "bots json payloads": [
       "bots json payloads"
     ],
+    "bots list verb": [
+      "bots list verb"
+    ],
     "bots loops and workflows": [
       "bots loops and workflows"
     ],
+    "bots messaging channels": [
+      "bots messaging channels"
+    ],
     "bots module import groups": [
       "bots module import groups"
+    ],
+    "bots one screen redesign": [
+      "bots one screen redesign"
     ],
     "bots open work loop cycles": [
       "bots open work loop cycles"
@@ -17650,6 +17704,12 @@
     "bots setup": [
       "bots setup"
     ],
+    "bots short help": [
+      "bots short help"
+    ],
+    "bots show timeline read": [
+      "bots show timeline read"
+    ],
     "bots skill folder structure": [
       "bots skill folder structure"
     ],
@@ -17658,6 +17718,9 @@
     ],
     "bots skilled alignment findings": [
       "bots skilled alignment findings"
+    ],
+    "bots skilled integration research": [
+      "bots skilled integration research"
     ],
     "bots state root": [
       "bots state root"
@@ -17942,6 +18005,9 @@
     ],
     "bots ui visual redesign": [
       "bots ui visual redesign"
+    ],
+    "bots verb aliases": [
+      "bots verb aliases"
     ],
     "bots vitest suites": [
       "bots vitest suites"
@@ -23501,6 +23567,9 @@
     "claude dark theme implementation summary": [
       "claude dark theme implementation summary"
     ],
+    "claude dark theme operator decisions": [
+      "claude dark theme operator decisions"
+    ],
     "claude dark theme plan": [
       "claude dark theme plan"
     ],
@@ -24622,6 +24691,21 @@
     "cli command aliases snake kebab camel": [
       "cli command aliases snake kebab camel"
     ],
+    "cli commands": [
+      "cli commands"
+    ],
+    "cli commands acceptance criteria": [
+      "cli commands acceptance criteria"
+    ],
+    "cli commands goal": [
+      "cli commands goal"
+    ],
+    "cli commands plan": [
+      "cli commands plan"
+    ],
+    "cli commands tasks": [
+      "cli commands tasks"
+    ],
     "cli contract drift summary": [
       "cli contract drift summary"
     ],
@@ -24944,6 +25028,9 @@
     "cli devin 1 4 9 0": [
       "cli-devin 1.4.9.0"
     ],
+    "cli devin 1 5 0 0": [
+      "cli-devin 1.5.0.0"
+    ],
     "cli devin 17 skill audit": [
       "cli-devin 17-skill audit"
     ],
@@ -25111,6 +25198,9 @@
     ],
     "cli devin v1 4 9 0": [
       "cli-devin v1.4.9.0"
+    ],
+    "cli devin v1 5 0 0": [
+      "cli-devin v1.5.0.0"
     ],
     "cli devin wiring plan": [
       "cli-devin wiring plan"
@@ -25685,6 +25775,9 @@
     "cli opencode 2 0 4 0": [
       "cli-opencode 2.0.4.0"
     ],
+    "cli opencode 2 0 5 0": [
+      "cli-opencode 2.0.5.0"
+    ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
     ],
@@ -25966,6 +26059,9 @@
     ],
     "cli opencode v2 0 4 0": [
       "cli-opencode v2.0.4.0"
+    ],
+    "cli opencode v2 0 5 0": [
+      "cli-opencode v2.0.5.0"
     ],
     "cli opencode version detection": [
       "cli-opencode version detection"
@@ -27210,6 +27306,21 @@
     ],
     "cloud handoff": [
       "cloud handoff"
+    ],
+    "cloud hosting research": [
+      "cloud hosting research"
+    ],
+    "cloud hosting research goal": [
+      "cloud hosting research goal"
+    ],
+    "cloud hosting research implementation summary": [
+      "cloud hosting research implementation summary"
+    ],
+    "cloud hosting research plan": [
+      "cloud hosting research plan"
+    ],
+    "cloud hosting research tasks": [
+      "cloud hosting research tasks"
     ],
     "cloud icon": [
       "cloud icon"
@@ -35836,6 +35947,9 @@
     "cut 2 retake acceptance": [
       "cut 2 retake acceptance"
     ],
+    "cut the cli devin roster to swe 2": [
+      "cut the cli devin roster to swe 2"
+    ],
     "cutoff calendar date check": [
       "cutoff calendar date check"
     ],
@@ -38578,6 +38692,9 @@
     ],
     "deep loop improvement findings": [
       "deep loop improvement findings"
+    ],
+    "deep loop improvement recommendations": [
+      "deep loop improvement recommendations"
     ],
     "deep loop improvement research": [
       "deep loop improvement research"
@@ -43225,9 +43342,6 @@
     "devin git hooks check": [
       "devin git hooks check"
     ],
-    "devin glm swe grok deepseek dispatch": [
-      "devin glm swe grok deepseek dispatch"
-    ],
     "devin goal adapter implementation": [
       "devin goal adapter implementation"
     ],
@@ -43482,6 +43596,27 @@
     ],
     "devin supported models runtime": [
       "devin supported models runtime"
+    ],
+    "devin swe 2 1 effort tiers": [
+      "devin swe 2.1 effort tiers"
+    ],
+    "devin swe 2 1 only roster": [
+      "devin swe 2 1 only roster"
+    ],
+    "devin swe 2 1 only roster acceptance criteria": [
+      "devin swe 2 1 only roster acceptance criteria"
+    ],
+    "devin swe 2 1 only roster goal": [
+      "devin swe 2 1 only roster goal"
+    ],
+    "devin swe 2 1 only roster implementation summary": [
+      "devin swe 2 1 only roster implementation summary"
+    ],
+    "devin swe 2 1 only roster plan": [
+      "devin swe 2 1 only roster plan"
+    ],
+    "devin swe 2 1 only roster tasks": [
+      "devin swe 2 1 only roster tasks"
     ],
     "devin swe default model": [
       "devin swe default model"
@@ -44994,6 +45129,21 @@
     ],
     "docs and live hop proof tasks": [
       "docs and live hop proof tasks"
+    ],
+    "docs and pictures": [
+      "docs and pictures"
+    ],
+    "docs and pictures acceptance criteria": [
+      "docs and pictures acceptance criteria"
+    ],
+    "docs and pictures goal": [
+      "docs and pictures goal"
+    ],
+    "docs and pictures plan": [
+      "docs and pictures plan"
+    ],
+    "docs and pictures tasks": [
+      "docs and pictures tasks"
     ],
     "docs and readmes": [
       "docs and readmes"
@@ -49872,6 +50022,9 @@
     "ensuredescriptioncache over reach": [
       "ensureDescriptionCache over-reach"
     ],
+    "enter twice arms answer": [
+      "enter twice arms answer"
+    ],
     "enterprise readiness audit wiring": [
       "enterprise readiness audit wiring"
     ],
@@ -53528,14 +53681,14 @@
     "figma a11y audit": [
       "figma a11y audit"
     ],
+    "figma access token prefixed": [
+      "figma access token prefixed"
+    ],
     "figma analyze": [
       "figma analyze"
     ],
     "figma analyze url": [
       "figma analyze-url"
-    ],
-    "figma api key prefixed": [
-      "figma api key prefixed"
     ],
     "figma authoring": [
       "figma authoring"
@@ -53586,6 +53739,37 @@
     "figma connect safe mode": [
       "figma connect safe mode"
     ],
+    "figma console mcp": [
+      "figma-console-mcp"
+    ],
+    "figma console mcp code mode": [
+      "figma console mcp code mode",
+      "figma-console-mcp code mode"
+    ],
+    "figma console mcp code mode acceptance criteria": [
+      "figma console mcp code mode acceptance criteria"
+    ],
+    "figma console mcp code mode goal": [
+      "figma console mcp code mode goal"
+    ],
+    "figma console mcp code mode implementation summary": [
+      "figma console mcp code mode implementation summary"
+    ],
+    "figma console mcp code mode plan": [
+      "figma console mcp code mode plan"
+    ],
+    "figma console mcp code mode tasks": [
+      "figma console mcp code mode tasks"
+    ],
+    "figma console mcp discovery walkthrough": [
+      "figma console mcp discovery walkthrough"
+    ],
+    "figma console mcp snippet": [
+      "figma console mcp snippet"
+    ],
+    "figma console mcp utcp config": [
+      "figma-console-mcp utcp config"
+    ],
     "figma create frame": [
       "figma create frame"
     ],
@@ -53601,14 +53785,11 @@
     "figma desktop": [
       "figma desktop"
     ],
+    "figma desktop bridge plugin": [
+      "figma desktop bridge plugin"
+    ],
     "figma destructive commands": [
       "figma destructive commands"
-    ],
-    "figma developer mcp": [
-      "figma-developer-mcp"
-    ],
-    "figma developer mcp snippet": [
-      "figma developer mcp snippet"
     ],
     "figma ds cli": [
       "figma-ds-cli"
@@ -53661,11 +53842,11 @@
     "figma extract design system": [
       "figma extract design system"
     ],
-    "figma figma api key": [
-      "figma_FIGMA_API_KEY"
+    "figma figma access token": [
+      "figma_FIGMA_ACCESS_TOKEN"
     ],
-    "figma figma api key env": [
-      "figma_figma_api_key env"
+    "figma figma access token env": [
+      "figma_figma_access_token env"
     ],
     "figma find nodes": [
       "figma find nodes"
@@ -55164,6 +55345,9 @@
     "flat references and assets folders": [
       "flat references and assets folders"
     ],
+    "flat styles library folder": [
+      "flat styles library folder"
+    ],
     "flattened specs tree pointer": [
       "flattened specs tree pointer"
     ],
@@ -56011,18 +56195,6 @@
     ],
     "frame test mockups": [
       "frame test mockups"
-    ],
-    "framelink discovery walkthrough": [
-      "framelink discovery walkthrough"
-    ],
-    "framelink figma": [
-      "framelink figma"
-    ],
-    "framelink figma mcp": [
-      "framelink figma mcp"
-    ],
-    "framelink figma utcp config": [
-      "framelink figma utcp config"
     ],
     "framework": [
       "framework"
@@ -57245,6 +57417,9 @@
     ],
     "gate 3 asks once": [
       "Gate 3 asks once"
+    ],
+    "gate 3 asks too often": [
+      "gate 3 asks too often"
     ],
     "gate 3 choice consistency plan": [
       "gate 3 choice consistency plan"
@@ -60723,8 +60898,29 @@
     "grouped bars": [
       "grouped bars"
     ],
+    "grouped bots panel": [
+      "grouped bots panel"
+    ],
+    "grouped bots panel and bot timeline": [
+      "grouped bots panel and bot timeline"
+    ],
     "grouped detail upgrade legacy": [
       "grouped detail upgrade-legacy"
+    ],
+    "grouped panel": [
+      "grouped panel"
+    ],
+    "grouped panel acceptance criteria": [
+      "grouped panel acceptance criteria"
+    ],
+    "grouped panel goal": [
+      "grouped panel goal"
+    ],
+    "grouped panel plan": [
+      "grouped panel plan"
+    ],
+    "grouped panel tasks": [
+      "grouped panel tasks"
     ],
     "gte cross encoder reranker": [
       "GTE cross-encoder reranker"
@@ -62450,6 +62646,9 @@
     "hook and workflow unit tasks": [
       "hook and workflow unit tasks"
     ],
+    "hook as sole gate 3 asker": [
+      "hook as sole gate 3 asker"
+    ],
     "hook bridge landing bracket": [
       "hook bridge landing bracket"
     ],
@@ -63203,6 +63402,9 @@
     "host trigger index and repin generated tasks": [
       "host trigger index and repin generated tasks"
     ],
+    "hosted bots research": [
+      "hosted bots research"
+    ],
     "hostile locale child vitest": [
       "hostile locale child vitest"
     ],
@@ -63871,6 +64073,9 @@
     ],
     "hy4 flash free opencode roster tasks": [
       "hy4 flash free opencode roster tasks"
+    ],
+    "hy4 flash free removed": [
+      "hy4 flash free removed"
     ],
     "hybrid boost rrf scaling": [
       "hybrid boost RRF scaling"
@@ -64993,6 +65198,21 @@
     ],
     "injection warnings": [
       "injection warnings"
+    ],
+    "inline answer": [
+      "inline answer"
+    ],
+    "inline answer acceptance criteria": [
+      "inline answer acceptance criteria"
+    ],
+    "inline answer goal": [
+      "inline answer goal"
+    ],
+    "inline answer plan": [
+      "inline answer plan"
+    ],
+    "inline answer tasks": [
+      "inline answer tasks"
     ],
     "inline code omission": [
       "inline code omission"
@@ -69272,6 +69492,9 @@
     "local ai note generation": [
       "local ai note generation"
     ],
+    "local alignment command": [
+      "/local-alignment command"
+    ],
     "local command": [
       "local-* command"
     ],
@@ -69748,6 +69971,18 @@
     ],
     "loop mode deep loop": [
       "Loop Mode (/deep:loop)"
+    ],
+    "loop mode improvement research": [
+      "loop mode improvement research"
+    ],
+    "loop mode improvement research implementation summary": [
+      "loop mode improvement research implementation summary"
+    ],
+    "loop mode improvement research plan": [
+      "loop mode improvement research plan"
+    ],
+    "loop mode improvement research tasks": [
+      "loop mode improvement research tasks"
     ],
     "loop progress": [
       "loop progress"
@@ -72062,6 +72297,9 @@
     "mcp figma 1 2 5 0": [
       "mcp-figma 1.2.5.0"
     ],
+    "mcp figma 1 3 0 0": [
+      "mcp-figma 1.3.0.0"
+    ],
     "mcp figma browser hub pointer": [
       "mcp-figma browser hub pointer"
     ],
@@ -72139,6 +72377,9 @@
     ],
     "mcp figma v1 2 5 0": [
       "mcp-figma v1.2.5.0"
+    ],
+    "mcp figma v1 3 0 0": [
+      "mcp-figma v1.3.0.0"
     ],
     "mcp front proxy": [
       "mcp front proxy"
@@ -76038,6 +76279,9 @@
     "merge legality check": [
       "merge legality check"
     ],
+    "merge local skilled alignment and local doc alignment": [
+      "merge local skilled alignment and local doc alignment"
+    ],
     "merge not replace auto fix": [
       "merge not replace auto-fix"
     ],
@@ -76151,6 +76395,21 @@
     ],
     "messaging channels phase parent": [
       "messaging channels phase parent"
+    ],
+    "messaging channels research": [
+      "messaging channels research"
+    ],
+    "messaging channels research goal": [
+      "messaging channels research goal"
+    ],
+    "messaging channels research implementation summary": [
+      "messaging channels research implementation summary"
+    ],
+    "messaging channels research plan": [
+      "messaging channels research plan"
+    ],
+    "messaging channels research tasks": [
+      "messaging channels research tasks"
     ],
     "messaging channels setup": [
       "messaging channels setup"
@@ -78072,6 +78331,9 @@
     "move map plan": [
       "move map plan"
     ],
+    "move mcp to code mode": [
+      "move mcp to code mode"
+    ],
     "move opencode specs": [
       "move .opencode/specs"
     ],
@@ -78489,6 +78751,24 @@
     "narrative skill readme": [
       "narrative skill readme"
     ],
+    "narrow layout": [
+      "narrow layout"
+    ],
+    "narrow layout acceptance criteria": [
+      "narrow layout acceptance criteria"
+    ],
+    "narrow layout goal": [
+      "narrow layout goal"
+    ],
+    "narrow layout plan": [
+      "narrow layout plan"
+    ],
+    "narrow layout tasks": [
+      "narrow layout tasks"
+    ],
+    "narrow stacked layout": [
+      "narrow stacked layout"
+    ],
     "narrow the advisor s shared lexical anchor": [
       "narrow the advisor s shared lexical anchor"
     ],
@@ -78551,6 +78831,30 @@
     ],
     "native host advisor evidence": [
       "native host advisor evidence"
+    ],
+    "native mcp advisory": [
+      "native MCP advisory"
+    ],
+    "native mcp migration": [
+      "native MCP migration"
+    ],
+    "native mcp migration advisory": [
+      "native mcp migration advisory"
+    ],
+    "native mcp migration advisory acceptance criteria": [
+      "native mcp migration advisory acceptance criteria"
+    ],
+    "native mcp migration advisory implementation summary": [
+      "native mcp migration advisory implementation summary"
+    ],
+    "native mcp migration advisory plan": [
+      "native mcp migration advisory plan"
+    ],
+    "native mcp migration advisory tasks": [
+      "native mcp migration advisory tasks"
+    ],
+    "native mcp server detection": [
+      "native mcp server detection"
     ],
     "native module checks": [
       "native module checks"
@@ -80942,6 +81246,9 @@
     "one behavioral contract five schemas": [
       "one behavioral contract five schemas"
     ],
+    "one bot timeline page": [
+      "one bot timeline page"
+    ],
     "one canonical tier 3 trigger list": [
       "One Canonical Tier-3 Trigger List"
     ],
@@ -81031,6 +81338,21 @@
     ],
     "one score one scale one name similarity": [
       "one score one scale one name similarity"
+    ],
+    "one screen docs": [
+      "one screen docs"
+    ],
+    "one screen keymap": [
+      "one screen keymap"
+    ],
+    "one screen redesign operator decisions": [
+      "one screen redesign operator decisions"
+    ],
+    "one screen redesign phase parent spec": [
+      "one screen redesign phase parent spec"
+    ],
+    "one screen screenshots": [
+      "one screen screenshots"
     ],
     "one shot embedding retry": [
       "one-shot embedding retry"
@@ -86324,6 +86646,9 @@
     "phase 1 routing checklist": [
       "phase 1 routing checklist"
     ],
+    "phase 1 runtime reads": [
+      "phase 1 runtime reads"
+    ],
     "phase 1 scaffold surface placement": [
       "phase 1 scaffold surface placement"
     ],
@@ -86596,6 +86921,9 @@
     ],
     "phase 11 level match operator record": [
       "phase 11 level match operator record"
+    ],
+    "phase 11 loop mode improvement research": [
+      "phase 11 loop mode improvement research"
     ],
     "phase 11 messaging channels": [
       "phase 11 messaging channels"
@@ -87470,6 +87798,9 @@
     "phase 2 goal criteria refresh": [
       "phase 2 goal criteria refresh"
     ],
+    "phase 2 grouped panel": [
+      "phase 2 grouped panel"
+    ],
     "phase 2 history core relocation": [
       "phase 2 history core relocation"
     ],
@@ -88058,6 +88389,9 @@
     "phase 3 alignment fixes": [
       "phase 3 alignment fixes"
     ],
+    "phase 3 bot page timeline": [
+      "phase 3 bot page timeline"
+    ],
     "phase 3 cache optimizer": [
       "phase 3 cache optimizer"
     ],
@@ -88610,6 +88944,9 @@
     "phase 4 hub router merge": [
       "phase 4 hub router merge"
     ],
+    "phase 4 inline answer": [
+      "phase 4 inline answer"
+    ],
     "phase 4 integration review and docs closure": [
       "phase 4 integration review and docs closure"
     ],
@@ -88982,6 +89319,9 @@
     "phase 5 recommendation contract and brief": [
       "phase 5 recommendation contract and brief"
     ],
+    "phase 5 remove tabs keymap": [
+      "phase 5 remove tabs keymap"
+    ],
     "phase 5 rendering and theme": [
       "phase 5 rendering and theme"
     ],
@@ -89273,6 +89613,9 @@
     "phase 6 measurement": [
       "phase 6 measurement"
     ],
+    "phase 6 narrow layout": [
+      "phase 6 narrow layout"
+    ],
     "phase 6 numbered worktree cleanup": [
       "phase 6 numbered worktree cleanup"
     ],
@@ -89461,6 +89804,9 @@
     ],
     "phase 7 ci rule set comparison": [
       "phase 7 ci rule set comparison"
+    ],
+    "phase 7 cli commands": [
+      "phase 7 cli commands"
     ],
     "phase 7 cli opencode": [
       "phase 7 cli opencode"
@@ -89695,6 +90041,9 @@
     ],
     "phase 8 deferred surface items": [
       "phase 8 deferred surface items"
+    ],
+    "phase 8 docs and pictures": [
+      "phase 8 docs and pictures"
     ],
     "phase 8 docs and readmes": [
       "phase 8 docs and readmes"
@@ -100907,6 +101256,9 @@
     "remove agent improvement mode": [
       "remove agent-improvement mode"
     ],
+    "remove bots tabs": [
+      "remove bots tabs"
+    ],
     "remove chat reply": [
       "remove chat reply"
     ],
@@ -101092,6 +101444,21 @@
     ],
     "remove subagent dispatch directive": [
       "remove subagent dispatch directive"
+    ],
+    "remove tabs keymap": [
+      "remove tabs keymap"
+    ],
+    "remove tabs keymap acceptance criteria": [
+      "remove tabs keymap acceptance criteria"
+    ],
+    "remove tabs keymap goal": [
+      "remove tabs keymap goal"
+    ],
+    "remove tabs keymap plan": [
+      "remove tabs keymap plan"
+    ],
+    "remove tabs keymap tasks": [
+      "remove tabs keymap tasks"
     ],
     "remove tag": [
       "remove tag"
@@ -101684,6 +102051,9 @@
     ],
     "replace spec kit classifier shim": [
       "replace spec-kit classifier shim"
+    ],
+    "replace the read only framelink figma manual": [
+      "replace the read only framelink figma manual"
     ],
     "replaced folder re pin block": [
       "replaced folder re-pin block"
@@ -108663,6 +109033,24 @@
     ],
     "runtime readme template": [
       "runtime readme template"
+    ],
+    "runtime reads": [
+      "runtime reads"
+    ],
+    "runtime reads acceptance criteria": [
+      "runtime reads acceptance criteria"
+    ],
+    "runtime reads goal": [
+      "runtime reads goal"
+    ],
+    "runtime reads implementation summary": [
+      "runtime reads implementation summary"
+    ],
+    "runtime reads plan": [
+      "runtime reads plan"
+    ],
+    "runtime reads tasks": [
+      "runtime reads tasks"
     ],
     "runtime remediation matrix": [
       "runtime remediation matrix"
@@ -122926,6 +123314,21 @@
     "skilled integration commands get their own skill": [
       "skilled integration commands get their own skill"
     ],
+    "skilled integration research": [
+      "skilled integration research"
+    ],
+    "skilled integration research implementation summary": [
+      "skilled integration research implementation summary"
+    ],
+    "skilled integration research plan": [
+      "skilled integration research plan"
+    ],
+    "skilled integration research synthesis": [
+      "skilled integration research synthesis"
+    ],
+    "skilled integration research tasks": [
+      "skilled integration research tasks"
+    ],
     "skilled javascript checklist": [
       "skilled javascript checklist"
     ],
@@ -124779,6 +125182,9 @@
     "spec folder question noise": [
       "spec folder question noise"
     ],
+    "spec folder question noise gpt": [
+      "spec folder question noise gpt"
+    ],
     "spec folder state classification": [
       "spec folder state classification"
     ],
@@ -124840,6 +125246,24 @@
     ],
     "spec gate archive": [
       "spec gate archive"
+    ],
+    "spec gate ask reduction": [
+      "spec gate ask reduction"
+    ],
+    "spec gate ask reduction acceptance criteria": [
+      "spec gate ask reduction acceptance criteria"
+    ],
+    "spec gate ask reduction decisions": [
+      "spec gate ask reduction decisions"
+    ],
+    "spec gate ask reduction implementation summary": [
+      "spec gate ask reduction implementation summary"
+    ],
+    "spec gate ask reduction plan": [
+      "spec gate ask reduction plan"
+    ],
+    "spec gate ask reduction tasks": [
+      "spec gate ask reduction tasks"
     ],
     "spec gate claude hook": [
       "spec gate claude hook"
@@ -129552,6 +129976,9 @@
     "swe 1 6 static infra scenarios": [
       "SWE-1.6 static infra scenarios"
     ],
+    "swe 2 1 only roster": [
+      "swe-2.1 only roster"
+    ],
     "swe 2 deep research decommission": [
       "swe-2 deep research decommission"
     ],
@@ -131467,6 +131894,9 @@
     ],
     "system skilled bots hub wiring": [
       "system-skilled-bots hub wiring"
+    ],
+    "system skilled bots improvement research": [
+      "system-skilled-bots improvement research"
     ],
     "system skilled bots operator decisions": [
       "system-skilled-bots operator decisions"
@@ -136299,6 +136729,9 @@
     "trim targeted verdict": [
       "trim-targeted verdict"
     ],
+    "trivial edit gate skip": [
+      "trivial edit gate skip"
+    ],
     "troubleshoot api errors": [
       "troubleshoot api errors"
     ],
@@ -137163,6 +137596,21 @@
     ],
     "unified error code reference decision": [
       "unified error code reference decision"
+    ],
+    "unified local alignment": [
+      "unified local alignment"
+    ],
+    "unified local alignment goal": [
+      "unified local alignment goal"
+    ],
+    "unified local alignment implementation summary": [
+      "unified local alignment implementation summary"
+    ],
+    "unified local alignment plan": [
+      "unified local alignment plan"
+    ],
+    "unified local alignment tasks": [
+      "unified local alignment tasks"
     ],
     "unified observability event envelope": [
       "unified observability event envelope"
@@ -142474,6 +142922,9 @@
     "worktree base relocation": [
       "worktree base relocation"
     ],
+    "worktree binding decision": [
+      "worktree binding decision"
+    ],
     "worktree branch naming overhaul decision record": [
       "worktree branch naming overhaul decision record"
     ],
@@ -142731,6 +143182,9 @@
     ],
     "worktree session wrapper reaper built": [
       "worktree session wrapper reaper built"
+    ],
+    "worktree spec folder binding": [
+      "worktree spec folder binding"
     ],
     "worktree status report": [
       "worktree status report"

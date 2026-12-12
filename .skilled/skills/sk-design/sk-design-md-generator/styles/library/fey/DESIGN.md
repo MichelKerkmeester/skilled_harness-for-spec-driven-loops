@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/733e6475-892a-4138-8835-bf40344df317)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Fey operates as a quiet editorial announcement — a near-empty white page where a single column of 21px serif-quality system text does all the talking. The entire visual system reduces to two ink tones on warm off-white: a graphite body for narrative and a near-black for emphasis and the one link. There are no buttons, cards, icons, or color accents — the restraint IS the design. Layout is centered and narrow (~520px column), with generous vertical rhythm between paragraphs and a small left-edge navigation index that acts as the only structural decoration.
 
 ## Tokens — Colors
@@ -33,11 +37,11 @@ Fey operates as a quiet editorial announcement — a near-empty white page where
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 13px | 1.55 | — | `--text-caption` |
-| body-sm | 16px | 1.55 | — | `--text-body-sm` |
-| body | 21px | 1.55 | — | `--text-body` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 13px | 1.55 | — | `--text-caption` |
+| body-sm | — | — | 16px | 1.55 | — | `--text-body-sm` |
+| body | — | — | 21px | 1.55 | — | `--text-body` |
 
 ## Tokens — Spacing & Shapes
 

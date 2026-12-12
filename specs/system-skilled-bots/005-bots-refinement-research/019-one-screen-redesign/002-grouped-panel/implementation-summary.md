@@ -132,6 +132,18 @@ Baselines first, at `f5f7317da10`. The light removal went in task order, with th
 
 ---
 
+## Merge with the Bot Page and the CLI
+
+The integration branch `worktrees/679-bots-claude-code-dark-match` (the bot page timeline, the CLI phase with payload contract 2, the research merge and the plan docs) was merged into this branch. Eight files conflicted, each kept with both sides' behaviour:
+
+- `.skilled/bin/bots.cjs`: the `setup channel` route and its error wording from the CLI phase, with the removed-theme pass-through from this phase.
+- `src/cli/parse.rs`, `src/state/messages.rs`, `tests/panes/support.rs`: both the board payload and the timeline payload.
+- `src/components/mod.rs`, `tests/gallery.rs`: `timeline_event` kept; `tab_bar` and `theme_list` stay deleted, so the gallery holds 37 components and 163 states.
+- `src/screens/mod.rs`: both `bot_panel` and `bot_page`.
+- `src/update/reads.rs`: on the Chat tab a refresh issues the chat read, the timeline read, then the board read.
+
+The panel drives the page through the existing path: on the Chat tab a panel click or `Alt+J` calls `show_bot`, which calls `choose_chat_bot`, which sets `chat_view.bot` and issues the timeline read; `shown_bot` reads `chat_view.bot` there. `panel_click_hands_the_bot_to_the_page` proves it. One test literal in `timeline_event.rs` took the new working glyph `◐`, and the eight `bot page` frames in `golden/chat.txt` were re-recorded and checked by eye: the header line and the grouped panel now stand beside the page. No mockup frame changed. `CONTRACT` stays 2 and the light sweep prints nothing.
+
 ## Seams for the Merge
 
 - **003-bot-page-timeline:** the right side still draws the active tab's pane. `shown_bot` is the seam the bot page should read for its bot; `state.zone` says whether the page or the panel holds the keys, and the page should set `Zone::Pane` on its own keys and clicks. `bot_panel::entries` and `hit_at` are the panel's only layout.

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter",
+  "description": "Phase 12: reconcile-dead-letter",
+  "keywords": [
+    "phase",
+    "reconcile-dead-letter"
+  ],
+  "lastUpdated": "2026-12-12T19:16:58.339Z",
+  "specId": "012",
+  "folderSlug": "reconcile-dead-letter",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

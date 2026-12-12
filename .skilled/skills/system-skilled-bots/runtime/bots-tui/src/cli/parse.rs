@@ -14,7 +14,7 @@ use std::process::{Command, Stdio};
 use crate::ids::{BotId, Surface};
 use crate::model::{
     ActivityPayload, BoardPayload, ConversationList, InboxPayload, RoutinesPayload, StatusPayload,
-    Transcript,
+    TimelinePayload, Transcript,
 };
 use crate::state::Payload;
 
@@ -119,6 +119,26 @@ pub fn parse_conversations(bot: &BotId, stdout: &str) -> Result<Payload, String>
         ));
     }
     Ok(Payload::Conversations(payload.conversations))
+}
+
+/// Parses one bot's timeline payload and checks it is that bot's in a version this build reads.
+///
+/// # Errors
+///
+/// Returns an error when the stdout does not parse as a timeline or speaks a contract version
+/// newer than this build reads. A timeline that names another bot is an error too, so a slow read
+/// of the bot shown before never draws on the one shown now.
+pub fn parse_timeline(bot: &BotId, stdout: &str) -> Result<Payload, String> {
+    let payload: TimelinePayload =
+        serde_json::from_str(stdout).map_err(|error| no_payload("show", &error))?;
+    check_version("show", payload.version)?;
+    if payload.bot_id != bot.0 {
+        return Err(format!(
+            "bots-ui: show --json printed bot {}, not {}",
+            payload.bot_id, bot.0
+        ));
+    }
+    Ok(Payload::Timeline(payload))
 }
 
 /// The line a read composes when its stdout does not parse.

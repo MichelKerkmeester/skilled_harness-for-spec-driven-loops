@@ -1,0 +1,28 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build",
+  "description": "Cloud hosting build: run bots on one always-on Linux VM with push-and-PR, headless logins and cost capture",
+  "keywords": [
+    "cloud",
+    "hosting",
+    "run",
+    "bots",
+    "one",
+    "always-on",
+    "linux",
+    "push-and-pr",
+    "headless",
+    "logins",
+    "cost",
+    "capture"
+  ],
+  "lastUpdated": "2026-12-12T19:15:58.811Z",
+  "specId": "022",
+  "folderSlug": "cloud-hosting-build",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

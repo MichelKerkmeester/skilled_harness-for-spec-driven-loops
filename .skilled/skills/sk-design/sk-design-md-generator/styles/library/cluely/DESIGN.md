@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/72da35d5-1cfd-41a3-94f6-cb6b8c07a670)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Cluely presents an atmospheric SaaS aesthetic anchored by a dramatic sky-to-mountain blue gradient hero that sets a premium, almost cinematic tone. The signature move is the pairing of a large editorial serif display headline (EB Garamond at 80px) with a precise modern sans-serif (Geist) for everything functional — this serif-meets-tech contrast is the visual identity. A single vivid blue accent (#3c83f6) powers the primary CTA, while the rest of the interface stays achromatic with soft cool-gray neutrals. Components lean compact and lightweight: 4px-radius buttons, 12-24px-radius cards, hairline borders in #e4e4e7, and no decorative shadows. The product screenshots are presented as floating, slightly tilted laptop frames — the app is the hero, not abstractions.
 
 ## Tokens — Colors
@@ -54,15 +58,15 @@ Cluely presents an atmospheric SaaS aesthetic anchored by a dramatic sky-to-moun
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 10px | 1.5 | — | `--text-caption` |
-| body | 16px | 1.5 | -0.01px | `--text-body` |
-| subheading | 20px | 1.38 | -0.018px | `--text-subheading` |
-| heading-sm | 28px | 1.25 | -0.025px | `--text-heading-sm` |
-| heading | 36px | 1.2 | -0.031px | `--text-heading` |
-| heading-lg | 48px | 1.13 | -0.036px | `--text-heading-lg` |
-| display | 80px | 1.02 | -0.96px | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 10px | 1.5 | 0px | `--text-caption` |
+| body | — | — | 16px | 1.5 | -0.01px | `--text-body` |
+| subheading | — | — | 20px | 1.38 | -0.018px | `--text-subheading` |
+| heading-sm | — | — | 28px | 1.25 | -0.025px | `--text-heading-sm` |
+| heading | — | — | 36px | 1.2 | -0.031px | `--text-heading` |
+| heading-lg | — | — | 48px | 1.13 | -0.036px | `--text-heading-lg` |
+| display | — | — | 80px | 1.02 | -0.96px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 
@@ -290,6 +294,7 @@ Page is centered max-width 1200px with full-bleed sections. The hero is a full-v
   /* Typography — Scale */
   --text-caption: 10px;
   --leading-caption: 1.5;
+  --tracking-caption: 0px;
   --text-body: 16px;
   --leading-body: 1.5;
   --tracking-body: -0.01px;
@@ -402,6 +407,7 @@ Page is centered max-width 1200px with full-bleed sections. The hero is a full-v
   /* Typography — Scale */
   --text-caption: 10px;
   --leading-caption: 1.5;
+  --tracking-caption: 0px;
   --text-body: 16px;
   --leading-body: 1.5;
   --tracking-body: -0.01px;

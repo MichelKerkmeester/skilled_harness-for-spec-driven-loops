@@ -15,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { classifyAction, clipAction } from '../lib/action-kind.js';
+import { PAYLOAD_CONTRACT } from '../lib/contract.js';
 import { decideApproval } from '../lib/approval-ladder.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
 import { defaultSeams, installSchedule, readInstallRecord } from '../lib/installer.js';
@@ -475,7 +476,7 @@ describe('bots routines', () => {
     expect(json.status).toBe(0);
     expect(json.stderr).not.toContain('read failed');
     const payload = JSON.parse(json.stdout) as { version: number; routines: Record<string, unknown>[] };
-    expect(payload.version).toBe(1);
+    expect(payload.version).toBe(PAYLOAD_CONTRACT);
     expect(payload.routines).toHaveLength(2);
     expect(payload.routines.map((row) => row.botId)).toEqual(['digest', 'nightly-report']);
     for (const row of payload.routines) {

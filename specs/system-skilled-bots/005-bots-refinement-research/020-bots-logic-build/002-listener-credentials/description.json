@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials",
+  "description": "Phase 2: listener-credentials",
+  "keywords": [
+    "phase",
+    "listener-credentials"
+  ],
+  "lastUpdated": "2026-12-12T19:15:43.881Z",
+  "specId": "002",
+  "folderSlug": "listener-credentials",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "020-bots-logic-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

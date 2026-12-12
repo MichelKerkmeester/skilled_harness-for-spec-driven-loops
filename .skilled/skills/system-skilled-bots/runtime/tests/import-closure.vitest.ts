@@ -14,6 +14,7 @@ import { basename, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { PAYLOAD_CONTRACT } from '../lib/contract.js';
 import { BOTS_CLI, botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { writeRecord, writeStatusItem } from './status-support.js';
 import { cleanupTemp, tempDir } from './support.js';
@@ -151,8 +152,8 @@ describe('PF-03 light verbs load no runner', () => {
       quarantined: [],
     });
     expect(documentOf(world, 'activity')).toEqual({ version: 1, groups: [] });
-    expect(documentOf(world, 'runs')).toEqual({ version: 1, runs: [], skipped: [] });
-    expect(documentOf(world, 'routines')).toEqual({ version: 1, routines: [] });
+    expect(documentOf(world, 'runs')).toEqual({ version: PAYLOAD_CONTRACT, runs: [], skipped: [] });
+    expect(documentOf(world, 'routines')).toEqual({ version: PAYLOAD_CONTRACT, routines: [] });
     expect(documentOf(world, 'inbox')).toEqual({ version: 1, items: [] });
   });
 
@@ -175,7 +176,7 @@ describe('PF-03 light verbs load no runner', () => {
     });
 
     expect(documentOf(world, 'runs')).toEqual({
-      version: 1,
+      version: PAYLOAD_CONTRACT,
       runs: [
         {
           identity: IDENTITY,
@@ -211,7 +212,7 @@ describe('PF-03 light verbs load no runner', () => {
     });
 
     const routines = documentOf(world, 'routines');
-    expect(routines.version).toBe(1);
+    expect(routines.version).toBe(PAYLOAD_CONTRACT);
     const rows = routines.routines as Record<string, unknown>[];
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({

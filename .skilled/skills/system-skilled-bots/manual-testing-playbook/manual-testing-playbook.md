@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout and drive the terminal screen on throwaway bots."
-version: 1.3.48.0
+version: 1.3.49.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -2477,9 +2477,9 @@ Expected signals: `helper · Plan the release notes for Friday · 2 messages`, `
 
 ---
 
-## 26. FOUNDATIONS (`BOT-201`)
+## 26. FOUNDATIONS (`BOT-201..BOT-203`)
 
-One scenario checks the interactive first-run setup contract when the operator declines a step.
+One scenario checks the interactive first-run setup contract when the operator declines a step, and two check the CLI's short help and the old verb names that keep working.
 
 ### BOT-201 | A declined first-run setup step returns one waiting result
 
@@ -2493,6 +2493,32 @@ Expected signals: `bots: setup-waiting: config: setup-waiting` with `exit=5`, no
 
 #### Test Execution
 > **Feature File:** [BOT-201](foundations/first-run-setup-declined-step-waits.md)
+
+### BOT-202 | The short help names the daily verbs and help all names every verb
+
+#### Description
+Verify `bots --help` fits in 40 lines with the daily verbs, `bots help all` names every verb and an unknown verb exits 2 with the short help.
+
+#### Scenario Contract
+Prompt: `Which bots commands do I need day to day, and where is the full list?`
+
+Expected signals: a short help of 40 lines or fewer naming `list`, `show`, `run`, `stop`, `chat`, `answer`, `schedule` and `setup`; the full help naming `secret`, `intake`, `workflow` and `grants`; `bots: unknown verb: teleport` with `exit=2`.
+
+#### Test Execution
+> **Feature File:** [BOT-202](foundations/short-help-and-help-all.md)
+
+### BOT-203 | An old read name prints one notice and the same rows
+
+#### Description
+Verify `bots status` and `bots activity` print one stderr line naming `bots list`, `--json` prints none and piped bare `bots` prints what `bots list` prints.
+
+#### Scenario Contract
+Prompt: `I still type bots status out of habit. Does that keep working?`
+
+Expected signals: `bots: 'status' is now 'bots list'; the old name keeps working` on stderr with `exit=0`, a notice count of `0` under `--json`, and `same=0` for bare `bots` against `bots list`.
+
+#### Test Execution
+> **Feature File:** [BOT-203](foundations/old-verb-names-notice.md)
 
 ---
 
@@ -2721,3 +2747,5 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-199 | The chat notice prefers the quarantine cause | Terminal Screen | [BOT-199](terminal-screen/quarantine-cause-line.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-200 | A fatigue stop still notifies its target | Worktree And Delivery | [BOT-200](worktree-and-delivery/fatigue-stop-notice.md) | [run-delivery](../feature-catalog/operator-loop/run-delivery.md) |
 | BOT-201 | A declined first-run setup step returns one waiting result | Foundations | [BOT-201](foundations/first-run-setup-declined-step-waits.md) | [first-run-setup](../feature-catalog/foundations/first-run-setup.md) |
+| BOT-202 | The short help names the daily verbs and help all names every verb | Foundations | [BOT-202](foundations/short-help-and-help-all.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |
+| BOT-203 | An old read name prints one notice and the same rows | Foundations | [BOT-203](foundations/old-verb-names-notice.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |

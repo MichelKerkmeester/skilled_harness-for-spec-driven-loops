@@ -11,6 +11,8 @@
 # A chat list read prints chat-list.json, the two conversations of the hello bot,
 # newest first.
 #
+# A show read prints the named bot's timeline with no entry in it.
+#
 # An inbox read that carries --with answers the refresh document: the inbox part
 # first, then one part per named verb, each the answer that verb's own --json
 # call would give.
@@ -109,6 +111,10 @@ for ARG in "$@"; do
   esac
 done
 
+# The last argument, which names the bot of a read that ends its options with `--`.
+LAST_ARG=""
+for LAST_ARG in "$@"; do :; done
+
 # Record the call before anything can fail or stall, so a test still sees
 # what was asked for.
 if [ -n "$LOG" ]; then
@@ -139,6 +145,11 @@ ok_answer() {
       ;;
     answer)
       printf 'bots: answered\n'
+      ;;
+    show)
+      # The bot is the last argument, after the `--` that ends the options. Its timeline holds no
+      # entry, so the page draws its schedule line and the turns the transcript read gave it.
+      printf '{"version":1,"botId":"%s","transcript":"ok","runs":"ok","items":"ok","truncated":false,"entries":[]}\n' "$LAST_ARG"
       ;;
     *)
       printf 'bots: unknown verb: %s\n' "$VERB" >&2

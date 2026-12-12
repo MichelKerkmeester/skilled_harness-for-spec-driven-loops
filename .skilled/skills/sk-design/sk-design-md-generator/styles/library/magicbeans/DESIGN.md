@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/5af8ba79-c73f-4388-8ea8-b805e24599f8)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 Magicbeans uses a playful Notion-adjacent language: warm off-white canvas, a single near-black pill CTA, and saturated color reserved exclusively for decorative squiggles and inline icons. The hero is the only loud element — a massive bold headline at 64px — and everything else stays quiet, monochrome, and border-driven rather than shadow-driven. Color functions as punctuation, never as structure: orange, green, and blue appear as tiny inline glyphs and wavy hand-drawn strokes scattered around the page edges, never as fills or buttons. Cards float on white against a slightly warm cream background, delineated by hairline gray borders rather than elevation, with a single layered card shadow used sparingly for the product screenshot only.
 
 ## Tokens — Colors
@@ -36,13 +40,13 @@ Magicbeans uses a playful Notion-adjacent language: warm off-white canvas, a sin
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 13px | 1.5 | — | `--text-caption` |
-| body-lg | 17px | 1.5 | — | `--text-body-lg` |
-| subheading | 24px | 1.33 | — | `--text-subheading` |
-| heading-sm | 40px | 1.2 | — | `--text-heading-sm` |
-| display | 64px | 1 | — | `--text-display` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 13px | 1.5 | — | `--text-caption` |
+| body-lg | — | — | 17px | 1.5 | — | `--text-body-lg` |
+| subheading | — | — | 24px | 1.33 | — | `--text-subheading` |
+| heading-sm | — | — | 40px | 1.2 | — | `--text-heading-sm` |
+| display | — | — | 64px | 1 | — | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 

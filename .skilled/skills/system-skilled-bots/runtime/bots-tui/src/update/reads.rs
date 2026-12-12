@@ -45,7 +45,7 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
         if let Some(effect) = issue_fetch(&mut state.inbox, Surface::Inbox, None) {
             effects.push(effect);
         }
-        // The tab strip every tab shares reports the Activity read, so every tab reads it, in
+        // The header line every tab shares reports the Activity read, so every tab reads it, in
         // the same call as the inbox.
         if let Some(effect) = issue_fetch(&mut state.activity, Surface::Activity, None) {
             effects.push(effect);
@@ -57,11 +57,7 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
                     effects.push(effect);
                 }
             }
-            Tab::Chat => {
-                if let Some(effect) = issue_chat_fetch(state) {
-                    effects.push(effect);
-                }
-            }
+            Tab::Chat => effects.extend(issue_page_fetch(state)),
             Tab::Inbox => {}
         }
         if let Some(effect) = issue_fetch(&mut state.status, Surface::Status, None) {
@@ -546,6 +542,57 @@ pub(super) fn issue_chat_fetch(state: &mut State) -> Option<Effect> {
     })
 }
 
+/// Issues the reads of the chosen bot's page: its chat read, then its timeline read.
+///
+/// A send's reply reads the transcript alone, since the line it appended is all that changed for
+/// the conversation, and the poll brings the runs and questions behind it.
+pub(super) fn issue_page_fetch(state: &mut State) -> Vec<Effect> {
+    let Some(bot) = state.chat_view.bot.clone() else {
+        return Vec::new();
+    };
+    let mut effects: Vec<Effect> = issue_chat_fetch(state).into_iter().collect();
+    effects.extend(issue_show_fetch(state, bot));
+    effects
+}
+
+/// Issues the timeline read of one bot, unless a read of that same bot is already out. A read of
+/// another bot supersedes the one out, so the page of the bot shown now is never kept waiting.
+fn issue_show_fetch(state: &mut State, bot: BotId) -> Option<Effect> {
+    let timelines = &mut state.timelines;
+    if timelines.in_flight && timelines.asked.as_deref() == Some(bot.0.as_str()) {
+        return None;
+    }
+    timelines.generation += 1;
+    timelines.in_flight = true;
+    timelines.asked = Some(bot.0.clone());
+    Some(Effect::FetchShow {
+        bot,
+        generation: timelines.generation,
+    })
+}
+
+/// Stores one timeline read's reply under its bot. A failed read keeps the bot's last good payload,
+/// which the page then marks stale, and says nothing on the status row: the page names the failure
+/// where the timeline would draw.
+pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<Read, ReadError>) {
+    if generation != state.timelines.generation {
+        return;
+    }
+    state.timelines.in_flight = false;
+    let shown = state.timelines.by_bot.entry(bot.0).or_default();
+    match outcome {
+        Ok(Read {
+            payload: Payload::Timeline(payload),
+            ..
+        }) => {
+            shown.payload = Some(payload);
+            shown.error = None;
+        }
+        Ok(_) => {}
+        Err(error) => shown.error = Some(error.line),
+    }
+}
+
 /// Keeps the answered marks a read issued after the answer can clear, and the rows they mark.
 pub(super) fn keep_answered_rows(state: &mut State, generation: u64, previous: Vec<InboxItem>) {
     state
@@ -892,6 +939,10 @@ mod tests {
                 Effect::Fetch {
                     surface: Surface::Chat,
                     bot: Some(BotId("hello".to_string())),
+                    generation: 1,
+                },
+                Effect::FetchShow {
+                    bot: BotId("hello".to_string()),
                     generation: 1,
                 },
                 Effect::Fetch {
@@ -1361,5 +1412,66 @@ mod tests {
         assert_eq!(state.inbox.rows.len(), 2);
         assert_eq!(state.status.rows.rows.len(), 4);
         assert_eq!(state.activity.rows.len(), 2);
+    }
+
+    /// A show read of the same bot waits for the one out, a read of another bot supersedes it, and
+    /// the superseded reply is dropped; a failure after a good read keeps the payload.
+    #[test]
+    fn show_read_supersedes_and_keeps_the_last_good_page() {
+        use crate::model::TimelinePayload;
+
+        let mut state = State::default();
+        let hello = BotId("hello".to_string());
+        let digest = BotId("digest".to_string());
+        let first = issue_show_fetch(&mut state, hello.clone());
+        assert_eq!(
+            first,
+            Some(Effect::FetchShow {
+                bot: hello.clone(),
+                generation: 1
+            })
+        );
+        assert_eq!(issue_show_fetch(&mut state, hello.clone()), None);
+        assert!(issue_show_fetch(&mut state, digest.clone()).is_some());
+
+        let landed = |bot: &str| {
+            Ok(Read {
+                payload: Payload::Timeline(TimelinePayload {
+                    bot_id: bot.to_string(),
+                    ..TimelinePayload::default()
+                }),
+                warning: None,
+            })
+        };
+        on_shown(&mut state, hello.clone(), 1, landed("hello"));
+        assert!(
+            state.timelines.of("hello").is_none(),
+            "a superseded reply landed"
+        );
+        on_shown(&mut state, digest.clone(), 2, landed("digest"));
+        assert!(!state.timelines.in_flight);
+
+        assert!(issue_show_fetch(&mut state, digest.clone()).is_some());
+        on_shown(
+            &mut state,
+            digest,
+            3,
+            Err(ReadError {
+                kind: FailKind::Timeout,
+                line: "bots-ui: show timed out after 10s".to_string(),
+            }),
+        );
+        let shown = state
+            .timelines
+            .of("digest")
+            .expect("the digest read is kept");
+        assert!(
+            shown.payload.is_some(),
+            "a failed read dropped the last good page"
+        );
+        assert_eq!(
+            shown.error.as_deref(),
+            Some("bots-ui: show timed out after 10s")
+        );
     }
 }

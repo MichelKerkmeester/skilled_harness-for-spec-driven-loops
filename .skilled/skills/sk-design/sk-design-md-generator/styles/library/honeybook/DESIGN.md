@@ -3,6 +3,10 @@
 
 **Theme:** light
 
+**Source:** [Refero style](https://styles.refero.design/style/26dac924-d1c8-4097-af0f-0417ccb12128)
+
+Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
+
 HoneyBook uses a sunlit-creative-studio language: a saturated sunshine-yellow hero, warm dark-navy text, and white product surfaces. The visual system is built on the tension between a serif display voice (STK Bureau Serif) and a confident geometric sans (STK Bureau Sans), with a tiny all-caps eyebrow face (STK Gerhard) that whispers 'editorial' above section headers. Buttons are absolute pills — fully rounded, dark-navy, no shadows — making actions feel like physical stamps pressed onto the page. Surfaces stay quiet and white below the fold; the yellow appears as a deliberate color block for hero/marquee moments rather than scattered decoration, creating a recognizable entry-and-rest rhythm across long pages.
 
 ## Tokens — Colors
@@ -47,17 +51,17 @@ HoneyBook uses a sunlit-creative-studio language: a saturated sunshine-yellow he
 
 ### Type Scale
 
-| Role | Size | Line Height | Letter Spacing | Token |
-|------|------|-------------|----------------|-------|
-| caption | 12px | 1.5 | — | `--text-caption` |
-| body-sm | 14px | 1.5 | -0.7px | `--text-body-sm` |
-| body | 16px | 1.5 | -0.8px | `--text-body` |
-| subheading | 20px | 1.4 | -0.6px | `--text-subheading` |
-| heading-sm | 24px | 1.3 | -0.72px | `--text-heading-sm` |
-| heading | 32px | 1.2 | -0.96px | `--text-heading` |
-| heading-lg | 48px | 1.1 | -2.4px | `--text-heading-lg` |
-| display | 56px | 1.05 | -2.8px | `--text-display` |
-| display-lg | 64px | 1 | -1.98px | `--text-display-lg` |
+| Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
+|------|--------|--------|------|-------------|----------------|-------|
+| caption | — | — | 12px | 1.5 | 0px | `--text-caption` |
+| body-sm | — | — | 14px | 1.5 | -0.7px | `--text-body-sm` |
+| body | — | — | 16px | 1.5 | -0.8px | `--text-body` |
+| subheading | — | — | 20px | 1.4 | -0.6px | `--text-subheading` |
+| heading-sm | — | — | 24px | 1.3 | -0.72px | `--text-heading-sm` |
+| heading | — | — | 32px | 1.2 | -0.96px | `--text-heading` |
+| heading-lg | — | — | 48px | 1.1 | -2.4px | `--text-heading-lg` |
+| display | — | — | 56px | 1.05 | -2.8px | `--text-display` |
+| display-lg | — | — | 64px | 1 | -1.98px | `--text-display-lg` |
 
 ## Tokens — Spacing & Shapes
 
@@ -255,6 +259,7 @@ The yellow is deployed as a 'color block' rather than an accent — it appears a
   /* Typography — Scale */
   --text-caption: 12px;
   --leading-caption: 1.5;
+  --tracking-caption: 0px;
   --text-body-sm: 14px;
   --leading-body-sm: 1.5;
   --tracking-body-sm: -0.7px;
@@ -354,6 +359,7 @@ The yellow is deployed as a 'color block' rather than an accent — it appears a
   /* Typography — Scale */
   --text-caption: 12px;
   --leading-caption: 1.5;
+  --tracking-caption: 0px;
   --text-body-sm: 14px;
   --leading-body-sm: 1.5;
   --tracking-body-sm: -0.7px;

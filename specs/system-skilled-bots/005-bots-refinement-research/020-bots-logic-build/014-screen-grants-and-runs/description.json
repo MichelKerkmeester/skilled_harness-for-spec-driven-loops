@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs",
+  "description": "Phase 14: screen-grants-and-runs",
+  "keywords": [
+    "phase",
+    "screen-grants-and-runs"
+  ],
+  "lastUpdated": "2026-12-12T19:16:07.996Z",
+  "specId": "014",
+  "folderSlug": "screen-grants-and-runs",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "020-bots-logic-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
