@@ -244,6 +244,14 @@ pub enum When {
     /// A failed run of a chat bot is in reach: the selected Activity row, or the shown bot's last
     /// run on another tab.
     FailedRun,
+    /// The prompt answers on the bot page's card.
+    OnCard,
+    /// The prompt answers in the docked panel.
+    NotOnCard,
+    /// The card's first `Enter` armed an answer for the open item.
+    Armed,
+    /// No answer is armed on the card.
+    NotArmed,
 }
 
 /// The footer line a label lands on.
@@ -390,6 +398,12 @@ pub enum Action {
     PickRow,
     /// Send the standing approval the prompt's confirm line names.
     GrantConfirm,
+    /// Arm the card's answer under the cursor, or the least-granting one, sending nothing.
+    Arm,
+    /// Send the answer the card's first `Enter` armed.
+    SendArmed,
+    /// Take back the card's armed answer, sending nothing.
+    Disarm,
     /// Leave the prompt's confirm line for the list, sending nothing.
     GrantBack,
     /// Append a character to the typed line.
@@ -495,6 +509,10 @@ pub struct Cond {
     pub needs_you_row: bool,
     /// A failed run of a chat bot is in reach.
     pub failed_run: bool,
+    /// The prompt answers on the bot page's card.
+    pub on_card: bool,
+    /// The card holds an armed answer for the open item.
+    pub armed: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -515,12 +533,22 @@ pub fn rows() -> impl Iterator<Item = &'static Row> {
 
 /// The label of the key bound to the inbox tab, read from the key table so it is never typed twice.
 pub fn inbox_key() -> String {
+    main_key(Action::SelectTab(Tab::Inbox))
+}
+
+/// The label of the key that goes to the next bot that needs you, read from the key table.
+pub fn next_waiting_key() -> String {
+    main_key(Action::NextNeedsYou)
+}
+
+/// The label of the first main-context key bound to one action.
+fn main_key(action: Action) -> String {
     for row in rows() {
-        if row.context != Context::Main || row.action != Action::SelectTab(Tab::Inbox) {
+        if row.context != Context::Main || row.action != action {
             continue;
         }
         return match row.key {
-            KeyMatch::Exact(Key::Alt(c)) => format!("Alt+{c}"),
+            KeyMatch::Exact(Key::Alt(c)) => format!("Alt+{}", c.to_uppercase()),
             KeyMatch::Exact(Key::Ctrl(c)) => format!("Ctrl+{}", c.to_uppercase()),
             KeyMatch::Exact(Key::Char(c)) => format!("{c}"),
             _ => "?".to_string(),
@@ -601,10 +629,11 @@ pub fn label_priority(row: &Row) -> u8 {
         "Ctrl+D exit" => 1,
         "? help" => 2,
         _ => match row.action {
-            Action::OpenHelp | Action::SendText => 2,
+            Action::OpenHelp | Action::SendText | Action::Arm | Action::SendArmed => 2,
             Action::PaletteBack
             | Action::DrillBack
             | Action::GrantBack
+            | Action::Disarm
             | Action::Close
             | Action::Quit
             | Action::Exit(_) => 3,
@@ -715,6 +744,10 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::WordStart => cond.word_start,
         When::NeedsYouRow => cond.needs_you_row,
         When::FailedRun => cond.failed_run,
+        When::OnCard => cond.on_card,
+        When::NotOnCard => !cond.on_card,
+        When::Armed => cond.armed,
+        When::NotArmed => !cond.armed,
     }
 }
 

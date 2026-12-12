@@ -51,6 +51,9 @@ const REPLY_GAP: usize = 2;
 /// The columns the typing mark takes in front of the line the operator types.
 const TYPING_MARK: usize = 2;
 
+/// The columns a question card's answer lines stand in from the page's text edge, under its head.
+pub const CARD_INDENT: usize = 2;
+
 /// The dot between two parts of one fact line, which a sentence writes as a word and not as a
 /// glyph of the sheet.
 const SEPARATOR: &str = "\u{b7}";
@@ -202,6 +205,10 @@ pub fn split(main: Rect, state: &State) -> (Rect, Rect) {
     let Some(overlay) = state.overlay.as_ref() else {
         return (main, Rect::new(main.x, main.bottom(), main.width, 0));
     };
+    // A prompt answered on the page's card draws inside the timeline, so no panel docks.
+    if state.overlay_view.on_card {
+        return (main, Rect::new(main.x, main.bottom(), main.width, 0));
+    }
     let row = rows_at(main, state, overlay, capacity(main));
     dock(main, row)
 }
@@ -617,6 +624,137 @@ pub fn list_row_at(state: &State, column: u16, row: u16) -> Option<usize> {
         .rows
         .iter()
         .position(|(start, end)| line >= *start && line < *end)
+}
+
+/// The columns a card's answer lines wrap to inside a page line of this width.
+pub fn card_width(page_width: usize) -> usize {
+    page_width.saturating_sub(CARD_INDENT).max(1)
+}
+
+/// The card's answer lines at one width, under the head the card draws itself: the question
+/// whole, the numbered replies, a grant's confirming question, the command to re-run, the status
+/// line and the typed line.
+///
+/// The question wraps rather than clips, because an answer given to an ask the operator could not
+/// read whole is not an answer. The card scrolls with the page, so every line is in its room.
+pub fn card_content(state: &State, overlay: &Overlay, width: usize) -> Content {
+    let mut content = Content::default();
+    let question = printable(&overlay.item.question);
+    content
+        .lines
+        .extend(lines_of(&question, width, Ink::Strong));
+    content.question = (0, content.lines.len());
+    if overlay.phase == Phase::Gone {
+        content
+            .lines
+            .extend(lines_of(&gone_options(overlay), width, Ink::Quiet));
+    } else {
+        content.rows = replies(state, overlay, width, &mut content.lines);
+    }
+    if let Some(ask) = grant_confirm_text(state, overlay) {
+        let start = content.lines.len();
+        content.lines.extend(lines_of(&ask, width, Ink::Word));
+        content.confirm = Some((start, content.lines.len()));
+    }
+    if let Some(rerun) = overlay.rerun.as_deref() {
+        content
+            .lines
+            .extend(lines_of(&format!("Re-run: {rerun}"), width, Ink::Word));
+    }
+    if let Some((line, ink)) = card_status(state, overlay) {
+        content.lines.extend(lines_of(&line, width, ink));
+    }
+    if overlay.phase == Phase::Typing || !overlay.buffer.is_empty() {
+        let (value, _) = answer_value(&overlay.buffer, overlay.caret, width);
+        content.lines.push(ContentLine::one(value, Ink::Word));
+    }
+    content.room = content.lines.len();
+    content
+}
+
+/// The word a card says once its item is no longer open: `Expired` when its time ran out, and
+/// `Answered elsewhere` when another answer closed it.
+pub fn card_gone_words(state: &State, overlay: &Overlay) -> &'static str {
+    let listed = state
+        .inbox
+        .rows
+        .iter()
+        .find(|item| item.id == overlay.item_id)
+        .map(|item| item.state.clone());
+    let ran_out = parse_utc(&overlay.item.expires_at).is_some_and(|until| until <= state.now);
+    // A listed answer says who closed it; an item that left the list unanswered after its time
+    // ran out expired.
+    match listed.unwrap_or_else(|| overlay.item.state.clone()) {
+        ItemState::Expired => "Expired",
+        ItemState::Answered => "Answered elsewhere",
+        _ if ran_out => "Expired",
+        _ => "Answered elsewhere",
+    }
+}
+
+/// The card's status line and its ink: what the next `Enter` does, what is armed, or why the card
+/// takes no answer.
+fn card_status(state: &State, overlay: &Overlay) -> Option<(String, Ink)> {
+    if grant_confirm_text(state, overlay).is_some() {
+        return Some((
+            format!("Enter confirms {SEPARATOR} Esc back {SEPARATOR} nothing is written yet"),
+            Ink::Quiet,
+        ));
+    }
+    let armed = state.overlay_view.armed.as_ref() == Some(&overlay.item_id);
+    let bot = crate::state::bot_name_with_id(state, &overlay.item.bot_id);
+    let label = |index: usize| {
+        crate::state::list_rows(overlay)
+            .get(index)
+            .map(|row| crate::state::row_label(overlay, *row, &bot, state.now, state.local_offset))
+    };
+    let line = match &overlay.phase {
+        Phase::Idle | Phase::Refused(_) if armed => {
+            let what = state
+                .overlay_view
+                .cursor
+                .and_then(label)
+                .unwrap_or_default();
+            (
+                format!("armed: {what} {SEPARATOR} Enter sends it {SEPARATOR} Esc takes it back"),
+                Ink::Strong,
+            )
+        }
+        Phase::Typing if armed => (
+            format!("armed: your answer {SEPARATOR} Enter sends it {SEPARATOR} Esc takes it back"),
+            Ink::Strong,
+        ),
+        Phase::Typing => (
+            format!("typing {SEPARATOR} Enter arms your answer"),
+            Ink::Quiet,
+        ),
+        Phase::Idle => {
+            let next = state
+                .overlay_view
+                .cursor
+                .or_else(|| crate::state::default_row(overlay));
+            match next.and_then(label) {
+                Some(what) => (format!("Enter arms {what}"), Ink::Quiet),
+                None => (
+                    format!(
+                        "1-{} picks a reply {SEPARATOR} Enter sends it",
+                        crate::state::list_rows(overlay).len()
+                    ),
+                    Ink::Quiet,
+                ),
+            }
+        }
+        Phase::Sending => ("sending\u{2026}  keys locked".to_string(), Ink::Quiet),
+        Phase::Refused(line) => (printable(line.lines().next().unwrap_or("")), Ink::Failed),
+        Phase::Gone => (
+            format!(
+                "{} {SEPARATOR} Esc leaves the card",
+                card_gone_words(state, overlay)
+            ),
+            Ink::Quiet,
+        ),
+    };
+    Some(line)
 }
 
 /// Lays out the prompt's content for the state's current size.

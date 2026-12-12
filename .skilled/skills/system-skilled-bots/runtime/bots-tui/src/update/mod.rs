@@ -495,6 +495,11 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
         };
         return on_shell_action(state, move_row);
     }
+    // A prompt on the page's card answers inside the transcript, so the wheel scrolls the page.
+    if state.overlay.is_some() && state.overlay_view.on_card {
+        chat::scroll_lines(state, up);
+        return Vec::new();
+    }
     if state.overlay.is_some() {
         return on_overlay_action(state, step);
     }
@@ -1052,7 +1057,10 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         | Action::Pick(_)
         | Action::PickRow
         | Action::GrantConfirm
-        | Action::GrantBack => on_overlay_action(state, action),
+        | Action::GrantBack
+        | Action::Arm
+        | Action::SendArmed
+        | Action::Disarm => on_overlay_action(state, action),
         Action::Refresh | Action::Drill | Action::DrillBack => on_drill_action(state, action),
         Action::OpenDetail => {
             // The Chat tab's fields describe the chosen bot's conversation, so with no bot chosen

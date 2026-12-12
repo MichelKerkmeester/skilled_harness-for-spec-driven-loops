@@ -55,9 +55,9 @@ use crate::style::metrics::{
 };
 
 pub use attention::{
-    baseline_seen, bot_working, bots_by_attention, failed_draft, failed_runs, next_needs_you,
-    note_seen, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen, unseen_count,
-    waiting_items, working_row, QUIET_MS,
+    baseline_seen, bot_working, bots_by_attention, failed_draft, failed_runs, next_card,
+    next_needs_you, note_seen, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen,
+    unseen_count, waiting_items, waiting_walk, working_row, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
@@ -92,7 +92,8 @@ pub use messages::{
 };
 
 pub use overlay::{
-    grant_expiry, list_rows, row_label, ListRow, Overlay, OverlayView, Phase, GRANT_HOURS,
+    default_row, grant_expiry, list_rows, row_label, ListRow, Overlay, OverlayView, Phase, Receipt,
+    GRANT_HOURS,
 };
 
 pub use palette::{
@@ -269,6 +270,8 @@ pub struct State {
     pub overlay: Option<Overlay>,
     /// The prompt's cursor, reset each time a prompt opens or closes.
     pub overlay_view: OverlayView,
+    /// The line the last answer given on a card left on its bot's page.
+    pub receipt: Option<Receipt>,
     /// The command menu, when open.
     pub palette: Option<Palette>,
     /// The help panel, absent while it is closed.
@@ -406,6 +409,7 @@ impl Default for State {
             timelines: Default::default(),
             overlay: Default::default(),
             overlay_view: Default::default(),
+            receipt: None,
             palette: Default::default(),
             help: Default::default(),
             health: None,

@@ -18,7 +18,7 @@ use crate::components::empty_state::{note_line, CHAT_ERROR_NOTE};
 use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
 use crate::components::pane_title::chat_title;
 use crate::components::picker_row::{chat_picker_lines, chat_picker_row_title, picker_window};
-use crate::components::question_card::card_line;
+use crate::components::question_card::{card_line, receipt_line};
 use crate::components::schedule_line::{schedule_line, unread_line};
 use crate::components::scroll_marker;
 use crate::components::timeline_event::{day_line, event_line};
@@ -30,7 +30,8 @@ use crate::layout::chat::{
     chat_ask_item, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
     chat_search_line, chat_top_rows, chat_transcript_rows, chat_window, chat_window_rows,
-    file_list_window, rename_line, viewer_lines, viewer_max, viewer_rows, viewer_width, ChatLine,
+    file_list_window, page_holds_card, page_receipt, rename_line, viewer_lines, viewer_max,
+    viewer_rows, viewer_width, ChatLine,
 };
 use crate::layout::pane::{geometry, PaneKind};
 use crate::state::{
@@ -86,7 +87,7 @@ fn chat_line(
             None => Line::from(""),
         },
         ChatLine::StaleNote => note_line(look, STALE_NOTE, width),
-        ChatLine::Day(_) | ChatLine::Event(_) | ChatLine::Card(..) => {
+        ChatLine::Day(_) | ChatLine::Event(_) | ChatLine::Card(..) | ChatLine::Receipt => {
             timeline_line(state, look, items, line, &bot.0, width).unwrap_or_default()
         }
         ChatLine::Blank => Line::from(""),
@@ -116,8 +117,8 @@ pub fn top_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>>
     lines
 }
 
-/// One timeline line the transcript does not draw itself: a day line, a run or a line of a
-/// question card, absent for every other line.
+/// One timeline line the transcript does not draw itself: a day line, a run, a line of a
+/// question card or the receipt a card answer left, absent for every other line.
 pub fn timeline_line(
     state: &State,
     look: &Look,
@@ -136,6 +137,9 @@ pub fn timeline_line(
             PageItem::Card(card) => Some(card_line(state, look, bot, card, *row, width)),
             _ => None,
         },
+        ChatLine::Receipt => {
+            page_receipt(state).map(|receipt| receipt_line(state, look, receipt, width))
+        }
         _ => None,
     }
 }
@@ -272,6 +276,11 @@ pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
 fn welcome_form(state: &State) -> Option<Form> {
     let bot = state.chat_view.bot.as_ref()?;
     if state.chat_view.mode == ChatMode::Picking {
+        return None;
+    }
+    // A question the cursor is on is the page's business while its other reads are still out or
+    // failed, so the card draws in place of the block that would say so.
+    if page_holds_card(state) {
         return None;
     }
     // A held composer takes no line, so an empty conversation gives the refusal's step instead of

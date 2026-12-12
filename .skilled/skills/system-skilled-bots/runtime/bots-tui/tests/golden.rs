@@ -1359,6 +1359,56 @@ fn bot_page_runs_unavailable(cols: u16, rows: u16) -> State {
     state
 }
 
+/// The hello page with its question and a second bot's waiting, after the next-waiting key put
+/// the cursor on hello's card and the first Enter armed `Approve once`.
+fn bot_page_card_armed(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_timeline(cols, rows);
+    let ask = |id: &str, bot: &str, question: &str, at: &str, options: &[&str]| InboxItem {
+        id: ItemId(id.to_string()),
+        bot_id: bot.to_string(),
+        question: question.to_string(),
+        state: ItemState::Open,
+        at: at.to_string(),
+        options: options.iter().map(|option| option.to_string()).collect(),
+        expires_at: "2026-11-26T21:12:04.000Z".to_string(),
+        ..InboxItem::default()
+    };
+    state.inbox.rows = vec![
+        ask(
+            "20261125T211204Z-7c1e9a40",
+            "hello",
+            "Ship the release?",
+            "2026-11-25T21:12:04.000Z",
+            &[],
+        ),
+        ask(
+            "20261125T210504Z-3f9d2b11",
+            "digest",
+            "Which channel?",
+            "2026-11-25T21:05:04.000Z",
+            &["email", "chat"],
+        ),
+    ];
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    update(&mut state, Msg::Key(Key::Enter));
+    state
+}
+
+/// The same page after the second Enter sent the approval and it landed: the receipt names the
+/// next bot that waits, and the page keeps showing hello.
+fn bot_page_receipt(cols: u16, rows: u16) -> State {
+    let mut state = bot_page_card_armed(cols, rows);
+    update(&mut state, Msg::Key(Key::Enter));
+    on_answered(
+        &mut state,
+        ItemId("20261125T211204Z-7c1e9a40".to_string()),
+        "approve".to_string(),
+        Scope::Once,
+        Ok(bots_tui::state::AnswerOk { warning: None }),
+    );
+    state
+}
+
 /// The chat the mockups draw at their main size: a send at work under the transcript, the next
 /// line typed in the input and the checkout on `main`, so the frame shows every part the chat
 /// draws at once.
@@ -2868,6 +2918,8 @@ fn chat_state_entries() -> Vec<Entry> {
             BOT_PAGE,
             bot_page_runs_unavailable,
         ),
+        state_entry("bot page: the card armed", BOT_PAGE, bot_page_card_armed),
+        state_entry("bot page: the receipt", BOT_PAGE, bot_page_receipt),
         state_entry(
             "chat: the transcript viewer",
             &[

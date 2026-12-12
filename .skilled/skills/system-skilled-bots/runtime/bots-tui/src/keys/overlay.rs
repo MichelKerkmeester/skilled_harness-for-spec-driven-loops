@@ -121,6 +121,46 @@ pub const OVERLAY_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Enter),
+        when: &[
+            When::OnCard,
+            When::NotArmed,
+            When::NotGone,
+            When::NotSending,
+            When::NotConfirming,
+        ],
+        action: Action::Arm,
+        label: "Enter arm",
+        description:
+            "Arm the answer under the cursor, or Approve once; nothing is sent until a second Enter",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Enter),
+        when: &[
+            When::OnCard,
+            When::Armed,
+            When::NotGone,
+            When::NotSending,
+            When::NotConfirming,
+        ],
+        action: Action::SendArmed,
+        label: "Enter send armed",
+        description: "Send the answer the first Enter armed",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[When::OnCard, When::Armed, When::NotConfirming],
+        action: Action::Disarm,
+        label: "Esc disarm",
+        description: "Take back the armed answer; nothing is sent",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Overlay,
         key: KeyMatch::Printable,
         when: &[When::Typing],
         action: Action::TypeChar(' '),
@@ -131,7 +171,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Enter),
-        when: &[When::Typing],
+        when: &[When::Typing, When::NotOnCard],
         action: Action::SendText,
         label: "Enter send",
         description: "Send the draft to the bot",
@@ -149,7 +189,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Esc),
-        when: &[When::NotConfirming],
+        when: &[When::NotConfirming, When::NotArmed],
         action: Action::Close,
         label: "Esc close",
         description: "Close the open panel or prompt",
@@ -267,6 +307,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Enter),
         when: &[
+            When::NotOnCard,
             When::NotTyping,
             When::NotGone,
             When::NotSending,

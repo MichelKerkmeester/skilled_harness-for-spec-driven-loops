@@ -13,7 +13,8 @@ use crate::ids::{BotId, ItemId};
 use super::overlay::overlay_on_answered;
 use super::reads::refresh;
 use crate::state::{
-    AnswerError, AnswerOk, AnsweredRow, Effect, Outcome, Scope, Source, State, StatusLine, Verb,
+    AnswerError, AnswerOk, AnsweredRow, Effect, Outcome, Receipt, Scope, Source, State, StatusLine,
+    Verb,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -77,7 +78,49 @@ pub fn on_answered(
             });
         }
     }
+    if outcome.is_ok() {
+        leave_receipt(state, &id, &text, scope);
+    }
     overlay_on_answered(state, &id, &outcome);
+}
+
+/// Leaves the receipt line on the bot's page when the answer that landed was given on its card:
+/// the decision in words and the next question that waits on the operator.
+///
+/// The page keeps showing the bot that was answered, so the bots column's selection follows it to
+/// the group its new state puts it in rather than jumping to the next bot.
+fn leave_receipt(state: &mut State, id: &ItemId, text: &str, scope: Scope) {
+    let Some(open) = state.overlay.as_ref() else {
+        return;
+    };
+    if !state.overlay_view.on_card || &open.item_id != id {
+        return;
+    }
+    let words = match scope {
+        Scope::Deny => "Denied".to_string(),
+        Scope::Always(hours) => format!("Approved for {hours}h"),
+        Scope::Once if text == "approve" => "Approved once".to_string(),
+        Scope::Once if open.options.iter().any(|option| option == text) => {
+            format!("Sent \"{text}\"")
+        }
+        Scope::Once => "Sent your answer".to_string(),
+    };
+    let bot = open.item.bot_id.clone();
+    let next = crate::state::next_card(state, Some(id)).and_then(|next| {
+        state
+            .inbox
+            .rows
+            .iter()
+            .find(|item| item.id == next)
+            .map(|item| (item.bot_id.clone(), item.question.clone()))
+    });
+    state.receipt = Some(Receipt {
+        bot,
+        item_id: id.clone(),
+        words,
+        denied: scope == Scope::Deny,
+        next,
+    });
 }
 
 /// Sends one operator verb on one bot and marks it pending, so its reply can be matched to it.
