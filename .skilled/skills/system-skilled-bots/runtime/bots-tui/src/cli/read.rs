@@ -20,7 +20,7 @@ use super::argv::{verb, Program};
 use super::child::{read_output, Stop};
 use super::{
     check_version_for, exit_line, first_line, no_payload_for, parse_conversations, parse_payload,
-    parse_transcript, parse_transcript_as,
+    parse_timeline, parse_transcript, parse_transcript_as,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -334,5 +334,24 @@ pub fn chat_list(program: &Program, bot: &BotId, cancel: &AtomicBool) -> Result<
         "chat",
         cancel,
         |stdout| parse_conversations(bot, stdout),
+    )
+}
+
+/// Reads one bot's timeline on the read worker, under the read deadline. Open questions and
+/// expired ones come with it; answered ones stay out, as the page draws only what still waits.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start. A read that passes its deadline or sees
+/// the quit flag set fails, and so does a child that exits non-zero or prints a timeline
+/// that does not parse or names another bot.
+pub fn show(program: &Program, bot: &BotId, cancel: &AtomicBool) -> Result<Read, ReadError> {
+    read_call(
+        program,
+        program.show_argv(bot, false),
+        "show --json",
+        "show",
+        cancel,
+        |stdout| parse_timeline(bot, stdout),
     )
 }

@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline"
-    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_at: "2026-12-12T21:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion Met with its observed evidence"
+    next_safe_action: "Merge after 002, then build 004-inline-answer"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-003"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 003-bot-page-timeline
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given `hello` with turns, runs and an open approval, When its page draws, Then the schedule line is first and the newest entry sits above the composer | `cargo test --locked --test chat -- timeline_order` | Unmet | - |
-| AC-002 | REQ-002 | Given a chat-origin question, When the page draws, Then one card draws | `cargo test --locked --test chat -- card_once` | Unmet | - |
-| AC-003 | REQ-003 | Given the chat suite, When it runs, Then every send test passes | `cargo test --locked --test chat` prints 0 failed | Unmet | - |
-| AC-004 | REQ-004 | Given the sheet, When the band inks are compared, Then they differ | `cargo test --locked --lib sheet -- bands_differ` | Unmet | - |
-| AC-005 | REQ-005 | Given a failed run read, When the page draws, Then a muted `runs unavailable` line shows and the turns stay | `cargo test --locked --test chat -- runs_unavailable` | Unmet | - |
-| AC-006 | REQ-006 | Given the new components, When the architecture scan runs, Then no glyph or colour sits outside the sheet | `cargo test --locked --test architecture` prints 0 failed; CHK-022 prints 0 | Unmet | - |
+| AC-001 | REQ-001 | Given `hello` with turns, runs and an open approval, When its page draws, Then the schedule line is first and the newest entry sits above the composer | `cargo test --locked --test chat -- timeline_order`: 3 passed, 0 failed | Met | - |
+| AC-002 | REQ-002 | Given a chat-origin question, When the page draws, Then one card draws | `cargo test --locked --test chat -- card_once`: 2 passed, 0 failed, the parked-message fold included | Met | - |
+| AC-003 | REQ-003 | Given the chat suite, When it runs, Then every send test passes | `cargo test --locked --test chat`: 225 passed, 0 failed; no send test's assertion changed | Met | - |
+| AC-004 | REQ-004 | Given the sheet, When the band inks are compared, Then they differ | `cargo test --locked --lib bands_differ`: 1 passed; it failed with the band set to the selection fill | Met | - |
+| AC-005 | REQ-005 | Given a failed run read, When the page draws, Then a muted `runs unavailable` line shows and the turns stay | `cargo test --locked --test chat -- runs_unavailable`: 2 passed, 0 failed | Met | - |
+| AC-006 | REQ-006 | Given the new components, When the architecture scan runs, Then no glyph or colour sits outside the sheet | `cargo test --locked --test architecture`: 6 passed, 0 failed; the new frames add no spinner frame (CHK-022 evidence) | Met | - |
 
 ### Status values
 
@@ -81,7 +81,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is met with the evidence in its row, observed on 2026-12-12 from the phase's final state.
 <!-- /ANCHOR:closure -->

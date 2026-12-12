@@ -293,7 +293,7 @@ pub fn entries() -> Vec<Entry> {
         // error role above the input.
         entry("pane_frame", "open chat", 80, 22, |frame, area, look| {
             let state = chat_support::frame_state("Chat, failed with its reason", 80, 24);
-            let (body, composer) = bots_tui::screens::chat::chat_pane(&state, look, area);
+            let (body, composer) = bots_tui::screens::bot_page::chat_pane(&state, look, area);
             paint_open(frame, area, look, body, composer, false, true);
         }),
         entry("pane_title", "plain", 48, 1, |frame, area, look| {

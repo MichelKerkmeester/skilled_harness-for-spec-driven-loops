@@ -11,10 +11,12 @@ use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
 use bots_tui::ids::{BotId, Surface, Tab};
-use bots_tui::model::{parse_utc, InboxItem, InboxPayload, StatusPayload, Transcript};
+use bots_tui::model::{
+    parse_utc, InboxItem, InboxPayload, StatusPayload, TimelinePayload, Transcript,
+};
 use bots_tui::screens;
 use bots_tui::state::{
-    ChatMode, ChatSending, FailKind, Payload, Read, ReadError, Size, Source, State, StatusLine,
+    ChatMode, ChatSending, FailKind, Msg, Payload, Read, ReadError, Size, Source, State, StatusLine,
 };
 use bots_tui::update::reads::on_fetched;
 use bots_tui::Options;
@@ -131,6 +133,34 @@ pub fn base(cols: u16, rows: u16) -> State {
     land(&mut state, Surface::Inbox, Payload::Inbox(inbox_items()));
     state.chat_view.bot = Some(hello());
     state
+}
+
+/// One timeline fixture as the `show` read prints it.
+pub fn timeline(name: &str) -> TimelinePayload {
+    parse_fixture(name)
+}
+
+/// Lands one bot's timeline as the newest `show` read's reply, or fails that read with a line.
+pub fn land_show(state: &mut State, outcome: Result<TimelinePayload, &str>) {
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    let outcome = outcome
+        .map(|payload| Read {
+            payload: Payload::Timeline(payload),
+            warning: None,
+        })
+        .map_err(|line| ReadError {
+            kind: FailKind::Exit(1),
+            line: line.to_string(),
+        });
+    bots_tui::update::update(
+        state,
+        Msg::Shown {
+            bot: hello(),
+            generation,
+            outcome,
+        },
+    );
 }
 
 /// Lands one transcript fixture on the chat surface.

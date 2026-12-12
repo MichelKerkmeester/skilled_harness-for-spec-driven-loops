@@ -9,8 +9,9 @@
 pub mod activity;
 /// The body band, which picks the pane of the active tab.
 pub mod body;
-/// The chat tab's pane.
-pub mod chat;
+/// The selected bot's page: the schedule line, one timeline of turns, runs and questions, and
+/// the composer, drawn in the chat tab's place.
+pub mod bot_page;
 /// The inbox tab's pane.
 pub mod inbox;
 /// The routines tab's pane.
@@ -133,7 +134,7 @@ fn draw_search_marks(frame: &mut Frame, state: &State, look: &Look) {
     let needle: Vec<char> = search.query.to_lowercase().chars().collect();
     let area = crate::layout::frame::body_rect(state);
     let role = look.role(|roles| roles.row_selected);
-    for (y, kind) in crate::screens::chat::transcript_rows(state, look, area) {
+    for (y, kind) in crate::screens::bot_page::transcript_rows(state, look, area) {
         if kind.is_none() {
             continue;
         }
@@ -337,7 +338,7 @@ fn draw_viewer(frame: &mut Frame, body: Rect, footer: Rect, state: &State, look:
         body.height,
     );
     frame.render_widget(
-        Paragraph::new(crate::screens::chat::viewer_body(state, look)),
+        Paragraph::new(crate::screens::bot_page::viewer_body(state, look)),
         inner,
     );
     frame.render_widget(Clear, footer);

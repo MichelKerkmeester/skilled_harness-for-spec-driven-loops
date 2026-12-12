@@ -1,0 +1,188 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Bot Page Timeline Tests
+// ───────────────────────────────────────────────────────────────────
+
+//! The bot page as one timeline: the schedule line first, the turns, runs and questions in time
+//! order with the newest just above the composer, one card per open question, and a source that
+//! did not read marked rather than blanked.
+
+// ───────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ───────────────────────────────────────────────────────────────────
+
+use bots_tui::state::State;
+
+use crate::support::{self, draw_frame, land_chat, land_show, timeline};
+
+// ───────────────────────────────────────────────────────────────────
+// 2. HELPERS
+// ───────────────────────────────────────────────────────────────────
+
+/// The hello bot's page at one size: the transcript fixture and its timeline landed.
+fn page(cols: u16, rows: u16) -> State {
+    let mut state = support::base(cols, rows);
+    land_chat(&mut state, "chat-transcript.json");
+    land_show(&mut state, Ok(timeline("show-hello.json")));
+    state
+}
+
+/// The part of a frame row the page draws: what stands right of the bots column's divider.
+fn on_page(row: &str) -> &str {
+    row.split_once('│').map_or(row, |(_, page)| page)
+}
+
+/// The row of the frame whose page part holds the text, the first one from the top.
+fn row_of(frame: &[String], text: &str) -> Option<usize> {
+    frame.iter().position(|row| on_page(row).contains(text))
+}
+
+/// How many rows of the frame hold the text on the page.
+fn rows_with(frame: &[String], text: &str) -> usize {
+    frame
+        .iter()
+        .filter(|row| on_page(row).contains(text))
+        .count()
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 3. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The schedule line stands first, the older day's run above the day line, the turns and runs in
+/// time order and the open question's card newest, just above the composer.
+#[test]
+fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
+    let frame = draw_frame(&page(120, 36), 120, 36);
+    let drawn = frame.join("\n");
+    let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
+    let failed = row_of(&frame, "run failed").unwrap_or_else(|| panic!("{drawn}"));
+    let today = row_of(&frame, " Today ").unwrap_or_else(|| panic!("{drawn}"));
+    let asked = row_of(&frame, "what changed on main").unwrap_or_else(|| panic!("{drawn}"));
+    let working = row_of(&frame, "run working").unwrap_or_else(|| panic!("{drawn}"));
+    let card = row_of(&frame, "hello asks").unwrap_or_else(|| panic!("{drawn}"));
+    let composer = row_of(&frame, "── hello ──").unwrap_or_else(|| panic!("{drawn}"));
+    assert!(
+        schedule < failed && failed < today && today < asked && asked < working,
+        "{drawn}"
+    );
+    assert!(working < card && card < composer, "{drawn}");
+    // Nothing of the conversation stands between the card's last line and the composer's rule.
+    let answers = row_of(&frame, "approve once").unwrap_or_else(|| panic!("{drawn}"));
+    assert!(
+        frame[answers + 1..composer]
+            .iter()
+            .all(|row| on_page(row).trim().is_empty()),
+        "{drawn}"
+    );
+}
+
+/// The reply and the run that wrote it share a run id, so that run draws no line of its own.
+#[test]
+fn timeline_order_folds_the_run_into_its_reply() {
+    let frame = draw_frame(&page(120, 36), 120, 36);
+    assert_eq!(rows_with(&frame, "run done"), 0, "{}", frame.join("\n"));
+    assert_eq!(rows_with(&frame, "Three merges"), 1);
+}
+
+/// The open question draws once, as its card: the row above the composer that names the same
+/// question stays away while the page draws the card.
+#[test]
+fn card_once_draws_the_open_question_one_time() {
+    let frame = draw_frame(&page(120, 36), 120, 36);
+    let drawn = frame.join("\n");
+    assert_eq!(rows_with(&frame, "Ship the release?"), 1, "{drawn}");
+    assert_eq!(rows_with(&frame, "hello asks"), 1, "{drawn}");
+    assert!(drawn.contains("expires in 23h"), "{drawn}");
+    assert!(drawn.contains("approve once · deny"), "{drawn}");
+}
+
+/// A question the chat parked is stored twice, as the parked message and as the item; the page
+/// draws it once, as the card.
+#[test]
+fn card_once_folds_the_parked_message() {
+    let mut state = support::base(120, 36);
+    land_chat(&mut state, "chat-parked.json");
+    let transcript = support::transcript("chat-parked.json");
+    let parked = transcript
+        .messages
+        .iter()
+        .find(|message| message.text.starts_with("needs you: "))
+        .expect("the parked fixture holds a parked reply");
+    let id = parked
+        .text
+        .rsplit_once("(item ")
+        .and_then(|(_, rest)| rest.strip_suffix(')'))
+        .expect("the parked reply names its item")
+        .to_string();
+    let mut shown = timeline("show-hello.json");
+    for entry in &mut shown.entries {
+        if let bots_tui::model::TimelineEntry::Item(item) = entry {
+            item.id = bots_tui::ids::ItemId(id.clone());
+            item.at = parked.at.clone();
+        }
+    }
+    land_show(&mut state, Ok(shown));
+    let frame = draw_frame(&state, 120, 36);
+    let drawn = frame.join("\n");
+    assert_eq!(rows_with(&frame, "needs you:"), 0, "{drawn}");
+    assert_eq!(rows_with(&frame, "hello asks"), 1, "{drawn}");
+}
+
+/// A failed run read leaves a muted line under the schedule and keeps every turn on the page.
+#[test]
+fn runs_unavailable_marks_the_page_and_keeps_the_turns() {
+    let mut state = support::base(120, 36);
+    land_chat(&mut state, "chat-transcript.json");
+    let mut shown = timeline("show-hello.json");
+    shown.runs = "error".to_string();
+    shown
+        .entries
+        .retain(|entry| !matches!(entry, bots_tui::model::TimelineEntry::Run(_)));
+    land_show(&mut state, Ok(shown));
+    let frame = draw_frame(&state, 120, 36);
+    let drawn = frame.join("\n");
+    let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
+    assert_eq!(
+        row_of(&frame, "runs unavailable"),
+        Some(schedule + 1),
+        "{drawn}"
+    );
+    assert!(drawn.contains("what changed on main"), "{drawn}");
+    assert!(drawn.contains("Two threads wait on you"), "{drawn}");
+}
+
+/// A read that fails after a good one keeps the page and marks it stale; a first read that fails
+/// names the failure where the timeline would draw.
+#[test]
+fn runs_unavailable_keeps_a_stale_page_and_names_a_first_failure() {
+    let mut state = page(120, 36);
+    land_show(&mut state, Err("bots-ui: show timed out after 10s"));
+    let frame = draw_frame(&state, 120, 36);
+    let drawn = frame.join("\n");
+    let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
+    assert!(frame[schedule].trim_end().ends_with("stale"), "{drawn}");
+    assert!(drawn.contains("hello asks"), "{drawn}");
+
+    let mut first = support::base(120, 36);
+    land_chat(&mut first, "chat-transcript.json");
+    land_show(&mut first, Err("bots-ui: show timed out after 10s"));
+    let drawn = draw_frame(&first, 120, 36).join("\n");
+    assert!(
+        drawn.contains("timeline unavailable: bots-ui: show timed out after 10s"),
+        "{drawn}"
+    );
+    assert!(drawn.contains("what changed on main"), "{drawn}");
+}
+
+/// A bot with no turn yet but a run on its page draws the run, not the welcome block, under the
+/// schedule line.
+#[test]
+fn timeline_order_draws_runs_on_a_page_with_no_turn() {
+    let mut state = support::base(120, 36);
+    land_chat(&mut state, "chat-empty.json");
+    land_show(&mut state, Ok(timeline("show-hello.json")));
+    let drawn = draw_frame(&state, 120, 36).join("\n");
+    assert!(drawn.contains("run failed"), "{drawn}");
+    assert!(drawn.contains("run working"), "{drawn}");
+    assert!(drawn.contains("every day at 09:00"), "{drawn}");
+}

@@ -70,6 +70,13 @@ pub enum Job {
         /// The bot the list belongs to.
         bot: BotId,
     },
+    /// One read of a bot's timeline.
+    Show {
+        /// The bot whose timeline to read.
+        bot: BotId,
+        /// The generation the read is issued at.
+        generation: u64,
+    },
     /// One rename of a conversation, a write like the answer.
     Rename {
         /// The bot the conversation belongs to.
@@ -178,6 +185,10 @@ impl Worker {
             },
             Effect::ChatSendTo { .. } => return,
             Effect::ListConversations { bot } => Job::Conversations { bot: bot.clone() },
+            Effect::FetchShow { bot, generation } => Job::Show {
+                bot: bot.clone(),
+                generation: *generation,
+            },
             Effect::RenameConversation {
                 bot,
                 conversation,
@@ -397,6 +408,14 @@ fn run_job(program: &Program, tx: &Sender<Msg>, shutting_down: &Arc<AtomicBool>,
             let outcome = cli::chat_list(program, &bot, shutting_down.as_ref());
             let _ = tx.send(Msg::ConversationsListed { bot, outcome });
         }
+        Job::Show { bot, generation } => {
+            let outcome = cli::show(program, &bot, shutting_down.as_ref());
+            let _ = tx.send(Msg::Shown {
+                bot,
+                generation,
+                outcome,
+            });
+        }
         Job::Rename {
             bot,
             conversation,
@@ -440,6 +459,7 @@ fn abandon(program: &Program, queue: VecDeque<Job>) {
             | Job::FetchRefresh { .. }
             | Job::FetchConversation { .. }
             | Job::Conversations { .. }
+            | Job::Show { .. }
             | Job::Rename { .. } => {}
         }
     }

@@ -136,6 +136,15 @@ const CHAT_HEIGHTS: &[(u16, u16, Mode)] = &[
     (80, 17, Mode::Color),
 ];
 
+/// The sizes the bot page's timeline is drawn at: the mockup's main size, the common terminal and
+/// that terminal's ASCII and mono frames, so the glyphs' stand-ins and the inkless page are seen.
+const BOT_PAGE: &[(u16, u16, Mode)] = &[
+    (120, 36, Mode::Color),
+    (80, 24, Mode::Color),
+    (80, 24, Mode::Ascii),
+    (80, 24, Mode::Mono),
+];
+
 /// The instant the answer panel's own tests draw against, 2026-11-25T21:14:04Z.
 const PANEL_NOW: i64 = 1_795_641_244_000;
 
@@ -1326,6 +1335,27 @@ fn chat_picker_on_bot_row(cols: u16, rows: u16) -> State {
 fn chat_state(cols: u16, rows: u16) -> State {
     let mut state = chat_support::base(cols, rows);
     chat_support::land_chat(&mut state, "chat-transcript.json");
+    state
+}
+
+/// The hello bot's page as one timeline: the transcript fixture with its timeline landed, so the
+/// schedule line, a day line, the runs and the open question's card draw among the turns.
+fn bot_page_timeline(cols: u16, rows: u16) -> State {
+    let mut state = chat_state(cols, rows);
+    chat_support::land_show(&mut state, Ok(chat_support::timeline("show-hello.json")));
+    state
+}
+
+/// The hello bot's page after its runs did not read: the muted line under the schedule and the
+/// turns kept.
+fn bot_page_runs_unavailable(cols: u16, rows: u16) -> State {
+    let mut state = chat_state(cols, rows);
+    let mut shown = chat_support::timeline("show-hello.json");
+    shown.runs = "error".to_string();
+    shown
+        .entries
+        .retain(|entry| !matches!(entry, bots_tui::model::TimelineEntry::Run(_)));
+    chat_support::land_show(&mut state, Ok(shown));
     state
 }
 
@@ -2832,6 +2862,12 @@ fn chat_state_entries() -> Vec<Entry> {
             chat_picker_on_bot_row,
         ),
         state_entry("chat: the transcript fixture", CHAT_HEIGHTS, chat_state),
+        state_entry("bot page: the timeline", BOT_PAGE, bot_page_timeline),
+        state_entry(
+            "bot page: runs unavailable",
+            BOT_PAGE,
+            bot_page_runs_unavailable,
+        ),
         state_entry(
             "chat: the transcript viewer",
             &[

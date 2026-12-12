@@ -809,6 +809,22 @@ mod tests {
         );
     }
 
+    /// The picked row's band and the operator's turn band are two fills at every tier that paints
+    /// a band, so the operator's own turn never reads as the selected row.
+    #[test]
+    fn bands_differ() {
+        use crate::style::look::Surface;
+
+        for tier in [Tier::C256, Tier::Rgb] {
+            let look = Look::new(&SHEET, tier, false, false);
+            let selection = look.fill(Surface::Selection);
+            let turn = look.role(|roles| roles.turn_band).bg;
+            assert!(selection.is_some(), "the selection band fills at {tier:?}");
+            assert!(turn.is_some(), "the turn band fills at {tier:?}");
+            assert_ne!(selection, turn, "the two bands share a fill at {tier:?}");
+        }
+    }
+
     /// No dark ink names the terminal's cyan or magenta slot at sixteen colours, which the
     /// operator's palette draws as purple.
     #[test]
