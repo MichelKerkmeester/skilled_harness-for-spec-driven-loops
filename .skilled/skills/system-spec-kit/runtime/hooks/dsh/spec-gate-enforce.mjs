@@ -3,9 +3,11 @@
 // ───────────────────────────────────────────────────────────────────
 
 import {
+  bindQuestionToolAnswer,
   resolveSessionKey,
   runEnforceGate,
 } from '../lib/spec-gate/spec-gate-core.mjs';
+import { bindQuestionToolAnswers, dshQuestionAnswers } from '../lib/spec-gate/question-tool-answers.mjs';
 import { loadDshLlm } from '../../../../../hooks/shared/dsh/dsh-llm.mjs';
 
 const { env: runtimeEnv } = process;
@@ -13,6 +15,25 @@ const { env: runtimeEnv } = process;
 export const ERROR_POLICY = 'fail-closed';
 
 const GUARDED_TOOLS = new Set(['write', 'edit', 'apply_patch', 'bash']);
+const QUESTION_TOOL = 'ask_user_question';
+// A timed question that times out is answered later by a steered user message.
+const LATE_REPLY_SOURCE = 'user-question-reply';
+
+function contentText(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content.filter((item) => item?.type === 'text' && typeof item.text === 'string')
+    .map((item) => item.text).join('\n');
+}
+
+function parsedObject(text) {
+  try {
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 function filePathFrom(args) {
   for (const key of ['path', 'file_path', 'filePath']) {
@@ -40,13 +61,15 @@ function logFailure(ctx, error) {
 /**
  * Deny a write, edit, patch or bash call the shared spec gate blocks, and ask
  * before a write or edit while the gate is open and its notice is undelivered.
- * A packet the core binds on its own is announced on that call's result.
+ * A packet the core binds on its own is announced on that call's result, and
+ * an answered question-tool call binds, rebinds or skips the session when the
+ * question asks about the spec folder.
  *
  * @param {Object} ctx - dsh plugin context with `on` and `logger`.
  * @param {Object} [options] - Shared core, notice factory, environment and cwd for tests.
  */
 export function registerSpecGateEnforce(ctx, {
-  core = { resolveSessionKey, runEnforceGate },
+  core = { resolveSessionKey, runEnforceGate, bindQuestionToolAnswer },
   createNotice = makeNotice,
   env = runtimeEnv,
   cwd = process.cwd(),
@@ -86,6 +109,39 @@ export function registerSpecGateEnforce(ctx, {
       return { kind: 'deny', reason: 'Spec gate enforcement failed closed because the shared guard could not complete.' };
     }
     return next();
+  });
+
+  // The operator's choice in the question tool comes back as a tool result the
+  // classify step never sees, so it is handed to the core. Binding only
+  // observes: a failure is logged and never touches the result or the call.
+  const bindAnswers = (session, pairs) => {
+    if (pairs.length === 0 || typeof core.bindQuestionToolAnswer !== 'function') return;
+    bindQuestionToolAnswers(pairs, {
+      sessionID: core.resolveSessionKey({ sessionId: session?.id }),
+      projectDir: session?.header?.cwd ?? cwd,
+      env,
+    }, core.bindQuestionToolAnswer);
+  };
+
+  ctx.on('tools/result', (exec, result) => {
+    if (exec?.name !== QUESTION_TOOL || result?.isError) return;
+    try {
+      bindAnswers(exec.agent?.session, dshQuestionAnswers(exec.arguments, result?.value ?? contentText(result?.content)));
+    } catch (error) {
+      logFailure(ctx, error);
+    }
+  });
+
+  ctx.on('session/event', (session, event) => {
+    const source = event?.data?.source;
+    if (event?.type !== 'user/message' || source?.kind !== LATE_REPLY_SOURCE || source.outcome !== 'answered') return;
+    try {
+      const reply = parsedObject(contentText(event.data.content));
+      if (reply?.tool !== QUESTION_TOOL) return;
+      bindAnswers(session, dshQuestionAnswers({ questions: reply.questions }, { answers: reply.answers }));
+    } catch (error) {
+      logFailure(ctx, error);
+    }
   });
 
   ctx.on('tools/post-execute', async (exec, result, next) => {

@@ -1,0 +1,1 @@
+../../../skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs

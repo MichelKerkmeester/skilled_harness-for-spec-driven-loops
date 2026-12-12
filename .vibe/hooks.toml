@@ -130,6 +130,15 @@ type = "post_tool"
 match = "ask_user_question"
 command = "node \"$(git rev-parse --show-toplevel)/.skilled/hooks/decision-capture/vibe/decision-capture-post-tool.mjs\""
 
+# Binds, rebinds or skips the spec-folder gate from an answered ask_user_question
+# call that asks about the spec folder. Silent and non-strict, so a binding failure
+# never blanks the tool result the model needs.
+[[hooks]]
+name = "spec-gate-answer"
+type = "post_tool"
+match = "ask_user_question"
+command = "node \"$(git rev-parse --show-toplevel)/.vibe/plugins/repo-guards/spec-gate-answer.mjs\""
+
 # The only session-start hook: adds the bound packet's goal slice, the session context, the
 # startup-guard warnings and the stale-dist warning as additional context, composed in one
 # entry so their order is fixed here rather than by hook registration order.

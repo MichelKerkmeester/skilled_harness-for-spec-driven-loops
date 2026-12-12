@@ -371,7 +371,7 @@ test('Gate-3 delivery flag off preserves byte-identical baseline output', () => 
   ].join('\n');
   const mutationNotice = [
     'SPEC FOLDER QUESTION - this session has no bound spec folder and a file mutation is about to run.',
-    'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. Then continue:',
+    'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. With a question tool, name the spec folder in the question and put the full path in each A to C label, so the answer binds the session. Then continue:',
     'A) Use an existing spec folder - reply with its path, e.g. specs/<track>/<NNN-name>',
     'B) Create a new spec folder for new or unrelated work - reply with its path, e.g. specs/<track>/<NNN-name> (it does not have to exist yet)',
     'C) A related folder, a phase child, a new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track - reply with its path',
@@ -3022,7 +3022,7 @@ test('new work rebinds a typed or skipped session only on a full spec path', (t)
   assert.deepEqual(bound(typed), { path: firstSpecFolderRel, source: 'prior_answer' });
 
   const moved = core.classifyIntent({
-    prompt: `new task, put it in ${secondSpecFolderRel}`, sessionID: typed, projectDir: worktreeRoot,
+    prompt: `move to ${secondSpecFolderRel}`, sessionID: typed, projectDir: worktreeRoot,
   });
   assert.deepEqual(moved, { status: 'satisfied', question: null });
   assert.deepEqual(bound(typed), { path: secondSpecFolderRel, source: 'prior_answer' });
@@ -3040,10 +3040,91 @@ test('new work rebinds a typed or skipped session only on a full spec path', (t)
   assert.equal(core.readGateState(stateDir, skipped).status, 'skipped');
   core.classifyIntent({ prompt: 'use option D', sessionID: skipped, projectDir: worktreeRoot });
   const fromSkip = core.classifyIntent({
-    prompt: `this one needs docs: ${firstSpecFolderRel}`, sessionID: skipped, projectDir: worktreeRoot,
+    prompt: `use ${firstSpecFolderRel}`, sessionID: skipped, projectDir: worktreeRoot,
   });
   assert.deepEqual(fromSkip, { status: 'satisfied', question: null });
   assert.deepEqual(bound(skipped), { path: firstSpecFolderRel, source: 'prior_answer' });
+});
+
+test('a typed rebind needs an answer-shaped turn naming one existing folder', (t) => {
+  const { worktreeRoot, firstSpecFolderRel, secondSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const bindingPath = join(stateDir, 'worktree-binding.json');
+  const bound = (sessionID) => core.readGateState(stateDir, sessionID).boundSpecFolder?.path;
+  const say = (sessionID, prompt) => core.classifyIntent({ prompt, sessionID, projectDir: worktreeRoot });
+
+  const typed = nextSessionID();
+  say(typed, 'implement the first change');
+  say(typed, `A, ${firstSpecFolderRel}`);
+  const boundAt = JSON.parse(readFileSync(bindingPath, 'utf8')).boundAtMs;
+
+  say(typed, `what is the status of ${secondSpecFolderRel} right now?`);
+  say(typed, 'that was renamed from specs/042-old-name last week');
+  say(typed, 'specs/042-old-name');
+  say(typed, `unlike ${firstSpecFolderRel}, use ${secondSpecFolderRel}`);
+  assert.equal(bound(typed), firstSpecFolderRel);
+
+  say(typed, firstSpecFolderRel);
+  assert.equal(JSON.parse(readFileSync(bindingPath, 'utf8')).boundAtMs, boundAt);
+
+  say(typed, `C) ${secondSpecFolderRel}`);
+  assert.equal(bound(typed), secondSpecFolderRel);
+  assert.equal(JSON.parse(readFileSync(bindingPath, 'utf8')).path, secondSpecFolderRel);
+
+  const flagged = nextSessionID();
+  core.writeGateStateAtomic(stateDir, flagged, {
+    status: 'satisfied', boundSpecFolder: { path: firstSpecFolderRel, source: 'flags' }, answeredAtMs: Date.now(),
+  });
+  say(flagged, secondSpecFolderRel);
+  assert.deepEqual(core.readGateState(stateDir, flagged).boundSpecFolder, { path: firstSpecFolderRel, source: 'flags' });
+});
+
+test('question-tool readers pass the header so a header-only spec topic still binds', async () => {
+  const answers = await import('../../hooks/lib/spec-gate/question-tool-answers.mjs');
+  const question = 'Where should this change live?';
+  const pairs = answers.claudeQuestionAnswers(
+    { questions: [{ header: 'Spec folder', question, options: [] }] },
+    { answers: { [question]: 'A) specs/track/001-a' } },
+  );
+  assert.deepEqual(pairs, [{ questionText: `Spec folder: ${question}`, answerText: 'A) specs/track/001-a' }]);
+});
+
+test('a question-tool answer binds, rebinds or skips only for a spec-folder question', (t) => {
+  const { worktreeRoot, firstSpecFolderRel, secondSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const bindingPath = join(stateDir, 'worktree-binding.json');
+  const question = 'Which spec folder should this change live in?';
+  const answerTool = (sessionID, answerText, questionText = question, env = {}) => core.bindQuestionToolAnswer({
+    questionText, answerText, sessionID, projectDir: worktreeRoot, env,
+  });
+
+  const session = nextSessionID();
+  core.classifyIntent({ prompt: 'implement the first change', sessionID: session, projectDir: worktreeRoot });
+  assert.equal(answerTool(session, `A) ${firstSpecFolderRel} (Recommended)`, 'Which logo color?').reason, 'not_spec_question');
+  assert.equal(core.readGateState(stateDir, session).status, 'open');
+
+  const opened = answerTool(session, `A) ${firstSpecFolderRel} (Recommended)`);
+  assert.equal(opened.accepted, true);
+  assert.deepEqual(core.readGateState(stateDir, session).boundSpecFolder, { path: firstSpecFolderRel, source: 'prior_answer' });
+  assert.equal(JSON.parse(readFileSync(bindingPath, 'utf8')).path, firstSpecFolderRel);
+
+  assert.equal(answerTool(session, `${firstSpecFolderRel} or ${secondSpecFolderRel}`).reason, 'ambiguous_path');
+  const moved = answerTool(session, `C) ${secondSpecFolderRel}`);
+  assert.equal(moved.accepted, true);
+  assert.equal(core.readGateState(stateDir, session).boundSpecFolder.path, secondSpecFolderRel);
+  assert.equal(JSON.parse(readFileSync(bindingPath, 'utf8')).path, secondSpecFolderRel);
+
+  assert.equal(answerTool(session, 'Defer for now').reason, 'no_path');
+  const skipped = answerTool(session, 'D) Skip');
+  assert.deepEqual([skipped.accepted, skipped.status], [true, 'skipped']);
+  assert.equal(answerTool(session, `B) ${firstSpecFolderRel}`).status, 'satisfied');
+
+  const flagged = nextSessionID();
+  core.writeGateStateAtomic(stateDir, flagged, {
+    status: 'satisfied', boundSpecFolder: { path: firstSpecFolderRel, source: 'flags' }, answeredAtMs: Date.now(),
+  });
+  assert.equal(answerTool(flagged, secondSpecFolderRel).reason, 'flag_bound');
+  assert.equal(answerTool(nextSessionID(), firstSpecFolderRel, question, { [core.CHILD_SESSION_ENV]: '1' }).reason, 'child_session');
 });
 
 test('worktree path answers rebind while skip leaves the shared binding unchanged', (t) => {

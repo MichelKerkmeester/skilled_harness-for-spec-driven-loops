@@ -443,6 +443,10 @@ AGENTS.md §6 exempts only "a trivial fix of a few characters in one file", so a
 | Q014 | Record the new-work fix in packet 002 | The regression comes from this packet's Gate 3 rewrite and ADR-001 | None | `tasks.md` |
 | Q015 | A rebind in a linked worktree rewrites the shared binding: the latest answer wins for new sessions | The most recent answer is the best default, and new sessions announce it with say otherwise; running sessions keep their own binding | None | REQ-009 |
 | Q011 | Recorded automatically: Yes, sync it (Recommended) | The private `~/.claude/CLAUDE.md` should carry the same shortened Gate 3 text as AGENTS.md; it was already byte-identical after the merge, so no copy was needed | None | `implementation-summary.md` |
+| Q018 | Wire question-tool answers into the spec gate on every runtime with a question tool | Answers given through a question tool never reached the prompt hook, so neither the first answer nor a re-ask could bind | None | REQ-010 |
+| Q019 | Make the question-tool fix in a new numbered worktree, merged locally after a clean re-review | Same isolation as the earlier rounds | None | `tasks.md` |
+| Q016 | Recorded automatically: go for 1  but hwat if multiple sessions work on same branch at same time | The automatic capture of the answer recorded by hand as Q012; its concurrency question led to Q015 | None | REQ-009 |
+| Q017 | Recorded automatically: Yes, latest answer wins (Recommended) | The automatic capture of the answer recorded by hand as Q015; same decision | None | REQ-009 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -536,6 +540,45 @@ No, leave it
 Answer:
 ```text
 Yes, sync it (Recommended)
+```
+
+### Q016
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01HLXDv8mftLyxiTAQb6qD9h:0 -->
+
+Question:
+```text
+Restore re-asking when new work starts mid-session: change the AGENTS.md wording so the agent asks once when you start work outside the bound packet (and mirror it in ~/.claude/CLAUDE.md), and let the hook rebind any session to a later full spec-path answer (with tests). Go ahead?
+```
+
+Options:
+```text
+Wording + hook rebind (Recommended)
+Wording only
+Leave as is
+```
+
+Answer:
+```text
+go for 1  but hwat if multiple sessions work on same branch at same time
+```
+
+### Q017
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01DRqtRWjGt2jzYghWmoXRFp:1 -->
+
+Question:
+```text
+When a session in a linked worktree rebinds to a new packet, should it also rewrite the worktree's shared binding that later new sessions inherit?
+```
+
+Options:
+```text
+Yes, latest answer wins (Recommended)
+No, session only
+```
+
+Answer:
+```text
+Yes, latest answer wins (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

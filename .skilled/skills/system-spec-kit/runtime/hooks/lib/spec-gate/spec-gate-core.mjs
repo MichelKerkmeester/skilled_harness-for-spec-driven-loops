@@ -182,7 +182,7 @@ export function boundNotice(path, reason) {
 // that cannot remember a delivery still stops asking after the first answer.
 export const GATE_3_MUTATION_NOTICE = [
   'SPEC FOLDER QUESTION - this session has no bound spec folder and a file mutation is about to run.',
-  'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. Then continue:',
+  'Ask the operator once where this change should live. Recommend one option first and say why, never a neutral menu. With a question tool, name the spec folder in the question and put the full path in each A to C label, so the answer binds the session. Then continue:',
   `A) ${GATE_3_CHOICE_EXISTING} - reply with its path, e.g. specs/<track>/<NNN-name>`,
   `B) ${GATE_3_CHOICE_NEW} - reply with its path, e.g. specs/<track>/<NNN-name> (it does not have to exist yet)`,
   'C) A related folder, a phase child, a new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track - reply with its path',
@@ -540,6 +540,84 @@ export function bindGate3Answer(request = {}) {
     return wrote
       ? { accepted: true, status: 'satisfied', resolvedPath: binding.resolvedAbsolutePath, reason: null }
       : reject('state_write_failed', 'open');
+  } catch (_) {
+    return reject('internal');
+  }
+}
+
+// Matches a question that asks where work should be documented, so that an
+// answer to any other question is never read as a spec-folder choice.
+const SPEC_QUESTION_TEXT_REGEX = /\bspec[- ]?folder\b|\bpacket\b/i;
+const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:D\b[).:,-]?|skip\b)/i;
+
+/**
+ * Bind, rebind or skip a session from the answer a question tool returned
+ * (AskUserQuestion and its equivalents). Those answers come back as tool
+ * results, never as a user prompt, so the prompt hook cannot see them.
+ *
+ * Accepted only when the question itself asks about the spec folder. An answer
+ * carrying exactly one spec path binds it, the same way a typed answer to an
+ * open gate does, and a D or skip answer records a skip. Works on an open,
+ * satisfied or skipped gate, so the re-ask for new work mid-session moves the
+ * session; a folder the operator set by flag is never moved.
+ *
+ * @param {{ questionText?: string, answerText?: string, sessionID?: string,
+ *   projectDir?: string, env?: object }} request
+ * @returns {{ accepted: boolean, status: string|null, resolvedPath: string|null, reason: string|null }}
+ */
+export function bindQuestionToolAnswer(request = {}) {
+  const reject = (reason, status = null) => ({ accepted: false, status, resolvedPath: null, reason });
+  try {
+    const safe = request && typeof request === 'object' ? request : {};
+    const environment = gate3Environment(safe.env);
+    if (gate3EmissionBlocked(environment)) return reject('disabled');
+    if (isChildSession(environment)) return reject('child_session');
+    const questionText = typeof safe.questionText === 'string' ? safe.questionText : '';
+    const answerText = typeof safe.answerText === 'string' ? safe.answerText.trim() : '';
+    if (!answerText) return reject('no_answer');
+    if (!SPEC_QUESTION_TEXT_REGEX.test(questionText)) return reject('not_spec_question');
+
+    const projectDir = safe.projectDir || process.cwd();
+    const { stateDir } = resolveGuardPaths(projectDir);
+    const state = readGateState(stateDir, safe.sessionID);
+    if (!['open', 'satisfied', 'skipped'].includes(state.status)) {
+      return reject('gate_not_answerable', state.status ?? null);
+    }
+    if (state.boundSpecFolder?.source === 'flags') return reject('flag_bound', state.status);
+
+    const paths = [...new Set((answerText.match(SPEC_PATH_GLOBAL_REGEX) || [])
+      .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')))];
+    if (paths.length > 1) return reject('ambiguous_path', state.status);
+    if (paths.length === 0) {
+      if (!QUESTION_TOOL_SKIP_REGEX.test(answerText)) return reject('no_path', state.status);
+      const wrote = writeGateStateAtomic(stateDir, safe.sessionID, { status: 'skipped', answeredAtMs: Date.now() });
+      return wrote
+        ? { accepted: true, status: 'skipped', resolvedPath: null, reason: null }
+        : reject('state_write_failed', state.status);
+    }
+
+    const candidatePath = paths[0];
+    const binding = acceptPriorAnswerBinding(candidatePath, projectDir);
+    if (!binding.accepted) return reject('binding_rejected', state.status);
+    const answeredAtMs = Date.now();
+    const wrote = writeGateStateAtomic(stateDir, safe.sessionID, {
+      status: 'satisfied',
+      boundSpecFolder: { path: candidatePath, source: 'prior_answer' },
+      validatedResolvedPath: binding.resolvedAbsolutePath,
+      answeredAtMs,
+    });
+    if (wrote) {
+      writeWorktreeBindingIfLinked(
+        stateDir,
+        projectDir,
+        { path: candidatePath, source: 'prior_answer' },
+        binding.resolvedAbsolutePath,
+        answeredAtMs,
+      );
+    }
+    return wrote
+      ? { accepted: true, status: 'satisfied', resolvedPath: binding.resolvedAbsolutePath, reason: null }
+      : reject('state_write_failed', state.status);
   } catch (_) {
     return reject('internal');
   }
@@ -1315,6 +1393,37 @@ export function isAnswerAttempt(promptText) {
  * @param {boolean} [isOpen=true] - true for an open gate or a rebindable state
  * @returns {null | { type: 'skip' } | { type: 'binding', path: string }}
 */
+// A typed rebind of a bound session must look like an answer, not like a
+// sentence that happens to cite a packet: one spec path, plus at most a menu
+// letter and a few lead-in words ("A, specs/x", "use specs/x", "move to specs/x").
+const TYPED_REBIND_MAX_EXTRA_WORDS = 3;
+const SPEC_PATH_GLOBAL_REGEX = new RegExp(SPEC_PATH_REGEX.source, 'g');
+
+function extractTypedRebindPath(promptText) {
+  const text = typeof promptText === 'string' ? promptText.trim() : '';
+  if (!text) return null;
+  const paths = [...new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || [])
+    .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')))];
+  if (paths.length !== 1) return null;
+  const rest = text.replace(SPEC_PATH_GLOBAL_REGEX, ' ')
+    .replace(/^\s*[a-dA-D](?=[,.:)\s]|$)[,.:)]?/, ' ')
+    .split(/\s+/)
+    .filter((word) => /[a-z0-9]/i.test(word));
+  return rest.length <= TYPED_REBIND_MAX_EXTRA_WORDS ? paths[0] : null;
+}
+
+function specFolderExists(candidatePath, workspaceRoot) {
+  try {
+    const validation = validateSpecFolderBinding(
+      { path: candidatePath, source: 'prior_answer' },
+      { workspaceRoot },
+    );
+    return Boolean(validation.valid && validation.resolvedAbsolutePath);
+  } catch (_) {
+    return false;
+  }
+}
+
 export function answerParse(promptText, isOpen = true) {
   if (!isOpen) return null;
   const text = typeof promptText === 'string' ? promptText.trim() : '';
@@ -2024,13 +2133,19 @@ export function classifyIntent(request) {
     const canRebind = state.status === 'satisfied'
       && (boundSpecFolder?.source === 'worktree_binding' || boundSpecFolder?.source === 'detected');
     let answer = answerParse(prompt, state.status === 'open' || canRebind);
-    // New work can start mid-session, and the agent then asks again. Its
-    // answer has to move the session, whatever bound it first, or the record
-    // stays on the old packet. Only a full spec path counts here: a letter or
-    // a skip word in an ordinary follow-up must never move a bound session.
-    if (!answer && (state.status === 'satisfied' || state.status === 'skipped')) {
-      const pathMatch = SPEC_PATH_REGEX.exec(typeof prompt === 'string' ? prompt : '');
-      if (pathMatch) answer = { type: 'binding', path: pathMatch[0].replace(TRAILING_PUNCTUATION_REGEX, '') };
+    // New work can start mid-session, and the agent then asks again. A typed
+    // reply has to move the session, whatever bound it first, or the record
+    // stays on the old packet. Only a short answer-shaped turn naming one
+    // existing folder counts, so a path mentioned in passing ("see specs/x")
+    // never moves a bound session; a folder the operator set by flag never
+    // moves at all.
+    if (!answer && boundSpecFolder?.source !== 'flags'
+      && (state.status === 'satisfied' || state.status === 'skipped')) {
+      const typedPath = extractTypedRebindPath(prompt);
+      if (typedPath && typedPath !== boundSpecFolder?.path
+        && specFolderExists(typedPath, dir)) {
+        answer = { type: 'binding', path: typedPath };
+      }
     }
     if (answer?.type === 'skip') {
       writeGateStateAtomic(stateDir, sessionID, { status: 'skipped', answeredAtMs: Date.now() });

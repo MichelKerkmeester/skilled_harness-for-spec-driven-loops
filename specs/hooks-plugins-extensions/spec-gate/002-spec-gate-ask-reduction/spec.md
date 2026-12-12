@@ -129,6 +129,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-006 | After an auto-bind or a worktree binding, a user turn naming a different spec-folder path rebinds to it, and a skip answer records a skip, both in the session and, for a path, in the worktree binding. After a typed answer or a skip, only a full spec path rebinds, so an ordinary follow-up never moves a bound session. |
+| REQ-010 | An answer the operator gives through a runtime's question tool binds, rebinds or skips the session when the question asks about the spec folder, on every runtime whose question-tool result a hook can observe. A typed rebind of a bound session needs an answer-shaped turn naming one existing folder, so a path cited in passing never moves it, and a folder set by flag never moves. |
 | REQ-009 | When new work starts mid-session outside the bound packet's scope, the model asks once more and routes the reply with the same A/B/C/D guidance, and the reply rebinds the session and, in a linked worktree, the shared binding. A quiet turn on the same work still never asks. |
 | REQ-007 | `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` sets the trivial limit, `0` turns the trivial skip off, and the README documents it with the worktree binding and the detection behavior. |
 | REQ-008 | The system-spec-kit `SKILL.md` no longer tells the model to ask A/B/C/D on every file modification, and points at the hook-owned asking instead. |
