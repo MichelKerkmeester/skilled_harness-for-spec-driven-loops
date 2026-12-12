@@ -17,7 +17,8 @@
       "whatsapp throughput codes",
       "offline send classification plan",
       "offline send classification tasks",
-      "offline send classification goal"
+      "offline send classification goal",
+      "offline send classification implementation summary"
     ],
     "key_topics": [
       "offline",
@@ -34,12 +35,16 @@
       "codes"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "implementation-summary.md",
+      "runtime/lib/README.md",
+      "scratch/tls-probe.mjs",
+      "lib/README.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
     ],
@@ -69,6 +74,24 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "tls-probe.mjs",
+        "kind": "file",
+        "path": "scratch/tls-probe.mjs",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -82,6 +105,12 @@
       },
       {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Review",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -106,12 +135,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Telegram",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -169,43 +192,27 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Telegram, Slack and WhatsApp keep only the message of a thrown fetch and mark every transport error `sentBeforeError: true`, so a refused connection or a failed DNS lookup becomes `unknown`, which nothing retries",
     "created_at": "2026-12-12T19:16:21Z",
-    "last_save_at": "2026-12-12T19:37:22.043Z",
+    "last_save_at": "2026-12-12T21:12:41.635Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7c99c5ed1b87265faef879d009a2466c291011bcea5e84468c85c1481162e527",
+    "source_fingerprint": "sha256:2d35ed479e9a0c1eccb38747d38bcd06114ac63c14de6d3c4568a9600ac02b9d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0bccc1d4443df3c0978a7028d48e00302c7412a2a014996b14c2985dee811f4f",
+      "spec.md": "6b214102ce86ece6729eb1513e2049bef35e03744de0e299d5450e053fa0f404",
       "plan.md": "72af319ac94b7acfe156f59bc1408d41e1e71dc573f6a85072aa76623d3ccff8",
-      "tasks.md": "5f1b47f61fa916df26a5740bdfebc77826ce55c4589719aafaa64cc29d08b977"
+      "tasks.md": "29bb8df5fc8ad1b275fd05a232dc9c076a6eb835686c347faa90a137dcf3261c",
+      "implementation-summary.md": "10666138a3b1e594dbc2a3c28cd80fb6fa7df0438501e69775e0f564f608d8f7"
     },
     "last_active_at": null
   }

@@ -121,6 +121,13 @@ mod tests {
         };
         assert_eq!(words(Fold::Closed), "\u{25b8} Done 4");
         assert_eq!(words(Fold::Open), "\u{25be} Done 4");
-        assert_eq!(words(Fold::Selected), "\u{276f} Done 4");
+        // Sixteen colours hold no band, so the selected heading draws in reverse video with a
+        // blank where a mark once stood.
+        assert_eq!(words(Fold::Selected), "  Done 4");
+        let selected = fold_line("Done", 4, Fold::Selected, 24, &look);
+        assert!(selected.spans[1]
+            .style
+            .add_modifier
+            .contains(ratatui::style::Modifier::REVERSED));
     }
 }

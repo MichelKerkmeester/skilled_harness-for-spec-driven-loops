@@ -69,10 +69,6 @@ pub mod sidebar;
 pub mod status_line;
 /// The marker glyph a run state draws and the colour it draws in.
 pub mod status_mark;
-/// The tab bar.
-pub mod tab_bar;
-/// The theme list docked under the pane.
-pub mod theme_list;
 /// One run on a bot's page as one line, and the line where the page's day changes.
 pub mod timeline_event;
 /// The line drawn below the size floor.

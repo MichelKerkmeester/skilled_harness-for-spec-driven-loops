@@ -33,6 +33,7 @@ import { TextDecoder } from 'node:util';
 
 import { answerItem } from './answer.js';
 import { answerFromChat } from './channel-approval.js';
+import { errorCodeOf } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
@@ -176,14 +177,6 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 /** The message of a thrown value, so a log line never prints an object. */
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-/** The code a thrown fetch error carries, read from the error itself or from its cause. */
-function errorCodeOf(error: unknown): string | null {
-  const own = asRecord(error)?.code;
-  if (typeof own === 'string') return own;
-  const cause = asRecord(asRecord(error)?.cause)?.code;
-  return typeof cause === 'string' ? cause : null;
 }
 
 // ───────────────────────────────────────────────────────────────────

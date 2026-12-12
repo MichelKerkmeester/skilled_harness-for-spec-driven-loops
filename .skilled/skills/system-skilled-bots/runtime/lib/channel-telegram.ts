@@ -31,6 +31,7 @@
 
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
+import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
@@ -130,6 +131,8 @@ export interface TelegramTransportOptions {
   log?: (line: string) => void;
   /** Defaults to TELEGRAM_API_BASE. A test passes its own. */
   apiBase?: string;
+  /** How long one send or edit waits for the provider. Defaults to SEND_TIMEOUT_MS. */
+  sendTimeoutMs?: number;
 }
 
 /** What one poll did. */
@@ -219,7 +222,7 @@ type CallResult =
   | { kind: 'ok'; status: number; body: TelegramBody }
   | { kind: 'refused'; status: number; body: TelegramBody; retryAfterMs: number | null }
   | { kind: 'unreadable'; status: number; retryAfterMs: number | null }
-  | { kind: 'transport'; message: string };
+  | { kind: 'transport'; message: string; code: string | null };
 
 /** A call that did not succeed, the only result a probe line or a send error is built from. */
 type CallFailure = Exclude<CallResult, { kind: 'ok' }>;
@@ -312,6 +315,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   const now = options.now ?? (() => new Date());
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
+  const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
 
   let running = false;
   let startedAt: string | null = null;
@@ -365,7 +369,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     try {
       response = await fetchImpl(`${apiBase}/bot${token}/${method}`, init);
     } catch (error: unknown) {
-      return { kind: 'transport', message: error instanceof Error ? error.message : String(error) };
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
 
     let text: string;
@@ -823,8 +827,10 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   /**
    * The error one failed send reports.
    *
-   * A transport error, a server error and an unreadable body each mean the
-   * provider may have taken the message, so each sets sentBeforeError. A rate
+   * A transport error, a timeout, a server error and an unreadable body each
+   * mean the provider may have taken the message, so each sets
+   * sentBeforeError. The one exception is a pre-connect failure before any
+   * chunk landed: nothing left the host, so the queue keeps the entry. A rate
    * limit is the one error worth retrying, and it carries the wait the
    * provider named. Every other refusal sets both flags false, and an earlier
    * chunk that landed makes sentBeforeError true whatever the later error is.
@@ -840,6 +846,15 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     });
 
     if (result.kind === 'transport') {
+      if (!landed && isPreConnectCode(result.code)) {
+        return {
+          kind: CHANNEL_OFFLINE,
+          message: redactToken(`Telegram ${method} could not reach ${url}: ${result.message} (${result.code})`, token),
+          unsupported: false,
+          retryable: false,
+          sentBeforeError: false,
+        };
+      }
       return {
         kind: 'transport-error',
         message: redactToken(`Telegram ${method} failed at ${url}: ${result.message}`, token),
@@ -905,11 +920,12 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       const chunks = splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES);
       const suffix = typeof intent.editSuffix === 'string' && intent.editSuffix !== '' ? `\n\n${intent.editSuffix}` : '';
       const text = fitUtf8Head(chunks[chunks.length - 1], suffix, TELEGRAM_CHUNK_BYTES);
-      const result = await call('editMessageText', token, {
-        chat_id: intent.conversationId,
-        message_id: Number(target),
-        text,
-      });
+      const result = await call(
+        'editMessageText',
+        token,
+        { chat_id: intent.conversationId, message_id: Number(target), text },
+        AbortSignal.timeout(sendTimeoutMs),
+      );
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, false, 'editMessageText') };
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
@@ -931,7 +947,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         };
       }
 
-      const result = await call('sendMessage', token, payload);
+      const result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, platformMessageIds.length > 0) };
 
       const messageId = asRecord(result.body.result)?.message_id;

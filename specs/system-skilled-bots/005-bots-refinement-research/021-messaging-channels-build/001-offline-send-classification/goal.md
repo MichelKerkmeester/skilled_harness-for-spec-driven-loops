@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-001"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -53,9 +53,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t offline` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
-- [ ] `npx vitest run --no-coverage tests/channel-transports.vitest.ts` exits 0, including the timeout, `130429` and `socket hang up` cases.
-- [ ] `rg -n "function errorCodeOf" .skilled/skills/system-skilled-bots/runtime/lib` prints exactly one line.
+- [x] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t offline` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-transports.vitest.ts` exits 0, including the timeout, `130429` and `socket hang up` cases.
+- [x] `rg -n "function errorCodeOf" .skilled/skills/system-skilled-bots/runtime/lib` prints exactly one line.
 - [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
@@ -72,11 +72,17 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| baseline | Done | BASE `0b276ed2397`: `npx vitest run --no-coverage` 1997 passed, 3 failed (load timeouts in queue-property, race, session-resume), 2000 tests in 107 files; `npm run typecheck` exit 0 |
+| measured | Done | Re-run 2026-12-12 on `0b276ed2397`: no drift, every line number in spec.md matched |
+| tls probe | Done | `fetch failed` with cause code `DEPTH_ZERO_SELF_SIGNED_CERT` on Node v26.13.0; off the allowlist, so it stays unknown |
+| Build | Done | See implementation-summary.md |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| `lib/README.md` row | Added one module row for the new `channel-errors.ts`; the file was not in the spec's list |
+| Full suite exit | `npm run typecheck` exits 0. The full vitest run exits 1 on three load timeouts in files this phase does not touch, as the baseline on the base commit did (2010 of 2013 passed, baseline 1997 of 2000). Each timed-out file passes when run alone, so the criterion stays open on the host's load, not on this change |
+| `131056` kind | Named `pair-rate-limited` so per-chat pacing can find it by kind |
 <!-- /ANCHOR:log -->

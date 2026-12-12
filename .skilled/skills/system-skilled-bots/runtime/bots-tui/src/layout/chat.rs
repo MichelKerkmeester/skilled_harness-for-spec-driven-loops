@@ -11,11 +11,12 @@
 use unicode_width::UnicodeWidthStr;
 
 use crate::ids::{Surface, Tab};
-use crate::model::{InboxItem, ItemState, Role};
+use crate::layout::overlay::{card_content, card_width};
+use crate::model::{InboxItem, ItemEntry, ItemState, Role};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
     page_item_at, page_items, page_schedule, page_unread, utc_day, ChatFailed, ChatMode, NoticeKey,
-    PageItem, PaneState, Source, State, StatusLine,
+    Overlay, PageItem, PaneState, Source, State, StatusLine,
 };
 use crate::style::metrics::{CHAT_ASK_ROWS, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS};
 use crate::text::draft::wrap_draft;
@@ -70,9 +71,11 @@ pub enum ChatLine {
     Day(i64),
     /// The run at this index of the page's items.
     Event(usize),
-    /// One line of the question card at this index of the page's items, then which of its
-    /// `CARD_LINES` it is.
+    /// One line of the question card at this index of the page's items, then which of its lines
+    /// it is: one of `CARD_LINES` at rest, or of the answer flow's lines while the cursor is on it.
     Card(usize, usize),
+    /// The receipt the last answer given on a card left on this bot's page.
+    Receipt,
     /// An empty line.
     Blank,
 }
@@ -542,14 +545,24 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
                 lines.push(ChatLine::Event(at));
                 last_was_run = true;
             }
-            PageItem::Card(_) => {
+            PageItem::Card(card) => {
                 if !lines.is_empty() {
                     lines.push(ChatLine::Blank);
                 }
-                lines.extend((0..CARD_LINES).map(|row| ChatLine::Card(at, row)));
+                let rows = card_rows(state, card, width);
+                lines.extend((0..rows).map(|row| ChatLine::Card(at, row)));
                 last_was_run = false;
             }
         }
+    }
+    // A receipt says what the last card answer decided, so a question standing on the page since
+    // takes its place rather than sit above a line about an older one.
+    let carded = items.iter().any(|item| matches!(item, PageItem::Card(_)));
+    if page_receipt(state).is_some() && !carded {
+        if !lines.is_empty() {
+            lines.push(ChatLine::Blank);
+        }
+        lines.push(ChatLine::Receipt);
     }
     if let Some(failed) = chat_failed_turn(state) {
         if !lines.is_empty() {
@@ -577,12 +590,112 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
     lines
 }
 
+/// The open prompt, while it answers on this card.
+pub fn card_overlay<'a>(state: &'a State, card: &ItemEntry) -> Option<&'a Overlay> {
+    let overlay = state.overlay.as_ref()?;
+    (state.overlay_view.on_card && overlay.item_id == card.id).then_some(overlay)
+}
+
+/// The lines one card takes on the page: the read-only `CARD_LINES` at rest, and its head over
+/// the whole answer flow while the cursor is on it.
+pub fn card_rows(state: &State, card: &ItemEntry, width: usize) -> usize {
+    match card_overlay(state, card) {
+        Some(overlay) => 1 + card_content(state, overlay, card_width(width)).lines.len(),
+        None => CARD_LINES,
+    }
+}
+
+/// Whether the open prompt answers on a card of the shown bot's page.
+pub fn page_holds_card(state: &State) -> bool {
+    let (Some(overlay), Some(bot)) = (state.overlay.as_ref(), state.chat_view.bot.as_ref()) else {
+        return false;
+    };
+    state.overlay_view.on_card && overlay.item.bot_id == bot.0
+}
+
+/// The receipt the shown bot's page draws, absent when the last card answer went to another bot.
+pub fn page_receipt(state: &State) -> Option<&crate::state::Receipt> {
+    let bot = state.chat_view.bot.as_ref()?;
+    state
+        .receipt
+        .as_ref()
+        .filter(|receipt| receipt.bot == bot.0)
+}
+
+/// The lines of the open prompt's card the transcript window draws, by their place in the card.
+/// Empty while no prompt answers on a card of the shown page, or its card is out of the window.
+pub fn card_lines_shown(state: &State) -> Vec<usize> {
+    let Some(overlay) = state.overlay.as_ref() else {
+        return Vec::new();
+    };
+    let items = page_items(state);
+    let Some(at) = items
+        .iter()
+        .position(|item| matches!(item, PageItem::Card(card) if card.id == overlay.item_id))
+    else {
+        return Vec::new();
+    };
+    chat_window(state, chat_width(state), chat_window_rows(state))
+        .iter()
+        .filter_map(|line| match line {
+            ChatLine::Card(item, row) if *item == at => Some(*row),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether the transcript window draws the open card's whole question, and the whole of the
+/// reply at `row` and of the grant's confirming question where they are asked for.
+///
+/// An answer sent to an ask the operator could not see is not an answer, so the card sends
+/// nothing while these lines are scrolled out of the window.
+pub fn card_shows(state: &State, row: Option<usize>, confirm: bool) -> bool {
+    let Some(overlay) = state.overlay.as_ref() else {
+        return false;
+    };
+    let shown = card_lines_shown(state);
+    let content = card_content(state, overlay, card_width(chat_width(state)));
+    // The card's head is its line 0, so its answer line `n` is the card's line `n + 1`.
+    let drawn = |(start, end): (usize, usize)| {
+        start < end && (start..end).all(|line| shown.contains(&(line + 1)))
+    };
+    drawn(content.question)
+        && row.is_none_or(|index| content.rows.get(index).is_some_and(|range| drawn(*range)))
+        && (!confirm || content.confirm.is_some_and(drawn))
+}
+
+/// The scroll that ends the transcript window on the open prompt's card, so the whole card the
+/// window can hold is drawn. Absent while no card of the shown page holds the prompt, or the
+/// window already draws the card's last line.
+pub fn card_scroll(state: &State) -> Option<usize> {
+    let overlay = state.overlay.as_ref()?;
+    let items = page_items(state);
+    let at = items
+        .iter()
+        .position(|item| matches!(item, PageItem::Card(card) if card.id == overlay.item_id))?;
+    let lines = chat_lines(state, chat_width(state));
+    let last = lines
+        .iter()
+        .rposition(|line| matches!(line, ChatLine::Card(item, _) if *item == at))?;
+    let ChatLine::Card(_, last_row) = lines[last] else {
+        return None;
+    };
+    // A card whose last line the window already draws needs no move.
+    if card_lines_shown(state).contains(&last_row) {
+        return None;
+    }
+    Some(lines.len().saturating_sub(last + 1))
+}
+
 /// Whether a display line opens an entry of the page: a turn's first line, a run or a card's head.
 /// A window at rest is cut only at such a line, so no entry draws without its start.
 fn opens_entry(line: &ChatLine) -> bool {
     matches!(
         line,
-        ChatLine::Text(TextLine { first: true, .. }) | ChatLine::Event(_) | ChatLine::Card(_, 0)
+        ChatLine::Text(TextLine { first: true, .. })
+            | ChatLine::Event(_)
+            | ChatLine::Card(_, 0)
+            | ChatLine::Receipt
     )
 }
 
@@ -590,7 +703,11 @@ fn opens_entry(line: &ChatLine) -> bool {
 fn entry_line(line: &ChatLine) -> bool {
     matches!(
         line,
-        ChatLine::Text(_) | ChatLine::Meta(_) | ChatLine::Event(_) | ChatLine::Card(..)
+        ChatLine::Text(_)
+            | ChatLine::Meta(_)
+            | ChatLine::Event(_)
+            | ChatLine::Card(..)
+            | ChatLine::Receipt
     )
 }
 

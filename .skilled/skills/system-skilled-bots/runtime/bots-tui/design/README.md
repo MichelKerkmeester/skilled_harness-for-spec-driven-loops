@@ -32,7 +32,7 @@ Current state:
 
 ## 3. WHERE A FRAME COMES FROM
 
-The frames come from the crate's own tests. [`write-frames.sh`](write-frames.sh) runs the frame comparisons with `BOTS_FRAMES_WRITE=1`, which rewrites both documents from the cells the screen draws, and then copies each document over its source. CI diffs each fixture against its source and fails on any difference, so the two move together.
+The frames come from the crate's own tests. [`write-frames.sh`](write-frames.sh) runs the frame comparisons with `BOTS_FRAMES_WRITE=1`, which rewrites both documents from the cells the screen draws, and then copies each document over its source. CI diffs each fixture against its source and fails on any difference, so the two move together. When more than ten frames changed, the script refuses to copy: it prints `refusing to copy` and every changed frame's name and exits non-zero, because a change that wide is a redesign to check by eye. Rerun it with `BOTS_FRAMES_ACCEPT=1` once each named frame has been reviewed.
 
 | Fixture | Source |
 |---|---|
@@ -47,7 +47,7 @@ The frames come from the crate's own tests. [`write-frames.sh`](write-frames.sh)
 |---|---|
 | `mockups.md` | One frame per screen state at 80x24 and 120x40, and the too-small screen at 30x7, in the document the screen's frame tests read. |
 | `chat-mockups.md` | The Chat tab's thirteen states at 80x24 and 120x40, the copy the chat frame tests read. |
-| `DESIGN.md` | The dark page as a style reference: every dark ink with its hex, 256 index and 16-colour word, the role each element draws in, the ruled frame's structure and how it matches Claude Code's dark theme. The light sheet keeps its own look and is not described there. |
+| `DESIGN.md` | The dark page as a style reference: every dark ink with its hex, 256 index and 16-colour word, the role each element draws in, the ruled frame's structure and how it matches Claude Code's dark theme. |
 | `write-frames.sh` | Rewrites both frame documents from what the tests draw and copies each over its source. |
 
 ---

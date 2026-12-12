@@ -9,9 +9,8 @@ use bots_tui::ids::{Surface, Tab};
 use bots_tui::state::{PaneState, Payload};
 use bots_tui::Options;
 
-/// The pane's first text row, under its top rule, which a page's title and a list's first line
-/// both take.
-const FIRST_ROW: usize = 2;
+/// The pane's first text row, under its title row, which a list's first line takes.
+const FIRST_ROW: usize = 3;
 
 /// The row the ruled dark frame draws a pane's title on, under the rule beneath the tab strip,
 /// from the 24 rows that give the title a row of its own.

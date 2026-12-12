@@ -83,27 +83,10 @@ pub struct Geometry {
 // 4. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The kind of a list tab's rows body: stacked on the ruled look, and beside the bots column or
-/// alone on the boxed one. The drawing and the keys both read it here, so neither picks a layout
-/// the other does not measure.
-pub fn list_kind(state: &State) -> PaneKind {
-    match (state.ruled(), state.sidebar()) {
-        (true, _) => PaneKind::Stacked,
-        (false, true) => PaneKind::SidebarList,
-        (false, false) => PaneKind::List,
-    }
-}
-
-/// The text rectangle inside the compact bots column: one row in from its top and bottom rules and
-/// only the side's own column in from each side, because the column is too narrow to spare a blank
-/// beside a tile.
-pub fn compact_inset(frame: Rect) -> Rect {
-    Rect::new(
-        frame.x.saturating_add(1),
-        frame.y.saturating_add(INSET_ROWS),
-        frame.width.saturating_sub(2),
-        frame.height.saturating_sub(INSET_ROWS * 2),
-    )
+/// The kind of a list tab's rows body: the list with its detail stacked under it. The drawing and
+/// the keys both read it here, so neither picks a layout the other does not measure.
+pub fn list_kind(_state: &State) -> PaneKind {
+    PaneKind::Stacked
 }
 
 /// The text rectangle inside a pane: one row under its top rule and over its bottom rule, and the

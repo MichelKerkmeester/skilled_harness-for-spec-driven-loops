@@ -217,7 +217,7 @@ mod tests {
         assert!(
             text.starts_with(&format!(
                 "{} {}{}",
-                look.glyph(|glyphs| glyphs.focus_mark),
+                look.focus_mark(),
                 look.glyph(|glyphs| glyphs.needs_you),
                 " Ship the release?"
             )),
