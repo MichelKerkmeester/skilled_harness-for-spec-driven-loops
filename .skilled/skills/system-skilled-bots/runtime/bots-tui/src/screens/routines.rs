@@ -132,11 +132,7 @@ fn routines_body(
     area: Rect,
     stale: Option<&str>,
 ) -> (Body, Vec<Option<BotId>>, usize) {
-    let kind = if state.sidebar() {
-        PaneKind::SidebarList
-    } else {
-        PaneKind::List
-    };
+    let kind = crate::layout::pane::list_kind(state);
     let g = geometry(area, kind);
     let routines = &state.routines.rows;
     let selected = state.routines_view.selected.as_ref();
@@ -422,6 +418,8 @@ mod tests {
         // The fixture instant every payload is written at, so the dock reads the ages the frames do.
         state.now = 1_795_641_244_000;
         state.routines_view.selected = Some(BotId("digest".to_string()));
+        // The dock is the boxed light frame's; the ruled frame stacks the detail instead.
+        state.launch_theme = crate::style::look::ThemeName::Light;
         let body = routines_pane(&state, &look, Rect::new(0, 0, 46, 31));
         assert_eq!(body.kind, PaneKind::List);
         assert_eq!(body.detail.len(), 4, "the dock holds four lines");

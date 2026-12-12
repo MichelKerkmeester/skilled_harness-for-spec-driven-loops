@@ -44,7 +44,9 @@ fn run_style(look: &Look, ink: Ink, body: Style, live: bool) -> Style {
             .patch(look.role(|roles| roles.row_selected))
             .patch(look.role(|roles| roles.row_picked)),
         Ink::Strong => body.patch(look.role(|roles| roles.row_selected)),
-        Ink::Quiet => look.role(|roles| roles.row_meta),
+        // A locked panel's quiet words dim with the rest of it, so no run reads as live.
+        Ink::Quiet if live => look.role(|roles| roles.row_meta),
+        Ink::Quiet => body,
         // A refused answer keeps the role the sheet holds for a panel line that was refused.
         Ink::Failed => look.role(|roles| roles.panel_refused),
     }
@@ -117,7 +119,7 @@ fn dash_line(look: &Look, width: usize, live: bool) -> Line<'static> {
 /// A panel that is open holds the keys, so only the panel's own list says where they act. The row
 /// behind it keeps the weight its selection gave it, so nothing but the mark moves.
 pub fn unmark(line: &mut Line<'static>, look: &Look) {
-    let mark = format!("{} ", look.glyph(|glyphs| glyphs.focus_mark));
+    let mark = format!("{} ", look.focus_mark());
     let Some(first) = line.spans.first_mut() else {
         return;
     };
@@ -579,7 +581,7 @@ mod tests {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.starts_with("     \u{25cf} Ship the release?")),
+                .any(|row| row.starts_with("     ? Ship the release?")),
             "{drawn:?}"
         );
         assert!(
@@ -592,7 +594,7 @@ mod tests {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.starts_with("   \u{276f} \u{25cf} Ship the release?")),
+                .any(|row| row.starts_with("   \u{276f} ? Ship the release?")),
             "{drawn:?}"
         );
     }
@@ -656,10 +658,20 @@ mod tests {
         for y in panel.y..panel.bottom() {
             for x in panel.x..panel.right() {
                 let cell = &buffer[(x, y)];
-                if cell.symbol() == " " {
+                // A blank and a rule's cell carry no word, so none has a key to dim.
+                let rules = [
+                    look.glyph(|glyphs| glyphs.dash),
+                    look.glyph(|glyphs| glyphs.rule),
+                ];
+                if cell.symbol() == " " || rules.contains(&cell.symbol()) {
                     continue;
                 }
-                assert_eq!(cell.fg, dim, "the cell at {x},{y} is not dim");
+                assert_eq!(
+                    cell.fg,
+                    dim,
+                    "the cell at {x},{y} {:?} is not dim",
+                    cell.symbol()
+                );
             }
         }
     }

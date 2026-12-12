@@ -15,7 +15,7 @@ use bots_tui::Options;
 
 /// The Activity pane at 80x24 with every fixture group landed and the first row selected.
 fn landed(cols: u16, rows: u16) -> bots_tui::state::State {
-    let mut state = base(cols, rows, Tab::Activity);
+    let mut state = light(base(cols, rows, Tab::Activity));
     land(&mut state, Payload::Inbox(inbox_fixture()));
     land(&mut state, Payload::Activity(activity_fixture()));
     state

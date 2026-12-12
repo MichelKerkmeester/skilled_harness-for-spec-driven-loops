@@ -85,11 +85,7 @@ fn name_line(look: &Look, routine: &Routine, selected: bool, width: usize) -> Li
     } else {
         row
     };
-    let focus = if selected {
-        look.glyph(|glyphs| glyphs.focus_mark)
-    } else {
-        " "
-    };
+    let focus = if selected { look.focus_mark() } else { " " };
     let state = last_run_state(routine);
     let start = routine_start(routine);
     let start_width = UnicodeWidthStr::width(start.as_str());

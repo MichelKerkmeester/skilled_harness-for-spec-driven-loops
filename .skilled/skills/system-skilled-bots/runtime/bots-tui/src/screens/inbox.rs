@@ -306,11 +306,7 @@ fn inbox_body(
     header: Header,
     filter: &str,
 ) -> (Body, Vec<Option<ItemId>>, usize) {
-    let kind = if state.sidebar() {
-        PaneKind::SidebarList
-    } else {
-        PaneKind::List
-    };
+    let kind = crate::layout::pane::list_kind(state);
     let g = geometry(area, kind);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let meta = look.role(|roles| roles.row_meta);
@@ -579,6 +575,8 @@ mod tests {
         // The fixture instant every payload is written at, so the dock reads the ages the frames do.
         state.now = 1_795_641_244_000;
         state.inbox_view.selected = Some(crate::ids::ItemId("item".to_string()));
+        // The dock is the boxed light frame's; the ruled frame stacks the detail instead.
+        state.launch_theme = crate::style::look::ThemeName::Light;
         let body = inbox_pane(&state, &look, Rect::new(0, 0, 46, 31));
         assert_eq!(body.kind, PaneKind::List);
         assert_eq!(body.detail.len(), 4, "the dock holds four lines");
@@ -608,6 +606,7 @@ mod tests {
         // The fixture instant every payload is written at, so the dock reads the ages the frames do.
         state.now = 1_795_641_244_000;
         state.inbox_view.selected = Some(crate::ids::ItemId("item".to_string()));
+        state.launch_theme = crate::style::look::ThemeName::Light;
         let body = inbox_pane(&state, &look, Rect::new(0, 0, 46, 31));
         assert_eq!(body.detail.len(), 4, "an expired dock keeps four lines");
         assert_eq!(words(&body.detail[0]), "archive  Expired");

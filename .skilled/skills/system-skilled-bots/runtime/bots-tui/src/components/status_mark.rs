@@ -91,9 +91,9 @@ mod tests {
         assert_eq!(marker(&RunState::Working, &ascii), "*");
         assert_eq!(marker(&RunState::Done, &unicode), "\u{2713}");
         assert_eq!(marker(&RunState::Done, &ascii), "+");
-        assert_eq!(marker(&RunState::Failed, &unicode), "\u{2717}");
+        assert_eq!(marker(&RunState::Failed, &unicode), "\u{25cf}");
         assert_eq!(marker(&RunState::Failed, &ascii), "x");
-        assert_eq!(marker(&RunState::NeedsYou, &unicode), "\u{25cf}");
+        assert_eq!(marker(&RunState::NeedsYou, &unicode), "?");
         assert_eq!(marker(&RunState::NeedsYou, &ascii), "!");
         assert_eq!(marker(&RunState::Stopped, &unicode), "\u{2298}");
         assert_eq!(marker(&RunState::Stopped, &ascii), "-");
@@ -103,7 +103,7 @@ mod tests {
         assert_eq!(marker(&RunState::Recurring, &ascii), "r");
         assert_eq!(
             marker(&RunState::Unknown("some-new-state".to_string()), &unicode),
-            "?"
+            "\u{25c7}"
         );
         assert_eq!(
             marker(&RunState::Unknown("some-new-state".to_string()), &ascii),

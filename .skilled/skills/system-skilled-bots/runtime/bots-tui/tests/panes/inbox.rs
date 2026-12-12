@@ -37,7 +37,8 @@ const DETAIL: u16 = 66;
 /// padding.
 const LIST_WIDTH: usize = 44;
 
-/// Draws the pane body at one size and returns the buffer it wrote.
+/// Draws the pane body at one size and returns the buffer it wrote. The cases here read the boxed
+/// light frame's columns, so they draw from a light state with the boxed options.
 fn draw_buffer(state: &State, cols: u16, rows: u16, opts: Options) -> Buffer {
     let mut terminal =
         Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
@@ -104,7 +105,7 @@ fn inbox_rows_match_the_frame() {
 /// right end.
 #[test]
 fn inbox_groups_draw_below_their_caption_in_order() {
-    let mut state = base(100, 30, Tab::Inbox);
+    let mut state = light(base(100, 30, Tab::Inbox));
     land(
         &mut state,
         Payload::Inbox(vec![
@@ -172,10 +173,14 @@ fn inbox_groups_draw_below_their_caption_in_order() {
 /// An expired row draws dimmed with no mark and its detail offers no answer key.
 #[test]
 fn expired_item_draws_dimmed_without_answer_key() {
-    let mut state = frame_state("Shell, Inbox tab, open and expired items", 120, 40);
+    let mut state = light(frame_state(
+        "Shell, Inbox tab, open and expired items",
+        120,
+        40,
+    ));
     update(&mut state, Msg::Key(Key::Down));
     update(&mut state, Msg::Key(Key::Down));
-    let buffer = draw_buffer(&state, 120, 40, Options::default());
+    let buffer = draw_buffer(&state, 120, 40, boxed());
 
     // The expired item is the last one, so its question stands under the expired heading.
     assert_eq!(buffer[(MARK, 10)].symbol(), " ");
@@ -201,8 +206,8 @@ fn expired_item_draws_dimmed_without_answer_key() {
 #[test]
 fn answered_row_draws_its_outcome_word() {
     assert_body("Inbox, answered row");
-    let state = frame_state("Inbox, answered row", 120, 40);
-    let buffer = draw_buffer(&state, 120, 40, Options::default());
+    let state = light(frame_state("Inbox, answered row", 120, 40));
+    let buffer = draw_buffer(&state, 120, 40, boxed());
 
     // A row that cannot be answered draws two blank columns in place of its mark, so the row's
     // weight and its place under the closed heading say what its state word used to.
@@ -229,7 +234,7 @@ fn answered_row_draws_its_outcome_word() {
 /// A state word this build does not know draws under the closed heading, dimmed, with no mark.
 #[test]
 fn unknown_state_draws_dimmed_without_answer_key() {
-    let mut state = base(120, 40, Tab::Inbox);
+    let mut state = light(base(120, 40, Tab::Inbox));
     land(
         &mut state,
         Payload::Inbox(vec![InboxItem {
@@ -242,7 +247,7 @@ fn unknown_state_draws_dimmed_without_answer_key() {
             ..InboxItem::default()
         }]),
     );
-    let buffer = draw_buffer(&state, 120, 40, Options::default());
+    let buffer = draw_buffer(&state, 120, 40, boxed());
 
     assert_eq!(buffer[(MARK, 3)].symbol(), " ");
     let row = row_text(&buffer, 3, 120);

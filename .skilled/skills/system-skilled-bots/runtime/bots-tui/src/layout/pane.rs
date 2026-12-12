@@ -11,6 +11,8 @@
 use ratatui::layout::Rect;
 
 use crate::layout::frame::PANE_GAP;
+use crate::state::State;
+pub use crate::style::metrics::stack_rows;
 use crate::style::metrics::{DETAIL_FROM, DOCK_FROM_ROWS, DOCK_ROWS, SIDEBAR_LIST};
 
 // ───────────────────────────────────────────────────────────────────
@@ -49,6 +51,10 @@ pub enum PaneKind {
     SidebarList,
     /// A body that holds no rows beside the bots column.
     SidebarPage,
+    /// The rows body of a list tab on the ruled look, which takes the whole region beside the
+    /// bots column and draws the selected row's detail under the list, below a thin rule, once
+    /// the body has the rows for both.
+    Stacked,
 }
 
 /// Where one body's panes, list window and detail text sit inside the main region.
@@ -76,6 +82,17 @@ pub struct Geometry {
 // ───────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
+
+/// The kind of a list tab's rows body: stacked on the ruled look, and beside the bots column or
+/// alone on the boxed one. The drawing and the keys both read it here, so neither picks a layout
+/// the other does not measure.
+pub fn list_kind(state: &State) -> PaneKind {
+    match (state.ruled(), state.sidebar()) {
+        (true, _) => PaneKind::Stacked,
+        (false, true) => PaneKind::SidebarList,
+        (false, false) => PaneKind::List,
+    }
+}
 
 /// The text rectangle inside the compact bots column: one row in from its top and bottom rules and
 /// only the side's own column in from each side, because the column is too narrow to spare a blank
@@ -118,6 +135,9 @@ pub fn inset(frame: Rect) -> Rect {
 /// A list body too narrow for the detail pane and tall enough to spare the bottom rows docks four
 /// lines of the same detail inside its own pane instead.
 pub fn geometry(area: Rect, kind: PaneKind) -> Geometry {
+    if kind == PaneKind::Stacked {
+        return stacked(area);
+    }
     let split = match kind {
         PaneKind::SidebarList => Some(SIDEBAR_LIST.saturating_add(INSET_COLUMNS * 2)),
         PaneKind::List if area.width >= DETAIL_FROM => {
@@ -176,6 +196,44 @@ pub fn geometry(area: Rect, kind: PaneKind) -> Geometry {
                 DOCK_ROWS,
             )
         }),
+        visible: usize::from(list.height),
+        width: usize::from(list.width),
+    }
+}
+
+/// A stacked list body: the list on top, then a thin rule and the selected row's detail under
+/// it across the pane's whole width, or the list alone in a body too short for both.
+fn stacked(area: Rect) -> Geometry {
+    let inner = inset(area);
+    let taken = stack_rows(inner.height).unwrap_or(0);
+    let list = Rect::new(
+        inner.x,
+        inner.y,
+        inner.width,
+        inner.height.saturating_sub(taken),
+    );
+    let (detail_frame, detail) = match taken {
+        0 => (None, None),
+        _ => {
+            let rule = list.bottom();
+            (
+                Some(Rect::new(area.x, rule, area.width, taken)),
+                Some(Rect::new(
+                    inner.x,
+                    rule.saturating_add(1),
+                    inner.width,
+                    taken - 1,
+                )),
+            )
+        }
+    };
+    Geometry {
+        frame: area,
+        detail_frame,
+        list,
+        rule: None,
+        detail,
+        dock: None,
         visible: usize::from(list.height),
         width: usize::from(list.width),
     }

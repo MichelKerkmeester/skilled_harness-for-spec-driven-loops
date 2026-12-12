@@ -18,6 +18,11 @@ pub const MIN_ROWS: u16 = 8;
 /// logic to work out the body rows.
 pub const CHROME_ROWS: u16 = 2;
 
+/// The frame rows from which a ruled look gives each pane a title row under the rule beneath the
+/// tab strip, rather than setting the title on that rule. Read by the frame and by the key logic,
+/// so both count the row it takes.
+pub const TITLE_ROW_FROM_ROWS: u16 = 24;
+
 /// The page columns at each side of the body, so a pane's rule never sits on the terminal's own
 /// first or last cell, read by the frame and by the key logic that measures the main region.
 pub const BODY_MARGIN: u16 = 1;
@@ -25,6 +30,42 @@ pub const BODY_MARGIN: u16 = 1;
 /// The width from which the frame draws the bots sidebar beside the pane, read by the key logic so
 /// a key measures the pane the sidebar leaves rather than the whole terminal.
 pub const SIDEBAR_FROM: u16 = 132;
+
+/// The width from which the ruled look draws the bots column, read by the key logic beside
+/// `SIDEBAR_FROM`, which the boxed look keeps.
+pub const RULED_SIDEBAR_FROM: u16 = 100;
+
+/// The fewest columns the ruled look's bots column takes, its rule included.
+pub const RULED_SIDEBAR_MIN: u16 = 25;
+
+/// The most columns the ruled look's bots column takes, its rule included, so a wide terminal
+/// gives its columns to the list and its detail rather than to the names.
+pub const RULED_SIDEBAR_MAX: u16 = 40;
+
+/// The text rows from which a ruled list draws the selected row's detail under the list, below a
+/// thin rule, rather than the list alone.
+pub const STACK_FROM_ROWS: u16 = 14;
+
+/// The fewest rows a detail under the list takes, its rule included.
+pub const STACK_DETAIL_MIN: u16 = 7;
+
+/// The most rows a detail under the list takes, its rule included, so a tall terminal gives the
+/// rest to the list.
+pub const STACK_DETAIL_MAX: u16 = 16;
+
+/// The rows a detail under a stacked list takes, its rule included, for a list pane of `rows`
+/// text rows: two fifths of them within the detail's bounds, or none where the list would be left
+/// too few rows to read. The geometry and the key logic both read it here.
+pub fn stack_rows(rows: u16) -> Option<u16> {
+    (rows >= STACK_FROM_ROWS).then(|| (rows * 2 / 5).clamp(STACK_DETAIL_MIN, STACK_DETAIL_MAX))
+}
+
+/// Whether a frame of `rows` rows in a ruled look gives each pane a title row of its own, under a
+/// rule of the frame's own beneath the tab strip. A shorter frame keeps the title on that rule, so
+/// a short terminal loses no row of its list.
+pub fn titles_rows(ruled: bool, rows: u16) -> bool {
+    ruled && rows >= TITLE_ROW_FROM_ROWS
+}
 
 /// The columns the bots column's pane takes at the body's left edge, its rule included, read by
 /// the body split so the column of bots and the panes beside it stay aligned.

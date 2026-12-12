@@ -126,6 +126,7 @@ impl<'t, B: Backend> App<'t, B> {
             select: opts.select,
             colour_off: opts.mono,
             launch_theme: opts.theme,
+            light_page: opts.ground.polarity == crate::style::look::Polarity::Light,
             // The screen opens on Chat with the composer focused, and the checkout names its own
             // identity, so it is read before the program moves on.
             ..crate::state::start_state(Some(program.repo.to_string_lossy().into_owned()))

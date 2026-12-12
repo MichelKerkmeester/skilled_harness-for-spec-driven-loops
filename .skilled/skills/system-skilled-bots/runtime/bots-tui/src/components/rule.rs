@@ -151,10 +151,27 @@ fn draw_ruled(frame: &mut Frame, area: Rect, title: &Line<'static>, focused: boo
     let bottom = area.y.saturating_add(area.height - 1);
     frame
         .buffer_mut()
-        .set_line(area.x, area.y, &line, area.width);
+        .set_line(area.x, bottom, &line, area.width);
+    // A titled frame keeps its one rule under the tab strip, so the pane's top row is its title
+    // alone: bold text for the pane that holds the keys and secondary for every other pane.
+    if look.titles_rows() {
+        let caption = caption_line(
+            usize::from(area.width.saturating_sub(4)),
+            title,
+            focused,
+            look,
+        );
+        frame.buffer_mut().set_line(
+            area.x.saturating_add(2),
+            area.y,
+            &caption,
+            area.width.saturating_sub(4),
+        );
+        return;
+    }
     frame
         .buffer_mut()
-        .set_line(area.x, bottom, &line, area.width);
+        .set_line(area.x, area.y, &line, area.width);
     // The title starts in the pane's text column, two in from its edge, as a boxed title would
     // after its corner and one rule cell.
     title_on_rule(

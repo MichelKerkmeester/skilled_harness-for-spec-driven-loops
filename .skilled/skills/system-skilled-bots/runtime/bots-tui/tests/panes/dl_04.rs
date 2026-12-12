@@ -31,9 +31,9 @@ fn shell(cols: u16, rows: u16, opts: &Options) -> (State, Buffer) {
     (state, buffer)
 }
 
-/// Every column of the top row but the light page's active tab chip, and every column of the key
-/// row, draws no fill at truecolor, at the 256-colour table, on a light page and in mono. The
-/// light page's chip keeps its fill, and the dark page marks the active tab with no chip at all.
+/// Every column of the top row but the active tab's chip, and every column of the key row, draws no
+/// fill at truecolor, at the 256-colour table, on a light page and in mono. The light page's chip
+/// and the dark page's pill keep their fill wherever colour draws.
 #[test]
 fn dl_04_top_bar_and_key_row_draw_no_band() {
     let light = Ground {
@@ -55,12 +55,15 @@ fn dl_04_top_bar_and_key_row_draw_no_band() {
                 ..Options::default()
             };
             let (state, cells) = shell(cols, rows, &opts);
-            let (start, end) = tab_bar::row(&state, cols).active;
+            // The row is read from the state the frame lays out from, told the theme it draws.
+            let theme = bots_tui::screens::drawn_theme(&state, &opts);
+            let laid = bots_tui::screens::aligned(&state, &theme);
+            let (start, end) = tab_bar::row(&laid, cols).active;
             let chip = start..end;
             for x in 0..cols {
                 let top = cells[(x, 0)].bg;
                 match chip.contains(&x) {
-                    true if !mono && ground.polarity == Polarity::Light => {
+                    true if !mono => {
                         assert_ne!(top, Color::Reset, "{cols}x{rows} {name} chip col {x}");
                     }
                     true => {}

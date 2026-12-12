@@ -14,14 +14,13 @@ use unicode_width::UnicodeWidthStr;
 use super::common::frames;
 use bots_tui::ids::{Surface, Tab};
 use bots_tui::keys::Key;
-use bots_tui::layout::frame::{bands, split_body};
+use bots_tui::layout::frame::split_body;
 use bots_tui::model::{
     parse_utc, ActivityGroup, ActivityPayload, InboxItem, InboxPayload, Routine, RoutinesPayload,
     RunState, StatusPayload, Transcript,
 };
 use bots_tui::screens;
 use bots_tui::state::{AnswerOk, FailKind, Msg, Payload, Read, ReadError, Scope, Size, State};
-use bots_tui::style::Theme;
 use bots_tui::update::answers::on_answered;
 use bots_tui::update::reads::on_fetched;
 use bots_tui::update::update;
@@ -322,8 +321,16 @@ pub fn draw_body(state: &State, cols: u16, rows: u16, opts: Options) -> (Vec<Str
         .draw(|frame| {
             // The pane draws into the rectangle the shell gives it: the body less its margins and,
             // from the sidebar's width, the column of bots.
-            let body = split_body(bands(frame.area()).body, state.column_width()).main;
-            count = screens::body::draw(frame, body, state, &Theme::new(&opts));
+            let theme = screens::drawn_theme(state, &opts);
+            let state = &*screens::aligned(state, &theme);
+            let body = split_body(
+                bots_tui::layout::frame::bands_titled(frame.area(), state.title_row()).body,
+                state.column_width(),
+            )
+            .main;
+            let mut theme = theme;
+            theme.titled = state.title_row();
+            count = screens::body::draw(frame, body, state, &theme);
         })
         .expect("the frame draws");
     let buffer = terminal.backend().buffer();
@@ -505,4 +512,11 @@ pub fn in_second_pane(row: &str) -> String {
         }
     }
     String::new()
+}
+
+/// The state a boxed case reads: the same state told it draws the boxed light theme, so the rows
+/// and columns the keys measure are the ones the light frame draws.
+pub fn light(mut state: State) -> State {
+    state.launch_theme = bots_tui::style::look::ThemeName::Light;
+    state
 }

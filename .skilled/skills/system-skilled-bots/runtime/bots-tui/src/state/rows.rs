@@ -167,7 +167,16 @@ pub fn activity_folding(state: &State) -> bool {
     // A narrow pane tall enough to dock the selected row's detail gives the dock its rows.
     let body = state.body_rows();
     let docked = !state.detail_column() && body >= usize::from(DOCK_FROM_ROWS);
-    let room = body.saturating_sub(if docked { usize::from(DOCK_ROWS) } else { 0 });
+    let stacked = match state.ruled() {
+        true => crate::style::metrics::stack_rows(u16::try_from(body).unwrap_or(u16::MAX))
+            .map_or(0, usize::from),
+        false => 0,
+    };
+    let room = body.saturating_sub(if docked {
+        usize::from(DOCK_ROWS)
+    } else {
+        stacked
+    });
     lines + gaps > room
 }
 

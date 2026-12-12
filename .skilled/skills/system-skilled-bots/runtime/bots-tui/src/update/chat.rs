@@ -2295,11 +2295,11 @@ mod on_chat_action {
     fn window_rows_leave_room_for_the_caption_and_the_composer() {
         let mut state = state_on_chat();
         state.chat.last_ok_at = Some(0);
-        // Twenty-four terminal rows leave twenty text rows inside the pane's inset: the composer's
-        // four with its status line, the blank row above the composer and fifteen rows of
-        // transcript.
-        assert_eq!(state.body_rows(), 20);
-        assert_eq!(chat_window_rows(&state), 15);
+        // Twenty-four terminal rows leave nineteen text rows inside the pane's inset once the
+        // rule under the tab strip takes its own row: the composer's four with its status line,
+        // the blank row above the composer and fourteen rows of transcript.
+        assert_eq!(state.body_rows(), 19);
+        assert_eq!(chat_window_rows(&state), 14);
 
         // A phone in landscape leaves seven body rows, which is under the height the rules need,
         // so the composer keeps one bare row and the transcript takes the rest.
@@ -2329,15 +2329,15 @@ mod on_chat_action {
             state: ItemState::Open,
             ..InboxItem::default()
         }];
-        // Forty terminal rows leave thirty-six text rows inside the pane's inset: the composer's
-        // four with its status line, the ask's one and the blank row above the composer leave
-        // thirty for the transcript.
-        assert_eq!(state.body_rows(), 36);
-        assert_eq!(chat_window_rows(&state), 30);
+        // Forty terminal rows leave thirty-five text rows inside the pane's inset once the rule
+        // under the tab strip takes its own row: the composer's four with its status line, the
+        // ask's one and the blank row above the composer leave twenty-nine for the transcript.
+        assert_eq!(state.body_rows(), 35);
+        assert_eq!(chat_window_rows(&state), 29);
 
         // The same body with the item answered keeps the ask's row for the transcript.
         state.inbox.rows[0].state = ItemState::Answered;
-        assert_eq!(chat_window_rows(&state), 31);
+        assert_eq!(chat_window_rows(&state), 30);
     }
 
     /// The scroll stops at the lines above the window and comes back to the bottom.

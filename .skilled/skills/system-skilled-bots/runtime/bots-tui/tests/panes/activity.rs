@@ -104,7 +104,7 @@ fn activity_groups_draw_in_payload_order() {
 /// the quiet groups folded to their headings.
 #[test]
 fn activity_body_reads_the_counts_over_its_rows() {
-    let state = frame_state("Shell, Activity tab, rows", 80, 24);
+    let state = light(frame_state("Shell, Activity tab, rows", 80, 24));
     assert_eq!(state.body_rows(), 20, "80x24 leaves a body of 20 rows");
     let (drawn, _) = draw_body(&state, 80, 24, boxed());
     let expected = vec![
@@ -138,12 +138,12 @@ fn activity_body_reads_the_counts_over_its_rows() {
 /// line lands on a heading draws that line blank rather than a heading with no row under it.
 #[test]
 fn activity_blank_rows_follow_the_blocks_that_fit() {
-    let state = frame_state("Shell, Activity tab, rows", 100, 30);
+    let state = light(frame_state("Shell, Activity tab, rows", 100, 30));
     assert_eq!(state.body_rows(), 26, "100x30 leaves a body of 26 rows");
     let (drawn, _) = draw_body(&state, 100, 30, boxed());
     assert_eq!(blank_rows(&drawn, 2..=27), vec![7, 10, 14, 17, 20, 23, 27]);
 
-    let state = frame_state("Shell, Activity tab, rows", 46, 36);
+    let state = light(frame_state("Shell, Activity tab, rows", 46, 36));
     assert_eq!(state.body_rows(), 32, "46x36 leaves a body of 32 rows");
     let (drawn, _) = draw_body(&state, 46, 36, boxed());
     assert_eq!(

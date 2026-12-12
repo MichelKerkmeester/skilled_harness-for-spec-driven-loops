@@ -384,7 +384,8 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
 #[test]
 fn vr_09_folded_ask_draws_from_28_body_rows() {
     let state = chat_state_at(140, 39, fresh_transcript());
-    assert_eq!(state.body_rows(), 35, "140x39 leaves a body of 35 rows");
+    // The ruled frame gives a row to the rule under the tab strip and the pane its title row.
+    assert_eq!(state.body_rows(), 34, "140x39 leaves a body of 34 rows");
     let drawn = draw_frame(&state, 140, 39);
     assert!(
         drawn[2].contains('\u{2502}'),
@@ -402,7 +403,7 @@ fn vr_09_folded_ask_draws_from_28_body_rows() {
     );
 
     let state = chat_state_at(46, 35, fresh_transcript());
-    assert_eq!(state.body_rows(), 31, "46x35 leaves a body of 31 rows");
+    assert_eq!(state.body_rows(), 30, "46x35 leaves a body of 30 rows");
     let drawn = draw_frame(&state, 46, 35);
     for row in &drawn {
         assert!(
@@ -2561,8 +2562,21 @@ fn fg_at(buffer: &Buffer, text: &str) -> Option<Color> {
     })
 }
 
-/// A rust block draws its keyword and its string in two colours, and `Alt+H` on the Chat tab draws
-/// the same block in one colour, and a second `Alt+H` brings the colours back.
+/// Whether the cell where a text starts draws bold, on the first row that holds it.
+fn bold_at(buffer: &Buffer, text: &str) -> Option<bool> {
+    (0..buffer.area.height).find_map(|y| {
+        let row: String = (0..buffer.area.width)
+            .map(|x| buffer[(x, y)].symbol())
+            .collect();
+        let byte = row.find(text)?;
+        let x = u16::try_from(UnicodeWidthStr::width(&row[..byte])).ok()?;
+        Some(buffer[(x, y)].modifier.contains(Modifier::BOLD))
+    })
+}
+
+/// A rust block draws its keyword in the text's ink and bold and its string in a colour of its own,
+/// so the two read apart, and `Alt+H` on the Chat tab draws the same block in one plain style, and a
+/// second `Alt+H` brings the highlight back.
 #[test]
 fn tx_19_a_rust_block_draws_two_colours_and_alt_h_draws_one() {
     let mut state = reply_state(80, 24, RUST_BLOCK);
@@ -2570,7 +2584,11 @@ fn tx_19_a_rust_block_draws_two_colours_and_alt_h_draws_one() {
     let coloured = buffer_with(&state, &options);
     let keyword = fg_at(&coloured, "let greeting").expect("the keyword is drawn");
     let literal = fg_at(&coloured, "\"hello\"").expect("the string is drawn");
-    assert_ne!(keyword, Color::Reset, "the keyword takes a colour");
+    assert_eq!(
+        bold_at(&coloured, "let greeting"),
+        Some(true),
+        "the keyword takes the weight"
+    );
     assert_ne!(literal, Color::Reset, "the string takes a colour");
     assert_ne!(keyword, literal, "the keyword and the string differ");
 
@@ -2581,10 +2599,16 @@ fn tx_19_a_rust_block_draws_two_colours_and_alt_h_draws_one() {
         fg_at(&plain, "\"hello\""),
         "with highlighting off the block draws in one colour"
     );
+    assert_eq!(
+        bold_at(&plain, "let greeting"),
+        bold_at(&plain, "\"hello\""),
+        "with highlighting off the block draws in one weight"
+    );
 
     update(&mut state, Msg::Key(Key::Alt('h')));
     let again = buffer_with(&state, &options);
     assert_eq!(fg_at(&again, "let greeting"), Some(keyword));
+    assert_eq!(bold_at(&again, "let greeting"), Some(true));
 }
 
 /// `Alt+H` binds on the Chat tab only, and a block tagged with a language the tokenizer does not
@@ -3320,8 +3344,9 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
         assert!(text.contains("Esc/Ctrl+O close"), "{text}");
         update(&mut state, Msg::Key(Key::Home));
         let drawn = frame_and_cursor(&state, cols, rows).0;
+        // The viewer's first row stands under the rule the ruled frame lays beneath the tab strip.
         assert!(
-            drawn[1].contains("reply number 1"),
+            drawn[2].contains("reply number 1"),
             "Home:\n{}",
             drawn.join("\n")
         );
@@ -3331,7 +3356,7 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
         update(&mut state, Msg::Key(Key::Up));
         let drawn = frame_and_cursor(&state, cols, rows).0;
         assert!(
-            drawn[1].contains("reply number 1"),
+            drawn[2].contains("reply number 1"),
             "back at the top:\n{}",
             drawn.join("\n")
         );

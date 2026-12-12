@@ -68,6 +68,9 @@ pub struct Theme {
     pub still: bool,
     /// The terminal has a Nerd Font, so a glyph with an icon draws the icon.
     pub nerd_font: bool,
+    /// The frame is tall enough for a ruled look to give each pane a title row of its own, set by
+    /// the draw once it knows the frame's height.
+    pub titled: bool,
 }
 
 /// One colour per meaning the screen draws.
@@ -126,6 +129,7 @@ impl Theme {
             links: opts.links,
             still: opts.no_motion,
             nerd_font: opts.nerd_font,
+            titled: false,
         }
     }
 
@@ -172,6 +176,7 @@ impl Theme {
         .linked(self.links)
         .stilled(self.still)
         .with_nerd_font(self.nerd_font)
+        .titled(self.titled)
         .grounded(ground)
     }
 
@@ -246,6 +251,7 @@ mod tests {
             links: false,
             still: false,
             nerd_font: false,
+            titled: false,
         }
         .colors();
         let pairs = [
@@ -290,6 +296,7 @@ mod tests {
             links: false,
             still: false,
             nerd_font: false,
+            titled: false,
         }
         .colors();
         let fields = [

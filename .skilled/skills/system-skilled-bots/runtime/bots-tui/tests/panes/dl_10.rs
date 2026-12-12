@@ -83,7 +83,7 @@ fn shell(state: &State, options: &Options) -> Buffer {
 /// The activity tab with a needs-you row selected, its bot's open item landed beside it, so the
 /// column draws the ask the selected row waits on.
 fn needs_you(cols: u16, rows: u16) -> State {
-    let mut state = base(cols, rows, Tab::Activity);
+    let mut state = light(base(cols, rows, Tab::Activity));
     land(&mut state, Payload::Inbox(inbox_fixture()));
     land(&mut state, Payload::Activity(activity_fixture()));
     press(&mut state, Key::Down);
@@ -384,7 +384,7 @@ fn dl_10_open_ask_is_filled_with_no_border() {
 
     // A question long enough to wrap fills every line it takes, not only the first.
     let size = "120x40";
-    let mut state = base(120, 40, Tab::Activity);
+    let mut state = light(base(120, 40, Tab::Activity));
     land(&mut state, Payload::Activity(activity_fixture()));
     press(&mut state, Key::Down);
     let long = InboxItem {
@@ -434,7 +434,7 @@ fn dl_10_open_ask_is_filled_with_no_border() {
         ..InboxItem::default()
     };
     let inbox = |item: InboxItem| {
-        let mut state = base(120, 40, Tab::Inbox);
+        let mut state = light(base(120, 40, Tab::Inbox));
         land(&mut state, Payload::Inbox(vec![item.clone()]));
         state.inbox_view.selected = Some(item.id.clone());
         state

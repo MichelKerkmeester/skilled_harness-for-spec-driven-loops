@@ -282,7 +282,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-fn every_ink() -> [Line<Colour, Inks>; 24] {
+fn every_ink() -> [Line<Colour, Inks>; 29] {
     let Inks {
         text,
         dim,
@@ -308,8 +308,13 @@ fn every_ink() -> [Line<Colour, Inks>; 24] {
         rule,
         dash,
         band,
+        faint,
+        failed_dot,
+        badge,
+        badge_ink,
+        hover,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 24] = [
+    let lines: [Line<Colour, Inks>; 29] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -334,6 +339,11 @@ fn every_ink() -> [Line<Colour, Inks>; 24] {
         ("rule", rule, |inks| &mut inks.rule),
         ("dash", dash, |inks| &mut inks.dash),
         ("band", band, |inks| &mut inks.band),
+        ("faint", faint, |inks| &mut inks.faint),
+        ("failed_dot", failed_dot, |inks| &mut inks.failed_dot),
+        ("badge", badge, |inks| &mut inks.badge),
+        ("badge_ink", badge_ink, |inks| &mut inks.badge_ink),
+        ("hover", hover, |inks| &mut inks.hover),
     ];
     pick_reaches(&lines, SHEET.colors);
     lines

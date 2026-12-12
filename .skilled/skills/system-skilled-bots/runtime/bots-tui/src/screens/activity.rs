@@ -276,11 +276,7 @@ fn activity_body(
     header: Header,
     kept: &[&ActivityGroup],
 ) -> (Body, Vec<Option<ActivityKey>>, usize) {
-    let kind = if state.sidebar() {
-        PaneKind::SidebarList
-    } else {
-        PaneKind::List
-    };
+    let kind = crate::layout::pane::list_kind(state);
     let g = geometry(area, kind);
     let selected = state.activity_view.selected.as_ref();
     // The caption heads the list as its own first line, so it scrolls with the rows it counts and
@@ -604,8 +600,8 @@ mod tests {
     #[test]
     fn the_empty_activity_page_lists_the_bots_below_the_sidebar_width() {
         let look = look();
-        let narrow = state_at(100, 30, Vec::new());
-        let body = activity_pane(&narrow, &look, Rect::new(0, 0, 100, 25));
+        let narrow = state_at(99, 30, Vec::new());
+        let body = activity_pane(&narrow, &look, Rect::new(0, 0, 99, 25));
         let drawn: Vec<String> = body.lines.iter().map(words).collect();
         // The words above the column of bots start in the pane's first text column, as the rows
         // of a list do, and the column's own count heads it there too.
@@ -684,6 +680,8 @@ mod tests {
             ..InboxItem::default()
         }];
 
+        // The dock is the boxed light frame's; the ruled frame stacks the detail instead.
+        state.launch_theme = crate::style::look::ThemeName::Light;
         let body = activity_pane(&state, &look, Rect::new(0, 0, 46, 31));
         assert_eq!(body.kind, PaneKind::List);
         assert_eq!(body.detail.len(), 4, "the dock holds four lines");
@@ -717,5 +715,15 @@ mod tests {
             "the list built {} lines over a body of 27 rows",
             short.lines.len()
         );
+
+        // The ruled frame stacks the whole page under the list instead, its first line the bot and
+        // what it does now, and the list keeps the rows above it.
+        state.launch_theme = crate::style::look::ThemeName::System;
+        let stacked = activity_pane(&state, &look, Rect::new(0, 0, 46, 31));
+        assert_eq!(stacked.kind, PaneKind::Stacked);
+        assert!(stacked.detail.len() > 4, "{} lines", stacked.detail.len());
+        assert!(words(&stacked.detail[0]).starts_with("hello"));
+        let g = crate::layout::pane::geometry(Rect::new(0, 0, 46, 31), PaneKind::Stacked);
+        assert!(stacked.lines.len() <= g.visible);
     }
 }

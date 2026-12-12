@@ -132,23 +132,23 @@ awk '/^## 1\. THE INVENTORY/{f=1;next} /^## 2\./{f=0} f && /^\| [0-9]+ \|.*\| [0
 The reference files are the seventeen the four documents cite: `inline-approval.tsx`, `routines-list.tsx` and `activity-groups.ts` under `OpenBot-main`, `approval-card.js` and `ask-card.js` under `OpenGhost-main`, `README.md`, `activity.rs`, `app.rs`, `app/overlays.rs`, `render.rs`, `render/overlay.rs` and `theme.rs` under `openhuman-main/crates/openhuman-tui`, `ActivityPanel.tsx` and `ApprovalCard.tsx` under `OpenMausBot-main`, `RoutineList.tsx` under `rakazo-main`, and `cli.py` and `ui/colors.py` under `turnstone-main`. Every line longer than 30 characters is compared, so a copied block without its licence header is caught.
 
 ```bash
-refs='specs/system-skilled-bots/context/OpenBot-main/app/src/components/approvals/inline-approval.tsx
-specs/system-skilled-bots/context/OpenBot-main/app/src/components/routines/routines-list.tsx
-specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts
-specs/system-skilled-bots/context/OpenGhost-main/approval-card.js
-specs/system-skilled-bots/context/OpenGhost-main/ask-card.js
-specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md
-specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/activity.rs
-specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs
-specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/overlays.rs
-specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs
-specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render/overlay.rs
-specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs
-specs/system-skilled-bots/context/OpenMausBot-main/src/components/ActivityPanel.tsx
-specs/system-skilled-bots/context/OpenMausBot-main/src/components/ApprovalCard.tsx
-specs/system-skilled-bots/context/rakazo-main/apps/web/src/pages/routines/RoutineList.tsx
-specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py
-specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py'
+refs='specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/approvals/inline-approval.tsx
+specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/components/routines/routines-list.tsx
+specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts
+specs/system-skilled-bots/context/repositories/OpenGhost-main/approval-card.js
+specs/system-skilled-bots/context/repositories/OpenGhost-main/ask-card.js
+specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md
+specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs
+specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs
+specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs
+specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs
+specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render/overlay.rs
+specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs
+specs/system-skilled-bots/context/repositories/OpenMausBot-main/src/components/ActivityPanel.tsx
+specs/system-skilled-bots/context/repositories/OpenMausBot-main/src/components/ApprovalCard.tsx
+specs/system-skilled-bots/context/repositories/rakazo-main/apps/web/src/pages/routines/RoutineList.tsx
+specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py
+specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py'
 comm -12 \
   <(printf '%s\n' "$refs" | while IFS= read -r f; do cat "$f"; done | sed 's/^[[:space:]]*//' | awk 'length>30' | sort -u) \
   <(sort -u $D/*.md) | wc -l | tr -d ' '

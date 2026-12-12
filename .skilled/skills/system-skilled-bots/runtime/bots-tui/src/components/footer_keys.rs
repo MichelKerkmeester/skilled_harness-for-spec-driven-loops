@@ -140,7 +140,7 @@ pub fn key_line(state: &State, line: FooterLine, width: usize) -> String {
 }
 
 /// The gap between two keys on the status bar.
-const BAR_GAP: &str = "   ";
+pub(crate) const BAR_GAP: &str = "   ";
 
 /// The narrower gap the bar falls back to when its keys do not all fit with the wide one.
 const BAR_GAP_TIGHT: &str = "  ";

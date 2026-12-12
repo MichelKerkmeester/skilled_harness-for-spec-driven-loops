@@ -65,10 +65,7 @@ fn chat_picker_row(
     let style = row_style(look, marked);
     if marked {
         return clip_spans(
-            vec![Span::styled(
-                format!("{} {name}", look.glyph(|glyphs| glyphs.focus_mark)),
-                style,
-            )],
+            vec![Span::styled(format!("{} {name}", look.focus_mark()), style)],
             width,
             ellipsis,
         );

@@ -43,8 +43,9 @@ fn count_style(part: &str, look: &Look) -> Option<Style> {
     if part.ends_with(" working") {
         return Some(look.role(|roles| roles.mark_working));
     }
+    // A failed count is words, so it takes the failed word's red rather than its dot's.
     if part.ends_with(" failed") {
-        return Some(look.role(|roles| roles.mark_failed));
+        return Some(look.role(|roles| roles.flag_failed));
     }
     None
 }

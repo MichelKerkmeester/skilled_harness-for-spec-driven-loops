@@ -21,7 +21,7 @@ use bots_tui::state::{
     ChatMode, ChatSending, Command, Effect, FailKind, Help, Msg, Overlay, Palette, Payload, Phase,
     Read, ReadError, Remote, Size, Source, State, StatusLine, Verb,
 };
-use bots_tui::style::look::Tier;
+use bots_tui::style::look::{ThemeName, Tier};
 use bots_tui::style::Theme;
 use bots_tui::update::reads::on_fetched;
 use bots_tui::update::update;
@@ -89,7 +89,7 @@ fn draw(state: &State, cols: u16, rows: u16) -> Vec<String> {
     let mut terminal =
         Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
     terminal
-        .draw(|frame| screens::draw(frame, state, &Options::default()))
+        .draw(|frame| screens::draw(frame, state, &options_of(state)))
         .expect("the frame draws");
     let buffer = terminal.backend().buffer();
     (0..rows)
@@ -105,9 +105,25 @@ fn drawn_buffer(state: &State, cols: u16, rows: u16) -> ratatui::buffer::Buffer 
     let mut terminal =
         Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
     terminal
-        .draw(|frame| screens::draw(frame, state, &Options::default()))
+        .draw(|frame| screens::draw(frame, state, &options_of(state)))
         .expect("the frame draws");
     terminal.backend().buffer().clone()
+}
+
+/// The options a state draws with: its own launch theme, so a case pinned to the boxed light page
+/// draws the frame its keys measure.
+fn options_of(state: &State) -> Options {
+    Options {
+        theme: state.launch_theme,
+        ..Options::default()
+    }
+}
+
+/// The same state on the boxed light page, whose narrow list keeps no detail beside or under it,
+/// so the detail key has a page to open.
+fn light(mut state: State) -> State {
+    state.launch_theme = ThemeName::Light;
+    state
 }
 
 /// Whether a frame row draws nothing but blanks and the side rules of the panes it crosses.
@@ -187,7 +203,7 @@ fn inbox_with_item() -> State {
 const SHELL_80X24: [(usize, &str); 4] = [
     (
         0,
-        " bots   1 Activity   2 Inbox   3 Routines   4 Chat                  read 0s ago",
+        " bots   Activity   Inbox   Routines   Chat                          read 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer.
     (
@@ -209,7 +225,7 @@ const SHELL_80X24: [(usize, &str); 4] = [
 const SHELL_120X40: [(usize, &str); 4] = [
     (
         0,
-        " bots   1 Activity   2 Inbox   3 Routines   4 Chat                                                          read 0s ago",
+        " bots   Activity   Inbox   Routines   Chat                                                                  read 0s ago",
     ),
     // The ruled frame lays one full-width rule under the tab strip and one over the footer, and
     // the compact column's thin rule stands between them.
@@ -580,9 +596,9 @@ fn chat_footer_draws_the_four_lines() {
     }
 }
 
-/// The status bar draws each key and the words after it in the one quiet grey footer weight, as
-/// Claude Code's footer hints read, so no label comes out lighter, heavier or brighter than its
-/// neighbour.
+/// The status bar draws each key in the secondary grey and the words after it in the fainter one,
+/// as the Orca agent app's footer hints read, both in the plain weight, so every label reads the
+/// same way and no label comes out heavier or brighter than its neighbour.
 #[test]
 fn vr_05_footer_keeps_every_label_in_one_muted_weight() {
     let mut state = State {
@@ -595,7 +611,15 @@ fn vr_05_footer_keeps_every_label_in_one_muted_weight() {
     let look = Theme::new(&Options::default()).look();
     let key = look.role(|roles| roles.footer_key);
     let words = look.role(|roles| roles.footer);
-    assert_eq!(key.fg, words.fg, "the key takes another ink than its words");
+    // The secondary grey is the one quiet ink the sheet keeps for dim text, and the fainter one is
+    // the ink a row's own meta draws in.
+    let colors = Theme::new(&Options::default()).colors();
+    assert_eq!(key.fg, Some(colors.dim), "the key's ink");
+    assert_eq!(
+        words.fg,
+        look.role(|roles| roles.row_meta).fg,
+        "the words' ink"
+    );
     assert!(!key.add_modifier.contains(Modifier::BOLD), "{key:?}");
     assert!(!words.add_modifier.contains(Modifier::BOLD), "{words:?}");
 
@@ -662,11 +686,11 @@ fn ui_24_ctrl_d_exit_survives_a_narrow_footer() {
 fn chat_tab_carries_the_active_mark() {
     let state = State {
         active_tab: Tab::Chat,
-        ..shell(80, 24)
+        ..light(shell(80, 24))
     };
     let drawn = draw(&state, 80, 24);
     // The truecolor tier draws every fill, so the chip is told apart by its colour alone. The
-    // ruled dark page draws no chip; its active tab takes the accent.
+    // ruled dark page's pill is read by the pane tests.
     let options = Options {
         tier: Tier::Rgb,
         theme: bots_tui::style::look::ThemeName::Light,
@@ -763,7 +787,7 @@ fn header_draws_bot_count() {
     let drawn = draw(&state, 80, 24);
     assert_eq!(
         drawn[0],
-        " bots   1 Activity   2 Inbox   3 Routines   4 Chat                  read 0s ago"
+        " bots   Activity   Inbox   Routines   Chat                          read 0s ago"
     );
 }
 
@@ -776,7 +800,7 @@ fn header_draws_stale_age() {
     state.now = at("2026-11-25T21:15:52.000Z");
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[0].starts_with(" bots   1 Activity   2 Inbox   3 Routines   4 Chat"),
+        drawn[0].starts_with(" bots   Activity   Inbox   Routines   Chat  "),
         "{}",
         drawn[0]
     );
@@ -817,7 +841,7 @@ fn io_13_header_flags_each_down_listener() {
     // The listener flag is the widest one, so only a bar this wide holds it beside the tabs.
     let drawn = draw(&state, 120, 24);
     assert!(
-        drawn[0].starts_with(" bots   1 Activity   2 Inbox   3 Routines   4 Chat"),
+        drawn[0].starts_with(" bots   Activity   Inbox   Routines   Chat  "),
         "{}",
         drawn[0]
     );
@@ -840,7 +864,7 @@ fn io_13_header_flags_each_down_listener() {
     let drawn = draw(&state, 120, 24);
     assert!(drawn[0].ends_with("read 0s ago"), "{}", drawn[0]);
     assert!(!drawn[0].contains("listener down"), "{}", drawn[0]);
-    assert!(drawn[0].starts_with(" bots   1 Activity"), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" bots   Activity"), "{}", drawn[0]);
 
     state.status.rows.listeners = vec![ListenerRow {
         identity: "skilled-scratch/hello".to_string(),
@@ -888,11 +912,11 @@ fn header_keeps_the_count_on_error() {
         4,
         "the failed read keeps the rows of the last good one"
     );
-    assert!(drawn[0].starts_with(" bots   1 Activity"), "{}", drawn[0]);
+    assert!(drawn[0].starts_with(" bots   Activity"), "{}", drawn[0]);
     assert!(drawn[0].ends_with("status failed"), "{}", drawn[0]);
     assert!(!drawn[0].contains("3 bots"), "{}", drawn[0]);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: index locked"),
+        drawn[23].ends_with("\u{25cf} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -908,7 +932,7 @@ fn status_row_draws_first_stderr_line() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: index locked"),
+        drawn[23].ends_with("\u{25cf} bots: index locked"),
         "{}",
         drawn[23]
     );
@@ -920,7 +944,7 @@ fn status_row_draws_first_stderr_line() {
 fn status_row_is_blank_without_error() {
     let drawn = draw(&shell(80, 24), 80, 24);
     assert!(drawn[23].ends_with("Ctrl+D exit"), "{}", drawn[23]);
-    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{25cf}'), "{}", drawn[23]);
 }
 
 /// The status row replaces control characters so a payload cannot move the cursor.
@@ -933,7 +957,7 @@ fn status_row_strips_control_characters() {
     });
     let drawn = draw(&state, 80, 24);
     assert!(
-        drawn[23].ends_with("\u{2717} bots: bad?[2Jvalue"),
+        drawn[23].ends_with("\u{25cf} bots: bad?[2Jvalue"),
         "{}",
         drawn[23]
     );
@@ -988,12 +1012,12 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     let buffer = drawn_buffer(&state, 80, 24);
     let row: String = (0..80).map(|x| buffer[(x, 23)].symbol()).collect();
     assert!(
-        row.trim_end().ends_with("\u{2717} bots: activity failed"),
+        row.trim_end().ends_with("\u{25cf} bots: activity failed"),
         "{row}"
     );
     let mark = row
         .chars()
-        .position(|c| c == '\u{2717}')
+        .position(|c| c == '\u{25cf}')
         .and_then(|at| u16::try_from(at).ok())
         .expect("the failure mark is drawn");
     assert_eq!(buffer[(mark, 23)].fg, theme.colors().error);
@@ -1004,14 +1028,14 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     state.status.last_ok_at = None;
     let drawn = draw(&state, 80, 24);
     assert!(!drawn[0].contains("read "), "{}", drawn[0]);
-    assert!(!drawn[23].contains('\u{2717}'), "{}", drawn[23]);
+    assert!(!drawn[23].contains('\u{25cf}'), "{}", drawn[23]);
 }
 
 /// The menu lists each command once with its own line, and every entry is drawn in the panel.
 #[test]
 fn palette_lists_every_binding() {
     // Routines names a listed bot, so the menu holds every command that can run there.
-    let mut state = with_bot_row(routines_state());
+    let mut state = light(with_bot_row(routines_state()));
     press(&mut state, Key::Ctrl('p'));
     let entries = bots_tui::state::palette_listed(&state);
     let names: Vec<&str> = entries.iter().map(|entry| entry.command.name()).collect();
@@ -1246,7 +1270,7 @@ fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
     // the list, the theme key, the next-waiting key and the health key, so a 40-row window must
     // hold seventeen rows.
     let (cols, rows) = (80u16, 40u16);
-    let mut state = with_bot_row(routines_state());
+    let mut state = light(with_bot_row(routines_state()));
     state.size = Size { cols, rows };
     press(&mut state, Key::Ctrl('p'));
     let matches = bots_tui::state::palette_listed(&state).len();
@@ -1923,7 +1947,7 @@ fn ui_17_an_arrow_arms_the_first_row() {
 /// A capital letter matches case-blind, and the one word-start match ranks above the matches inside a word.
 #[test]
 fn ui_17_word_start_matches_rank_first() {
-    let mut state = routines_state();
+    let mut state = light(routines_state());
     press(&mut state, Key::Ctrl('p'));
     press(&mut state, Key::Char('E'));
 
@@ -2371,7 +2395,7 @@ fn with_failed_audit(mut state: State) -> State {
 /// and Esc returns to the list with the same row selected.
 #[test]
 fn tx_03_d_opens_the_detail_at_80_and_esc_returns_to_the_same_row() {
-    let mut state = activity_two_rows(80, 24);
+    let mut state = light(activity_two_rows(80, 24));
     let selected = state.activity_view.selected.clone();
     let before = draw(&state, 80, 24).join("\n");
     assert!(!before.contains("by night-shift"), "{before}");
@@ -2408,7 +2432,7 @@ fn tx_03_d_opens_the_detail_at_80_and_esc_returns_to_the_same_row() {
 /// A second d closes the detail as Esc does.
 #[test]
 fn tx_03_a_second_d_closes_the_detail() {
-    let mut state = activity_two_rows(80, 24);
+    let mut state = light(activity_two_rows(80, 24));
     press(&mut state, Key::Char('d'));
     assert_eq!(
         bots_tui::state::context_stack(&state),
@@ -2426,12 +2450,12 @@ fn tx_03_a_second_d_closes_the_detail() {
 #[test]
 fn tx_03_d_does_nothing_where_the_column_already_draws() {
     for (cols, rows) in [(120, 40), (100, 30)] {
-        let mut state = activity_two_rows(cols, rows);
+        let mut state = light(activity_two_rows(cols, rows));
         let before = state.clone();
         assert!(press(&mut state, Key::Char('d')).is_empty());
         assert_eq!(state, before, "d moved the state at {cols}x{rows}");
     }
-    let mut state = activity_two_rows(99, 30);
+    let mut state = light(activity_two_rows(99, 30));
     press(&mut state, Key::Char('d'));
     assert_eq!(
         bots_tui::state::context_stack(&state),
@@ -2439,10 +2463,28 @@ fn tx_03_d_does_nothing_where_the_column_already_draws() {
     );
 }
 
+/// The ruled dark page stacks the detail under any list with the rows for it, so d does nothing
+/// there, and a body too short to stack it still opens the whole page.
+#[test]
+fn tx_03_d_opens_the_detail_only_where_the_ruled_page_stacks_none() {
+    let mut state = activity_two_rows(80, 24);
+    assert!(state.ruled());
+    let before = state.clone();
+    assert!(press(&mut state, Key::Char('d')).is_empty());
+    assert_eq!(state, before, "d moved the state under a stacked detail");
+
+    let mut short = activity_two_rows(80, 14);
+    press(&mut short, Key::Char('d'));
+    assert_eq!(
+        bots_tui::state::context_stack(&short),
+        vec![Context::Detail]
+    );
+}
+
 /// A tall narrow body that docks four detail lines still opens the whole page over the body.
 #[test]
 fn tx_03_d_opens_the_whole_page_over_a_docked_body() {
-    let mut state = activity_two_rows(80, 40);
+    let mut state = light(activity_two_rows(80, 40));
     press(&mut state, Key::Char('d'));
     let open = draw(&state, 80, 40).join("\n");
     assert!(open.contains("by night-shift"), "{open}");
@@ -2453,7 +2495,7 @@ fn tx_03_d_opens_the_whole_page_over_a_docked_body() {
 /// nothing.
 #[test]
 fn tx_03_d_opens_on_inbox_and_routines_and_needs_a_selected_row() {
-    let mut inbox = inbox_with_item();
+    let mut inbox = light(inbox_with_item());
     inbox.inbox_view.selected = Some(ItemId("i1".to_string()));
     press(&mut inbox, Key::Char('d'));
     assert_eq!(
@@ -2474,7 +2516,7 @@ fn tx_03_d_opens_on_inbox_and_routines_and_needs_a_selected_row() {
         vec![Context::Inbox, Context::List]
     );
 
-    let mut routines = routines_state();
+    let mut routines = light(routines_state());
     press(&mut routines, Key::Char('d'));
     assert_eq!(
         bots_tui::state::context_stack(&routines),
@@ -2498,7 +2540,7 @@ fn tx_03_d_opens_on_inbox_and_routines_and_needs_a_selected_row() {
 /// list or its empty state is what draws, so the footer and the tab keys follow it.
 #[test]
 fn tx_03_the_detail_closes_its_context_when_its_row_is_gone() {
-    let mut state = activity_two_rows(80, 24);
+    let mut state = light(activity_two_rows(80, 24));
     press(&mut state, Key::Char('d'));
     assert_eq!(
         bots_tui::state::context_stack(&state),
@@ -2550,11 +2592,11 @@ fn tx_03_the_detail_closes_its_context_when_its_row_is_gone() {
 /// Help lists d detail on a narrow list and not where the column already draws.
 #[test]
 fn tx_03_help_lists_the_detail_key_only_below_the_column() {
-    let narrow = activity_two_rows(80, 24);
+    let narrow = light(activity_two_rows(80, 24));
     assert!(bots_tui::state::help_groups(&narrow)[0]
         .1
         .contains(&"d detail"));
-    let wide = activity_two_rows(120, 40);
+    let wide = light(activity_two_rows(120, 40));
     assert!(!bots_tui::state::help_groups(&wide)[0]
         .1
         .contains(&"d detail"));
@@ -2790,7 +2832,7 @@ fn tx_14_routines_enter_open_drills_and_a_verb_still_confirms() {
 /// because one Enter cannot press several keys.
 #[test]
 fn tx_14_multi_key_labels_and_the_menu_keys_are_not_listed() {
-    let mut state = activity_two_rows(80, 24);
+    let mut state = light(activity_two_rows(80, 24));
     press(&mut state, Key::Ctrl('p'));
     let names = menu_names(&state);
     for name in [
@@ -3105,7 +3147,7 @@ fn tx_24_the_bot_command_after_a_drill_drops_the_origin() {
 /// The detail opened after a drill closes first on Esc, and the next Esc returns to the origin.
 #[test]
 fn tx_24_the_detail_closes_before_the_drill_returns() {
-    let mut state = routines_with_runs(80, 24);
+    let mut state = light(routines_with_runs(80, 24));
     press(&mut state, Key::Enter);
     press(&mut state, Key::Char('d'));
     assert_eq!(
@@ -3135,8 +3177,10 @@ fn tx_24_the_crumb_draws_wide_and_narrow() {
 /// drew before the drill stay, since the right-hand text is where stale and listener marks draw.
 #[test]
 fn tx_24_the_crumb_never_costs_the_bar_its_labels_or_right_hand_text() {
+    // The boxed light page's digits keep 60 columns off the full form, which gives the read age up
+    // to the crumb by design, so the compact forms are read where both widths take them.
     for (cols, rows) in [(40, 24), (60, 24)] {
-        let mut state = routines_with_runs(cols, rows);
+        let mut state = light(routines_with_runs(cols, rows));
         let before = draw(&state, cols, rows)[0].clone();
         if cols == 40 {
             assert!(before.contains("read 0s ago"), "{cols}: {before:?}");
@@ -3219,7 +3263,8 @@ fn tx_26_a_click_on_the_tab_bar_selects_the_tab() {
         },
     );
     assert_eq!(state.active_tab, Tab::Routines);
-    let digit = bar.find("2 Inbox").expect("the bar names Inbox") as u16;
+    // The ruled strip's full form names the tab by its word alone, so the click lands on it.
+    let digit = bar.find("Inbox").expect("the bar names Inbox") as u16;
     update(
         &mut state,
         Msg::Click {
@@ -3247,7 +3292,7 @@ fn tx_26_a_click_on_the_tab_bar_selects_the_tab() {
 /// under it keeps its row.
 #[test]
 fn tx_26_the_wheel_rests_under_an_open_detail() {
-    let mut state = activity_two_rows(80, 24);
+    let mut state = light(activity_two_rows(80, 24));
     press(&mut state, Key::Char('d'));
     let before = state.clone();
     wheel(&mut state, true);
@@ -3390,7 +3435,7 @@ fn activity_two_groups(cols: u16, rows: u16) -> State {
 /// between two groups, below the last row or on the detail column beside the list selects nothing.
 #[test]
 fn tx_26_a_click_on_an_activity_row_selects_it_and_nothing_else_does() {
-    let mut state = activity_two_groups(80, 24);
+    let mut state = light(activity_two_groups(80, 24));
     let digest = state.activity_view.selected.clone();
     let frame = draw(&state, 80, 24);
     let (_, heading) = cell_of(&frame, 2, "Earlier");
@@ -3441,7 +3486,7 @@ fn tx_26_a_click_on_an_activity_row_selects_it_and_nothing_else_does() {
     );
 
     // Beside the detail column only the list's own cells are rows.
-    let mut wide = activity_two_groups(120, 30);
+    let mut wide = light(activity_two_groups(120, 30));
     let digest = wide.activity_view.selected.clone();
     let frame = draw(&wide, 120, 30);
     let (_, audit) = cell_of(&frame, 2, "audit");
@@ -3826,7 +3871,7 @@ fn tx_26_a_row_click_does_nothing_under_a_menu_prompt_detail_or_theme_list() {
             opens.push(("the theme list", Key::Alt('t')));
         }
         for (what, key) in opens {
-            let mut state = long_list(tab, 80, 24);
+            let mut state = light(long_list(tab, 80, 24));
             // A row above the docked menu, so the click lands on the list and not on a menu entry.
             let (column, row) = long_cell(&state, 80, 24, "zq001");
             let before = context_stack_of(&state);

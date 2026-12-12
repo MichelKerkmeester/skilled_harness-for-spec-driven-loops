@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The needs-you and failed glyphs draw in their state's ink with no chip behind them, in a list
-//! row as in the detail, the dock and the sidebar, and a screen that keeps no fill draws the same.
+//! row as in the detail under it and the sidebar, and a screen that keeps no fill draws the same.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -14,27 +14,29 @@ use ratatui::Terminal;
 use super::support::*;
 use bots_tui::ids::Tab;
 use bots_tui::keys::Key;
-use bots_tui::layout::frame::{bands, body_rect, split_body};
-use bots_tui::layout::pane::{geometry, Geometry, PaneKind};
+use bots_tui::layout::frame::{body_rect, split_body};
+use bots_tui::layout::pane::{geometry, Geometry};
 use bots_tui::model::ItemState;
 use bots_tui::state::{Payload, State};
 use bots_tui::style::look::Tier;
 use bots_tui::Options;
 
-/// The fill and ink a needs-you glyph draws on at the truecolor tier: the periwinkle the dark page
-/// draws what waits on you in.
-const QUESTION_CHIP: Color = Color::Rgb(0xb1, 0xb9, 0xf9);
+/// The ink a needs-you glyph draws in at the truecolor tier, Claude orange, which no chip may fill
+/// behind it.
+const QUESTION_CHIP: Color = Color::Rgb(0xd7, 0x77, 0x57);
 const QUESTION_INK: Color = Color::Rgb(0, 0, 0);
 
-/// The fill and ink a failed glyph draws on at the truecolor tier.
-const FAILED_CHIP: Color = Color::Rgb(0xff, 0x6b, 0x80);
+/// The ink a failed glyph draws in at the truecolor tier, the failed dot's red.
+const FAILED_CHIP: Color = Color::Rgb(0xef, 0x44, 0x44);
 const FAILED_INK: Color = Color::Rgb(0xff, 0xff, 0xff);
 
-/// The glyphs a chip carries, the done glyph beside them and the mark a selected row opens with.
-const NEEDS_YOU: char = '\u{25cf}';
-const FAILED: char = '\u{2717}';
+/// The band the dark page's picked row stands on at the truecolor tier.
+const BAND: Color = Color::Rgb(0x2a, 0x27, 0x26);
+
+/// The glyphs a chip carries and the done glyph beside them.
+const NEEDS_YOU: char = '?';
+const FAILED: char = '\u{25cf}';
 const DONE: char = '\u{2713}';
-const FOCUS: char = '\u{276f}';
 
 /// The two bodies a list row is read at: the split list and the narrow one with a docked detail.
 const SIZES: [(u16, u16); 2] = [(120, 40), (46, 36)];
@@ -99,17 +101,12 @@ fn reading(cols: u16, rows: u16, tab: Tab) -> State {
 
 /// The geometry a list tab draws its rows and its detail in at the body the shell gives it.
 fn list_geometry(state: &State) -> Geometry {
-    let kind = if state.sidebar() {
-        PaneKind::SidebarList
-    } else {
-        PaneKind::List
-    };
-    geometry(body_rect(state), kind)
+    geometry(body_rect(state), bots_tui::layout::pane::list_kind(state))
 }
 
 /// The column of bots, present where the body is wide enough to spare it and has read one.
 fn sidebar_of(size: &str, state: &State) -> Rect {
-    let body = bands(Rect::new(0, 0, state.size.cols, state.size.rows)).body;
+    let body = bots_tui::layout::frame::state_bands(state).body;
     split_body(body, state.column_width())
         .sidebar
         .unwrap_or_else(|| panic!("{size} draws no sidebar column"))
@@ -119,14 +116,19 @@ fn sidebar_of(size: &str, state: &State) -> Rect {
 // 2. THE CHIP CELLS
 // ───────────────────────────────────────────────────────────────────
 
-/// The cells of a rectangle that draw one of the glyphs, in reading order.
+/// The cells of a rectangle that draw one of the glyphs as a mark, a blank at each side, in reading
+/// order, so the question mark that ends a question is not read as the needs-you mark.
 fn glyph_cells(cells: &Buffer, rect: Rect, glyphs: &[char]) -> Vec<(u16, u16)> {
     let mut found = Vec::new();
     for y in rect.top()..rect.bottom() {
         for x in rect.left()..rect.right() {
-            if glyphs
-                .iter()
-                .any(|glyph| cells[(x, y)].symbol() == glyph.to_string())
+            let blank =
+                |x: u16| x < rect.left() || x >= rect.right() || cells[(x, y)].symbol() == " ";
+            if blank(x.wrapping_sub(1))
+                && blank(x.saturating_add(1))
+                && glyphs
+                    .iter()
+                    .any(|glyph| cells[(x, y)].symbol() == glyph.to_string())
             {
                 found.push((x, y));
             }
@@ -222,12 +224,12 @@ fn assert_list_chip(
     }
 }
 
-/// The cell a selected row opens with, so a case reads the glyph on its own line.
-fn focus_cell(size: &str, case: &str, cells: &Buffer, list: Rect) -> (u16, u16) {
-    glyph_cells(cells, list, &[FOCUS])
-        .into_iter()
-        .next()
-        .unwrap_or_else(|| panic!("{case} at {size} draws no {FOCUS:?} in the list {list:?}"))
+/// The first row of the list that stands on the picked row's band, so a case reads the glyph on its
+/// own line.
+fn banded_row(size: &str, case: &str, cells: &Buffer, list: Rect) -> u16 {
+    (list.top()..list.bottom())
+        .find(|y| cells[(list.left(), *y)].bg == BAND)
+        .unwrap_or_else(|| panic!("{case} at {size} bands no row in the list {list:?}"))
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -281,23 +283,18 @@ fn dl_09_needs_you_and_failed_glyphs_sit_on_a_chip() {
             assert_off_chip(&size, "the done row", &cells, x, y);
         }
 
-        // The dark page marks the selected needs-you row with the accent and no band, as Claude
-        // Code marks its picked row, and its glyph keeps the ink it has on the page.
+        // The dark page stands the selected needs-you row on its band with no mark, and its glyph
+        // keeps an ink of its own on the band.
         let mut state = reading(cols, rows, Tab::Activity);
         press(&mut state, Key::Down);
         let cells = shell(&state, &colour());
         let list = list_geometry(&state).list;
-        let (focus_x, focus_y) = focus_cell(&size, "the selected needs-you row", &cells, list);
-        assert_eq!(
-            cells[(focus_x, focus_y)].bg,
-            Color::Reset,
-            "the selected needs-you row at {size} ({focus_x},{focus_y}) stands on a band"
-        );
+        let focus_y = banded_row(&size, "the selected needs-you row", &cells, list);
         let at = (list.left()..list.right())
             .find(|x| cells[(*x, focus_y)].symbol() == NEEDS_YOU.to_string())
             .unwrap_or_else(|| {
                 panic!(
-                    "the selected needs-you row at {size} draws no {NEEDS_YOU:?} under its focus mark at ({focus_x},{focus_y})"
+                    "the selected needs-you row at {size} draws no {NEEDS_YOU:?} on its band at row {focus_y}"
                 )
             });
         assert_chip_alone(
@@ -380,7 +377,9 @@ fn dl_09_needs_you_and_failed_glyphs_sit_on_a_chip() {
             let size = format!("{cols}x{rows}");
             let state = reading(cols, rows, Tab::Activity);
             let cells = shell(&state, &options);
-            for y in 0..rows {
+            // The tab strip's count is a badge with a fill of its own, which an ASCII frame on a
+            // truecolor terminal keeps, so the scan reads the rows under the strip.
+            for y in 1..rows {
                 for x in 0..cols {
                     assert_off_chip(&size, case, &cells, x, y);
                 }

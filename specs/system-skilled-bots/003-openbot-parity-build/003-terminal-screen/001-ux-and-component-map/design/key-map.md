@@ -83,23 +83,23 @@ The footer is two lines, and the line a label lands on follows the context rathe
 
 `1` to `9` are unbound in `main` and `inbox`. In the pre-expansion phase, REQ-006 picked option 1 with `1` and REQ-009 bound `1` to approve once, so one key answered two different questions. Here the digit is bound in `overlay` alone, and the overlay's shape decides what it means: with options, `1` picks the first option. With no options, `1` is unbound and does nothing. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:243]
 
-The reference does the same: a number takes the choice it stands at, and only while a number is not being typed into the line. [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/ask-card.js:264-268]
+The reference does the same: a number takes the choice it stands at, and only while a number is not being typed into the line. [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/ask-card.js:264-268]
 
 ### 3.2 `[` and `]` are the fallback tab pair
 
-Alt+1..4 is the primary binding and stays. On macOS, Terminal.app and iTerm send `¡™£¢` for Option+1..4 unless Option is set to Meta, and Ctrl+Tab is rarely delivered, so a tab bar reachable only through Alt+1..4 can be unreachable. `[` and `]` cycle the tabs and are drawn beside the Alt keys in the same label. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:244] [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:351-364]
+Alt+1..4 is the primary binding and stays. On macOS, Terminal.app and iTerm send `¡™£¢` for Option+1..4 unless Option is set to Meta, and Ctrl+Tab is rarely delivered, so a tab bar reachable only through Alt+1..4 can be unreachable. `[` and `]` cycle the tabs and are drawn beside the Alt keys in the same label. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:244] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:351-364]
 
 ### 3.3 Ctrl+C closes or quits, and never writes
 
 Ctrl+C has one meaning per context and neither writes. In `main` and `inbox` it quits. In `overlay` and `palette` it closes the overlay and leaves the item open. Esc does the same thing inside an overlay, so the operator has two ways out and no way to answer by accident.
 
-The rule that makes this safe is the one the reference breaks: an unbound key does nothing. turnstone's prompt falls through to a denial for any answer that is not `y`, `yes`, `a` or `always`, so a mistyped key denies. This screen never denies on an unbound key. Only `n` denies. [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:476-487]
+The rule that makes this safe is the one the reference breaks: an unbound key does nothing. turnstone's prompt falls through to a denial for any answer that is not `y`, `yes`, `a` or `always`, so a mistyped key denies. This screen never denies on an unbound key. Only `n` denies. [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:476-487]
 
 ### 3.4 A drawn key enters text mode, so an answer may start with `y` or `n`
 
 `y` and `n` are shortcuts only while the overlay is not in text mode. `t` enters text mode, and from then on every printable character is text: a `y` or an `n` at the start of an answer is the first letter of the answer, not a decision. `Enter` sends the line, `Backspace` deletes, and `Esc` closes without writing.
 
-The footer changes with the mode, so the operator can see which keys are live: `t type · n deny · y approve once · Esc close` before, and `type answer · Enter send · Bksp delete · Esc close` after. Without the mode, an answer that begins with either letter would be a decision the operator did not make, and the only way to send such an answer would be to type a leading space. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:354-370]
+The footer changes with the mode, so the operator can see which keys are live: `t type · n deny · y approve once · Esc close` before, and `type answer · Enter send · Bksp delete · Esc close` after. Without the mode, an answer that begins with either letter would be a decision the operator did not make, and the only way to send such an answer would be to type a leading space. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:354-370]
 
 ---
 
@@ -113,8 +113,8 @@ The footer changes with the mode, so the operator can see which keys are live: `
 
 | Key | Why not |
 |-----|---------|
-| `Tab`, `Shift+Tab` | openhuman cycles a focus ring with them. This screen has no hit testing and no focus ring, so Tab would move nothing and would still have to be drawn. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:307-322] |
-| `Delete` | openhuman denies with it. It is not on every keyboard and a terminal may not deliver it, so `n` denies and `Delete` is unbound. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:366] |
+| `Tab`, `Shift+Tab` | openhuman cycles a focus ring with them. This screen has no hit testing and no focus ring, so Tab would move nothing and would still have to be drawn. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:307-322] |
+| `Delete` | openhuman denies with it. It is not on every keyboard and a terminal may not deliver it, so `n` denies and `Delete` is unbound. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:366] |
 | `Ctrl+Tab` | Rarely delivered, and `[` `]` already cycle. |
 | `a`, `always` | No rule store lands in this phase, so a standing grant cannot be recorded. The overlay offers `once` and `deny` only. |
 | `q` | `Ctrl+D` quits. A bare letter would collide with the palette's filter line. |
@@ -142,17 +142,17 @@ The operator approved this map on 2026-11-26 in row Q001 of the build packet's `
 
 | What the map follows | Pointer |
 |----------------------|---------|
-| Alt+1..4 selects a tab, and Ctrl+Tab cycles | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:351-364] |
-| Ctrl+P opens the command palette | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:300-306] |
-| Ctrl+D quits | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app.rs:295-298] |
-| The decision shortcut table, and the `typing` guard that pauses it | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:354-370] |
-| The footer key line | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render.rs:95-105] |
-| The numbered approval choices | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/render/overlay.rs:96-109] |
-| A number takes the choice it stands at | [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/ask-card.js:264-268] |
-| Deny placed first | [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/approval-card.js:129-130] |
-| The keys that lock after the first press | [SOURCE: specs/system-skilled-bots/context/OpenGhost-main/approval-card.js:136-140] |
-| `y`/`n` answer, and closed input answers nothing | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:431-447] |
-| The default deny this screen does not copy | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/cli.py:476-487] |
+| Alt+1..4 selects a tab, and Ctrl+Tab cycles | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:351-364] |
+| Ctrl+P opens the command palette | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:300-306] |
+| Ctrl+D quits | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app.rs:295-298] |
+| The decision shortcut table, and the `typing` guard that pauses it | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/app/overlays.rs:354-370] |
+| The footer key line | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render.rs:95-105] |
+| The numbered approval choices | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/render/overlay.rs:96-109] |
+| A number takes the choice it stands at | [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/ask-card.js:264-268] |
+| Deny placed first | [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/approval-card.js:129-130] |
+| The keys that lock after the first press | [SOURCE: specs/system-skilled-bots/context/repositories/OpenGhost-main/approval-card.js:136-140] |
+| `y`/`n` answer, and closed input answers nothing | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:431-447] |
+| The default deny this screen does not copy | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/cli.py:476-487] |
 | The tab keys, the fallback pair and the Ctrl+C rule | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:205] |
 | The answer keys and the scope each writes | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:206] |
 | Every bound key drawn in the frame that binds it, deny before approve | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:207] |

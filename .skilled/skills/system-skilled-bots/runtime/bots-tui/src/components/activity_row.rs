@@ -206,11 +206,7 @@ pub fn activity_row_line(
     } else {
         state_color(look, &row.state)
     };
-    let focus = if is_selected {
-        look.glyph(|glyphs| glyphs.focus_mark)
-    } else {
-        " "
-    };
+    let focus = if is_selected { look.focus_mark() } else { " " };
     let bot = printable(&crate::state::bot_name(state, &row.bot_id));
     let time = activity_time(state, row);
     // The four cells before the name are the focus mark, its space, the marker and its space, and

@@ -587,7 +587,7 @@ mod tests {
     use crate::style::sheet::{LIGHT, SHEET};
 
     /// The glyph of an item waiting on an answer.
-    const NEEDS_YOU: &str = "\u{25cf}";
+    const NEEDS_YOU: &str = "?";
 
     /// The glyph of a bot at work.
     const WORKING: &str = "\u{25d1}";
@@ -810,24 +810,32 @@ mod tests {
         );
     }
 
-    /// On the dark page no band marks the shown bot: its tile is bracketed and it and the name take
-    /// the picked ink, and every other tile stays a quiet letter.
+    /// On the dark page the shown bot stands on the soft band with its tile bracketed and its name
+    /// in bold and its own ink, every other bot stands on the page, and every other tile stays a
+    /// quiet letter.
     #[test]
-    fn the_shown_bot_takes_the_picked_ink_with_no_band_on_the_dark_page() {
+    fn the_shown_bot_stands_on_the_band_in_bold_on_the_dark_page() {
+        use ratatui::style::{Color, Modifier};
+
         let state = mockup_state();
         let look = look_at(Tier::C256, false);
         let lines = sidebar_lines(&state, &look, Some("hello"), 29, 12);
-        let picked = look.role(|roles| roles.row_picked).fg;
         assert_eq!(lines[0].spans[0].content.as_ref(), "[H]");
-        assert_eq!(lines[0].spans[0].style.fg, picked, "the tile");
         assert_eq!(lines[0].spans[2].content.as_ref(), "hello");
-        assert_eq!(lines[0].spans[2].style.fg, picked, "the name");
+        let name = lines[0].spans[2].style;
+        assert_eq!(
+            name.fg,
+            look.role(|roles| roles.row).fg,
+            "the name's own ink"
+        );
+        assert_eq!(name.bg, Some(Color::Indexed(235)), "the band");
+        assert!(name.add_modifier.contains(Modifier::BOLD), "the bold name");
         assert!(
-            lines
+            lines[3..]
                 .iter()
                 .flat_map(|line| line.spans.iter())
                 .all(|span| span.style.bg.is_none()),
-            "no cell of the column stands on a band"
+            "no other bot stands on a band"
         );
         assert_eq!(lines[3].spans[0].style, look.role(|roles| roles.tile));
     }

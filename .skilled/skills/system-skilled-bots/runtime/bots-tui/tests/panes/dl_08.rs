@@ -5,7 +5,8 @@
 //! On the boxed light page a selected row reads as one band from the list's first column to its
 //! last on every line of the row, and the band is never the only thing that says which row it is:
 //! the focus mark and the bold name stay, and a screen that keeps no fill draws the very same words.
-//! The ruled dark page draws no band; its picked row takes the accent instead.
+//! The ruled dark page bands its picked row in its own soft grey and draws no mark in front of it,
+//! read by the last case here.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -29,7 +30,7 @@ use bots_tui::style::look::Tier;
 use bots_tui::Options;
 
 /// The fill the raised surface draws at the truecolor tier on the boxed light page, which the band
-/// is never. The ruled dark page draws no band at all, so the bands are read where they still draw.
+/// is never.
 const RAISED: Color = Color::Rgb(0xe7, 0xe6, 0xe1);
 
 /// The fill a bot's tile draws on, which the bracketed stand-in replaces where a look keeps none.
@@ -51,7 +52,7 @@ const SIZES: [(u16, u16); 3] = [(140, 40), (120, 40), (24, 8)];
 const CHIPS: [Color; 2] = [Color::Rgb(0xd7, 0x77, 0x57), Color::Rgb(0xff, 0x6b, 0x80)];
 
 /// The options a band is read at: the richest tier on the boxed light page, where every surface
-/// draws its fill. The ruled dark page draws no surface.
+/// draws its fill.
 fn colour() -> Options {
     Options {
         tier: Tier::Rgb,
@@ -345,7 +346,7 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
         let size = format!("{cols}x{rows}");
 
         // The activity list's selected row, one line of a row that waits on no answer.
-        let mut state = base(cols, rows, Tab::Activity);
+        let mut state = light(base(cols, rows, Tab::Activity));
         land(&mut state, Payload::Activity(activity_fixture()));
         press(&mut state, Key::Down);
         let cells = shell(&state, &colour());
@@ -365,7 +366,7 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
 
         // A row that waits on an answer draws its question under its name, and the question is
         // part of the row, so both of its lines carry the band.
-        let mut state = base(cols, rows, Tab::Activity);
+        let mut state = light(base(cols, rows, Tab::Activity));
         land(&mut state, Payload::Inbox(inbox_fixture()));
         land(&mut state, Payload::Activity(activity_fixture()));
         press(&mut state, Key::Down);
@@ -411,7 +412,7 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
         .next()
         .expect("the inbox fixture lists an item");
 
-    let mut answered = base(cols, rows, Tab::Inbox);
+    let mut answered = light(base(cols, rows, Tab::Inbox));
     land(&mut answered, Payload::Inbox(inbox_fixture()));
     answered.inbox_view.selected = Some(item.id.clone());
     answered.overlay = Some(Overlay {
@@ -424,12 +425,12 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
         rerun: None,
     });
 
-    let mut helped = base(cols, rows, Tab::Activity);
+    let mut helped = light(base(cols, rows, Tab::Activity));
     land(&mut helped, Payload::Activity(activity_fixture()));
     press(&mut helped, Key::Down);
     helped.help = Some(Help::default());
 
-    let mut menued = base(cols, rows, Tab::Routines);
+    let mut menued = light(base(cols, rows, Tab::Routines));
     land(&mut menued, Payload::Routines(routines_fixture()));
     menued.routines_view.selected = routines_fixture()
         .first()
@@ -469,7 +470,7 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
 
     // A typed word that names a command arms its entry, and the letters the filter matched keep
     // the menu's weight.
-    let mut typed = base(cols, rows, Tab::Routines);
+    let mut typed = light(base(cols, rows, Tab::Routines));
     land(&mut typed, Payload::Routines(routines_fixture()));
     typed.routines_view.selected = routines_fixture()
         .first()
@@ -505,7 +506,7 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
 
     // A filter whose matches all land inside a word arms no row, so the menu draws no mark and no
     // band at all.
-    let mut unarmed = base(cols, rows, Tab::Routines);
+    let mut unarmed = light(base(cols, rows, Tab::Routines));
     land(&mut unarmed, Payload::Routines(routines_fixture()));
     unarmed.routines_view.selected = routines_fixture()
         .first()
@@ -540,7 +541,7 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
     // across the picker's own list.
     let (cols, rows) = (80u16, 24u16);
     let size = format!("{cols}x{rows}");
-    let mut state = base(cols, rows, Tab::Chat);
+    let mut state = light(base(cols, rows, Tab::Chat));
     state.chat_view.mode = ChatMode::Picking;
     state.chat_view.bot = None;
     state.chat_view.picker_selected = Some(BotId("digest".to_string()));
@@ -567,4 +568,39 @@ fn dl_08_selected_row_is_banded_edge_to_edge() {
     );
     assert_band_only_here(&size, "the picker", &state, &cells, list, row, fill);
     assert_mono(&size, "the picker", &state);
+}
+
+/// On the ruled dark page the picked activity row stands on the soft band across the list's whole
+/// width with its name in bold, no mark opens it, and every other row stands on the page.
+#[test]
+fn dl_08_the_dark_picked_row_is_banded_with_no_mark() {
+    let band = Color::Rgb(0x2a, 0x27, 0x26);
+    let mut state = base(120, 40, Tab::Activity);
+    land(&mut state, Payload::Activity(activity_fixture()));
+    let options = Options {
+        tier: Tier::Rgb,
+        ..Options::default()
+    };
+    let cells = shell(&state, &options);
+    let list = list_rect(pane_of(&state), PaneKind::Stacked, false);
+    assert_eq!(mark_cell(&cells, list, FOCUS), None, "a mark opens the row");
+    let banded: Vec<u16> = (list.top()..list.bottom())
+        .filter(|row| cells[(list.left(), *row)].bg == band)
+        .collect();
+    assert!(!banded.is_empty(), "no row stands on the band");
+    for row in &banded {
+        assert_banded("120x40", "the dark picked row", &cells, list, *row, band);
+    }
+    let bot = selected_bot(&state);
+    assert_name_bold(
+        "120x40",
+        "the dark picked row",
+        &cells,
+        list,
+        banded[0],
+        &bot,
+    );
+    for row in (list.top()..list.bottom()).filter(|row| !banded.contains(row)) {
+        assert_eq!(cells[(list.left(), row)].bg, Color::Reset, "row {row}");
+    }
 }

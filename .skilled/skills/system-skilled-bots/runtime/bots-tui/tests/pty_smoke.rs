@@ -33,9 +33,10 @@ const PHONE_ROWS: usize = 36;
 /// The row the frame draws its top bar on, where the active tab's label stands.
 const TOP_ROW: usize = 0;
 
-/// The row the focused pane draws its title on, the top rule under the tab strip, where the Activity
-/// pane counts what needs you.
-const TITLE_ROW: usize = 1;
+/// The row the focused pane draws its title on, under the rule beneath the tab strip, where the
+/// Activity pane counts what needs you. The ruled frame gives the title this row of its own from
+/// 24 rows, which every size the smoke draws at reaches.
+const TITLE_ROW: usize = 2;
 
 /// The row the frame draws its status bar on, the frame's last: the keys and, at its right end, a
 /// failure while one stands.
@@ -413,6 +414,20 @@ fn wait_screen(output: &Arc<Mutex<Vec<u8>>>, text: &str, limit: Duration) -> Vec
     wait_screen_from(output, 0, COLS, ROWS, &what, limit, |rows| {
         rows.iter().any(|row| row.contains(text))
     })
+}
+
+/// Waits until the tab strip counts what waits at its right end, which only the inbox read can
+/// say, so the first frame has landed whole.
+fn wait_inbox_count(output: &Arc<Mutex<Vec<u8>>>, limit: Duration) -> Vec<String> {
+    wait_screen_from(
+        output,
+        0,
+        COLS,
+        ROWS,
+        "the strip's count of what waits",
+        limit,
+        |rows| row_holds(rows, TOP_ROW, "need you"),
+    )
 }
 
 /// The screen opens on the Chat tab and focuses the composer once the first status read lands.
@@ -1391,11 +1406,11 @@ fn tx_01_the_binary_posts_osc9_on_a_listed_terminal_when_a_refresh_raises_the_co
         &[("TERM_PROGRAM", "iTerm.app")],
         write_held_shim,
     );
-    // The Inbox tab counts the open items, so its exact count proves the first read landed with
-    // one item held back. The Activity title also says `need you`, but it counts activity rows
-    // rather than the held inbox read.
+    // The strip counts the open items at its right end, so its exact count proves the first read
+    // landed with one item held back. The Activity title also says `need you`, but it counts
+    // activity rows rather than the held inbox read and carries no mark in front of its count.
     let held = open - 1;
-    let notice_text = format!("Inbox ({held})");
+    let notice_text = format!("? {held} need you");
     wait_screen(&session.output, &notice_text, Duration::from_secs(15));
     let offset = written(&session.output);
     std::fs::write(dir.join(SHOWN_MARKER), b"").expect("the marker is written");
@@ -1805,8 +1820,8 @@ fn hangup_the_screen_exits_when_its_terminal_hangs_up() {
 
     let mut held = start_held_screen(&dir, false, true);
 
-    // The Inbox tab's count comes from the inbox read, so the first frame has landed.
-    wait_screen(&held.output, "Inbox (", Duration::from_secs(15));
+    // The strip's count of what waits comes from the inbox read, so the first frame has landed.
+    wait_inbox_count(&held.output, Duration::from_secs(15));
 
     // The start-up reads must land before the hang-up, so no late reply fails a draw on the dead
     // terminal, and the next poll is five seconds away.
@@ -1834,8 +1849,8 @@ fn hangup_a_sigterm_with_the_terminal_open_still_ends_the_screen() {
 
     let mut held = start_held_screen(&dir, false, true);
 
-    // The Inbox tab's count comes from the inbox read, so the first frame has landed.
-    wait_screen(&held.output, "Inbox (", Duration::from_secs(15));
+    // The strip's count of what waits comes from the inbox read, so the first frame has landed.
+    wait_inbox_count(&held.output, Duration::from_secs(15));
 
     // SAFETY: `held.running.child.id()` is the pid of the child this test spawned and `SIGTERM`
     // only asks that process to end.
@@ -1868,8 +1883,8 @@ fn hangup_with_stderr_on_the_terminal_still_quits_with_the_hangup_code() {
 
     let mut held = start_held_screen(&dir, true, true);
 
-    // The Inbox tab's count comes from the inbox read, so the first frame has landed.
-    wait_screen(&held.output, "Inbox (", Duration::from_secs(15));
+    // The strip's count of what waits comes from the inbox read, so the first frame has landed.
+    wait_inbox_count(&held.output, Duration::from_secs(15));
 
     // The start-up reads must land before the hang-up, so no late reply fails a draw on the dead
     // terminal, and the next poll is five seconds away.
@@ -1898,8 +1913,8 @@ fn pf_01_a_closed_terminal_without_a_signal_ends_the_screen() {
 
     let mut held = start_held_screen(&dir, false, false);
 
-    // The Inbox tab's count comes from the inbox read, so the first frame has landed.
-    wait_screen(&held.output, "Inbox (", Duration::from_secs(15));
+    // The strip's count of what waits comes from the inbox read, so the first frame has landed.
+    wait_inbox_count(&held.output, Duration::from_secs(15));
 
     // The start-up reads must land before the hang-up, so no late reply fails a draw on the dead
     // terminal.
@@ -1931,7 +1946,9 @@ fn pf_01_a_closed_terminal_without_a_signal_ends_the_screen() {
 fn vr_16_phone_rail_bytes_reach_every_action() {
     let dir = case_dir("phone");
 
-    let mut session = start_screen_at(&dir, PHONE_COLS, PHONE_ROWS);
+    // The ruled dark page names the picked row by a band this byte reader cannot see, so the case
+    // draws without colour, where the row keeps its mark, and every key binds as it does in colour.
+    let mut session = start_screen_with(&dir, PHONE_COLS, PHONE_ROWS, &["--mono"]);
     // The waits read the bytes through a handle of their own, so a press can hold the session while
     // the frame it caused is read.
     let output = Arc::clone(&session.output);
@@ -2798,7 +2815,9 @@ fn quit_and_read(mut session: Screen) -> Vec<u8> {
 fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row() {
     let dir = case_dir("mouse");
 
-    let session = start_screen_with(&dir, COLS, ROWS, &[]);
+    // The ruled dark page names the picked row by a band this byte reader cannot see, so the case
+    // draws without colour, where the row keeps its mark, and the mouse binds as it does in colour.
+    let session = start_screen_with(&dir, COLS, ROWS, &["--mono"]);
     wait_screen(&session.output, "need you", Duration::from_secs(15));
     let started = Instant::now();
     let first = loop {
@@ -3398,10 +3417,10 @@ fn dl_02_a_late_reply_is_not_typed() {
         "the late reply opened a panel. Last screen:\n{}",
         drawn.join("\n")
     );
-    // The rule under the top bar carries the focused pane's title, which names the tab the screen
-    // is on, and no clock reaches that row, so the tab a frame shows is read there where a terminal
-    // without colour still draws it.
-    let tab = drawn[TOP_ROW + 1].clone();
+    // The row under the rule beneath the top bar carries the focused pane's title, which names the
+    // tab the screen is on, and no clock reaches that row, so the tab a frame shows is read there
+    // where a terminal without colour still draws it.
+    let tab = drawn[TITLE_ROW].clone();
 
     // A key pressed after the reply still reaches the screen, so the rule let go of nothing it
     // could not prove was the terminal's.
@@ -3423,7 +3442,7 @@ fn dl_02_a_late_reply_is_not_typed() {
         chat.join("\n")
     );
     assert!(
-        chat[TOP_ROW + 1] != tab,
+        chat[TITLE_ROW] != tab,
         "Alt+4 did not move the tab underline"
     );
 
@@ -3435,13 +3454,12 @@ fn dl_02_a_late_reply_is_not_typed() {
         ROWS,
         "the Activity tab after Alt+1",
         Duration::from_secs(15),
-        |rows| rows[TOP_ROW + 1] != chat[TOP_ROW + 1] && holds(rows, "Needs you"),
+        |rows| rows[TITLE_ROW] != chat[TITLE_ROW] && holds(rows, "Needs you"),
     );
     // The reply is written before the first frame, so the tab that frame showed is the tab Alt+1
     // selects again, and a reply typed as keys would have switched the tab before that frame drew.
     assert_eq!(
-        activity[TOP_ROW + 1],
-        tab,
+        activity[TITLE_ROW], tab,
         "the late reply switched the tab before the first frame"
     );
 

@@ -178,8 +178,8 @@ const CORNER: char = '\u{2502}';
 /// The glyph of a bot at work, which no read too old to describe the screen may draw.
 const WORKING: char = '\u{25d1}';
 
-/// The glyph of a run that failed.
-const FAILED: char = '\u{2717}';
+/// The glyph of a run that failed on the dark page.
+const FAILED: char = '\u{25cf}';
 
 /// A last run dispatched seven days before the fixture instant, with the exit a case names.
 fn run(class: Option<&str>, reason: Option<&str>) -> StatusLastRun {
@@ -254,10 +254,11 @@ fn bot_lines(drawn: &[String]) -> (String, String) {
     )
 }
 
-/// The column of bots arrives at the width the key logic measures, so a frame one column narrower
-/// keeps its pane whole while a wider one gives up its left columns to the bots. The column takes
-/// no key of its own, and a status read that names no bot leaves the body whole, so a screen that
-/// never heard of a bot draws exactly the frame it drew before the column existed.
+/// On the boxed light page the column of bots arrives at the width the key logic measures, so a
+/// frame one column narrower keeps its pane whole while a wider one gives up its left columns to
+/// the bots. The column takes no key of its own, and a status read that names no bot leaves the
+/// body whole, so a screen that never heard of a bot draws exactly the frame it drew before the
+/// column existed.
 #[test]
 fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
     let bots = status_fixture()
@@ -268,9 +269,9 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
     assert_eq!(bots, 4, "the status fixture lists four bots");
 
     // One column below the width the state measures at, the pane keeps every column of the body.
-    let narrow = frame_state("Shell, Activity tab, rows", 131, 40);
+    let narrow = light(frame_state("Shell, Activity tab, rows", 131, 40));
     assert!(!narrow.sidebar(), "131 columns draws no column of bots");
-    let drawn = draw_frame(&narrow, 131, 40, Options::default());
+    let drawn = draw_frame(&narrow, 131, 40, boxed());
     assert!(
         !drawn[TITLE].contains(" Bots "),
         "131 columns draws the count: {:?}",
@@ -287,12 +288,11 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
     // From that width the column draws its count on its own rule and closes that rule on every
     // body row.
     for cols in [132u16, 140] {
-        let state = frame_state("Shell, Activity tab, rows", cols, 40);
+        let state = light(frame_state("Shell, Activity tab, rows", cols, 40));
         assert!(state.sidebar(), "{cols} columns draws the column of bots");
-        let drawn = draw_frame(&state, cols, 40, Options::default());
-        // The ruled dark page lays the title on the rule under the tab strip.
+        let drawn = draw_frame(&state, cols, 40, boxed());
         assert!(
-            drawn[TITLE].starts_with(&format!("\u{2500}\u{2500} Bots {bots} ")),
+            drawn[TITLE].contains(&format!(" Bots {bots} ")),
             "the column's title at {cols} columns names the count: {:?}",
             drawn[TITLE]
         );
@@ -303,26 +303,17 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
                 "the divider of row {y} at {cols} columns: {row:?}"
             );
         }
-        // The ruled dark page runs its rule straight on over the divider, and the boxed light page
-        // closes the column's rule on its corner.
         assert_eq!(
             corner(&drawn),
-            Some('\u{2500}'),
-            "the column's rule at {cols} columns breaks over the divider: {:?}",
-            drawn[TITLE]
-        );
-        let boxed_frame = draw_frame(&state, cols, 40, boxed());
-        assert_eq!(
-            corner(&boxed_frame),
             Some(CORNER),
             "the column's rule at {cols} columns closes on no corner: {:?}",
-            boxed_frame[TITLE]
+            drawn[TITLE]
         );
     }
 
     // A Down press acts on the main pane alone, so it selects the row it selected while the pane
     // still held the whole body.
-    let mut plain = frame_state("Shell, Activity tab, rows", 120, 40);
+    let mut plain = light(frame_state("Shell, Activity tab, rows", 120, 40));
     press(&mut plain, Key::Down);
     let selected = plain.activity_view.selected.clone();
     assert!(
@@ -330,7 +321,7 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
         "the fixture selects a row at 120 columns"
     );
     for cols in [131u16, 132, 140] {
-        let mut state = frame_state("Shell, Activity tab, rows", cols, 40);
+        let mut state = light(frame_state("Shell, Activity tab, rows", cols, 40));
         press(&mut state, Key::Down);
         assert_eq!(
             state.activity_view.selected, selected,
@@ -339,7 +330,7 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
     }
 
     // A status read that names no bot draws no column, so the body stays whole at any width.
-    let mut bare = base(140, 40, Tab::Activity);
+    let mut bare = light(base(140, 40, Tab::Activity));
     land(
         &mut bare,
         Payload::Status(StatusPayload {
@@ -351,7 +342,7 @@ fn vr_14_sidebar_draws_from_132_columns_and_takes_no_key() {
         }),
     );
     assert!(!bare.sidebar(), "a status read with no bot draws no column");
-    let drawn = draw_frame(&bare, 140, 40, Options::default());
+    let drawn = draw_frame(&bare, 140, 40, boxed());
     assert!(
         !drawn[TITLE].contains(" Bots "),
         "a status read with no bot draws the count: {:?}",
@@ -555,8 +546,9 @@ fn vr_15_portrait_keeps_the_selected_row_in_the_bottom_rows() {
         ),
         ("Shell, Routines tab, rows", "digest  every 6h".to_string()),
     ] {
-        let state = frame_state(heading, cols, rows);
-        let drawn = draw_frame(&state, cols, rows, opts);
+        // The dock is the boxed light page's; the ruled dark page stacks the detail, read below.
+        let state = light(frame_state(heading, cols, rows));
+        let drawn = draw_frame(&state, cols, rows, boxed());
         let line = row_of(&drawn, &head)
             .unwrap_or_else(|| panic!("{heading} docks no \"{head}\": {drawn:?}"));
         assert!(
@@ -568,6 +560,31 @@ fn vr_15_portrait_keeps_the_selected_row_in_the_bottom_rows() {
             dock_rule,
             "{heading} draws no rule over its docked line: {:?}",
             drawn[line - 1]
+        );
+    }
+
+    // The ruled dark page stacks the selected row's detail under a rule across the pane, and the
+    // rule and the line naming the row's bot under it stand inside the rows a keyboard leaves.
+    for (heading, bot) in [
+        ("Shell, Activity tab, rows", "hello"),
+        ("Shell, Inbox tab, open and expired items", "hello"),
+        ("Shell, Routines tab, rows", "digest"),
+    ] {
+        let state = frame_state(heading, cols, rows);
+        let drawn = draw_frame(&state, cols, rows, opts);
+        let rule = (1..drawn.len() - 2)
+            .find(|y| {
+                let row = drawn[*y].trim();
+                row.chars().count() == usize::from(cols) - 2 && row.chars().all(|c| c == DOCK_RULE)
+            })
+            .unwrap_or_else(|| panic!("{heading} stacks no detail: {drawn:#?}"));
+        assert!(
+            rule + 1 >= first_kept,
+            "{heading} stacks its detail on row {rule}, above the rows a keyboard leaves"
+        );
+        assert!(
+            drawn[rule + 1].contains(bot),
+            "{heading} names no {bot} under the detail's rule: {drawn:#?}"
         );
     }
 

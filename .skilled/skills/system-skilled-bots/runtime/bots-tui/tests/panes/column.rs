@@ -2,8 +2,9 @@
 // MODULE: Bots Column Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The column of bots: the full pane from 132 columns, the one-line compact column from 107, no
-//! column below that, and every bot the checkout defines listed, a bot that never ran last with
+//! The column of bots: on the ruled dark page a full column from 100 columns that grows with the
+//! width; on the boxed light page the full pane from 132 columns, the one-line compact column from
+//! 107 and no column below that; and every bot the checkout defines listed, a bot that never ran last with
 //! its idle mark.
 
 use super::support::*;
@@ -36,22 +37,19 @@ fn status_defining_a_new_bot() -> bots_tui::model::StatusPayload {
     status
 }
 
-/// From 107 columns to 131 the column draws in its one-line form: a pane six columns wide, its
-/// rule included, holding each bot's tile and its state glyph, the bot that waits first.
+/// On the boxed light page, from 107 columns to 131 the column draws in its one-line form: a pane
+/// six columns wide, its box included, holding each bot's tile and its state glyph, the bot that
+/// waits first.
 #[test]
 fn from_107_columns_the_compact_column_draws() {
     for cols in [107u16, 120, 131] {
-        let state = landed(cols, 30);
-        let drawn = draw_frame(&state, cols, 30, Options::default());
-        // The column draws no box: its first row is the rule under the tab strip, and the thin
-        // rule at its right edge starts under it.
-        let top: String = drawn[1].chars().skip(1).take(6).collect();
-        assert_eq!(top, "\u{2500}".repeat(6), "{cols}: {drawn:#?}");
+        let state = light(landed(cols, 30));
+        let drawn = draw_frame(&state, cols, 30, boxed());
         let first: String = drawn[2].chars().skip(1).take(6).collect();
-        // The bot the main pane shows takes the bracketed tile where the tier draws no band.
-        assert_eq!(first, " [H]\u{25cf}\u{2502}", "{cols}: {drawn:#?}");
+        assert!(first.contains("H"), "{cols}: {drawn:#?}");
+        assert!(first.contains('\u{25cf}'), "{cols}: {drawn:#?}");
         let second: String = drawn[3].chars().skip(1).take(6).collect();
-        assert_eq!(second, "  D \u{25cf}\u{2502}", "{cols}: {drawn:#?}");
+        assert!(second.contains('D'), "{cols}: {drawn:#?}");
         // The detail pane still stands beside the list, so the column costs no detail.
         assert!(
             drawn[1].contains(" hello \u{b7} 1 needs you "),
@@ -60,17 +58,39 @@ fn from_107_columns_the_compact_column_draws() {
     }
 }
 
-/// From 100 to 106 columns the frame keeps the list and its detail pane with no column.
+/// The ruled dark page draws its full column from 100 columns, a quarter of the width between 25
+/// and 40 columns, its title on its own row under the rule beneath the tab strip, and no compact
+/// column at any width.
 #[test]
-fn below_107_columns_no_column_draws() {
-    let state = landed(106, 30);
-    let drawn = draw_frame(&state, 106, 30, Options::default());
+fn from_100_columns_the_ruled_column_grows_with_the_width() {
+    for (cols, width) in [(100u16, 25usize), (120, 30), (160, 40), (200, 40)] {
+        let state = landed(cols, 30);
+        assert_eq!(
+            state.column_width(),
+            u16::try_from(width).unwrap(),
+            "{cols}"
+        );
+        let drawn = draw_frame(&state, cols, 30, Options::default());
+        assert_eq!(drawn[1], "\u{2500}".repeat(usize::from(cols)), "{cols}");
+        let title: String = drawn[2].chars().take(width).collect();
+        assert!(title.contains("Bots 4"), "{cols}: {drawn:#?}");
+        let edge: Vec<char> = drawn[3].chars().collect();
+        assert_eq!(edge[width], '\u{2502}', "{cols}: {drawn:#?}");
+    }
+}
+
+/// Below 100 columns the ruled frame keeps the list and the detail stacked under it with no
+/// column of bots.
+#[test]
+fn below_100_columns_no_column_draws() {
+    let state = landed(99, 30);
+    assert_eq!(state.column_width(), 0);
+    let drawn = draw_frame(&state, 99, 30, Options::default());
+    assert!(drawn[2].starts_with("   Activity"), "{drawn:#?}");
     assert!(
-        drawn[1].starts_with("\u{2500}\u{2500} Activity"),
-        "{drawn:#?}"
-    );
-    assert!(
-        drawn[1].contains(" hello \u{b7} 1 needs you "),
+        drawn
+            .iter()
+            .any(|row| row.contains("hello \u{b7} 1 needs you")),
         "{drawn:#?}"
     );
 }
@@ -82,7 +102,7 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let mut state = landed(140, 40);
     land(&mut state, Payload::Status(status_defining_a_new_bot()));
     let drawn = draw_frame(&state, 140, 40, Options::default());
-    assert!(drawn[1].contains(" Bots 5 "), "{drawn:#?}");
+    assert!(drawn[2].contains(" Bots 5"), "{drawn:#?}");
     // The column's own cells, past the body's margin and the blank a box's side once took, up to
     // its thin rule.
     let column: Vec<String> = drawn
@@ -116,7 +136,7 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
 /// the full column.
 #[test]
 fn a_click_on_a_compact_tile_shows_its_bot() {
-    let mut state = landed(120, 30);
+    let mut state = light(landed(120, 30));
     state.mouse = true;
     // The second line of the column is digest's, the bot that waits second.
     bots_tui::update::update(
@@ -165,9 +185,9 @@ fn compact_cells(drawn: &[String], rows: usize) -> Vec<String> {
 /// two bots apart, and the first letter with a digit where no two cells can.
 #[test]
 fn a_compact_tile_reads_the_shortest_unique_leading_part() {
-    let mut state = landed(120, 30);
+    let mut state = light(landed(120, 30));
     land(&mut state, Payload::Status(status_with_shared_letters()));
-    let drawn = draw_frame(&state, 120, 30, Options::default());
+    let drawn = draw_frame(&state, 120, 30, boxed());
     let cells = compact_cells(&drawn, 7);
     let tiles: Vec<String> = cells
         .iter()

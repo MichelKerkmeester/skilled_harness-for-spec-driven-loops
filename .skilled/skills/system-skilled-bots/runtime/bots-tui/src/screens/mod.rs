@@ -32,7 +32,7 @@ use crate::components::{
     footer_keys, header, overlay_panel, panel, rule, sidebar, status_line, too_small,
 };
 use crate::ids::Tab;
-use crate::layout::frame::{bands, split_body};
+use crate::layout::frame::split_body;
 use crate::layout::overlay;
 use crate::state::{Size, State};
 use crate::style::ascii::ascii_symbol;
@@ -55,6 +55,29 @@ pub fn draw(frame: &mut Frame, state: &State, opts: &Options) {
     if state.size == Size::default() {
         return;
     }
+    let theme = drawn_theme(state, opts);
+    let aligned = aligned(state, &theme);
+    let state: &State = &aligned;
+    let mut theme = theme;
+    theme.titled = crate::layout::frame::titles_rows(theme.look().ruled(), area.height);
+    if area.width < MIN_COLS || area.height < MIN_ROWS {
+        too_small::draw(frame, area, &theme.look());
+    } else {
+        draw_shell(frame, area, state, &theme);
+        draw_search_marks(frame, state, &theme.look());
+        draw_selection(frame, state, &theme.look());
+    }
+    // The last pass of an ASCII frame, so no path that draws can leave a byte at or above 0x80.
+    if theme.ascii {
+        ascii_pass(frame, area);
+    }
+    // A wide glyph covers the column after it, and that column has to stay out of the diff.
+    skip_covered_columns(frame, area);
+}
+
+/// The theme a frame draws in: the options' theme on the page the terminal reported, the side a
+/// live report picked, and the theme picked from the list over either.
+pub fn drawn_theme(state: &State, opts: &Options) -> Theme {
     let mut theme = Theme::new(opts);
     // A scheme the terminal reported while the screen runs picks the side the frame draws on, so a
     // switch between light and dark is followed at once. The start-up page stays where it lies on
@@ -77,19 +100,25 @@ pub fn draw(frame: &mut Frame, state: &State, opts: &Options) {
     if let Some(name) = state.theme {
         theme = theme.with_name(name);
     }
-    if area.width < MIN_COLS || area.height < MIN_ROWS {
-        too_small::draw(frame, area, &theme.look());
-    } else {
-        draw_shell(frame, area, state, &theme);
-        draw_search_marks(frame, state, &theme.look());
-        draw_selection(frame, state, &theme.look());
+    theme
+}
+
+/// The state a frame lays out from, holding the theme and the page the frame draws in.
+///
+/// The keys measure the frame from the state, so the screen keeps the theme it opened in and the
+/// page the terminal reported there, and the two agree on every frame the screen draws. A caller
+/// that draws a theme the state never heard of, as a test that passes its own options does, gets
+/// a copy told the drawn theme, so the frame it lays out is the one that theme draws.
+pub fn aligned<'s>(state: &'s State, theme: &Theme) -> std::borrow::Cow<'s, State> {
+    if state.ruled() == theme.look().ruled() {
+        return std::borrow::Cow::Borrowed(state);
     }
-    // The last pass of an ASCII frame, so no path that draws can leave a byte at or above 0x80.
-    if theme.ascii {
-        ascii_pass(frame, area);
+    let mut told = state.clone();
+    if told.theme.is_none() {
+        told.launch_theme = theme.name;
     }
-    // A wide glyph covers the column after it, and that column has to stay out of the diff.
-    skip_covered_columns(frame, area);
+    told.live_dark = Some(theme.ground.polarity == crate::style::look::Polarity::Dark);
+    std::borrow::Cow::Owned(told)
 }
 
 /// Patches every transcript cell that draws the transcript search's text, case aside, with the
@@ -157,8 +186,8 @@ fn draw_selection(frame: &mut Frame, state: &State, look: &Look) {
 
 /// Draws the five bands, the bots sidebar, the overlay, the palette and the help panel.
 fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
-    let b = bands(area);
     let look = theme.look();
+    let b = crate::layout::frame::bands_titled(area, look.titles_rows());
     // A bar too narrow to hold its own warning hands the flag back, and the status bar draws it.
     let overflow = header::draw_top_bar(frame, b.top, state, &look);
     // The status bar holds the keys at its left and the status line at its right, so the line is
@@ -174,7 +203,15 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     // A ruled look lays the rule under the tab strip across the whole width before the panes,
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
     let kept = crate::layout::palette::pane(state, overlay::split(split.main, state).0);
-    if kept.height >= crate::layout::pane::RULED_FROM_ROWS {
+    if look.titles_rows() {
+        // A titled frame keeps the rule under the tab strip on a row of its own, above every
+        // pane's title row.
+        frame_rules(
+            frame,
+            Rect::new(b.body.x, b.top.bottom(), b.body.width, 3),
+            &look,
+        );
+    } else if kept.height >= crate::layout::pane::RULED_FROM_ROWS {
         frame_rules(frame, b.body, &look);
     }
     draw_sidebar(frame, split.sidebar, state, &look);
@@ -396,8 +433,19 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
     let area = crate::layout::pane::inset(pane);
     // The column never holds the keys, and its count names it on its first row, in the text's
     // own columns, where a box's title stood.
-    // A ruled look sets the count on the rule under the tab strip, a blank at each side of it.
-    if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.ruled() {
+    // A titled frame names the column on its own first row, and a ruled one sets the count on the
+    // rule under the tab strip, a blank at each side of it.
+    if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.titles_rows() {
+        let caption = rule::caption_line(
+            usize::from(area.width),
+            &sidebar::title(state, look),
+            false,
+            look,
+        );
+        frame
+            .buffer_mut()
+            .set_line(area.x, pane.y, &caption, area.width);
+    } else if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.ruled() {
         rule::title_on_rule(
             frame,
             (area.x, pane.y),
@@ -643,28 +691,26 @@ mod tests {
         state
     }
 
-    /// The bot list draws no box on any tab, the full column and the compact one alike: its title
-    /// stands on its first row, and one thin rule at its right edge sets it off from the pane
-    /// beside it, between the rules that frame the body.
+    /// The bot list draws no box on any tab at any width: its title stands on its own first row
+    /// under the rule beneath the tab strip, and one thin rule at its right edge sets it off from
+    /// the pane beside it, from that title row down to the rule above the status bar.
     #[test]
     fn the_bot_list_draws_no_box_and_stands_behind_one_rule() {
         use crate::ids::Tab;
-        // The full column takes 30 columns from column 1, the compact one six.
-        for (width, right) in [(140u16, 30usize), (120, 6)] {
+        // The column takes a quarter of the width from column 1: 35 columns at 140, 30 at 120.
+        for (width, right) in [(140u16, 35usize), (120, 30)] {
             for tab in [Tab::Activity, Tab::Inbox, Tab::Routines, Tab::Chat] {
                 let drawn = rows(&with_bots(width, 30, tab), width, 30);
                 let cell = |y: usize, x: usize| drawn[y].chars().nth(x);
-                if width == 140 {
-                    assert!(
-                        drawn[1]
-                            .chars()
-                            .take(right)
-                            .collect::<String>()
-                            .contains("Bots 2"),
-                        "the title on {tab:?}: {}",
-                        drawn[1]
-                    );
-                }
+                assert!(
+                    drawn[2]
+                        .chars()
+                        .take(right)
+                        .collect::<String>()
+                        .contains("Bots 2"),
+                    "the title on {tab:?}: {}",
+                    drawn[2]
+                );
                 assert_eq!(cell(1, right), Some('─'), "the top rule on {tab:?}");
                 assert_eq!(cell(28, right), Some('─'), "the bottom rule on {tab:?}");
                 for y in 2..28 {

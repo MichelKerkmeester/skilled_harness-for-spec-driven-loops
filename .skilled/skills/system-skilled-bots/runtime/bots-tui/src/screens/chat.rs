@@ -891,8 +891,8 @@ mod tests {
         );
     }
 
-    /// The chat pane draws no box: its caption stands on the rule under the tab strip and no corner
-    /// or side rule frames the transcript.
+    /// The chat pane draws no box: its caption stands on its own row under the rule beneath the tab
+    /// strip and no corner or side rule frames the transcript.
     #[test]
     fn the_chat_pane_draws_no_box() {
         let (state, _) = state_at(80, 24);
@@ -903,11 +903,8 @@ mod tests {
             .expect("the frame draws");
         let buffer = terminal.backend().buffer();
         let row = |y: u16| -> String { (0..80).map(|x| buffer[(x, y)].symbol()).collect() };
-        assert_eq!(
-            row(1).trim_matches('─').trim(),
-            "hello · 2 messages",
-            "the caption row"
-        );
+        assert_eq!(row(1), "─".repeat(80), "the rule under the tab strip");
+        assert_eq!(row(2).trim(), "hello · 2 messages", "the caption row");
         // The pane's box stood on columns 1 and 78, the input's own frame stands inside them.
         for y in 1..23 {
             let drawn: Vec<char> = row(y).chars().collect();
@@ -951,7 +948,7 @@ mod tests {
             "{status}"
         );
         assert!(
-            status.trim_end().ends_with("● 1 waiting on you"),
+            status.trim_end().ends_with("? 1 waiting on you"),
             "{status}"
         );
         // The row under it is the one the box's bottom edge stood on, now the rule above the footer.
@@ -988,7 +985,7 @@ mod tests {
             .expect("the failed send draws its row");
         assert_eq!(
             words(notice),
-            "✗ Not sent: the bots listener is not running · Enter sends it again"
+            "● Not sent: the bots listener is not running · Enter sends it again"
         );
         assert_eq!(notice.spans[0].style, look.role(|roles| roles.mark_failed));
         assert_eq!(
@@ -1028,7 +1025,7 @@ mod tests {
             .unwrap_or_else(|| panic!("no failed turn: {drawn:#?}"));
         let under = &drawn[at + 1];
         assert!(
-            under.starts_with(&format!("  \u{2717} {reason}")),
+            under.starts_with(&format!("  \u{25cf} {reason}")),
             "{under:?}"
         );
         assert!(under.ends_with("Enter sends it again"), "{under:?}");
@@ -1089,18 +1086,19 @@ mod tests {
         let (state, area) = state_at(140, 40);
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        assert_eq!(body.lines.len(), 32, "the rows the composer leaves");
-        for (at, row) in drawn.iter().enumerate().take(25) {
+        // The titled frame's rule under the tab strip takes one row of the body.
+        assert_eq!(body.lines.len(), 31, "the rows the composer leaves");
+        for (at, row) in drawn.iter().enumerate().take(24) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[25], "❯ what changed on main since yesterday?");
-        assert_eq!(drawn[26], "  ada → hello · now");
+        assert_eq!(drawn[24], "❯ what changed on main since yesterday?");
+        assert_eq!(drawn[25], "  ada → hello · now");
         assert_eq!(
-            drawn[28],
+            drawn[27],
             "⏺ Three merges: the lint fix, the changelog and the CI cache bump."
         );
-        assert_eq!(drawn[29], "  hello · now");
-        assert_eq!(drawn[31], "● hello asks: Ship the release? · Alt+2 → inbox");
+        assert_eq!(drawn[28], "  hello · now");
+        assert_eq!(drawn[30], "? hello asks: Ship the release? · Alt+2 → inbox");
     }
 
     /// A narrow body keeps its newest rows at the bottom, right above the composer, so the reply a
@@ -1110,13 +1108,13 @@ mod tests {
         let (state, area) = state_at(80, 24);
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        for (at, row) in drawn.iter().enumerate().take(10) {
+        for (at, row) in drawn.iter().enumerate().take(9) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[10], "❯ what changed on main since yesterday?");
-        assert_eq!(drawn[14], "  hello · now");
-        assert_eq!(drawn[15], "", "the blank row above the composer");
-        assert_eq!(body.lines.len(), 16, "the rows the composer leaves");
+        assert_eq!(drawn[9], "❯ what changed on main since yesterday?");
+        assert_eq!(drawn[13], "  hello · now");
+        assert_eq!(drawn[14], "", "the blank row above the composer");
+        assert_eq!(body.lines.len(), 15, "the rows the composer leaves");
     }
 
     /// The folded ask draws on the row above the composer's rule, and only where the status row
@@ -1139,7 +1137,7 @@ mod tests {
         assert_eq!(ask(140, 20), None, "a short body has no row to spend on it");
         assert_eq!(
             ask(140, 40),
-            Some("● hello asks: Ship the release? · Alt+2 → inbox".to_string())
+            Some("? hello asks: Ship the release? · Alt+2 → inbox".to_string())
         );
 
         // The mark takes the needs-you ink, the items named in the row's own ink and the key in the
@@ -1178,9 +1176,9 @@ mod tests {
             ),
             "{drawn:#?}"
         );
-        assert_eq!(drawn[30], "", "the blank row under the empty page");
-        assert_eq!(drawn[31], "● hello asks: Ship the release? · Alt+2 → inbox");
-        assert_eq!(body.lines.len(), 32, "the rows the composer leaves");
+        assert_eq!(drawn[29], "", "the blank row under the empty page");
+        assert_eq!(drawn[30], "? hello asks: Ship the release? · Alt+2 → inbox");
+        assert_eq!(body.lines.len(), 31, "the rows the composer leaves");
         let composer = body_composer(&state, &look(), area);
         assert!(composer.top.is_some(), "the composer keeps its rules");
     }

@@ -510,6 +510,8 @@ fn palette_up_and_down_move_the_selection() {
     let mut state = crate::state::State {
         size: crate::state::Size { cols: 80, rows: 24 },
         active_tab: Tab::Routines,
+        // The window these counts pin is the boxed light frame's, whose list takes the body.
+        launch_theme: crate::style::look::ThemeName::Light,
         ..crate::state::State::default()
     };
     // A landed routine names the bot its six verbs act on, so the menu holds more than two entries.
@@ -560,6 +562,8 @@ fn list_keys_move_the_selection() {
     let mut state = State {
         size: Size { cols: 80, rows: 24 },
         active_tab: Tab::Inbox,
+        // The pages these counts pin are the boxed light frame's, whose list takes the body.
+        launch_theme: crate::style::look::ThemeName::Light,
         ..State::default()
     };
     state.inbox.generation = 1;

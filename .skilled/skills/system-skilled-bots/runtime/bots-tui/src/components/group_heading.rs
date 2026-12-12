@@ -68,7 +68,7 @@ pub fn fold_line(
             look.role(|roles| roles.group_heading),
         ),
         Fold::Selected => (
-            look.glyph(|glyphs| glyphs.focus_mark),
+            look.focus_mark(),
             look.role(|roles| roles.group_heading)
                 .patch(look.role(|roles| roles.row_band))
                 .patch(look.role(|roles| roles.row_picked)),

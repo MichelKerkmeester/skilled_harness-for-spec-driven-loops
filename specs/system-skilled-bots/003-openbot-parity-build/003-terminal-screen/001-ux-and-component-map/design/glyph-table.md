@@ -18,7 +18,7 @@ A glyph is a shorthand for a state, and it is never the only thing that says whi
 
 ## 1. THE GLYPH TABLE
 
-The seven group ids are phase 001's, in the order `bots activity --json` returns them. The group header draws the payload's `title`. The row draws the payload's `state` id beside the glyph. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-002] [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:17-41]
+The seven group ids are phase 001's, in the order `bots activity --json` returns them. The group header draws the payload's `title`. The row draws the payload's `state` id beside the glyph. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-002] [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:17-41]
 
 | Group id | Glyph | ASCII | Label drawn on the row | Meaning |
 |----------|-------|-------|------------------------|---------|
@@ -33,7 +33,7 @@ The seven group ids are phase 001's, in the order `bots activity --json` returns
 
 Two characters in the table are easy to get wrong and are named here so a test can assert them: `–` is U+2013 EN DASH, not a hyphen, and `·` is U+00B7 MIDDLE DOT, not a period. The ASCII column's `-` is the hyphen-minus, which is the point of the fallback.
 
-The first six glyphs are openhuman's, and the labels are ours: openhuman labels its six statuses `running`, `done`, `failed`, `needs input`, `cancelled` and `stale`, while this screen draws the runtime's own group id so the row and the payload cannot drift apart. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/activity.rs:6-33]
+The first six glyphs are openhuman's, and the labels are ours: openhuman labels its six statuses `running`, `done`, `failed`, `needs input`, `cancelled` and `stale`, while this screen draws the runtime's own group id so the row and the payload cannot drift apart. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs:6-33]
 
 ---
 
@@ -69,7 +69,7 @@ An inbox item's `state` is `open`, `answered` or `expired`, and the pane lists t
 
 The answered row is the one row the screen draws that no read returns. An answer that exits 0 puts its outcome word on the row, and the row stays drawn until the next successful inbox read, which is the next 5 second poll. The row is not counted as open, so the banner count drops at once. `bots inbox --json` does not list an answered item, so the row comes from the answer result rather than from a payload, and `--all` is the only read that would list it. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/005-answer-flow/design/state-machines.md, section "3. THE ANSWER-FLOW SEQUENCE"]
 
-An expired item stays visible because the operator needs to know it existed and went unanswered. It cannot be answered because the runtime would refuse it, and a screen that offers a key the runtime refuses is a screen that lies. The gutter is blank rather than carrying a glyph, so the row cannot be read as `stopped`, which is a fact about a run and not about an item. `design/mockups.md` frame 2 draws the blank gutter. [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/src/components/ApprovalCard.tsx:93-95] [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/src/components/ApprovalCard.tsx:466-467]
+An expired item stays visible because the operator needs to know it existed and went unanswered. It cannot be answered because the runtime would refuse it, and a screen that offers a key the runtime refuses is a screen that lies. The gutter is blank rather than carrying a glyph, so the row cannot be read as `stopped`, which is a fact about a run and not about an item. `design/mockups.md` frame 2 draws the blank gutter. [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/src/components/ApprovalCard.tsx:93-95] [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/src/components/ApprovalCard.tsx:466-467]
 
 ---
 
@@ -88,7 +88,7 @@ The fallback is a whole set rather than a per-glyph substitution, because a fram
 
 ## 6. COLOUR IS NEVER THE MEANING
 
-System is the default palette and Mono is the one the `ui` verb selects when `NO_COLOR` is set, by passing `--mono`. The binary reads no environment variable, so the palette is chosen by a flag and a test can drive it. In Mono every colour resets, so a frame drawn in Mono is the same frame with the same glyphs and the same labels. That is the test of whether colour was carrying meaning: if the Mono frame still reads, colour was decoration. [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:61-62]
+System is the default palette and Mono is the one the `ui` verb selects when `NO_COLOR` is set, by passing `--mono`. The binary reads no environment variable, so the palette is chosen by a flag and a test can drive it. In Mono every colour resets, so a frame drawn in Mono is the same frame with the same glyphs and the same labels. That is the test of whether colour was carrying meaning: if the Mono frame still reads, colour was decoration. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:61-62]
 
 | Element | System | Mono | What carries the meaning |
 |---------|--------|------|--------------------------|
@@ -106,13 +106,13 @@ Focus is a `›` mark plus reverse video, never reverse video alone, because a t
 
 | What the table follows | Pointer |
 |------------------------|---------|
-| The six status markers and their labels | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/activity.rs:6-33] |
-| The seven activity groups, in order | [SOURCE: specs/system-skilled-bots/context/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:17-41] |
+| The six status markers and their labels | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/activity.rs:6-33] |
+| The seven activity groups, in order | [SOURCE: specs/system-skilled-bots/context/repositories/OpenBot-main/app/src/lib/bot-lifecycle/activity-groups.ts:17-41] |
 | The activity row shape, whose `state` is a group id | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-002] |
 | The inbox item shape, whose `state` is `open`, `answered` or `expired` | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-003] |
-| The System and Mono palettes | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] |
-| `NO_COLOR` starting in Mono | [SOURCE: specs/system-skilled-bots/context/openhuman-main/crates/openhuman-tui/README.md:61-62] |
-| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
-| The expired card, visible and unanswerable | [SOURCE: specs/system-skilled-bots/context/OpenMausBot-main/src/components/ApprovalCard.tsx:93-95] |
+| The System and Mono palettes | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] |
+| `NO_COLOR` starting in Mono | [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:61-62] |
+| Control characters replaced before drawing | [SOURCE: specs/system-skilled-bots/context/repositories/turnstone-main/turnstone/ui/colors.py:76-89], the nearest source, which keeps line feed and tab. The openhuman filter `safe_text` drops them and is not the model |
+| The expired card, visible and unanswerable | [SOURCE: specs/system-skilled-bots/context/repositories/OpenMausBot-main/src/components/ApprovalCard.tsx:93-95] |
 | The three glyphs this phase adds | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:249] |
 | The unknown value drawn with its raw text | [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/spec.md:249] |

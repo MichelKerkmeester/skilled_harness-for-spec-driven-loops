@@ -237,7 +237,13 @@ pub fn column_rule(frame: &mut Frame, column: u16, beside: Rect, look: &Look) {
     let style = look.role(|roles| roles.divider);
     let buffer = frame.buffer_mut();
     let bottom = beside.bottom().saturating_sub(1);
-    for row in beside.y.saturating_add(1)..bottom {
+    // A titled frame's rule runs under the tab strip, outside the pane, so the column starts on
+    // the pane's title row and meets that rule.
+    let top = match look.titles_rows() {
+        true => beside.y,
+        false => beside.y.saturating_add(1),
+    };
+    for row in top..bottom {
         if let Some(cell) = buffer.cell_mut((column, row)) {
             cell.set_symbol(glyph);
             cell.set_style(style);
@@ -355,7 +361,19 @@ fn paint_framed(
     } else if g.frame.height >= crate::layout::pane::RULED_FROM_ROWS {
         crate::components::rule::draw(frame, g.frame, &title, focused, look);
     }
-    if let Some(detail_frame) = g.detail_frame {
+    if let (PaneKind::Stacked, Some(detail_frame)) = (kind, g.detail_frame) {
+        // The detail under a stacked list opens on one thin rule across the pane, the one rule
+        // inside the body, and keeps its first line, the bot and what it does now, as its own
+        // first row.
+        let line = Line::styled(
+            look.glyph(|glyphs| glyphs.rule)
+                .repeat(usize::from(detail_frame.width)),
+            look.role(|roles| roles.pane_rule),
+        );
+        frame
+            .buffer_mut()
+            .set_line(detail_frame.x, detail_frame.y, &line, detail_frame.width);
+    } else if let Some(detail_frame) = g.detail_frame {
         // The detail pane names its bot on its own top rule, so the page's first line, the bot's
         // name, moves there and the rest of the page starts under the rule.
         let detail_title = if detail.is_empty() {

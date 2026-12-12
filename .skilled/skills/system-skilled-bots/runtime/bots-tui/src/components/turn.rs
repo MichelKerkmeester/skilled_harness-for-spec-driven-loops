@@ -439,19 +439,19 @@ mod tests {
             (
                 Role::Bot,
                 "failed: environment",
-                "\u{2717} ",
+                "\u{25cf} ",
                 state_color(&look, &RunState::Failed),
             ),
             (
                 Role::Bot,
                 "needs you: approve the release",
-                "\u{25cf} ",
+                "? ",
                 look.role(|roles| roles.mark_needs_you),
             ),
             (
                 Role::Unknown("system".to_string()),
                 "the transcript was rewritten",
-                "? ",
+                "\u{25c7} ",
                 look.role(|roles| roles.turn_text),
             ),
         ] {

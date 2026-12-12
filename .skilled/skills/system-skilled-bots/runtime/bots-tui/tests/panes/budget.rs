@@ -18,11 +18,11 @@ use bots_tui::state::{ActivityKey, Msg, Payload, State};
 use bots_tui::update::update;
 use bots_tui::Options;
 
-/// The text rows a 120x40 terminal leaves inside the pane's rule.
-const BODY_ROWS: usize = 36;
+/// The text rows a 120x40 terminal leaves inside the pane's title row and the rules around it.
+const BODY_ROWS: usize = 35;
 
-/// The rows one page key moves by: every text row, since the pane's title stands on its rule.
-const PAGE_ROWS: usize = 36;
+/// The rows one page key moves by: the rows the list keeps above the detail stacked under it.
+const PAGE_ROWS: usize = 21;
 
 /// One row of the large payload, named by its index.
 fn row(index: usize) -> ActivityRow {
@@ -122,16 +122,13 @@ fn two_thousand_rows_visit_at_most_the_body_height() {
         update(&mut state, Msg::Key(Key::PageDown));
     }
     let (bot, run) = selected_row(&state);
-    assert_eq!(
-        run, "r1440",
-        "forty pages of 36 rows land on the 1,441st row"
-    );
-    assert_eq!(bot, "b1440", "the 1,441st row belongs to the 1,441st bot");
+    assert_eq!(run, "r840", "forty pages of 21 rows land on the 841st row");
+    assert_eq!(bot, "b840", "the 841st row belongs to the 841st bot");
     let (drawn, count) = draw_body(&state, 120, 40, Options::default());
     assert_within_budget(&state, count);
     assert!(
-        focus_row(&drawn).contains("b1440"),
-        "the focus row does not hold b1440: {}",
+        focus_row(&drawn).contains("b840"),
+        "the focus row does not hold b840: {}",
         focus_row(&drawn)
     );
 

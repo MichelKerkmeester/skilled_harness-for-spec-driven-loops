@@ -3272,7 +3272,14 @@ fn check_frame(
     for y in 0..rows {
         for x in 0..cols {
             let cell = &drawn[(x, y)];
-            if fills.contains(&cell.bg) && cell.symbol() != " " && !surface.contains(&cell.fg) {
+            // The ruled page's band is its own fixed grey, which every page ink clears as it
+            // stands, so a word on it keeps its page ink rather than a pair's.
+            let on_band = ruled_bands().contains(&cell.bg);
+            if fills.contains(&cell.bg)
+                && !on_band
+                && cell.symbol() != " "
+                && !surface.contains(&cell.fg)
+            {
                 panic!(
                     "{name} {cols}x{rows} {set} ({x}, {y}) draws {:?} in {:?} on a fill, and no ink a surface chose is that colour",
                     cell.symbol(),
@@ -3312,13 +3319,22 @@ fn check_plain_glyphs(name: &str, plain: &Buffer, colour: &Buffer) {
             let got = plain[(x, y)].symbol();
             let bracketed =
                 got == " " && matches!(want, "[" | "]") && plain[(x, y)].bg != Color::Reset;
-            if got != want && !bracketed {
+            // The ruled page's band names the picked row, so the mark a 16 colour draw puts in
+            // front of it gives way to a blank wherever the band draws.
+            let unmarked = got == " " && want == "\u{276f}" && plain[(x, y)].bg != Color::Reset;
+            if got != want && !bracketed && !unmarked {
                 panic!(
                     "{name} {cols}x{rows} ({x}, {y}) draws {got:?} with no surface where the 16 colour draw has {want:?}"
                 );
             }
         }
     }
+}
+
+/// The fixed grey the ruled page bands its picked row with, at the two tiers that draw it.
+fn ruled_bands() -> [Color; 2] {
+    let fill = SHEET.surfaces.dark.selection.fill;
+    [fill.c256, fill.rgb]
 }
 
 /// The colours the surface pairs hold that no page role uses, at one tier.
@@ -3349,6 +3365,14 @@ fn pair_only_inks(tier: Tier) -> Vec<Color> {
         inks.added,
         inks.tab_ink,
         inks.tab_fill,
+        inks.rule,
+        inks.dash,
+        inks.band,
+        inks.faint,
+        inks.failed_dot,
+        inks.badge,
+        inks.badge_ink,
+        inks.hover,
     ]
     .into_iter()
     .map(|colour| ink_at(tier, colour))

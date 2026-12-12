@@ -191,6 +191,7 @@ type Laid = (Vec<Run>, (u16, u16));
 /// laid out only when asked for.
 fn layout(state: &State, form: Form, crumb: bool) -> Laid {
     let count = open_count(state);
+    let ruled = state.ruled();
     let mut runs: Vec<Run> = Vec::new();
     let mut active = (0, 0);
     let mut at = MARGIN;
@@ -223,14 +224,19 @@ fn layout(state: &State, form: Form, crumb: bool) -> Laid {
             true => RoleName::Tab,
             false => RoleName::TabActive,
         };
+        // The ruled look's full row names each tab by its label alone, as the agent apps it
+        // follows do, and leaves the keys to the status bar and the help.
+        let labelled = ruled && form.full();
         let digit_at = at;
-        let text = digit(tab).to_string();
-        at += text_width(&text);
-        runs.push(Run {
-            column: digit_at,
-            text,
-            role: digit_role,
-        });
+        if !labelled {
+            let text = digit(tab).to_string();
+            at += text_width(&text);
+            runs.push(Run {
+                column: digit_at,
+                text,
+                role: digit_role,
+            });
+        }
         if !shown {
             // The status bar leaves what waits to the Inbox tab, so a hidden Inbox label keeps
             // its count beside the digit and the count reads under mono too.
@@ -245,7 +251,10 @@ fn layout(state: &State, form: Form, crumb: bool) -> Laid {
             }
             continue;
         }
-        at += DIGIT_GAP;
+        if !labelled {
+            at += DIGIT_GAP;
+        }
+        let label_at = at;
         runs.push(Run {
             column: at,
             text: (*label).to_string(),
@@ -255,7 +264,19 @@ fn layout(state: &State, form: Form, crumb: bool) -> Laid {
             },
         });
         at += text_width(label);
-        if open > 0 {
+        // The ruled pill covers the label alone, so a badge beside it keeps its own fill.
+        let label_end = at;
+        if open > 0 && labelled && tab == Tab::Inbox {
+            // The Inbox count is a badge: the count with a blank inside each end of its fill, one
+            // column clear of the label.
+            let text = format!(" {open} ");
+            runs.push(Run {
+                column: at + 1,
+                text: text.clone(),
+                role: RoleName::TabCount,
+            });
+            at += 1 + text_width(&text);
+        } else if open > 0 {
             let text = format!(" ({open})");
             runs.push(Run {
                 column: at,
@@ -268,7 +289,10 @@ fn layout(state: &State, form: Form, crumb: bool) -> Laid {
             at += text_width(&text);
         }
         if tab == state.active_tab {
-            active = (digit_at.saturating_sub(1), at + 1);
+            active = match labelled {
+                true => (label_at.saturating_sub(1), label_end + 1),
+                false => (digit_at.saturating_sub(1), at + 1),
+            };
         }
     }
     // After a drill the bar names the tab it left, the one Esc returns to, as a short muted crumb.
@@ -295,10 +319,11 @@ pub fn tab_at(state: &State, width: u16, column: u16) -> Option<Tab> {
     let bar = row(state, width);
     let mut found = None;
     for run in &bar.runs {
-        // Each tab's label run follows its digit run, so the last digit seen names the tab.
+        // Each tab's label run follows its digit run where it has one, so the last digit or
+        // label seen names the tab.
         if let Some((tab, _)) = TABS
             .into_iter()
-            .find(|(tab, _)| run.text == digit(*tab).to_string())
+            .find(|(tab, label)| run.text == digit(*tab).to_string() || run.text == *label)
         {
             found = Some(tab);
         }
@@ -383,8 +408,51 @@ mod tests {
                 ..Remote::default()
             },
             now: NOW,
+            // The forms these tests pin are the boxed light strip's, which keeps the digits.
+            launch_theme: crate::style::look::ThemeName::Light,
             ..State::default()
         }
+    }
+
+    /// The same state on the ruled dark strip.
+    fn ruled(active: Tab, bots: usize, open: usize) -> State {
+        State {
+            launch_theme: crate::style::look::ThemeName::System,
+            ..state(active, bots, open)
+        }
+    }
+
+    /// The ruled full form drops the digits, sets the Inbox count one column clear of its label as
+    /// a badge, and its pill covers the active label with one cell each side.
+    #[test]
+    fn the_ruled_full_form_labels_the_tabs_and_badges_the_count() {
+        let row = row(&ruled(Tab::Inbox, 4, 2), 100);
+        assert_eq!(row.form, Form::Full);
+        assert_eq!(
+            drawn(&row),
+            " bots   Activity   Inbox  2    Routines   Chat"
+        );
+        assert_eq!(row.active, (18, 25));
+        let count = row
+            .runs
+            .iter()
+            .find(|run| run.role == RoleName::TabCount)
+            .expect("the badge draws");
+        assert_eq!((count.column, count.text.as_str()), (25, " 2 "));
+    }
+
+    /// A click on a label or on the badge picks its tab although no digit is drawn, and a ruled
+    /// strip too narrow for the labels falls back to the digits it can still fit.
+    #[test]
+    fn a_ruled_label_or_badge_picks_its_tab() {
+        let state = ruled(Tab::Activity, 4, 2);
+        assert_eq!(tab_at(&state, 100, 8), Some(Tab::Activity));
+        assert_eq!(tab_at(&state, 100, 25), Some(Tab::Inbox));
+        assert_eq!(tab_at(&state, 100, 43), Some(Tab::Chat));
+        assert_eq!(tab_at(&state, 100, 5), None);
+        let narrow = row(&state, 24);
+        assert_eq!(narrow.form, Form::CompactBare);
+        assert_eq!(drawn(&narrow), " 1 Activity  2 (2)  3  4");
     }
 
     /// The row's left side as the cells it covers, its margin column included, so a case reads as

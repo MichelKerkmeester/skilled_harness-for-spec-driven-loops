@@ -18,7 +18,7 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::tab_bar;
 use crate::ids::Tab;
 use crate::model::parse_utc;
-use crate::state::{bot_count, State};
+use crate::state::{bot_count, open_count, State};
 use crate::style::look::{Look, Tier};
 use crate::style::sheet::SHEET;
 use crate::text::age::{age_label, stale_label};
@@ -46,6 +46,8 @@ pub enum RoleName {
     FlagFailed,
     /// The warning that the readings are old.
     FlagStale,
+    /// The count of what waits on an answer at the strip's right edge, in the needs-you ink.
+    Waiting,
 }
 
 impl RoleName {
@@ -58,6 +60,7 @@ impl RoleName {
             RoleName::TabCount => look.role(|roles| roles.tab_count),
             RoleName::FlagFailed => look.role(|roles| roles.flag_failed),
             RoleName::FlagStale => look.role(|roles| roles.flag_stale),
+            RoleName::Waiting => look.role(|roles| roles.mark_needs_you),
         }
     }
 }
@@ -166,8 +169,19 @@ pub fn right_text(state: &State) -> (String, RoleName) {
             };
             (printable(&text), role)
         }
+        // The ruled look says at its right edge how many answers wait here, beside the badge on
+        // the Inbox tab, so a wait reads on the strip whichever tab is shown.
+        None if state.ruled() && open_count(state) > 0 => (
+            format!(
+                "{} {} need you",
+                plain_look().glyph(|glyphs| glyphs.needs_you),
+                open_count(state)
+            ),
+            RoleName::Waiting,
+        ),
         None => match waiting_elsewhere(state) {
             0 => (read_label(state), RoleName::Tab),
+            n if state.ruled() => (format!("{n} waiting elsewhere"), RoleName::Waiting),
             n => (format!("{n} waiting elsewhere"), RoleName::TabCount),
         },
     }
@@ -186,9 +200,10 @@ pub fn waiting_elsewhere(state: &State) -> u64 {
 }
 
 /// How old the shown tab's own last good read is, which the tab strip carries at its right end so
-/// the status bar keeps its room for news. A tab that has never read says nothing there, because
-/// another surface's read says nothing about this one.
-fn read_label(state: &State) -> String {
+/// the status bar keeps its room for news, unless the ruled strip gives that end to what waits. A
+/// tab that has never read says nothing there, because another surface's read says nothing about
+/// this one.
+pub fn read_label(state: &State) -> String {
     let read = match state.active_tab {
         Tab::Activity => state.activity.last_ok_at,
         Tab::Inbox => state.inbox.last_ok_at,
@@ -321,8 +336,52 @@ mod tests {
                 ..Remote::default()
             },
             now: parse_utc("2026-11-25T21:14:04.000Z").unwrap(),
+            // The forms these tests pin are the boxed light strip's, which keeps the digits.
+            launch_theme: crate::style::look::ThemeName::Light,
             ..State::default()
         }
+    }
+
+    /// The same mockup on the ruled dark strip.
+    fn ruled(active: Tab) -> State {
+        State {
+            launch_theme: crate::style::look::ThemeName::System,
+            ..mockup(active)
+        }
+    }
+
+    /// The ruled strip names each tab by its label alone, draws the Inbox count as a badge with a
+    /// blank inside each end, and says at its right edge how many answers wait.
+    #[test]
+    fn the_ruled_strip_labels_the_tabs_and_counts_what_waits() {
+        let (row, overflow) = bar(&ruled(Tab::Activity), 100);
+        assert_eq!(
+            row,
+            " bots   Activity   Inbox  2    Routines   Chat                                         ? 2 need you "
+        );
+        assert_eq!(overflow, None);
+        assert_eq!(
+            right_text(&ruled(Tab::Activity)),
+            ("? 2 need you".to_string(), RoleName::Waiting)
+        );
+    }
+
+    /// With nothing waiting the ruled strip keeps the read age, and a flag still outranks the
+    /// count of what waits.
+    #[test]
+    fn the_ruled_strip_falls_back_to_the_read_age_and_yields_to_a_flag() {
+        let mut quiet = ruled(Tab::Activity);
+        quiet.inbox.rows.clear();
+        assert_eq!(
+            right_text(&quiet),
+            ("read 12s ago".to_string(), RoleName::Tab)
+        );
+        let mut failed = ruled(Tab::Activity);
+        failed.status.error = Some("x".to_string());
+        assert_eq!(
+            right_text(&failed),
+            ("status failed".to_string(), RoleName::FlagFailed)
+        );
     }
 
     /// Open items in other identities the state root serves draw as one count at the right end in

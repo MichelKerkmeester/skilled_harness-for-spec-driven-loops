@@ -584,8 +584,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
 /// The bot whose line in the bots column sits under a cell, absent off the column's text, on its
 /// blanks and on its overflow line.
 fn sidebar_bot_at(state: &State, column: u16, row: u16) -> Option<String> {
-    let area = ratatui::layout::Rect::new(0, 0, state.size.cols, state.size.rows);
-    let body = crate::layout::frame::bands(area).body;
+    let body = crate::layout::frame::state_bands(state).body;
     let pane = crate::layout::frame::split_body(body, state.column_width()).sidebar?;
     let compact = state.compact_column();
     let rect = if compact {
@@ -609,15 +608,13 @@ fn sidebar_bot_at(state: &State, column: u16, row: u16) -> Option<String> {
 fn select_region_at(state: &State, column: u16, row: u16) -> ratatui::layout::Rect {
     use crate::layout::pane::{geometry, inset, PaneKind};
     if state.viewer.is_some() {
-        let area = ratatui::layout::Rect::new(0, 0, state.size.cols, state.size.rows);
-        return crate::layout::frame::bands(area).body;
+        return crate::layout::frame::state_bands(state).body;
     }
     let body = crate::layout::frame::body_rect(state);
     let kind = match (state.active_tab == Tab::Chat, state.sidebar()) {
         (true, true) => PaneKind::SidebarPage,
         (true, false) => PaneKind::Chat,
-        (false, true) => PaneKind::SidebarList,
-        (false, false) => PaneKind::List,
+        (false, _) => crate::layout::pane::list_kind(state),
     };
     let placed = geometry(body, kind);
     let at = ratatui::layout::Position::new(column, row);

@@ -147,13 +147,12 @@ fn entry_line(
         false => style,
     };
     let mark = match marked {
-        true => Span::styled(
-            format!("{} ", look.glyph(|glyphs| glyphs.focus_mark)),
-            picked(strong(look)),
-        ),
+        true => Span::styled(format!("{} ", look.focus_mark()), picked(strong(look))),
         false => Span::raw("  "),
     };
-    let row = picked(look.role(|roles| roles.row));
+    // The armed entry's plain letters keep the row's own weight, so the letters the filter
+    // matched stay the only bold ones on it, and the band or the mark says it is armed.
+    let row = look.role(|roles| roles.row);
     let mut spans = vec![mark];
     // The letters the filter matched draw in the menu's bold, so the operator sees why the entry
     // is listed, each initial on its own for an abbreviation. Ascii and mono keep the weight,

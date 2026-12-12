@@ -411,11 +411,12 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
         "a cut title ends on the ellipsis: {title_row}"
     );
     // The cut title stays inside the pane's text columns, so the cells where a box's side and
-    // the blank before it once stood hold no word: the ruled page runs its rule on there.
+    // the blank before it once stood hold no word: the ruled page gives the title a row of its
+    // own and leaves those cells blank.
     let cells: Vec<char> = title_row.chars().collect();
     assert_eq!(
         (cells[cells.len() - 3], cells[cells.len() - 2]),
-        ('\u{2500}', '\u{2500}'),
+        (' ', ' '),
         "{title_row}"
     );
 }

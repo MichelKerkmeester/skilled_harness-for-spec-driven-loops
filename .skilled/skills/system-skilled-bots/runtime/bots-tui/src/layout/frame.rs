@@ -11,6 +11,7 @@
 use ratatui::layout::Rect;
 
 use crate::state::State;
+pub use crate::style::metrics::titles_rows;
 use crate::style::metrics::{BODY_MARGIN as MARGIN, CHROME_ROWS};
 
 // ───────────────────────────────────────────────────────────────────
@@ -51,14 +52,21 @@ pub struct BodySplit {
 
 /// Splits the frame into the three bands, with the body taking the rows the other two leave.
 pub fn bands(area: Rect) -> Bands {
+    bands_titled(area, false)
+}
+
+/// The three bands of a frame, with one more chrome row under the tab strip when `titled`: the
+/// rule the panes' titles then stand under rather than on.
+pub fn bands_titled(area: Rect, titled: bool) -> Bands {
     let h = area.height;
+    let lead = 1 + u16::from(titled);
     Bands {
         top: Rect::new(area.x, area.y, area.width, h.min(1)),
         body: Rect::new(
             area.x,
-            area.y.saturating_add(1),
+            area.y.saturating_add(lead),
             area.width,
-            h.saturating_sub(CHROME_ROWS),
+            h.saturating_sub(CHROME_ROWS + u16::from(titled)),
         ),
         footer: Rect::new(
             area.x,
@@ -99,12 +107,20 @@ pub fn split_body(body: Rect, column: u16) -> BodySplit {
     }
 }
 
+/// The bands a frame of the state's size draws, titled as the state's look titles them.
+pub fn state_bands(state: &State) -> Bands {
+    bands_titled(
+        Rect::new(0, 0, state.size.cols, state.size.rows),
+        state.title_row(),
+    )
+}
+
 /// The region a frame of the state's size draws its main panes into, rules included.
 ///
 /// It goes through `bands` and `split_body`, so the state, the frame and the key logic never
 /// disagree about where the panes sit or how wide a line in them is.
 pub fn body_rect(state: &State) -> Rect {
-    let body = bands(Rect::new(0, 0, state.size.cols, state.size.rows)).body;
+    let body = state_bands(state).body;
     split_body(body, state.column_width()).main
 }
 
@@ -172,6 +188,27 @@ mod tests {
         assert_eq!(body_rect(&state(106, 1)), Rect::new(1, 1, 104, 38));
     }
 
+    /// The ruled frame keeps a rule row of its own under the tab strip from the titled height, so
+    /// its body starts a row lower, and its bots column grows with the width between its bounds
+    /// from 100 columns, with no compact column under that.
+    #[test]
+    fn the_ruled_frame_titles_its_rows_and_grows_its_column() {
+        let ruled = |cols: u16, rows: u16| State {
+            launch_theme: crate::style::look::ThemeName::System,
+            size: crate::state::Size { cols, rows },
+            ..state(cols, 1)
+        };
+        assert_eq!(body_rect(&ruled(140, 40)), Rect::new(37, 2, 102, 37));
+        assert_eq!(body_rect(&ruled(200, 40)), Rect::new(42, 2, 157, 37));
+        assert_eq!(body_rect(&ruled(100, 40)), Rect::new(27, 2, 72, 37));
+        assert_eq!(body_rect(&ruled(99, 40)), Rect::new(1, 2, 97, 37));
+        // Below the titled height the title stands on the strip's rule again.
+        assert_eq!(body_rect(&ruled(99, 23)), Rect::new(1, 1, 97, 21));
+        let bands = bands_titled(Rect::new(0, 0, 80, 24), true);
+        assert_eq!(bands.body, Rect::new(0, 2, 80, 21));
+        assert_eq!(bands.footer, Rect::new(0, 23, 80, 1));
+    }
+
     /// A state at one size whose status read names this many bot rows.
     fn state(cols: u16, bots: usize) -> State {
         let rows = (0..bots)
@@ -182,6 +219,8 @@ mod tests {
             .collect();
         State {
             size: crate::state::Size { cols, rows: 40 },
+            // The widths these cases pin are the boxed light frame's.
+            launch_theme: crate::style::look::ThemeName::Light,
             status: crate::state::Remote {
                 rows: crate::model::StatusPayload {
                     rows,

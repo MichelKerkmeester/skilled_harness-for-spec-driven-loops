@@ -13,8 +13,9 @@ use bots_tui::Options;
 /// both take.
 const FIRST_ROW: usize = 2;
 
-/// The pane's top rule, which carries its title.
-const TITLE_ROW: usize = 1;
+/// The row the ruled dark frame draws a pane's title on, under the rule beneath the tab strip,
+/// from the 24 rows that give the title a row of its own.
+const TITLE_ROW: usize = 2;
 
 /// The three data panes, each with the verb its loading line names.
 const LOADING: [(&str, &str); 3] = [
@@ -93,7 +94,7 @@ fn error_keeps_rows_and_sets_stale() {
     assert!(
         drawn
             .iter()
-            .any(|line| line.contains("hello") && line.contains('\u{25cf}')),
+            .any(|line| line.contains("hello") && line.contains(" ? ")),
         "the kept rows are still drawn: {drawn:?}"
     );
     assert_eq!(

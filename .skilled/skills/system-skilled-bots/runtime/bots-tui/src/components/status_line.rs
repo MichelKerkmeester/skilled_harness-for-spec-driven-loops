@@ -3,7 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The right end of the status bar: the exit hint, a toast, the newest failure, the flag the tab
-//! strip could not hold, or a run that just finished, and nothing otherwise.
+//! strip could not hold, a run that just finished, or the read age the ruled strip gave up, and
+//! nothing otherwise.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -12,6 +13,7 @@
 use ratatui::style::Style;
 use unicode_width::UnicodeWidthStr;
 
+use crate::components::header::{read_label, right_text};
 use crate::components::status_mark::marker;
 use crate::layout::chat::{chat_notice, chat_status_key};
 use crate::model::RunState;
@@ -224,9 +226,30 @@ pub fn without_speaker(parts: Vec<(String, Style)>, room: usize) -> Vec<(String,
     parts
 }
 
+/// The age of the shown tab's read in the footer's quiet ink, while the ruled strip gives its own
+/// right end to what waits on you, so a count that stands for an old read still says how old.
+///
+/// The age is a passive fact, so it stands only where every key the bar would draw without it
+/// still fits whole; a narrower bar keeps its keys and drops the age.
+fn read_parts(state: &State, look: &Look, width: usize) -> Option<Vec<(String, Style)>> {
+    let label = read_label(state);
+    let held = !state.ruled() || label.is_empty() || right_text(state).0 == label;
+    if held {
+        return None;
+    }
+    // The bar keeps one blank at each end, and the age takes its own width and one gap.
+    let room = width.saturating_sub(2);
+    let reserved =
+        UnicodeWidthStr::width(label.as_str()) + crate::components::footer_keys::BAR_GAP.len();
+    let keys = crate::components::footer_keys::bar_line;
+    let whole = room >= reserved && keys(state, room - reserved) == keys(state, room);
+    whole.then(|| vec![(label, look.role(|roles| roles.footer))])
+}
+
 /// What the status bar draws at its right end: the exit hint, a toast, the newest failure, the
-/// flag the tab strip had no room for or a run that just finished, and nothing at all otherwise,
-/// because the tab strip says how old the reads are and the Inbox tab counts what waits.
+/// flag the tab strip had no room for, a run that just finished or the read age the ruled strip
+/// gave up, and nothing at all otherwise, because the tab strip says how old the reads are and the
+/// Inbox tab counts what waits.
 pub fn bar_parts(
     state: &State,
     look: &Look,
@@ -235,6 +258,7 @@ pub fn bar_parts(
 ) -> Vec<(String, Style)> {
     lead_parts(state, look, width, overflow)
         .or_else(|| finished_parts(state, look))
+        .or_else(|| read_parts(state, look, width))
         .unwrap_or_default()
 }
 
@@ -353,9 +377,33 @@ mod tests {
     /// strip and the pane titles carry those, and it is blank until something happens.
     #[test]
     fn the_bar_end_holds_no_count_and_no_notice() {
-        let state = with_open(state_read(vec![working("hello")], 0), 2);
+        let mut state = with_open(state_read(vec![working("hello")], 0), 2);
+        state.launch_theme = crate::style::look::ThemeName::Light;
         assert_eq!(status_text(&state, &look()), "");
         assert_eq!(row_of(100, &state, None), "");
+    }
+
+    /// The ruled strip gives its right end to what waits, so the bar end names the read age in
+    /// the footer's ink, gives it back once nothing waits and the strip carries it again, and
+    /// drops it where it would cost a key.
+    #[test]
+    fn the_ruled_bar_end_carries_the_read_age_the_strip_gave_up() {
+        let state = with_open(state_read(vec![working("hello")], 31_000), 2);
+        assert!(state.ruled());
+        let parts = bar_parts(&state, &look(), 100, None);
+        assert_eq!(
+            parts,
+            vec![(
+                "read 31s ago".to_string(),
+                look().role(|roles| roles.footer)
+            )]
+        );
+
+        let quiet = state_read(vec![working("hello")], 31_000);
+        assert_eq!(row_of(100, &quiet, None), "");
+
+        // A bar too narrow to keep every key whole beside the age keeps its keys.
+        assert_eq!(row_of(40, &state, None), "");
     }
 
     /// The exit hint takes the row alone, ahead of a failure and of the working count.

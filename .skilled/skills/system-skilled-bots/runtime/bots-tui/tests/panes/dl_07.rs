@@ -2,8 +2,8 @@
 // MODULE: Raised Detail Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The selected row's facts stand on the page in a pane of their own beside a wide list or in the
-//! dock under a narrow one, as the list they were read from does, and a mono screen draws no fill.
+//! The selected row's facts stand on the page under the list, below a thin rule, as the list they
+//! were read from does, and a mono screen draws no fill.
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -29,13 +29,13 @@ const RAISED: Color = Color::Rgb(0x26, 0x26, 0x26);
 const TILE_CELLS: u16 = 3;
 
 /// The four frames the raised detail is read at, with the pane kind the activity tab draws and
-/// where its detail stands: a column beside a list from the split width up, a dock under a narrow
-/// and tall list or neither in a short body.
+/// where its detail stands: under the list wherever the body has the rows for both, beside the
+/// bots column or not, or neither in a short body.
 const SIZES: [(u16, u16, PaneKind, Placement); 4] = [
-    (120, 40, PaneKind::List, Placement::Column),
-    (140, 40, PaneKind::SidebarList, Placement::Column),
-    (46, 36, PaneKind::List, Placement::Dock),
-    (92, 12, PaneKind::List, Placement::Neither),
+    (120, 40, PaneKind::Stacked, Placement::Column),
+    (140, 40, PaneKind::Stacked, Placement::Column),
+    (46, 36, PaneKind::Stacked, Placement::Column),
+    (92, 12, PaneKind::Stacked, Placement::Neither),
 ];
 
 // ───────────────────────────────────────────────────────────────────
@@ -45,10 +45,8 @@ const SIZES: [(u16, u16, PaneKind, Placement); 4] = [
 /// Where the body has room to stand the selected row's facts.
 #[derive(Clone, Copy)]
 enum Placement {
-    /// The raised column beside a list wide enough to split.
+    /// The detail under the list, below its rule.
     Column,
-    /// The raised rows under the dock's rule in a narrow and tall list.
-    Dock,
     /// Neither: the body is too narrow for the column and too short for the dock.
     Neither,
 }
@@ -59,7 +57,7 @@ enum Placement {
 
 /// The two state chips' fills: a needs-you or failed glyph keeps its own one-cell chip wherever it
 /// stands, so a cell carrying one is the glyph's and not the surface's.
-const CHIPS: [Color; 2] = [Color::Rgb(0xd7, 0x77, 0x57), Color::Rgb(0xff, 0x6b, 0x80)];
+const CHIPS: [Color; 2] = [Color::Rgb(0xd7, 0x77, 0x57), Color::Rgb(0xff, 0x65, 0x68)];
 
 /// Draws the whole shell at the state's own size with the given options and returns its buffer.
 fn shell(state: &State, options: &Options) -> Buffer {
@@ -147,23 +145,6 @@ fn assert_list_on_page(
     }
 }
 
-/// Asserts the dock keeps its rule and every row under it on the page, so the docked facts read
-/// as the pane's own text under a rule.
-fn assert_dock(size: &str, g: &Geometry, cells: &Buffer) {
-    let dock = g.dock.unwrap_or_else(|| panic!("{size} draws no dock"));
-    for y in dock.top()..dock.bottom() {
-        for x in dock.left()..dock.right() {
-            let drawn = &cells[(x, y)];
-            assert_ne!(
-                drawn.bg,
-                RAISED,
-                "{size} dock ({x},{y}) raises this cell: {:?}",
-                drawn.symbol()
-            );
-        }
-    }
-}
-
 /// Asserts a body with no room for the detail draws no raised cell at all, so the fill never
 /// reaches a pane that holds no sheet.
 fn assert_neither(size: &str, body: Rect, g: &Geometry, cells: &Buffer) {
@@ -198,6 +179,11 @@ fn assert_mono(size: &str, body: Rect, g: &Geometry, colour: &Buffer, mono: &Buf
                 "{size} mono ({x},{y}) keeps a fill"
             );
             if on_part(tile, x, y) {
+                continue;
+            }
+            // The colour frame's band names the picked row, so the mark mono draws in front of it
+            // stands where the colour frame leaves a blank.
+            if mono[(x, y)].symbol() == "\u{276f}" && colour[(x, y)].symbol() == " " {
                 continue;
             }
             assert_eq!(
@@ -250,7 +236,6 @@ fn dl_07_detail_is_raised_and_the_list_is_not() {
                 assert_column(&size, body, &g, &colour);
                 assert_list_on_page(&size, &state, body, &g, &colour, &colour_options);
             }
-            Placement::Dock => assert_dock(&size, &g, &colour),
             Placement::Neither => assert_neither(&size, body, &g, &colour),
         }
         assert_mono(&size, body, &g, &colour, &mono);

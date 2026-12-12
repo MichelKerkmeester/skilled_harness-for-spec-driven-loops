@@ -179,7 +179,7 @@ mod tests {
             drawn.starts_with("  main  ·  3 messages  ·  Enter type  / commands"),
             "{drawn:?}"
         );
-        assert!(drawn.ends_with("● 2 waiting on you"), "{drawn:?}");
+        assert!(drawn.ends_with("? 2 waiting on you"), "{drawn:?}");
         let last = line.spans.last().expect("the waiting count draws");
         assert_eq!(last.style, look().role(|roles| roles.mark_needs_you));
     }
@@ -191,7 +191,7 @@ mod tests {
         let drawn = words(&status_line(&state, &look(), 74));
         assert!(drawn.starts_with("  main  ·  3 messages "), "{drawn:?}");
         assert!(!drawn.contains("Enter"), "{drawn:?}");
-        assert!(drawn.ends_with("● 2 waiting on you"), "{drawn:?}");
+        assert!(drawn.ends_with("? 2 waiting on you"), "{drawn:?}");
     }
 
     /// Outside a git checkout the branch drops with no error in its place, and nothing waiting
