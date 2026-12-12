@@ -119,6 +119,38 @@ function writeTokenFile(stateRoot: string, record: Record<string, unknown>, mode
   return file;
 }
 
+/** A process's start time as ps prints it, the second half of its identity beside the pid. */
+function startOf(pid: number): string {
+  return spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8' }).stdout.trim();
+}
+
+/**
+ * Start a child that holds the run token inside withRunToken until it is signalled. The prelude
+ * runs first, so a test can register a listener of its own ahead of the hold's.
+ */
+async function holdInChild(stateRoot: string, apiBase: string, prelude = ''): Promise<ReturnType<typeof spawn>> {
+  const script = join(tempDir('bots-gh-script-'), 'hold.mjs');
+  writeFileSync(script, [
+    `import { withRunToken } from ${JSON.stringify(join(RUNTIME, 'lib', 'github-app.ts'))};`,
+    prelude,
+    'const [stateRoot, apiBase] = process.argv.slice(2);',
+    `const github = { appId: ${APP_ID}, installationId: ${INSTALLATION_ID}, keySecret: ${JSON.stringify(DEFAULT_GITHUB_KEY_SECRET_NAME)}, apiBase };`,
+    `await withRunToken({ stateRoot, identity: ${JSON.stringify(IDENTITY)}, runId: ${JSON.stringify(RUN_ID)}, repository: ${JSON.stringify(IDENTITY)}, github, env: {}, platform: 'linux' }, async () => {`,
+    "  process.stdout.write('ready\\n');",
+    '  await new Promise(() => setInterval(() => {}, 1000));',
+    '});',
+    '',
+  ].join('\n'));
+  const child = spawn(process.execPath, ['--import', 'tsx', script, stateRoot, apiBase], { cwd: RUNTIME });
+  let err = '';
+  child.stderr?.on('data', (chunk) => { err += String(chunk); });
+  await new Promise<void>((settle, fail) => {
+    child.stdout?.on('data', (chunk) => { if (String(chunk).includes('ready')) settle(); });
+    child.on('close', () => fail(new Error(`holder ended early: ${err}`)));
+  });
+  return child;
+}
+
 /** The pid of a process that has already exited. */
 function deadPid(): number {
   const gone = spawnSync(process.execPath, ['-e', '']);
@@ -285,6 +317,7 @@ describe('minting', () => {
       { grant: { fullNames: ['acme/widgets', 'acme/other'] } },
       { grant: { permissions: { contents: 'write', pull_requests: 'write', administration: 'write' } } },
       { grant: { permissions: { contents: 'read', pull_requests: 'write' } } },
+      { grant: { permissions: { contents: 'write', pull_requests: 'write', metadata: 'write' } } },
     ];
     for (const options of cases) {
       const api = await fake(options);
@@ -316,13 +349,16 @@ describe('token sweep', () => {
     const orphan = writeTokenFile(stateRoot, { ...TOKEN_RECORD, runId: 'run-dead', pid: dead });
     const temp = `${orphan}.${dead}.a1b2c3d4e5f6.tmp`;
     writeFileSync(temp, JSON.stringify(TOKEN_RECORD), { mode: 0o600 });
-    const live = writeTokenFile(stateRoot, { ...TOKEN_RECORD, runId: 'run-live', pid: process.ppid });
+    const live = writeTokenFile(stateRoot, { ...TOKEN_RECORD, runId: 'run-live', pid: process.ppid, pidStart: startOf(process.ppid) });
+    // A live pid whose start time differs is a reused pid, so its run is gone.
+    const reused = writeTokenFile(stateRoot, { ...TOKEN_RECORD, runId: 'run-reused', pid: process.ppid, pidStart: 'Thu Jan  1 00:00:00 1970' });
 
     const held = await ensureRunToken({ stateRoot, identity: IDENTITY, runId: RUN_ID, repository: IDENTITY, github: github(api.apiBase), ...FILE_VAULT, now: START });
     expect(held.ok).toBe(true);
-    expect([expired, orphan, temp].filter((file) => existsSync(file))).toEqual([]);
+    expect([expired, orphan, temp, reused].filter((file) => existsSync(file))).toEqual([]);
     expect(existsSync(live)).toBe(true);
-    expect(existsSync(runTokenFile(stateRoot, IDENTITY, RUN_ID))).toBe(true);
+    const minted = JSON.parse(readFileSync(runTokenFile(stateRoot, IDENTITY, RUN_ID), 'utf8')) as { pid: number; pidStart: string };
+    expect(minted).toMatchObject({ pid: process.pid, pidStart: startOf(process.pid) });
   });
 
   it('removes a dead run token file when a run starts, even one refused before dispatch', async () => {
@@ -336,29 +372,24 @@ describe('token sweep', () => {
   it('removes the token file when the process holding it is sent SIGTERM, then dies by that signal', async () => {
     const api = await fake();
     const stateRoot = stateWithKey();
-    const script = join(tempDir('bots-gh-script-'), 'hold.mjs');
-    writeFileSync(script, [
-      `import { withRunToken } from ${JSON.stringify(join(RUNTIME, 'lib', 'github-app.ts'))};`,
-      'const [stateRoot, apiBase] = process.argv.slice(2);',
-      `const github = { appId: ${APP_ID}, installationId: ${INSTALLATION_ID}, keySecret: ${JSON.stringify(DEFAULT_GITHUB_KEY_SECRET_NAME)}, apiBase };`,
-      `await withRunToken({ stateRoot, identity: ${JSON.stringify(IDENTITY)}, runId: ${JSON.stringify(RUN_ID)}, repository: ${JSON.stringify(IDENTITY)}, github, env: {}, platform: 'linux' }, async () => {`,
-      "  process.stdout.write('ready\\n');",
-      '  await new Promise(() => setInterval(() => {}, 1000));',
-      '});',
-      '',
-    ].join('\n'));
-    const child = spawn(process.execPath, ['--import', 'tsx', script, stateRoot, api.apiBase], { cwd: RUNTIME });
-    let err = '';
-    child.stderr.on('data', (chunk) => { err += String(chunk); });
-    await new Promise<void>((settle, fail) => {
-      child.stdout.on('data', (chunk) => { if (String(chunk).includes('ready')) settle(); });
-      child.on('close', () => fail(new Error(`holder ended early: ${err}`)));
-    });
+    const child = await holdInChild(stateRoot, api.apiBase);
     const file = runTokenFile(stateRoot, IDENTITY, RUN_ID);
     expect(existsSync(file)).toBe(true);
     const ended = new Promise<NodeJS.Signals | null>((settle) => child.on('close', (_code, signal) => settle(signal)));
     child.kill('SIGTERM');
     expect(await ended).toBe('SIGTERM');
+    expect(existsSync(file)).toBe(false);
+  }, 60_000);
+
+  it('removes the token file when an earlier SIGTERM listener calls process.exit first', async () => {
+    const api = await fake();
+    const stateRoot = stateWithKey();
+    const child = await holdInChild(stateRoot, api.apiBase, "process.on('SIGTERM', () => process.exit(0));");
+    const file = runTokenFile(stateRoot, IDENTITY, RUN_ID);
+    expect(existsSync(file)).toBe(true);
+    const ended = new Promise<number | null>((settle) => child.on('close', (code) => settle(code)));
+    child.kill('SIGTERM');
+    expect(await ended).toBe(0);
     expect(existsSync(file)).toBe(false);
   }, 60_000);
 });

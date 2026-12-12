@@ -18,10 +18,11 @@
 // A token file must not outlive its run, and a `finally` cannot promise that:
 // a signal, a kill, an out-of-memory stop or a reboot all skip it. So each
 // file records the pid that holds it, a hold removes its file on SIGTERM,
-// SIGINT and SIGHUP before the signal is raised again, and every mint and
+// SIGINT and SIGHUP before the signal is raised again (and on any exit), and every mint and
 // every run start sweeps the folder for files that are past expiry or whose
 // holder is gone, together with any temp file a crashed write left behind.
 
+import { spawnSync } from 'node:child_process';
 import { createPrivateKey, sign } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -61,6 +62,8 @@ export interface RunToken extends InstallationToken {
   host: typeof GITHUB_HOST;
   /** The process that holds the token, so a sweep can tell a live holder from a dead one. */
   pid: number;
+  /** That process's start time as ps prints it, so a reused pid reads as dead. Null where ps cannot say. */
+  pidStart: string | null;
 }
 
 /** The slice of a fetch response a mint reads. */
@@ -141,6 +144,9 @@ const TEMP_FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*\.json\.(\d+)\.[0-9a-f]+\.
 // removes a file another still works with.
 const holders = new Map<string, number>();
 
+// This process's own start time, read once.
+let ownStart: string | null | undefined;
+
 // The mint in flight for each token file, so a second ask of one run waits for it.
 const mints = new Map<string, Promise<Result<RunToken>>>();
 
@@ -196,6 +202,25 @@ function pidAlive(pid: number): boolean {
   }
 }
 
+/**
+ * A process's start time as `ps -o lstart=` prints it, on macOS and Linux alike. Null when ps is
+ * missing or names no such process, and then the pid alone decides.
+ */
+export function processStartTime(pid: number): string | null {
+  const read = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', timeout: 5_000 });
+  const start = read.status === 0 && typeof read.stdout === 'string' ? read.stdout.trim() : '';
+  return start === '' ? null : start;
+}
+
+// A holder is gone when its pid is dead, or alive under a start time other than the one recorded,
+// which means the pid was reused after the holder ended.
+function holderGone(pid: number, pidStart: string | null): boolean {
+  if (!pidAlive(pid)) return true;
+  if (pidStart === null) return false;
+  const now = processStartTime(pid);
+  return now !== null && now !== pidStart;
+}
+
 // GitHub honours the request body, but a token is only used once the response itself shows it
 // reaches the one repository and no permission beyond the asked ones.
 function scopeProblem(body: Record<string, unknown>, repository: string): string | null {
@@ -212,7 +237,7 @@ function scopeProblem(body: Record<string, unknown>, repository: string): string
     if (granted[name] !== level) return `token scope: ${name} is not ${level}`;
   }
   for (const [name, level] of Object.entries(granted)) {
-    if (name in requested) continue;
+    if (Object.hasOwn(requested, name)) continue;
     if (IMPLICIT_PERMISSIONS[name] !== level) return `token scope: ${name} was granted beyond the request`;
   }
   return null;
@@ -338,9 +363,10 @@ export function readRunToken(stateRoot: string, identity: string, runId: string)
     && TOKEN_PATTERN.test(record.token)
     && isTimeIso(record.expiresAt)
     && Number.isInteger(record.pid)
-    && Number(record.pid) > 0;
+    && Number(record.pid) > 0
+    && (record.pidStart === undefined || record.pidStart === null || typeof record.pidStart === 'string');
   if (!shaped) return { ok: false, reason: 'run-token-unreadable', detail: 'the token file does not have the run token shape' };
-  return { ok: true, value: record as RunToken };
+  return { ok: true, value: { ...record, pidStart: record.pidStart ?? null } as RunToken };
 }
 
 /** Remove one run's token file. A file already gone is not an error. */
@@ -396,8 +422,8 @@ export function sweepRunTokens(
       drop(name);
       continue;
     }
-    const { pid } = record.value;
-    if (pid === process.pid || !pidAlive(pid)) drop(name);
+    const { pid, pidStart } = record.value;
+    if (pid === process.pid || holderGone(pid, pidStart)) drop(name);
   }
   return removed;
 }
@@ -444,6 +470,7 @@ async function mintRunToken(input: RunTokenInput, file: string, now: Date): Prom
     token: minted.value.token,
     expiresAt: minted.value.expiresAt,
     pid: process.pid,
+    pidStart: ownStart === undefined ? (ownStart = processStartTime(process.pid)) : ownStart,
   };
   writeStateFile(file, record);
   return { ok: true, value: record };
@@ -469,6 +496,7 @@ async function mintFromVault(input: RunTokenInput, now: Date): Promise<Result<In
  * whether it returned or threw. Holds of one run in this process are counted, so the file goes
  * when the last of them ends. While a hold lasts, SIGTERM, SIGINT and SIGHUP remove the file
  * first, and the signal is raised again once no other listener of the process is left to act on it.
+ * Any exit during the hold, a process.exit called by another listener included, removes the file too.
  *
  * The token is minted once per hold. Work that may outlive the five-minute margin before expiry
  * calls ensureRunToken again before each git command, because the credential helper serves no
@@ -481,9 +509,16 @@ export async function withRunToken<T>(input: RunTokenInput, work: (token: RunTok
   const file = runTokenFile(input.stateRoot, input.identity, input.runId);
   holders.set(file, (holders.get(file) ?? 0) + 1);
   const listeners = new Map<NodeJS.Signals, () => void>();
+  // process.exit skips every finally, and another listener may call it before this hold's own
+  // signal listener runs, so an exit listener removes the file too. It must stay synchronous.
+  const onExit = (): void => {
+    rmSync(file, { force: true });
+  };
+  process.on('exit', onExit);
   const detach = (): void => {
     for (const [signal, listener] of listeners) process.removeListener(signal, listener);
     listeners.clear();
+    process.removeListener('exit', onExit);
   };
   for (const signal of TOKEN_SIGNALS) {
     const listener = (): void => {

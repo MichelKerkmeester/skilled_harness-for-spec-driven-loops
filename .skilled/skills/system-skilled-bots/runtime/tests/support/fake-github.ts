@@ -185,7 +185,8 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         return send(response, 201, {
           token: issued.token,
           expires_at: issued.expiresAt,
-          permissions: options.grant?.permissions ?? (body as { permissions?: unknown }).permissions ?? {},
+          // GitHub adds metadata: read to every App token, whatever the request asked for.
+          permissions: options.grant?.permissions ?? { ...((body as { permissions?: Record<string, string> }).permissions ?? {}), metadata: 'read' },
           repository_selection: 'selected',
           repositories: fullNames.map((fullName) => ({ name: fullName.split('/')[1], full_name: fullName })),
         });
