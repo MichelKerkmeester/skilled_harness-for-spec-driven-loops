@@ -21,6 +21,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
 import { approvalsFile, queueAnsweredPromptEdits, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
+import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, queueEntryFile, readQueueEntry, replyKey } from '../lib/channel-queue.js';
 import { BOT_UNKNOWN_REPLY as SIGNAL_BOT_UNKNOWN_REPLY, createSignalTransport, SIGNAL_RECONNECT_MS } from '../lib/channel-signal.js';
@@ -4527,4 +4528,235 @@ describe('retention runs on the listener tick', () => {
     expect(readSeenRecord(world.stateRoot, world.identity, 'telegram', 'update:fresh')).not.toBeNull();
     expect(err.text()).not.toContain('sweep failed');
   }, 60_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// OFFLINE, HUNG AND UNCERTAIN SENDS
+// ───────────────────────────────────────────────────────────────────
+
+/** What Node's fetch throws for a network failure: the same message every time, and the code on the cause. */
+function fetchFailed(code: string): TypeError {
+  return new TypeError('fetch failed', { cause: Object.assign(new Error(`connect ${code}`), { code }) });
+}
+
+/** A fetch that throws one error on every call and counts the calls. */
+function throwingFetch(error: unknown): { fetch: FetchLike; calls: number } {
+  const wire = {
+    calls: 0,
+    fetch: (async () => {
+      wire.calls += 1;
+      throw error;
+    }) as FetchLike,
+  };
+  return wire;
+}
+
+/** A local server that reads each request and never answers it, so only the send timeout ends the call. */
+async function silentServer(): Promise<string> {
+  const server = createServer(() => {});
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', () => done()));
+  openServers.push(server);
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('the silent server bound no port');
+  return `http://127.0.0.1:${address.port}`;
+}
+
+/** A local server that reads the whole request body and then drops the socket with no answer. */
+async function resettingServer(): Promise<string> {
+  const server = createServer((request) => {
+    request.resume();
+    request.on('end', () => request.socket.destroy());
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', () => done()));
+  openServers.push(server);
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('the resetting server bound no port');
+  return `http://127.0.0.1:${address.port}`;
+}
+
+/** One text send to the chat each cloud transport test addresses. */
+function hello(conversationId: string, key = 'offline-e1'): Parameters<TelegramTransport['send']>[0] {
+  return { kind: 'text', idempotencyKey: key, conversationId, text: 'hello', itemId: null, choices: null };
+}
+
+/** The three cloud transports over one fetch and one base URL, each with the send timeout a test names. */
+function cloudTransports(
+  world: TransportWorld,
+  identity: string,
+  fetch: FetchLike | undefined,
+  base: string | undefined,
+  sendTimeoutMs?: number,
+): Array<{ name: string; conversationId: string; send: TelegramTransport['send']; token: string }> {
+  storeWhatsAppSecrets(world.stateRoot, identity);
+  recordLastInbound(world.stateRoot, identity, 'whatsapp', WHATSAPP_SENDER, new Date());
+  const shared = {
+    stateRoot: world.stateRoot,
+    identity,
+    checkoutRoot: world.checkoutRoot,
+    env: world.env,
+    resolveEnv: world.env,
+    log: () => {},
+    ...(fetch === undefined ? {} : { fetch }),
+    ...(sendTimeoutMs === undefined ? {} : { sendTimeoutMs }),
+  };
+  const telegram = createTelegramTransport({ ...shared, secretName: 'telegram', sleep: async () => {}, ...(base === undefined ? {} : { apiBase: base }) });
+  const slack = createSlackTransport({ ...shared, secretName: 'slack', sleep: async () => {}, socket: fakeSockets().factory, ...(base === undefined ? {} : { apiBase: base }) });
+  const whatsapp = createWhatsAppTransport({ ...shared, secretName: 'whatsapp', listenPort: 0, ...(base === undefined ? {} : { graphBase: base }) });
+  return [
+    { name: 'telegram', conversationId: '81234567', send: telegram.send, token: GOLD_TELEGRAM_TOKEN },
+    { name: 'slack', conversationId: 'D07ADA0001', send: slack.send, token: GOLD_SLACK_BOT_TOKEN },
+    { name: 'whatsapp', conversationId: WHATSAPP_SENDER, send: whatsapp.send, token: WHATSAPP_TOKEN },
+  ];
+}
+
+describe('a cloud send tells offline from uncertain', () => {
+  it('returns the offline refusal for every pre-connect code before any chunk landed', async () => {
+    for (const code of ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH']) {
+      const world = tokenWorld();
+      const wire = throwingFetch(fetchFailed(code));
+      for (const transport of cloudTransports(world, world.identity, wire.fetch, undefined)) {
+        const error = errorOf(await transport.send(hello(transport.conversationId)));
+        expect(error.kind, `${transport.name} ${code}`).toBe(CHANNEL_OFFLINE);
+        expect(error.sentBeforeError).toBe(false);
+        expect(error.retryable).toBe(false);
+        expect(error.message).toContain(code);
+        expect(error.message).not.toContain(transport.token);
+      }
+      expect(wire.calls).toBe(3);
+    }
+  });
+
+  it('reads a real refused port as offline', async () => {
+    const world = tokenWorld();
+    const base = `http://127.0.0.1:${await closedPort()}`;
+    for (const transport of cloudTransports(world, world.identity, undefined, base)) {
+      const error = errorOf(await transport.send(hello(transport.conversationId)));
+      expect(error.kind, transport.name).toBe(CHANNEL_OFFLINE);
+      expect(error.message).toContain('ECONNREFUSED');
+      expect(error.message).not.toContain(transport.token);
+    }
+  });
+
+  it('keeps an offline code after a landed chunk uncertain', async () => {
+    const world = tokenWorld();
+    let telegramCalls = 0;
+    const halfway: FetchLike = async () => {
+      telegramCalls += 1;
+      if (telegramCalls > 1) throw fetchFailed('ECONNREFUSED');
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(fixture('telegram-send-message.json')) };
+    };
+    const [telegram] = cloudTransports(world, world.identity, halfway, undefined);
+    if (telegram === undefined) throw new Error('no telegram transport');
+    const error = errorOf(await telegram.send({ ...hello(telegram.conversationId), text: 'a'.repeat(5000) }));
+    expect(error.kind).toBe('transport-error');
+    expect(error.sentBeforeError).toBe(true);
+    expect(telegramCalls).toBe(2);
+  });
+
+  it('keeps a thrown socket hang up, a reset after the body and a TLS failure uncertain', async () => {
+    const world = tokenWorld();
+    // A dropped socket and a refused certificate may each follow a request the provider already read, so neither is on the allowlist.
+    const uncertain: unknown[] = [
+      new Error('socket hang up'),
+      Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }),
+      fetchFailed('UND_ERR_SOCKET'),
+      fetchFailed('DEPTH_ZERO_SELF_SIGNED_CERT'),
+      new DOMException('The operation was aborted due to timeout', 'TimeoutError'),
+    ];
+    for (const thrown of uncertain) {
+      for (const transport of cloudTransports(world, world.identity, throwingFetch(thrown).fetch, undefined)) {
+        const error = errorOf(await transport.send(hello(transport.conversationId)));
+        expect(error.kind, transport.name).toBe('transport-error');
+        expect(error.sentBeforeError).toBe(true);
+        expect(error.retryable).toBe(false);
+      }
+    }
+
+    // A real server that reads the body and drops the socket gives the code the allowlist leaves out.
+    const base = await resettingServer();
+    for (const transport of cloudTransports(world, world.identity, undefined, base)) {
+      const error = errorOf(await transport.send(hello(transport.conversationId)));
+      expect(error.kind, transport.name).toBe('transport-error');
+      expect(error.sentBeforeError).toBe(true);
+    }
+  });
+
+  it('ends a hung send and a hung edit unknown after the timeout', async () => {
+    const world = botWorld();
+    storeSecret(world.stateRoot, IDENTITY, 'telegram', GOLD_TELEGRAM_TOKEN);
+    storeSecret(world.stateRoot, IDENTITY, 'slack-bot', GOLD_SLACK_BOT_TOKEN);
+    const base = await silentServer();
+    const transports = cloudTransports(world, IDENTITY, undefined, base, 150);
+
+    for (const transport of transports) {
+      const started = Date.now();
+      const error = errorOf(await transport.send(hello(transport.conversationId)));
+      expect(error.kind, transport.name).toBe('transport-error');
+      expect(error.sentBeforeError).toBe(true);
+      expect(Date.now() - started).toBeLessThan(10_000);
+    }
+
+    // An edit rewrites a message the chat already holds, so a hung one is as uncertain as a hung send.
+    for (const transport of transports.filter((held) => held.name !== 'whatsapp')) {
+      const error = errorOf(
+        await transport.send({ kind: 'edit', idempotencyKey: 'offline-edit', conversationId: transport.conversationId, text: 'hello', itemId: null, choices: null, editMessageId: '42' }),
+      );
+      expect(error.kind, transport.name).toBe('transport-error');
+      expect(error.sentBeforeError).toBe(true);
+    }
+
+    // Through the drain the hung send ends unknown and is never retried.
+    const key = `send-${'e'.repeat(32)}`;
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel: 'telegram', conversationId: '81234567', text: 'hello' }).ok).toBe(true);
+    const [telegram] = transports;
+    if (telegram === undefined) throw new Error('no telegram transport');
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram: { send: telegram.send } } });
+    expect(report.unknown.map((entry) => entry.idempotencyKey)).toEqual([key]);
+    expect(entryOf(world, key).state).toBe('unknown');
+  }, 120_000);
+});
+
+describe('WhatsApp classifies a refusal by its error code', () => {
+  /** One recorded WhatsApp error body with the code a case names. */
+  function graphError(code: number | string): unknown {
+    return { error: { message: `(#${code}) refused`, type: 'OAuthException', code, fbtrace_id: 'TESTTRACE000003' } };
+  }
+
+  it('backs off a recorded 130429 body whatever status carried it, and the other throttle codes with it', async () => {
+    const world = botWorld();
+    storeWhatsAppSecrets(world.stateRoot, IDENTITY);
+    recordLastInbound(world.stateRoot, IDENTITY, 'whatsapp', WHATSAPP_SENDER, new Date());
+
+    const cases: Array<{ reply: Reply; kind: string; retryable: boolean }> = [
+      { reply: { status: 400, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 429, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
+      // A server status never outranks the code: a throttled 5xx backs off instead of ending unknown.
+      { reply: { status: 500, body: fixture('whatsapp-rate-limited.json') }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError(80007) }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError(4) }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError('130429') }, kind: 'rate-limited', retryable: true },
+      { reply: { status: 400, body: graphError(131056) }, kind: 'pair-rate-limited', retryable: true },
+      // A code outside the throttle set is the refusal it always was.
+      { reply: { status: 400, body: fixture('whatsapp-bad-request.json') }, kind: 'rejected', retryable: false },
+    ];
+    for (const held of cases) {
+      const result = await whatsappTransport(world, recordedFetch({ messages: held.reply })).send(hello(WHATSAPP_SENDER));
+      const error = errorOf(result);
+      expect(error.kind, JSON.stringify(held.reply.body)).toBe(held.kind);
+      expect(error.retryable).toBe(held.retryable);
+      expect(error.sentBeforeError).toBe(false);
+      expect(error.message).not.toContain(WHATSAPP_TOKEN);
+    }
+
+    // Through the drain a 130429 keeps the entry queued behind the back-off wait.
+    const key = `send-${'f'.repeat(32)}`;
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel: 'whatsapp', conversationId: WHATSAPP_SENDER, text: 'hello' }).ok).toBe(true);
+    const now = new Date();
+    const transport = whatsappTransport(world, recordedFetch({ messages: { status: 400, body: fixture('whatsapp-rate-limited.json') } }));
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { whatsapp: transport }, now });
+    const entry = entryOf(world, key);
+    expect(entry.state).toBe('queued');
+    expect(entry.attempts).toBe(1);
+    expect(Date.parse(entry.nextAttemptAt ?? '')).toBeGreaterThan(now.getTime());
+  });
 });

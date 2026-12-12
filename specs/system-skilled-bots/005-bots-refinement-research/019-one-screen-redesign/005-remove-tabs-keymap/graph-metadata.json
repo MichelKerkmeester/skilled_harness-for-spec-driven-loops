@@ -192,7 +192,7 @@
     ],
     "causal_summary": "After 004 the panel, page and card do every job the tabs did, but the tabbed model is still compiled in: `Tab::` appears 691 times across the crate and its tests, the key table holds 197 rows with tab, cycle and inbox duplicates, and the event loop has no Tab key, so focus cannot move between the panel and the page",
     "created_at": "2026-12-12T16:56:12Z",
-    "last_save_at": "2026-12-12T17:24:02.959Z",
+    "last_save_at": "2026-12-12T20:54:44.450Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,12 +202,12 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:7b6f67d32e1cb3c78b4abda3ac11616c5287b864740a85360ae061e107e24aff",
+    "source_fingerprint": "sha256:fc3b9c92fbf6b67578fb9bbb874dbba15aa89390b20d1acab372f661366c3614",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a6e23dc71f22929718510e37ce326ee4de18da9396e48439ebed7328eebdf249",
       "plan.md": "442b2c5f3c27a179d9f6708e4c4a43c03d2e7707c1bc535435fca6b96944fe3f",
-      "tasks.md": "04e326ac4fd70e4b0f0431bda12b9d56cf114f9339d84b2b522252f3263ed599"
+      "tasks.md": "0b4c92f2d4ad19d9eb0f8e437eb6e2009b75f1438f660ba1e28fc5993d5a0d80"
     },
     "last_active_at": null
   }

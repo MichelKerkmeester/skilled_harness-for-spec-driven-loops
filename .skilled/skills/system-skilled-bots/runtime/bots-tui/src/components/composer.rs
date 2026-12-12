@@ -184,8 +184,8 @@ fn chat_bare_composer(
 /// reader knows Ctrl+S brings it back. A count or the stash that the width cannot hold is dropped
 /// before the name is cut.
 ///
-/// The frame draws in the sheet's composer ink, the light page's accent or the dark page's grey
-/// rule, where a ruled look turns the corners into the rule itself. The name takes the focused
+/// The frame draws in the sheet's composer ink, the page's grey rule, which runs into the corner
+/// cells so the edge reads as a plain rule. The name takes the focused
 /// title's weight and the counts the rule's quiet weight, so the frame holds still while the line
 /// inside it changes.
 fn frame_edge(
@@ -197,20 +197,7 @@ fn frame_edge(
     width: usize,
 ) -> Line<'static> {
     let rule = look.glyph(|glyphs| glyphs.rule);
-    // A ruled look carries the rule into the corner cells, so the edge reads as a plain rule.
-    let (left, right) = if look.ruled() {
-        (rule, rule)
-    } else if down {
-        (
-            look.glyph(|glyphs| glyphs.corner_bottom_left),
-            look.glyph(|glyphs| glyphs.corner_bottom_right),
-        )
-    } else {
-        (
-            look.glyph(|glyphs| glyphs.corner_top_left),
-            look.glyph(|glyphs| glyphs.corner_top_right),
-        )
-    };
+    let (left, right) = (rule, rule);
     let arrow = if down {
         look.glyph(|glyphs| glyphs.arrow_down)
     } else {
@@ -273,11 +260,8 @@ fn frame_edge(
 /// then a blank and the far side, so the far side stands in the same column on every row.
 fn framed_row(look: &Look, row: Line<'static>, width: usize) -> Line<'static> {
     let frame = look.role(|roles| roles.composer_frame);
-    // A ruled look leaves the side cells blank, so the rows keep their columns with no box.
-    let side = match look.ruled() {
-        true => " ",
-        false => look.glyph(|glyphs| glyphs.divider),
-    };
+    // The side cells stay blank, so the rows keep their columns with no box.
+    let side = " ";
     let inner = width.saturating_sub(COMPOSER_FRAME_COLUMNS);
     let drawn: usize = row
         .spans
@@ -370,7 +354,7 @@ mod tests {
     use crate::layout::chat::chat_composer_framed;
     use crate::state::Size;
     use crate::style::look::Tier;
-    use crate::style::sheet::{LIGHT, SHEET};
+    use crate::style::sheet::SHEET;
 
     /// The columns every case draws at.
     const COLS: u16 = 78;
@@ -381,14 +365,9 @@ mod tests {
     /// The rows of a body too short for the frame, so the composer draws its bare row.
     const SHORT_ROWS: u16 = 10;
 
-    /// One look for every case, so two cases read as the same frame: the boxed light sheet, which
-    /// keeps the rounded frame these cases count cells of.
+    /// One look for every case, so two cases read as the same frame: the sheet, which draws the
+    /// composer between two plain rules.
     fn look() -> Look {
-        Look::new(&LIGHT, Tier::C16, false, false)
-    }
-
-    /// The ruled dark sheet, which draws the composer between two plain rules.
-    fn ruled() -> Look {
         Look::new(&SHEET, Tier::C16, false, false)
     }
 
@@ -438,7 +417,7 @@ mod tests {
         row.trim_end().to_string()
     }
 
-    /// A ten-line draft shows six rows inside the rounded frame, counts the four above them on the
+    /// A ten-line draft shows six rows between the composer's rules, counts the four above them on the
     /// frame's top edge beside the bot's name, and stands every row between the frame's two sides.
     #[test]
     fn a_ten_line_draft_shows_six_rows_and_counts_the_four_above() {
@@ -453,15 +432,15 @@ mod tests {
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
         assert_eq!(
             top,
-            format!("╭─ hello {} ↑ 4 more lines ─╮", "─".repeat(51)),
+            format!("── hello {} ↑ 4 more lines ──", "─".repeat(51)),
             "the top edge names the bot and counts the rows above"
         );
         let row = |at: usize| text(&drawn(block.lines[at].clone(), COLS));
-        assert_eq!(row(0), format!("│ ❯ line 5{}│", " ".repeat(67)));
-        assert_eq!(row(5), format!("│   line 10{}│", " ".repeat(66)));
+        assert_eq!(row(0), "  ❯ line 5");
+        assert_eq!(row(5), "    line 10");
         assert_eq!(
             text(&drawn(block.bottom.expect("the bottom edge draws"), COLS)),
-            format!("╰{}╯", "─".repeat(76))
+            "─".repeat(78)
         );
         // The caret stands after the last row's text, past the side and the prompt's columns.
         assert_eq!((block.caret_row, block.caret), (5, 11));
@@ -473,7 +452,7 @@ mod tests {
     #[test]
     fn the_ruled_composer_stands_between_two_plain_rules() {
         let state = state_with(TALL_ROWS, ChatMode::Main, "");
-        let block = chat_composer_block(&state, &ruled(), &hello(), COLS.into(), true);
+        let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
         assert_eq!(
             text(&drawn(block.top.expect("the top edge draws"), COLS)),
             format!("── hello {}", "─".repeat(69))
@@ -493,33 +472,11 @@ mod tests {
     #[test]
     fn a_ruled_edge_counts_the_rows_outside_the_window() {
         let state = state_with(30, ChatMode::Typing, &long_draft());
-        let block = chat_composer_block(&state, &ruled(), &hello(), 40, true);
+        let block = chat_composer_block(&state, &look(), &hello(), 40, true);
         let top = text(&drawn(block.top.expect("the top edge draws"), 40));
         assert!(top.starts_with("── hello "), "{top}");
         assert!(top.ends_with(" more lines ──"), "{top}");
         assert!(!top.contains('╮') && !top.contains('╭'), "{top}");
-    }
-
-    /// A framed composer draws a rounded frame across the width with the bot's name after its top
-    /// left corner, and one line between the frame's two sides.
-    #[test]
-    fn composer_frames_one_line_in_a_rounded_frame() {
-        let state = state_with(TALL_ROWS, ChatMode::Main, "");
-        let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
-        assert_eq!(
-            text(&drawn(block.top.expect("the top edge draws"), COLS)),
-            format!("╭─ hello {}╮", "─".repeat(68))
-        );
-        assert_eq!(
-            text(&drawn(block.bottom.expect("the bottom edge draws"), COLS)),
-            format!("╰{}╯", "─".repeat(76))
-        );
-        assert_eq!(block.lines.len(), 1);
-        assert_eq!(
-            text(&drawn(block.lines[0].clone(), COLS)),
-            format!("│ ❯ Enter to type{}│", " ".repeat(60))
-        );
-        assert_eq!((block.caret_row, block.caret), (0, 4));
     }
 
     /// Under the Nerd Font the bot's icon stands in front of its name on the frame's top edge, and
@@ -530,7 +487,7 @@ mod tests {
         let font = look().with_nerd_font(true);
         let block = chat_composer_block(&state, &font, &hello(), COLS.into(), true);
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
-        assert!(top.starts_with("╭─ \u{f06a9} hello ─"), "{top}");
+        assert!(top.starts_with("── \u{f06a9} hello ─"), "{top}");
     }
 
     /// At rest the one line between the rules is the muted hint in a single weight, so it never
@@ -559,7 +516,7 @@ mod tests {
         let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
         assert_eq!(
             text(&drawn(block.lines[0].clone(), COLS)),
-            format!("│ ❯   Message hello{}│", " ".repeat(58))
+            "  ❯   Message hello"
         );
         assert_eq!((block.caret_row, block.caret), (0, 4));
         let buffer = drawn(block.lines[0].clone(), COLS);
@@ -580,10 +537,7 @@ mod tests {
     fn composer_draws_the_draft_after_a_bold_prompt() {
         let state = state_with(TALL_ROWS, ChatMode::Typing, "zq7");
         let block = chat_composer_block(&state, &look(), &hello(), COLS.into(), true);
-        assert_eq!(
-            text(&drawn(block.lines[0].clone(), COLS)),
-            format!("│ ❯ zq7{}│", " ".repeat(70))
-        );
+        assert_eq!(text(&drawn(block.lines[0].clone(), COLS)), "  ❯ zq7");
         assert_eq!((block.caret_row, block.caret), (0, 7));
         let typing = look().role(|roles| roles.composer_rule_typing);
         let buffer = drawn(block.lines[0].clone(), COLS);
@@ -632,21 +586,21 @@ mod tests {
                 frame_edge(&look(), Some("hello"), Some(2), false, false, 40),
                 40
             )),
-            format!("╭─ hello {} ↑ 2 more lines ─╮", "─".repeat(13))
+            format!("── hello {} ↑ 2 more lines ──", "─".repeat(13))
         );
         assert_eq!(
             text(&drawn(
                 frame_edge(&look(), None, Some(1), false, true, 30),
                 30
             )),
-            format!("╰{} ↓ 1 more line ─╯", "─".repeat(12))
+            format!("─{} ↓ 1 more line ──", "─".repeat(12))
         );
         assert_eq!(
             text(&drawn(
                 frame_edge(&look(), Some("hello"), Some(2), false, false, 20),
                 20
             )),
-            format!("╭─ hello {}╮", "─".repeat(10))
+            format!("── hello {}", "─".repeat(11))
         );
     }
 

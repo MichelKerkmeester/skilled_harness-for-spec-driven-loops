@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.5.0.0
+version: 1.6.0.0
 ---
 
 # Terminal screen captures
@@ -26,14 +26,14 @@ Open a picture from the tables below, or `contact-sheet.html` to see every frame
 
 ### Run record
 
-Head: 8a5f3946f34538b963cb42036827ebc011015306
-tree: working tree with uncommitted crate changes, the dark sheet in `src/style/sheet.rs` matched to Claude Code 2.1.346's dark mode
-bots-ui: bots-ui 0.1.0 contract 1, release build sha256 e6f4f3e24cc94251125da5afab4b55749a366334e215c8219f69273155539daf
-taken: 2026-12-12, one headless run of the desktop set from 11:27 to 11:29 UTC and the phone set at 11:29 UTC, with shots 01 and 68 retaken at 11:31 UTC from the same binary after a timing flake: the first try's frame still showed the Chat tab, so its `Alt+1` was not read
+Head: 4df28a94b3ec154f8bce64d3644f16ce2ccbf07c
+tree: clean
+bots-ui: bots-ui 0.1.0 contract 2, release build sha256 2e86f275ee007383a2dd439ceed4948cdcf7e781b0b6e95432018cda34036e5e
+taken: 2026-12-12, one headless run of the desktop set from 21:27 to 21:31 UTC and the phone set at 21:31 UTC, with shots 52, 55, 77 to 81, 94, 102 and 103 retaken from the same binary after their waits and expected text were fitted to the one-screen layout, and shots 118 and 119 added in two more runs
 font: JetBrainsMono Nerd Font 15, line height 1.33, the fallbacks Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji
 window: skipped
 
-This set retakes every frame for the dark page matched to Claude Code's dark mode: no box anywhere, full-width grey `#888888` rules with the bold pane titles on them and a grey `│` between two panes, the active tab and the picked row in periwinkle with no chip and no band, periwinkle for what waits on you, Claude orange only for a run at work, grey for every hint and footer key, your own chat line behind a grey `❯` on a `#373737` band and a reply behind `⏺`, and permission prompts with dashed `╌` rules. The light pictures, shots 92 and 104, keep the boxed light look. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark `⏺` draws from the Apple Color Emoji fallback, the one face of the renderer that holds it, so the pictures show it in its emoji colours where a terminal draws it in the cell's own ink. 130 of the 132 frames changed; the two that came out byte-identical, shots 71 and 76, draw the too-small line alone. The two light pictures differ from the set before only in the fixture ages, which read one day older, so the light look is unchanged.
+This set retakes every frame for the one-screen layout: the grouped bots panel down the left, with its Needs you, Failed and folded Done groups, beside the shown surface or the bot page, and a header line in place of the tab strip. The bot page draws its schedule line under the title and a waiting question as a card in its timeline. Every picture is a headless capture with `--no-window`; none is a photograph of a real window. All 129 pictures kept from the last set, 113 desktop and 16 phone, changed, the two new ones are 118 and 119, and shot 21, the tab strip, is gone with its picture because the screen no longer draws a tab strip. The set is dark only: the light theme is removed, so the light shots 92 and 104 stay out of the shot list. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark `⏺` draws from the Apple Color Emoji fallback, the one face of the renderer that holds it, so the pictures show it in its emoji colours where a terminal draws it in the cell's own ink.
 
 Folders: `desktop/` and `mobile/`. A capture goes in `mobile/` when its grid is a phone grid, otherwise in `desktop/`. A real-window shot, when a set takes one, sits in `desktop/` too, with a `window-` filename prefix. This set took no window shots, so the Window column is `-` throughout.
 
@@ -41,9 +41,9 @@ The screen opens on the Chat tab with the input focused, so every Activity, Inbo
 
 Shot 56 leaves the input with `Esc` and waits for it to read `Enter to type` before it presses `?`, so the help panel lists the keys of the Chat tab at rest, `Alt+S health` among them. A `?` pressed while the input is typing lists the typing keys first.
 
-Shots 97 to 104 cover the input and transcript work: the history search (`Ctrl+R`), the transcript search with its matches (`Ctrl+F`), the transcript viewer (`Ctrl+O`), the earlier-messages line naming the newest operator line above the window while scrolled, the dim queued line under a working send, the `@` file list open and narrowed, and the Chat tab in the Light theme. The `@` file list lists the folder the screen was started in, which for this set is the capture harness's own folder, so its paths are the harness files. The external editor hand-off (`Ctrl+G`) leaves the screen for the editor, so it has no shot.
+Shots 97 to 103 cover the input and transcript work: the history search (`Ctrl+R`), the transcript search with its matches (`Ctrl+F`), the transcript viewer (`Ctrl+O`), the earlier-messages line naming the newest operator line above the window while scrolled, the dim queued line under a working send and the `@` file list open and narrowed. The `@` file list lists the folder the screen was started in, which for this set is the capture harness's own folder, so its paths are the harness files. The external editor hand-off (`Ctrl+G`) leaves the screen for the editor, so it has no shot.
 
-A picture whose state ends in `-light` (shots 92 and 104) is drawn on Light's own page, a near-white background with dark default text, because the Light theme leaves the page colour to a light terminal. Every other picture is drawn on the dark default page.
+Every picture is drawn on the dark default page.
 
 Shots 105 to 111 draw the six fixture conversations the scenarios lane seeded, one per conversation and one scrolled up in the markdown one. All seven were taken in the same run as the rest. Each serves its conversation as the Chat transcript (`chat-transcript=file:conv-<name>.json`), renamed to the bot the screen opens on, `archive`, because the screen refuses a transcript that names another conversation. Their renderer looks in Arial Unicode and then Apple Color Emoji, so the CJK, the Arabic and the rocket emoji of shot 108 draw. Arabic draws in isolated forms from left to right, which says nothing about a real terminal.
 
@@ -51,7 +51,9 @@ Shot 112 serves a status payload that gives two bots an alias, `daily` for `dige
 
 Shots 114 to 117 came in with the 2026-12-08 set. Shot 114 opens the health page with `Alt+S` in the default fixture world, where `hello` and `digest` are held by a waiting question and `archive` has a launchd job that is not loaded, so the page draws three blocks and not the calm line. Shot 115 opens the command menu and types `answer`, which leaves the two `answer <bot>: <question>` entries, one for each waiting item. Shots 116 and 117 serve a status payload in which `hello`'s last run failed with `crash (environment)`, as `refresh-failed-ask.json` and `status-failed-ask.json`, which `make-failed-ask.cjs` in the harness folder writes from the fixture CLI's own refresh, the way shot 112's alias payloads are made. With `hello` chosen on the Chat tab the footer offers `a ask` (shot 116), and after `a` the input holds the unsent line `Run 20261125T211304Z-e7d1c0a5 failed: crash (environment). What went wrong?` (shot 117).
 
-Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the capture's own tmux buffer, which no client reads.
+Shots 53 to 55 wait for the typed filter as `/r`, `/ru` and `/run`, the way the command menu now echoes it. Shots 77 to 80 expect the tight pane title, because the tight screen has no tab strip to name, and shot 81 expects the panel's `Bots 4`. Shots 102 and 103 were taken with the harness folder as the working folder, so the `@` file list lists the harness files as before. Shot 118 moves to the next waiting bot with `Alt+N` and presses `Enter` once, which arms Approve once on the question card of hello's page. Shot 119 presses `Enter` again, which sends it and leaves the receipt `Approved once` naming the next waiting question. The fixture's item has an expiry in the past, so the armed card reads `expired` at its right edge while it still takes the answer.
+
+Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the capture's own tmux buffer, which no client reads. Its drag starts at column 42 of row 26, where the reply now begins beside the panel.
 
 | Shot | State | Args | Env | Steps | Size | Settle | Emulated | Window |
 |---|---|---|---|---|---|---|---|---|
@@ -75,7 +77,6 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 18 | header-status-failed | - | - | `key M-1` | 140x40 | settled | desktop/18-header-status-failed.png | - |
 | 19 | header-stale | - | - | `key M-1` | 140x40 | settled | desktop/19-header-stale.png | - |
 | 20 | header-listener-down | - | - | `key M-1` | 140x40 | settled | desktop/20-header-listener-down.png | - |
-| 21 | tabs-bar | - | - | `key M-1` | 140x40 | settled | desktop/21-tabs-bar.png | - |
 | 22 | banner | - | - | `key M-1` | 140x40 | settled | desktop/22-banner.png | - |
 | 23 | chat-loading | - | - | `wait Loading the conversation. ; nosettle` | 140x40 | nosettle | desktop/23-chat-loading.png | - |
 | 24 | chat-error | - | - | - | 140x40 | settled | desktop/24-chat-error.png | - |
@@ -105,10 +106,10 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 49 | inbox-denied | - | - | `key M-2 ; wait Ship the release? ; key Enter ; wait n deny ; key n ; wait denied ; nosettle` | 140x40 | nosettle | desktop/49-inbox-denied.png | - |
 | 50 | inbox-answered | - | - | `key M-2 ; wait Ship the release? ; key Enter ; wait t type ; key t ; wait type answer ; type y ; wait > y ; key Enter ; wait answered ; nosettle` | 140x40 | nosettle | desktop/50-inbox-answered.png | - |
 | 51 | inbox-expired-note | - | - | `key M-2 ; wait Ship the release? ; wait Expired items stay listed` | 140x40 | settled | desktop/51-inbox-expired-note.png | - |
-| 52 | palette | - | - | `key Escape ; key / ; wait Commands` | 140x40 | settled | desktop/52-palette.png | - |
-| 53 | palette-filter | - | - | `key Escape ; key / ; wait Commands ; type r ; wait ❯ r ; type u ; wait ❯ ru ; type n ; wait /run` | 140x40 | settled | desktop/53-palette-filter.png | - |
-| 54 | palette-confirm-panel | - | - | `key Escape ; key / ; wait Commands ; type r ; wait ❯ r ; type u ; wait ❯ ru ; type n ; wait ❯ run ; key Enter ; wait Send bots run` | 140x40 | settled | desktop/54-palette-confirm-panel.png | - |
-| 55 | palette-confirm-compact | - | - | `key Escape ; key / ; wait Commands ; type r ; wait ❯ r ; type u ; wait ❯ ru ; type n ; wait ❯ run ; key Enter` | 140x12 | settled | desktop/55-palette-confirm-compact.png | - |
+| 52 | palette | - | - | `wait Message archive ; key Escape ; key / ; wait Commands` | 140x40 | settled | desktop/52-palette.png | - |
+| 53 | palette-filter | - | - | `key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run` | 140x40 | settled | desktop/53-palette-filter.png | - |
+| 54 | palette-confirm-panel | - | - | `key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter ; wait Send bots run` | 140x40 | settled | desktop/54-palette-confirm-panel.png | - |
+| 55 | palette-confirm-compact | - | - | `key Escape ; key / ; wait Commands ; type r ; wait /r ; type u ; wait /ru ; type n ; wait /run ; key Enter` | 140x12 | settled | desktop/55-palette-confirm-compact.png | - |
 | 56 | help-panel | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key ?` | 140x40 | settled | desktop/56-help-panel.png | - |
 | 57 | row-filter | - | - | `key M-2 ; wait Ship the release? ; key / ; wait Commands ; type f ; wait /f ; type i ; wait /fi ; type l ; wait /fil ; type t ; wait /filt ; type e ; wait /filte ; type r ; wait /filter ; type   ; wait /filter ; type h ; wait /filter h ; type e ; wait /filter he ; type l ; wait /filter hel ; type l ; wait /filter hell ; type o ; wait /filter hello ; key Enter` | 140x40 | settled | desktop/57-row-filter.png | - |
 | 58 | row-filter-miss | - | - | `key M-2 ; wait Ship the release? ; key / ; wait Commands ; type f ; wait /f ; type i ; wait /fi ; type l ; wait /fil ; type t ; wait /filt ; type e ; wait /filte ; type r ; wait /filter ; type   ; wait /filter ; type z ; wait /filter z ; type z ; wait /filter zz ; type z ; wait /filter zzz ; key Enter` | 140x40 | settled | desktop/58-row-filter-miss.png | - |
@@ -145,9 +146,8 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 89 | chat-held | - | - | `wait not a bot in this repository ; key Escape` | 140x40 | settled | desktop/89-chat-held.png | - |
 | 90 | chat-notice-row | - | - | `wait Message archive ; type h ; wait ❯ h ; type i ; wait ❯ hi ; key Enter` | 140x40 | settled | desktop/90-chat-notice-row.png | - |
 | 91 | chat-start | - | - | `wait Message archive` | 140x40 | settled | desktop/91-chat-start.png | - |
-| 92 | theme-list-light | - | - | `wait Message archive ; key Escape ; key M-t ; wait Theme ; key Down ; key Down` | 140x40 | settled | desktop/92-theme-list-light.png | - |
 | 93 | chat-markdown | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait fn cache_key` | 140x40 | settled | desktop/93-chat-markdown.png | - |
-| 94 | chat-selection | - | `SSH_CONNECTION=shot TMUX=` | `wait Three merges ; type <Esc>[<0;37;26M ; type <Esc>[<32;60;26M ; type <Esc>[<32;80;26M ; type <Esc>[<0;80;26m` | 140x40 | settled | desktop/94-chat-selection.png | - |
+| 94 | chat-selection | - | `SSH_CONNECTION=shot TMUX=` | `wait Three merges ; type <Esc>[<0;42;26M ; type <Esc>[<32;70;26M ; type <Esc>[<32;95;26M ; type <Esc>[<0;95;26m` | 140x40 | settled | desktop/94-chat-selection.png | - |
 | 95 | chat-jump-to-bottom | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key Enter ; type a ; wait ❯ a ; key Enter ; wait 6 messages ; type b ; wait ❯ b ; key Enter ; wait 8 messages ; type c ; wait ❯ c ; key Enter ; wait 10 messages ; type d ; wait ❯ d ; key Enter ; wait 12 messages ; key Escape ; key PgUp` | 140x40 | settled | desktop/95-chat-jump-to-bottom.png | - |
 | 96 | chat-fields-docked | - | - | `wait Message archive ; key Escape ; key d ; wait Detail` | 140x40 | settled | desktop/96-chat-fields-docked.png | - |
 | 97 | chat-history-search | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key Enter ; wait Enter send ; key C-r ; wait history: ; type m ; wait history: m ; type a ; wait history: ma ; type i ; wait history: mai ; type n ; wait history: main` | 140x40 | settled | desktop/97-chat-history-search.png | - |
@@ -157,7 +157,6 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 101 | chat-queued | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait is the release ready? ; key Enter ; type h ; wait ❯ h ; type i ; wait ❯ hi ; key Enter ; wait hello · working ; type t ; wait ❯ t ; type h ; wait ❯ th ; type a ; wait ❯ tha ; type n ; wait ❯ than ; type k ; wait ❯ thank ; type s ; wait ❯ thanks ; key Enter ; nosettle` | 140x40 | nosettle | desktop/101-chat-queued.png | - |
 | 102 | chat-file-list | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key Enter ; wait Enter send ; type @ ; wait Enter insert` | 140x40 | settled | desktop/102-chat-file-list.png | - |
 | 103 | chat-file-list-narrowed | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key Enter ; wait Enter send ; type @ ; wait Enter insert ; type s ; wait ❯ @s ; type t ; wait ❯ @st ; type a ; wait ❯ @sta ; type t ; wait ❯ @stat` | 140x40 | settled | desktop/103-chat-file-list-narrowed.png | - |
-| 104 | chat-rows-light | `--theme light` | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter` | 140x40 | settled | desktop/104-chat-rows-light.png | - |
 | 105 | chat-fixture-markdown-every-block | - | - | `wait Message archive` | 140x40 | settled | desktop/105-chat-fixture-markdown-every-block.png | - |
 | 106 | chat-fixture-code-languages | - | - | `wait Message archive` | 140x40 | settled | desktop/106-chat-fixture-code-languages.png | - |
 | 107 | chat-fixture-long-wrapped | - | - | `wait Message archive` | 140x40 | settled | desktop/107-chat-fixture-long-wrapped.png | - |
@@ -171,6 +170,8 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 115 | palette-answer-entry | - | - | `key Escape ; key / ; wait Commands ; type a ; wait /a ; type n ; wait /an ; type s ; wait /ans ; type w ; wait /answ ; type e ; wait /answe ; type r ; wait /answer` | 140x40 | settled | desktop/115-palette-answer-entry.png | - |
 | 116 | chat-failed-ask-footer | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday?` | 140x40 | settled | desktop/116-chat-failed-ask-footer.png | - |
 | 117 | chat-failed-ask-draft | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait a ask ; key a` | 140x40 | settled | desktop/117-chat-failed-ask-draft.png | - |
+| 118 | card-armed | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter` | 140x40 | settled | desktop/118-card-armed.png | - |
+| 119 | card-receipt | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter ; wait armed: Approve once ; key Enter` | 140x40 | settled | desktop/119-card-receipt.png | - |
 
 Phone shots were taken in the same run from the same binary. They sit at 46x36 in portrait and 92x12 in landscape.
 

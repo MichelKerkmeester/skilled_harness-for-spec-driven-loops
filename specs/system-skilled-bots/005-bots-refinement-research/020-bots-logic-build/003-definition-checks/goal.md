@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-003"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,10 +51,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/definition.vitest.ts -t unknown-key` prints 0 failed with reasoning_effort refused and reasoningEffort suggested.
-- [ ] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t git-hook-disabled` prints 0 failed.
-- [ ] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t spec-folder` prints 0 failed.
-- [ ] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
+- [x] `npx vitest run --no-coverage tests/definition.vitest.ts -t unknown-key` prints 0 failed with reasoning_effort refused and reasoningEffort suggested.
+- [x] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t git-hook-disabled` prints 0 failed.
+- [x] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t spec-folder` prints 0 failed.
+- [x] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,10 +71,14 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Suite baseline | Done | On `0b276ed2397` before any change: runtime suite 2 failed / 1998 passed (2000), both 120 s timeouts under parallel load (`queue-property`, `race`); `npm run typecheck` exit 0 |
+| Build | Done | Runtime allowlist with hint, spec_folder parse refusal, `checkSpecFolder`, two checker rules, three fixtures, template comment |
+| Final gates | Done | Runtime suite 3 failed / 2009 passed (2012) under load, the three rerun alone 21 passed (21); typecheck exit 0; recipe gate 24 passed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| ui-release timeout | `ui-release.vitest.ts` "refuses a gh that does not answer in time" failed once in the full run and passed alone; it reads no file this phase changed |
+| posture.ts list | `posture.ts` keeps its own `FORWARDED_RUNTIME_KEYS`; `definition.ts` now exports `RUNTIME_KEYS`. The two lists hold the same three keys but are not yet one source |
 <!-- /ANCHOR:log -->

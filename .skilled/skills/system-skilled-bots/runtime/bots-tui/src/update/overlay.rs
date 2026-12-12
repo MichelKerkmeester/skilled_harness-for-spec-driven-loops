@@ -15,6 +15,7 @@ use crate::model::ItemState;
 use crate::text::draft::draft_byte;
 
 use super::readline_edit;
+use crate::layout::chat::card_shows;
 use crate::state::{
     list_rows, AnswerError, AnswerOk, Effect, ListRow, Overlay, OverlayView, Phase, Scope, State,
     GRANT_HOURS,
@@ -34,50 +35,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let Some(selected) = state.inbox_view.selected.clone() else {
                 return Vec::new();
             };
-            let Some(item) = state
-                .inbox
-                .rows
-                .iter()
-                .find(|item| item.id == selected)
-                .cloned()
-            else {
-                return Vec::new();
-            };
-            // The captured id decides the `Phase`, so a refresh that reorders rows cannot retarget the answer.
-            let phase = if state.pending_answers.contains(&item.id) {
-                Phase::Sending
-            } else if item.state != ItemState::Open
-                || state.answered.iter().any(|mark| mark.id == item.id)
-            {
-                Phase::Gone
-            } else {
-                Phase::Idle
-            };
-            state.overlay_view = OverlayView::default();
-            // A prompt the next-waiting key left with a typed answer opens on that answer.
-            let draft = match phase {
-                Phase::Idle => state
-                    .answer_drafts
-                    .iter()
-                    .position(|(id, _)| id == &item.id)
-                    .map(|at| state.answer_drafts.remove(at).1),
-                _ => None,
-            };
-            let (phase, buffer) = match draft {
-                Some(draft) => (Phase::Typing, draft),
-                None => (phase, String::new()),
-            };
-            let caret = buffer.chars().count();
-            state.overlay = Some(Overlay {
-                item_id: item.id.clone(),
-                options: item.options.clone(),
-                item,
-                phase,
-                buffer,
-                caret,
-                rerun: None,
-            });
-            Vec::new()
+            open_prompt(state, &selected, false)
         }
         Action::Close => {
             // The answer in flight still lands, so the pending list is left alone.
@@ -92,6 +50,13 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             Vec::new()
         }
         _ => {
+            // The card's lines are measured on the page while the prompt is still in the state,
+            // because the page draws the card from it.
+            let on_card = state.overlay.is_some() && state.overlay_view.on_card;
+            let ask_on_card = on_card && card_shows(state, None, false);
+            let cursor_on_card = on_card && card_shows(state, state.overlay_view.cursor, false);
+            let confirm_on_card = on_card && card_shows(state, None, true);
+            let mut reveal = false;
             let Some(mut overlay) = state.overlay.take() else {
                 return Vec::new();
             };
@@ -101,15 +66,111 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             // While the confirm line is open the list keys rest, so only Enter and Esc act.
             let listing = answerable && !state.overlay_view.confirm;
             let typing_before = overlay.phase == Phase::Typing;
+            let armed = state.overlay_view.armed.as_ref() == Some(&id);
             let mut answer: Option<(String, Scope)> = None;
             match action {
                 Action::Deny if listing => answer = Some(("deny".to_string(), Scope::Deny)),
                 Action::ApproveOnce if listing && overlay.options.is_empty() => {
                     // An approval given to a question the operator could not see is not an approval,
                     // so the key sends only while the view holds the last line of the ask.
-                    if crate::layout::overlay::ask_shown(state, &overlay) {
+                    let shown = match on_card {
+                        true => ask_on_card,
+                        false => crate::layout::overlay::ask_shown(state, &overlay),
+                    };
+                    if shown {
                         answer = Some(("approve".to_string(), Scope::Once));
+                    } else {
+                        reveal = on_card;
                     }
+                }
+                Action::Pick(k) if listing && on_card => {
+                    // A digit on the card picks its reply and arms it, so the send is still the
+                    // deliberate Enter that follows. The typed row writes nothing, so it opens at once.
+                    if let Some(index) = usize::from(k).checked_sub(1) {
+                        match list_rows(&overlay).get(index) {
+                            Some(ListRow::Type) => {
+                                overlay.phase = Phase::Typing;
+                                state.overlay_view.cursor = Some(index);
+                            }
+                            Some(_) => {
+                                state.overlay_view.cursor = Some(index);
+                                state.overlay_view.armed = Some(id.clone());
+                            }
+                            None => {}
+                        }
+                    }
+                }
+                Action::Arm if on_card && !state.overlay_view.confirm => match overlay.phase {
+                    // A typed line is armed only once it holds words, so an empty line arms nothing.
+                    Phase::Typing => {
+                        if !overlay.buffer.trim().is_empty() && !state.pending_answers.contains(&id)
+                        {
+                            state.overlay_view.armed = Some(id.clone());
+                        }
+                    }
+                    _ if answerable => {
+                        let row = state
+                            .overlay_view
+                            .cursor
+                            .or_else(|| crate::state::default_row(&overlay));
+                        match row
+                            .and_then(|index| list_rows(&overlay).get(index).map(|r| (index, *r)))
+                        {
+                            Some((index, ListRow::Type)) => {
+                                overlay.phase = Phase::Typing;
+                                state.overlay_view.cursor = Some(index);
+                            }
+                            Some((index, _)) => {
+                                state.overlay_view.cursor = Some(index);
+                                state.overlay_view.armed = Some(id.clone());
+                            }
+                            None => {}
+                        }
+                    }
+                    _ => {}
+                },
+                Action::SendArmed if on_card && armed && !state.overlay_view.confirm => {
+                    match overlay.phase {
+                        Phase::Typing => {
+                            if !overlay.buffer.trim().is_empty()
+                                && !state.pending_answers.contains(&id)
+                            {
+                                if ask_on_card {
+                                    answer = Some((overlay.buffer.clone(), Scope::Once));
+                                } else {
+                                    reveal = true;
+                                }
+                            }
+                        }
+                        _ if answerable => {
+                            if let Some(index) = state.overlay_view.cursor {
+                                if !cursor_on_card {
+                                    // A reply out of view is not sent: the page moves to it first.
+                                    reveal = true;
+                                } else if list_rows(&overlay).get(index) == Some(&ListRow::Grant) {
+                                    // The grant keeps its confirm step, so its armed Enter opens
+                                    // the confirm line and writes nothing.
+                                    state.overlay_view.armed = None;
+                                    state.overlay_view.confirm = true;
+                                } else {
+                                    answer = pick_row(&mut overlay, index);
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                Action::Disarm => state.overlay_view.armed = None,
+                Action::GrantConfirm if on_card && answerable && state.overlay_view.confirm => {
+                    if confirm_on_card {
+                        state.overlay_view.confirm = false;
+                        answer = Some(("approve".to_string(), Scope::Always(GRANT_HOURS)));
+                    } else {
+                        reveal = true;
+                    }
+                }
+                Action::PageUp | Action::PageDown if on_card => {
+                    super::chat::scroll_page(state, action == Action::PageUp);
                 }
                 Action::Pick(k) if listing => {
                     if let Some(index) = usize::from(k).checked_sub(1) {
@@ -127,7 +188,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                         }
                     }
                 }
-                Action::PickRow if listing => {
+                Action::PickRow if listing && !on_card => {
                     if let Some(index) = state.overlay_view.cursor {
                         let layout = crate::layout::overlay::layout(state, &overlay);
                         if row_shown(&layout, index, state.overlay_view.top) {
@@ -242,15 +303,33 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     let killed = &mut state.overlay_view.killed;
                     readline_edit(&mut overlay.buffer, &mut overlay.caret, killed, &action);
                 }
-                Action::SendText if overlay.phase == Phase::Typing => {
+                Action::SendText if overlay.phase == Phase::Typing && !on_card => {
                     if !overlay.buffer.trim().is_empty() && !state.pending_answers.contains(&id) {
                         answer = Some((overlay.buffer.clone(), Scope::Once));
                     }
                 }
                 _ => {}
             }
+            // On the card a move or an edit takes back what was armed, so the answer a second Enter
+            // sends is always the one the operator last armed and saw.
+            if on_card
+                && matches!(
+                    action,
+                    Action::MoveUp
+                        | Action::MoveDown
+                        | Action::EnterText
+                        | Action::TypeChar(_)
+                        | Action::DeleteChar
+                        | Action::DeleteWordBefore
+                        | Action::DeleteWordAfter
+                        | Action::DeleteToEnd
+                        | Action::PutBack
+                )
+            {
+                state.overlay_view.armed = None;
+            }
             // The typed line is the last content line, so entering text mode brings it into view.
-            if overlay.phase == Phase::Typing && !typing_before {
+            if overlay.phase == Phase::Typing && !typing_before && !on_card {
                 let layout = crate::layout::overlay::layout(state, &overlay);
                 state.overlay_view.top = state
                     .overlay_view
@@ -259,6 +338,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             }
             let effects = match answer {
                 Some((text, scope)) => {
+                    state.overlay_view.armed = None;
                     overlay.phase = Phase::Sending;
                     state.pending_answers.push(id.clone());
                     vec![Effect::Answer { id, text, scope }]
@@ -266,8 +346,64 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                 None => Vec::new(),
             };
             state.overlay = Some(overlay);
+            if reveal {
+                reveal_card(state);
+            }
             effects
         }
+    }
+}
+
+/// Opens the prompt on one listed item, in the docked panel or on the bot page's card.
+pub(super) fn open_prompt(state: &mut State, id: &ItemId, on_card: bool) -> Vec<Effect> {
+    let Some(item) = state.inbox.rows.iter().find(|item| &item.id == id).cloned() else {
+        return Vec::new();
+    };
+    // The captured id decides the `Phase`, so a refresh that reorders rows cannot retarget the answer.
+    let phase = if state.pending_answers.contains(&item.id) {
+        Phase::Sending
+    } else if item.state != ItemState::Open || state.answered.iter().any(|mark| mark.id == item.id)
+    {
+        Phase::Gone
+    } else {
+        Phase::Idle
+    };
+    state.overlay_view = OverlayView {
+        on_card,
+        ..OverlayView::default()
+    };
+    // A prompt the next-waiting key left with a typed answer opens on that answer.
+    let draft = match phase {
+        Phase::Idle => state
+            .answer_drafts
+            .iter()
+            .position(|(id, _)| id == &item.id)
+            .map(|at| state.answer_drafts.remove(at).1),
+        _ => None,
+    };
+    let (phase, buffer) = match draft {
+        Some(draft) => (Phase::Typing, draft),
+        None => (phase, String::new()),
+    };
+    let caret = buffer.chars().count();
+    state.overlay = Some(Overlay {
+        item_id: item.id.clone(),
+        options: item.options.clone(),
+        item,
+        phase,
+        buffer,
+        caret,
+        rerun: None,
+    });
+    Vec::new()
+}
+
+/// Moves the page so its transcript window ends on the open prompt's card, the least it takes to
+/// draw the whole card the window can hold.
+pub(super) fn reveal_card(state: &mut State) {
+    if let Some(scroll) = crate::layout::chat::card_scroll(state) {
+        let most = crate::layout::chat::chat_max_scroll(state);
+        state.chat_view.scroll_from_bottom = scroll.min(most);
     }
 }
 
@@ -430,9 +566,11 @@ pub fn reconcile_overlay(state: &mut State) {
             .iter()
             .any(|item| item.id == overlay.item_id && item.state == ItemState::Open);
         if !listed {
-            // The item is kept as it stood, because the gone panel draws it.
+            // The item is kept as it stood, because the gone panel draws it, and nothing stays
+            // armed on an item that can no longer take the answer.
             overlay.phase = Phase::Gone;
             state.overlay_view.confirm = false;
+            state.overlay_view.armed = None;
         }
     }
     state.overlay = Some(overlay);
@@ -461,18 +599,16 @@ pub fn overlay_on_answered(
     }
     match outcome {
         Ok(_) => {
-            // A landed answer closes the overlay, so the row draws the outcome word instead. A
-            // prompt the next-waiting key opened moves on to the next waiting item.
-            if state.overlay_view.advance {
-                state.overlay_view = OverlayView::default();
-                let _ = super::lists::open_waiting_after(state, Some(id));
-            }
+            // A landed answer closes the overlay, so the row draws the outcome word instead, and a
+            // card answer's receipt names where to go next.
+            state.overlay_view = OverlayView::default();
             return;
         }
         Err(error) => {
             // The command outlives the phase, because a write that may have landed is worth
             // re-running even once the item it answered has left the list.
             overlay.rerun = error.rerun.clone();
+            state.overlay_view.armed = None;
             let gone_class = matches!(
                 error.refusal.as_deref(),
                 Some("item-unknown") | Some("item-expired") | Some("item-answered-differently")
@@ -1223,13 +1359,20 @@ mod on_overlay_action {
         let effects = update(&mut state, Msg::Tick { now: 6_000 });
         assert_eq!(
             effects,
-            vec![Effect::FetchRefresh {
-                reads: vec![
-                    (Surface::Inbox, 2),
-                    (Surface::Activity, 1),
-                    (Surface::Status, 1)
-                ],
-            }]
+            vec![
+                Effect::FetchRefresh {
+                    reads: vec![
+                        (Surface::Inbox, 2),
+                        (Surface::Activity, 1),
+                        (Surface::Status, 1)
+                    ],
+                },
+                Effect::Fetch {
+                    surface: Surface::Board,
+                    bot: None,
+                    generation: 1
+                }
+            ]
         );
 
         update(&mut state, fetched(2, Vec::new()));

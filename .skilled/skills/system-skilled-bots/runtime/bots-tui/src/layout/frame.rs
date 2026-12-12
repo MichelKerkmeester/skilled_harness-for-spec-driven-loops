@@ -176,25 +176,12 @@ mod tests {
         assert_eq!(split.main, Rect::new(32, 1, 99, 35));
     }
 
-    /// The main region covers the whole body below the width the column arrives at, so a terminal
-    /// one column narrow never gives up its columns to a column of bots.
-    #[test]
-    fn body_rect_takes_the_pane_from_the_sidebar_width_up() {
-        assert_eq!(body_rect(&state(140, 1)), Rect::new(32, 1, 107, 38));
-        assert_eq!(body_rect(&state(132, 1)), Rect::new(32, 1, 99, 38));
-        // From 107 to 131 columns the compact column takes six columns and the gap after it.
-        assert_eq!(body_rect(&state(131, 1)), Rect::new(8, 1, 122, 38));
-        assert_eq!(body_rect(&state(107, 1)), Rect::new(8, 1, 98, 38));
-        assert_eq!(body_rect(&state(106, 1)), Rect::new(1, 1, 104, 38));
-    }
-
     /// The ruled frame keeps a rule row of its own under the tab strip from the titled height, so
     /// its body starts a row lower, and its bots column grows with the width between its bounds
     /// from 100 columns, with no compact column under that.
     #[test]
     fn the_ruled_frame_titles_its_rows_and_grows_its_column() {
         let ruled = |cols: u16, rows: u16| State {
-            launch_theme: crate::style::look::ThemeName::System,
             size: crate::state::Size { cols, rows },
             ..state(cols, 1)
         };
@@ -219,8 +206,6 @@ mod tests {
             .collect();
         State {
             size: crate::state::Size { cols, rows: 40 },
-            // The widths these cases pin are the boxed light frame's.
-            launch_theme: crate::style::look::ThemeName::Light,
             status: crate::state::Remote {
                 rows: crate::model::StatusPayload {
                     rows,

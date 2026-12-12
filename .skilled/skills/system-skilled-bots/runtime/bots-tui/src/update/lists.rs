@@ -17,8 +17,8 @@ use super::plain_look;
 use super::reads::refresh;
 use crate::ids::{BotId, ItemId};
 use crate::state::{
-    activity_key, activity_keys, activity_row_keys, filtered_view, inbox_keys, next_needs_you,
-    routine_keys, selected_row, DrillOrigin, Effect, OverlayView, State, Toast, TOAST_MS,
+    activity_key, activity_keys, activity_row_keys, filtered_view, inbox_keys, routine_keys,
+    selected_row, DrillOrigin, Effect, OverlayView, State, Toast, TOAST_MS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -215,7 +215,7 @@ pub fn on_drill_action(state: &mut State, action: Action) -> Vec<Effect> {
 /// Keeps the selection when it survives a read, else falls to the nearest row.
 pub fn reconcile_selection(state: &mut State, surface: Surface) {
     match surface {
-        Surface::Status | Surface::Chat => return,
+        Surface::Status | Surface::Chat | Surface::Board => return,
         Surface::Activity => {
             let keys = activity_keys(state);
             if keys.is_empty() {
@@ -306,18 +306,11 @@ pub fn clamp_scroll(state: &mut State) {
     };
 }
 
-/// Opens the next item that waits on an answer, on the Inbox tab and from any tab: the one after
-/// the open prompt's item, wrapping, or the oldest one when no prompt is open. The prompt it opens
-/// moves on to the next waiting item once its answer lands.
+/// Goes to the next bot that needs you, from any tab, and puts the cursor on its question's card:
+/// the question after the open one in the walk, or the shown bot's own when none is open.
 pub fn open_next_waiting(state: &mut State) -> Vec<Effect> {
     let after = state.overlay.as_ref().map(|open| open.item_id.clone());
-    open_waiting_after(state, after.as_ref())
-}
-
-/// Opens the waiting item after `after` as the next-waiting key does, or says on the status row
-/// that nothing waits.
-pub(super) fn open_waiting_after(state: &mut State, after: Option<&ItemId>) -> Vec<Effect> {
-    let Some(next) = next_needs_you(state, after) else {
+    let Some(next) = crate::state::next_card(state, after.as_ref()) else {
         state.toast = Some(Toast {
             text: "nothing waits on you".to_string(),
             failed: false,
@@ -325,34 +318,53 @@ pub(super) fn open_waiting_after(state: &mut State, after: Option<&ItemId>) -> V
         });
         return Vec::new();
     };
-    open_waiting(state, next)
+    open_card(state, next)
 }
 
-/// Opens one waiting item's prompt on the Inbox tab from any tab, the landing the next-waiting key
-/// and the command menu's answer entries share, so both leave the operator in the same place.
-pub(super) fn open_waiting(state: &mut State, next: ItemId) -> Vec<Effect> {
+/// Shows one waiting question's bot on its page and puts the cursor on the question's card.
+///
+/// The bot becomes the shown one, which is the selection the bots column marks, so the column's
+/// selection follows the bot wherever its state moves it. Nothing is armed, so the first `Enter`
+/// on the card still only arms.
+pub(super) fn open_card(state: &mut State, id: ItemId) -> Vec<Effect> {
+    let Some(bot) = state
+        .inbox
+        .rows
+        .iter()
+        .find(|item| item.id == id)
+        .map(|item| item.bot_id.clone())
+    else {
+        return Vec::new();
+    };
     // A typed answer the prompt left behind is kept for its item, so the walk loses no words.
     if let Some(open) = state.overlay.as_ref() {
         if !open.buffer.is_empty() && open.phase != crate::state::Phase::Sending {
-            let id = open.item_id.clone();
+            let left = open.item_id.clone();
             let draft = open.buffer.clone();
-            state.answer_drafts.retain(|(item, _)| item != &id);
-            state.answer_drafts.push((id, draft));
+            state.answer_drafts.retain(|(item, _)| item != &left);
+            state.answer_drafts.push((left, draft));
         }
     }
-    // The answer in flight for the prompt left behind still lands, so only the panel goes.
+    // The answer in flight for the prompt left behind still lands, so only the prompt goes.
     state.overlay = None;
     state.overlay_view = OverlayView::default();
     state.detail = false;
     state.chat_detail = false;
-    // A row filter could hide the item, so it is cleared before the selection looks for it.
-    state.filters.inbox.clear();
-    state.active_tab = Tab::Inbox;
-    state.inbox_view.selected = Some(next);
-    reconcile_selection(state, Surface::Inbox);
-    clamp_scroll(state);
-    let effects = on_overlay_action(state, Action::OpenItem);
-    state.overlay_view.advance = state.overlay.is_some();
+    state.drill_origin = None;
+    if state
+        .receipt
+        .as_ref()
+        .is_some_and(|receipt| receipt.bot == bot)
+    {
+        state.receipt = None;
+    }
+    state.active_tab = Tab::Chat;
+    let mut effects = super::chat::choose_chat_bot(state, BotId(bot));
+    effects.extend(super::overlay::open_prompt(state, &id, true));
+    state.chat_view.scroll_from_bottom = 0;
+    if state.overlay.is_some() {
+        super::overlay::reveal_card(state);
+    }
     effects
 }
 

@@ -189,19 +189,32 @@ describe('bots ui', () => {
 
   it('passes --theme and its value through and refuses an unknown theme', () => {
     const bin = stubBinary();
-    const run = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', 'light'], {
+    const run = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', 'mono'], {
       BOTS_UI_BIN: bin,
     });
     expect(run.status).toBe(7);
     const argv = recordedArgv(bin);
-    expect(argv[argv.indexOf('--theme') + 1]).toBe('light');
+    expect(argv[argv.indexOf('--theme') + 1]).toBe('mono');
+    expect(run.stderr).not.toContain('was removed');
 
     const refused = stubBinary();
     const pink = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', 'pink'], {
       BOTS_UI_BIN: refused,
     });
     expect(pink.status).toBe(2);
-    expect(pink.stderr).toContain('--theme takes system, dark, light, mono');
+    expect(pink.stderr).toContain('--theme takes system, dark, mono');
+  });
+
+  it('draws dark for the removed theme and says so once', () => {
+    const REMOVED_THEME = 'light';
+    const bin = stubBinary();
+    const run = runUi(['--repo', tempDir('bots-repo-'), '--skilled-tree', tempDir('bots-tree-'), '--theme', REMOVED_THEME], {
+      BOTS_UI_BIN: bin,
+    });
+    expect(run.status).toBe(7);
+    const argv = recordedArgv(bin);
+    expect(argv[argv.indexOf('--theme') + 1]).toBe('dark');
+    expect(run.stderr.split('the light theme was removed; drawing dark').length - 1).toBe(1);
   });
 
   it('refuses ui-unavailable for an absent crate', () => {

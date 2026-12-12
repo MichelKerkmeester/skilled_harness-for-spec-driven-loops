@@ -16,7 +16,7 @@ version: 1.0.1.0
 
 `keys/` owns the key table. Every binding the screen accepts is a row here, with the context it binds in, the conditions that gate it, the action it yields and the label the frame draws. A press arrives as a `Key` and `resolve` walks the context stack, so the first row whose context, key and conditions match gives the `Action` the reducer runs. No function in the folder changes the state and none draws a cell.
 
-The six row files split by owner, so a contributor edits the file named for the pane or the panel the key belongs to. `shell.rs` holds the tab, palette, help, health, redraw, theme, suspend and quit keys, `lists.rs` holds the data panes and the detail, `overlay.rs` holds the prompt, `chat.rs` holds the chat pane, `theme.rs` holds the theme list and `health.rs` holds the health page. `mod.rs` holds the types, the conditions, the resolution and the palette's view of the table.
+The five row files split by owner, so a contributor edits the file named for the pane or the panel the key belongs to. `shell.rs` holds the tab, palette, help, health, redraw, suspend and quit keys, `lists.rs` holds the data panes and the detail, `overlay.rs` holds the prompt, `chat.rs` holds the chat pane, `theme.rs` holds the theme list and `health.rs` holds the health page. `mod.rs` holds the types, the conditions, the resolution and the palette's view of the table.
 
 The folder holds no look and no size. It names no colour, glyph or width, so a label and a description are the only text it owns. The status bar, the detail lines that name the inbox key through `inbox_key` and the panel the help key opens read those labels from this table, so one row is written once and shown wherever it is named.
 
@@ -35,7 +35,6 @@ keys/
 ├── overlay.rs  # the prompt's list, typing, paging and confirm keys
 ├── shell.rs    # the main, inbox, palette, help and too-small keys
 ├── tests.rs    # the table's tests
-├── theme.rs    # the theme list's preview, keep and restore keys
 └── README.md
 ```
 
@@ -51,7 +50,6 @@ keys/
 | `overlay.rs` | `OVERLAY_ROWS` |
 | `chat.rs` | `CHAT_ROWS` |
 | `health.rs` | `HEALTH_ROWS` |
-| `theme.rs` | `THEME_ROWS` |
 | `tests.rs` | The test body of the `mod tests` that `mod.rs` declares under `#[cfg(test)]` |
 
 `mod.rs` declares the six row modules and re-exports their tables, so the rest of the crate names `keys::SHELL_ROWS` and its siblings without a module path.
@@ -72,7 +70,7 @@ keys/
 
 `When` names one condition a row needs beyond its context, and `Cond` holds the facts those conditions read. The facts group by what they describe: the tab and its panes (`inbox_tab`, `chat_tab`, `picking`, `drill_pending`, `detail_column`), the prompt's phase (`has_options`, `typing`, `gone`, `sending`, `confirming`) and the chat draft (`after_backslash`, `empty_draft`, `held`, `queued`, `word_start`). `Cond::default` is the closed and idle screen, which is what a caller uses when it needs the rows that bind there.
 
-`Action` is what a key does, and the variants read in groups: the tabs and the panes, a list move, a page, a drill, a detail, a panel that opens or closes, the theme list, the prompt's answer, the typed line's caret and its deletes, the chat's send, stash, history and picker and the way out. `Action::Pick`, `PaletteType` and `TypeChar` carry a payload slot the pressed character fills, and `Action::Exit` carries the exit key so the first press draws the hint and the second one quits.
+`Action` is what a key does, and the variants read in groups: the tabs and the panes, a list move, a page, a drill, a detail, a panel that opens or closes, the prompt's answer, the typed line's caret and its deletes, the chat's send, stash, history and picker and the way out. `Action::Pick`, `PaletteType` and `TypeChar` carry a payload slot the pressed character fills, and `Action::Exit` carries the exit key so the first press draws the hint and the second one quits.
 
 `FooterLine` is where a label lands: `One` and `Two` are the footer's two lines, and `Help` is listed in the help panel and drawn on no footer line. `ExitKey` is the two keys that leave the screen, `CtrlC` and `CtrlD`, and `ExitKey::name` is how the exit hint writes one.
 
@@ -82,7 +80,7 @@ keys/
 
 `resolve(&stack, &key, &cond)` returns the `Action` of the first row that matches, or `None`. It walks the context stack from its first entry, and inside one context it walks the table in the order `rows()` yields. A context nearer the front of the stack therefore wins over one further back, and a row nearer the front of the table wins inside one context. `resolve_in` takes the rows a caller hands it, so a test proves the walk on its own table.
 
-`rows()` yields the tables in this order: `SHELL_ROWS` up to `SHELL_SPLIT`, then `CHAT_ROWS`, then the rest of `SHELL_ROWS`, then `LIST_ROWS`, `OVERLAY_ROWS`, `THEME_ROWS` and `HEALTH_ROWS`. `SHELL_SPLIT` is 11 and marks the main context rows that come first, its tab and palette keys, so the chat rows sit after them and before the main context's quit keys.
+`rows()` yields the tables in this order: `SHELL_ROWS` up to `SHELL_SPLIT`, then `CHAT_ROWS`, then the rest of `SHELL_ROWS`, then `LIST_ROWS`, `OVERLAY_ROWS` and `HEALTH_ROWS`. `SHELL_SPLIT` is 11 and marks the main context rows that come first, its tab and palette keys, so the chat rows sit after them and before the main context's quit keys.
 
 `action_for` fills the pressed character into the action a row carries. A `Digit` match on a `Pick(_)` row becomes the digit pressed, and a `Printable` match on a `PaletteType(_)` or a `TypeChar(_)` row becomes the character pressed. Any other match returns the row's action unchanged, so a row written without a payload slot keeps the value it holds.
 

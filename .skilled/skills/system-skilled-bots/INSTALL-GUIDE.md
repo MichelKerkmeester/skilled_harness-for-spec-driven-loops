@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.18.0
+version: 1.1.19.0
 ---
 
 # Skilled Bots Install Guide
@@ -98,16 +98,16 @@ The check reads local state only. It asks nothing, changes nothing and needs no 
 state missing
 config missing
 bot missing
+commit-trigger skipped: no bot has a git-hook trigger
 checker missing: no bot to check
 job:drain missing
-commit-trigger skipped: no bot has a git-hook trigger
 tool:cargo missing
 screen missing
 font missing: brew install --cask font-jetbrains-mono-nerd-font
-channel:telegram missing
-channel:slack missing
-channel:signal missing
-channel:whatsapp missing
+channel:telegram missing: secret:telegram: missing
+channel:slack missing: secret:slack: missing
+channel:signal missing: tool:signal-cli: missing
+channel:whatsapp missing: secret:whatsapp: missing
 ```
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A row reads `<id> <state>` or `<id> <state>: <detail>`. The states are `done`, `missing`, `manual`, `skipped`, `failed` and `unavailable`. `--json` prints the same rows as one document.
@@ -118,7 +118,7 @@ Then run the setup itself:
 node .skilled/bin/bots.cjs setup
 ```
 
-A no on `config`, `bot`, `job:drain` or `commit-trigger` stops the run, and the next run resumes there. A no on `tool:cargo`, `screen` or a channel records `skipped` and the run goes on. With every answer no the run stops at the config step:
+A no on `config`, `bot`, `commit-trigger` or `job:drain` stops the run, and the next run resumes there. A no on `tool:cargo`, `screen` or a channel records `skipped` and the run goes on. With every answer no the run stops at the config step:
 
 ```text
 bots: bots/config.json will read:
@@ -139,9 +139,9 @@ The thirteen steps, in the order the run walks them:
 | `state` | Nothing | Creates the identity folders under the state root, at 0700 | Not asked |
 | `config` | `bots: bots/config.json will read:`, then the JSON, then `Type yes to run them: ` | Writes `bots/config.json` | `waiting`, detail `setup-waiting` |
 | `bot` | `bots: recipes:`, one `  <name>: <summary>` per recipe with ` (default)` after the default name, `Recipe [nightly-report]: `, then one `<prompt> [<fallback>]: ` per parameter, then `bots: setup will write bots/<id>/BOT.md` and `Type yes to run them: ` | Writes `bots/<id>/BOT.md` | `waiting`, detail `setup-waiting` |
+| `commit-trigger` | `  set gitHookTrigger to true in bots/config.json`, then `Type yes to run them: ` | Sets the key, then prints `bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots` | `waiting`. With no git-hook bot the step reads `skipped: no bot has a git-hook trigger` |
 | `checker` | Nothing. It prints each `FAIL` line the checker returned | Records `done` when the checker passes | Records `failed` with the `FAIL` lines joined by `; ` |
 | `job:drain` | `  bots schedule install drain`, `  bots enable drain`, then `Type yes to run them: ` | Installs the drain job, records the entry, then enables it | `waiting`, detail `setup-waiting` |
-| `commit-trigger` | `  set gitHookTrigger to true in bots/config.json`, then `Type yes to run them: ` | Sets the key, then prints `bots: run bash .skilled/scripts/install-git-hooks.sh from the repository root to install the post-commit hook that queues these bots` | `waiting`. With no git-hook bot the step reads `skipped: no bot has a git-hook trigger` |
 | `tool:cargo` | `  brew install rust`, then `Type yes to run them: ` | Runs brew and records the undo | `skipped`, detail `operator said no to brew install rust` |
 | `screen` | `  cargo build --release --locked --manifest-path <manifest>`, then `Type yes to run them: ` | Builds the screen and records `done` with the binary path | `skipped`, detail `operator said no to the build; build it later with <build>` |
 | `font` | `  brew install --cask font-jetbrains-mono-nerd-font`, then `Type yes to run them: ` | Runs brew and records `done`, with no undo | `skipped`, detail `operator said no to the font install` or `no font and no brew` on a host without brew |
@@ -423,16 +423,16 @@ After the by-hand steps 3.2 to 3.6 and no `bots setup` run, on a source checkout
 state done
 config missing
 bot done: found digest
+commit-trigger skipped: no bot has a git-hook trigger
 checker done
 job:drain missing
-commit-trigger skipped: no bot has a git-hook trigger
 tool:cargo missing
 screen missing
 font missing: brew install --cask font-jetbrains-mono-nerd-font
-channel:telegram missing
-channel:slack missing
-channel:signal missing
-channel:whatsapp missing
+channel:telegram missing: secret:telegram: missing
+channel:slack missing: secret:slack: missing
+channel:signal missing: tool:signal-cli: missing
+channel:whatsapp missing: secret:whatsapp: missing
 ```
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A built screen reads `screen done`.
@@ -453,7 +453,7 @@ The check exits 0 only when every row is `done`, `skipped` or `unavailable`. Any
 In the same state `bots setup --check --json` prints the same report as one object:
 
 ```json
-{"version":1,"scope":"first-run","steps":[{"id":"state","state":"done","by":"found","detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"bot","state":"done","by":"found","detail":"found digest"},{"id":"checker","state":"done","by":"found","detail":null},{"id":"job:drain","state":"missing","by":null,"detail":null},{"id":"commit-trigger","state":"skipped","by":null,"detail":"no bot has a git-hook trigger"},{"id":"tool:cargo","state":"missing","by":null,"detail":null},{"id":"screen","state":"missing","by":null,"detail":null},{"id":"font","state":"missing","by":null,"detail":"brew install --cask font-jetbrains-mono-nerd-font"},{"id":"channel:telegram","state":"missing","by":null,"detail":null},{"id":"channel:slack","state":"missing","by":null,"detail":null},{"id":"channel:signal","state":"missing","by":null,"detail":null},{"id":"channel:whatsapp","state":"missing","by":null,"detail":null}],"next":"bots setup"}
+{"version":1,"scope":"first-run","steps":[{"id":"state","state":"done","by":"found","detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"bot","state":"done","by":"found","detail":"found digest"},{"id":"commit-trigger","state":"skipped","by":null,"detail":"no bot has a git-hook trigger"},{"id":"checker","state":"done","by":"found","detail":null},{"id":"job:drain","state":"missing","by":null,"detail":null},{"id":"tool:cargo","state":"missing","by":null,"detail":null},{"id":"screen","state":"missing","by":null,"detail":null},{"id":"font","state":"missing","by":null,"detail":"brew install --cask font-jetbrains-mono-nerd-font"},{"id":"channel:telegram","state":"missing","by":null,"detail":"secret:telegram: missing"},{"id":"channel:slack","state":"missing","by":null,"detail":"secret:slack: missing"},{"id":"channel:signal","state":"missing","by":null,"detail":"tool:signal-cli: missing"},{"id":"channel:whatsapp","state":"missing","by":null,"detail":"secret:whatsapp: missing"}],"next":"bots setup"}
 ```
 
 `scope` is `first-run`. Each step carries `id`, `state`, `by` and `detail`. `by` names the source of the row: `setup` when a setup run did the step, `found` when a live check found it in place with no setup run behind it and `null` when nobody did. A `bots setup` run that created the state folders makes the `state` row read `setup`. `next` is `bots setup` while any row is left, then `null`.
