@@ -36,7 +36,7 @@ import { answerFromChat } from './channel-approval.js';
 import { errorCodeOf } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff, LISTENER_BACKOFF_MAX_MS } from './listener-backoff.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -451,11 +451,12 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
 
       // An empty message reaches no bot, so it leaves the request and the reply both null.
       if (text.trim() !== '') {
-        const start = mayStartFromChat(options.stateRoot, options.identity, actor);
+        const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
         if (start !== 'approver') {
+          // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : REPLIES.M24({ actor });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset sent to another bot account in a shared chat clears nothing here and is not answered.
         } else if (reset === 'reset') {

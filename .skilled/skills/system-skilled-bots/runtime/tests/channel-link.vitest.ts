@@ -14,9 +14,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
 import { actionIdFor, answerFromChat } from '../lib/channel-approval.js';
-import { GROUP_LINK_WARNING, pairChat, readLinks, readRoster, resolveLink, rosterAdd, rosterRemove, startLink, unlinkChannel } from '../lib/channel-link.js';
+import { GROUP_LINK_WARNING, mayStartFromChat, pairChat, readLinks, readRoster, resolveLink, rosterAdd, rosterRemove, startLink, unlinkChannel } from '../lib/channel-link.js';
 import { drainQueue } from '../lib/channel-queue.js';
-import { channelLockFile, REPLIES, withStateLock } from '../lib/channel.js';
+import { CHANNEL_DESCRIPTORS, CHANNEL_NAMES, channelLockFile, REPLIES, verbRefusedReply, withStateLock } from '../lib/channel.js';
 import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
@@ -25,6 +25,7 @@ import { fakePlatform, keyedAdapter, storeConformanceSecrets, telegramConformanc
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
+import type { ChannelTier } from '../lib/channel.js';
 import type { LinksFile } from '../lib/channel-link.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { TemporaryStateRoot } from './channel-support.js';
@@ -545,5 +546,76 @@ describe('IO-20 a link completed from a group carries one warning line', () => {
   it('is one line', () => {
     expect(GROUP_LINK_WARNING).not.toContain('\n');
     expect(GROUP_LINK_WARNING.trim()).toBe(GROUP_LINK_WARNING);
+  });
+});
+
+/** Answer an open item's first choice from a linked direct chat on a channel of the given tier, the path the chat transports reach. */
+function pressFrom(world: TemporaryStateRoot, item: NeedsYouItem, actor: string, tier: ChannelTier): ReturnType<typeof answerFromChat> {
+  return answerFromChat({
+    stateRoot: world.stateRoot,
+    identity: world.identity,
+    channel: 'telegram',
+    conversation: { id: '5550002', isGroup: false },
+    actor,
+    actionId: actionIdFor(item.id, 1),
+    text: '',
+    delivered: () => true,
+    tier,
+    answer: ({ itemId, text }) => answerItem({ checkoutRoot: world.checkoutRoot, itemId, text, env: world.env, actor, surface: 'channel' }),
+  });
+}
+
+describe('the channel verb policy', () => {
+  it('refuses an answer only channel a start with a reply naming the verb, and it still answers a prompt', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    for (const tier of ['c', 'd'] as const) {
+      // The roster names ada as owner, so only the channel's tier can refuse the start.
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier }, 'start'), tier).toBe('verb-refused');
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier }, 'chat'), tier).toBe('verb-refused');
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier }, 'answer'), tier).toBe('approver');
+    }
+    expect(verbRefusedReply({ channel: 'email', verb: 'start' })).toBe('This email chat lacks the start verb, so no run was started.');
+
+    const item = openItem(world);
+    const outcome = pressFrom(world, item, 'ada', 'c');
+    expect(outcome).toMatchObject({ ok: true, value: { kind: 'reply', reason: null } });
+    if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('the press reached no reply');
+    expect(outcome.value.text).toBe(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
+  }, 120_000);
+
+  it('asks the channel before the roster, so an answer only channel is refused a start even with no roster', () => {
+    const world = temporaryStateRoot();
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier: 'c' }, 'start')).toBe('verb-refused');
+    // An allowed verb still reaches the roster check, which refuses a host with no roster.
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', { tier: 'c' }, 'answer')).toBe('roster-missing');
+  });
+
+  it('refuses a tier e channel a start before and after a link, and lets it answer only after a link', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const tierE = { tier: 'e' } as const;
+
+    expect(mayStartFromChat(world.stateRoot, world.identity, null, tierE, 'start')).toBe('verb-refused');
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', tierE, 'start')).toBe('verb-refused');
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', tierE, 'chat')).toBe('verb-refused');
+    expect(mayStartFromChat(world.stateRoot, world.identity, null, tierE, 'answer')).toBe('link-required');
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', tierE, 'answer')).toBe('approver');
+
+    const item = openItem(world);
+    const outcome = pressFrom(world, item, 'ada', 'e');
+    if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('the press reached no reply');
+    expect(outcome.value.text).toBe(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
+  }, 120_000);
+
+  it('keeps every verb of every existing channel, and the roster verdict as before', () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    for (const name of CHANNEL_NAMES) {
+      for (const verb of ['answer', 'start', 'chat'] as const) {
+        expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('approver');
+        expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('not-approver');
+      }
+    }
   });
 });
