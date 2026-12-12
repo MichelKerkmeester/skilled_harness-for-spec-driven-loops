@@ -61,15 +61,14 @@ A ranked list of improvements, each backed by `file:line` evidence and sized for
 
 ### Research Findings
 <!-- BEGIN GENERATED: deep-research/spec-findings -->
-Source of truth: `research/research.md`. Ten iterations, stop reason maxIterationsReached, 5 of 5 questions answered. Wave 1, small and low risk:
+Source of truth: `research/research.md`, re-synthesized 2026-12-12 from the same ten iterations (v1 kept in `research/research.v1.md`). Stop reason maxIterationsReached, 5 of 5 questions answered. Wave 1, stop silent harm, all small and low risk:
 
-- A scheduled or queued run has no SIGTERM or SIGHUP handler, so a stopped job leaves its executor working and records `unknown`. Add a handler and a `runner-killed` reason.
-- The drain retries `maxDurationReached` and `timeout`. Quarantine budget exhaustion and make a timeout retry opt-in.
-- The Telegram listener retries a revoked token every 5 s forever and shows `up`. Stop on a 401, share one capped backoff, add a `degraded` state.
+- The drain re-runs a queued run that used its whole time budget. Quarantine `maxDurationReached`, make a `timeout` retry opt-in, and pin the routing in a table test.
 - A standing grant approves actions of a run whose request tripped a `high` injection rule. Skip grants for such runs.
-- An absent `runtime` defaults to `native`, which posture refuses, and unknown runtime keys are dropped silently. Refuse both by name.
-- A manual run silently re-approves a drifted definition, and `review-then-fix` fixes code in the shared tree. Record the drift and default the recipe to a worktree.
-- Integration: the advisor misroutes bots requests and cannot see proposal-installed skills, skill pin caps exclude most Skilled skills, and goals are not wired in. See section 11 of the synthesis for waves 2 and 3.
+- A revoked Telegram or Slack token loops forever while status shows `up`. Make a rejected credential terminal, raise one needs-you item, and share Signal's capped backoff.
+- Unknown runtime keys are dropped silently, and a git-hook bot with the hook trigger off or a missing `spec_folder` passes the checker. Refuse all three by name.
+- Memory proposals skip the room and duplicate checks, and a manual run re-approves a drifted definition without a word. Check first, then print and record the drift.
+- Wave 2 makes status tell the truth (runner signal handler, listener health, skill-proposal fixes, retention). Wave 3 is integration (generated advisor bridges, skill pin references, author loop, CLI contracts, `/bots:status` reads). Wave 4 is design work. Section 19 of the synthesis lists the changes from v1.
 <!-- END GENERATED: deep-research/spec-findings -->
 <!-- /ANCHOR:problem -->
 

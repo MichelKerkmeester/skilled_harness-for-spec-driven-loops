@@ -55,11 +55,16 @@ The bots runtime now has a ranked plan for messaging channels, and it starts wit
 
 You get a ten-item roadmap in `research/research.md` section 11, each row with an architecture sketch, effort, risk, dependencies and evidence: the pre-connect error class and send timeout, a per-part cursor, the role split with opt-in approval escalation, a pacer and retry classifier, retention, a versioned channel declaration, then ntfy, Discord, rich-message degradation and files, and email. Matrix, iMessage and web push follow; Teams and SMS come last. The relay decision is local-first: keep the named tunnel, and build a self-hosted outbound relay only when a second webhook-only channel lands.
 
+### Re-synthesis (2026-12-12)
+
+On 2026-12-12 an independent pass on Opus at xhigh effort re-synthesized the same evidence. It re-checked every top-ten claim against the code, the reference repositories, the re-fetched web pages and a local Node fetch probe. The ten-item list above is the loop's first synthesis, kept unchanged in `research/research.v1.md`. The new `research/research.md` keeps the offline-safe send fix at #1 and shows it is a port of code the Signal transport already has. It moves pacing ahead of the per-part cursor, makes a per-channel answer, start and chat policy the precondition for weak-sender channels, and ranks Discord ahead of ntfy. It also corrects seven points in v1, among them the timeout error name, the reset error code, a reused defect id and a not-approver counter v1 said had no reader.
+
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
 | `research/` | Created | The ten-iteration run, its state, `research/research.md` and `research/resource-map.md` |
+| `research/research.md`, `research/research.v1.md` | Updated, Created | The re-synthesis, and a byte-identical copy of the loop's first synthesis |
 | `spec.md`, `plan.md`, `tasks.md`, `goal.md` | Created | Child scope, the research context note and the generated findings fence |
 <!-- /ANCHOR:what-built -->
 

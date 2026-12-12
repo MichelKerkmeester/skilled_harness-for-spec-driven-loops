@@ -53,6 +53,10 @@ You can run the bots in the cloud without rebuilding them. Move them onto one al
 
 The run checked what hosted agents do, including what "Claude duet" is. It also mapped which bots parts assume a local Mac and compared five cloud reference repositories. It closed with twelve ranked recommendations, an architecture sketch, a rollout in Phases 0 to 4, and effort and risk figures. `research/research.md` holds the result.
 
+### Re-synthesis (2026-12-12)
+
+An independent re-synthesis by Opus at xhigh effort rewrote `research/research.md` from the same ten iterations and kept the first version as `research/research.v1.md`. It re-opened every top-10 claim at its file and line or re-fetched its URL, and marked each one CONFIRMED, INFERRED or UNKNOWN. The order changed: headless executor logins come first, then one always-on Linux VM (now the recommended default over a Mac mini), then a push-and-PR step on GitHub App tokens and cost capture. A new spike tests handing PR bots to vendor cloud sandboxes (`claude --cloud`, `codex cloud exec`). Approval hardening dropped to rank 9 and was narrowed, because chat answers turned out to be once-only already. The run confirmed that Claude Duet is a real, non-coding Anthropic app, so the design is modelled on Claude Code cloud sessions and scheduled tasks, Codex cloud, Copilot, Cursor and Devin.
+
 ### Files Changed
 
 | File | Action | Purpose |

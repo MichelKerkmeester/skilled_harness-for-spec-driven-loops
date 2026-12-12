@@ -58,13 +58,14 @@ The bots runtime delivers notices and takes answers through a small set of chann
 A ranked, evidence-backed list of channel recommendations, each with an architecture sketch, effort and risk, that a later build packet can plan from.
 ### Research Findings
 <!-- BEGIN GENERATED: deep-research/spec-findings -->
-Source of truth: `research/research.md`. Ten iterations, stop reason maxIterationsReached, 5 of 5 questions answered.
+Source of truth: `research/research.md`, re-synthesized 2026-12-12 from the same evidence (v1 kept in `research/research.v1.md`). Ten iterations, stop reason maxIterationsReached, 5 of 5 questions answered.
 
-- Fix the existing queue before adding reach: classify pre-connect fetch errors by `cause.code` and add a send timeout (D1, D5), then a per-part cursor so long messages resume (D2).
-- Split owner and member powers, then add opt-in approval escalation across a member's chats under the existing per-item lock.
-- Add a per-conversation pacer, a provider retry classifier and retention, folded into a versioned channel declaration with an open registry.
-- New reach in order: ntfy, Discord, rich-message degradation and files, email; then Matrix, iMessage, web push; Teams and SMS last.
-- Stay local-first: keep the named cloudflared tunnel, build a self-hosted outbound relay only for a second webhook-only channel, reject a vendor relay.
+- Fix the queue first: classify pre-connect fetch errors and add a send timeout (D1, D5), so a sleep or Wi-Fi drop no longer turns queued notices into `unknown`. The Signal transport already has the fix.
+- Then per-chat pacing with a head-of-line block (D4), followed by a per-part cursor so long messages resume (D2).
+- Before any channel that proves its sender weakly, add a per-channel verb policy (answer, start, chat by trust tier). Fix prompts across chats: reply on a dead press now, holders with opt-in escalation later.
+- Cheap wins: a WhatsApp code-based retry classifier, retention for queue entries and `seen/`, and one source of truth for channel names.
+- New reach in order: Discord, then ntfy, then email; Matrix, iMessage and web push later; Teams and SMS last. Keep the named cloudflared tunnel and build a self-hosted relay only for a second webhook-only channel.
+- Build waves: 1 cheap correctness, 2 queue scheduling, 3 policy, 4 reach, 5 rich and later.
 <!-- END GENERATED: deep-research/spec-findings -->
 <!-- /ANCHOR:problem -->
 

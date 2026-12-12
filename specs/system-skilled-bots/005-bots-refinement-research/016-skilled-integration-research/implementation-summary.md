@@ -53,6 +53,10 @@ You now have one ranked list of 20 improvements for the bots skill, grouped into
 
 The run covered every facet the topic named: the definition format and checker, the runtime, approvals and grants, memory and proposals, channels, the screen and CLI, and the seams with the advisor, hooks, spec-kit, goals and the sk-code, sk-git, deep-loop and CLI orchestration skills. Iteration 10 re-opened 18 claims: 15 confirmed, 2 weakened, 1 inferred, none refuted.
 
+### Re-synthesis (2026-12-12)
+
+On 2026-12-12, Opus at xhigh effort re-synthesized the same ten iterations from scratch. The first synthesis is kept verbatim as `research/research.v1.md`, and `research/research.md` now holds the replacement. The counts in the paragraphs above describe the first synthesis. The new one ranks 28 recommendations, each with an evidence status, effort, risk and dependency, and orders them into four waves; wave 1 is ranks 1, 2, 3, 5, 7, 8 and 11. Its top ten were checked against the code again. That check confirmed the memory-proposal room check that v1 had marked weakened, and found that the Slack listener has the same revoked-token loop as Telegram. It refuted two claims carried from the iterations: that needs-you items are never pruned, and that a stopped job leaves an orphan child on Linux. It also found that the checker already fails a bot with no runtime block, so only the refusal's wording is wrong. Section 19 of `research/research.md` lists every change from v1.
+
 ### Files Changed
 
 | File | Action | Purpose |

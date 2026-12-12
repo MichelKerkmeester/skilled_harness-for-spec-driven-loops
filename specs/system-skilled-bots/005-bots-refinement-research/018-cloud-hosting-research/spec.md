@@ -60,14 +60,15 @@ This is a research child of the bots refinement research. It runs one `/deep:res
 A ranked, cited set of options for running the bots in the cloud, with an architecture sketch, phased rollout, effort and risk, that a later implementation packet can plan from.
 ### Research Findings
 <!-- BEGIN GENERATED: deep-research/spec-findings -->
-Source of truth: `research/research.md`. Ten iterations, stop reason maxIterationsReached.
+Source of truth: `research/research.md`, re-synthesized 2026-12-12 with every top-10 claim re-checked (v1 kept in `research/research.v1.md`). Ten iterations, stop reason maxIterationsReached.
 
-- "Claude duet" is Claude Duet, Anthropic's phone-first agent app in a cloud VM; the coding analog is Claude Code cloud sessions and scheduled tasks.
-- Rank 1: run bots on one always-on host, a Mac mini on the tunnel or a Linux VM (about EUR 17 a month), with git as the only sync channel and one active host per bot.
-- Rank 4: add a push and PR leg on per-run GitHub App tokens; the runtime has no push today.
-- Rank 5: bind approvals to an argument digest and a one-time nonce, and re-pin definition and skill digests on phone re-approval.
-- Rank 6: capture run cost (`costUsd` is null today) and add a credential and cost gateway later.
-- Hybrid control plane and per-run sandboxes wait for a named need; GitHub Actions as host and a durable engine are ruled out.
+- Rank 1: move bots unchanged onto one always-on Linux VM (about EUR 17 a month) on the systemd path already built; a Mac that stays logged in is the zero-code fallback.
+- Rank 2: add a push-and-PR step on per-run, repo-scoped GitHub App tokens; the runtime has no push today.
+- Rank 3, prerequisite of rank 1: make executor logins headless instead of Keychain-bound.
+- Ranks 4 to 6: keep chat outbound with ingress only for WhatsApp and event intake, one active host per bot with git as the only sync channel, and capture run cost (`costUsd` is null today).
+- Rank 7: spike handing PR bots to the vendors' cloud sandboxes (`claude --cloud`, `codex cloud exec`) before building any. A gateway, approval hardening, team roles, a hybrid control plane and own sandboxes each wait for a named trigger.
+- "Claude duet" is Claude Duet, a phone-first personal agent, not a coding agent; it sets only the experience target.
+- Build waves: 0 decisions and spikes, 1 host move, 2 hosted-style output, 3 hardening, 4 conditional.
 <!-- END GENERATED: deep-research/spec-findings -->
 <!-- /ANCHOR:problem -->
 

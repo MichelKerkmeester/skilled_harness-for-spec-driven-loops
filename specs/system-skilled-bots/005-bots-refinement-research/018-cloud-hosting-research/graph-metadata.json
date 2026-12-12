@@ -42,8 +42,12 @@
       "goal.md",
       "implementation-summary.md",
       "research/research.md",
-      "specs/system-skilled-bots/004-continuous-improvement/002-reference-repo-review/research/research.md",
-      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md"
+      "research/research.v1.md",
+      "research/iterations/iteration-001.md",
+      "research/deltas/iter-001.jsonl",
+      "research/resource-map.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+      "specs/system-skilled-bots/004-continuous-improvement/002-reference-repo-review/research/research.md"
     ],
     "entities": [
       {
@@ -80,6 +84,24 @@
         "name": "research.md",
         "kind": "doc",
         "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.v1.md",
+        "kind": "doc",
+        "path": "research/research.v1.md",
+        "source": "derived"
+      },
+      {
+        "name": "iteration-001.md",
+        "kind": "doc",
+        "path": "research/iterations/iteration-001.md",
+        "source": "derived"
+      },
+      {
+        "name": "iter-001.jsonl",
+        "kind": "file",
+        "path": "research/deltas/iter-001.jsonl",
         "source": "derived"
       },
       {
@@ -171,29 +193,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Eliminated Alternatives",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Divergence Map",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Convergence Report",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`system-skilled-bots` runs only on the operator's machine: launchd starts each job, the state root is files and executors are local CLIs",
     "created_at": "2026-12-12T15:58:36Z",
-    "last_save_at": "2026-12-12T16:43:55.947Z",
+    "last_save_at": "2026-12-12T17:12:09.141Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,14 +208,14 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:29f5f9cc2ec5b6408733b944ff14e38b26f1e54100b6d2fd048ade4d83d8d9f2",
+    "source_fingerprint": "sha256:7b3b7e34f04beb670472b3619c6b9834b80f58b610064dd400ed5db71fc456a5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "dbc292827472a2162502c6c5a43ef782240c70d25a2282eda6fe51c875a1eba6",
+      "spec.md": "c2fd34e9da1372bf6dbc247069c08958ec207f5dfbb019c3562daccb05047034",
       "plan.md": "b1e92d2c5f76dc6129ce580f92b062d25a28bdab106d8c34bb666448ae3ac7c1",
       "tasks.md": "62aa0c594c66b1b271f6e335d99976d1d1872eb21e2eda2333594ec210233e39",
-      "implementation-summary.md": "fde227cc24ed24dcf3765616cc3f9f437d5c515001909c58c489a64d0f5f7b30",
-      "research/research.md": "61fbf46f1b6c0cf6b2f56f687f36ba7c5ab3f17fcb8ebea04ae2cc0cb6bd1ad6"
+      "implementation-summary.md": "073d0483e2ac827e8ae5a032ef788934e00f18619cdc5005a5c8f552b516d1a1",
+      "research/research.md": "7440d496c12fa81c0eb68354802f8d4ac911f2762d2bc44cfb2cb8112eb390f9"
     },
     "last_active_at": null
   }

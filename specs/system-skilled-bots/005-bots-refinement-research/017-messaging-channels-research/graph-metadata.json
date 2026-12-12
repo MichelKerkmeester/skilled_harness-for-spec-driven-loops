@@ -42,8 +42,11 @@
       "goal.md",
       "implementation-summary.md",
       "research/research.md",
+      "research/research.v1.md",
       "research/resource-map.md",
-      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/spec.md"
     ],
     "entities": [
       {
@@ -80,6 +83,18 @@
         "name": "research.md",
         "kind": "doc",
         "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.v1.md",
+        "kind": "doc",
+        "path": "research/research.v1.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
@@ -177,23 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Divergence Map",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Convergence Report",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots runtime delivers notices and takes answers through a small set of channels, and no study has ranked which channels to add next or how two-way flows, identity, permissions and delivery guarantees should work across them",
     "created_at": "2026-12-12T15:58:48Z",
-    "last_save_at": "2026-12-12T16:41:46.127Z",
+    "last_save_at": "2026-12-12T17:12:03.975Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,14 +207,14 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:e3b78502bd2585e83eeb7db2720f2be8f322ad2e3f1558aeb9e267afde20d962",
+    "source_fingerprint": "sha256:2386fcfab0d81b1ce4280747f08a34a2c8d0f65aed331a25bad9dea9aad56395",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c29b8bc76959f34496eac03735ba728ed7ff61b524431567bc10238f9709235d",
+      "spec.md": "772b7dc5fa81063e4716c443d79a050ec69691f55996e37badb337c8cac97e73",
       "plan.md": "70d281ead3a131b8cba2231c68abace7e9846197bb0e84feab7187381037c96e",
       "tasks.md": "8422d6113dae5c20096db2f7eae4e2edfc177b08a55ff8cf312e29024e576c07",
-      "implementation-summary.md": "5dc1a066e7a9bca47c32f4172120fb757ff2c0c9c4f8ecc180bd0f89d827487a",
-      "research/research.md": "1b7e262ba56c3fb9ba8a52ed9ecc87bc21d40c13616caf1924f181bdbe2f42cc"
+      "implementation-summary.md": "7e71945a891aa140f51a9c528a28c35737f73f3cd81e7789bfced6cf30e342a3",
+      "research/research.md": "3409b55b4c87be6f0e85ac4786539f728385047a0f5337a60ce1e7d1c0f6160f"
     },
     "last_active_at": null
   }
