@@ -15,7 +15,8 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/009-review-remediation",
     "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/010-integration-polish",
     "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research",
-    "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening"
+    "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening",
+    "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity"
   ],
   "manual": {
     "depends_on": [],
@@ -58,6 +59,7 @@
       ".skilled/commands/deep/assets/deep-research.yaml",
       "007-graph-teachings-research/implementation-summary.md",
       "010-integration-polish/implementation-summary.md",
+      "013-verify-integrity/decision-record.md",
       "001-research/goal.md",
       "002-contract/goal.md",
       "003-runner/goal.md",
@@ -205,7 +207,7 @@
     ],
     "causal_summary": "`system-deep-loop` offers two fixed loop modes, `research` and `review`, each with a large pre-defined workflow (`.skilled/commands/deep/assets/deep-research.yaml` alone runs to 2,322 lines)",
     "created_at": "2026-12-10T17:26:48Z",
-    "last_save_at": "2026-12-12T17:48:03.299Z",
+    "last_save_at": "2026-12-12T21:37:03.972Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,10 +215,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:9245f914c55d16fca62678301e01e32b659091bc863135b462af4784166053a7",
+    "source_fingerprint": "sha256:ff9468404b587da2b54e0ea272ec637c9802eb438389d5b560aec5e1e20a3118",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "df14cd9f67173969a93dac99a8024bca390bbb33eba6996d490179844c8a573e",
+      "spec.md": "a9dcc4d3f23638178375949ed3c8ab0426a88a7866f912298ea43ecceb556fd4",
       "decision-record.md": "cc3d3757f33e8c1aa3573e9522b9a5d6cfa60097ba52f6bdf724956460f4f9c1"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research",
