@@ -30,15 +30,18 @@
 
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
+import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
-import { readNeedsYouItem } from './needs-you.js';
+import { createListenerBackoff } from './listener-backoff.js';
+import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 
 import type { SendErrorWithWait } from './channel-queue.js';
+import type { ListenerRejection } from './needs-you.js';
 import type { SecretStoreOptions } from './secrets.js';
 import type {
   ChannelAdapter,
@@ -68,7 +71,7 @@ export const SLACK_SECTION_CHARS = 3000;
 /** How many buttons share one actions block, because the provider refuses a longer row. */
 export const SLACK_BUTTONS_PER_BLOCK = 5;
 
-/** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. */
+/** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. After a failed connect each further failure doubles it up to the shared cap. */
 export const SLACK_RECONNECT_MS = 2_000;
 
 /** The Web API error codes that mean the provider rejected the token. */
@@ -138,6 +141,8 @@ export interface SlackTransportOptions {
   log?: (line: string) => void;
   /** Defaults to SLACK_API_BASE. */
   apiBase?: string;
+  /** How long one send or edit waits for the provider. Defaults to SEND_TIMEOUT_MS. */
+  sendTimeoutMs?: number;
 }
 
 /** The Slack adapter, with the probe and the single frame a test drives without a socket. */
@@ -146,6 +151,8 @@ export interface SlackTransport extends ChannelAdapter {
   probe(): Promise<ProbeResult>;
   /** Handle one socket frame as the socket loop does, and return the acknowledge it sent or null. Exported so a test drives it. */
   receive(frame: string): string | null;
+  /** Why the loop stopped on a rejected token, or null while it has not. */
+  rejection(): ListenerRejection | null;
 }
 
 /** The channel name every record this transport writes carries. */
@@ -187,7 +194,7 @@ type CallResult =
   | { kind: 'ok'; status: number; body: SlackBody }
   | { kind: 'refused'; status: number; body: SlackBody; retryAfterMs: number | null }
   | { kind: 'unreadable'; status: number }
-  | { kind: 'transport'; message: string };
+  | { kind: 'transport'; message: string; code: string | null };
 
 // ───────────────────────────────────────────────────────────────────
 // 4. ESCAPE, CHUNKS AND LABELS
@@ -301,6 +308,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   const now = options.now ?? (() => new Date());
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
+  const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
 
   let running = false;
   let startedAt: string | null = null;
@@ -309,6 +317,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   let socket: SocketLike | null = null;
   // A one-use socket URL, not a credential, so it may outlive the probe that read it.
   let pendingUrl: string | null = null;
+  let rejected: ListenerRejection | null = null;
 
   // ─── the call ───
 
@@ -347,18 +356,19 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
    * read is told apart from a body that reads and refuses. The token is a
    * parameter of this call and is never stored.
    */
-  const call = async (method: string, token: string, payload: Record<string, unknown>): Promise<CallResult> => {
-    const init: { method: 'POST'; headers: Record<string, string>; body: string } = {
+  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal): Promise<CallResult> => {
+    const init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal } = {
       method: 'POST',
       headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),
     };
+    if (signal !== undefined) init.signal = signal;
 
     let response: FetchResponseLike;
     try {
       response = await fetchImpl(`${apiBase}/${method}`, init);
     } catch (error: unknown) {
-      return { kind: 'transport', message: error instanceof Error ? error.message : String(error) };
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
 
     let text: string;
@@ -450,6 +460,23 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       now: now(),
     });
     if (!queued.ok) log(`bots: ${CHANNEL} reply not queued: ${queued.reason}`);
+  };
+
+  /**
+   * Take one message that is not text.
+   *
+   * A linked chat is told once that attachments are not supported yet, so the
+   * message is not dropped in silence. Every other sender is dropped without a
+   * reply, the way an unlinked press is, and a redelivery is dropped here.
+   */
+  const takeAttachment = (event: InboundEvent): void => {
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, event.messageId) !== null) return;
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
+    // A damaged links file must not drop a message, so the event stays unacknowledged.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    const tell = link.ok && claimAttachmentNotice(options.stateRoot, options.identity, CHANNEL, event.chatId, now());
+    markSeen(event.messageId, null);
+    if (tell) queueReply(ATTACHMENTS_REPLY, event);
   };
 
   // ─── the inbound pipeline ───
@@ -686,6 +713,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       const event = asRecord(payload.event);
       if (event === null) return null;
       if (event.type !== 'message') return null;
+      // A message that shares a file is an attachment even when it carries text, so attachmentOf takes it.
+      if (Array.isArray(event.files) && event.files.length > 0) return null;
       if (typeof event.text !== 'string') return null;
       if (event.bot_id !== undefined) return null;
       if (event.subtype !== undefined) return null;
@@ -732,6 +761,33 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     return null;
   };
 
+  /**
+   * The attachment one envelope carries, or null when it carries none.
+   *
+   * A person's message that shares a file is the one shape, whether or not it
+   * also carries text, because the file is what this transport cannot take.
+   */
+  const attachmentOf = (envelope: Record<string, unknown>, messageId: string): InboundEvent | null => {
+    if (envelope.type !== 'events_api') return null;
+    const event = asRecord(asRecord(envelope.payload)?.event);
+    if (event === null || event.type !== 'message' || event.bot_id !== undefined) return null;
+    const files = Array.isArray(event.files) ? event.files : [];
+    if (event.subtype !== 'file_share' && !(event.subtype === undefined && files.length > 0)) return null;
+
+    const seconds = Number(event.ts);
+    return {
+      messageId,
+      chatId: String(event.channel ?? ''),
+      threadId: typeof event.thread_ts === 'string' && event.thread_ts !== '' ? event.thread_ts : null,
+      isGroup: event.channel_type !== 'im',
+      senderId: String(event.user ?? ''),
+      text: '',
+      actionId: null,
+      timestampUnixMs: Number.isFinite(seconds) ? Math.round(seconds * 1000) : now().getTime(),
+      raw: envelope,
+    };
+  };
+
   /** Send one acknowledge when a socket is open. A frame before start has no socket, so the acknowledge is only returned. */
   const sendAck = (ack: string): void => {
     if (socket !== null) socket.send(ack);
@@ -766,7 +822,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     const ack = JSON.stringify({ envelope_id: envelopeId });
 
     const event = eventOf(envelope, messageId);
-    if (event === null) {
+    const attachment = event === null ? attachmentOf(envelope, messageId) : null;
+    if (event === null && attachment === null) {
       // Not an event, so the seen record is written before the acknowledge and the frame reaches no handler.
       markSeen(messageId, null);
       sendAck(ack);
@@ -774,7 +831,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     }
 
     try {
-      takeEvent(event, sink);
+      if (event !== null) takeEvent(event, sink);
+      else if (attachment !== null) takeAttachment(attachment);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       // A provider string can reach this line, so it is redacted against the bot token, read here and dropped with the call.
@@ -794,6 +852,14 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     running = true;
     startedAt = now().toISOString();
     sink = next;
+    const backoff = createListenerBackoff(SLACK_RECONNECT_MS);
+
+    /** Wait out one failed connect, logging only the failure that opens a row. */
+    const failed = async (line: string): Promise<void> => {
+      const step = backoff.fail();
+      if (step.first) log(line);
+      await sleep(step.waitMs);
+    };
 
     while (running) {
       let url = pendingUrl;
@@ -803,27 +869,44 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         const secret = resolveSecret(options.stateRoot, options.identity, options.secretName, secretOptions);
         if (!secret.ok) {
           const detail = secret.detail === undefined ? secret.reason : `${secret.reason}: ${secret.detail}`;
-          log(`bots: slack connect failed: ${detail}`);
-          await sleep(SLACK_RECONNECT_MS);
+          await failed(`bots: slack connect failed: ${detail}`);
           continue;
         }
 
         const app = secret.value;
         const opened = await call('apps.connections.open', app, {});
         if (opened.kind !== 'ok') {
-          log(redactToken(`bots: slack connect failed: ${describe('apps.connections.open', opened)}`, app));
-          await sleep(SLACK_RECONNECT_MS);
+          const detail = redactToken(describe('apps.connections.open', opened), app);
+          // The probe's own check: a rejected token never heals on its own, so the loop ends with one notice instead of reconnecting forever.
+          if (isRejectedToken(opened)) {
+            const raised = raiseListenerRejection({
+              stateRoot: options.stateRoot,
+              identity: options.identity,
+              channel: CHANNEL,
+              fix: `check secrets ${options.secretName} (xapp-) and ${options.secretName}-bot (xoxb-)`,
+              detail,
+              now: now(),
+            });
+            rejected = raised.ok
+              ? { itemId: raised.value.itemId, detail }
+              : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` };
+            running = false;
+            break;
+          }
+          await failed(`bots: slack connect failed: ${detail}`);
           continue;
         }
 
         const openedUrl = opened.body.url;
         url = typeof openedUrl === 'string' ? openedUrl : null;
         if (url === null) {
-          log('bots: slack connect failed: apps.connections.open returned no url');
-          await sleep(SLACK_RECONNECT_MS);
+          await failed('bots: slack connect failed: apps.connections.open returned no url');
           continue;
         }
       }
+
+      const failures = backoff.succeed();
+      if (failures > 0) log(`bots: slack recovered after ${failures} failed connects`);
 
       // A stop that landed during the connect await leaves no socket to close, so the loop ends before it opens one.
       if (!running) break;
@@ -885,8 +968,10 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
   /**
    * The error one failed send reports.
    *
-   * A transport error, a server error and an unreadable body each mean the
-   * provider may have taken the message, so each sets sentBeforeError. A rate
+   * A transport error, a timeout, a server error and an unreadable body each
+   * mean the provider may have taken the message, so each sets
+   * sentBeforeError. The one exception is a pre-connect failure before any
+   * chunk landed: nothing left the host, so the queue keeps the entry. A rate
    * limit is the one error worth retrying, and it carries the wait the
    * provider named. Every other refusal sets both flags false, and an earlier
    * chunk that landed makes sentBeforeError true whatever the later error is.
@@ -895,6 +980,9 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     const message = redactToken(sendFailure(result, method), token);
 
     if (result.kind === 'transport') {
+      if (!landed && isPreConnectCode(result.code)) {
+        return { kind: CHANNEL_OFFLINE, message: `${message} (${result.code})`, unsupported: false, retryable: false, sentBeforeError: false };
+      }
       return { kind: 'transport-error', message, unsupported: false, retryable: false, sentBeforeError: true };
     }
 
@@ -964,7 +1052,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         const cut = fitSlackHead(last, suffix, SLACK_SECTION_CHARS);
         payload = { channel: intent.conversationId, ts: target, text: cut, blocks: [{ type: 'section', text: { type: 'mrkdwn', text: cut } }] };
       }
-      const result = await call('chat.update', bot, payload);
+      const result = await call('chat.update', bot, payload, AbortSignal.timeout(sendTimeoutMs));
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, false, 'chat.update') };
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
@@ -995,7 +1083,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
         payload.blocks = blocksFor(chunk, itemId, labels);
       }
 
-      const result = await call('chat.postMessage', bot, payload);
+      const result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, platformMessageIds.length > 0) };
 
       platformMessageIds.push(String(result.body.ts));
@@ -1013,5 +1101,6 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     send,
     probe,
     receive,
+    rejection: () => rejected,
   };
 }

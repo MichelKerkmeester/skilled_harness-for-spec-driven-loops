@@ -35,7 +35,7 @@ export const WINDOW_MARKER = 'BOTS_UI_WINDOW';
  * `node` and the executor CLIs by name, then the state root and the screen's own settings. The
  * terminal's identity, TERM and the like, comes from the new window and is never carried.
  */
-const CARRIED_ENV = ['PATH', 'SKILLED_BOTS_STATE_ROOT', 'XDG_STATE_HOME', 'NO_COLOR', 'BOTS_NO_MOTION', 'BOTS_NO_BG_QUERY', 'EDITOR', 'VISUAL'] as const;
+const CARRIED_ENV = ['PATH', 'SKILLED_BOTS_STATE_ROOT', 'XDG_STATE_HOME', 'NO_COLOR', 'BOTS_NO_MOTION', 'EDITOR', 'VISUAL'] as const;
 
 /** The font family Ghostty, WezTerm and kitty resolve. */
 export const FONT_FAMILY = 'JetBrainsMono NF';

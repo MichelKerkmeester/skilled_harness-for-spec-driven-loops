@@ -14,8 +14,9 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BUTTON_LABEL_MAX, drawnButtonLabels } from '../lib/channel.js';
+import { BUTTON_LABEL_MAX, drawnButtonLabels, readSeenRecord, recordLastInbound, writeSeenRecord } from '../lib/channel.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
+import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import {
   BACKOFF_MS,
   chatTarget,
@@ -30,8 +31,12 @@ import {
   queueFolder,
   readQueueEntry,
   splitChatThread,
+  sweepChannelState,
   writeSentRecord,
 } from '../lib/channel-queue.js';
+import { createSlackTransport } from '../lib/channel-slack.js';
+import { createTelegramTransport } from '../lib/channel-telegram.js';
+import { createWhatsAppTransport } from '../lib/channel-whatsapp.js';
 import { deliverRecord } from '../lib/delivery.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
@@ -42,8 +47,9 @@ import { fakeTransport } from './channel-support.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
-import type { ChannelSendError, ChannelSendResult } from '../lib/channel.js';
-import type { DrainHooks, QueueEntry } from '../lib/channel-queue.js';
+import type { ChannelAdapter, ChannelName, ChannelSendError, ChannelSendResult } from '../lib/channel.js';
+import type { DrainHooks, QueueEntry, QueueState } from '../lib/channel-queue.js';
+import type { FetchLike as CloudFetch } from '../lib/channel-telegram.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { RunBotInput } from '../lib/runner.js';
 import type { FakeCall, FakeTransport } from './channel-support.js';
@@ -592,5 +598,202 @@ describe('a reply target that names a thread', () => {
     expect(splitChatThread('signal', 'group:ab#cd')).toEqual({ chatId: 'group:ab#cd', threadId: null });
     expect(splitChatThread('telegram', '-100123#7')).toEqual({ chatId: '-100123', threadId: '7' });
     expect(chatTarget('whatsapp', '15550122', '7')).toBe('whatsapp:15550122');
+  });
+});
+
+describe('the listener tick keeps channel state bounded by retention', () => {
+  const HOUR = 3_600_000;
+  const DAY = 24 * HOUR;
+
+  /** One entry of a channel that last moved `age` before now, in the state a test names. */
+  function aged(world: BotWorld, key: string, channel: ChannelName, state: QueueState, age: number, now: Date): void {
+    const then = new Date(now.getTime() - age);
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel, conversationId: '81234567', text: key, now: then });
+    if (!made.ok) throw new Error(made.reason);
+    const settled = state !== 'queued' && state !== 'sending';
+    writeStateFile(queueEntryFile(world.stateRoot, IDENTITY, key), { ...made.value.entry, state, nextAttemptAt: settled ? null : then.toISOString(), updatedAt: then.toISOString() });
+  }
+
+  it('deletes a final entry past 14 days and keeps a 13-day one, an unfinished one and another channel\'s', () => {
+    const world = botWorld();
+    const now = new Date('2026-12-12T12:00:00Z');
+    aged(world, 'retention-delivered-15d', 'telegram', 'delivered', 15 * DAY, now);
+    aged(world, 'retention-failed-15d', 'telegram', 'failed', 15 * DAY, now);
+    aged(world, 'retention-unknown-15d', 'telegram', 'unknown', 15 * DAY, now);
+    aged(world, 'retention-delivered-13d', 'telegram', 'delivered', 13 * DAY, now);
+    aged(world, 'retention-queued-15d', 'telegram', 'queued', 15 * DAY, now);
+    aged(world, 'retention-slack-15d', 'slack', 'delivered', 15 * DAY, now);
+
+    const swept = sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'telegram', now });
+
+    expect(swept.entries).toBe(3);
+    expect(listQueueEntries(world.stateRoot, IDENTITY).map((entry) => entry.idempotencyKey).sort()).toEqual([
+      'retention-delivered-13d',
+      'retention-queued-15d',
+      'retention-slack-15d',
+    ]);
+  });
+
+  it('deletes a 40-hour WhatsApp seen record, keeps a 30-hour one, and holds Telegram to its own shorter window', () => {
+    const world = botWorld();
+    const now = new Date('2026-12-12T12:00:00Z');
+    const seen = (channel: ChannelName, messageId: string, age: number): void => {
+      writeSeenRecord(world.stateRoot, IDENTITY, { channel, messageId, requestId: null }, new Date(now.getTime() - age));
+    };
+    seen('whatsapp', 'wamid.30h', 30 * HOUR);
+    seen('whatsapp', 'wamid.40h', 40 * HOUR);
+    seen('telegram', 'update:25h', 25 * HOUR);
+    seen('telegram', 'update:30h', 30 * HOUR);
+
+    expect(sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'whatsapp', now }).seen).toBe(1);
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'whatsapp', 'wamid.30h')).not.toBeNull();
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'whatsapp', 'wamid.40h')).toBeNull();
+    // A WhatsApp sweep never reaches Telegram's records, and Telegram's 30-hour record is past its 24-hour window plus the margin.
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'telegram', 'update:30h')).not.toBeNull();
+
+    expect(sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'telegram', now }).seen).toBe(1);
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'telegram', 'update:25h')).not.toBeNull();
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'telegram', 'update:30h')).toBeNull();
+  });
+
+  it('sweeps nothing on a host that has no channel state yet', () => {
+    const world = botWorld();
+    expect(sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'whatsapp' })).toEqual({ entries: 0, seen: 0 });
+  });
+});
+
+describe('an offline send stays queued', () => {
+  /** What Node's fetch throws when the host cannot reach the provider: one shared message, and the code on the cause. */
+  function offlineFetch(code: string, calls: string[]): CloudFetch {
+    return async (url) => {
+      calls.push(url);
+      throw new TypeError('fetch failed', { cause: Object.assign(new Error(`connect ${code}`), { code }) });
+    };
+  }
+
+  /** A fetch that answers every call with one body, the provider once the network is back. */
+  function answering(body: unknown, calls: string[]): CloudFetch {
+    return async (url) => {
+      calls.push(url);
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+    };
+  }
+
+  /** Store one vault value in the file backend, or throw naming the refusal. */
+  function store(world: BotWorld, name: string, value: string): void {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+  }
+
+  interface OfflineCase {
+    channel: 'telegram' | 'slack' | 'whatsapp';
+    conversationId: string;
+    /** The body the provider answers a send with once the network is back. */
+    online: unknown;
+    prepare(world: BotWorld): void;
+    transport(world: BotWorld, fetch: CloudFetch): Pick<ChannelAdapter, 'send'>;
+  }
+
+  const shared = (world: BotWorld) => ({
+    stateRoot: world.stateRoot,
+    identity: IDENTITY,
+    checkoutRoot: world.checkoutRoot,
+    env: world.env,
+    resolveEnv: world.env,
+    log: () => {},
+  });
+
+  const cases: OfflineCase[] = [
+    {
+      channel: 'telegram',
+      conversationId: '81234567',
+      online: { ok: true, result: { message_id: 7 } },
+      prepare: (world) => store(world, 'telegram', 'test-telegram-token-offline-1'),
+      transport: (world, fetch) => createTelegramTransport({ ...shared(world), secretName: 'telegram', fetch, sleep: async () => {} }),
+    },
+    {
+      channel: 'slack',
+      conversationId: 'D07ADA0001',
+      online: { ok: true, ts: '1764104800.000100' },
+      prepare: (world) => store(world, 'slack-bot', 'test-slack-bot-token-offline-1'),
+      transport: (world, fetch) => createSlackTransport({ ...shared(world), secretName: 'slack', fetch, sleep: async () => {} }),
+    },
+    {
+      channel: 'whatsapp',
+      conversationId: '15550122',
+      online: { messages: [{ id: 'wamid.TEST.offline.1' }] },
+      prepare: (world) => {
+        store(world, 'whatsapp', 'test-whatsapp-token-offline-1');
+        store(world, 'whatsapp-phone-number-id', '100000000000001');
+        recordLastInbound(world.stateRoot, IDENTITY, 'whatsapp', '15550122', new Date());
+      },
+      transport: (world, fetch) => createWhatsAppTransport({ ...shared(world), secretName: 'whatsapp', fetch, listenPort: 0 }),
+    },
+  ];
+
+  for (const held of cases) {
+    for (const code of ['ECONNREFUSED', 'ENOTFOUND']) {
+      it(`keeps a ${held.channel} entry queued offline on ${code} and sends it once the provider answers`, async () => {
+        const world = botWorld();
+        held.prepare(world);
+        const keys = [`send-${'a'.repeat(32)}`, `send-${'b'.repeat(32)}`];
+        for (const key of keys) {
+          const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel: held.channel, conversationId: held.conversationId, text: 'hello' });
+          expect(queued.ok).toBe(true);
+        }
+
+        const offlineCalls: string[] = [];
+        const offline = await drainQueue({
+          stateRoot: world.stateRoot,
+          identity: IDENTITY,
+          transports: { [held.channel]: held.transport(world, offlineFetch(code, offlineCalls)) },
+        });
+        expect(offline.refusal?.reason).toBe(CHANNEL_OFFLINE);
+        expect(offline.unknown).toEqual([]);
+        // The pass stops at the first refusal, so the second entry is never tried against a network that is not there.
+        expect(offlineCalls).toHaveLength(1);
+        for (const key of keys) {
+          const entry = entryOf(world, key);
+          expect(entry.state).toBe('queued');
+          expect(entry.attempts).toBe(0);
+        }
+
+        const onlineCalls: string[] = [];
+        const later = new Date(Date.now() + 60_000);
+        const online = await drainQueue({
+          stateRoot: world.stateRoot,
+          identity: IDENTITY,
+          transports: { [held.channel]: held.transport(world, answering(held.online, onlineCalls)) },
+          now: later,
+        });
+        expect(online.refusal).toBeNull();
+        expect(onlineCalls).toHaveLength(2);
+        for (const key of keys) {
+          const entry = entryOf(world, key);
+          expect(entry.state).toBe('delivered');
+          expect(entry.attempts).toBe(1);
+        }
+      });
+    }
+  }
+
+  it('moves an offline code after a chunk landed to unknown, because the landed chunk would be sent twice', async () => {
+    const world = botWorld();
+    cases[0]?.prepare(world);
+    const key = `send-${'c'.repeat(32)}`;
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel: 'telegram', conversationId: '81234567', text: 'a'.repeat(5000) });
+    expect(queued.ok).toBe(true);
+
+    let call = 0;
+    const halfway: CloudFetch = async () => {
+      call += 1;
+      if (call > 1) throw new TypeError('fetch failed', { cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) });
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ ok: true, result: { message_id: 8 } }) };
+    };
+    const telegram = createTelegramTransport({ ...shared(world), secretName: 'telegram', fetch: halfway, sleep: async () => {} });
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { telegram } });
+    expect(report.refusal).toBeNull();
+    expect(entryOf(world, key).state).toBe('unknown');
+    expect(call).toBe(2);
   });
 });

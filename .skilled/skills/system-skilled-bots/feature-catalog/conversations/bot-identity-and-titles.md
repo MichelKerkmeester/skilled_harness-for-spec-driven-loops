@@ -6,7 +6,7 @@ trigger_phrases:
   - "rename a chat"
   - "bot alias"
   - "bot agents md"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Bot identity and session titles
@@ -27,7 +27,7 @@ A conversation's title is the operator's when `bots chat <id> --rename <title> [
 
 ### Alias
 
-`alias` is an optional `BOT.md` key with the id's characters and at most 32 of them, refused `alias-invalid` otherwise. An address resolves to an id first and an alias second, so `@<alias>` reaches the bot wherever `@<id>` does: `bots chat` messages and its positional bot, the chat loop, the terminal chat and the four network chats, each of which stores and queues the message under the id. An alias two bots share is refused `alias-ambiguous`, and the checker fails `duplicate-alias` and `alias-id-clash` before anything installs. The CLI reply head, the working and waiting notices, the chat loop and the terminal chat show the alias. The terminal screen draws it wherever it names a bot, the bots column, the compact tiles, the Activity, Inbox and Routines rows, a turn's line, the composer, the pane title and the desktop notices, keeps `<alias> (<id>)` where a bot is picked or examined, and offers `@<alias>` and `@<id>` in the composer's at-sign list. `bots status --json` carries `alias` on each bot row and `checkout.aliases`, and `chat --list --json` carries the listed bot's `alias`. Records, memory and approvals stay keyed by the id.
+`alias` is an optional `BOT.md` key with the id's characters and at most 32 of them, refused `alias-invalid` otherwise. An address resolves to an id first and an alias second, so `@<alias>` reaches the bot wherever `@<id>` does: `bots chat` messages and its positional bot, the chat loop, the terminal chat and the four network chats, each of which stores and queues the message under the id. An alias two bots share is refused `alias-ambiguous`, and the checker fails `duplicate-alias` and `alias-id-clash` before anything installs. The CLI reply head, the working and waiting notices, the chat loop and the terminal chat show the alias. The terminal screen draws it wherever it names a bot, the bots column, the Activity, Inbox and Routines rows, a turn's line, the composer, the pane title and the desktop notices, keeps `<alias> (<id>)` where a bot is picked or examined, and offers `@<alias>` and `@<id>` in the composer's at-sign list. `bots status --json` carries `alias` on each bot row and `checkout.aliases`, and `chat --list --json` carries the listed bot's `alias`. Records, memory and approvals stay keyed by the id.
 
 ### The Bot's AGENTS.md
 

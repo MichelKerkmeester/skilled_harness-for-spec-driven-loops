@@ -60,42 +60,42 @@ fn routine_row_draws_bot_id_sentence_and_state() {
     land(&mut state, Payload::Routines(first_routine()));
     let (drawn, count) = draw_body(&state, 80, 24, boxed());
 
-    // The routine's four lines and no line more, since the count stands on the pane's rule.
+    // The routine's four lines and no line more, since the count stands on the pane's title row.
     assert_eq!(count, 4);
     assert!(
-        drawn[1].contains(" Routines \u{b7} 1 routine "),
+        drawn[2].contains(" Routines \u{b7} 1 routine"),
         "{}",
-        drawn[1]
+        drawn[2]
     );
 
-    // The name line: the focus mark, the marker of the last run and the bot id, with the start
-    // held at the list's right end.
-    let name = row(&drawn, 2);
-    assert!(name.starts_with(" \u{276f} \u{2713} digest"), "{name}");
+    // The name line: a blank where a focus mark once stood, the marker of the last run and the
+    // bot id, with the start held at the list's right end.
+    let name = row(&drawn, 3);
+    assert!(name.starts_with("   \u{2713} digest"), "{name}");
     assert!(name.ends_with("every 6h"), "{name}");
     assert_eq!(name.chars().count(), 75, "{name}");
-    assert_eq!(row(&drawn, 3), "     tell \u{b7} until the digest is sent");
-    assert_eq!(row(&drawn, 4), "     next in 5d \u{b7} 1 Dec 00:15");
-    assert_eq!(row(&drawn, 5), "     enabled \u{b7} last run completed");
+    assert_eq!(row(&drawn, 4), "     tell \u{b7} until the digest is sent");
+    assert_eq!(row(&drawn, 5), "     next in 5d \u{b7} 1 Dec 00:15");
+    assert_eq!(row(&drawn, 6), "     enabled \u{b7} last run completed");
 
     // A start with no summary draws its expression, a routine with no stop condition draws no
     // until clause, and a routine with no next fire draws no next line at all.
     let mut state = base(80, 24, Tab::Routines);
     land(&mut state, Payload::Routines(vec![expression_routine()]));
     let (drawn, _) = draw_body(&state, 80, 24, boxed());
-    let name = row(&drawn, 2);
+    let name = row(&drawn, 3);
     assert!(name.ends_with("0 2 * * *"), "{name}");
-    assert_eq!(row(&drawn, 3), "     act");
-    assert!(!row(&drawn, 3).contains("until"), "{}", row(&drawn, 3));
-    assert_eq!(row(&drawn, 4), "     enabled");
-    assert_eq!(row(&drawn, 5), "");
+    assert_eq!(row(&drawn, 4), "     act");
+    assert!(!row(&drawn, 4).contains("until"), "{}", row(&drawn, 4));
+    assert_eq!(row(&drawn, 5), "     enabled");
+    assert_eq!(row(&drawn, 6), "");
 
     // A routine that no start triggers still draws a start column.
     let mut state = base(80, 24, Tab::Routines);
     land(&mut state, Payload::Routines(vec![startless_routine()]));
     let (drawn, _) = draw_body(&state, 80, 24, boxed());
-    let name = row(&drawn, 2);
-    assert!(name.starts_with(" \u{276f} \u{21bb} digest"), "{name}");
+    let name = row(&drawn, 3);
+    assert!(name.starts_with("   \u{21bb} digest"), "{name}");
     assert!(name.ends_with('-'), "{name}");
 }
 
@@ -127,7 +127,7 @@ fn two_routines_at_92x12_draw_one_whole_routine_and_the_next_started() {
         drawn[1]
     );
     let name = row(&drawn, 2);
-    assert!(name.starts_with(" \u{276f} \u{2713} digest"), "{name}");
+    assert!(name.starts_with("   \u{2713} digest"), "{name}");
     assert!(name.ends_with("every 6h"), "{name}");
     assert_eq!(name.chars().count(), 87, "{name}");
     assert_eq!(row(&drawn, 3), "     tell \u{b7} until the digest is sent");

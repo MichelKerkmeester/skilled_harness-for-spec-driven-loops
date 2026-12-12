@@ -80,6 +80,7 @@ fn bump(state: &mut State, surface: Surface) -> u64 {
         Surface::Inbox => &mut state.inbox.generation,
         Surface::Routines => &mut state.routines.generation,
         Surface::Chat => &mut state.chat.generation,
+        Surface::Board => &mut state.board.generation,
     };
     *generation += 1;
     *generation
@@ -300,14 +301,10 @@ pub fn inner(row: &str) -> String {
     row.trim().to_string()
 }
 
-/// The options a case draws with when it reads a pane's text by the rule at each side: the boxed
-/// light theme, which keeps the geometry the dark page draws and marks each pane's edges with a
-/// side rule, where the ruled dark page leaves those columns blank.
+/// The options a case draws with when it reads a pane's text: the screen's own, so a case reads
+/// the frame the operator sees.
 pub fn boxed() -> Options {
-    Options {
-        theme: bots_tui::style::look::ThemeName::Light,
-        ..Options::default()
-    }
+    Options::default()
 }
 
 /// One frame row with the two cells before the pane's text column and everything from a right rule

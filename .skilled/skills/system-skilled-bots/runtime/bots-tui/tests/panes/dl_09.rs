@@ -35,7 +35,7 @@ const BAND: Color = Color::Rgb(0x2a, 0x27, 0x26);
 
 /// The glyphs a chip carries and the done glyph beside them.
 const NEEDS_YOU: char = '?';
-const FAILED: char = '\u{25cf}';
+const FAILED: char = '\u{2717}';
 const DONE: char = '\u{2713}';
 
 /// The two bodies a list row is read at: the split list and the narrow one with a docked detail.
@@ -345,11 +345,19 @@ fn dl_09_needs_you_and_failed_glyphs_sit_on_a_chip() {
         assert_off_chip(&size, "the inbox detail", &cells, x, y);
     }
 
-    // The sidebar names a bot's state with the bare glyph, so no cell of the column carries a chip.
+    // The panel names a bot's state with the bare glyph, so no cell of the column carries a chip.
     let (cols, rows) = (140u16, 40u16);
     let size = format!("{cols}x{rows}");
     let mut state = base(cols, rows, Tab::Activity);
     land(&mut state, Payload::Inbox(inbox_fixture()));
+    // The failed run is one the operator has not looked at, so the panel draws its bot under
+    // Failed with the failed glyph.
+    state
+        .seen_runs
+        .retain(|(bot, _)| bot.as_str() != "nightly-report");
+    state
+        .seen_runs
+        .push(("nightly-report".to_string(), String::new()));
     assert!(state.sidebar(), "{size} reads no bot to draw the sidebar");
     let cells = shell(&state, &colour());
     let sidebar = sidebar_of(&size, &state);

@@ -53,10 +53,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel.vitest.ts -t "one list"` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
-- [ ] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t retention` exits 0.
-- [ ] `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t "open in"` exits 0.
-- [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel.vitest.ts -t "one list"` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t retention` exits 0.
+- [x] `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t "open in"` exits 0.
+- [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 (typecheck exit 0; the suite exits 1 on two load timeouts that fail on BASE too and pass alone) in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -72,11 +72,14 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Setup | Done | BASE `0b276ed2397`. Baseline `npx vitest run --no-coverage` on an archive of BASE: 1991 passed, 7 failed (1998). Measured behavior re-run 2026-12-12: no drift |
+| Build | Done | All five fixes; final suite 2010 passed, 2 failed (load timeouts present in baseline, pass alone); `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Retention wiring | The sweep runs from the CLI listener tick in `bots.cjs`, not inside each transport, because the tick lives there |
+| Setup warning text | `channel-setup.ts` keeps its own copy of the quick-tunnel line; it was outside the file list |
 <!-- /ANCHOR:log -->

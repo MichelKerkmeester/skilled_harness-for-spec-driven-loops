@@ -17,7 +17,7 @@ use crate::components::activity_row::{reason, working_age};
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::model::{calm_state_word, parse_utc, InboxItem, ItemState, RunState, StatusRow};
-use crate::state::{bot_name, bots_by_attention, run_failed, unseen, working_row, State};
+use crate::state::{bot_name, bots_by_attention, run_failed, unseen, working_row, Group, State};
 use crate::style::look::{Look, Surface};
 use crate::text::age::age;
 use crate::text::printable;
@@ -151,9 +151,6 @@ fn tile(look: &Look, label: &str, marked: bool) -> Span<'static> {
     // marked row rather than a stripe of filled blocks.
     if !marked {
         return Span::styled(text, look.role(|roles| roles.tile));
-    }
-    if look.filled(|roles| roles.tile_selected) {
-        return Span::styled(text, look.role(|roles| roles.tile_selected));
     }
     // The bracket has no band to carry the label, so the row's ink takes the sheet's one weight
     // for text the screen points at, and the label reads apart without a colour. A sheet that
@@ -379,6 +376,155 @@ fn second_line(look: &Look, news: &News, width: usize) -> Line<'static> {
     clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
 }
 
+/// The state a panel group draws its glyph and its word in, absent for the idle group, which
+/// draws the idle mark in the quiet ink.
+fn group_state(group: Group) -> Option<RunState> {
+    match group {
+        Group::NeedsYou => Some(RunState::NeedsYou),
+        Group::Failed => Some(RunState::Failed),
+        Group::Working => Some(RunState::Working),
+        Group::Scheduled => Some(RunState::Scheduled),
+        Group::Done => Some(RunState::Done),
+        Group::Idle => None,
+    }
+}
+
+/// The glyph of a panel group with the style it draws in.
+fn group_mark(look: &Look, group: Group) -> (&'static str, ratatui::style::Style) {
+    match group_state(group) {
+        Some(state) => (marker(&state, look), state_color(look, &state)),
+        None => (
+            look.glyph(|glyphs| glyphs.idle),
+            look.role(|roles| roles.row_meta),
+        ),
+    }
+}
+
+/// The age a bot's first panel line carries at its right edge: the age of what its news says, or
+/// `new` for a finished run the operator has not shown yet.
+fn panel_age(news: &News, fresh: bool) -> Option<String> {
+    match news {
+        News::NeedsYou { age, .. } => Some(age.clone()),
+        News::Working(age) | News::NeedsLook(age) => age.clone(),
+        News::Failed(age) => Some(age.clone()),
+        News::Ended(_) if fresh => Some("new".to_string()),
+        News::Ended(age) => Some(age.clone()),
+        News::Word(_) | News::NoRun => None,
+    }
+}
+
+/// The words after a bot's group word on its second panel line, absent where the word says it
+/// all: the question that waits, why a failed run ended, a schedule, a status word or a missing
+/// run.
+fn panel_detail(
+    state: &State,
+    look: &Look,
+    row: &StatusRow,
+    group: Group,
+    news: &News,
+) -> Option<String> {
+    if group == Group::Scheduled {
+        let schedule = state
+            .board
+            .rows
+            .iter()
+            .find(|board| board.id == row.bot_id)
+            .and_then(|board| board.schedule.clone());
+        if let Some(schedule) = schedule {
+            return Some(printable(&schedule));
+        }
+    }
+    match news {
+        News::NeedsYou { text, .. } => Some(text.clone()),
+        News::NeedsLook(_) => Some("needs a look".to_string()),
+        News::Word(word) => Some(word.clone()),
+        News::NoRun => Some("no run yet".to_string()),
+        News::Failed(_) => {
+            let run = row.last_run.as_ref()?;
+            let parts: Vec<String> = [run.exit_reason.as_deref(), run.exit_class.as_deref()]
+                .into_iter()
+                .flatten()
+                .filter(|part| !part.is_empty())
+                .map(printable)
+                .collect();
+            let separator = format!(" {} ", look.glyph(|glyphs| glyphs.separator));
+            (!parts.is_empty()).then(|| parts.join(&separator))
+        }
+        // A bot whose failed run keeps it in Failed while a new run works says the rerun works.
+        News::Working(_) if group != Group::Working => Some("rerun working".to_string()),
+        News::Working(_) | News::Ended(_) => None,
+    }
+}
+
+/// One bot's first line in the bots panel: the glyph of its group in the group's ink, its name,
+/// in the picked weight when `picked` holds, and the age of its news at the right edge.
+pub fn panel_name_line(
+    state: &State,
+    look: &Look,
+    row: &StatusRow,
+    group: Group,
+    picked: bool,
+    width: usize,
+) -> Line<'static> {
+    let news = news(state, row);
+    let (glyph, ink) = group_mark(look, group);
+    let name = printable(&bot_name(state, &row.bot_id));
+    let name_style = match picked {
+        true => look
+            .role(|roles| roles.row)
+            .patch(look.role(|roles| roles.row_picked)),
+        false => look.role(|roles| roles.row),
+    };
+    let mut spans = vec![
+        Span::raw(" "),
+        Span::styled(glyph, ink),
+        Span::raw(" "),
+        Span::styled(name.clone(), name_style),
+    ];
+    if let Some(age) = panel_age(&news, unseen(state, row)) {
+        // One blank is kept at least, so the age never runs into the name it belongs to.
+        let used = 3 + UnicodeWidthStr::width(name.as_str()) + UnicodeWidthStr::width(age.as_str());
+        let gap = width.saturating_sub(used).max(1);
+        spans.push(Span::styled(
+            format!("{}{age}", " ".repeat(gap)),
+            look.role(|roles| roles.row_meta),
+        ));
+    }
+    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+}
+
+/// One bot's second line in the bots panel: its group's word in the group's ink, so a state reads
+/// by a glyph and a word with no colour, then what it asks for now in the quiet ink.
+pub fn panel_news_line(
+    state: &State,
+    look: &Look,
+    row: &StatusRow,
+    group: Group,
+    width: usize,
+) -> Line<'static> {
+    let news = news(state, row);
+    let (_, ink) = group_mark(look, group);
+    let mut spans = vec![
+        Span::raw("   "),
+        Span::styled(group.title().to_string(), ink),
+    ];
+    if let Some(detail) = panel_detail(state, look, row, group, &news) {
+        let separator = look.glyph(|glyphs| glyphs.separator);
+        // A run that needs a look is the panel's one warning, so its words take the stale
+        // warning's ink where every other line keeps the quiet one.
+        let detail_ink = match news {
+            News::NeedsLook(_) => look.role(|roles| roles.flag_stale),
+            _ => look.role(|roles| roles.row_meta),
+        };
+        spans.push(Span::styled(
+            format!(" {separator} "),
+            look.role(|roles| roles.row_meta),
+        ));
+        spans.push(Span::styled(detail, detail_ink));
+    }
+    clip_spans(spans, width, look.glyph(|glyphs| glyphs.ellipsis))
+}
+
 /// The whole sidebar column: the count of bots, then each bot's two lines and a blank, each cut to
 /// the width the column is given.
 ///
@@ -486,70 +632,6 @@ pub fn sidebar_lines_with_tiles(
     lines
 }
 
-/// The compact column: one line per bot in attention order, its tile and its state glyph, and
-/// where the bots outnumber the rows, the bots that fit and then the count of the rest.
-///
-/// The column has no room for a name, so the tile names the bot and the glyph says what it asks
-/// for: a waiting item, a run at work, a failed run or a bot that never ran. The bot the main pane
-/// draws stands on the selection band, as it does in the full column.
-pub fn compact_lines(
-    state: &State,
-    look: &Look,
-    shown: Option<&str>,
-    rows: usize,
-) -> Vec<Line<'static>> {
-    let bots = bot_rows(state);
-    let banded = look.on(Surface::Selection);
-    let drawn = if bots.len() <= rows {
-        bots.len()
-    } else {
-        rows.saturating_sub(1)
-    };
-    // The tile names the bot as the screen does, so an alias is told apart from the other shown
-    // names and not from the ids it hides.
-    let displayed: Vec<String> = bots
-        .iter()
-        .map(|row| bot_name(state, &row.bot_id))
-        .collect();
-    let names: Vec<&str> = displayed.iter().map(String::as_str).collect();
-    let labels = tile_labels(&names);
-    let mut lines: Vec<Line<'static>> = bots
-        .iter()
-        .zip(labels.iter())
-        .take(drawn)
-        .map(|(row, label)| {
-            let marked = shown == Some(row.bot_id.as_str());
-            let look = if marked { &banded } else { look };
-            let news = news(state, row);
-            let mut spans = vec![tile(look, label, marked)];
-            match news_mark(look, &news) {
-                Some(mark) => spans.push(mark),
-                None => spans.push(Span::raw(" ")),
-            }
-            Line::from(spans)
-        })
-        .collect();
-    if drawn < bots.len() {
-        lines.push(Line::styled(
-            format!("+{}", bots.len() - drawn),
-            look.role(|roles| roles.row_meta),
-        ));
-    }
-    lines.truncate(rows);
-    lines
-}
-
-/// The bot whose line stands at one row of the compact column, absent on its count line.
-pub fn compact_bot_at(state: &State, rows: usize, index: usize) -> Option<String> {
-    let bots = bot_rows(state);
-    let drawn = if bots.len() <= rows {
-        bots.len()
-    } else {
-        rows.saturating_sub(1)
-    };
-    (index < drawn).then(|| bots[index].bot_id.clone())
-}
-
 /// The bot whose line stands at one row of a column `rows` tall, read with the forms the column
 /// draws in, absent on the count, a blank or the overflow line.
 pub fn bot_at(state: &State, rows: usize, index: usize) -> Option<String> {
@@ -584,13 +666,13 @@ mod tests {
     };
     use crate::state::Remote;
     use crate::style::look::Tier;
-    use crate::style::sheet::{LIGHT, SHEET};
+    use crate::style::sheet::SHEET;
 
     /// The glyph of an item waiting on an answer.
     const NEEDS_YOU: &str = "?";
 
     /// The glyph of a bot at work.
-    const WORKING: &str = "\u{25d1}";
+    const WORKING: &str = "\u{25d0}";
 
     /// The instant the mockups are drawn at, so a case reads the age the design shows.
     fn mockup_now() -> EpochMs {
@@ -838,34 +920,6 @@ mod tests {
             "no other bot stands on a band"
         );
         assert_eq!(lines[3].spans[0].style, look.role(|roles| roles.tile));
-    }
-
-    /// The shown bot's tile is the one filled tile in the column on the boxed light page, and every
-    /// other tile is a quiet letter, so the column reads as names with one marked row.
-    #[test]
-    fn the_mark_names_the_bot_the_pane_draws() {
-        let state = mockup_state();
-        let look = Look::new(&LIGHT, Tier::C256, false, false);
-        let banded = look.on(Surface::Selection);
-        let lines = sidebar_lines(&state, &look, Some("hello"), 29, 12);
-        assert_eq!(lines[0].spans[0].content.as_ref(), " H ");
-        assert_eq!(
-            lines[0].spans[0].style,
-            banded.role(|roles| roles.tile_selected)
-        );
-        assert_eq!(lines[6].spans[0].style, look.role(|roles| roles.tile));
-        // The shown bot's lines stand on the selection band, so its marks keep their hue on it.
-        assert_eq!(
-            lines[1].spans[1].style,
-            banded.role(|roles| roles.mark_needs_you)
-        );
-
-        let unmarked = sidebar_lines(&state, &look, None, 29, 12);
-        assert!(unmarked.iter().all(|line| {
-            line.spans
-                .first()
-                .is_none_or(|span| span.style != banded.role(|roles| roles.tile_selected))
-        }));
     }
 
     /// The first rule: an open item draws its question, more than one draws their count, and the

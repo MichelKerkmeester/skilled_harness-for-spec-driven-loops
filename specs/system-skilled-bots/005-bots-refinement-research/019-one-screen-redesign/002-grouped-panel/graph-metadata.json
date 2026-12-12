@@ -18,7 +18,8 @@
       "grouped panel plan",
       "grouped panel tasks",
       "grouped panel acceptance criteria",
-      "grouped panel goal"
+      "grouped panel goal",
+      "grouped panel implementation summary"
     ],
     "key_topics": [
       "grouped",
@@ -32,16 +33,17 @@
       "acceptance",
       "criteria",
       "goal",
-      "column"
+      "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
       "tests/README.md"
     ],
@@ -74,6 +76,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
@@ -183,17 +191,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots column ranks bots by attention but draws them as one flat list, and the Activity tab lists one row per run, open item, live run, queued run and cron fire, so one bot shows up several times",
     "created_at": "2026-12-12T16:56:03Z",
-    "last_save_at": "2026-12-12T17:23:53.414Z",
+    "last_save_at": "2026-12-12T20:14:24.546Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +203,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6b14513ca612870d24e192e74de14d710a08fb87971983663ce22ce14eac074a",
+    "source_fingerprint": "sha256:0d3e0cebca4105408c0b19192a0a6650e9f6c5df6fe584435338b4691f98228e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "254566794389d3745ec27e352c18eaa55ccab79ec4dcf3fd0b0aa3900d137495",
+      "spec.md": "4c8762bf5de28ee40fbb094b391720c9866247aec1d0fac960096382490d9cad",
       "plan.md": "20ac9f9856d9bf74bd7eb7587204c79de0ec3fc051ebc68ee8db9aabab0b2590",
-      "tasks.md": "6a72a1b7f20005328131a64b4be4e298d356aa5d75df41e778afc41822bf9b3d"
+      "tasks.md": "a7ef326d508e33df7d8cfda9535c723a39fd04b6a0e1cbc765c3d8087063c1ea",
+      "implementation-summary.md": "e6226a3c0e2f16a005317f418c15debcf7d2fac25d3d6c2a3063247cdd77d040"
     },
     "last_active_at": null
   }

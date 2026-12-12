@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The panels over the body: `panel`, `overlay_panel`, `palette_panel`, `palette_confirm`,
-//! `help_panel`, `theme_list` and `health_page`.
+//! `help_panel` and `health_page`.
 //! The overlay and the help panel measure their own rectangle from the state's size, so every
 //! entry sizes its state for the frame its area comes from and draws into that frame's body band.
 
@@ -16,14 +16,14 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
 use bots_tui::components::{
-    health_page, help_panel, overlay_panel, palette_confirm, palette_panel, panel, theme_list,
+    health_page, help_panel, overlay_panel, palette_confirm, palette_panel, panel,
 };
 use bots_tui::ids::{BotId, ItemId, Tab};
 use bots_tui::model::{Grant, InboxItem, ItemState};
+use bots_tui::state::Health;
 use bots_tui::state::{
     palette_listed, Help, Overlay, OverlayView, Palette, Payload, Phase, Size, State, Verb,
 };
-use bots_tui::state::{Health, ThemeList};
 use bots_tui::style::look::Look;
 use bots_tui::style::metrics::CHROME_ROWS;
 
@@ -91,7 +91,6 @@ pub fn entries() -> Vec<Entry> {
     entries.extend(palettes());
     entries.extend(confirms());
     entries.extend(helps());
-    entries.extend(theme_lists());
     entries.extend(health_pages());
     entries
 }
@@ -342,42 +341,6 @@ fn helps() -> Vec<Entry> {
                     scroll: SCROLLED_HELP,
                 });
                 help_panel::draw_help(frame, area, &state, look)
-            },
-        ),
-    ]
-}
-
-/// The two theme list states: all four themes with the cursor on one, and Mono alone while colour
-/// is off whatever the theme.
-fn theme_lists() -> Vec<Entry> {
-    vec![
-        entry(
-            "theme_list",
-            "four themes",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS, Tab::Activity);
-                state.themes = Some(ThemeList {
-                    selected: 1,
-                    opened_with: None,
-                });
-                theme_list::draw_themes(frame, area, &state, look)
-            },
-        ),
-        entry(
-            "theme_list",
-            "mono alone",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS, Tab::Activity);
-                state.colour_off = true;
-                state.themes = Some(ThemeList {
-                    selected: 0,
-                    opened_with: None,
-                });
-                theme_list::draw_themes(frame, area, &state, look)
             },
         ),
     ]

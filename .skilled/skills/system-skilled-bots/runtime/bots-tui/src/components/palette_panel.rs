@@ -299,7 +299,7 @@ mod tests {
         assert_eq!(rows[16].trim_end(), " /fi");
         assert_eq!(
             rows[18].trim_end(),
-            " \u{276f} filter   rows whose bot id contains <text>"
+            "   filter   rows whose bot id contains <text>"
         );
     }
 

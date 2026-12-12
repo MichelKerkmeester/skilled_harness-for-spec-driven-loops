@@ -25,7 +25,7 @@ trigger: {kind: manual}
 #     - {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}
 # Executor block. Pick a cli-* kind: native is refused, since its child inherits your full environment.
 # Only cli-codex, cli-cursor and cli-deepseek-harness can write. The others need sandbox: read-only.
-# Keys past kind (model and the like) go to the executor as written.
+# Past kind, only model, reasoningEffort and serviceTier reach the executor; any other key is refused unknown-key.
 runtime: {kind: cli-codex}
 # Limits. Defaults: maxIterations 10, maxDurationMinutes 120, timeoutSeconds 900.
 budget: {maxIterations: 10, maxDurationMinutes: 120, timeoutSeconds: 900}
@@ -68,7 +68,7 @@ precheck: null
 # it stopped. true runs it again within the request's three attempts. A run that used its whole maxDurationMinutes
 # budget is never run again, whatever this says.
 # retry_timeout: true
-# Spec folder bound before dispatch. Default: none.
+# Spec folder bound before dispatch: a checkout-relative folder under specs/ that holds spec.md. Default: none.
 spec_folder: null
 version: 1.0.0.0
 ---

@@ -220,6 +220,7 @@ pub fn verb(surface: Surface) -> &'static str {
         Surface::Inbox => "inbox",
         Surface::Routines => "routines",
         Surface::Chat => "chat",
+        Surface::Board => "list",
     }
 }
 

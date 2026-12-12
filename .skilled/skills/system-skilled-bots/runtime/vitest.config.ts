@@ -43,6 +43,15 @@ export const LIGHT_FILES = [
  */
 const PROCESS_WORKERS = 6;
 
+/**
+ * Time limits for the process-starting project. Its tests run git, node and
+ * shell children, so on a machine busy with other work a correct test can pass
+ * the light project's limits. Every failure these limits replaced was a test
+ * that passed when run alone; a wrong result still fails on its assertion.
+ */
+const PROCESS_TEST_TIMEOUT_MS = 120_000;
+const PROCESS_HOOK_TIMEOUT_MS = 60_000;
+
 /** Holds the Vitest config for the runtime suite. */
 export default defineConfig({
   test: {
@@ -65,6 +74,8 @@ export default defineConfig({
           include: ['tests/**/*.vitest.ts'],
           exclude: [...configDefaults.exclude, ...LIGHT_FILES],
           maxWorkers: PROCESS_WORKERS,
+          testTimeout: PROCESS_TEST_TIMEOUT_MS,
+          hookTimeout: PROCESS_HOOK_TIMEOUT_MS,
           sequence: { groupOrder: 1 },
         },
       },

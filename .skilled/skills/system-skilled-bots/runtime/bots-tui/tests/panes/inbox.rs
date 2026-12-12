@@ -20,25 +20,26 @@ use bots_tui::style::Theme;
 use bots_tui::update::update;
 use bots_tui::Options;
 
-/// The column a selected row's focus mark draws in at 120 columns: the body's margin, the compact
-/// bots column and the gap after it, then the pane's rule and its padding column come before it.
-const FOCUS: u16 = 10;
+/// The column a selected row's focus mark draws in at 120 columns: the body's margin, the bots
+/// column, its rule and the gap after it come before it.
+const FOCUS: u16 = 34;
 
 /// The column a row's state mark draws in, the one cell that says a row can be answered.
-const MARK: u16 = 12;
+const MARK: u16 = 36;
 
 /// The column a row's question starts in, four columns in from the list's first column.
-const QUESTION: u16 = 14;
+const QUESTION: u16 = 38;
 
-/// The column the detail text starts in on a body of a hundred and twenty columns.
-const DETAIL: u16 = 66;
+/// The row the detail's first line draws on at 120 by 40, under the rule the list stacks it with.
+const DETAIL_ROW: u16 = 25;
 
-/// The list's text width at 100 columns, the half the split leaves it less the pane's rule and
-/// padding.
-const LIST_WIDTH: usize = 44;
+/// The list's first text column at 100 columns, after the bots column and its rule.
+const LIST_FROM: usize = 29;
 
-/// Draws the pane body at one size and returns the buffer it wrote. The cases here read the boxed
-/// light frame's columns, so they draw from a light state with the boxed options.
+/// The list's text width at 100 columns, up to the age at its right end.
+const LIST_WIDTH: usize = 68;
+
+/// Draws the pane body at one size and returns the buffer it wrote.
 fn draw_buffer(state: &State, cols: u16, rows: u16, opts: Options) -> Buffer {
     let mut terminal =
         Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
@@ -59,9 +60,9 @@ fn row_text(buffer: &Buffer, y: u16, cols: u16) -> String {
 /// The list side of one 100-column frame row, from the list's first column to its last and
 /// without its trailing blanks.
 fn list_row(buffer: &Buffer, y: u16, cols: u16) -> String {
-    in_pane(&row_text(buffer, y, cols))
+    row_text(buffer, y, cols)
         .chars()
-        .skip(1)
+        .skip(LIST_FROM)
         .take(LIST_WIDTH)
         .collect::<String>()
         .trim_end()
@@ -74,11 +75,11 @@ fn with_age(left: &str, age: &str) -> String {
     format!("{left}{}{age}", " ".repeat(gap))
 }
 
-/// The detail column of a wide body, every row joined by a newline.
+/// The detail stacked under the list of a 120 by 40 body, every row joined by a newline.
 fn detail_text(buffer: &Buffer, cols: u16, rows: u16) -> String {
     let mut text = String::new();
-    for y in 0..rows {
-        for x in DETAIL..cols {
+    for y in DETAIL_ROW..rows {
+        for x in 0..cols {
             text.push_str(buffer[(x, y)].symbol());
         }
         text.push('\n');
@@ -105,7 +106,7 @@ fn inbox_rows_match_the_frame() {
 /// right end.
 #[test]
 fn inbox_groups_draw_below_their_caption_in_order() {
-    let mut state = light(base(100, 30, Tab::Inbox));
+    let mut state = base(100, 30, Tab::Inbox);
     land(
         &mut state,
         Payload::Inbox(vec![
@@ -144,18 +145,17 @@ fn inbox_groups_draw_below_their_caption_in_order() {
     let buffer = draw_buffer(&state, 100, 30, boxed());
     let expected = [
         "Permission needed 1".to_string(),
-        with_age("\u{276f} \u{25cf} Ship the release?", "2m ago"),
+        with_age("  ? Ship the release?", "2m ago"),
         "    hello".to_string(),
         "Waiting for you 1".to_string(),
-        with_age("  \u{25cf} Which channel?", "9m ago"),
+        with_age("  ? Which channel?", "9m ago"),
         "    digest".to_string(),
         String::new(),
         "Expired 1".to_string(),
         with_age("    Delete the old runs?", "1h ago"),
         "    archive".to_string(),
         String::new(),
-        "    Expired items stay listed and cannot be".to_string(),
-        "    answered.".to_string(),
+        "    Expired items stay listed and cannot be answered.".to_string(),
     ];
     let drawn: Vec<String> = (0..expected.len())
         .map(|offset| {
@@ -173,11 +173,7 @@ fn inbox_groups_draw_below_their_caption_in_order() {
 /// An expired row draws dimmed with no mark and its detail offers no answer key.
 #[test]
 fn expired_item_draws_dimmed_without_answer_key() {
-    let mut state = light(frame_state(
-        "Shell, Inbox tab, open and expired items",
-        120,
-        40,
-    ));
+    let mut state = frame_state("Shell, Inbox tab, open and expired items", 120, 40);
     update(&mut state, Msg::Key(Key::Down));
     update(&mut state, Msg::Key(Key::Down));
     let buffer = draw_buffer(&state, 120, 40, boxed());
@@ -195,7 +191,7 @@ fn expired_item_draws_dimmed_without_answer_key() {
     assert!(detail.contains("expired 1h ago"), "{detail}");
     assert!(!detail.contains("Enter answers it."), "{detail}");
 
-    assert_eq!(buffer[(MARK, 3)].symbol(), "\u{25cf}");
+    assert_eq!(buffer[(MARK, 3)].symbol(), "?");
     assert!(
         !dimmed(&buffer, 3, QUESTION, QUESTION + 17),
         "the open question is not dimmed"
@@ -206,12 +202,16 @@ fn expired_item_draws_dimmed_without_answer_key() {
 #[test]
 fn answered_row_draws_its_outcome_word() {
     assert_body("Inbox, answered row");
-    let state = light(frame_state("Inbox, answered row", 120, 40));
+    let state = frame_state("Inbox, answered row", 120, 40);
     let buffer = draw_buffer(&state, 120, 40, boxed());
 
     // A row that cannot be answered draws two blank columns in place of its mark, so the row's
     // weight and its place under the closed heading say what its state word used to.
-    assert_eq!(buffer[(FOCUS, 11)].symbol(), "\u{276f}");
+    assert_eq!(buffer[(FOCUS, 11)].symbol(), " ");
+    assert!(
+        buffer[(QUESTION, 11)].modifier.contains(Modifier::REVERSED),
+        "the picked row stands in reverse video"
+    );
     assert_eq!(buffer[(MARK, 11)].symbol(), " ");
     let row = row_text(&buffer, 11, 120);
     assert!(row.contains("Ship the release?"), "{row}");
@@ -234,7 +234,7 @@ fn answered_row_draws_its_outcome_word() {
 /// A state word this build does not know draws under the closed heading, dimmed, with no mark.
 #[test]
 fn unknown_state_draws_dimmed_without_answer_key() {
-    let mut state = light(base(120, 40, Tab::Inbox));
+    let mut state = base(120, 40, Tab::Inbox);
     land(
         &mut state,
         Payload::Inbox(vec![InboxItem {

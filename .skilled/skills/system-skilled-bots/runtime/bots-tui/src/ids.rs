@@ -48,6 +48,8 @@ pub enum Surface {
     Routines,
     /// The `chat --transcript --json` read of the chosen bot's conversation.
     Chat,
+    /// The `list --json` read: every bot once, in the group of its most urgent state.
+    Board,
 }
 
 // ───────────────────────────────────────────────────────────────────

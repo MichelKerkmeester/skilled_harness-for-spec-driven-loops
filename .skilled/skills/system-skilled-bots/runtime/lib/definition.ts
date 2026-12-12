@@ -8,8 +8,8 @@
 // back as a refusal with a named reason, never a throw, so a checker can
 // report every bad file instead of stopping at the first.
 
-import { lstatSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, join, posix, resolve, sep, win32 } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
 
@@ -51,7 +51,7 @@ export type Trigger =
   | { kind: 'manual' }
   | { kind: 'event'; source: EventSource; events: string[]; field: EventField | null };
 
-/** The deep-loop executor block. Keys past `kind` belong to the executor and pass through. */
+/** The deep-loop executor block: `kind` plus the keys in RUNTIME_KEYS that posture forwards to the executor. */
 export interface RuntimeBlock {
   kind: string;
   [key: string]: unknown;
@@ -139,6 +139,18 @@ export const ALIAS_MAX = 32;
 
 /** The longest secret name a definition may declare, the bound the vault's index keys keep. */
 export const SECRET_NAME_MAX = 64;
+
+/**
+ * The keys a runtime block may hold. Posture forwards exactly the three past `kind` to the
+ * executor, so any other key would be dropped without a word and is refused instead.
+ */
+export const RUNTIME_KEYS = ['kind', 'model', 'reasoningEffort', 'serviceTier'] as const;
+
+/** The folder under the checkout a bound spec folder must sit in. */
+export const SPECS_DIR = 'specs';
+
+/** The farthest a misspelt key may be from an allowed one and still be named as the likely meaning. */
+const NEAR_KEY_DISTANCE = 2;
 
 const QUEUE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const DOC_VERSION_PATTERN = /^\d+\.\d+\.\d+\.\d+$/;
@@ -270,10 +282,40 @@ export function parseTrigger(raw: unknown): Result<Trigger> {
   }
 }
 
+/** The edit distance between two keys: insertions, deletions and substitutions. */
+function editDistance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current.push(Math.min((previous[j] ?? 0) + 1, (current[j - 1] ?? 0) + 1, (previous[j - 1] ?? 0) + cost));
+    }
+    previous = current;
+  }
+  return previous[b.length] ?? 0;
+}
+
+/** The one allowed key nearest a misspelt one within the hint distance, or null when none is or two tie. */
+function nearestKey(key: string, allowed: readonly string[]): string | null {
+  const ranked = allowed
+    .map((candidate) => ({ candidate, distance: editDistance(key, candidate) }))
+    .filter((entry) => entry.distance <= NEAR_KEY_DISTANCE)
+    .sort((a, b) => a.distance - b.distance);
+  const [first, second] = ranked;
+  if (first === undefined || (second !== undefined && second.distance === first.distance)) return null;
+  return first.candidate;
+}
+
 function parseRuntime(raw: unknown): Result<RuntimeBlock> {
   if (raw === undefined) return { ok: true, value: { ...DEFAULT_RUNTIME } };
   if (!isPlainObject(raw) || !nonEmptyString(raw.kind)) {
     return { ok: false, reason: 'runtime-invalid', detail: 'expected an object with a kind' };
+  }
+  const unknown = Object.keys(raw).find((key) => !(RUNTIME_KEYS as readonly string[]).includes(key));
+  if (unknown !== undefined) {
+    const near = nearestKey(unknown, RUNTIME_KEYS);
+    return { ok: false, reason: 'unknown-key', detail: near === null ? `runtime.${unknown}` : `runtime.${unknown}; did you mean ${near}?` };
   }
   return { ok: true, value: { ...raw, kind: raw.kind } };
 }
@@ -429,6 +471,12 @@ export function parseDefinition(text: string): Result<BotDefinition> {
     strings[key] = value.value;
   }
 
+  // The child is told to treat this path as its spec folder answer, so it must stay a plain path inside the checkout.
+  if (typeof strings.spec_folder === 'string') {
+    const unsafe = specFolderDefect(strings.spec_folder);
+    if (unsafe !== null) return { ok: false, reason: 'spec_folder-invalid', detail: unsafe };
+  }
+
   // The name becomes a file name, a keychain account and an environment key, so only the bot id grammar is safe for all three.
   if (typeof strings.secrets === 'string' && (!BOT_ID_PATTERN.test(strings.secrets) || strings.secrets.length > SECRET_NAME_MAX)) {
     return {
@@ -484,6 +532,41 @@ export function parseDefinition(text: string): Result<BotDefinition> {
       body,
     },
   };
+}
+
+/** Why a spec_folder value is not a plain checkout-relative path, or null when it is one. */
+function specFolderDefect(value: string): string | null {
+  // Bidi overrides and isolates can hide what the path says, and the line and paragraph separators can end the prompt line it sits on.
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/.test(value)) return 'holds a control character';
+  if (isAbsolute(value) || posix.isAbsolute(value) || win32.isAbsolute(value)) return 'expected a path relative to the checkout, not an absolute one';
+  if (value.split(/[\\/]/).includes('..')) return 'holds a .. segment';
+  return null;
+}
+
+/**
+ * Check that a bound spec folder is a folder under the checkout's specs/ holding a spec.md, the
+ * way the child reads it: relative to the checkout. Parsing already refused an unsafe path. The
+ * path is checked twice, as written and with links resolved, so a link inside specs/ that leads
+ * out of the checkout is refused. The comparison is case-sensitive even on a case-insensitive disk.
+ *
+ * @returns Nothing on success, or `spec-folder-missing` naming the value and what is wrong.
+ */
+export function checkSpecFolder(checkoutRoot: string, specFolder: string): Result<null> {
+  const specsRoot = resolve(checkoutRoot, SPECS_DIR);
+  const folder = resolve(checkoutRoot, specFolder);
+  if (!folder.startsWith(specsRoot + sep)) {
+    return { ok: false, reason: 'spec-folder-missing', detail: `${specFolder} is not under ${SPECS_DIR}/` };
+  }
+  try {
+    const real = realpathSync(folder);
+    if (!real.startsWith(realpathSync(specsRoot) + sep)) {
+      return { ok: false, reason: 'spec-folder-missing', detail: `${specFolder} leads outside ${SPECS_DIR}/ through a link` };
+    }
+    if (statSync(join(real, 'spec.md')).isFile()) return { ok: true, value: null };
+  } catch {
+    // A missing or unreadable spec.md is the same defect for the run: the folder answers nothing.
+  }
+  return { ok: false, reason: 'spec-folder-missing', detail: `${specFolder} holds no spec.md` };
 }
 
 /** Where a bot's definition lives: one `BOT.md` per bot under `bots/<id>/`. */

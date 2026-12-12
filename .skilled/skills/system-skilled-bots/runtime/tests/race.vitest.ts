@@ -20,7 +20,9 @@ import { cleanupTemp, tempDir } from './support.js';
 import type { DrainLine, DrainReport } from '../lib/request-drain.js';
 import type { BotWorld } from './runner-support.js';
 
-afterEach(cleanupTemp);
+// Removing fifty rounds of bot checkouts outlasts the default ten-second hook
+// limit on a busy machine, and a cleanup timeout says nothing about the race.
+afterEach(cleanupTemp, 120_000);
 
 const ROUNDS = 50;
 const RUNTIME = resolve(import.meta.dirname, '..');

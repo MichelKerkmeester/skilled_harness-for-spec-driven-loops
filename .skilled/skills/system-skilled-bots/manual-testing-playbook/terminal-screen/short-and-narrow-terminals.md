@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows, that 60x24 draws the list alone while the status bar keeps whole labels by priority, that 100x24 stands the detail pane beside the list, that 132x30 adds the bots column under its caption `Bots 1`, that 140x40 keeps the bots column and seats the Chat transcript on the composer with the empty rows above the turns, that the tab strip takes its four forms as the width shrinks, and that a typed draft survives every resize."
-version: 1.1.5.0
+version: 1.1.6.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -133,7 +133,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: at 60 columns by 24 rows press `Alt+1` for the Activity tab, read the pane and the status bar on the last row, press `d`, read the status bar again, press `Esc`, then resize to 40 columns by 24 rows and read the status bar once more.
 - Expected: the pane's title on the top rule reads `Activity · 2 rows`, the block's run and the send's, with no needs-you, working or failed count beside it because nothing in this world is waiting on an answer or running. The list draws inside that pane's rule with no detail pane beside it and no detail docked under it, because 60 columns is under the 100 the pane needs and the pane's 20 text rows are under the 28 a dock needs.
-- Expected: the status bar holds the keys that act now, each key and its label in the one quiet grey on the dark page, or each key in the accent and bold on the light page, with spaces between the pairs and no `·` between them. `[ ] cycle`, `jk select` and `PgUp/PgDn page` are not named even though those keys still work.
+- Expected: the status bar holds the keys that act now, each key and its label in the one quiet grey, with spaces between the pairs and no `·` between them. `[ ] cycle`, `jk select` and `PgUp/PgDn page` are not named even though those keys still work.
 - Expected: `d` draws the selected row's detail page over the body, its title on the rule naming the bot and what it does now, and the status bar names `d/Esc close` with `Ctrl+D exit` after it, because `d detail` binds only where no detail pane is drawn; `Esc` returns to the list with the same row selected.
 - Expected: at 40 columns the status bar still names `? help` and `Ctrl+D exit`, the two labels that survive every width down to the floor, and every label it drops is dropped whole rather than cut, so no pair of cells holds half a word.
 

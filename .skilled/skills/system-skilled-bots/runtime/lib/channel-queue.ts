@@ -15,7 +15,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels } from './channel.js';
+import { CHANNEL_OFFLINE } from './channel-errors.js';
+import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels, pruneSeenRecords } from './channel.js';
+import { needsYouState, readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
 
@@ -476,8 +478,14 @@ export interface DrainReport {
   refusal: { reason: string; detail: string } | null;
 }
 
-/** Send error kinds that mean the transport itself cannot be reached. The queue keeps the entry and the pass stops. */
-export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable'];
+/**
+ * Send error kinds that mean the transport itself cannot be reached and
+ * nothing left the host: a local daemon that refused the connection, or a
+ * cloud provider the host could not reach before any chunk landed. The queue
+ * keeps the entry with its attempt count unchanged and the whole pass stops,
+ * so later entries of every channel wait for the next pass.
+ */
+export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable', CHANNEL_OFFLINE];
 
 /** The states one state may move to. A terminal state has no row, so it never moves again. */
 const FORWARD_STATES: Readonly<Record<QueueState, readonly QueueState[]>> = {
@@ -877,7 +885,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           entry.nextAttemptAt = null;
           report.unknown.push(entry);
         } else if (DRAIN_REFUSALS.includes(error.kind)) {
-          // The transport itself is unreachable, so no later entry could go out either.
+          // The transport is unreachable, so the whole pass stops here and the next pass tries again.
           advance(entry, 'queued');
           entry.attempts = before;
           entry.nextAttemptAt = now.toISOString();
@@ -1030,4 +1038,68 @@ export function failDeliveredEntry(input: {
   if (recordOutcome(input.stateRoot, input.identity, entry)) writeGenerationStamp(input.stateRoot, input.identity, now);
 
   return { ok: true, value: { key, moved: true, itemId: entry.itemId, conversationId: entry.conversationId } };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. RETENTION
+// ───────────────────────────────────────────────────────────────────
+
+/** How long an entry in a final state is kept after its last move, so a recent outcome can still be read. */
+export const TERMINAL_RETENTION_MS = 14 * 24 * 3_600_000;
+
+/** The states an entry never leaves on its own, the only ones retention may delete. */
+const FINAL_STATES: readonly QueueState[] = ['delivered', 'failed', 'unknown'];
+
+/** What one sweep deleted. */
+export interface SweepReport {
+  entries: number;
+  seen: number;
+}
+
+/**
+ * Whether an entry's prompt may still be answered. A typed reply and the
+ * in-place rewrite both find a prompt through its delivered entry, and an
+ * item can stay open longer than the retention, so its entry stays until the
+ * item is answered or expired. An item that cannot be read is kept too.
+ */
+function promptStillOpen(stateRoot: string, identity: string, entry: QueueEntry, now: Date): boolean {
+  if (entry.itemId === null) return false;
+  const item = readNeedsYouItem(stateRoot, identity, entry.itemId);
+  if (!item.ok) return item.reason !== 'item-missing';
+  return needsYouState(item.value, now) === 'open';
+}
+
+/**
+ * Delete one channel's queue entries that reached a final state more than the
+ * retention ago. An entry still queued or sending is never touched, whatever
+ * its age, an entry whose prompt is still open is kept until it closes, and an
+ * entry another channel owns waits for that channel's sweep.
+ *
+ * @returns How many entries were deleted.
+ */
+export function pruneTerminalEntries(stateRoot: string, identity: string, channel: ChannelName, now: Date = new Date()): number {
+  const cutoff = now.getTime() - TERMINAL_RETENTION_MS;
+  let deleted = 0;
+  for (const entry of listQueueEntries(stateRoot, identity)) {
+    if (entry.channel !== channel || !FINAL_STATES.includes(entry.state)) continue;
+    const moved = Date.parse(entry.updatedAt);
+    if (!Number.isFinite(moved) || moved >= cutoff) continue;
+    if (promptStillOpen(stateRoot, identity, entry, now)) continue;
+    rmSync(queueEntryFile(stateRoot, identity, entry.idempotencyKey), { force: true });
+    deleted += 1;
+  }
+  return deleted;
+}
+
+/**
+ * The retention sweep one listener tick runs for its own channel: final queue
+ * entries past the retention and seen records past the channel's redelivery
+ * window plus the margin.
+ */
+export function sweepChannelState(input: { stateRoot: string; identity: string; channel: ChannelName; now?: Date }): SweepReport {
+  const now = input.now ?? new Date();
+  return {
+    entries: pruneTerminalEntries(input.stateRoot, input.identity, input.channel, now),
+    seen: pruneSeenRecords(input.stateRoot, input.identity, input.channel, now),
+  };
 }
