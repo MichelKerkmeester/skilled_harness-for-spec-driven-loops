@@ -446,6 +446,8 @@ AGENTS.md §6 exempts only "a trivial fix of a few characters in one file", so a
 | Q018 | Wire question-tool answers into the spec gate on every runtime with a question tool | Answers given through a question tool never reached the prompt hook, so neither the first answer nor a re-ask could bind | None | REQ-010 |
 | Q019 | Make the question-tool fix in a new numbered worktree, merged locally after a clean re-review | Same isolation as the earlier rounds | None | `tasks.md` |
 | Q020 | Recorded automatically: All runtimes with a question tool | The automatic capture of the answer recorded by hand as Q018; same decision | None | REQ-010 |
+| Q021 | Recorded automatically: Run round 3 (Recommended) | The automatic capture of the operator's choice to run a third Opus medium re-review after round 2's count rose | None | REQ-010 |
+| Q022 | After round 3's fixes and docs, run round 4 as the last re-review, then merge locally if clean | Round 3 changed the answer rule's design, so one independent check is due; the cap stays at four rounds | None | `tasks.md` |
 | Q016 | Recorded automatically: go for 1  but hwat if multiple sessions work on same branch at same time | The automatic capture of the answer recorded by hand as Q012; its concurrency question led to Q015 | None | REQ-009 |
 | Q017 | Recorded automatically: Yes, latest answer wins (Recommended) | The automatic capture of the answer recorded by hand as Q015; same decision | None | REQ-009 |
 <!-- /ANCHOR:operator-decisions -->
@@ -600,6 +602,26 @@ Prose only
 Answer:
 ```text
 All runtimes with a question tool
+```
+
+### Q021
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01EVVQTLWXvQvnCJn6QHTtYq:0 -->
+
+Question:
+```text
+The spec-gate question-tool fix (worktree 683, commit 0c7b1de6bb3) has had two Opus medium re-review rounds: round 1 found 4 issues, round 2 found 5 (mostly caused by round 1's tightening); all are fixed with regression tests and every suite passes. The stop rule I set fired because the count did not fall. What next?
+```
+
+Options:
+```text
+Run round 3 (Recommended)
+Merge now
+Stop here
+```
+
+Answer:
+```text
+Run round 3 (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

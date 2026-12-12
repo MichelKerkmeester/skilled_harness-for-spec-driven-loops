@@ -3116,8 +3116,11 @@ test('a question-tool skip needs a spec-folder question and a real skip answer',
   });
   assert.equal(answerTool('Which spec folder should this live in?', `A) ${firstSpecFolderRel}`).accepted, true);
 
-  assert.equal(answerTool('Should I skip the network packet capture step?', 'Skip it').reason, 'not_spec_question');
-  assert.equal(answerTool('Should this packet also update the README?', 'D) No').reason, 'not_spec_question');
+  assert.equal(answerTool('Should I skip the network packet capture step?', 'Skip it').reason, 'no_path');
+  assert.equal(answerTool('Should this packet also update the README?', 'D) No').reason, 'no_path');
+  assert.equal(answerTool('Run validate.sh on the spec folder?', 'Skip for now').reason, 'no_path');
+  assert.equal(answerTool('Should I save context to the spec folder?', 'Skip').reason, 'no_path');
+  assert.equal(answerTool('Which spec folder should I validate?', `Validate ${firstSpecFolderRel} first`).reason, 'not_menu_answer');
   assert.equal(answerTool('Which spec folder should the docs go in?', 'D) No').reason, 'no_path');
   assert.equal(answerTool('Which spec folder should the docs go in?', 'Defer it').reason, 'no_path');
   assert.equal(core.readGateState(stateDir, session).status, 'satisfied');
@@ -3138,17 +3141,37 @@ test('a typed rebind takes menu echoes and a new folder, and a skip takes skip l
     [`use option C, ${secondSpecFolderRel}`, secondSpecFolderRel],
     ['B specs/track/009-new', 'specs/track/009-new'],
     [`what about ${firstSpecFolderRel}?`, 'specs/track/009-new'],
+    [`D ${firstSpecFolderRel}`, 'specs/track/009-new'],
+    [`yes, ${firstSpecFolderRel} please`, firstSpecFolderRel],
   ]) {
     say(session, prompt);
     assert.equal(bound(session), expected, prompt);
   }
-  for (const label of ['Skip for now', 'Skip (no spec folder)', 'D) Skip documentation']) {
+  for (const label of ['D', 'D) Skip documentation', 'D (Skip)', 'Option D: Skip']) {
     const fresh = nextSessionID();
     say(fresh, 'implement a small change');
     const result = core.bindQuestionToolAnswer({
       questionText: 'Which spec folder?', answerText: label, sessionID: fresh, projectDir: worktreeRoot, env: {},
     });
     assert.equal(result.status, 'skipped', label);
+  }
+});
+
+test('a question-tool answer needs the menu shape, and any spec or Gate 3 question qualifies', (t) => {
+  const { worktreeRoot, firstSpecFolderRel, secondSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const answerTool = (sessionID, questionText, answerText) => core.bindQuestionToolAnswer({
+    questionText, answerText, sessionID, projectDir: worktreeRoot, env: {},
+  });
+  const early = nextSessionID();
+  assert.equal(answerTool(early, 'Which spec folder?', `A) ${firstSpecFolderRel}`).status, 'satisfied');
+  for (const [question, answer, expected] of [
+    ['Gate 3: Where should this new work be documented?', `B) ${secondSpecFolderRel}`, secondSpecFolderRel],
+    ['Documentation: Which packet should this live in?', `Option C: ${firstSpecFolderRel}`, firstSpecFolderRel],
+    ['Which spec-kit folder?', secondSpecFolderRel, secondSpecFolderRel],
+  ]) {
+    assert.equal(answerTool(early, question, answer).accepted, true, question);
+    assert.equal(core.readGateState(stateDir, early).boundSpecFolder.path, expected, question);
   }
 });
 

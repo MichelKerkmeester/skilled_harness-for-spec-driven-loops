@@ -547,10 +547,14 @@ export function bindGate3Answer(request = {}) {
 
 // Matches a question that asks where work should be documented, so that an
 // answer to any other question is never read as a spec-folder choice.
-const SPEC_QUESTION_TEXT_REGEX = /\bspec[- ]?folders?\b|\bspec packets?\b/i;
-// A skip is a bare D, a D) Skip label or an answer that starts with skip,
-// never any answer that merely starts with D ("D) No").
-const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:D\s*$|D\s*[).:,-]\s*skip\b|skip\b)/i;
+const SPEC_QUESTION_TEXT_REGEX = /\bspecs?[- ]?(?:kit )?folders?\b|\bpackets?\b|\bgate[- ]?3\b|\bdocumented\b/i;
+// The answer has to carry the menu's own shape, a lettered A to C label with
+// a path or the bare path, because many questions mention the spec folder
+// ("run validate.sh on the spec folder?") without asking where work lives.
+const QUESTION_TOOL_PATH_LABEL_REGEX = /^\s*(?:option\s+)?[A-C]\s*[).:(-]/i;
+// A skip is the menu's D option: a bare D or a D) Skip label, never an answer
+// that merely starts with D ("D) No") or says skip in passing.
+const QUESTION_TOOL_SKIP_REGEX = /^\s*(?:option\s+)?D\s*(?:$|[).:(,-]\s*\(?\s*skip\b)/i;
 
 /**
  * Bind, rebind or skip a session from the answer a question tool returned
@@ -582,7 +586,9 @@ export function bindQuestionToolAnswer(request = {}) {
     const projectDir = safe.projectDir || process.cwd();
     const { stateDir } = resolveGuardPaths(projectDir);
     const state = readGateState(stateDir, safe.sessionID);
-    if (!['open', 'satisfied', 'skipped'].includes(state.status)) {
+    // No state yet means the gate never opened; a spec-folder answer given that
+    // early still decides where the work lives.
+    if (state.status !== undefined && !['open', 'satisfied', 'skipped'].includes(state.status)) {
       return reject('gate_not_answerable', state.status ?? null);
     }
     if (state.boundSpecFolder?.source === 'flags') return reject('flag_bound', state.status);
@@ -599,6 +605,9 @@ export function bindQuestionToolAnswer(request = {}) {
     }
 
     const candidatePath = paths[0];
+    if (!QUESTION_TOOL_PATH_LABEL_REGEX.test(answerText) && !extractTypedRebindPath(answerText)) {
+      return reject('not_menu_answer', state.status);
+    }
     const binding = acceptPriorAnswerBinding(candidatePath, projectDir);
     if (!binding.accepted) return reject('binding_rejected', state.status);
     const answeredAtMs = Date.now();
@@ -1387,10 +1396,12 @@ export function isAnswerAttempt(promptText) {
 // "delete") or a question mark means the packet is being talked about, not
 // chosen.
 const TYPED_REBIND_SHAPE_REGEX = new RegExp('^'
+  + '(?:(?:yes|ok|okay) )?'
   + '(?:(?:use option|use|go with|option|choose|pick) )?'
-  + '(?:[a-d] )?'
+  + '(?:[a-c] )?'
   + '(?:(?:existing|new|related) )?'
-  + '(?:(?:use|option|go with|move to|switch to|put it in|bind to|rebind to) )?$');
+  + '(?:(?:use|option|go with|move to|switch to|put it in|bind to|rebind to) )?'
+  + '(?:please )?$');
 const SPEC_PATH_GLOBAL_REGEX = new RegExp(SPEC_PATH_REGEX.source, 'g');
 
 function extractTypedRebindPath(promptText) {
