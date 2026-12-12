@@ -58,11 +58,11 @@ A new channel is now one entry in one list, and every list the runtime and the C
 
 ### Retention on the listener tick
 
-Each tick of `bots channel listen <channel>` runs `sweepChannelState` after its drain pass. A queue entry that ended `delivered`, `failed` or `unknown` is deleted 14 days after its last move, and an entry still `queued` or `sending` is never touched. A seen record is deleted after its channel's `redeliveryWindowMs`, a new descriptor field, plus a 2-hour margin: 26 hours on Telegram, 38 hours on WhatsApp and 7 days plus the margin on Slack and Signal, whose windows no source documents.
+Each tick of `bots channel listen <channel>` runs `sweepChannelState` after its drain pass. A queue entry that ended `delivered`, `failed` or `unknown` is deleted 14 days after its last move. An entry still `queued` or `sending` is never touched, and neither is an entry whose needs-you item is still open, because a typed reply and the in-place rewrite find a prompt only through its delivered entry and `needsYou.expiryDays` can exceed 14. A seen record is deleted after its channel's `redeliveryWindowMs`, a new descriptor field, plus a 2-hour margin: 26 hours on Telegram, 38 hours on WhatsApp and 7 days plus the margin on Slack and Signal, whose windows no source documents.
 
 ### Replies instead of silence
 
-A press from a chat that does not hold the prompt now gets `This prompt is open in <channel>, so this press was not recorded. Answer it there.` (or `another <channel> chat` on the same channel), with reason `item-open-elsewhere` in place of `item-unknown`. The existing fallback stays: once the holder's entry is gone, the second chat's press answers. A photo, file, voice note or similar from a linked chat on Telegram, Slack or WhatsApp gets `Attachments are not supported yet. Send the message as text.` once per chat, claimed by an exclusive marker file, and an unlinked chat gets nothing.
+A press from a chat that does not hold the prompt now gets `This prompt is open in <channel>, so this press was not recorded. Answer it there.` (or `another <channel> chat` on the same channel), with reason `item-open-elsewhere` in place of `item-unknown`. The existing fallback stays: once the holder's entry is gone, the second chat's press answers. A photo, file, voice note or similar from a linked chat on Telegram, Slack or WhatsApp (on Slack any message carrying `files`, with or without the `file_share` subtype or text) gets `Attachments are not supported yet. Send the message as text.` once per chat, claimed by an exclusive marker file, and an unlinked chat gets nothing.
 
 ### Quick-tunnel warning
 
@@ -120,6 +120,8 @@ Built in worktree `693-r021-002` from `0b276ed2397`. Each fix's acceptance comma
 | `npx vitest run --no-coverage tests/installer.vitest.ts -t "quick tunnel"` | PASS, launchd and systemd seams |
 | `rg -n "'telegram', 'slack', 'signal', 'whatsapp'" runtime/lib .skilled/bin/bots.cjs` | One line, `lib/channel.ts:27`, the source list |
 | Whole runtime suite | Baseline on an archive of `0b276ed2397`: 1991 passed, 7 failed of 1998 (exit 1). Final: 2010 passed, 2 failed of 2012 (exit 1), +14 tests. The 2 final failures (`queue-property` request queue laws, `race` drain race) are timeouts under full-suite load, both also failed in the baseline, and both pass alone: 5 passed, 2 files. The other 5 baseline failures (hub-routing, isolation, runner Vibe cases) pass in the worktree and look like archive-copy artifacts |
+| Whole suite after review fixes | 2015 passed, 1 failed of 2016 (exit 1): the `queue-property` timeout, a known load flake that passes alone (1 passed) |
+| Review fixes | Open-prompt retention case (`-t "still open"`) failed before the fix (`expected 1 to be +0`) and passes after. Slack no-subtype file case passes. CLI `bots schedule install` stderr case passes, and fails with the print line removed. The drift check now covers multi-line arrays and union types |
 | `npm run typecheck` | exit 0 |
 <!-- /ANCHOR:verification -->
 
@@ -130,7 +132,8 @@ Built in worktree `693-r021-002` from `0b276ed2397`. Each fix's acceptance comma
 
 1. **Slack and Signal windows are a stand-in.** Neither provider documents a redelivery window, so their seen records are kept 7 days plus the margin until a source settles it.
 2. **`bots channel setup` keeps its own copy of the warning text.** `channel-setup.ts` was outside this phase's file list, so its literal line was not switched to `QUICK_TUNNEL_WARNING`; the two read the same today.
-3. **A late platform failure on a pruned entry finds nothing.** `failDeliveredEntry` reads the queue entry, so a failure reported more than 14 days after the send cannot move it. No provider reports that late.
+3. **The one-time attachment notice can be lost to a crash.** The marker is claimed before the reply is queued, so a crash between the two leaves the chat marked as told with no reply sent. It is a one-time courtesy line and the window is narrow, so the order stays.
+4. **A late platform failure on a pruned entry finds nothing.** `failDeliveredEntry` reads the queue entry, so a failure reported more than 14 days after the send cannot move it. No provider reports that late.
 
 ### Seams for the merge
 

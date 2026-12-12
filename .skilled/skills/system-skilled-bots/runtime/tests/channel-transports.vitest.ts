@@ -4381,8 +4381,8 @@ describe('channel chats: an alias addresses the bot as its id does', () => {
 
 /** A chat that sends attachments through one transport's own inbound path, linked or not. */
 interface AttachmentDriver {
-  /** Deliver one attachment from the chat, linked unless the test says otherwise. */
-  send(linked?: boolean): Promise<void>;
+  /** Deliver one attachment from the chat, linked unless the test says otherwise. A Slack file may come without its `file_share` subtype. */
+  send(linked?: boolean, withSubtype?: boolean): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -4415,7 +4415,7 @@ async function attachmentDriver(world: BotWorld, channel: 'telegram' | 'slack' |
     const transport = slackTransport(world, IDENTITY, recordedFetch({}), fakeSockets().factory);
     return {
       close: async () => {},
-      send: async (linked = true) => {
+      send: async (linked = true, withSubtype = true) => {
         counter += 1;
         const event: Record<string, unknown> = {
           ...frames.message.payload.event,
@@ -4423,7 +4423,7 @@ async function attachmentDriver(world: BotWorld, channel: 'telegram' | 'slack' |
           user: linked ? 'U07ADA0001' : 'U07EVE0001',
           ts: `17641050${String(counter).padStart(2, '0')}.000100`,
           text: 'here is the file',
-          subtype: 'file_share',
+          ...(withSubtype ? { subtype: 'file_share' } : {}),
           files: [{ id: `F0${counter}`, name: 'notes.pdf' }],
         };
         transport.receive(JSON.stringify({ ...frames.message, envelope_id: `env-attach-${counter}`, payload: { ...frames.message.payload, event } }));
@@ -4457,6 +4457,14 @@ async function attachmentDriver(world: BotWorld, channel: 'telegram' | 'slack' |
 }
 
 describe('attachments get one reply per chat on Telegram, Slack and WhatsApp', () => {
+  it('slack: a file sent with text and no subtype also gets the attachments notice, and starts no run', async () => {
+    const world = botWorld();
+    const chat = await attachmentDriver(world, 'slack');
+    await chat.send(true, false);
+    expect(queuedTexts(world)).toEqual([ATTACHMENTS_REPLY]);
+    expect(inboxFiles(world)).toEqual([]);
+  }, 60_000);
+
   for (const channel of ['telegram', 'slack', 'whatsapp'] as const) {
     it(`${channel}: a linked chat is told once that attachments are not supported yet, and an unlinked chat is not told`, async () => {
       const world = botWorld();

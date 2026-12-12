@@ -335,17 +335,31 @@ describe('the channel names come from one list', () => {
     expect(channelLists().listen).toEqual([...network, 'terminal']);
   });
 
-  it('finds no second hard-coded list in the runtime or the CLI', () => {
-    // A line naming three or more channels is a list, and the one list in the channel module is the only one allowed.
-    const quoted = /'(?:telegram|slack|signal|whatsapp)'/g;
-    const files = [...readdirSync(LIB).filter((name) => name.endsWith('.ts')).map((name) => join(LIB, name)), CLI];
-    const lists: string[] = [];
-    for (const file of files) {
-      readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
-        if ((line.match(quoted) ?? []).length >= 3) lists.push(`${file.slice(file.lastIndexOf('/') + 1)}:${index + 1}: ${line.trim()}`);
-      });
+  /**
+   * Every channel list one source text holds: an array literal, on one line or
+   * many, or a union type, that names three or more channels.
+   */
+  function channelLists(text: string): string[] {
+    const name = "'(?:terminal|telegram|slack|signal|whatsapp)'";
+    const found: string[] = [];
+    for (const match of text.matchAll(/\[([^[\]]*)\]/g)) {
+      const body = match[1] ?? '';
+      if ((body.match(new RegExp(name, 'g')) ?? []).length >= 3) found.push(`[${body.replace(/\s+/g, ' ').trim()}]`);
     }
-    expect(lists).toHaveLength(1);
-    expect(lists[0]).toMatch(/^channel\.ts:\d+: export const CHANNEL_NAMES = \['terminal', 'telegram', 'slack', 'signal', 'whatsapp'\] as const;$/);
+    for (const match of text.matchAll(new RegExp(`${name}(?:\\s*\\|\\s*${name}){2,}`, 'g'))) found.push(match[0].replace(/\s+/g, ' '));
+    return found;
+  }
+
+  it('finds no second hard-coded list in the runtime or the CLI', () => {
+    // The one list in the channel module is the only one allowed.
+    const files = [...readdirSync(LIB).filter((file) => file.endsWith('.ts')).map((file) => join(LIB, file)), CLI];
+    const lists = files.flatMap((file) => channelLists(readFileSync(file, 'utf8')).map((list) => `${file.slice(file.lastIndexOf('/') + 1)}: ${list}`));
+    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp']"]);
+  });
+
+  it('the drift check sees a list written over several lines and a union type', () => {
+    expect(channelLists("const A = [\n  'telegram',\n  'slack',\n  'whatsapp',\n];")).toEqual(["['telegram', 'slack', 'whatsapp',]"]);
+    expect(channelLists("type B = 'telegram' | 'slack'\n  | 'signal';")).toEqual(["'telegram' | 'slack' | 'signal'"]);
+    expect(channelLists("const C = ['telegram', 'slack'];")).toEqual([]);
   });
 });

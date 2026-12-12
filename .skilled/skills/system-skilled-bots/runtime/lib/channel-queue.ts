@@ -16,6 +16,7 @@ import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync }
 import { join } from 'node:path';
 
 import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels, pruneSeenRecords } from './channel.js';
+import { needsYouState, readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
 
@@ -1049,9 +1050,23 @@ export interface SweepReport {
 }
 
 /**
+ * Whether an entry's prompt may still be answered. A typed reply and the
+ * in-place rewrite both find a prompt through its delivered entry, and an
+ * item can stay open longer than the retention, so its entry stays until the
+ * item is answered or expired. An item that cannot be read is kept too.
+ */
+function promptStillOpen(stateRoot: string, identity: string, entry: QueueEntry, now: Date): boolean {
+  if (entry.itemId === null) return false;
+  const item = readNeedsYouItem(stateRoot, identity, entry.itemId);
+  if (!item.ok) return item.reason !== 'item-missing';
+  return needsYouState(item.value, now) === 'open';
+}
+
+/**
  * Delete one channel's queue entries that reached a final state more than the
  * retention ago. An entry still queued or sending is never touched, whatever
- * its age, and an entry another channel owns waits for that channel's sweep.
+ * its age, an entry whose prompt is still open is kept until it closes, and an
+ * entry another channel owns waits for that channel's sweep.
  *
  * @returns How many entries were deleted.
  */
@@ -1062,6 +1077,7 @@ export function pruneTerminalEntries(stateRoot: string, identity: string, channe
     if (entry.channel !== channel || !FINAL_STATES.includes(entry.state)) continue;
     const moved = Date.parse(entry.updatedAt);
     if (!Number.isFinite(moved) || moved >= cutoff) continue;
+    if (promptStillOpen(stateRoot, identity, entry, now)) continue;
     rmSync(queueEntryFile(stateRoot, identity, entry.idempotencyKey), { force: true });
     deleted += 1;
   }

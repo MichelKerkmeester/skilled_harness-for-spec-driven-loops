@@ -703,6 +703,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       const event = asRecord(payload.event);
       if (event === null) return null;
       if (event.type !== 'message') return null;
+      // A message that shares a file is an attachment even when it carries text, so attachmentOf takes it.
+      if (Array.isArray(event.files) && event.files.length > 0) return null;
       if (typeof event.text !== 'string') return null;
       if (event.bot_id !== undefined) return null;
       if (event.subtype !== undefined) return null;

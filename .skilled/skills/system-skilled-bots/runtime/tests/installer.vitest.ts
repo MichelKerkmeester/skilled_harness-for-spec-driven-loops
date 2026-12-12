@@ -1215,6 +1215,39 @@ describe('the CLI from a shell with another state home', () => {
     return { world, cli, calls, otherHome, label: labelOf(IDENTITY, 'digest') };
   }
 
+  it('bots schedule install prints the quick tunnel warning on stderr and keeps its own stdout lines', () => {
+    const world = botWorld();
+    symlinkSync(resolve(BOTS_CLI, '..', '..'), join(world.checkoutRoot, '.skilled'));
+    const toolDir = tempDir('bots-tool-');
+    const tool = join(toolDir, 'cloudflared');
+    writeFileSync(tool, '#!/bin/sh\nexit 0\n');
+    chmodSync(tool, 0o755);
+    // The first install records the quick kind, so the CLI reinstall below reads it back the way a plain reinstall does.
+    const first = installSchedule({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      botId: 'tunnel:whatsapp',
+      env: world.env,
+      toolPath: tool,
+      tunnel: { kind: 'quick' },
+      seams: { agentsDir: join(world.home, 'Library', 'LaunchAgents'), accountHome: world.home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: realPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
+    });
+    if (!first.ok) throw new Error(`${first.reason}: ${first.detail ?? ''}`);
+
+    const log = join(tempDir('bots-launchctl-log-'), 'calls.jsonl');
+    const run = spawnSync(process.execPath, ['--require', INTERCEPT, BOTS_CLI, 'schedule', 'install', 'tunnel:whatsapp', '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+      cwd: world.checkoutRoot,
+      env: { ...world.env, PATH: `${toolDir}:${world.env.PATH ?? ''}`, BOTS_TEST_LAUNCHCTL_LOG: log, BOTS_TEST_ACCOUNT_HOME: world.home },
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stderr.split('\n').filter((line) => line === QUICK_TUNNEL_WARNING)).toHaveLength(1);
+    expect(run.stdout).toContain('bots: installed ');
+    expect(run.stdout).toContain('bots: check: ');
+    expect(run.stdout).not.toContain('warning');
+  }, 60_000);
+
   it('bots disable writes the switch under the job\'s state root and disables the label', () => {
     const { world, cli, calls, otherHome, label } = cliWorld();
     const run = cli(['disable', 'digest']);

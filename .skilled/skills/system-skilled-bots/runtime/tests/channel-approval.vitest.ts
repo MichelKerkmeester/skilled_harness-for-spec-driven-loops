@@ -25,11 +25,11 @@ import {
   writePromptEntry,
 } from '../lib/channel-approval.js';
 import { rosterAdd } from '../lib/channel-link.js';
-import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, readQueueEntry } from '../lib/channel-queue.js';
+import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
 import { promptOpenElsewhereReply, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
-import { needsYouFile } from '../lib/state-root.js';
+import { needsYouFile, writeStateFile } from '../lib/state-root.js';
 import { fakeTransport } from './channel-support.js';
 import { entries, queueOf } from './queue-support.js';
 import { botWorld, IDENTITY } from './runner-support.js';
@@ -818,5 +818,48 @@ describe('IO-27 a rewrite reaches every chat that holds the prompt', () => {
 
     // Both edit keys exist now, so a later sweep queues nothing.
     expect(queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY })).toEqual({ ok: true, value: 0 });
+  });
+});
+
+describe('retention keeps the queue entry of a prompt that is still open', () => {
+  it('a 15-day-old Signal prompt on an item that expires after 30 days still answers a typed reply after the sweep', () => {
+    const made = world();
+    const day = 24 * 3_600_000;
+    const now = new Date();
+    const sent = new Date(now.getTime() - 15 * day);
+    const id = newRunId(sent);
+    const stored = writeNeedsYouItem(made.stateRoot, {
+      id,
+      runId: id,
+      botId: 'manual-ok',
+      identity: IDENTITY,
+      question: 'Which channel?',
+      options: ['merge', 'open a PR'],
+      createdAt: sent.toISOString(),
+      expiresAt: needsYouExpiry(sent, 30),
+      evidence: [],
+      prompt: 'The parked prompt.',
+      specFolder: null,
+      answer: null,
+      resumeRequestId: null,
+    });
+    if (!stored.ok) throw new Error(stored.reason);
+    prompt(made, id, 'signal', '99887766', sent);
+    const key = noticeKey(id, 'signal');
+    const queued = enqueueChannel({ stateRoot: made.stateRoot, identity: IDENTITY, key, channel: 'signal', conversationId: '99887766', text: 'prompt', itemId: id, runId: id, now: sent });
+    if (!queued.ok) throw new Error(queued.reason);
+    writeStateFile(queueEntryFile(made.stateRoot, IDENTITY, key), { ...queued.value.entry, state: 'delivered', nextAttemptAt: null, updatedAt: sent.toISOString() });
+
+    expect(sweepChannelState({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'signal', now }).entries).toBe(0);
+    expect(readQueueEntry(made.stateRoot, IDENTITY, key).ok).toBe(true);
+
+    const a = answerer(made);
+    const delivered = (itemId: string): boolean =>
+      listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: a.fn, delivered, now });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: id, actor: 'ada' }) });
+
+    // Once the item is answered, the same old entry is no longer held back.
+    expect(sweepChannelState({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'signal', now }).entries).toBe(1);
   });
 });
