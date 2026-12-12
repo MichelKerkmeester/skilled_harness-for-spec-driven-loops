@@ -87,13 +87,13 @@
         "allowed": ["Read", "Bash", "Grep", "Glob"],
         "forbidden": ["Write", "Edit", "Task"],
         "mutatesWorkspace": false,
-        "bashAllowlist": ["node .skilled/bin/bots.cjs status", "node .skilled/bin/bots.cjs inbox", "node .skilled/bin/bots.cjs activity", "node .skilled/bin/bots.cjs routines"]
+        "bashAllowlist": ["node .skilled/bin/bots.cjs list", "node .skilled/bin/bots.cjs show", "node .skilled/bin/bots.cjs status", "node .skilled/bin/bots.cjs inbox", "node .skilled/bin/bots.cjs activity", "node .skilled/bin/bots.cjs routines"]
       },
       "packet": "skilled-bot-status",
       "packetSkillName": "skilled-bot-status",
       "grandfatheredFolderMismatch": false,
       "command": "/bots:status",
-      "aliases": ["bot status", "bots status", "last bot run", "which bots are installed", "bot inbox", "bots inbox", "what do the bots need from me", "open bot needs-you items", "bots activity", "bot activity", "bots routines", "bot routines", "which bot routines are enabled", "bots ui", "bots terminal screen", "terminal screen for the bots", "what every bot is doing", "routine bots with their failure streak", "where the bot ran"],
+      "aliases": ["bots list", "list my bots", "bots show", "bot timeline", "bot status", "bots status", "last bot run", "which bots are installed", "bot inbox", "bots inbox", "what do the bots need from me", "open bot needs-you items", "bots activity", "bot activity", "bots routines", "bot routines", "which bot routines are enabled", "bots ui", "bots terminal screen", "terminal screen for the bots", "what every bot is doing", "routine bots with their failure streak", "where the bot ran"],
       "advisorRouting": {
         "routingClass": "metadata",
         "packetSkillName": "skilled-bot-status"

@@ -69,7 +69,7 @@ use crate::terminal::QueryEnd;
 // ───────────────────────────────────────────────────────────────────
 
 /// The payload contract major this binary reads.
-pub const CONTRACT: u32 = 1;
+pub const CONTRACT: u32 = 2;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
@@ -612,7 +612,7 @@ mod args {
     fn version_flag_prints_the_contract() {
         let parsed = parse_args(&strings(&["--version"])).expect("--version parses");
         assert!(parsed.version);
-        assert!(version_line().ends_with(" contract 1"));
+        assert!(version_line().ends_with(" contract 2"));
         assert_eq!(main_with(&strings(&["--version"])), 0);
     }
 

@@ -18,7 +18,8 @@
       "cli commands plan",
       "cli commands tasks",
       "cli commands acceptance criteria",
-      "cli commands goal"
+      "cli commands goal",
+      "cli commands implementation summary"
     ],
     "key_topics": [
       "cli",
@@ -35,17 +36,20 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/commands/README.txt",
       ".skilled/bin/bots.cjs",
+      "feature-catalog/feature-catalog.md",
+      "manual-testing-playbook/manual-testing-playbook.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/contract.ts",
-      ".skilled/skills/system-skilled-bots/mode-registry.json",
-      ".skilled/commands/README.txt"
+      ".skilled/skills/system-skilled-bots/mode-registry.json"
     ],
     "entities": [
       {
@@ -79,9 +83,33 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.txt",
+        "kind": "file",
+        "path": ".skilled/commands/README.txt",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
         "source": "derived"
       },
       {
@@ -97,13 +125,13 @@
         "source": "derived"
       },
       {
-        "name": "README.txt",
-        "kind": "file",
-        "path": ".skilled/commands/README.txt",
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Feature Specification",
+        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -128,12 +156,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -173,29 +195,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`bots --help` prints a flat 181-line list of 25 top-level verbs, so the ten an operator uses daily are hard to find",
     "created_at": "2026-12-12T16:56:17Z",
-    "last_save_at": "2026-12-12T17:09:11.096Z",
+    "last_save_at": "2026-12-12T18:25:30.900Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,14 +207,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7b2879a4cdb07e33fb7ba2020e6d9463be8fddc71ccaf46832cb1257dbfa1083",
+    "source_fingerprint": "sha256:7b07ba58553fcdadd1cfa69e75d51182c0e902945105340fe634940dded56443",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e02a24e9e2230ab5bbaf613dbd7a4112e0ba3647a68c60cb2abef3390beb9308",
+      "spec.md": "1a60c69deb7ef04919249dbd5b8ddec30c0f18a4aaf396c24dfd80135d74927f",
       "plan.md": "d7b6203d550588c68c1cb25733babc41d830ff740ffc89778a69a3e87de6c758",
-      "tasks.md": "17a0837fe570c63a0f6a8a35cc9b5b08b10aeb73de8f38d9bff7d802d5571ace"
+      "tasks.md": "da96979400238bdd8c369dfbd538da9a5ba32dba386d0cb027a1e3ee21a074a3",
+      "implementation-summary.md": "61a384f488b5ae9ee3a3bc6a37b6e375602a1c22f897c5c0b63a48187cbb4abd"
     },
     "last_active_at": null
   }

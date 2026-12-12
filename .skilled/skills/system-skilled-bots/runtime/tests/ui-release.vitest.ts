@@ -50,7 +50,7 @@ const TARGET = 'aarch64-apple-darwin';
 /** A release folder holding one stand-in binary and the manifest the release step writes for it. */
 function releaseFolder(contract = PAYLOAD_CONTRACT): { dir: string; bytes: Buffer } {
   const dir = tempDir('bots-ui-release-');
-  const bytes = Buffer.from('#!/bin/sh\necho "bots-ui 0.1.0 contract 1"\n');
+  const bytes = Buffer.from(`#!/bin/sh\necho "bots-ui 0.1.0 contract ${contract}"\n`);
   const asset = join(dir, release.assetName(TARGET));
   writeFileSync(asset, bytes);
   const manifest = release.buildManifest({ version: '0.1.0', contract, commit: 'abc1234', files: [{ target: TARGET, path: asset }] });
@@ -89,6 +89,13 @@ describe('the release manifest', () => {
     const blank = { ...manifest, assets: { [TARGET]: { ...manifest.assets[TARGET], sha256: 'not-a-checksum' } } };
     expect(release.verifyAsset({ manifest: blank, target: TARGET, bytes, contract: PAYLOAD_CONTRACT })).toMatchObject({ ok: false, reason: 'ui-manifest-invalid' });
     expect(release.verifyAsset({ manifest, target: TARGET, bytes, contract: PAYLOAD_CONTRACT + 1 })).toMatchObject({ ok: false, reason: 'ui-contract-mismatch' });
+  });
+
+  it('refuses a release built for contract 1, the screen that read the four older reads', () => {
+    expect(PAYLOAD_CONTRACT).toBe(2);
+    const old = releaseFolder(1);
+    const manifest = JSON.parse(readFileSync(join(old.dir, release.MANIFEST_NAME), 'utf8'));
+    expect(release.verifyAsset({ manifest, target: TARGET, bytes: old.bytes, contract: PAYLOAD_CONTRACT })).toMatchObject({ ok: false, reason: 'ui-contract-mismatch' });
   });
 
   it('downloads from a release folder, verifies and installs an executable binary, and writes nothing on a refusal', async () => {
@@ -266,7 +273,7 @@ describe('bots ui --download', () => {
     expect(run.out.join('')).toContain(`check its SHA-256 against the manifest and its contract against ${PAYLOAD_CONTRACT}`);
     expect(run.out.join('')).toContain('check its build attestation with gh attestation verify');
     expect(run.out.join('')).toContain('--source-ref refs/heads/main');
-    expect(run.out.join('')).toMatch(/bots: bots-ui 0\.1\.0 \(contract 1, aarch64-apple-darwin\) verified sha256 [0-9a-f]{64}, installed at /);
+    expect(run.out.join('')).toMatch(new RegExp(`bots: bots-ui 0\\.1\\.0 \\(contract ${PAYLOAD_CONTRACT}, aarch64-apple-darwin\\) verified sha256 [0-9a-f]{64}, installed at `));
     expect(existsSync(bin)).toBe(true);
   });
 

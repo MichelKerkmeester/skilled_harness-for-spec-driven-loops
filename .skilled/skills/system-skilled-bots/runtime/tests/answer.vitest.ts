@@ -1197,7 +1197,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     expect(refused.stdout).toBe(`bots: item ${rejected.runId} answered; skill-proposal review recorded\n`);
 
     // The usage says what a confirm now does, so nobody moves the draft by hand.
-    const usage = runCli(world, ['--help']).stdout;
+    const usage = runCli(world, ['help', 'all']).stdout;
     expect(usage).toContain('confirm installs the draft as .skilled/skills/<name>/SKILL.md');
     expect(usage).not.toContain('yourself');
   }, 60_000);

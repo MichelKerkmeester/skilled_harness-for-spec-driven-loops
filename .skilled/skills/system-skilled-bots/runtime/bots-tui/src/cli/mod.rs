@@ -517,11 +517,11 @@ mod tests {
 
     #[test]
     fn newer_version_is_a_failed_read() {
-        let error = parse_payload(Surface::Inbox, r#"{"version":2,"items":[]}"#)
-            .expect_err("version 2 is newer than this build reads");
+        let error = parse_payload(Surface::Inbox, r#"{"version":3,"items":[]}"#)
+            .expect_err("version 3 is newer than this build reads");
         assert_eq!(
             error,
-            "bots-ui: inbox --json speaks version 2, the screen reads version 1"
+            "bots-ui: inbox --json speaks version 3, the screen reads version 2"
         );
     }
 
