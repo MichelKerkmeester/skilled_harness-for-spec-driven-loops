@@ -459,6 +459,48 @@ function setupExit77SkipsRuntime() {
   );
 }
 
+/**
+ * A positive `CONVERSATION_SETUP_TIMEOUT_MS` bounds a setup command, and any other value leaves
+ * the 120 second default in place.
+ */
+function setupTimeoutOverride() {
+  const dir = tempDir('setup-timeout');
+  const repo = makeRepo('setup-timeout-repo');
+  const scenario = writeScenario(dir, 'setup-timeout.md', {
+    runtimes: ['claude-code'],
+    setup: ['sleep 30'],
+    turns: [{ send: 'hello', delay_ms: 0, check: 'true' }],
+  });
+  const run = runCli([
+    '--scenario', scenario,
+    '--runtime', 'fake',
+    '--out', path.join(dir, 'out'),
+    '--repo-root', repo,
+    '--scratch', path.join(dir, 'scratch'),
+  ], { env: { CONVERSATION_SETUP_TIMEOUT_MS: '1500' } });
+  assert.strictEqual(run.code, 2, `an overrunning setup is refused: ${run.stderr}`);
+  assert.match(
+    run.stderr,
+    /refused \(SETUP_TIMEOUT\): setup command exceeded 1500 ms: sleep 30/,
+    'the override bounds the setup command and names the bound it used',
+  );
+
+  const previous = process.env.CONVERSATION_SETUP_TIMEOUT_MS;
+  try {
+    process.env.CONVERSATION_SETUP_TIMEOUT_MS = '2400';
+    assert.strictEqual(runner.setupTimeoutMs(), 2400, 'a positive integer overrides the default');
+    process.env.CONVERSATION_SETUP_TIMEOUT_MS = 'soon';
+    assert.strictEqual(runner.setupTimeoutMs(), 120000, 'a non-numeric value falls back');
+    process.env.CONVERSATION_SETUP_TIMEOUT_MS = '0';
+    assert.strictEqual(runner.setupTimeoutMs(), 120000, 'zero falls back');
+    delete process.env.CONVERSATION_SETUP_TIMEOUT_MS;
+    assert.strictEqual(runner.setupTimeoutMs(), 120000, 'an unset variable keeps the default');
+  } finally {
+    if (previous === undefined) delete process.env.CONVERSATION_SETUP_TIMEOUT_MS;
+    else process.env.CONVERSATION_SETUP_TIMEOUT_MS = previous;
+  }
+}
+
 /** All runtime paths must pass before overwrite or setup changes anything. */
 function multiRuntimeGuardsBeforeSideEffects() {
   const dir = tempDir('multi-runtime-guard');
@@ -2377,6 +2419,7 @@ async function runSuite() {
   await group('remove home clears a read-only tree', removeHomeClearsReadOnlyTree);
   await group(hasTmux ? 'refusals' : 'refusals (no tmux needed)', refusals);
   await group('setup exit 77 skips runtime', setupExit77SkipsRuntime);
+  await group('setup timeout override', setupTimeoutOverride);
   await group('multi-runtime guards before side effects', multiRuntimeGuardsBeforeSideEffects);
   await group('setup SIGINT cleans up', setupSigintCleansUp);
   if (hasTmux) {

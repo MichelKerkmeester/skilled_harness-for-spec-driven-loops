@@ -81,6 +81,7 @@ const SCRATCH_GRADER_PATHS = [
 ];
 const FAKE_ENV = 'CONVERSATION_RUNNER_FAKE';
 const WATCH_ENV = 'CONVERSATION_WATCH';
+const SETUP_TIMEOUT_ENV = 'CONVERSATION_SETUP_TIMEOUT_MS';
 const CHECK_TIMEOUT_ENV = 'CONVERSATION_CHECK_TIMEOUT_MS';
 const SANDBOX_EXEC = '/usr/bin/sandbox-exec';
 const CODEX_SANDBOX_RUNTIMES = new Set(['codex']);
@@ -421,6 +422,12 @@ function drawDelay(value, rng, fallback) {
     return min + Math.floor(rng() * (max - min + 1));
   }
   return value;
+}
+
+/** @returns {number} Bound for one setup command, overridable so a slow clone on a loaded host fits. */
+function setupTimeoutMs() {
+  const override = Number(process.env[SETUP_TIMEOUT_ENV]);
+  return Number.isInteger(override) && override > 0 ? override : SETUP_TIMEOUT_MS;
 }
 
 /** @returns {number} Bound for one check command, overridable so a suite need not wait a minute. */
@@ -2208,6 +2215,7 @@ async function prepareScratch(options) {
 
   const log = [];
   const commands = Array.isArray(setup) ? setup : [];
+  const setupTimeout = setupTimeoutMs();
   let setupBlocker = null;
   for (const command of commands) {
     const outcome = await runBoundedCommand({
@@ -2222,7 +2230,7 @@ async function prepareScratch(options) {
         CONVERSATION_SANDBOX: sandbox,
         TMPDIR: scratchTmp,
       },
-      timeoutMs: SETUP_TIMEOUT_MS,
+      timeoutMs: setupTimeout,
       children: setupChildren,
     });
     if (!terminateTrackedGroups(setupChildren)) {
@@ -2230,7 +2238,7 @@ async function prepareScratch(options) {
     }
     log.push(`$ ${command}\n${outcome.output}[exit ${outcome.code}]\n`);
     if (outcome.timedOut) {
-      return refuse('SETUP_TIMEOUT', `setup command exceeded ${SETUP_TIMEOUT_MS} ms: ${command}`);
+      return refuse('SETUP_TIMEOUT', `setup command exceeded ${setupTimeout} ms: ${command}`);
     }
     if (outcome.code === CHECK_EXIT_SKIP) {
       setupBlocker = firstNonEmptyLine(outcome.output) || SETUP_SKIP_FALLBACK_BLOCKER;
@@ -3304,7 +3312,7 @@ async function runLaunchSetup(ctx) {
       command,
       cwd: ctx.project,
       env,
-      timeoutMs: SETUP_TIMEOUT_MS,
+      timeoutMs: setupTimeoutMs(),
       ctx,
     });
     log.push(`$ ${command}\n${result.output}[exit ${result.code}]\n`);
@@ -3930,6 +3938,7 @@ module.exports = {
   sandboxDenyPaths,
   sandboxPolicy,
   mulberry32,
+  setupTimeoutMs,
   snapshotRepo,
   guardScratch,
   textAfterSentLine,

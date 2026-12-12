@@ -9,7 +9,7 @@ trigger_phrases:
   - "conversation script schema"
 importance_tier: normal
 contextType: implementation
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Manual Testing Playbook Conversation Scenarios
@@ -161,7 +161,7 @@ Each runtime folder contains `result.json`, `actions.jsonl`, `raw-pane.log`, `se
 
 - The runner sets `CONVERSATION_RUNTIME`, `CONVERSATION_REPO_ROOT`, `CONVERSATION_RUN_DIR` (the runtime's evidence folder) and `CONVERSATION_TURN_DIR` (the turn's evidence folder) for each `check` command.
 - A check defaults to 60 seconds. Set `CONVERSATION_CHECK_TIMEOUT_MS` to override that bound. An overrun fails as `CHECK_TIMEOUT`.
-- Each `setup` command has 120 seconds. An overrun refuses the run as `SETUP_TIMEOUT`.
+- Each `setup` command has 120 seconds. An overrun refuses the run as `SETUP_TIMEOUT`. Set `CONVERSATION_SETUP_TIMEOUT_MS` to a positive integer to override that bound for `setup` and `launch_setup`, and any other value is ignored so the 120 seconds stays.
 - Each `launch_setup` command has the same 120 seconds and runs in the scratch project with the script's `env`, `CONVERSATION_REPO_ROOT`, `CONVERSATION_RUN_DIR` and `CONVERSATION_RUNTIME`, plus `VIBE_HOME` on Vibe.
 - Exit 77 skips the runtime with its first non-empty output line as the blocker.
 - The runner sets `CONVERSATION_REPO_ROOT` and `CONVERSATION_RUNTIME` for every `setup` command too, so setup can copy project files from the repository without any variable set by hand.
