@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.84.0
+version: 1.2.85.0
 ---
 
 # Skilled Bots User Guide
@@ -2724,12 +2724,12 @@ Name the App in `bots/config.json`:
 }
 ```
 
-`appId` is the App's id or its client id. `installationId` is the number at the end of the App's installation settings URL. `keySecret` names the vault secret that holds the private key, `github-app-key` when you leave it out. `apiBase` is the REST API root, `https://api.github.com` by default. It takes another https URL, or plain http to a loopback host only, which is where a test fake listens. A config without the block gives no run a token.
+`appId` is the App's id or its client id. `installationId` is the number at the end of the App's installation settings URL. `keySecret` names the vault secret that holds the private key, `github-app-key` when you leave it out. `apiBase` is the REST API root, `https://api.github.com` by default. It takes another https URL, or plain http to a loopback IP only (`127.0.0.1` to `127.255.255.255`, or `[::1]`), which is where a test fake listens. The name `localhost` is refused, because a resolver decides where it points. A config without the block gives no run a token.
 
 The block is checked when the config loads:
 
 - A block without `appId` prints `bots: github.appId-invalid: required`, and one without `installationId` prints `bots: github.installationId-invalid: required`.
-- An `apiBase` over plain http to a remote host is refused `github.apiBase-invalid`.
+- An `apiBase` over plain http to anything but a loopback IP is refused `github.apiBase-invalid`.
 - Any other key is refused `unknown-key` as `github.<key>`.
 
 A private key file holds many lines and the vault reads one, so store the key as base64. Use the file store: the encoded key is larger than the macOS keychain holds.
@@ -2738,15 +2738,30 @@ A private key file holds many lines and the vault reads one, so store the key as
 printf '%s\n' "$(base64 < app.private-key.pem | tr -d '\n')" | bots secret set github-app-key --store file
 ```
 
-The token asks GitHub for `contents: write` and `pull_requests: write` and nothing more. It is cached in a 0600 file named by the run id under the state root. A run that lasts past the hour gets a fresh token five minutes before the old one expires. The file is removed when the run's work ends, whether it succeeded or failed.
+The token asks GitHub for `contents: write` and `pull_requests: write` and nothing more. The answer is checked too: it must name exactly the run's repository and grant those two permissions, plus the `metadata: read` every App token carries. A wider grant is refused and the token is never stored.
+
+The token is cached in a 0600 file named by the run id under the state root. A second ask in the same run reuses it until five minutes before it expires, then mints a fresh one. The file is removed when the run's work ends, whether it succeeded or failed. A stop signal (SIGTERM, SIGINT or SIGHUP) removes it before the process ends. A kill, a crash or a reboot cannot, so every run start and every mint sweeps the folder. The sweep removes each token file that is past expiry or whose holding process is gone, along with any half-written temp file.
 
 A mint that fails leaves no token file and names one of three causes:
 
 - `github-app-key-missing` when the vault holds no value under `keySecret`, or the value is not an RSA private key.
 - `github-installation-not-found` when GitHub answers 404 for the installation.
-- `github-auth-failed` on a 401, any other failing status or a network error. The detail names the status or the error, never the key or a token.
+- `github-auth-failed` on a 401, any other failing status, a redirect, a network error or a grant wider than the request. The detail names the cause, never the key or a token.
 
 Git runs the helper as `bots git-credential get --run-id <run-id>`. It prints `username=x-access-token` and the token only for `https://github.com` and the one repository the token was minted for. Git names the repository only when `credential.useHttpPath` is set, so a request without a path gets no answer. Any other request gets no answer either, and the helper prints `bots: git-credential: <reason>` on stderr and exits 0, so git moves on and the push fails. `store` and `erase` keep nothing. Inside a bot run the verb prints `bots: child-read-refused: git-credential answers no request inside a bot run` and exits 2.
+
+Wire the helper so it is the only one git asks. Git hands a working credential to every configured helper after a push, so a keychain or `store` helper in your own git config would keep the token. The empty `credential.helper=` clears that list first:
+
+```bash
+GIT_TERMINAL_PROMPT=0 SKILLED_BOTS_STATE_ROOT=<state-root> SKILLED_BOTS_IDENTITY=<owner/name> \
+  git -c credential.helper= \
+      -c 'credential.helper=!node .skilled/bin/bots.cjs git-credential --run-id <run-id>' \
+      -c credential.useHttpPath=true push origin <branch>
+```
+
+The helper reads the state root and the identity only from `SKILLED_BOTS_STATE_ROOT` and `SKILLED_BOTS_IDENTITY`. It never reads `bots/config.json`, because a bot can edit that file in its own worktree. When either variable is unset it answers nothing and prints `bots: git-credential: git-credential-unpinned`.
+
+The helper never mints. It refuses a token in its last five minutes with `run-token-expiring`, and a spent one with `run-token-expired`. A push that may start late asks for a fresh token just before it runs.
 
 ---
 

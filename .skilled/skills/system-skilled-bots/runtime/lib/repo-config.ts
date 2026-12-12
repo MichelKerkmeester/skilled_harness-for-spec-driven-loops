@@ -149,7 +149,6 @@ export const DEFAULT_GITHUB_KEY_SECRET_NAME = 'github-app-key';
 
 const GITHUB_KEYS = new Set(['appId', 'installationId', 'keySecret', 'apiBase']);
 
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
@@ -196,8 +195,9 @@ function readPositiveIntegerBlock<T extends object>(
   return { ok: true, value: out as T };
 }
 
-// The API base carries the App's signed JWT, so plain http is allowed only to a loopback host,
-// where a test fake listens, and never across a network.
+// The API base carries the App's signed JWT, so plain http is allowed only to a loopback IP
+// literal, where a test fake listens. A name such as localhost goes through the resolver, whose
+// answer this check cannot vouch for.
 function isApiBase(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   let url: URL;
@@ -209,7 +209,7 @@ function isApiBase(value: unknown): value is string {
   if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') return false;
   if (url.protocol === 'https:') return true;
   const host = url.hostname;
-  return url.protocol === 'http:' && (LOOPBACK_HOSTS.has(host) || (isIP(host) === 4 && host.startsWith('127.')));
+  return url.protocol === 'http:' && (host === '[::1]' || (isIP(host) === 4 && host.startsWith('127.')));
 }
 
 function readGithubBlock(raw: unknown): Result<GithubConfig> {

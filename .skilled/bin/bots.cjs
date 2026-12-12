@@ -175,7 +175,8 @@ const USAGE = [
   '  git-credential get|store|erase --run-id <run-id>',
   '                 the git credential helper a push runs: get prints the run\'s GitHub App token',
   '                 only for https://github.com and the one repository it was minted for, and',
-  '                 nothing otherwise. store and erase keep nothing. Refused inside a bot run',
+  '                 nothing otherwise. store and erase keep nothing. The state root and identity',
+  '                 come only from SKILLED_BOTS_STATE_ROOT and SKILLED_BOTS_IDENTITY. Refused inside a bot run',
   '  status [--json] [--rebuild] [--all] [--unregister <owner/name>]',
   '                 show every installed bot, its last run and delivery, and open',
   '                 needs-you items, from the status index; --rebuild rebuilds the',
@@ -3096,7 +3097,9 @@ function normalizeSecretValue(name, bytes) {
 
 // The helper git runs for a push. git reads an empty answer as "no credential here", so a refusal
 // prints nothing on stdout, names its cause on stderr, and exits 0 as the protocol expects. A bot's
-// own child is refused outright: the token is for the push bots makes after the child ends.
+// own child is refused outright: the token is for the push bots makes after the child ends. The
+// state root and identity come only from the runner's pins, never from the checkout's config, which
+// a bot can edit in its own worktree.
 async function gitCredentialVerb(parsed) {
   if (isBotChild(process.env)) {
     process.stderr.write('bots: child-read-refused: git-credential answers no request inside a bot run\n');
@@ -3105,8 +3108,8 @@ async function gitCredentialVerb(parsed) {
   const input = require('node:fs').readFileSync(0, 'utf8');
   if (parsed.args[0] !== 'get') return 0;
   registerLoader();
-  const [context, helper] = await Promise.all([runtimeModule('run-context'), runtimeModule('git-credential')]);
-  const resolved = context.resolveBotContext({ checkoutRoot: checkoutRootFrom(parsed.options.repo), skilledTree: DEFAULT_SKILLED_TREE, env: process.env });
+  const helper = await runtimeModule('git-credential');
+  const resolved = helper.pinnedHelperContext(process.env);
   const answer = resolved.ok
     ? helper.answerCredentialRequest({
       request: helper.parseCredentialRequest(input),

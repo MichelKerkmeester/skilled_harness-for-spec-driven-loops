@@ -24,8 +24,12 @@ export interface FakeRequest {
   path: string;
   authorization: string | null;
   body: unknown;
+  /** The decoded JWT header of an App-authenticated request, after the signature checked out. */
+  header: Record<string, unknown> | null;
   /** The decoded JWT claims of an App-authenticated request, after the signature checked out. */
   claims: Record<string, unknown> | null;
+  /** Why the fake refused the request's JWT, or null when it did not. */
+  refusal: string | null;
 }
 
 /** A token the fake handed out, and what it was scoped to. */
@@ -45,6 +49,12 @@ export interface FakeGithubOptions {
   now?: () => Date;
   /** How long an issued token lives. GitHub's is one hour. */
   tokenTtlMs?: number;
+  /** The account the installation belongs to, which prefixes each granted repository's full name. */
+  account?: string;
+  /** What the token response reports as granted, in place of the request, to play a wider grant. */
+  grant?: { permissions?: Record<string, string>; fullNames?: string[] };
+  /** Answer the token request with a 307 to this base, to play a redirect. */
+  redirectTokenTo?: string;
 }
 
 /** A running fake, its base URL and what it saw. */
@@ -101,16 +111,19 @@ function checkJwt(
   authorization: string | null,
   options: FakeGithubOptions,
   nowSeconds: number,
-): { claims: Record<string, unknown> } | { refusal: string } {
+): { header: Record<string, unknown>; claims: Record<string, unknown> } | { refusal: string } {
   const match = /^Bearer ([^.]+)\.([^.]+)\.([^.]+)$/.exec(authorization ?? '');
   if (match === null) return { refusal: 'no bearer JWT' };
   const [, header, payload, signature] = match;
   const signed = verify('sha256', Buffer.from(`${header}.${payload}`), createPublicKey(options.publicKey), Buffer.from(signature, 'base64url'));
   if (!signed) return { refusal: 'signature' };
+  const decoded = JSON.parse(Buffer.from(header, 'base64url').toString('utf8')) as Record<string, unknown>;
+  if (decoded.alg !== 'RS256') return { refusal: 'algorithm' };
   const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<string, unknown>;
   if (String(claims.iss) !== String(options.appId)) return { refusal: 'issuer' };
+  if (typeof claims.iat !== 'number' || claims.iat > nowSeconds) return { refusal: 'issued-in-future' };
   if (typeof claims.exp !== 'number' || claims.exp <= nowSeconds || claims.exp - nowSeconds > JWT_MAX_SECONDS) return { refusal: 'expiry' };
-  return { claims };
+  return { header: decoded, claims };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -140,13 +153,21 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
       const path = new URL(request.url ?? '/', 'http://fake').pathname;
       const authorization = typeof request.headers.authorization === 'string' ? request.headers.authorization : null;
       const body = await readBody(request);
-      const entry: FakeRequest = { method: request.method ?? '', path, authorization, body, claims: null };
+      const entry: FakeRequest = { method: request.method ?? '', path, authorization, body, header: null, claims: null, refusal: null };
       requests.push(entry);
 
       const tokenRoute = /^\/app\/installations\/(\d+)\/access_tokens$/.exec(path);
+      if (request.method === 'POST' && tokenRoute !== null && options.redirectTokenTo !== undefined) {
+        response.writeHead(307, { Location: `${options.redirectTokenTo}${path}` });
+        return response.end();
+      }
       if (request.method === 'POST' && tokenRoute !== null) {
         const checked = checkJwt(authorization, options, Math.floor(now().getTime() / 1000));
-        if ('refusal' in checked) return send(response, 401, { message: 'A JSON web token could not be decoded' });
+        if ('refusal' in checked) {
+          entry.refusal = checked.refusal;
+          return send(response, 401, { message: 'A JSON web token could not be decoded' });
+        }
+        entry.header = checked.header;
         entry.claims = checked.claims;
         if (Number(tokenRoute[1]) !== options.installationId) return send(response, 404, { message: 'Not Found' });
         const repositories = (body as { repositories?: unknown } | null)?.repositories;
@@ -159,11 +180,14 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
           repositories: [...repositories] as string[],
         };
         tokens.push(issued);
+        const account = options.account ?? 'acme';
+        const fullNames = options.grant?.fullNames ?? issued.repositories.map((name) => `${account}/${name}`);
         return send(response, 201, {
           token: issued.token,
           expires_at: issued.expiresAt,
-          permissions: (body as { permissions?: unknown }).permissions ?? {},
+          permissions: options.grant?.permissions ?? (body as { permissions?: unknown }).permissions ?? {},
           repository_selection: 'selected',
+          repositories: fullNames.map((fullName) => ({ name: fullName.split('/')[1], full_name: fullName })),
         });
       }
 

@@ -47,6 +47,7 @@
       ".skilled/skills/system-skilled-bots/runtime/lib/github-app.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/git-credential.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/runtime/tests/github-app.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/support/fake-github.ts",
@@ -107,6 +108,12 @@
         "name": "repo-config.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
         "source": "derived"
       },
       {
@@ -192,17 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern Short",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Bots has no way to hold a push credential",
     "created_at": "2026-12-12T19:16:25Z",
-    "last_save_at": "2026-12-12T22:30:28.500Z",
+    "last_save_at": "2026-12-12T23:25:28.424Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,13 +214,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5deebd8458b849d3b7ab856204ee1167a8a19d263323b19d567f3472aaa74ef5",
+    "source_fingerprint": "sha256:e21ad07f6aeed884b4b466fbdbb49e3f32e314af47cbdf7273eca37534cb384c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6b781a994f12eb183cb50556248f43679628d5ace7c51cf9cf458892bf58efd3",
       "plan.md": "d83bc623453b0417e4a01b5f144c7f9a956fd9e694e6ab3d6a085d8e7152c17d",
-      "tasks.md": "ae33214474e9137b3a465612e7ee54b3e0c5f2898eb26628139e959f9fb2e0ef",
-      "implementation-summary.md": "93ae53cca4acfd5baa4f42e3e68fd326b0a4e3431479201b32d92d45535eed59"
+      "tasks.md": "cf3fa909d8369abce5576a920856769b7296427240c3fd9f6a07c858bf7c2cde",
+      "implementation-summary.md": "b402c2aa0b0a1a11c047f43fd3f8a28bab225aaf4576d251f9e8fba73c57c0b8"
     },
     "last_active_at": null
   }

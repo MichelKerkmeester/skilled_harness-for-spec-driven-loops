@@ -82,5 +82,6 @@ and findings belong here.
 |------|------|
 | Repository name in the token body | GitHub's token endpoint takes repository names inside the installation's account, so `acme/widgets` is posted as `repositories: ["widgets"]` |
 | Run-end cleanup | The spec bars a runner change here, so the token file is removed by `withRunToken`'s `finally`. The push step wires it into the run |
+| Review fixes | The review raised one P1 and eight P2s, all fixed. The fixes add one runner line (a token sweep at run start) at the coordinator's request, past the spec's no-runner-change line. The helper now reads only the pinned environment, refuses a token inside the re-mint margin and the mint checks the granted scope |
 | Baseline overlap | The baseline run was started before the first edit but was still running while the first library edits landed. The new test file was not in its collection, and the edits were additive |
 <!-- /ANCHOR:log -->

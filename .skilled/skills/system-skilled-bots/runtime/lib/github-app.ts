@@ -14,9 +14,16 @@
 // The file is also the cache: a second ask inside one run reuses the token
 // until five minutes before it expires, then mints a fresh one. Every
 // failure removes the file, so a refused mint leaves nothing behind.
+//
+// A token file must not outlive its run, and a `finally` cannot promise that:
+// a signal, a kill, an out-of-memory stop or a reboot all skip it. So each
+// file records the pid that holds it, a hold removes its file on SIGTERM,
+// SIGINT and SIGHUP before the signal is raised again, and every mint and
+// every run start sweeps the folder for files that are past expiry or whose
+// holder is gone, together with any temp file a crashed write left behind.
 
 import { createPrivateKey, sign } from 'node:crypto';
-import { lstatSync, readFileSync, rmSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { IDENTITY_PATTERN } from './repo-config.js';
@@ -52,6 +59,8 @@ export interface RunToken extends InstallationToken {
   /** The `owner/name` the token is scoped to, the only repository the helper answers for. */
   repository: string;
   host: typeof GITHUB_HOST;
+  /** The process that holds the token, so a sweep can tell a live holder from a dead one. */
+  pid: number;
 }
 
 /** The slice of a fetch response a mint reads. */
@@ -63,7 +72,7 @@ export interface FetchResponseLike {
 /** The slice of fetch a mint calls, so a test can count or fail requests. */
 export type FetchLike = (
   url: string,
-  init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal },
+  init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal; redirect: 'error' },
 ) => Promise<FetchResponseLike>;
 
 /** Everything one mint needs. */
@@ -109,12 +118,31 @@ export const MINT_TIMEOUT_MS = 10_000;
 /** The least a push and a pull request need, and nothing more. */
 export const TOKEN_PERMISSIONS = Object.freeze({ contents: 'write', pull_requests: 'write' });
 
+/**
+ * The permissions GitHub grants every App token whatever it asked for. A granted set may carry
+ * these beside the requested ones and nothing else.
+ */
+export const IMPLICIT_PERMISSIONS: Readonly<Record<string, string>> = Object.freeze({ metadata: 'read' });
+
 /** The folder under an identity's state that holds the run token files. */
 export const RUN_TOKEN_FOLDER = 'git-tokens';
+
+/** The signals a hold removes its token file on before letting the signal end the process. */
+export const TOKEN_SIGNALS: readonly NodeJS.Signals[] = ['SIGTERM', 'SIGINT', 'SIGHUP'];
 
 // A token is written into the credential protocol's key=value lines, so a value with a space,
 // a line break or a control character could forge another line.
 const TOKEN_PATTERN = /^[\x21-\x7e]+$/;
+
+// The temp name writeStateFile gives a token file while it writes it: `<run-id>.json.<pid>.<hex>.tmp`.
+const TEMP_FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*\.json\.(\d+)\.[0-9a-f]+\.tmp$/;
+
+// How many withRunToken calls of this process hold each token file, so one that ends early never
+// removes a file another still works with.
+const holders = new Map<string, number>();
+
+// The mint in flight for each token file, so a second ask of one run waits for it.
+const mints = new Map<string, Promise<Result<RunToken>>>();
 
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
@@ -143,14 +171,51 @@ function parsePrivateKey(value: string): Result<KeyObject> {
 }
 
 function errorCode(error: unknown): string {
-  const cause = (error as { cause?: { code?: unknown } } | null)?.cause;
+  const cause = (error as { cause?: { code?: unknown; message?: unknown } } | null)?.cause;
   if (typeof cause?.code === 'string') return cause.code;
+  if (typeof cause?.message === 'string') return cause.message;
   if (error instanceof Error && error.name === 'TimeoutError') return 'timeout';
   return error instanceof Error ? error.message : String(error);
 }
 
 function isTimeIso(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// A pid that answers signal 0 is alive. EPERM means it lives under another user, which is alive too.
+function pidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error: unknown) {
+    return (error as NodeJS.ErrnoException | null)?.code === 'EPERM';
+  }
+}
+
+// GitHub honours the request body, but a token is only used once the response itself shows it
+// reaches the one repository and no permission beyond the asked ones.
+function scopeProblem(body: Record<string, unknown>, repository: string): string | null {
+  if (body.repository_selection !== 'selected') return 'token scope: not limited to selected repositories';
+  const repositories = body.repositories;
+  const only = Array.isArray(repositories) && repositories.length === 1 ? (repositories[0] as { full_name?: unknown } | null) : null;
+  if (typeof only?.full_name !== 'string' || only.full_name.toLowerCase() !== repository.toLowerCase()) {
+    return `token scope: not exactly ${repository}`;
+  }
+  const granted = body.permissions;
+  if (!isPlainObject(granted)) return 'token scope: no permissions reported';
+  const requested: Record<string, string> = TOKEN_PERMISSIONS;
+  for (const [name, level] of Object.entries(requested)) {
+    if (granted[name] !== level) return `token scope: ${name} is not ${level}`;
+  }
+  for (const [name, level] of Object.entries(granted)) {
+    if (name in requested) continue;
+    if (IMPLICIT_PERMISSIONS[name] !== level) return `token scope: ${name} was granted beyond the request`;
+  }
+  return null;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -202,6 +267,8 @@ export async function mintInstallationToken(input: MintInput): Promise<Result<In
       },
       body: JSON.stringify({ repositories: [name], permissions: TOKEN_PERMISSIONS }),
       signal: AbortSignal.timeout(MINT_TIMEOUT_MS),
+      // The token endpoint never redirects, so a redirect is refused rather than followed with the JWT.
+      redirect: 'error',
     });
   } catch (error: unknown) {
     return refuse('github-auth-failed', `network: ${errorCode(error)}`);
@@ -216,10 +283,13 @@ export async function mintInstallationToken(input: MintInput): Promise<Result<In
   } catch {
     return refuse('github-auth-failed', 'the token response is not JSON');
   }
-  const { token, expires_at: expiresAt } = (body ?? {}) as { token?: unknown; expires_at?: unknown };
+  if (!isPlainObject(body)) return refuse('github-auth-failed', 'the token response is not an object');
+  const { token, expires_at: expiresAt } = body;
   if (typeof token !== 'string' || !TOKEN_PATTERN.test(token) || !isTimeIso(expiresAt)) {
     return refuse('github-auth-failed', 'the token response carries no usable token and expiry');
   }
+  const problem = scopeProblem(body, input.repository);
+  if (problem !== null) return refuse('github-auth-failed', problem);
   return { ok: true, value: { token, expiresAt } };
 }
 
@@ -266,7 +336,9 @@ export function readRunToken(stateRoot: string, identity: string, runId: string)
     && record.host === GITHUB_HOST
     && typeof record.token === 'string'
     && TOKEN_PATTERN.test(record.token)
-    && isTimeIso(record.expiresAt);
+    && isTimeIso(record.expiresAt)
+    && Number.isInteger(record.pid)
+    && Number(record.pid) > 0;
   if (!shaped) return { ok: false, reason: 'run-token-unreadable', detail: 'the token file does not have the run token shape' };
   return { ok: true, value: record as RunToken };
 }
@@ -275,6 +347,59 @@ export function readRunToken(stateRoot: string, identity: string, runId: string)
 export function removeRunToken(stateRoot: string, identity: string, runId: string): void {
   if (!isSafeSegment(runId)) return;
   rmSync(runTokenFile(stateRoot, identity, runId), { force: true });
+}
+
+/**
+ * Remove every token file of one identity that no live run can still use: one past its expiry,
+ * one that does not read as a run token, one whose holder process is gone, one this process
+ * wrote but no longer holds, and every temp file a crashed write left. A file another live
+ * process holds stays. Never throws, so a sweep can never stop a mint or a run.
+ *
+ * @param options.keep - A run id whose file stays, the run a mint is about to reuse or replace.
+ * @returns The names removed.
+ */
+export function sweepRunTokens(
+  stateRoot: string,
+  identity: string,
+  options: { now?: Date; keep?: string } = {},
+): string[] {
+  const now = (options.now ?? new Date()).getTime();
+  const folder = join(identityStatePaths(stateRoot, identity).base, RUN_TOKEN_FOLDER);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return [];
+  }
+  const removed: string[] = [];
+  const drop = (name: string): void => {
+    try {
+      rmSync(join(folder, name), { force: true });
+      removed.push(name);
+    } catch {
+      // A file that cannot be removed now is tried again by the next sweep.
+    }
+  };
+  for (const name of names) {
+    const temp = TEMP_FILE_PATTERN.exec(name);
+    if (temp !== null) {
+      // writeStateFile is synchronous, so this process has no write in flight while it sweeps.
+      const pid = Number(temp[1]);
+      if (pid === process.pid || !pidAlive(pid)) drop(name);
+      continue;
+    }
+    if (!name.endsWith('.json')) continue;
+    const runId = name.slice(0, -'.json'.length);
+    if (runId === options.keep || holders.has(join(folder, name))) continue;
+    const record = readRunToken(stateRoot, identity, runId);
+    if (!record.ok || Date.parse(record.value.expiresAt) <= now) {
+      drop(name);
+      continue;
+    }
+    const { pid } = record.value;
+    if (pid === process.pid || !pidAlive(pid)) drop(name);
+  }
+  return removed;
 }
 
 /**
@@ -288,10 +413,24 @@ export async function ensureRunToken(input: RunTokenInput): Promise<Result<RunTo
   const now = input.now ?? new Date();
   // Named first, so an unsafe run id throws before any request is made.
   const file = runTokenFile(input.stateRoot, input.identity, input.runId);
+  sweepRunTokens(input.stateRoot, input.identity, { now, keep: input.runId });
   const cached = readRunToken(input.stateRoot, input.identity, input.runId);
   if (cached.ok && cached.value.repository === input.repository && Date.parse(cached.value.expiresAt) - now.getTime() > REMINT_MARGIN_MS) {
     return cached;
   }
+  // Two holds of one run that start together share one mint rather than racing two tokens.
+  const pending = mints.get(file);
+  if (pending !== undefined) return pending;
+  const minting = mintRunToken(input, file, now);
+  mints.set(file, minting);
+  try {
+    return await minting;
+  } finally {
+    mints.delete(file);
+  }
+}
+
+async function mintRunToken(input: RunTokenInput, file: string, now: Date): Promise<Result<RunToken>> {
   const minted = await mintFromVault(input, now);
   if (!minted.ok) {
     removeRunToken(input.stateRoot, input.identity, input.runId);
@@ -304,6 +443,7 @@ export async function ensureRunToken(input: RunTokenInput): Promise<Result<RunTo
     host: GITHUB_HOST,
     token: minted.value.token,
     expiresAt: minted.value.expiresAt,
+    pid: process.pid,
   };
   writeStateFile(file, record);
   return { ok: true, value: record };
@@ -326,16 +466,58 @@ async function mintFromVault(input: RunTokenInput, now: Date): Promise<Result<In
 
 /**
  * Hold a token for the length of one piece of run work, and remove its file when the work ends,
- * whether it returned or threw.
+ * whether it returned or threw. Holds of one run in this process are counted, so the file goes
+ * when the last of them ends. While a hold lasts, SIGTERM, SIGINT and SIGHUP remove the file
+ * first, and the signal is raised again once no other listener of the process is left to act on it.
+ *
+ * The token is minted once per hold. Work that may outlive the five-minute margin before expiry
+ * calls ensureRunToken again before each git command, because the credential helper serves no
+ * token inside that margin.
  *
  * @returns The work's value, or the mint refusal when no token could be had and the work never ran.
+ * @throws Error `run-id-invalid` when the run id could escape its folder, and whatever the work throws.
  */
 export async function withRunToken<T>(input: RunTokenInput, work: (token: RunToken) => Promise<T>): Promise<Result<T>> {
-  const held = await ensureRunToken(input);
-  if (!held.ok) return held;
+  const file = runTokenFile(input.stateRoot, input.identity, input.runId);
+  holders.set(file, (holders.get(file) ?? 0) + 1);
+  const listeners = new Map<NodeJS.Signals, () => void>();
+  const detach = (): void => {
+    for (const [signal, listener] of listeners) process.removeListener(signal, listener);
+    listeners.clear();
+  };
+  for (const signal of TOKEN_SIGNALS) {
+    const listener = (): void => {
+      detach();
+      rmSync(file, { force: true });
+      if (process.listenerCount(signal) === 0) process.kill(process.pid, signal);
+    };
+    listeners.set(signal, listener);
+    process.on(signal, listener);
+  }
+  const release = (): void => {
+    detach();
+    const left = (holders.get(file) ?? 1) - 1;
+    if (left > 0) {
+      holders.set(file, left);
+      return;
+    }
+    holders.delete(file);
+    rmSync(file, { force: true });
+  };
+  let held: Result<RunToken>;
+  try {
+    held = await ensureRunToken(input);
+  } catch (error: unknown) {
+    release();
+    throw error;
+  }
+  if (!held.ok) {
+    release();
+    return held;
+  }
   try {
     return { ok: true, value: await work(held.value) };
   } finally {
-    removeRunToken(input.stateRoot, input.identity, input.runId);
+    release();
   }
 }

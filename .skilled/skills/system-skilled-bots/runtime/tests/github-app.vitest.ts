@@ -2,21 +2,22 @@
 // MODULE: GitHub App Token Tests
 // ───────────────────────────────────────────────────────────────────
 //
-// Minting, the per-run cache, the named refusals, the credential helper and
-// the github config block, all against a loopback fake of the GitHub API and
-// a key pair generated for this file. No real App, key or token is used, and
-// git runs with a temp HOME, no system config and its helper list reset, so
-// no credential the host keeps is ever consulted.
+// Minting, the granted scope, the per-run cache and its sweep, the named
+// refusals, the credential helper and the github config block, all against a
+// loopback fake of the GitHub API and a key pair generated for this file. No
+// real App, key or token is used, and git runs with a temp HOME, no system
+// config and its helper list reset, so no credential the host keeps is ever
+// consulted.
 
-import { spawnSync } from 'node:child_process';
-import { createPrivateKey } from 'node:crypto';
+import { spawn, spawnSync } from 'node:child_process';
+import { createPrivateKey, sign } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { answerCredentialRequest, parseCredentialRequest } from '../lib/git-credential.js';
+import { answerCredentialRequest, parseCredentialRequest, pinnedHelperContext } from '../lib/git-credential.js';
 import {
   ensureRunToken,
   mintInstallationToken,
@@ -26,13 +27,14 @@ import {
   withRunToken,
 } from '../lib/github-app.js';
 import { DEFAULT_GITHUB_API_BASE, DEFAULT_GITHUB_KEY_SECRET_NAME, parseRepoConfig } from '../lib/repo-config.js';
+import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
-import { BOTS_CLI } from './runner-support.js';
-import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
+import { BOTS_CLI, botWorld, IDENTITY as WORLD_IDENTITY } from './runner-support.js';
+import { cleanupTemp, isolatedEnv, tempDir, tempRepo, writeConfig } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 
 import type { GithubConfig } from '../lib/repo-config.js';
-import type { FakeGithub, TestKeyPair } from './support/fake-github.js';
+import type { FakeGithub, FakeGithubOptions, TestKeyPair } from './support/fake-github.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. FIXTURES
@@ -43,6 +45,7 @@ const APP_ID = 4242;
 const INSTALLATION_ID = 77;
 const RUN_ID = 'run-20261212-a';
 const START = new Date('2026-12-12T10:00:00.000Z');
+const RUNTIME = resolve(import.meta.dirname, '..');
 
 /** The vault options that keep every read and write on the file store. */
 const FILE_VAULT = { env: {}, platform: 'linux' as const };
@@ -63,12 +66,12 @@ function clock(start: Date = START): { now: () => Date; advance: (ms: number) =>
   return { now: () => new Date(at), advance: (ms) => { at += ms; } };
 }
 
-async function fake(options: { publicKey?: string; now?: () => Date } = {}): Promise<FakeGithub> {
+async function fake(options: Partial<FakeGithubOptions> = {}): Promise<FakeGithub> {
   const started = await startFakeGithub({
     appId: APP_ID,
     installationId: INSTALLATION_ID,
+    ...options,
     publicKey: options.publicKey ?? KEYS.publicKey,
-    now: options.now,
   });
   fakes.push(started);
   return started;
@@ -97,15 +100,6 @@ async function closedPort(): Promise<number> {
   return port;
 }
 
-/** Write a run token file by hand, for the helper cases that need a shape no mint produces. */
-function writeTokenFile(stateRoot: string, record: Record<string, unknown>, mode = 0o600): string {
-  const file = runTokenFile(stateRoot, IDENTITY, RUN_ID);
-  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-  writeFileSync(file, JSON.stringify(record), { mode });
-  chmodSync(file, mode);
-  return file;
-}
-
 const TOKEN_RECORD = {
   schemaVersion: 1,
   runId: RUN_ID,
@@ -113,7 +107,23 @@ const TOKEN_RECORD = {
   host: 'github.com',
   token: 'ghs_fixture',
   expiresAt: '2026-12-12T11:00:00.000Z',
+  pid: process.pid,
 };
+
+/** Write a run token file by hand, for the cases that need a shape or a holder no mint produces. */
+function writeTokenFile(stateRoot: string, record: Record<string, unknown>, mode = 0o600, identity = IDENTITY): string {
+  const file = runTokenFile(stateRoot, identity, String(record.runId));
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  writeFileSync(file, JSON.stringify(record), { mode });
+  chmodSync(file, mode);
+  return file;
+}
+
+/** The pid of a process that has already exited. */
+function deadPid(): number {
+  const gone = spawnSync(process.execPath, ['-e', '']);
+  return Number(gone.pid);
+}
 
 /** Every file under a folder, recursively. */
 function filesUnder(root: string): string[] {
@@ -167,6 +177,26 @@ describe('fake GitHub API', () => {
     expect((await fetch(`${api.apiBase}/repos/acme/widgets/git/ref/heads/main`, { headers: auth })).status).toBe(200);
     expect((await fetch(`${api.apiBase}/repos/acme/other/git/ref/heads/main`, { headers: auth })).status).toBe(404);
   });
+
+  it('refuses a JWT whose header is not RS256 or whose issue time lies ahead', async () => {
+    const api = await fake();
+    const key = createPrivateKey(KEYS.privateKey);
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const part = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const header = part({ alg: 'HS256', typ: 'JWT' });
+    const payload = part({ iat: nowSeconds - 60, exp: nowSeconds + 300, iss: APP_ID });
+    const forged = `${header}.${payload}.${sign('sha256', Buffer.from(`${header}.${payload}`), key).toString('base64url')}`;
+    const ahead = signAppJwt(APP_ID, key, new Date(Date.now() + 5 * 60_000));
+    for (const jwt of [forged, ahead]) {
+      const answer = await fetch(`${api.apiBase}/app/installations/${INSTALLATION_ID}/access_tokens`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}` },
+        body: JSON.stringify({ repositories: ['widgets'] }),
+      });
+      expect(answer.status).toBe(401);
+    }
+    expect(api.requests.map((entry) => entry.refusal)).toEqual(['algorithm', 'issued-in-future']);
+  });
 });
 
 describe('minting', () => {
@@ -180,6 +210,7 @@ describe('minting', () => {
     expect(api.requests).toHaveLength(1);
     const [sent] = api.requests;
     expect(sent.path).toBe(`/app/installations/${INSTALLATION_ID}/access_tokens`);
+    expect(sent.header).toEqual({ alg: 'RS256', typ: 'JWT' });
     expect(sent.claims?.iss).toBe(APP_ID);
     const nowSeconds = Math.floor(Date.now() / 1000);
     expect(Number(sent.claims?.exp) - nowSeconds).toBeLessThanOrEqual(600);
@@ -247,6 +278,89 @@ describe('minting', () => {
     expect(held.ok ? '' : held.detail).toMatch(/^network: /);
     expect(existsSync(runTokenFile(stateRoot, IDENTITY, RUN_ID))).toBe(false);
   });
+
+  it('refuses a token whose granted repository or permissions differ from the request, and keeps no file', async () => {
+    const cases: Array<Partial<FakeGithubOptions>> = [
+      { account: 'other' },
+      { grant: { fullNames: ['acme/widgets', 'acme/other'] } },
+      { grant: { permissions: { contents: 'write', pull_requests: 'write', administration: 'write' } } },
+      { grant: { permissions: { contents: 'read', pull_requests: 'write' } } },
+    ];
+    for (const options of cases) {
+      const api = await fake(options);
+      const stateRoot = stateWithKey();
+      const held = await ensureRunToken({ stateRoot, identity: IDENTITY, runId: RUN_ID, repository: IDENTITY, github: github(api.apiBase), ...FILE_VAULT });
+      expect(held, JSON.stringify(options)).toMatchObject({ ok: false, reason: 'github-auth-failed' });
+      expect(held.ok ? '' : held.detail).toMatch(/scope/);
+      expect(api.tokens).toHaveLength(1);
+      expect(existsSync(runTokenFile(stateRoot, IDENTITY, RUN_ID))).toBe(false);
+    }
+  });
+
+  it('refuses a redirect on the token request and never follows it', async () => {
+    const target = await fake();
+    const api = await fake({ redirectTokenTo: target.apiBase });
+    const minted = await mintInstallationToken({ github: github(api.apiBase), privateKey: KEYS.privateKey, repository: IDENTITY });
+    expect(minted).toMatchObject({ ok: false, reason: 'github-auth-failed' });
+    expect(api.requests).toHaveLength(1);
+    expect(target.requests).toHaveLength(0);
+  });
+});
+
+describe('token sweep', () => {
+  it('removes expired, dead-holder and leftover temp token files at a mint, and keeps a live run', async () => {
+    const api = await fake({ now: () => START });
+    const stateRoot = stateWithKey();
+    const dead = deadPid();
+    const expired = writeTokenFile(stateRoot, { ...TOKEN_RECORD, runId: 'run-expired', expiresAt: '2026-12-12T09:59:00.000Z', pid: process.ppid });
+    const orphan = writeTokenFile(stateRoot, { ...TOKEN_RECORD, runId: 'run-dead', pid: dead });
+    const temp = `${orphan}.${dead}.a1b2c3d4e5f6.tmp`;
+    writeFileSync(temp, JSON.stringify(TOKEN_RECORD), { mode: 0o600 });
+    const live = writeTokenFile(stateRoot, { ...TOKEN_RECORD, runId: 'run-live', pid: process.ppid });
+
+    const held = await ensureRunToken({ stateRoot, identity: IDENTITY, runId: RUN_ID, repository: IDENTITY, github: github(api.apiBase), ...FILE_VAULT, now: START });
+    expect(held.ok).toBe(true);
+    expect([expired, orphan, temp].filter((file) => existsSync(file))).toEqual([]);
+    expect(existsSync(live)).toBe(true);
+    expect(existsSync(runTokenFile(stateRoot, IDENTITY, RUN_ID))).toBe(true);
+  });
+
+  it('removes a dead run token file when a run starts, even one refused before dispatch', async () => {
+    const world = botWorld();
+    const orphan = writeTokenFile(world.stateRoot, { ...TOKEN_RECORD, runId: 'run-dead', repository: WORLD_IDENTITY, pid: deadPid() }, 0o600, WORLD_IDENTITY);
+    const outcome = await runBot(world.input('no-such-bot'));
+    expect(outcome.kind).toBe('refused');
+    expect(existsSync(orphan)).toBe(false);
+  });
+
+  it('removes the token file when the process holding it is sent SIGTERM, then dies by that signal', async () => {
+    const api = await fake();
+    const stateRoot = stateWithKey();
+    const script = join(tempDir('bots-gh-script-'), 'hold.mjs');
+    writeFileSync(script, [
+      `import { withRunToken } from ${JSON.stringify(join(RUNTIME, 'lib', 'github-app.ts'))};`,
+      'const [stateRoot, apiBase] = process.argv.slice(2);',
+      `const github = { appId: ${APP_ID}, installationId: ${INSTALLATION_ID}, keySecret: ${JSON.stringify(DEFAULT_GITHUB_KEY_SECRET_NAME)}, apiBase };`,
+      `await withRunToken({ stateRoot, identity: ${JSON.stringify(IDENTITY)}, runId: ${JSON.stringify(RUN_ID)}, repository: ${JSON.stringify(IDENTITY)}, github, env: {}, platform: 'linux' }, async () => {`,
+      "  process.stdout.write('ready\\n');",
+      '  await new Promise(() => setInterval(() => {}, 1000));',
+      '});',
+      '',
+    ].join('\n'));
+    const child = spawn(process.execPath, ['--import', 'tsx', script, stateRoot, api.apiBase], { cwd: RUNTIME });
+    let err = '';
+    child.stderr.on('data', (chunk) => { err += String(chunk); });
+    await new Promise<void>((settle, fail) => {
+      child.stdout.on('data', (chunk) => { if (String(chunk).includes('ready')) settle(); });
+      child.on('close', () => fail(new Error(`holder ended early: ${err}`)));
+    });
+    const file = runTokenFile(stateRoot, IDENTITY, RUN_ID);
+    expect(existsSync(file)).toBe(true);
+    const ended = new Promise<NodeJS.Signals | null>((settle) => child.on('close', (_code, signal) => settle(signal)));
+    child.kill('SIGTERM');
+    expect(await ended).toBe('SIGTERM');
+    expect(existsSync(file)).toBe(false);
+  }, 60_000);
 });
 
 describe('credential helper', () => {
@@ -261,17 +375,24 @@ describe('credential helper', () => {
     const expected = { ok: true, value: `username=x-access-token\npassword=${TOKEN_RECORD.token}\n` };
     expect(answer(stateRoot, request('acme/widgets.git'))).toEqual(expected);
     expect(answer(stateRoot, request('/Acme/Widgets'))).toEqual(expected);
+    expect(answer(stateRoot, request('acme/widgets.git', 'GitHub.COM'))).toEqual(expected);
     expect(answer(stateRoot, request('acme/other.git'))).toMatchObject({ ok: false, reason: 'credential-repository-refused' });
-    expect(answer(stateRoot, request('acme/widgets.git', 'gitlab.com'))).toMatchObject({ ok: false, reason: 'credential-host-refused' });
+    expect(answer(stateRoot, request('acme/widgets/../other'))).toMatchObject({ ok: false, reason: 'credential-repository-refused' });
+    for (const host of ['gitlab.com', 'github.com.evil.com', 'evilgithub.com', 'github.com:443']) {
+      expect(answer(stateRoot, request('acme/widgets.git', host)), host).toMatchObject({ ok: false, reason: 'credential-host-refused' });
+    }
     expect(answer(stateRoot, request('acme/widgets.git', 'github.com', 'http'))).toMatchObject({ ok: false, reason: 'credential-host-refused' });
     expect(answer(stateRoot, request(undefined))).toMatchObject({ ok: false, reason: 'credential-path-missing' });
   });
 
-  it('serves no token that is expired, missing, readable by others or malformed', () => {
+  it('serves no token that is expiring, expired, missing, readable by others or malformed', () => {
     const stateRoot = tempDir('bots-gh-state-');
     expect(answer(stateRoot, request('acme/widgets'))).toMatchObject({ ok: false, reason: 'run-token-missing' });
     writeTokenFile(stateRoot, TOKEN_RECORD);
-    expect(answer(stateRoot, request('acme/widgets'), new Date(TOKEN_RECORD.expiresAt))).toMatchObject({ ok: false, reason: 'run-token-expired' });
+    const expiry = Date.parse(TOKEN_RECORD.expiresAt);
+    expect(answer(stateRoot, request('acme/widgets'), new Date(expiry - REMINT_MARGIN_MS - 1000)).ok).toBe(true);
+    expect(answer(stateRoot, request('acme/widgets'), new Date(expiry - REMINT_MARGIN_MS + 1000))).toMatchObject({ ok: false, reason: 'run-token-expiring' });
+    expect(answer(stateRoot, request('acme/widgets'), new Date(expiry))).toMatchObject({ ok: false, reason: 'run-token-expired' });
     writeTokenFile(stateRoot, TOKEN_RECORD, 0o644);
     expect(answer(stateRoot, request('acme/widgets'))).toMatchObject({ ok: false, reason: 'run-token-unsafe' });
     writeTokenFile(stateRoot, { ...TOKEN_RECORD, token: 'two words' });
@@ -303,6 +424,39 @@ describe('credential helper', () => {
     });
     expect(child.status).toBe(2);
     expect(child.stdout).toBe('');
+
+    const session = spawnSync(process.execPath, [BOTS_CLI, 'git-credential', 'get', '--run-id', RUN_ID], {
+      cwd: clone, env: { ...env, AI_SESSION_CHILD: '1' }, input: 'protocol=https\nhost=github.com\npath=acme/widgets.git\n\n', encoding: 'utf8', timeout: 60_000,
+    });
+    expect(session.status).toBe(2);
+    expect(session.stdout).toBe('');
+  }, 120_000);
+
+  it('takes its state root and identity only from the pinned environment, never from the checkout config', async () => {
+    const api = await fake();
+    const stateRoot = stateWithKey();
+    const held = await ensureRunToken({ stateRoot, identity: IDENTITY, runId: RUN_ID, repository: IDENTITY, github: github(api.apiBase), ...FILE_VAULT });
+    expect(held.ok).toBe(true);
+    // A child can edit the config in its worktree. A key the parser refuses must not stop the helper,
+    // and a stateRoot written there must not move it.
+    const clone = tempRepo('https://github.com/acme/widgets.git');
+    writeConfig(clone, { stateRoot: tempDir('bots-gh-other-'), identity: 'acme/other', bogus: true });
+    const ask = (env: NodeJS.ProcessEnv) => spawnSync(process.execPath, [BOTS_CLI, 'git-credential', 'get', '--run-id', RUN_ID], {
+      cwd: clone, env, input: 'protocol=https\nhost=github.com\npath=acme/widgets.git\n\n', encoding: 'utf8', timeout: 60_000,
+    });
+    const pinned = ask(helperEnv(stateRoot));
+    expect(pinned.status).toBe(0);
+    expect(pinned.stdout).toBe(`username=x-access-token\npassword=${api.tokens[0].token}\n`);
+
+    const { SKILLED_BOTS_STATE_ROOT: _root, ...unpinned } = helperEnv(stateRoot);
+    const refused = ask(unpinned);
+    expect(refused.status).toBe(0);
+    expect(refused.stdout).toBe('');
+    expect(refused.stderr).toContain('git-credential-unpinned');
+
+    expect(pinnedHelperContext({ SKILLED_BOTS_STATE_ROOT: stateRoot, SKILLED_BOTS_IDENTITY: IDENTITY })).toEqual({ ok: true, value: { stateRoot, identity: IDENTITY } });
+    expect(pinnedHelperContext({ SKILLED_BOTS_STATE_ROOT: 'relative', SKILLED_BOTS_IDENTITY: IDENTITY })).toMatchObject({ ok: false, reason: 'git-credential-unpinned' });
+    expect(pinnedHelperContext({ SKILLED_BOTS_STATE_ROOT: stateRoot, SKILLED_BOTS_IDENTITY: 'not-an-identity' })).toMatchObject({ ok: false, reason: 'git-credential-unpinned' });
   }, 120_000);
 });
 
@@ -350,6 +504,32 @@ describe('run end', () => {
     expect(done).toEqual({ ok: true, value: IDENTITY });
     expect(existsSync(file)).toBe(false);
   });
+
+  it('keeps the file while an overlapping holder of the same run still works', async () => {
+    const api = await fake();
+    const stateRoot = stateWithKey();
+    const input = { stateRoot, identity: IDENTITY, runId: RUN_ID, repository: IDENTITY, github: github(api.apiBase), ...FILE_VAULT };
+    const file = runTokenFile(stateRoot, IDENTITY, RUN_ID);
+    const gate = () => {
+      let open = () => {};
+      const shut = new Promise<void>((settle) => { open = settle; });
+      return { shut, open: () => open() };
+    };
+    const firstGate = gate();
+    const secondGate = gate();
+    let working = 0;
+    const first = withRunToken(input, async () => { working += 1; await firstGate.shut; });
+    const second = withRunToken(input, async () => { working += 1; await secondGate.shut; return existsSync(file); });
+    await vi.waitFor(() => expect(working).toBe(2));
+
+    firstGate.open();
+    expect(await first).toEqual({ ok: true, value: undefined });
+    expect(existsSync(file)).toBe(true);
+    secondGate.open();
+    expect(await second).toEqual({ ok: true, value: true });
+    expect(existsSync(file)).toBe(false);
+    expect(api.tokens).toHaveLength(1);
+  });
 });
 
 describe('github config block', () => {
@@ -366,8 +546,11 @@ describe('github config block', () => {
   it('refuses a block missing appId or installationId, a plain-http remote API and an unknown key', () => {
     expect(parseRepoConfig({ github: { installationId: INSTALLATION_ID } })).toEqual({ ok: false, reason: 'github.appId-invalid', detail: 'required' });
     expect(parseRepoConfig({ github: { appId: APP_ID } })).toEqual({ ok: false, reason: 'github.installationId-invalid', detail: 'required' });
-    expect(parseRepoConfig({ github: { appId: APP_ID, installationId: INSTALLATION_ID, apiBase: 'http://api.example.com' } }))
-      .toMatchObject({ ok: false, reason: 'github.apiBase-invalid' });
+    for (const apiBase of ['http://api.example.com', 'http://localhost:8080', 'http://127.0.0.1.nip.io']) {
+      expect(parseRepoConfig({ github: { appId: APP_ID, installationId: INSTALLATION_ID, apiBase } }), apiBase)
+        .toMatchObject({ ok: false, reason: 'github.apiBase-invalid' });
+    }
+    expect(parseRepoConfig({ github: { appId: APP_ID, installationId: INSTALLATION_ID, apiBase: 'http://[::1]:8080' } }).ok).toBe(true);
     expect(parseRepoConfig({ github: { appId: APP_ID, installationId: INSTALLATION_ID, apiBase: 'http://127.0.0.1:8080/' } }))
       .toMatchObject({ ok: true, value: { github: { apiBase: 'http://127.0.0.1:8080' } } });
     expect(parseRepoConfig({ github: { appId: APP_ID, installationId: INSTALLATION_ID, token: 'x' } }))

@@ -79,6 +79,7 @@ import {
   WORKING_PLACE_PREFIX,
   workingPlaceLine,
 } from './dispatch.js';
+import { sweepRunTokens } from './github-app.js';
 import { resolveIdentity } from './identity.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
@@ -1159,6 +1160,8 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
     return { kind: 'refused', cause: 'identity-unknown', detail: resolved.reason, runId: null, recordPath: null, itemId: null };
   }
   const context = resolved.value;
+  // A push token left by a run that was killed or lost its host goes before any new run starts.
+  sweepRunTokens(context.stateRoot, context.identity);
   if (!isSafeSegment(input.botId)) {
     return { kind: 'refused', cause: 'definition-missing', detail: 'bot-id-invalid', runId: null, recordPath: null, itemId: null };
   }

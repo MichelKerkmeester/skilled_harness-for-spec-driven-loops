@@ -11,8 +11,22 @@
 //
 // Git sends the repository path only when credential.useHttpPath is set, so
 // a request with no path is refused rather than answered for any repository.
+//
+// Git runs the helper in the bot's worktree, whose bots/config.json the bot
+// itself can edit. So the helper never reads that file: the state root and
+// the identity come only from the environment the runner pins on the git
+// command, which a bot's child cannot change.
+//
+// The helper cannot mint. It refuses a token inside the re-mint margin, so a
+// push that started too late fails by name instead of dying mid-transfer. The
+// caller re-mints with ensureRunToken before each git command.
 
-import { GITHUB_HOST, readRunToken, TOKEN_USERNAME } from './github-app.js';
+import { isAbsolute } from 'node:path';
+
+import { GITHUB_HOST, readRunToken, REMINT_MARGIN_MS, TOKEN_USERNAME } from './github-app.js';
+import { PINNED_IDENTITY_ENV } from './identity.js';
+import { IDENTITY_PATTERN } from './repo-config.js';
+import { PINNED_STATE_ROOT_ENV } from './state-root.js';
 
 import type { Result } from './repo-config.js';
 
@@ -35,6 +49,7 @@ export interface CredentialAnswerInput {
 /** The actions git passes a helper. Only get is answered; store and erase have nothing to keep. */
 export const CREDENTIAL_ACTIONS = ['get', 'store', 'erase'] as const;
 
+
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
 // ───────────────────────────────────────────────────────────────────
@@ -48,6 +63,24 @@ function repositoryOfPath(path: string): string {
 // ───────────────────────────────────────────────────────────────────
 // 3. PARSE & ANSWER
 // ───────────────────────────────────────────────────────────────────
+
+/**
+ * Read the run's state root and identity from the pinned environment only.
+ *
+ * @returns Both values, or `git-credential-unpinned` when either is unset or malformed.
+ */
+export function pinnedHelperContext(env: NodeJS.ProcessEnv): Result<{ stateRoot: string; identity: string }> {
+  const stateRoot = env[PINNED_STATE_ROOT_ENV]?.trim() ?? '';
+  const identity = env[PINNED_IDENTITY_ENV]?.trim() ?? '';
+  if (!isAbsolute(stateRoot) || !IDENTITY_PATTERN.test(identity)) {
+    return {
+      ok: false,
+      reason: 'git-credential-unpinned',
+      detail: `the runner must pin ${PINNED_STATE_ROOT_ENV} to an absolute path and ${PINNED_IDENTITY_ENV} to owner/name`,
+    };
+  }
+  return { ok: true, value: { stateRoot, identity } };
+}
 
 /**
  * Read git's request lines. A line without `=` is skipped, and the first blank line ends the request.
@@ -71,7 +104,7 @@ export function parseCredentialRequest(text: string): CredentialRequest {
  *
  * @returns The lines to print, `username=x-access-token` and the password, or a refusal naming
  *   why nothing is printed: `credential-host-refused`, `credential-path-missing`,
- *   `credential-repository-refused`, `run-token-expired` or a token file refusal.
+ *   `credential-repository-refused`, `run-token-expiring`, `run-token-expired` or a token file refusal.
  */
 export function answerCredentialRequest(input: CredentialAnswerInput): Result<string> {
   const { request } = input;
@@ -86,8 +119,10 @@ export function answerCredentialRequest(input: CredentialAnswerInput): Result<st
   if (repositoryOfPath(request.path) !== held.value.repository.toLowerCase()) {
     return { ok: false, reason: 'credential-repository-refused', detail: `the run token reaches ${held.value.repository} only` };
   }
-  if (Date.parse(held.value.expiresAt) <= (input.now ?? new Date()).getTime()) {
-    return { ok: false, reason: 'run-token-expired', detail: `the token expired at ${held.value.expiresAt}` };
+  const left = Date.parse(held.value.expiresAt) - (input.now ?? new Date()).getTime();
+  if (left <= 0) return { ok: false, reason: 'run-token-expired', detail: `the token expired at ${held.value.expiresAt}` };
+  if (left <= REMINT_MARGIN_MS) {
+    return { ok: false, reason: 'run-token-expiring', detail: `the token expires at ${held.value.expiresAt}; re-mint it before the git command` };
   }
   return { ok: true, value: `username=${TOKEN_USERNAME}\npassword=${held.value.token}\n` };
 }
