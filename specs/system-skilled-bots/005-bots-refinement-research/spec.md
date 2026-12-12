@@ -157,7 +157,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 10 | 010-terminal-polish/ | Terminal app polish: the screen observations O3, O9, O11, O13 to O22 and R24, each verified before it is built | Complete |
 | 11 | 011-open-work-loop/ | A review-and-fix loop over the build: open items found, fixed and closed until a cycle found none | Complete |
 | 12 | 012-tui-style-trials/ | Six design-system styles tried on the real terminal screen, five pictures each, for the operator to pick from | Complete |
-| 13 | 013-claude-dark-theme/ | The chosen style built in: Claude Code's dark theme and Claude's light palette in the sheet, every screenshot retaken | Complete |
+| 13 | 013-claude-dark-theme/ | The chosen style built in: Claude Code's dark theme and Claude's light palette in the sheet, then reopened to match Claude Code 2.1.346's real dark layout, ruled with no boxes, held to `design/DESIGN.md` by a test, every screenshot retaken | Complete |
 | 14 | 014-alignment-remediation/ | The doc and skilled alignment findings on the merged bots work fixed or recorded, with grant, stop, channel link and listener requests routed | Complete |
 | 15 | 015-alignment-residuals/ | The five lane A runtime findings fixed with tests, `bots grants list` routed through a scorer fix, and Rust changes checked by the local alignment battery | Complete |
 

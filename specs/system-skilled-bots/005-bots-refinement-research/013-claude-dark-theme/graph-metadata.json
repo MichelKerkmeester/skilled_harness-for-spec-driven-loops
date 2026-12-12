@@ -14,6 +14,8 @@
       "claude dark theme",
       "claude code dark theme",
       "claude day palette",
+      "claude code dark layout match",
+      "bots tui design md",
       "claude dark theme plan",
       "claude code dark theme plan",
       "claude dark theme tasks",
@@ -27,12 +29,12 @@
       "code",
       "day",
       "palette",
-      "plan",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "implementation",
-      "summary"
+      "layout",
+      "match",
+      "bots",
+      "tui",
+      "design",
+      "plan"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -120,13 +122,13 @@
         "source": "derived"
       },
       {
-        "name": "Measured Behavior",
+        "name": "Reopened Scope The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "In Scope",
+        "name": "Measured Behavior",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -194,7 +196,7 @@
     ],
     "causal_summary": "The bots terminal screen draws every role from one style sheet, `runtime/bots-tui/src/style/sheet.rs`",
     "created_at": "2026-12-11T15:40:55Z",
-    "last_save_at": "2026-12-11T17:45:33.905Z",
+    "last_save_at": "2026-12-12T11:48:43.392Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,13 +206,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ef105cb66911d38217ba01ce99fd43b3e4799010b401d46c2bbc6f38207c880e",
+    "source_fingerprint": "sha256:ca9ebc410141d4805f6e14c568ef4a0dc8bbd3e571d75ebbe6a68012a0d8fcbc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6c556ea40ef2b1dd3bababf521c26a8eb1df99d34a0e6bed5d53e780f1b9b1db",
-      "plan.md": "b9a537bb905452ecd14b46b358a952f453d3b5efa889cb1b063423ce224d0d82",
-      "tasks.md": "f1ff23689d4defd36641b4e1981273ab2f1bc98e34b82267732ac1e7215e7b66",
-      "implementation-summary.md": "07b05fc1966ad874e3753590bc0c299d13b7381d133d4dc2b63de4d8d4745c54"
+      "spec.md": "0d59276c38756ecc89f86e26227c089d5c702e83a495388fa98e639402ef306c",
+      "plan.md": "9d7e5f3a81e70612a54a7c6a6ceeb6d8adc92a7c7c9ca09a30ac00568128e568",
+      "tasks.md": "90fc9da02429d9048ba397d9be0dd95c1b7e3eed1ae72c6ef09122189932f4fa",
+      "implementation-summary.md": "77e4e3ebc6dea58bca82558a7696c95213356f5ee9488f16836d3fb881707b69"
     },
     "last_active_at": null
   }

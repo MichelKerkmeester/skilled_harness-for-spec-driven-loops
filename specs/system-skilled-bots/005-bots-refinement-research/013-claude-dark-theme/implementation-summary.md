@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The bots terminal screen now draws Claude Code's dark palette on the dark theme and Claude's warm day palette on the light theme, with every terminal screenshot retaken to match."
+description: "The bots terminal screen now draws Claude Code's dark palette on the dark theme and Claude's warm day palette on the light theme. The reopened scope redraws the dark page in Claude Code 2.1.346's real dark layout, with a design document a test holds the sheet to and every screenshot retaken."
 trigger_phrases:
   - "claude dark theme implementation summary"
 importance_tier: "normal"
@@ -8,15 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/013-claude-dark-theme"
-    last_updated_at: "2026-12-11T15:40:55Z"
-    last_updated_by: "template-author"
-    recent_action: "Recorded the delivery of the Claude dark and day palettes"
-    next_safe_action: "None; the commit is the operator's step"
+    last_updated_at: "2026-12-12T11:50:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Recorded the reopened Claude Code 2.1.346 dark layout match"
+    next_safe_action: "Operator merges the 679 branch"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs"
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/look.rs"
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/tiers.txt"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/design_md.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-013-claude-dark-theme"
@@ -24,8 +26,8 @@ _memory:
     completion_pct: 100
     open_questions:
       - "Should the Orca entry in THIRD-PARTY-NOTICES.md change now that its hues and tile colour are gone?"
-      - "Which commit carries this change?"
-    answered_questions: []
+    answered_questions:
+      - "Which commit carries this change? The first pass is a61d1246690; the reopened scope is committed on worktrees/679-bots-claude-code-dark-match."
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -41,7 +43,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 013-claude-dark-theme |
-| **Completed** | 2026-12-11 |
+| **Completed** | 2026-12-11, reopened and completed again 2026-12-12 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -72,6 +74,24 @@ Paths sit under `.skilled/skills/system-skilled-bots/`.
 | `runtime/bots-tui/README.md`, `runtime/bots-tui/src/style/README.md`, `skilled-bot-status/references/terminal-screen.md`, `USER-GUIDE.md`, `manual-testing-playbook/terminal-screen/themes-and-theme-list.md` | Modified | Docs that named the old colours |
 | `assets/screenshots/terminal-screen/desktop/*.png`, `assets/screenshots/terminal-screen/mobile/*.png` | Modified | 132 PNGs retaken: 128 changed, 4 byte-identical |
 | `assets/screenshots/terminal-screen/contact-sheet.html`, `assets/screenshots/terminal-screen/index.md` | Modified | Contact sheet rebuilt with 168 images; index header at version 1.4.0.0 |
+
+### Reopened: Claude Code 2.1.346's real dark layout
+
+The first pass set Claude Code's colours on the old boxed page. A terminal capture of real Claude Code 2.1.346 dark mode showed a different page, so the operator reopened this packet to match it 1:1 on the dark theme only.
+
+On a dark page the screen now draws no boxes. Grey `#888888` rules run under the tab strip and over the footer, each pane's bold title stands on its rule, and a grey `│` parts two panes. The selected row and the active tab take a periwinkle `#b1b9f9` `❯` and text with no band or chip. A run at work is orange `#d77757`, what needs you is periwinkle, and done stays grey `#999999`. Footer keys are grey. The composer is `❯` between two grey rules, and your own message sits on a `#373737` band. Approval prompts use the permission-prompt layout, with dashed `#505050` rules around the asked text. The light theme keeps its boxed look.
+
+`runtime/bots-tui/design/DESIGN.md` writes the dark tokens, roles and structure down, with a table matching each Claude Code element to its role. `runtime/bots-tui/tests/design_md.rs` reads that table and the dark sheet as text and fails, naming the ink, when they disagree.
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `runtime/bots-tui/src/style/sheet.rs`, `runtime/bots-tui/src/style/look.rs` | Modified | The ruled structure, the swapped working and needs-you inks, and the rule, dash and band inks |
+| `runtime/bots-tui/src/components/*.rs`, `runtime/bots-tui/src/screens/chat.rs`, `runtime/bots-tui/src/screens/mod.rs`, `runtime/bots-tui/src/layout/overlay.rs` | Modified | The ruled frame, the column rule, the composer rules, the message band and the permission-prompt layout |
+| `runtime/bots-tui/design/DESIGN.md` | Created | The dark tokens, roles, structure and Claude Code match |
+| `runtime/bots-tui/tests/design_md.rs` | Created | The drift test between the sheet and the design document |
+| `runtime/bots-tui/tests/` pane, chat, golden and key tests, and four golden files | Modified | Expectations for the ruled dark page |
+| 54 docs: `USER-GUIDE.md`, the feature catalog, the manual testing playbook, the crate and folder READMEs, and two sibling mockup files | Modified | Swept for the ruled dark page |
+| `assets/screenshots/terminal-screen/`, `assets/screenshots/components/` | Modified | 130 terminal-screen and 27 component pictures retaken headlessly, terminal-screen index at version 1.5.0.0 |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -79,7 +99,9 @@ Paths sit under `.skilled/skills/system-skilled-bots/`.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The screenshots come from one capture run from 17:29 to 17:32 UTC on 2026-12-11. Shot 01 was retaken after a timing flake, and ten shots are marked `nosettle` by design. The component gallery of 36 pictures re-rendered byte-identical, because it draws at the 16-colour tier, which this change leaves alone. The Rust suite, format check and lint results come from that same session. They were recorded there and not rerun for this packet pass. The change stays uncommitted in the worktree for the operator to commit.
+The screenshots come from one capture run from 17:29 to 17:32 UTC on 2026-12-11. Shot 01 was retaken after a timing flake, and ten shots are marked `nosettle` by design. The component gallery of 36 pictures re-rendered byte-identical, because it draws at the 16-colour tier, which this change leaves alone. The Rust suite, format check and lint results come from that same session. They were recorded there and not rerun for this packet pass. The first pass was committed as `a61d1246690`.
+
+The reopened scope was built in a new git worktree, `worktrees/679-bots-claude-code-dark-match`. The pictures were retaken headlessly in one run from 11:27 to 11:31 UTC on 2026-12-12, with shots 01 and 68 retaken after a timing flake. The lead ran the Rust, runtime and doc gates on the final tree. This pass reran the `design_md` test, the ruled-page unit tests, the four golden tests and the doc validator on the 54 changed docs.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -96,6 +118,11 @@ The screenshots come from one capture run from 17:29 to 17:32 UTC on 2026-12-11.
 | The selection band sits one step below the tab chip (`#373737` against `#505050`) | A rule the tests enforce. It keeps the selected row distinct from the active tab chip. |
 | Light panel pair inks are chosen so none equals a light page ink at truecolor or 256 | Panel text stays distinct from page text at both colour tiers. |
 | The 16-colour words stay unchanged | That tier draws in the terminal's own palette, so a fixed hex would not apply there. |
+| Reopened: reopen this packet rather than start a new one | The operator answered "Reopen 013". |
+| Reopened: build in a new git worktree | The operator answered "New git worktree". |
+| Reopened: enforce the design document by a test | The operator answered "Enforced by a test", so `design_md` fails when the sheet and `DESIGN.md` drift. |
+| Reopened: change the dark page only | The operator answered "Dark only", so the light sheet keeps `Structure::Boxed`. |
+| Reopened: working takes the orange and needs-you the periwinkle | Claude Code spends its orange on the spinner and its verb alone, and draws what waits on you in periwinkle. The first pass had the two the other way round. |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -116,6 +143,14 @@ The screenshots come from one capture run from 17:29 to 17:32 UTC on 2026-12-11.
 | `cargo fmt --check` | Exit 0. Operator-recorded run, not rerun in this pass. |
 | `cargo clippy --locked --all-targets -- -D warnings` | Exit 0. Operator-recorded run, not rerun in this pass. |
 | Visual review of the twelve captured frames | Focus, needs-you, failed and quiet ink are distinct across the frames: dark activity, inbox, approval overlay, command menu, chat with code, help panel, light chat, light theme list, no-colour, failure line, history search and health page. Operator review recorded in the capture session. |
+| Reopened: `cargo fmt --check` | Exit 0. Observed by the lead on the final tree. |
+| Reopened: `cargo clippy --locked --all-targets -- -D warnings` | Exit 0. Observed by the lead on the final tree. |
+| Reopened: `cargo test --locked --no-fail-fast` | 1340 passed, 0 failed, 1 ignored, against a 1323 baseline. Observed by the lead on the final tree. |
+| Reopened: `cargo test --locked --test design_md` | 2 passed, 0 failed. Observed by the lead and again in this pass. |
+| Reopened: drift proof | Changing the dark `working` hex to `#d77758` made `design_md` fail naming the ink. Observed by the lead. |
+| Reopened: `cargo test --locked --lib -- ruled ...` and the four golden tests | 11 ruled-page unit tests and `golden_lists`, `golden_chat`, `golden_panels` and `golden_tiers` passed. Observed in this pass. |
+| Reopened: runtime vitest suite | 1975 passed. Observed by the lead. |
+| Reopened: `validate_document.py` on the 54 changed docs | 0 failures, each file exit 0. Observed by the lead and again in this pass. |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -123,10 +158,18 @@ The screenshots come from one capture run from 17:29 to 17:32 UTC on 2026-12-11.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The published pictures show nearest table entries.** The capture harness draws at the 256-colour tier, so each picture shows the nearest table entry rather than the exact hex. Workaround: read the exact values in `runtime/bots-tui/src/style/sheet.rs` and the pins in `runtime/bots-tui/src/style/look.rs`.
+1. **The first-pass pictures showed nearest table entries.** That capture drew at the 256-colour tier. The reopened retake draws at truecolor inside the harness's tmux, so the pictures now show the hex the sheet names.
 2. **The Orca entry in `THIRD-PARTY-NOTICES.md` is unchanged.** It records what was lifted at a fixed Orca pin. Orca's shapes and words are still used, but its three hues and tile colour no longer are. Workaround: none is needed for the screen. A follow-up edit can bring the entry in line, and `spec.md` section 10 holds it as an open question.
 3. **The 16-colour words follow the terminal's own palette.** This change does not set their colours, so their contrast depends on the terminal. Workaround: run the screen in a truecolor terminal to see the exact palette.
-4. **The change is not committed.** It sits in the worktree. Workaround: the operator commits it.
+4. **The reopened scope is not merged.** It is committed on `worktrees/679-bots-claude-code-dark-match`. Workaround: the operator merges it.
+5. **Reopened: pane titles sit on the rule.** Claude Code draws no pane titles, so the bold title standing on the top rule has no Claude Code counterpart.
+6. **Reopened: the sidebar's picked bot is `[H]` in periwinkle, not `❯`.** The bots column keeps its bracketed tile label.
+7. **Reopened: the theme picker has no `▔` rule and no green `✔`.** Claude Code's picker draws both.
+8. **Reopened: the approval panel opens with no option selected.** That is the existing behaviour, where Claude Code opens with the first option picked.
+9. **Reopened: footer text casing is unchanged.** The words keep the casing they had.
+10. **Reopened: at the 16-colour tier working falls back to yellow.** That tier holds no orange.
+11. **Reopened: `⏺` renders as an emoji in the pictures only.** The renderer draws it from Apple Color Emoji, where a terminal draws it in the cell's own ink.
+12. **Reopened: the gallery ANSI writer never resets bold or dim.** A pre-existing bug that touches the component pictures only, not the screen.
 <!-- /ANCHOR:limitations -->
 
 ---
