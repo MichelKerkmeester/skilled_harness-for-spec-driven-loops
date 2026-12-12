@@ -311,4 +311,28 @@ describe("pi enforce", () => {
       rmSync(mainRoot, { recursive: true, force: true });
     }
   });
+
+  it("binds the session from an answered question-tool result and ignores a cancelled one", async () => {
+    await openGate();
+    const { api, handlers } = makeApi();
+    specGateEnforce(api);
+    const question = "Which spec folder should this change live in?";
+    // The rpiv-ask-user-question result: answers by question index with a kind.
+    const answered = (details: unknown) => ({
+      toolName: "ask_user_question",
+      toolCallId: "call-fixture",
+      input: { questions: [{ question, header: "Spec folder", options: [{ label: FOLDER_REL }] }] },
+      isError: false,
+      details,
+    });
+
+    await invoke(handlers, "tool_result", answered({ answers: [], cancelled: true }), makeCtx(root));
+    expect(readState(root).status).toBe("open");
+
+    await invoke(handlers, "tool_result", answered({
+      answers: [{ questionIndex: 0, question, kind: "option", answer: FOLDER_REL }],
+    }), makeCtx(root));
+    expect(readState(root).status).toBe("satisfied");
+    expect(readState(root).boundSpecFolder).toEqual({ path: FOLDER_REL, source: "prior_answer" });
+  });
 });

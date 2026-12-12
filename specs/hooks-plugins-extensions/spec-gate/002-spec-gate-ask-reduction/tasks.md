@@ -93,6 +93,22 @@ The Gate 3 rewrite told the model never to ask on a quiet turn, and the hook is 
 
 ---
 
+## Phase 6: Question-Tool Answers And Typed Rebind Limits
+
+A fresh Opus high review of Phase 5 found that any cited spec path rebound a session and that question-tool answers never reached the hook. These tasks fix both in worktree 683.
+
+- [x] T028 A typed rebind needs an answer-shaped turn naming one existing folder that differs from the bound one, and never moves a flag-bound session (`$C`). Verify: `a typed rebind needs an answer-shaped turn naming one existing folder` passes. [EVIDENCE: passes in node suites 223/0]
+- [x] T029 Add `bindQuestionToolAnswer` for spec-folder questions on an open, satisfied or skipped gate (`$C`). Verify: `a question-tool answer binds, rebinds or skips only for a spec-folder question` passes. [EVIDENCE: passes in node suites 223/0]
+- [x] T030 Call it from each runtime's question-tool result: Claude, Codex, Devin, OpenCode, Pi, DSH and Vibe, with the question header passed through. Verify: one adapter test per runtime passes and the registration sync check passes. [EVIDENCE: Opus high worker wired six runtimes plus Pi; adapter tests pass; `sync-hook-registrations.cjs --check` PASS, 37 hooks; Cursor left unwired because no Cursor question tool returning an answer is observed]
+- [x] T031 Tell the model to name the spec folder in the question and put the full path in each A to C label (AGENTS.md, SKILL.md, the hook notice, the README). Verify: Gate 3 stays at 14 lines under 2,570 bytes and `agents-md-check.cjs` passes. [EVIDENCE: 14 lines, 2,564 bytes; STATUS=OK]
+- [x] T032 Rerun every suite (`scratch/final-suite.txt`). Verify: all exit 0. [EVIDENCE: node 223/0, menu+Vibe+OpenCode 35/0, vitest 170/0, Pi typecheck clean]
+- [x] T033 Fix Opus medium re-review round 1: a typed rebind accepts only a menu letter and a known lead-in and no question mark, auto-bound sessions follow the same rule for a full path, and a question-tool skip needs a spec-folder or spec-packet question and a bare D, D) Skip or Skip answer. Verify: the two new regression tests pass and fail on the previous core. [EVIDENCE: node 225/0; previous core 0 pass 2 fail]
+- [x] T034 Fix Opus medium re-review round 2: a typed rebind accepts a planned or scaffolded folder like every other answer path, takes menu echoes such as `Option A: <path>` and `A) Existing: <path>`, a skip takes any answer starting with Skip, the notice and AGENTS.md ask for a `D) Skip` label, and the answer-parser doc comment sits on its function again. Verify: `a typed rebind takes menu echoes and a new folder, and a skip takes skip labels` passes and fails on the previous core. [EVIDENCE: node 226/0; previous core 0 pass 1 fail; Gate 3 14 lines, 2,568 bytes]
+- [x] T035 Fix Opus medium re-review round 3: a question-tool answer needs the menu's shape (an A to C label with a path, a bare answer-shaped path, or a D, `D) Skip`, `D (Skip)` or `Option D: Skip` skip), any question about the spec folder, a packet, Gate 3 or documentation qualifies, an answer before the gate opens binds, a typed letter is A to C only and may carry yes or please, and AGENTS.md, SKILL.md and the README say the question names the spec folder. Verify: the three changed or new tests pass and fail on the previous core. [EVIDENCE: node 227/0; previous core 0 pass 3 fail; Gate 3 14 lines, 2,565 bytes; agents-md-check OK]
+- [x] T036 Fix Opus medium re-review round 4, the last under the cap: an answer may end in (Recommended), a typed reply may echo the menu's full B or A label, and a question about documentation qualifies. Verify: the two extended tests pass and fail on the previous core. [EVIDENCE: node 227/0; previous core 0 pass 2 fail]
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 

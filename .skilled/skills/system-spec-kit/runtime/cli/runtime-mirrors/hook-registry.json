@@ -1306,6 +1306,52 @@
       }
     },
     {
+      "id": "spec-gate-answer",
+      "concern": "Bind, rebind or skip Gate 3 from an answered question-tool call about the spec folder",
+      "bindings": {
+        "claude": [
+          {
+            "event": "PostToolUse",
+            "group": 4,
+            "slot": 1,
+            "matcher": "AskUserQuestion",
+            "runner": "node",
+            "script": ".skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs",
+            "timeout": 5,
+            "fallback": "envelope"
+          }
+        ],
+        "codex": [
+          {
+            "event": "PostToolUse",
+            "group": 4,
+            "slot": 0,
+            "matcher": "request_user_input",
+            "runner": "node",
+            "script": ".skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs",
+            "timeout": 5,
+            "fallback": "envelope"
+          }
+        ],
+        "devin": [
+          {
+            "event": "PostToolUse",
+            "group": 3,
+            "slot": 1,
+            "matcher": "^ask_user_question$",
+            "runner": "node",
+            "script": ".skilled/skills/system-spec-kit/runtime/hooks/devin/spec-gate-answer.mjs",
+            "timeout": 5,
+            "fallback": "none"
+          }
+        ]
+      },
+      "pi": {
+        "extension": null,
+        "reason": "The spec-gate-enforce extension binds the answer on tool_result, so no separate entry is needed; see .pi/extensions/README.md"
+      }
+    },
+    {
       "id": "spec-gate-classify",
       "concern": "Classify the prompt for Gate 3 before any tool runs",
       "bindings": {

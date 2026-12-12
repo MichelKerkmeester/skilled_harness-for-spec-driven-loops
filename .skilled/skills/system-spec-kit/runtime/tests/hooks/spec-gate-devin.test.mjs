@@ -21,6 +21,7 @@ import * as guardCore from '../../hooks/lib/spec-gate/spec-gate-core.mjs';
 
 const CLASSIFY_HOOK_PATH = fileURLToPath(new URL('../../hooks/devin/spec-gate-classify.mjs', import.meta.url));
 const ENFORCE_HOOK_PATH = fileURLToPath(new URL('../../hooks/devin/spec-gate-enforce.mjs', import.meta.url));
+const ANSWER_HOOK_PATH = fileURLToPath(new URL('../../hooks/devin/spec-gate-answer.mjs', import.meta.url));
 
 function makeWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'devin-spec-gate-'));
@@ -452,6 +453,51 @@ test('a truthy non-string in an earlier field does not mask a valid string in a 
       tool_input: { file_path: { nested: 'object' }, path: 'src/app.js' },
     }, { [guardCore.ENFORCE_ENV]: '1' });
     assertDeny(enforce);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// Devin's PostToolUse payload for an answered ask_user_question call: the
+// answer map, keyed by question text, follows a fixed first line in the output.
+function askUserQuestionPayload(root, sessionID, question, answer) {
+  return {
+    hook_event_name: 'PostToolUse',
+    tool_name: 'ask_user_question',
+    tool_input: {
+      questions: [{
+        question,
+        header: 'Spec folder',
+        options: [{ label: 'Existing folder', description: 'Reuse it.' }, { label: 'Skip', description: 'No folder.' }],
+        multi_select: false,
+      }],
+    },
+    tool_use_id: 'ask_user_question:0#fixture0001',
+    tool_response: {
+      success: true,
+      output: `User answered your questions:\n${JSON.stringify({ [question]: answer }, null, 2)}`,
+      error: null,
+    },
+    session_id: sessionID,
+    cwd: root,
+  };
+}
+
+test('an answered ask_user_question binds the session from an Other answer', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = 'devin-answer';
+    runHook(CLASSIFY_HOOK_PATH, root, classifyPayload(root, sessionID), { [guardCore.ENFORCE_ENV]: '1' });
+    assert.equal(JSON.parse(readFileSync(statePath(root, sessionID), 'utf8')).status, 'open');
+    assertNoOutput(runHook(ANSWER_HOOK_PATH, root, askUserQuestionPayload(
+      root,
+      sessionID,
+      'Which spec folder should this change live in?',
+      { selected: ['Other'], custom_text: folderRel, skipped: false },
+    )));
+    const state = JSON.parse(readFileSync(statePath(root, sessionID), 'utf8'));
+    assert.equal(state.status, 'satisfied');
+    assert.deepEqual(state.boundSpecFolder, { path: folderRel, source: 'prior_answer' });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -443,6 +443,14 @@ AGENTS.md §6 exempts only "a trivial fix of a few characters in one file", so a
 | Q014 | Record the new-work fix in packet 002 | The regression comes from this packet's Gate 3 rewrite and ADR-001 | None | `tasks.md` |
 | Q015 | A rebind in a linked worktree rewrites the shared binding: the latest answer wins for new sessions | The most recent answer is the best default, and new sessions announce it with say otherwise; running sessions keep their own binding | None | REQ-009 |
 | Q011 | Recorded automatically: Yes, sync it (Recommended) | The private `~/.claude/CLAUDE.md` should carry the same shortened Gate 3 text as AGENTS.md; it was already byte-identical after the merge, so no copy was needed | None | `implementation-summary.md` |
+| Q018 | Wire question-tool answers into the spec gate on every runtime with a question tool | Answers given through a question tool never reached the prompt hook, so neither the first answer nor a re-ask could bind | None | REQ-010 |
+| Q019 | Make the question-tool fix in a new numbered worktree, merged locally after a clean re-review | Same isolation as the earlier rounds | None | `tasks.md` |
+| Q020 | Recorded automatically: All runtimes with a question tool | The automatic capture of the answer recorded by hand as Q018; same decision | None | REQ-010 |
+| Q021 | Recorded automatically: Run round 3 (Recommended) | The automatic capture of the operator's choice to run a third Opus medium re-review after round 2's count rose | None | REQ-010 |
+| Q022 | After round 3's fixes and docs, run round 4 as the last re-review, then merge locally if clean | Round 3 changed the answer rule's design, so one independent check is due; the cap stays at four rounds | None | `tasks.md` |
+| Q023 | Recorded automatically: Then run round 4 (Recommended) | The automatic capture of the answer recorded by hand as Q022; same decision | None | `tasks.md` |
+| Q016 | Recorded automatically: go for 1  but hwat if multiple sessions work on same branch at same time | The automatic capture of the answer recorded by hand as Q012; its concurrency question led to Q015 | None | REQ-009 |
+| Q017 | Recorded automatically: Yes, latest answer wins (Recommended) | The automatic capture of the answer recorded by hand as Q015; same decision | None | REQ-009 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -538,6 +546,104 @@ Answer:
 Yes, sync it (Recommended)
 ```
 
-<!-- /ANCHOR:operator-answers-verbatim -->
+### Q016
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01HLXDv8mftLyxiTAQb6qD9h:0 -->
 
+Question:
+```text
+Restore re-asking when new work starts mid-session: change the AGENTS.md wording so the agent asks once when you start work outside the bound packet (and mirror it in ~/.claude/CLAUDE.md), and let the hook rebind any session to a later full spec-path answer (with tests). Go ahead?
+```
+
+Options:
+```text
+Wording + hook rebind (Recommended)
+Wording only
+Leave as is
+```
+
+Answer:
+```text
+go for 1  but hwat if multiple sessions work on same branch at same time
+```
+
+### Q017
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01DRqtRWjGt2jzYghWmoXRFp:1 -->
+
+Question:
+```text
+When a session in a linked worktree rebinds to a new packet, should it also rewrite the worktree's shared binding that later new sessions inherit?
+```
+
+Options:
+```text
+Yes, latest answer wins (Recommended)
+No, session only
+```
+
+Answer:
+```text
+Yes, latest answer wins (Recommended)
+```
+
+### Q020
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_015S5M2BUrrT6dtpnCTo6kZM:0 -->
+
+Question:
+```text
+Review finding P1-2: answers given through the question tool (AskUserQuestion and its equivalents) never reach the spec-gate hook, so they never bind or rebind a session; only typed prompts do. This predates today's change. How far should the fix go?
+```
+
+Options:
+```text
+Claude now, others listed (Recommended)
+All runtimes with a question tool
+Prose only
+```
+
+Answer:
+```text
+All runtimes with a question tool
+```
+
+### Q021
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01EVVQTLWXvQvnCJn6QHTtYq:0 -->
+
+Question:
+```text
+The spec-gate question-tool fix (worktree 683, commit 0c7b1de6bb3) has had two Opus medium re-review rounds: round 1 found 4 issues, round 2 found 5 (mostly caused by round 1's tightening); all are fixed with regression tests and every suite passes. The stop rule I set fired because the count did not fall. What next?
+```
+
+Options:
+```text
+Run round 3 (Recommended)
+Merge now
+Stop here
+```
+
+Answer:
+```text
+Run round 3 (Recommended)
+```
+
+### Q023
+<!-- source: claude:4b281574-38bc-4b4b-92d5-5281c052dbd1:toolu_01Jn8uqtHtsPkjsbiKVAbFqk:0 -->
+
+Question:
+```text
+Re-review round 3 of the spec-gate question-tool change (worktree 683) found 8 issues (up from 4 and 5). I fixed them by requiring answers in the menu's own shape (A-C label with a path, bare path, or D) Skip); the code and tests are done (227/0), and the docs and prose updates plus the commit still remain either way. After that, what should happen?
+```
+
+Options:
+```text
+Then run round 4 (Recommended)
+Then merge
+Then stop
+```
+
+Answer:
+```text
+Then run round 4 (Recommended)
+```
+
+<!-- /ANCHOR:operator-answers-verbatim -->
 ---
