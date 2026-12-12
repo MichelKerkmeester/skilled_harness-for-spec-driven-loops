@@ -339,6 +339,14 @@ fn every_bound_label_is_drawn() {
                 if row.when.contains(&When::Confirming) {
                     state.overlay_view.confirm = true;
                 }
+                // The card's rows bind while the prompt answers on the card, armed or not.
+                if row.when.contains(&When::OnCard) {
+                    state.active_tab = Tab::Chat;
+                    state.overlay_view.on_card = true;
+                }
+                if row.when.contains(&When::Armed) {
+                    state.overlay_view.armed = Some(ItemId("x".to_string()));
+                }
                 (80, 24)
             }
         };
@@ -5089,4 +5097,113 @@ fn health_the_arrows_and_page_keys_scroll_a_long_page() {
     assert!(drawn.contains("bots schedule install bot11"), "{drawn}");
     press(&mut state, Key::PageUp);
     assert!(scroll(&state) < last);
+}
+
+/// A desk on the Chat tab with three bots, two of them waiting on a question, `beta`'s asked last,
+/// so the column's attention order is beta, gamma, then the rest.
+fn waiting_desk() -> State {
+    let mut state = State {
+        active_tab: Tab::Chat,
+        ..shell(120, 40)
+    };
+    let bot = |id: &str| StatusRow {
+        kind: "bot".to_string(),
+        bot_id: id.to_string(),
+        state: "ok".to_string(),
+        ..StatusRow::default()
+    };
+    state.status.rows.rows = vec![bot("alpha"), bot("beta"), bot("gamma")];
+    let ask = |id: &str, bot: &str, at: &str, options: &[&str]| InboxItem {
+        id: ItemId(id.to_string()),
+        bot_id: bot.to_string(),
+        question: format!("Question {id}?"),
+        state: ItemState::Open,
+        at: at.to_string(),
+        options: options.iter().map(|option| option.to_string()).collect(),
+        ..InboxItem::default()
+    };
+    state.inbox.rows = vec![
+        ask(
+            "i1",
+            "gamma",
+            "2026-11-25T21:01:00.000Z",
+            &["email", "chat"],
+        ),
+        ask("i2", "beta", "2026-11-25T21:02:00.000Z", &[]),
+    ];
+    state.chat_view.bot = Some(BotId("alpha".to_string()));
+    state
+}
+
+/// Alt+N selects the next bot that needs you in the column's rank order, shows its page and puts
+/// the cursor on its question's card, whose status names what the first Enter arms; a second
+/// press walks on to the next waiting bot.
+#[test]
+fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
+    let mut state = waiting_desk();
+    let order: Vec<&str> = bots_tui::state::bots_by_attention(&state)
+        .into_iter()
+        .map(|row| row.bot_id.as_str())
+        .collect();
+    assert_eq!(order, ["beta", "gamma", "alpha"]);
+
+    let effects = press(&mut state, Key::Alt('n'));
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::Answer { .. })),
+        "{effects:?}"
+    );
+    assert_eq!(state.active_tab, Tab::Chat);
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert!(state.overlay_view.on_card);
+    assert_eq!(state.overlay_view.armed, None);
+    let drawn = draw(&state, 120, 40).join("\n");
+    assert!(drawn.contains("Question i2?"), "{drawn}");
+    assert!(drawn.contains("Enter arms Approve once"), "{drawn}");
+
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
+    let drawn = draw(&state, 120, 40).join("\n");
+    assert!(drawn.contains("1-4 picks a reply"), "{drawn}");
+}
+
+/// On the card Enter arms and the footer then offers the send, Esc takes the arming back and the
+/// card stays open, and a second Esc leaves the card; the docked panel's Enter pick never binds.
+#[test]
+fn card_keys_arm_send_and_disarm() {
+    let mut state = waiting_desk();
+    press(&mut state, Key::Alt('n'));
+    let stack = bots_tui::state::context_stack(&state);
+    let resolve = |state: &State, key: Key| {
+        keys::resolve(
+            &bots_tui::state::context_stack(state),
+            &key,
+            &bots_tui::state::cond(state),
+        )
+    };
+    assert_eq!(stack, vec![Context::Overlay]);
+    assert_eq!(resolve(&state, Key::Enter), Some(Action::Arm));
+    assert!(draw(&state, 120, 40)[39].contains("Enter arm"));
+
+    assert!(
+        press(&mut state, Key::Enter).is_empty(),
+        "arming writes nothing"
+    );
+    assert_eq!(state.overlay_view.armed, Some(ItemId("i2".to_string())));
+    assert_eq!(resolve(&state, Key::Enter), Some(Action::SendArmed));
+    assert_eq!(resolve(&state, Key::Esc), Some(Action::Disarm));
+    let footer = &draw(&state, 120, 40)[39];
+    assert!(footer.contains("Enter send armed"), "{footer}");
+    assert!(!footer.contains("Enter pick"), "{footer}");
+
+    press(&mut state, Key::Esc);
+    assert_eq!(state.overlay_view.armed, None);
+    assert!(state.overlay.is_some(), "the first Esc only disarms");
+    // A move takes the arming back too, so the armed reply is always the one last armed.
+    press(&mut state, Key::Enter);
+    press(&mut state, Key::Down);
+    assert_eq!(state.overlay_view.armed, None);
+    press(&mut state, Key::Esc);
+    assert!(state.overlay.is_none(), "the second Esc leaves the card");
 }

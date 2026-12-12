@@ -141,6 +141,8 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         queued: state.chat_view.queued.is_some(),
         needs_you_row: needs_you_row(state),
         failed_run: super::failed_draft(state).is_some(),
+        on_card: overlay.is_some() && state.overlay_view.on_card,
+        armed: overlay.is_some_and(|open| state.overlay_view.armed.as_ref() == Some(&open.item_id)),
         word_start: chat
             && state.chat_view.mode == ChatMode::Typing
             && (state.chat_view.caret == 0

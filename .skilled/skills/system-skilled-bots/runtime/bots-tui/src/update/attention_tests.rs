@@ -95,71 +95,132 @@ fn press(state: &mut State, key: Key) {
 // 3. TESTS
 // ───────────────────────────────────────────────────────────────────
 
-/// From the Chat tab one key opens the oldest waiting item on the Inbox tab, and the same key in
-/// the open prompt moves to the next one.
-#[test]
-fn alt_n_opens_the_next_waiting_item_from_anywhere() {
-    let mut state = desk();
-    press(&mut state, Key::Alt('n'));
-    assert_eq!(state.active_tab, Tab::Inbox);
-    let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i1"));
-    press(&mut state, Key::Alt('n'));
-    let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i2"));
-    press(&mut state, Key::Alt('n'));
-    let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i1"), "the walk wraps");
-
-    // The inbox read lists the newest first, and the walk still starts at the oldest question.
-    let mut newest_first = desk();
-    newest_first.inbox.rows.reverse();
-    press(&mut newest_first, Key::Alt('n'));
-    let opened = newest_first
+/// The item the open prompt answers and whether it answers on the bot page's card.
+fn landed(state: &State) -> Option<(String, bool)> {
+    state
         .overlay
         .as_ref()
-        .map(|open| open.item_id.0.clone());
-    assert_eq!(opened.as_deref(), Some("i1"), "oldest first");
+        .map(|open| (open.item_id.0.clone(), state.overlay_view.on_card))
+}
+
+/// One key goes to the next bot that needs you in the column's order, shows its page and puts the
+/// cursor on its question's card with nothing armed; the same key on a card moves to the next one.
+#[test]
+fn alt_n_lands_on_the_next_waiting_bots_card() {
+    let mut state = desk();
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(state.active_tab, Tab::Chat);
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert_eq!(landed(&state), Some(("i2".to_string(), true)));
+    assert_eq!(state.overlay_view.armed, None, "landing arms nothing");
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
+    assert_eq!(landed(&state), Some(("i1".to_string(), true)));
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(
+        landed(&state),
+        Some(("i2".to_string(), true)),
+        "the walk wraps"
+    );
+
+    // A shown bot that waits gets the cursor on its own card first.
+    let mut waiting = desk();
+    waiting.chat_view.bot = Some(BotId("gamma".to_string()));
+    press(&mut waiting, Key::Alt('n'));
+    assert_eq!(landed(&waiting), Some(("i1".to_string(), true)));
 
     // The key also reaches a composer that is being typed in, and keeps its draft.
     let mut typing = desk();
     typing.chat_view.mode = ChatMode::Typing;
     typing.chat_view.draft = "half a line".to_string();
     press(&mut typing, Key::Alt('n'));
-    assert_eq!(typing.active_tab, Tab::Inbox);
+    assert_eq!(typing.active_tab, Tab::Chat);
     assert!(typing.overlay.is_some());
     assert_eq!(typing.chat_view.draft, "half a line");
+
+    // With nothing waiting the key says so and moves nothing.
+    let mut quiet = desk();
+    quiet.inbox.rows.clear();
+    press(&mut quiet, Key::Alt('n'));
+    assert!(quiet.overlay.is_none());
+    assert_eq!(quiet.chat_view.bot, Some(BotId("alpha".to_string())));
 }
 
-/// An answer that lands on a prompt the key opened moves on to the next waiting item, and one on a
-/// prompt opened with Enter closes it as before.
+/// An answer that lands on a card leaves a receipt naming the next waiting question and keeps the
+/// answered bot shown, so the selection follows it; one on a prompt opened with Enter closes it as
+/// before and leaves no receipt.
 #[test]
-fn a_landed_answer_moves_on_only_after_the_next_key() {
-    for (via_key, expected) in [(true, Some("i2")), (false, None)] {
+fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
+    for via_key in [true, false] {
         let mut state = desk();
         if via_key {
             press(&mut state, Key::Alt('n'));
         } else {
             state.active_tab = Tab::Inbox;
-            state.inbox_view.selected = Some(ItemId("i1".to_string()));
+            state.inbox_view.selected = Some(ItemId("i2".to_string()));
             press(&mut state, Key::Enter);
         }
-        assert!(state.overlay.is_some());
+        assert_eq!(
+            state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
+            Some("i2")
+        );
         if let Some(open) = state.overlay.as_mut() {
             open.phase = Phase::Sending;
         }
-        state.pending_answers.push(ItemId("i1".to_string()));
+        state.pending_answers.push(ItemId("i2".to_string()));
         update(
             &mut state,
             Msg::Answered {
-                id: ItemId("i1".to_string()),
+                id: ItemId("i2".to_string()),
                 text: "approve".to_string(),
                 scope: Scope::Once,
                 outcome: Ok(AnswerOk { warning: None }),
             },
         );
-        let opened = state.overlay.as_ref().map(|open| open.item_id.0.clone());
-        assert_eq!(opened.as_deref(), expected, "opened by the key: {via_key}");
+        assert!(state.overlay.is_none(), "opened by the key: {via_key}");
+        match via_key {
+            true => {
+                let receipt = state.receipt.as_ref().expect("a receipt");
+                assert_eq!(receipt.words, "Approved once");
+                assert_eq!(receipt.bot, "beta");
+                assert_eq!(
+                    receipt.next,
+                    Some(("gamma".to_string(), "Question i1?".to_string()))
+                );
+                assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+                // The answered bot no longer waits, so the column moves it below the bot that does,
+                // and the shown bot is still the one answered.
+                let order: Vec<&str> = crate::state::bots_by_attention(&state)
+                    .into_iter()
+                    .map(|row| row.bot_id.as_str())
+                    .collect();
+                assert_eq!(order.first(), Some(&"gamma"));
+                assert_eq!(crate::state::shown_bot(&state), Some("beta"));
+                // The panel draws the answered bot under its new group, never under Needs you,
+                // and keeps that group open because the bot is still the shown one.
+                let group = crate::state::bots_by_attention(&state)
+                    .into_iter()
+                    .find(|row| row.bot_id == "beta")
+                    .map(|row| crate::state::group_of(&state, row))
+                    .expect("beta has a status row");
+                assert_ne!(group, crate::state::Group::NeedsYou);
+                let entries = crate::screens::bot_panel::entries(&state, 200);
+                let under = entries
+                    .iter()
+                    .take_while(|entry| {
+                        !matches!(entry, crate::screens::bot_panel::Entry::Name(id) if id == "beta")
+                    })
+                    .filter_map(|entry| match entry {
+                        crate::screens::bot_panel::Entry::Heading { group, open, .. } => {
+                            Some((*group, *open))
+                        }
+                        _ => None,
+                    })
+                    .last();
+                assert_eq!(under, Some((group, true)), "{entries:?}");
+            }
+            false => assert_eq!(state.receipt, None),
+        }
     }
 }
 
@@ -664,11 +725,11 @@ fn alt_n_keeps_a_half_typed_answer() {
     press(&mut state, Key::Alt('n'));
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
-        Some("i2")
+        Some("i1")
     );
     press(&mut state, Key::Alt('n'));
     let open = state.overlay.as_ref().expect("the prompt is open");
-    assert_eq!(open.item_id.0, "i1");
+    assert_eq!(open.item_id.0, "i2");
     assert_eq!(open.buffer, "ok", "the typed answer came back");
     assert_eq!(open.phase, Phase::Typing);
     assert_eq!(open.caret, 2);
@@ -738,13 +799,12 @@ fn the_menu_lists_each_waiting_item_oldest_first() {
         .any(|entry| matches!(entry.command, Command::Answer(_))));
 }
 
-/// Choosing an `answer` entry lands where the next-waiting key would: the Inbox tab, that row and
-/// its prompt, with the menu closed and nothing sent. A typed bot name narrows the list to its
-/// question first.
+/// Choosing an `answer` entry lands where the next-waiting key would: that bot's page with the
+/// cursor on its question's card, with the menu closed and nothing sent or armed. A typed bot name
+/// narrows the list to its question first.
 #[test]
 fn a_menu_answer_lands_where_alt_n_would() {
     let mut walked = desk();
-    press(&mut walked, Key::Alt('n'));
     press(&mut walked, Key::Alt('n'));
 
     let mut state = desk();
@@ -761,12 +821,10 @@ fn a_menu_answer_lands_where_alt_n_would() {
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert!(!writes(&effects), "{effects:?}");
     assert!(state.palette.is_none());
-    assert_eq!(state.active_tab, Tab::Inbox);
-    assert_eq!(state.inbox_view.selected, walked.inbox_view.selected);
-    assert_eq!(
-        state.overlay.as_ref().map(|open| open.item_id.clone()),
-        walked.overlay.as_ref().map(|open| open.item_id.clone())
-    );
+    assert_eq!(state.active_tab, Tab::Chat);
+    assert_eq!(state.chat_view.bot, walked.chat_view.bot);
+    assert_eq!(landed(&state), landed(&walked));
+    assert_eq!(state.overlay_view.armed, None);
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
         Some("i2")

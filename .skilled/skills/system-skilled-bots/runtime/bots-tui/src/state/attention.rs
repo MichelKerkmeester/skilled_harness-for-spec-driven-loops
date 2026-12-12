@@ -402,6 +402,43 @@ pub fn bots_by_attention(state: &State) -> Vec<&StatusRow> {
     rows
 }
 
+/// The waiting items in the order the next-waiting key walks them: bot by bot in the group order
+/// the panel draws, each bot's oldest question first, then the questions of any bot the status
+/// read does not list yet.
+pub fn waiting_walk(state: &State) -> Vec<&InboxItem> {
+    let waiting = waiting_items(state);
+    let mut walk: Vec<&InboxItem> = Vec::with_capacity(waiting.len());
+    for row in bots_by_attention(state) {
+        walk.extend(waiting.iter().filter(|item| item.bot_id == row.bot_id));
+    }
+    for item in &waiting {
+        if !walk.iter().any(|walked| walked.id == item.id) {
+            walk.push(item);
+        }
+    }
+    walk
+}
+
+/// The question the next-waiting key lands on.
+///
+/// From an open question it is the next one in the walk, wrapping, and from a question that no
+/// longer waits it is the first. With none open it is the shown bot's oldest question when that
+/// bot waits, so the key first puts the cursor on the card already in front of the operator, and
+/// the first in the walk otherwise.
+pub fn next_card(state: &State, after: Option<&ItemId>) -> Option<ItemId> {
+    let walk = waiting_walk(state);
+    let picked = match after {
+        Some(after) => match walk.iter().position(|item| &item.id == after) {
+            Some(at) => walk.get(at + 1).or_else(|| walk.first()),
+            None => walk.first(),
+        },
+        None => shown_bot(state)
+            .and_then(|shown| walk.iter().find(|item| item.bot_id == shown))
+            .or_else(|| walk.first()),
+    };
+    picked.map(|item| item.id.clone())
+}
+
 /// The bot after or before the shown one in attention order, wrapping, or the first bot when the
 /// main pane shows none.
 pub fn step_bot(state: &State, forward: bool) -> Option<String> {

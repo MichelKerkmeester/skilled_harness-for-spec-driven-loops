@@ -9163,6 +9163,684 @@ style 23:51-51 fg=Reset bg=Reset mod=DIM
 style 23:59-59 fg=Reset bg=Reset mod=DIM
 style 23:66-71 fg=Reset bg=Reset mod=DIM
 
+=== bot page: the card armed 120x36 color
+ bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Bots 4                     │   hello · 4 messages
+   Needs you 2                │   ↻ every day at 09:00 · next run in 11h
+    ? hello            2m ago │
+      Needs you · Ship the r… │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
+    ? digest           9m ago │
+      Needs you · Which chan… │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+                              │
+   Failed 1                   │   ❯ what changed on main since yesterday?
+    ✗ nightly-report   4m ago │     ada → hello · 11m ago
+      Failed · error · envir… │
+                              │   ⏺ Three merges: the lint fix, the changelog and the CI cache bump.
+   ▸ Done 1                   │     hello · 10m ago
+                              │
+                              │   ❯ @digest summarize the open review threads
+                              │     ada → digest · 9m ago
+                              │
+                              │   ⏺ Two threads wait on you: the release notes and the cache key.
+                              │     digest · 9m ago
+                              │
+                              │   ◐ run working                                                              4m ago
+                              │
+                              │   ? hello asks · Decision                                            expires in 23h
+                              │     Ship the release?
+                              │     ❯ 1. Approve once
+                              │       2. Deny
+                              │       3. Type an answer…
+                              │     armed: Approve once · Enter sends it · Esc takes it back
+                              │
+                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │     ❯ Enter to type
+                              │   ───────────────────────────────────────────────────────────────────────────────────
+                              │     4 messages  ·  Enter type  / commands                          ? 2 waiting on you
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ↑↓ move   1-9 pick   t type   n deny   y approve once   Enter send armed   Esc disarm   Ctrl+C close   Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Red bg=Reset mod=BOLD
+style 0:19-21 fg=DarkGray bg=Reset mod=NONE
+style 0:22-31 fg=Red bg=Reset mod=NONE
+style 0:108-118 fg=DarkGray bg=Reset mod=NONE
+style 1:0-119 fg=DarkGray bg=Reset mod=DIM
+style 2:30-30 fg=DarkGray bg=Reset mod=DIM
+style 3:12-13 fg=DarkGray bg=Reset mod=NONE
+style 3:30-30 fg=DarkGray bg=Reset mod=DIM
+style 3:34-34 fg=DarkGray bg=Reset mod=NONE
+style 4:4-4 fg=Red bg=Reset mod=BOLD
+style 4:11-28 fg=DarkGray bg=Reset mod=NONE
+style 4:30-30 fg=DarkGray bg=Reset mod=DIM
+style 5:6-14 fg=Red bg=Reset mod=BOLD
+style 5:15-28 fg=DarkGray bg=Reset mod=NONE
+style 5:30-30 fg=DarkGray bg=Reset mod=DIM
+style 5:34-34 fg=Red bg=Reset mod=NONE
+style 5:36-65 fg=Red bg=Reset mod=NONE
+style 5:66-68 fg=DarkGray bg=Reset mod=NONE
+style 5:70-78 fg=DarkGray bg=Reset mod=NONE
+style 5:80-87 fg=DarkGray bg=Reset mod=NONE
+style 5:109-114 fg=DarkGray bg=Reset mod=NONE
+style 6:4-4 fg=Red bg=Reset mod=BOLD
+style 6:12-28 fg=DarkGray bg=Reset mod=NONE
+style 6:30-30 fg=DarkGray bg=Reset mod=DIM
+style 7:6-14 fg=Red bg=Reset mod=BOLD
+style 7:15-28 fg=DarkGray bg=Reset mod=NONE
+style 7:30-30 fg=DarkGray bg=Reset mod=DIM
+style 7:34-70 fg=DarkGray bg=Reset mod=DIM
+style 7:71-77 fg=DarkGray bg=Reset mod=NONE
+style 7:78-114 fg=DarkGray bg=Reset mod=DIM
+style 8:30-30 fg=DarkGray bg=Reset mod=DIM
+style 9:9-10 fg=DarkGray bg=Reset mod=NONE
+style 9:30-30 fg=DarkGray bg=Reset mod=DIM
+style 9:34-35 fg=Reset bg=Reset mod=DIM
+style 10:4-4 fg=Red bg=Reset mod=NONE
+style 10:20-28 fg=DarkGray bg=Reset mod=NONE
+style 10:30-30 fg=DarkGray bg=Reset mod=DIM
+style 10:34-56 fg=Reset bg=Reset mod=DIM
+style 11:6-11 fg=Red bg=Reset mod=NONE
+style 11:12-28 fg=DarkGray bg=Reset mod=NONE
+style 11:30-30 fg=DarkGray bg=Reset mod=DIM
+style 12:30-30 fg=DarkGray bg=Reset mod=DIM
+style 13:9-10 fg=DarkGray bg=Reset mod=NONE
+style 13:30-30 fg=DarkGray bg=Reset mod=DIM
+style 13:34-50 fg=Reset bg=Reset mod=DIM
+style 14:30-30 fg=DarkGray bg=Reset mod=DIM
+style 15:30-30 fg=DarkGray bg=Reset mod=DIM
+style 15:34-35 fg=Reset bg=Reset mod=DIM
+style 16:30-30 fg=DarkGray bg=Reset mod=DIM
+style 16:34-56 fg=Reset bg=Reset mod=DIM
+style 17:30-30 fg=DarkGray bg=Reset mod=DIM
+style 18:30-30 fg=DarkGray bg=Reset mod=DIM
+style 19:30-30 fg=DarkGray bg=Reset mod=DIM
+style 19:34-50 fg=Reset bg=Reset mod=DIM
+style 20:30-30 fg=DarkGray bg=Reset mod=DIM
+style 21:30-30 fg=DarkGray bg=Reset mod=DIM
+style 21:34-34 fg=Yellow bg=Reset mod=NONE
+style 21:109-114 fg=DarkGray bg=Reset mod=NONE
+style 22:30-30 fg=DarkGray bg=Reset mod=DIM
+style 23:30-30 fg=DarkGray bg=Reset mod=DIM
+style 23:34-34 fg=Red bg=Reset mod=BOLD
+style 23:36-45 fg=Reset bg=Reset mod=BOLD
+style 23:46-48 fg=DarkGray bg=Reset mod=NONE
+style 23:49-56 fg=Red bg=Reset mod=BOLD
+style 23:101-114 fg=Yellow bg=Reset mod=NONE
+style 24:30-30 fg=DarkGray bg=Reset mod=DIM
+style 24:36-52 fg=Reset bg=Reset mod=BOLD
+style 25:30-30 fg=DarkGray bg=Reset mod=DIM
+style 25:36-37 fg=Red bg=Reset mod=BOLD
+style 25:38-40 fg=Reset bg=Reset mod=DIM
+style 25:41-52 fg=Reset bg=Reset mod=BOLD
+style 26:30-30 fg=DarkGray bg=Reset mod=DIM
+style 26:38-40 fg=Reset bg=Reset mod=DIM
+style 27:30-30 fg=DarkGray bg=Reset mod=DIM
+style 27:38-40 fg=Reset bg=Reset mod=DIM
+style 28:30-30 fg=DarkGray bg=Reset mod=DIM
+style 28:36-91 fg=Reset bg=Reset mod=BOLD
+style 29:30-30 fg=DarkGray bg=Reset mod=DIM
+style 30:30-30 fg=DarkGray bg=Reset mod=DIM
+style 30:34-35 fg=DarkGray bg=Reset mod=DIM
+style 30:36-42 fg=Reset bg=Reset mod=BOLD
+style 30:43-116 fg=DarkGray bg=Reset mod=DIM
+style 31:30-30 fg=DarkGray bg=Reset mod=DIM
+style 31:34-35 fg=DarkGray bg=Reset mod=DIM
+style 31:36-50 fg=Reset bg=Reset mod=DIM
+style 31:115-116 fg=DarkGray bg=Reset mod=DIM
+style 32:30-30 fg=DarkGray bg=Reset mod=DIM
+style 32:34-116 fg=DarkGray bg=Reset mod=DIM
+style 33:30-30 fg=DarkGray bg=Reset mod=DIM
+style 33:34-72 fg=Reset bg=Reset mod=DIM
+style 33:99-116 fg=Red bg=Reset mod=BOLD
+style 34:0-119 fg=DarkGray bg=Reset mod=DIM
+style 35:1-2 fg=Reset bg=Reset mod=DIM
+style 35:3-7 fg=DarkGray bg=Reset mod=NONE
+style 35:11-13 fg=Reset bg=Reset mod=DIM
+style 35:14-18 fg=DarkGray bg=Reset mod=NONE
+style 35:22-22 fg=Reset bg=Reset mod=DIM
+style 35:23-27 fg=DarkGray bg=Reset mod=NONE
+style 35:31-31 fg=Reset bg=Reset mod=DIM
+style 35:32-36 fg=DarkGray bg=Reset mod=NONE
+style 35:40-40 fg=Reset bg=Reset mod=DIM
+style 35:41-53 fg=DarkGray bg=Reset mod=NONE
+style 35:57-61 fg=Reset bg=Reset mod=DIM
+style 35:62-72 fg=DarkGray bg=Reset mod=NONE
+style 35:76-78 fg=Reset bg=Reset mod=DIM
+style 35:79-85 fg=DarkGray bg=Reset mod=NONE
+style 35:89-94 fg=Reset bg=Reset mod=DIM
+style 35:95-100 fg=DarkGray bg=Reset mod=NONE
+style 35:104-109 fg=Reset bg=Reset mod=DIM
+style 35:110-114 fg=DarkGray bg=Reset mod=NONE
+
+=== bot page: the card armed 80x24 color
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+────────────────────────────────────────────────────────────────────────────────
+   hello · 4 messages
+   ↻ every day at 09:00 · next run in 11h
+     ↑ 13 lines above · PgUp · @digest summarize the open review threads
+
+   ⏺ Two threads wait on you: the release notes and the cache key.
+     digest · 9m ago
+
+   ◐ run working                                                     4m ago
+
+   ? hello asks · Decision                                   expires in 23h
+     Ship the release?
+     ❯ 1. Approve once
+       2. Deny
+       3. Type an answer…
+     armed: Approve once · Enter sends it · Esc takes it back
+
+   ── hello ─────────────────────────────────────────────────────────────────
+     ❯ Enter to type
+   ──────────────────────────────────────────────────────────────────────────
+     4 messages                                            ? 2 waiting on you
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓ move  1-9 pick  Enter send armed  Esc disarm  Ctrl+C close  Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Red bg=Reset mod=BOLD
+style 0:19-21 fg=DarkGray bg=Reset mod=NONE
+style 0:22-31 fg=Red bg=Reset mod=NONE
+style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 3:3-3 fg=DarkGray bg=Reset mod=NONE
+style 4:31-71 fg=DarkGray bg=Reset mod=NONE
+style 7:3-19 fg=Reset bg=Reset mod=DIM
+style 9:3-3 fg=Yellow bg=Reset mod=NONE
+style 9:69-74 fg=DarkGray bg=Reset mod=NONE
+style 11:3-3 fg=Red bg=Reset mod=BOLD
+style 11:5-14 fg=Reset bg=Reset mod=BOLD
+style 11:15-17 fg=DarkGray bg=Reset mod=NONE
+style 11:18-25 fg=Red bg=Reset mod=BOLD
+style 11:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:5-21 fg=Reset bg=Reset mod=BOLD
+style 13:5-6 fg=Red bg=Reset mod=BOLD
+style 13:7-9 fg=Reset bg=Reset mod=DIM
+style 13:10-21 fg=Reset bg=Reset mod=BOLD
+style 14:7-9 fg=Reset bg=Reset mod=DIM
+style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 16:5-60 fg=Reset bg=Reset mod=BOLD
+style 18:3-4 fg=DarkGray bg=Reset mod=DIM
+style 18:5-11 fg=Reset bg=Reset mod=BOLD
+style 18:12-76 fg=DarkGray bg=Reset mod=DIM
+style 19:3-4 fg=DarkGray bg=Reset mod=DIM
+style 19:5-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=DarkGray bg=Reset mod=DIM
+style 20:3-76 fg=DarkGray bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
+style 21:59-76 fg=Red bg=Reset mod=BOLD
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:1-2 fg=Reset bg=Reset mod=DIM
+style 23:3-7 fg=DarkGray bg=Reset mod=NONE
+style 23:10-12 fg=Reset bg=Reset mod=DIM
+style 23:13-17 fg=DarkGray bg=Reset mod=NONE
+style 23:20-24 fg=Reset bg=Reset mod=DIM
+style 23:25-35 fg=DarkGray bg=Reset mod=NONE
+style 23:38-40 fg=Reset bg=Reset mod=DIM
+style 23:41-47 fg=DarkGray bg=Reset mod=NONE
+style 23:50-55 fg=Reset bg=Reset mod=DIM
+style 23:56-61 fg=DarkGray bg=Reset mod=NONE
+style 23:64-69 fg=Reset bg=Reset mod=DIM
+style 23:70-74 fg=DarkGray bg=Reset mod=NONE
+
+=== bot page: the card armed 80x24 ascii
+ bots  ! 2 need you - x 1 failed                                    read 0s ago
+--------------------------------------------------------------------------------
+   hello - 4 messages
+   r every day at 09:00 - next run in 11h
+     ^ 13 lines above - PgUp - @digest summarize the open review threads
+
+   + Two threads wait on you: the release notes and the cache key.
+     digest - 9m ago
+
+   * run working                                                     4m ago
+
+   ! hello asks - Decision                                   expires in 23h
+     Ship the release?
+     > 1. Approve once
+       2. Deny
+       3. Type an answer.
+     armed: Approve once - Enter sends it - Esc takes it back
+
+   -- hello -----------------------------------------------------------------
+     > Enter to type
+   --------------------------------------------------------------------------
+     4 messages                                            ! 2 waiting on you
+--------------------------------------------------------------------------------
+ ^v move  1-9 pick  Enter send armed  Esc disarm  Ctrl+C close  Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Red bg=Reset mod=BOLD
+style 0:19-21 fg=DarkGray bg=Reset mod=NONE
+style 0:22-31 fg=Red bg=Reset mod=NONE
+style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 3:3-3 fg=DarkGray bg=Reset mod=NONE
+style 4:31-71 fg=DarkGray bg=Reset mod=NONE
+style 7:3-19 fg=Reset bg=Reset mod=DIM
+style 9:3-3 fg=Yellow bg=Reset mod=NONE
+style 9:69-74 fg=DarkGray bg=Reset mod=NONE
+style 11:3-3 fg=Red bg=Reset mod=BOLD
+style 11:5-14 fg=Reset bg=Reset mod=BOLD
+style 11:15-17 fg=DarkGray bg=Reset mod=NONE
+style 11:18-25 fg=Red bg=Reset mod=BOLD
+style 11:61-74 fg=Yellow bg=Reset mod=NONE
+style 12:5-21 fg=Reset bg=Reset mod=BOLD
+style 13:5-6 fg=Red bg=Reset mod=BOLD
+style 13:7-9 fg=Reset bg=Reset mod=DIM
+style 13:10-21 fg=Reset bg=Reset mod=BOLD
+style 14:7-9 fg=Reset bg=Reset mod=DIM
+style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 16:5-60 fg=Reset bg=Reset mod=BOLD
+style 18:3-4 fg=DarkGray bg=Reset mod=DIM
+style 18:5-11 fg=Reset bg=Reset mod=BOLD
+style 18:12-76 fg=DarkGray bg=Reset mod=DIM
+style 19:3-4 fg=DarkGray bg=Reset mod=DIM
+style 19:5-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=DarkGray bg=Reset mod=DIM
+style 20:3-76 fg=DarkGray bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
+style 21:59-76 fg=Red bg=Reset mod=BOLD
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:1-2 fg=Reset bg=Reset mod=DIM
+style 23:3-7 fg=DarkGray bg=Reset mod=NONE
+style 23:10-12 fg=Reset bg=Reset mod=DIM
+style 23:13-17 fg=DarkGray bg=Reset mod=NONE
+style 23:20-24 fg=Reset bg=Reset mod=DIM
+style 23:25-35 fg=DarkGray bg=Reset mod=NONE
+style 23:38-40 fg=Reset bg=Reset mod=DIM
+style 23:41-47 fg=DarkGray bg=Reset mod=NONE
+style 23:50-55 fg=Reset bg=Reset mod=DIM
+style 23:56-61 fg=DarkGray bg=Reset mod=NONE
+style 23:64-69 fg=Reset bg=Reset mod=DIM
+style 23:70-74 fg=DarkGray bg=Reset mod=NONE
+
+=== bot page: the card armed 80x24 mono
+ bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
+────────────────────────────────────────────────────────────────────────────────
+   hello · 4 messages
+   ↻ every day at 09:00 · next run in 11h
+     ↑ 13 lines above · PgUp · @digest summarize the open review threads
+
+   ⏺ Two threads wait on you: the release notes and the cache key.
+     digest · 9m ago
+
+   ◐ run working                                                     4m ago
+
+   ? hello asks · Decision                                   expires in 23h
+     Ship the release?
+     ❯ 1. Approve once
+       2. Deny
+       3. Type an answer…
+     armed: Approve once · Enter sends it · Esc takes it back
+
+   ── hello ─────────────────────────────────────────────────────────────────
+     ❯ Enter to type
+   ──────────────────────────────────────────────────────────────────────────
+     4 messages                                            ? 2 waiting on you
+────────────────────────────────────────────────────────────────────────────────
+ ↑↓ move  1-9 pick  Enter send armed  Esc disarm  Ctrl+C close  Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 7:3-19 fg=Reset bg=Reset mod=DIM
+style 11:3-3 fg=Reset bg=Reset mod=BOLD
+style 11:5-14 fg=Reset bg=Reset mod=BOLD
+style 11:18-25 fg=Reset bg=Reset mod=BOLD
+style 12:5-21 fg=Reset bg=Reset mod=BOLD
+style 13:5-6 fg=Reset bg=Reset mod=BOLD
+style 13:7-9 fg=Reset bg=Reset mod=DIM
+style 13:10-21 fg=Reset bg=Reset mod=BOLD
+style 14:7-9 fg=Reset bg=Reset mod=DIM
+style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 16:5-60 fg=Reset bg=Reset mod=BOLD
+style 18:3-4 fg=Reset bg=Reset mod=DIM
+style 18:5-11 fg=Reset bg=Reset mod=BOLD
+style 18:12-76 fg=Reset bg=Reset mod=DIM
+style 19:3-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=Reset bg=Reset mod=DIM
+style 20:3-76 fg=Reset bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
+style 21:59-76 fg=Reset bg=Reset mod=BOLD
+style 22:0-79 fg=Reset bg=Reset mod=DIM
+style 23:1-2 fg=Reset bg=Reset mod=DIM
+style 23:10-12 fg=Reset bg=Reset mod=DIM
+style 23:20-24 fg=Reset bg=Reset mod=DIM
+style 23:38-40 fg=Reset bg=Reset mod=DIM
+style 23:50-55 fg=Reset bg=Reset mod=DIM
+style 23:64-69 fg=Reset bg=Reset mod=DIM
+
+=== bot page: the receipt 120x36 color
+ bots  ? 1 need you · ✗ 1 failed                                                                            read 0s ago
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Bots 4                     │   hello · 4 messages
+   Needs you 1                │   ↻ every day at 09:00 · next run in 11h
+    ? digest           9m ago │
+      Needs you · Which chan… │
+                              │
+   Failed 1                   │
+    ✗ nightly-report   4m ago │
+      Failed · error · envir… │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
+                              │
+   ▾ Done 2                   │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+    ✓ hello            2m ago │
+      Done · Ship the releas… │   ❯ what changed on main since yesterday?
+    ✓ archive          1h ago │     ada → hello · 11m ago
+      Done                    │
+                              │   ⏺ Three merges: the lint fix, the changelog and the CI cache bump.
+                              │     hello · 10m ago
+                              │
+                              │   ❯ @digest summarize the open review threads
+                              │     ada → digest · 9m ago
+                              │
+                              │   ⏺ Two threads wait on you: the release notes and the cache key.
+                              │     digest · 9m ago
+                              │
+                              │   ◐ run working                                                              4m ago
+                              │
+                              │     ✓ Approved once · next: digest asks Which channel? · Alt+N
+                              │
+                              │   ? hello asks: Ship the release? · Alt+2 → inbox
+                              │   ── hello ──────────────────────────────────────────────────────────────────────────
+                              │     ❯ Enter to type
+                              │   ───────────────────────────────────────────────────────────────────────────────────
+                              │     4 messages  ·  Enter type  / commands                          ? 1 waiting on you
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Alt+1..4 tabs   ↑↓ scroll   Enter type   / commands   ? help   b bot   t title   Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Red bg=Reset mod=BOLD
+style 0:19-21 fg=DarkGray bg=Reset mod=NONE
+style 0:22-31 fg=Red bg=Reset mod=NONE
+style 0:108-118 fg=DarkGray bg=Reset mod=NONE
+style 1:0-119 fg=DarkGray bg=Reset mod=DIM
+style 2:30-30 fg=DarkGray bg=Reset mod=DIM
+style 2:34-51 fg=Reset bg=Reset mod=BOLD
+style 3:12-13 fg=DarkGray bg=Reset mod=NONE
+style 3:30-30 fg=DarkGray bg=Reset mod=DIM
+style 3:34-34 fg=DarkGray bg=Reset mod=NONE
+style 4:4-4 fg=Red bg=Reset mod=BOLD
+style 4:12-28 fg=DarkGray bg=Reset mod=NONE
+style 4:30-30 fg=DarkGray bg=Reset mod=DIM
+style 5:6-14 fg=Red bg=Reset mod=BOLD
+style 5:15-28 fg=DarkGray bg=Reset mod=NONE
+style 5:30-30 fg=DarkGray bg=Reset mod=DIM
+style 6:30-30 fg=DarkGray bg=Reset mod=DIM
+style 7:9-10 fg=DarkGray bg=Reset mod=NONE
+style 7:30-30 fg=DarkGray bg=Reset mod=DIM
+style 8:4-4 fg=Red bg=Reset mod=NONE
+style 8:20-28 fg=DarkGray bg=Reset mod=NONE
+style 8:30-30 fg=DarkGray bg=Reset mod=DIM
+style 9:6-11 fg=Red bg=Reset mod=NONE
+style 9:12-28 fg=DarkGray bg=Reset mod=NONE
+style 9:30-30 fg=DarkGray bg=Reset mod=DIM
+style 9:34-34 fg=Red bg=Reset mod=NONE
+style 9:36-65 fg=Red bg=Reset mod=NONE
+style 9:66-68 fg=DarkGray bg=Reset mod=NONE
+style 9:70-78 fg=DarkGray bg=Reset mod=NONE
+style 9:80-87 fg=DarkGray bg=Reset mod=NONE
+style 9:109-114 fg=DarkGray bg=Reset mod=NONE
+style 10:30-30 fg=DarkGray bg=Reset mod=DIM
+style 11:9-10 fg=DarkGray bg=Reset mod=NONE
+style 11:30-30 fg=DarkGray bg=Reset mod=DIM
+style 11:34-70 fg=DarkGray bg=Reset mod=DIM
+style 11:71-77 fg=DarkGray bg=Reset mod=NONE
+style 11:78-114 fg=DarkGray bg=Reset mod=DIM
+style 12:4-4 fg=Green bg=Reset mod=NONE
+style 12:11-28 fg=DarkGray bg=Reset mod=NONE
+style 12:30-30 fg=DarkGray bg=Reset mod=DIM
+style 13:6-9 fg=Green bg=Reset mod=NONE
+style 13:10-28 fg=DarkGray bg=Reset mod=NONE
+style 13:30-30 fg=DarkGray bg=Reset mod=DIM
+style 13:34-35 fg=Reset bg=Reset mod=DIM
+style 14:4-4 fg=Green bg=Reset mod=NONE
+style 14:13-28 fg=DarkGray bg=Reset mod=NONE
+style 14:30-30 fg=DarkGray bg=Reset mod=DIM
+style 14:34-56 fg=Reset bg=Reset mod=DIM
+style 15:6-9 fg=Green bg=Reset mod=NONE
+style 15:30-30 fg=DarkGray bg=Reset mod=DIM
+style 16:30-30 fg=DarkGray bg=Reset mod=DIM
+style 17:30-30 fg=DarkGray bg=Reset mod=DIM
+style 17:34-50 fg=Reset bg=Reset mod=DIM
+style 18:30-30 fg=DarkGray bg=Reset mod=DIM
+style 19:30-30 fg=DarkGray bg=Reset mod=DIM
+style 19:34-35 fg=Reset bg=Reset mod=DIM
+style 20:30-30 fg=DarkGray bg=Reset mod=DIM
+style 20:34-56 fg=Reset bg=Reset mod=DIM
+style 21:30-30 fg=DarkGray bg=Reset mod=DIM
+style 22:30-30 fg=DarkGray bg=Reset mod=DIM
+style 23:30-30 fg=DarkGray bg=Reset mod=DIM
+style 23:34-50 fg=Reset bg=Reset mod=DIM
+style 24:30-30 fg=DarkGray bg=Reset mod=DIM
+style 25:30-30 fg=DarkGray bg=Reset mod=DIM
+style 25:34-34 fg=Yellow bg=Reset mod=NONE
+style 25:109-114 fg=DarkGray bg=Reset mod=NONE
+style 26:30-30 fg=DarkGray bg=Reset mod=DIM
+style 27:30-30 fg=DarkGray bg=Reset mod=DIM
+style 27:36-37 fg=Green bg=Reset mod=NONE
+style 27:38-50 fg=Reset bg=Reset mod=BOLD
+style 27:51-59 fg=DarkGray bg=Reset mod=NONE
+style 27:86-93 fg=Reset bg=Reset mod=DIM
+style 28:30-30 fg=DarkGray bg=Reset mod=DIM
+style 29:30-30 fg=DarkGray bg=Reset mod=DIM
+style 29:34-35 fg=Red bg=Reset mod=BOLD
+style 29:65-80 fg=Reset bg=Reset mod=DIM
+style 30:30-30 fg=DarkGray bg=Reset mod=DIM
+style 30:34-35 fg=DarkGray bg=Reset mod=DIM
+style 30:36-42 fg=Reset bg=Reset mod=BOLD
+style 30:43-116 fg=DarkGray bg=Reset mod=DIM
+style 31:30-30 fg=DarkGray bg=Reset mod=DIM
+style 31:34-35 fg=DarkGray bg=Reset mod=DIM
+style 31:36-50 fg=Reset bg=Reset mod=DIM
+style 31:115-116 fg=DarkGray bg=Reset mod=DIM
+style 32:30-30 fg=DarkGray bg=Reset mod=DIM
+style 32:34-116 fg=DarkGray bg=Reset mod=DIM
+style 33:30-30 fg=DarkGray bg=Reset mod=DIM
+style 33:34-72 fg=Reset bg=Reset mod=DIM
+style 33:99-116 fg=Red bg=Reset mod=BOLD
+style 34:0-119 fg=DarkGray bg=Reset mod=DIM
+style 35:1-8 fg=Reset bg=Reset mod=DIM
+style 35:9-13 fg=DarkGray bg=Reset mod=NONE
+style 35:17-18 fg=Reset bg=Reset mod=DIM
+style 35:19-25 fg=DarkGray bg=Reset mod=NONE
+style 35:29-33 fg=Reset bg=Reset mod=DIM
+style 35:34-38 fg=DarkGray bg=Reset mod=NONE
+style 35:42-42 fg=Reset bg=Reset mod=DIM
+style 35:43-51 fg=DarkGray bg=Reset mod=NONE
+style 35:55-55 fg=Reset bg=Reset mod=DIM
+style 35:56-60 fg=DarkGray bg=Reset mod=NONE
+style 35:64-64 fg=Reset bg=Reset mod=DIM
+style 35:65-68 fg=DarkGray bg=Reset mod=NONE
+style 35:72-72 fg=Reset bg=Reset mod=DIM
+style 35:73-78 fg=DarkGray bg=Reset mod=NONE
+style 35:82-87 fg=Reset bg=Reset mod=DIM
+style 35:88-92 fg=DarkGray bg=Reset mod=NONE
+
+=== bot page: the receipt 80x24 color
+ bots  ? 1 need you · ✗ 1 failed                                    read 0s ago
+────────────────────────────────────────────────────────────────────────────────
+   hello · 4 messages
+   ↻ every day at 09:00 · next run in 11h
+
+
+     ↑ 10 lines above · PgUp · what changed on main since yesterday?
+
+   ❯ @digest summarize the open review threads
+     ada → digest · 9m ago
+
+   ⏺ Two threads wait on you: the release notes and the cache key.
+     digest · 9m ago
+
+   ◐ run working                                                     4m ago
+
+     ✓ Approved once · next: digest asks Which channel? · Alt+N
+
+   ── hello ─────────────────────────────────────────────────────────────────
+     ❯ Enter to type
+   ──────────────────────────────────────────────────────────────────────────
+     4 messages                                            ? 1 waiting on you
+────────────────────────────────────────────────────────────────────────────────
+ Alt+1..4 tabs  ↑↓ scroll  Enter type  / commands  ? help  b bot  Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Red bg=Reset mod=BOLD
+style 0:19-21 fg=DarkGray bg=Reset mod=NONE
+style 0:22-31 fg=Red bg=Reset mod=NONE
+style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 2:3-20 fg=Reset bg=Reset mod=BOLD
+style 3:3-3 fg=DarkGray bg=Reset mod=NONE
+style 6:31-67 fg=DarkGray bg=Reset mod=NONE
+style 8:3-4 fg=Reset bg=Reset mod=DIM
+style 9:3-25 fg=Reset bg=Reset mod=DIM
+style 12:3-19 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Yellow bg=Reset mod=NONE
+style 14:69-74 fg=DarkGray bg=Reset mod=NONE
+style 16:5-6 fg=Green bg=Reset mod=NONE
+style 16:7-19 fg=Reset bg=Reset mod=BOLD
+style 16:20-28 fg=DarkGray bg=Reset mod=NONE
+style 16:55-62 fg=Reset bg=Reset mod=DIM
+style 18:3-4 fg=DarkGray bg=Reset mod=DIM
+style 18:5-11 fg=Reset bg=Reset mod=BOLD
+style 18:12-76 fg=DarkGray bg=Reset mod=DIM
+style 19:3-4 fg=DarkGray bg=Reset mod=DIM
+style 19:5-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=DarkGray bg=Reset mod=DIM
+style 20:3-76 fg=DarkGray bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
+style 21:59-76 fg=Red bg=Reset mod=BOLD
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:1-8 fg=Reset bg=Reset mod=DIM
+style 23:9-13 fg=DarkGray bg=Reset mod=NONE
+style 23:16-17 fg=Reset bg=Reset mod=DIM
+style 23:18-24 fg=DarkGray bg=Reset mod=NONE
+style 23:27-31 fg=Reset bg=Reset mod=DIM
+style 23:32-36 fg=DarkGray bg=Reset mod=NONE
+style 23:39-39 fg=Reset bg=Reset mod=DIM
+style 23:40-48 fg=DarkGray bg=Reset mod=NONE
+style 23:51-51 fg=Reset bg=Reset mod=DIM
+style 23:52-56 fg=DarkGray bg=Reset mod=NONE
+style 23:59-59 fg=Reset bg=Reset mod=DIM
+style 23:60-63 fg=DarkGray bg=Reset mod=NONE
+style 23:66-71 fg=Reset bg=Reset mod=DIM
+style 23:72-76 fg=DarkGray bg=Reset mod=NONE
+
+=== bot page: the receipt 80x24 ascii
+ bots  ! 1 need you - x 1 failed                                    read 0s ago
+--------------------------------------------------------------------------------
+   hello - 4 messages
+   r every day at 09:00 - next run in 11h
+
+
+     ^ 10 lines above - PgUp - what changed on main since yesterday?
+
+   > @digest summarize the open review threads
+     ada > digest - 9m ago
+
+   + Two threads wait on you: the release notes and the cache key.
+     digest - 9m ago
+
+   * run working                                                     4m ago
+
+     + Approved once - next: digest asks Which channel? - Alt+N
+
+   -- hello -----------------------------------------------------------------
+     > Enter to type
+   --------------------------------------------------------------------------
+     4 messages                                            ! 1 waiting on you
+--------------------------------------------------------------------------------
+ Alt+1..4 tabs  ^v scroll  Enter type  / commands  ? help  b bot  Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Red bg=Reset mod=BOLD
+style 0:19-21 fg=DarkGray bg=Reset mod=NONE
+style 0:22-31 fg=Red bg=Reset mod=NONE
+style 0:68-78 fg=DarkGray bg=Reset mod=NONE
+style 1:0-79 fg=DarkGray bg=Reset mod=DIM
+style 2:3-20 fg=Reset bg=Reset mod=BOLD
+style 3:3-3 fg=DarkGray bg=Reset mod=NONE
+style 6:31-67 fg=DarkGray bg=Reset mod=NONE
+style 8:3-4 fg=Reset bg=Reset mod=DIM
+style 9:3-25 fg=Reset bg=Reset mod=DIM
+style 12:3-19 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Yellow bg=Reset mod=NONE
+style 14:69-74 fg=DarkGray bg=Reset mod=NONE
+style 16:5-6 fg=Green bg=Reset mod=NONE
+style 16:7-19 fg=Reset bg=Reset mod=BOLD
+style 16:20-28 fg=DarkGray bg=Reset mod=NONE
+style 16:55-62 fg=Reset bg=Reset mod=DIM
+style 18:3-4 fg=DarkGray bg=Reset mod=DIM
+style 18:5-11 fg=Reset bg=Reset mod=BOLD
+style 18:12-76 fg=DarkGray bg=Reset mod=DIM
+style 19:3-4 fg=DarkGray bg=Reset mod=DIM
+style 19:5-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=DarkGray bg=Reset mod=DIM
+style 20:3-76 fg=DarkGray bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
+style 21:59-76 fg=Red bg=Reset mod=BOLD
+style 22:0-79 fg=DarkGray bg=Reset mod=DIM
+style 23:1-8 fg=Reset bg=Reset mod=DIM
+style 23:9-13 fg=DarkGray bg=Reset mod=NONE
+style 23:16-17 fg=Reset bg=Reset mod=DIM
+style 23:18-24 fg=DarkGray bg=Reset mod=NONE
+style 23:27-31 fg=Reset bg=Reset mod=DIM
+style 23:32-36 fg=DarkGray bg=Reset mod=NONE
+style 23:39-39 fg=Reset bg=Reset mod=DIM
+style 23:40-48 fg=DarkGray bg=Reset mod=NONE
+style 23:51-51 fg=Reset bg=Reset mod=DIM
+style 23:52-56 fg=DarkGray bg=Reset mod=NONE
+style 23:59-59 fg=Reset bg=Reset mod=DIM
+style 23:60-63 fg=DarkGray bg=Reset mod=NONE
+style 23:66-71 fg=Reset bg=Reset mod=DIM
+style 23:72-76 fg=DarkGray bg=Reset mod=NONE
+
+=== bot page: the receipt 80x24 mono
+ bots  ? 1 need you · ✗ 1 failed                                    read 0s ago
+────────────────────────────────────────────────────────────────────────────────
+   hello · 4 messages
+   ↻ every day at 09:00 · next run in 11h
+
+
+     ↑ 10 lines above · PgUp · what changed on main since yesterday?
+
+   ❯ @digest summarize the open review threads
+     ada → digest · 9m ago
+
+   ⏺ Two threads wait on you: the release notes and the cache key.
+     digest · 9m ago
+
+   ◐ run working                                                     4m ago
+
+     ✓ Approved once · next: digest asks Which channel? · Alt+N
+
+   ── hello ─────────────────────────────────────────────────────────────────
+     ❯ Enter to type
+   ──────────────────────────────────────────────────────────────────────────
+     4 messages                                            ? 1 waiting on you
+────────────────────────────────────────────────────────────────────────────────
+ Alt+1..4 tabs  ↑↓ scroll  Enter type  / commands  ? help  b bot  Ctrl+D exit
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:7-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-79 fg=Reset bg=Reset mod=DIM
+style 2:3-20 fg=Reset bg=Reset mod=BOLD
+style 8:3-4 fg=Reset bg=Reset mod=DIM
+style 9:3-25 fg=Reset bg=Reset mod=DIM
+style 12:3-19 fg=Reset bg=Reset mod=DIM
+style 16:7-19 fg=Reset bg=Reset mod=BOLD
+style 16:55-62 fg=Reset bg=Reset mod=DIM
+style 18:3-4 fg=Reset bg=Reset mod=DIM
+style 18:5-11 fg=Reset bg=Reset mod=BOLD
+style 18:12-76 fg=Reset bg=Reset mod=DIM
+style 19:3-19 fg=Reset bg=Reset mod=DIM
+style 19:75-76 fg=Reset bg=Reset mod=DIM
+style 20:3-76 fg=Reset bg=Reset mod=DIM
+style 21:3-14 fg=Reset bg=Reset mod=DIM
+style 21:59-76 fg=Reset bg=Reset mod=BOLD
+style 22:0-79 fg=Reset bg=Reset mod=DIM
+style 23:1-8 fg=Reset bg=Reset mod=DIM
+style 23:16-17 fg=Reset bg=Reset mod=DIM
+style 23:27-31 fg=Reset bg=Reset mod=DIM
+style 23:39-39 fg=Reset bg=Reset mod=DIM
+style 23:51-51 fg=Reset bg=Reset mod=DIM
+style 23:59-59 fg=Reset bg=Reset mod=DIM
+style 23:66-71 fg=Reset bg=Reset mod=DIM
+
 === chat: the transcript viewer 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────

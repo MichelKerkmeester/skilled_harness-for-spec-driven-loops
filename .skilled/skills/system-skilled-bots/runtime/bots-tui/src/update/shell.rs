@@ -15,7 +15,7 @@ use crate::layout::palette::{help_visible, palette_visible};
 use super::answers::send_verb;
 use super::apply;
 use super::chat::{chat_first_choice, choose_chat_bot, close_chat_lines};
-use super::lists::{clamp_scroll, open_waiting, reconcile_selection};
+use super::lists::{clamp_scroll, open_card, reconcile_selection};
 use super::reads::refresh;
 use crate::state::status::{Toast, TOAST_MS};
 use crate::state::{
@@ -251,9 +251,10 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     Vec::new()
                 }
                 Command::Answer(id) => {
-                    // The prompt opens and waits for the operator, so choosing the entry sends nothing.
+                    // The entry lands where the next-waiting key would, on the question's card,
+                    // with nothing armed, so choosing the entry sends nothing.
                     state.palette = None;
-                    open_waiting(state, id)
+                    open_card(state, id)
                 }
             }
         }
