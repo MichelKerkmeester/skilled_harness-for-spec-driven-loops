@@ -37,6 +37,7 @@ import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
+import { createListenerBackoff, LISTENER_BACKOFF_MAX_MS } from './listener-backoff.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 
@@ -69,7 +70,7 @@ export const SIGNAL_CHUNK_CHARS = 2000;
 export const SIGNAL_RECONNECT_MS = 2_000;
 
 /** The longest the loop waits between reconnects, so a daemon outage is not a busy loop and not an unbounded backoff. */
-export const SIGNAL_RECONNECT_MAX_MS = 60_000;
+export const SIGNAL_RECONNECT_MAX_MS = LISTENER_BACKOFF_MAX_MS;
 
 /** The prefix a group conversation id carries, so a send knows to address a group and not a person. */
 export const SIGNAL_GROUP_PREFIX = 'group:';
@@ -846,7 +847,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
     running = true;
     startedAt = now().toISOString();
     sink = next;
-    let wait = SIGNAL_RECONNECT_MS;
+    const backoff = createListenerBackoff(SIGNAL_RECONNECT_MS, SIGNAL_RECONNECT_MAX_MS);
 
     while (!stopped) {
       const result = await streamOnce();
@@ -854,14 +855,16 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
 
       if (result.ok) {
         // A stream that ended normally waits the first value again, not the grown one.
-        wait = SIGNAL_RECONNECT_MS;
+        const failures = backoff.succeed();
+        if (failures > 0) log(`bots: signal recovered after ${failures} failed connects`);
         await pause(SIGNAL_RECONNECT_MS);
         continue;
       }
 
-      log(`bots: signal ${result.detail}`);
-      await pause(wait);
-      wait = Math.min(wait * 2, SIGNAL_RECONNECT_MAX_MS);
+      // Only the fault that opens a row is logged, so a daemon that stays down writes one line, not one a minute.
+      const step = backoff.fail();
+      if (step.first) log(`bots: signal ${result.detail}`);
+      await pause(step.waitMs);
     }
 
     running = false;

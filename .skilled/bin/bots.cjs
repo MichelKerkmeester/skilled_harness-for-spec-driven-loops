@@ -2115,6 +2115,27 @@ function openPrompts(needsYou, runRecord, delivery, stateRoot, identity, env) {
     });
 }
 
+// The clause that tells the operator which secret to replace, as the same probe failure does under
+// channel setup.
+function listenRejectionFix(name, secretName) {
+  return name === 'slack'
+    ? `check secrets ${secretName} (xapp-) and ${secretName}-bot (xoxb-)`
+    : `set a new one with bots secret set ${secretName}`;
+}
+
+// The one line and the exit of a listener the provider's rejected credential stopped. The stop is
+// deliberate, so it exits 0 and a kept-alive job can tell it from a crash. A notice that could not
+// be written leaves the operator nothing to see, so that alone exits 1.
+function rejectionExit(name, secretName, rejection, io) {
+  const fix = listenRejectionFix(name, secretName);
+  if (rejection.itemId === null) {
+    io.stderr.write(`bots: ${name} rejected the credential: ${fix}; no needs-you item was written: ${rejection.detail}\n`);
+    return 1;
+  }
+  io.stderr.write(`bots: ${name} rejected the credential: ${fix}; needs-you item ${rejection.itemId}\n`);
+  return 0;
+}
+
 // One transport runs until it is stopped, so a chat reaches a bot with no public URL and no daemon.
 // The lease is taken before the transport is built and released on every exit path, because two
 // Telegram pollers draw HTTP 409 and two Slack sockets double every event. Each inbound turn starts
@@ -2219,12 +2240,11 @@ async function listenVerb(rt, ctx, io) {
         io.stderr.write(`bots: ${probe.reason}${detail}\n`);
         return refused;
       } else if (probe.kind === 'rejected') {
-        // The fix names the secret to replace, as the same probe failure does under channel setup.
-        const fix = name === 'slack'
-          ? `check secrets ${secretName} (xapp-) and ${secretName}-bot (xoxb-)`
-          : `set a new one with bots secret set ${secretName}`;
-        io.stderr.write(`bots: ${name} rejected the credential: ${fix}\n`);
-        return 1;
+        // A rejected credential is a deliberate stop, the same as one the running loop meets: one
+        // notice the operator answers, reused while it is open so a kept-alive restart adds none.
+        const needsYou = await runtimeModule('needs-you');
+        const raised = needsYou.raiseListenerRejection({ stateRoot, identity, channel: name, fix: listenRejectionFix(name, secretName), detail: probe.detail });
+        return rejectionExit(name, secretName, raised.ok ? { itemId: raised.value.itemId, detail: probe.detail } : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` }, io);
       } else if (probe.kind === 'unreachable') {
         io.stderr.write(`bots: channel-daemon-unreachable: ${probe.detail}; start it with bots enable daemon:signal\n`);
         return refused;
@@ -2281,6 +2301,8 @@ async function listenVerb(rt, ctx, io) {
     await transport.start(sink);
     if (timer !== null) clearInterval(timer);
     await draining;
+    const rejection = typeof transport.rejection === 'function' ? transport.rejection() : null;
+    if (rejection !== null) return rejectionExit(name, secretName, rejection, io);
     return 0;
   } catch (error) {
     io.stderr.write(`bots: ${error instanceof Error ? error.message : String(error)}\n`);

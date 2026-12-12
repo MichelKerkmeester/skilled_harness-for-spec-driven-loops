@@ -13,11 +13,11 @@ import { chmodSync, closeSync, existsSync, linkSync, openSync, readdirSync, read
 import { join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { ACTION_MAX, ALL_ACTION_KINDS } from './action-kind.js';
+import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
 import { decideApproval, GRANT_RUNGS } from './approval-ladder.js';
 import { CHANNEL_NAMES } from './channel.js';
-import { IDENTITY_PATTERN } from './repo-config.js';
+import { DEFAULT_NEEDS_YOU, IDENTITY_PATTERN } from './repo-config.js';
 import { ANSWER_SOURCE, buildRequest } from './request-record.js';
 import { ensureIdentityState, identityStatePaths, isSafeSegment, needsYouFile, readLiveGrant, writeGenerationStamp } from './state-root.js';
 
@@ -859,4 +859,107 @@ export function releaseItemLock(lock: ItemLock): void {
   } catch (error: unknown) {
     if ((error as NodeJS.ErrnoException | null)?.code !== 'ENOENT') throw error;
   }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. LISTENER CREDENTIAL NOTICE
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * The bot id a listener's credential notice carries: the listener's job id,
+ * never a bot's, so the notice holds no bot and a reader sees which listener
+ * stopped.
+ *
+ * @param channel - The channel whose listener stopped.
+ */
+export function listenerNoticeBotId(channel: ChannelName): string {
+  return `listen:${channel}`;
+}
+
+/** Why a listener stopped on a rejected credential, read by the listen verb after the loop returns. */
+export interface ListenerRejection {
+  /** The open credential notice, or null when it could not be written. */
+  itemId: string | null;
+  /** The redacted line naming the refused call, or the write refusal when no notice was written. */
+  detail: string;
+}
+
+/** The inputs raiseListenerRejection reads to write the notice. */
+export interface ListenerRejectionInput {
+  stateRoot: string;
+  identity: string;
+  channel: ChannelName;
+  /** What the operator does next, one clause naming the secret to replace. */
+  fix: string;
+  /** The redacted line that names the call the provider refused, kept as the notice's evidence. */
+  detail: string;
+  /** The repository's needs-you expiry, in days. Defaults to the repository default. */
+  expiryDays?: number;
+  now?: Date;
+}
+
+/**
+ * The open credential notice of one listener, or null when it has none. An
+ * answered or expired notice is not open, so a listener restarted after the
+ * operator dismissed one raises a fresh one.
+ */
+export function openListenerRejection(stateRoot: string, identity: string, channel: ChannelName, now: Date = new Date()): NeedsYouItem | null {
+  const botId = listenerNoticeBotId(channel);
+  const open = listNeedsYouItems(stateRoot, identity, now).items.find(
+    (listing) => listing.state === 'open' && itemKind(listing.item) === 'failure-notice' && listing.item.botId === botId,
+  );
+  return open?.item ?? null;
+}
+
+/**
+ * Tell the operator once, in the inbox, that a listener stopped because the
+ * provider rejected its credential. The item is a failure notice, which holds
+ * no bot, queues no resume and is answered only by dismissing it. A notice
+ * still open for the same listener is reused, so a kept-alive job restarted
+ * with the same token adds none.
+ *
+ * The provider's own words go into the evidence and never into the question,
+ * because the question is classified and a provider body is not text this
+ * host chose.
+ *
+ * @returns The notice's id and whether this call wrote it, or the write refusal.
+ */
+export function raiseListenerRejection(input: ListenerRejectionInput): Result<{ itemId: string; raised: boolean }> {
+  const { stateRoot, identity, channel } = input;
+  const now = input.now ?? new Date();
+
+  const open = openListenerRejection(stateRoot, identity, channel, now);
+  if (open !== null) return { ok: true, value: { itemId: open.id, raised: false } };
+
+  const id = `listen-${channel}-${now.getTime()}`;
+  const question = `The ${channel} listener stopped because the provider rejected its credential: ${input.fix}, then start the listener again. Reply dismiss once you have looked.`;
+  const classified = classifyAction(question);
+  if (!classified.ok) return classified;
+  const item = {
+    id,
+    runId: id,
+    botId: listenerNoticeBotId(channel),
+    identity,
+    question,
+    options: null,
+    createdAt: now.toISOString(),
+    expiresAt: needsYouExpiry(now, input.expiryDays ?? DEFAULT_NEEDS_YOU.expiryDays),
+    evidence: [input.detail],
+    prompt: `bots channel listen ${channel}`,
+    specFolder: null,
+    answer: null,
+    resumeRequestId: null,
+    kind: 'failure-notice',
+    grants: {
+      kind: classified.value,
+      action: clipAction(question),
+      rung: decideApproval({ kind: classified.value }).rung,
+      scope: null,
+      grantedBy: null,
+      grantedAt: null,
+    },
+  } satisfies NeedsYouItem;
+  const written = writeNeedsYouItem(stateRoot, item);
+  if (!written.ok) return written;
+  return { ok: true, value: { itemId: id, raised: true } };
 }

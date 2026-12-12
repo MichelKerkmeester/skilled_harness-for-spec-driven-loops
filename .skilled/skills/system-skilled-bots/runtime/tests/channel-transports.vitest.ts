@@ -617,13 +617,14 @@ describe('transport telegram', () => {
     expect(heldWire.calls).toEqual([]);
     releaseListenLease(held.stateRoot, held.identity, 'telegram', lease.value);
 
-    // A rejected credential exits 1 with a plain line and leaves no lease behind.
+    // A rejected credential is a deliberate stop: exit 0, a plain line naming the notice, and no lease left behind.
     const rejected = temporaryStateRoot();
     storeSecret(rejected.stateRoot, rejected.identity, 'telegram', 'test-telegram-token-rejected-1');
     const rejectedWire = recordedFetch({ deleteWebhook: { status: 401, body: fixture('telegram-unauthorized.json') } });
     const rejectedRun = await listenRun(rejected, rejectedWire, new AbortController().signal);
-    expect(rejectedRun.code).toBe(1);
+    expect(rejectedRun.code).toBe(0);
     expect(rejectedRun.err.text()).toContain('bots: telegram rejected the credential');
+    expect(rejectedRun.err.text()).toMatch(/needs-you item listen-telegram-\d+/);
     expect(rejectedRun.err.text()).toContain('set a new one with bots secret set telegram');
     expect(rejectedWire.calls.some((call) => call.method === 'getUpdates')).toBe(false);
     expect(existsSync(listenLeaseFile(rejected.stateRoot, rejected.identity, 'telegram'))).toBe(false);
@@ -977,13 +978,14 @@ describe('transport slack', () => {
     expect(missingRun.err.text()).toContain('secret-unknown');
     expect(missingWire.calls).toEqual([]);
 
-    // A rejected credential exits 1 with a plain line.
+    // A rejected credential is a deliberate stop: exit 0 and a plain line naming the notice.
     const rejected = temporaryStateRoot();
     storeSlackTokens(rejected.stateRoot, rejected.identity);
     const rejectedWire = recordedFetch({ 'auth.test': { body: fixture('slack-invalid-auth.json') } });
     const rejectedRun = await slackListenRun(rejected, rejectedWire, fakeSockets().factory, new AbortController().signal);
-    expect(rejectedRun.code).toBe(1);
+    expect(rejectedRun.code).toBe(0);
     expect(rejectedRun.err.text()).toContain('bots: slack rejected the credential');
+    expect(rejectedRun.err.text()).toMatch(/needs-you item listen-slack-\d+/);
     expect(rejectedRun.err.text()).toContain('check secrets slack (xapp-) and slack-bot (xoxb-)');
 
     // A good pair of tokens prints the ready line, then opens the socket the probe's URL names.
