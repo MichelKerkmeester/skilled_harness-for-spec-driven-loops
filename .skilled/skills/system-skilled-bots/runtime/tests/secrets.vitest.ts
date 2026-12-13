@@ -996,6 +996,7 @@ import { writeNeedsYouItem } from '../lib/needs-you.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { approveBots, BOTS_CLI } from './runner-support.js';
 import { writeItem } from './queue-support.js';
+import { TEST_MARKER_ENV } from './support.js';
 
 /** A temp checkout whose config pins its own state root, so no CLI case reads the operator's state. */
 function cliFixture(): { root: string; state: string } {
@@ -1026,7 +1027,7 @@ function secretCli(
   extraEnv: NodeJS.ProcessEnv = {},
 ): { status: number | null; stdout: string; stderr: string } {
   const k = fixtureKeychain(fixture);
-  const env: NodeJS.ProcessEnv = { ...process.env };
+  const env: NodeJS.ProcessEnv = { ...process.env, ...TEST_MARKER_ENV };
   delete env.AI_SESSION_CHILD;
   delete env.SKILLED_BOT_RUN_ID;
   env.PATH = `${k.bin}:${process.env.PATH}`;

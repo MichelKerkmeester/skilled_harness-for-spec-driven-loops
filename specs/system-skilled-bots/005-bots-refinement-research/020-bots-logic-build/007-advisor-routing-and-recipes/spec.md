@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -123,7 +123,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | The three probe prompts rank system-skilled-bots first, with the matching command for the first two. | `npx vitest run tests/routing-golden-prompts.vitest.ts` in `$A` prints 0 failed with the three bots cases |
+| REQ-001 | The three probe prompts rank system-skilled-bots first, with the matching command for the first two. Amended by ADR-001: the nightly deep review prompt ranks a bots command in the top 3, not first. | `npx vitest run tests/routing-golden-prompts.vitest.ts` in `$A` prints 0 failed with the three bots cases |
 | REQ-002 | No hand-written `/bots:*` row remains in projection.ts. | `rg -c "name: '/bots:" $A/lib/scorer/projection.ts` prints nothing |
 | REQ-003 | Both recipes declare `isolation: worktree` and pass the recipe gate. | `rg -c 'isolation: shared' $K/assets/recipes/clickup-code-review/bot.txt $K/assets/recipes/review-then-fix/bot.txt` prints nothing |
 
@@ -142,7 +142,7 @@ The build checks these against `acceptance-criteria.md`, which the loop treats a
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The three probe prompts route to system-skilled-bots in the golden fixture run.
+- **SC-001**: The three probe prompts route to system-skilled-bots in the golden fixture run: first for two of them, and in the top 3 for the nightly deep review prompt, which `decision-record.md` ADR-001 waives.
 - **SC-002**: `npx vitest run --no-coverage` in `$R` and the advisor drift guard and golden prompts report 0 failed.
 <!-- /ANCHOR:success-criteria -->
 
@@ -173,5 +173,6 @@ The build checks these against `acceptance-criteria.md`, which the loop treats a
 - **Implementation Plan**: See `plan.md`
 - **Task Breakdown**: See `tasks.md`
 - **Acceptance Criteria**: See `acceptance-criteria.md`
+- **Decision Record**: See `decision-record.md` (ADR-001, the nightly prompt)
 - **Goal**: See `goal.md`
 - **Source research**: `../../016-skilled-integration-research/research/research.md`, section 11, ranks 10, 21, 25

@@ -7,7 +7,7 @@ trigger_phrases:
   - "bot template fields"
 importance_tier: normal
 contextType: reference
-version: 1.0.26.0
+version: 1.0.27.0
 ---
 
 # Bot Definition: Writing a BOT.md
@@ -92,4 +92,4 @@ The `bot.txt` writes each value as a `{{name}}` token and carries an origin comm
 
 The route then prints the recipe's commands, such as `bots secret set github-token` and `bots schedule install <id>` for the `commit-reviewer` recipe, and runs none of them. `/doctor:bots` checks the new file as it checks any other.
 
-See [`../../assets/recipes/README.md`](../../assets/recipes/README.md) for the six recipes and the gate.
+See [`../../assets/recipes/README.md`](../../assets/recipes/README.md) for the seven recipes and the gate.

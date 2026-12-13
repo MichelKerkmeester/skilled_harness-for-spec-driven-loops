@@ -18,8 +18,9 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
-import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
+import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, writeChannelConfig } from '../lib/channel.js';
 import { createDiscordTransport } from '../lib/channel-discord.js';
+import { createIMessageTransport } from '../lib/channel-imessage.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
@@ -32,7 +33,7 @@ import { linkKey, linksFile } from '../lib/channel-link.js';
 import { setSecret } from '../lib/secrets.js';
 import { userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { decryptPushPayload, fromBase64Url } from '../lib/webpush-crypto.js';
-import { tempDir, writeConfig } from './support.js';
+import { tempDir, TEST_MARKER_ENV, writeConfig } from './support.js';
 
 import type {
   ChannelAdapter,
@@ -46,6 +47,7 @@ import type {
   ChannelSink,
   ChannelStatus,
 } from '../lib/channel.js';
+import type { IMessageSender } from '../lib/channel-imessage.js';
 import type { TelegramTransport } from '../lib/channel-telegram.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -101,6 +103,7 @@ export function temporaryStateRoot(): TemporaryStateRoot {
     XDG_STATE_HOME: stateHome,
     SKILLED_BOTS_IDENTITY: CHANNEL_IDENTITY,
     GIT_CONFIG_NOSYSTEM: '1',
+    ...TEST_MARKER_ENV,
   };
   const stateRoot = userStateRoot({ stateRoot: null }, env);
   return { root, checkoutRoot, stateHome, stateRoot, identity: CHANNEL_IDENTITY, env };
@@ -287,10 +290,11 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     slack: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
-    ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    ntfy: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
     discord: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
+    imessage: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
   });
 }
 
@@ -326,6 +330,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   discord: '1090000000000000001',
   teams: 'a:1conformance-teams',
   webpush: 'skilled-conformance',
+  imessage: '+15550103',
 });
 
 /** The app token the fake Teams login endpoint hands out, a made-up value. */
@@ -347,6 +352,8 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['ntfy', 'test-ntfy-token-conformance-1'],
   ['ntfy-server', UNREACHABLE_BASE],
   ['ntfy-link', 'https://bots.example.com/conformance'],
+  ['ntfy-reply', 'skilled-reply-conformance'],
+  ['ntfy-answer-key', 'test-ntfy-answer-key-conformance-0123456789'],
   ['discord', 'test-discord-token-conformance-1'],
   ['teams', 'test-teams-password-conformance-1'],
   ['teams-app-id', '00000000-0000-4000-8000-00000000c0f1'],
@@ -387,6 +394,19 @@ export function seedWebPushDevice(world: ConformanceWorld, actor = 'ada', endpoi
   links.links[linkKey('webpush', deviceId)] = { channel: 'webpush', chatId: deviceId, senderId: deviceId, actor, linkedAt: at };
   writeStateFile(linksFile(world.stateRoot, world.identity), links);
   return deviceId;
+}
+
+/** Link the conformance ntfy reply topic to one actor, written straight to the links file, because a button's token is bound to that actor. */
+export function seedNtfyReplyLink(world: ConformanceWorld, actor = 'ada'): void {
+  const topic = 'skilled-reply-conformance';
+  let links: { schemaVersion: 1; links: Record<string, unknown>; codes: Record<string, unknown>; lockouts: Record<string, unknown> } = { schemaVersion: 1, links: {}, codes: {}, lockouts: {} };
+  try {
+    links = JSON.parse(readFileSync(linksFile(world.stateRoot, world.identity), 'utf8')) as typeof links;
+  } catch {
+    // No links file yet, so the reply topic's link is the first.
+  }
+  links.links[linkKey('ntfy', topic)] = { channel: 'ntfy', chatId: topic, senderId: topic, actor, linkedAt: new Date().toISOString() };
+  writeStateFile(linksFile(world.stateRoot, world.identity), links);
 }
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
@@ -431,6 +451,8 @@ export interface FakePlatform {
   readonly telegramUpdates: unknown[][];
   /** No transport puts the key on the wire, so the fake tags every message call made while one send runs with that send's key. */
   withKey<T>(key: string, run: () => Promise<T>): Promise<T>;
+  /** Stands where osascript stands for iMessage: it records the arguments and runs nothing. */
+  readonly imessageSender: IMessageSender;
 }
 
 /** A fake platform for one channel, so a conformance case runs the real transport with no network. */
@@ -514,7 +536,8 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       if (!authorised) return json(403, { code: 40301, http: 403, error: 'forbidden' });
       if (path === '/v1/account') return json(200, { username: 'conformance' });
       if (init?.method === 'POST' && path === '/') {
-        observe('sendText', String(payload.topic));
+        // A prompt notice draws its buttons as actions on the one post.
+        observe(Array.isArray(payload.actions) ? 'buttons' : 'sendText', String(payload.topic));
         sent += 1;
         return json(200, { id: `ntfyconformance${sent}`, event: 'message', topic: payload.topic });
       }
@@ -582,6 +605,12 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       },
     },
     telegramUpdates,
+    imessageSender: async (args) => {
+      requests.push({ channel, url: 'osascript', body: args.join('\n') });
+      // The handle is the script's first argument, second from the end.
+      observe('sendText', args[args.length - 2] ?? '');
+      return { kind: 'exit', status: 0 };
+    },
     withKey: async <T>(key: string, run: () => Promise<T>): Promise<T> => {
       activeKey = key;
       try {
@@ -662,6 +691,7 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
         log: () => {},
       });
     case 'ntfy':
+      seedNtfyReplyLink(world);
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
     case 'discord':
@@ -685,6 +715,18 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
       // A push goes only to a linked device, so the conformance device is subscribed and linked first.
       seedWebPushDevice(world);
       return createWebPushTransport({ ...shared, secretName: 'webpush', fetch: platform.fetch as unknown as Parameters<typeof createWebPushTransport>[0]['fetch'], allowLoopbackEndpoints: true, listenPort: 0, log: () => {} });
+    case 'imessage':
+      // The gate needs a Mac and the operator's terms review, so the case declares both; a send never opens the database.
+      writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { imessage: { secret: 'imessage', enabled: true, termsReviewed: true } } });
+      return createIMessageTransport({
+        ...shared,
+        secretName: 'imessage',
+        platform: 'darwin',
+        databasePath: join(world.stateRoot, 'no-messages-database.db'),
+        sender: platform.imessageSender,
+        sleep: async () => {},
+        log: () => {},
+      });
   }
 }
 
@@ -711,6 +753,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   discord: '1090000000000000101',
   teams: '1764104700001',
   webpush: 'webpush-conformance-1',
+  imessage: 'imessage-conformance-1',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */

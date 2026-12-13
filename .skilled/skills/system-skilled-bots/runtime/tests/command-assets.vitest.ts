@@ -357,6 +357,16 @@ describe('the /doctor:bots listener leg', () => {
     }
   });
 
+  it('documents --bot and --json and passes both to the checker in both workflows', () => {
+    const router = readFileSync(join(ROOT, '.skilled', 'commands', 'doctor', 'bots.md'), 'utf8');
+    const hint = /^argument-hint: "(.*)"$/m.exec(router)?.[1] ?? '';
+    expect(hint).toContain('[--bot <id>]');
+    expect(hint).toContain('[--json]');
+    for (const name of DOCTOR_WORKFLOWS) {
+      expect(readFileSync(join(DOCTOR, name), 'utf8'), name).toContain('bot-check.cjs "{root}", adding --strict, --bot "{bot}" and --json when requested');
+    }
+  });
+
   it('gives each unhealthy listener state its own line and repair in the presentation', () => {
     const presentation = readFileSync(join(DOCTOR, 'doctor-bots-presentation.txt'), 'utf8');
     expect(presentation).toContain('- [channel]: degraded since [listenerSince].');

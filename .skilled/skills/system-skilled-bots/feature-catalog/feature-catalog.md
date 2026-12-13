@@ -10,7 +10,7 @@ trigger_phrases:
   - "recipe gallery"
   - "first-run setup"
 last_updated: "2026-12-10"
-version: 1.0.35.0
+version: 1.0.36.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -145,11 +145,11 @@ See [`definition/definition-checker.md`](definition/definition-checker.md) for t
 
 #### Description
 
-Ships six BOT.md recipes that run on today's runtime, which /bots:create copies into a new bot with --recipe.
+Ships seven BOT.md recipes that run on today's runtime, which /bots:create copies into a new bot with --recipe.
 
 #### Current Reality
 
-Six recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes) and `clickup-code-review` (an event bot the ClickUp intake feeds). Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
+Seven recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes), `clickup-code-review` (an event bot the ClickUp intake feeds) and `scheduled-deep-review` (a cron bot that runs one bounded `/deep:review` loop inside the 3,600 s executor ceiling). `clickup-code-review`, `review-then-fix` and `scheduled-deep-review` declare `isolation: worktree`, because the first acts on untrusted event text, the second edits code and the third writes a review packet. Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
 
 #### Source Files
 

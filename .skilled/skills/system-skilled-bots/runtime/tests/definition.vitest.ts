@@ -11,10 +11,12 @@
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
-import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, checkSpecFolder, parseDefinition, parseTrigger, readDefinition, resolveIsolation } from '../lib/definition.js';
+import { DEFAULT_BUDGET, DEFAULT_RUNTIME, EVENT_SOURCES, TRIGGER_KINDS, checkExecutorBounds, checkSpecFolder, collectDefinition, parseDefinition, parseTrigger, readDefinition, readDefinitionCollecting, resolveIsolation } from '../lib/definition.js';
+import { validatePosture } from '../lib/posture.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -66,6 +68,7 @@ describe('worked shapes', () => {
       postcheck: null,
       stallMinutes: null,
       specFolder: null,
+      runtimeUndeclared: true,
       body: 'Tidy the notes folder when asked.',
     });
   });
@@ -113,7 +116,7 @@ describe('rejected definitions', () => {
     expect(fixture('missing-id.md')).toMatchObject({ ok: false, reason: 'missing-id' });
     expect(fixture('missing-trigger.md')).toMatchObject({ ok: false, reason: 'missing-trigger' });
     expect(fixture('empty-body.md')).toMatchObject({ ok: false, reason: 'empty-body' });
-    expect(fixture('unknown-key.md')).toMatchObject({ ok: false, reason: 'unknown-key', detail: 'isolaton' });
+    expect(fixture('unknown-key.md')).toMatchObject({ ok: false, reason: 'unknown-key', detail: 'isolaton; did you mean isolation?' });
   });
 
   it('checks each trigger kind against its own fields', () => {
@@ -149,6 +152,106 @@ describe('rejected definitions', () => {
     expect(parseDefinition(bot('enabled: "no"'))).toMatchObject({ reason: 'enabled-invalid' });
     expect(parseDefinition(bot('version: 1.0.0.0'))).toMatchObject({ ok: true });
     expect(parseDefinition(bot('version: 2'))).toMatchObject({ reason: 'version-invalid' });
+  });
+});
+
+describe('the collecting parse', () => {
+  const threeDefects = ['---', 'id: b', 'trigger: {kind: manual}', 'budget: {maxIterations: 0}', 'isolaton: shared', 'enabled: "no"', '---', 'body', ''].join('\n');
+
+  it('collect: names every defect of one file in the order the runtime meets them', () => {
+    const checked = collectDefinition(threeDefects);
+    expect(checked.definition).toBeNull();
+    expect(checked.refusals.map((refusal) => refusal.reason)).toEqual(['unknown-key', 'budget.maxIterations-invalid', 'enabled-invalid']);
+    expect(checked.refusals[0]).toEqual(parseDefinition(threeDefects));
+  });
+
+  it('collect: takes the runtime first refusal and the clean definition from the same check list', () => {
+    for (const name of ['manual.md', 'missing-id.md', 'missing-trigger.md', 'empty-body.md', 'unknown-key.md', 'queued-event.md', 'scheduled-deep-review.md']) {
+      const checked = readDefinitionCollecting(join(FIXTURES, name));
+      const parsed = fixture(name);
+      if (parsed.ok) expect(checked, name).toEqual({ definition: parsed.value, refusals: [] });
+      else expect(checked.refusals[0], name).toEqual(parsed);
+    }
+    expect(readDefinitionCollecting(join(FIXTURES, 'absent.md')).refusals).toEqual([{ ok: false, reason: 'definition-missing', detail: 'ENOENT' }]);
+  });
+
+  it('collect: agrees with the runtime parse on generated definitions, valid and broken', () => {
+    // Each key takes a valid value, a wrong one or is left out, so a later check often meets a field an earlier one refused.
+    const field = (key: string, good: string[], bad: string[]) =>
+      fc.option(fc.constantFrom(...good.map((value) => `${key}: ${value}`), ...bad.map((value) => `${key}: ${value}`)), { nil: null });
+    const lines = fc.tuple(
+      field('id', ['b', 'nightly-digest'], ['""', 'Bad_ID', '7']),
+      field('alias', ['ada'], ['"A B"', '[x]']),
+      field('trigger', ['{kind: manual}', '{kind: cron, expression: "0 9 * * *"}', '{kind: queue, name: ci}'], ['{kind: webhook}', '{kind: cron}', 'nope']),
+      field('routine', ['{what: x, starts: [{kind: manual}], does: act}', '{what: x, starts: [{kind: manual}], does: tell}'], ['{what: x, starts: [], does: act}', '7']),
+      field('runtime', ['{kind: cli-codex}', '{kind: cli-pi}', '{kind: native}'], ['{kind: cli-codex, modle: x}', '{}', 'cli-codex']),
+      field('budget', ['{maxIterations: 4}'], ['{maxIterations: 0}', '{steps: 1}', '[]']),
+      field('delivery', ['local-only', '{targets: [desktop]}'], ['{to: [x]}', '{targets: [1]}', '7']),
+      field('enabled', ['true', 'false'], ['"no"']),
+      field('cursor', ['true', 'false'], ['1']),
+      field('isolation', ['shared', 'worktree'], ['sometimes']),
+      field('secrets', ['github-token'], ['"Bad Name"', '""']),
+      field('stall_minutes', ['5'], ['0', '"x"']),
+      field('spec_folder', ['specs/a/001-b'], ['/abs', '../up']),
+      field('skills', ['[system-skilled-bots]'], ['[1]', 'x']),
+      field('deliver', ['pull-request'], ['push']),
+      field('base', ['main'], ['-main']),
+      field('isolaton', ['shared'], []),
+      fc.constantFrom('body', ''),
+    );
+    fc.assert(
+      fc.property(lines, (generated) => {
+        const body = generated[generated.length - 1] as string;
+        const frontmatter = (generated.slice(0, -1) as (string | null)[]).filter((line): line is string => line !== null);
+        const text = ['---', ...frontmatter, '---', body, ''].join('\n');
+        const parsed = parseDefinition(text);
+        const checked = collectDefinition(text);
+        if (parsed.ok) expect(checked).toEqual({ definition: parsed.value, refusals: [] });
+        else expect(checked.refusals[0]).toEqual(parsed);
+      }),
+      { seed: 42, numRuns: 2_000 },
+    );
+  });
+
+  it('collect: stops at once when the frontmatter does not read, and skips a check whose field was refused', () => {
+    expect(collectDefinition('---\n- a list\n---\nbody').refusals).toHaveLength(1);
+    // A cron-only key beside a refused trigger names the trigger alone, never a second reason for the same line.
+    const reasons = collectDefinition('---\nid: b\ntrigger: {kind: webhook}\ncursor: true\n---\nbody\n').refusals.map((refusal) => refusal.reason);
+    expect(reasons).toEqual(['trigger-kind-invalid']);
+  });
+
+  it('near key: hints the allowed top-level key a misspelt one is closest to, and names a far key bare', () => {
+    expect(collectDefinition(threeDefects).refusals[0]).toEqual({ ok: false, reason: 'unknown-key', detail: 'isolaton; did you mean isolation?' });
+    const far = ['---', 'id: b', 'trigger: {kind: manual}', 'temperature: 0', '---', 'body', ''].join('\n');
+    expect(parseDefinition(far)).toEqual({ ok: false, reason: 'unknown-key', detail: 'temperature' });
+  });
+});
+
+describe('runtime-undeclared', () => {
+  const config = { ...defaultRepoConfig(), defaultIsolation: 'shared' as const };
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', ...lines, '---', 'body', ''].join('\n');
+
+  it('runtime-undeclared: refuses a definition with no runtime block by that name, not by the kind it was filled with', () => {
+    const parsed = parseDefinition(bot());
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.value.runtimeUndeclared).toBe(true);
+    expect(validatePosture(parsed.value, config)).toMatchObject({ ok: false, reason: 'runtime-undeclared' });
+  });
+
+  it('runtime-undeclared: comes before the executor flag check, which needs a declared kind to compare', () => {
+    const parsed = parseDefinition(['---', 'id: b', 'trigger: {kind: manual}', '---', 'Run /deep:review with --executor=cli-codex.', ''].join('\n'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(validatePosture(parsed.value, config)).toMatchObject({ ok: false, reason: 'runtime-undeclared' });
+    const declared = parseDefinition(['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-claude-code}', '---', 'Run /deep:review with --executor=cli-codex.', ''].join('\n'));
+    if (!declared.ok) throw new Error(declared.reason);
+    expect(validatePosture(declared.value, config)).toMatchObject({ ok: false, reason: 'executor-runtime-mismatch' });
+  });
+
+  it('runtime-undeclared: leaves a declared native kind refused as executor-kind-native', () => {
+    const parsed = parseDefinition(bot('runtime: {kind: native}'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(Object.keys(parsed.value)).not.toContain('runtimeUndeclared');
+    expect(validatePosture(parsed.value, config)).toMatchObject({ ok: false, reason: 'executor-kind-native' });
   });
 });
 
@@ -495,5 +598,28 @@ describe('WF-15 cursor key', () => {
       '',
     ].join('\n'));
     expect(polled).toMatchObject({ ok: false, reason: 'cursor-needs-cron' });
+  });
+});
+
+describe('deliver key', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+
+  it('reads deliver: pull-request with its base, and leaves a bot that does not opt in without the field', () => {
+    const on = parseDefinition(bot('isolation: worktree', 'deliver: pull-request', 'base: release/2026'));
+    if (!on.ok) throw new Error(on.reason);
+    expect(on.value.pullRequest).toEqual({ base: 'release/2026' });
+    const absent = parseDefinition(bot('isolation: worktree'));
+    if (!absent.ok) throw new Error(absent.reason);
+    expect(Object.keys(absent.value)).not.toContain('pullRequest');
+  });
+
+  it('refuses another value, a missing or unsafe base, a base on its own and a shared run', () => {
+    expect(parseDefinition(bot('deliver: push', 'base: main'))).toMatchObject({ ok: false, reason: 'deliver-invalid' });
+    expect(parseDefinition(bot('deliver: pull-request'))).toMatchObject({ ok: false, reason: 'base-missing' });
+    for (const base of ['-main', '../main', 'main/', 'a..b', 'main.lock', 'has space', '7']) {
+      expect(parseDefinition(bot('deliver: pull-request', `base: ${base}`)), base).toMatchObject({ ok: false, reason: 'base-invalid' });
+    }
+    expect(parseDefinition(bot('base: main'))).toMatchObject({ ok: false, reason: 'base-needs-deliver' });
+    expect(parseDefinition(bot('isolation: shared', 'deliver: pull-request', 'base: main'))).toMatchObject({ ok: false, reason: 'deliver-needs-worktree' });
   });
 });

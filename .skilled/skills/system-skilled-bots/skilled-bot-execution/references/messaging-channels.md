@@ -13,7 +13,7 @@ trigger_phrases:
   - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.25.0
+version: 1.0.29.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -28,7 +28,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams or webpush is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush or imessage is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -64,7 +64,7 @@ delivery:
   escalateAfter: 10m
 ```
 
-With it set, the question goes at once to the first target that can hold a prompt, and to any notify-only target listed before it. Each later target waits its turn: 10 minutes after the first chat is sent the prompt, with no answer, the next one is reached, and 10 minutes after that the one after it, in the order the list names them. The delivery of the question also sets a deadline, 10 minutes after the run parked it: a first chat whose prompt has not gone out by then, because its listener is down, it has no transport or it waits behind a stuck message, holds no one back, and the next target is reached on that deadline. When the first chat's prompt then goes out late, that chat holds the prompt too and the clock keeps running from the step already taken. After a long gap with no drain, such as a host that was off, the deadline has already passed, so the first and the second chat can be sent in the same pass; that is by design, because reaching someone matters more than the spacing. A listener checks once a minute, so a target is reached within a minute of its turn. A chat reached this way holds the prompt as well, so its buttons and its typed replies answer it. An ntfy target only notifies: it is sent its one-line notice at its turn and never holds the prompt. A chat whose channel tier lacks the answer verb is skipped, and the next target is reached in the same step. A channel already told about the run in another chat is skipped too, because a run sends each channel one notice.
+With it set, the question goes at once to the first target that can hold a prompt, and to any notify-only target listed before it. Each later target waits its turn: 10 minutes after the first chat is sent the prompt, with no answer, the next one is reached, and 10 minutes after that the one after it, in the order the list names them. The delivery of the question also sets a deadline, 10 minutes after the run parked it: a first chat whose prompt has not gone out by then, because its listener is down, it has no transport or it waits behind a stuck message, holds no one back, and the next target is reached on that deadline. When the first chat's prompt then goes out late, that chat holds the prompt too and the clock keeps running from the step already taken. After a long gap with no drain, such as a host that was off, the deadline has already passed, so the first and the second chat can be sent in the same pass; that is by design, because reaching someone matters more than the spacing. A listener checks once a minute, so a target is reached within a minute of its turn. A chat reached this way holds the prompt as well, so its buttons and its typed replies answer it. An ntfy target whose reply topic is not linked only notifies: it is sent its one-line notice at its turn and never holds the prompt. Once `bots channel link ntfy` linked its reply topic, an ntfy target holds the prompt like a chat and its buttons answer it. A chat whose channel tier lacks the answer verb is skipped, and the next target is reached in the same step. A channel already told about the run in another chat is skipped too, because a run sends each channel one notice.
 
 Escalation never widens who may approve. Every answer still passes the roster check and the per-item lock, and the first answer wins. Every other chat escalation involved is then told once how the prompt was answered: a holder whose Slack or Telegram prompt went out is rewritten in place as above, and any other chat is sent one note such as `Prompt <item> was answered via telegram: Answered merge by ada.` That includes a chat escalation had queued the prompt for but not sent it yet: its queued prompt is ended as failed with `item-answered` and it gets the note instead, so no chat is shown live choices for an answered item. An answer given on the host stops the escalation and tells the chats the same way on the next drain pass, naming `the terminal`. Each chat is told once, even after retention clears the queue entries. The chat that answered, and any chat on its channel, learns from its own reply instead. A send that fails for good drops only that chat's hold. Once no chat holds the prompt, the next target is due at once, and the item stays open to answer on the host. While a target waits, the run's record shows it `not-attempted` with the evidence `escalation-waiting`, until its own send records its outcome. A target whose queued prompt was ended because the item was answered first, the first chat included, shows `not-attempted` with `escalation-cancelled: item-answered` instead.
 
@@ -142,10 +142,10 @@ What a chat may do also depends on how well its channel proves who sent a messag
 | a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal, Discord | answer, start, chat |
 | b | A signed webhook | WhatsApp, Microsoft Teams | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
-| d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today), web push (answers on its own page) | answer only |
-| e | A handle that can be spoofed or recycled, such as a phone number | none yet | answer only after a link, never start |
+| d | A shared secret in a request from the phone | ntfy (answers through its reply topic once linked), web push (answers on its own page) | answer only |
+| e | A handle that can be spoofed or recycled, such as a phone number | iMessage | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d: a press on its reply topic answers a prompt and nothing else, and passes the tier check, the roster and the per-item lock. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -290,7 +290,7 @@ Then set the webhook URL in the Meta app to the tunnel's public HTTPS URL with t
 
 ## 8. NTFY
 
-ntfy reaches the phone with no chat-platform account. It is send-only: a notice goes out and nothing comes back, so it takes no link code, holds no prompt and never answers or starts a run. A prompt sent to a bot with both an ntfy target and a chat target is held by the chat alone.
+ntfy reaches the phone with no chat-platform account. A notice goes out and no text comes back, so it never starts a run or chats. Until its reply topic is linked it only notifies: it takes no link code, holds no prompt, and a prompt sent to a bot with both an ntfy target and a chat target is held by the chat alone. Once linked, a prompt notice carries answer buttons, described under the reply topic below.
 
 | Item | Detail |
 |------|--------|
@@ -310,13 +310,36 @@ $ bots channel listen ntfy
 bots: ntfy ready as ada at ntfy.example.com
 ```
 
-`bots channel setup ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel link ntfy` and `bots channel send ntfy` are refused `channel-send-only`.
+`bots channel setup ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel send ntfy` is refused `channel-send-only`, because a link names the reply topic and never the topic a send names.
+
+### The reply topic
+
+An ntfy access token grants the whole account, so no notification may carry one, and on a deny-all server a button that publishes needs write access. The answer path therefore uses a second topic, the reply topic, that anyone may publish to and nobody may read without a credential, and a single-use token in each button instead of a credential.
+
+```text
+$ bots channel link ntfy
+bots: ntfy answers linked to ada through reply topic skilled-reply-<32 hex digits>
+bots: on the ntfy server, let anyone publish to it and no one read it: ntfy access everyone skilled-reply-<32 hex digits> write-only
+bots: and let the user whose token is in secret ntfy read it: ntfy access <that user> skilled-reply-<32 hex digits> read-only
+```
+
+| Item | Detail |
+|------|--------|
+| The link | `bots channel link ntfy [--as <name>]` runs on the host after `bots channel setup ntfy` and needs no code, because the host resolves the actor itself and checks it against the roster. It never changes the channel config: a channel not set up is refused `ntfy-not-set-up`, and a `--secret` naming another vault name than the one the channel reads its token from is refused `secret-name-mismatch`, so the link can neither turn the channel on nor point sends at a token that is not there. It makes the reply topic, `skilled-reply-` and 128 random bits, and the answer key, 256 random bits, once, keeps them in the vault as `ntfy-reply` and `ntfy-answer-key`, and links the reply topic to the actor. A later link keeps both values, so the topic the server allows and the buttons already sent stay good. One reply topic serves the channel, so a new link replaces the earlier one. `bots channel unlink ntfy` removes it and turns the channel off, as unlink does for any channel |
+| The reply topic's access | Set it on the server, operator action: `ntfy access everyone <reply topic> write-only`, and read access for the bot's own user. The listener reads the reply topic once without a credential before it streams it, and a reply topic anyone can read is not streamed: it logs `bots: ntfy reply topic not read: anyone can read the reply topic` and tries again later |
+| What a button carries | A prompt notice draws one `http` button per choice, at most three, labelled as a chat draws them, for example `1  rotate`. Each posts `<item id>:<choice>:<token>` to the reply topic with `Firebase: no` and no other header, and the notice itself is posted with `Firebase: no`, so a server that forwards through Firebase never hands the buttons to the gateway. A press clears the notice from the phone. No button, header or body carries the access token or the answer key, and the question still never leaves the host. A prompt with more than three choices shows the first three, and the deep link opens the host for the rest |
+| The answer token | An HMAC-SHA256 under the answer key over one item, one choice and the actor the reply topic was linked to when the notice went out, with a random 128-bit nonce. The host keeps each open token by its nonce in `channels/ntfy/answers.json`, bound to its item, its choice and the notice topic, until its item expires. A press is checked in this order: the body's shape, the HMAC in constant time for the linked actor the listener holds in memory, the link read again to confirm it still names that actor, the token still open in the store, then the same tier check, roster check and per-item lock a chat press passes, as the linked actor. A relink to someone else makes buttons already sent refuse `ntfy-token-forged`, never answer as the new actor |
+| Burning | A token burns, with every other token of its item, only once the answer it carried is recorded. A press the roster, the lock or an expired item refused spends nothing, so a later press may still answer. Its button is already gone from the phone, so the notice topic gets a short notice, `Answer to <item id> not taken: <reason>`, with the deep link and no token or question. At most one such notice goes out per item a minute, and at most five a minute in all, and each is sent beside the reader, so a slow server never holds up the next press. A replayed token is gone from the store and is refused `ntfy-token-unknown` |
+| Wrong guesses | A press whose HMAC does not verify is refused `ntfy-token-forged` before any file is read or written: the listener holds the linked actor in memory, reading it when a stream opens, once a minute while it stays open, when it sends a prompt and after a verified press, never because a post arrived. A guess moves no saved stream position. Nothing counts guesses and nothing locks out, so posts from someone who learned the reply topic cannot grow a file or stop the operator answering. Refusals are logged by their reason alone, never the body, at most 20 a minute, and the rest are only counted |
+| The stream | The listener holds one outbound JSON stream on the reply topic with the bot's own token, and keeps the id of the last message it took in memory. It saves that id in `channels/ntfy/reply-cursor.json` only after a press whose token verified, so a stranger's posts never cost a write and are only reread, for free, after a restart. A stream that drops, or stays silent for two minutes, is opened again from the last id after a wait that starts at one second and doubles up to a minute, and the wait drops back to one second only after a stream stayed open for 30 seconds. A line longer than 64 KB, which no ntfy message is, is skipped and logged once. The first stream reads every message the server still keeps. A drain started by hand never reads the reply topic |
+| Holding beside a chat | A linked ntfy topic can hold a prompt beside a chat, through escalation, as any holder. Linked means more than a link record: the vault must still hold the reply topic the link names and a usable answer key. A link that lost either is sent notices only, holds nothing, and `bots channel list` prints `answers ntfy off: <reason>; link again with bots channel link ntfy`. An answer in either one sends the other the answered-via note, for example `Prompt <item id> was answered via ntfy: Answered rotate by ada.` |
 
 | Check | How | Pass |
 |-------|-----|------|
-| Preflight | `bots secret list` | `ntfy`, `ntfy-server` and `ntfy-link` are listed |
+| Preflight | `bots secret list` | `ntfy`, `ntfy-server` and `ntfy-link` are listed, and `ntfy-reply` and `ntfy-answer-key` once answers are linked |
 | Health | `listen ntfy` reads and publishes to an unused topic without a credential, then calls `/v1/account` with the token | The first stderr line reads `bots: ntfy ready as <user> at <host>`. An open server prints `the ntfy server at <address> lets anyone read a topic` or `lets anyone publish to a topic` and the listener exits 1 |
 | Rotation | Create a new token with ntfy token add, then set `ntfy` again | The token is read at every send, so the next notice uses the new one |
+| Answers | Press a button on a prompt notice on the phone | The listener logs `bots: ntfy answer recorded for <item id>` |
 
 ---
 
@@ -431,7 +454,45 @@ bots: webpush page listening on 127.0.0.1:8789
 
 ---
 
-## 12. WHEN SOMETHING FAILS
+## 12. IMESSAGE
+
+iMessage has no bot API. On a Mac signed in to Messages the listener reads the Messages database read-only and posts through `osascript`, so every post goes out as your own Apple ID. It is off by default and stays off until two conditions hold, and every listen, poll and send checks both again:
+
+1. The host is a Mac (`darwin`). It never runs on the Linux host: the listener, a send and setup all refuse there.
+2. The `imessage` entry in the channel config holds `termsReviewed: true`. Whether Apple's terms allow automating Messages is UNKNOWN. Read the Apple Media Services and macOS terms and decide for yourself. `bots channel setup imessage` prints this caveat and records `termsReviewed: true` only after you type yes. Setting it back to false stops a running listener at its next poll.
+
+A refusal names both conditions, for example `bots: imessage-gate-refused: iMessage runs only on macOS (darwin) with termsReviewed: true in its channel config; this host is linux, so the transport stays off`, and `listen` exits 4.
+
+| Item | Detail |
+|------|--------|
+| Credentials | None. Messages holds the account. The config entry's secret name is kept for the shape of the file and is never read |
+| Full Disk Access | The listener reads `~/Library/Messages/chat.db`, so the node binary that runs it needs Full Disk Access in System Settings, Privacy & Security. Without it `listen imessage` exits 4 with `bots: imessage-database-unreadable: cannot read ... grant Full Disk Access to <node path>`, and a listener that loses access stops with the same line. Posting also asks macOS once to let the job control Messages |
+| What it answers | Only a linked handle's bare choice number, such as `1`, for a prompt it was sent, through the same roster check and per-item lock as every channel. The prompt lands in that person's ordinary thread with you, so a word answers nothing: `yes`, `no`, `1st`, `1.5` and `1 sec` are that person's own chat. A yes or no prompt therefore reads `Reply 1 for YES or 2 for NO.` A number answers only a prompt sent to that handle before the number was written, give or take a minute of clock skew, so a reply Messages in iCloud backfills late never answers a newer prompt. A line starting with `@` or `/reset` is refused with `This imessage chat lacks the start verb, so no run was started.` Any other line gets no answer |
+| Who hears from it | Only linked handles. Anyone else who texts you is read and dropped in silence, with no reply and no record. The one exception is the exact link code while that code is pending, compared in constant time. Any other six-digit number gets silence too and leaves no record of the sender, but it spends one of the pending code's five attempts; after five wrong guesses from anyone the code is dropped, so start a new link with `bots channel link imessage` |
+| What it skips | Your own posts, the bot's among them, every group chat, every row whose service is not iMessage (a forwarded text message from the same number is cheap to spoof), and any row with no text. A row from another handle whose text cannot be read is counted in a log line that holds no text. A first poll starts after the newest row, so nothing already in the database answers a prompt. The last row taken is kept in `channels/imessage/cursor.json`, so a locked database is read again on the next poll, a restart replays nothing, and nothing is lost |
+| Message text | Never logged. A post reaches `osascript` only as an argument to a fixed script, after `--`, never as part of the script, so quotes, AppleScript or a leading hyphen in a message cannot run |
+| Schema | A database that opens but lacks a column the poll reads, as a macOS update could cause, stops the listener with `bots: imessage-database-schema: ...`, which says access is not the problem |
+| Pacing | Apple names no rate, so posts to one handle keep one a second. A long message is cut at 4,000 characters per post. A post that runs past 30 seconds ends `unknown`, because Messages may have taken it |
+| Public URL | None. Nothing leaves the Mac except through Messages |
+
+```text
+$ bots channel setup imessage
+$ bots channel link imessage
+bots: imessage link code 731406, valid for 5 minutes
+```
+
+Send `731406` from the phone or account you want to link, a handle other than the Apple ID this Mac posts as. A bot names the handle in its delivery targets, for example `delivery.targets: ["imessage:+15550190"]`, a `+` number or an email address. First run never offers iMessage.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots channel setup imessage --check` | `platform done` and `terms done` |
+| Health | `bots channel listen imessage` | The first stderr line reads `bots: imessage ready` |
+| First post | After linking, `bots channel send imessage <handle> <text>` from a terminal | macOS asks once whether the listener may control Messages; answer it while you are there, because an unanswered prompt makes every later post end `unknown` after 30 seconds |
+| Live check | On your Mac, after the terms review: link a second handle, park a bot on a question, answer `1` from that handle, and send a post whose text is `-e beep` | The item resolves, the handle receives the answered line, and `-e beep` arrives as that literal text. This check is yours to run; no test reaches Messages |
+
+---
+
+## 13. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|

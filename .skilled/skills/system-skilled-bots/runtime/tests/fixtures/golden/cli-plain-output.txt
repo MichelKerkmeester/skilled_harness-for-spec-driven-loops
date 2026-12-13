@@ -177,7 +177,7 @@ verbs:
                  have landed, and never resends a message that may have landed
   channel listen <channel>
                  run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,
-                 teams, webpush or terminal
+                 teams, webpush, imessage or terminal
   setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]
                  [--tunnel quick|named|own] [--hostname <host>]
                  take a channel from nothing to a linked chat: store its secrets, start its jobs

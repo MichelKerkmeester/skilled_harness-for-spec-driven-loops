@@ -1901,6 +1901,26 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "discord" /m);
   });
 
+  it('installs listen:ntfy as a kept-alive job that runs the reply-topic reader, under launchd and under systemd', () => {
+    // The ntfy listener holds the reply stream open, so it must come back after a failed exit and stay stopped after a clean one.
+    const label = buildListenLabel(IDENTITY, 'ntfy');
+    if (!label.ok) throw new Error(label.reason);
+
+    const report = mustInstall(installWorld(), 'listen:ntfy');
+    const job = plistJson(report.plistPaths[0] as string);
+    expect(job.Label).toBe(label.value);
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
+    expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
+    expect((job.ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'ntfy']);
+
+    const parsed = parsePlistXml(readFileSync(report.plistPaths[0] as string, 'utf8'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const units = renderSystemdUnits(parsed.value);
+    if (!units.ok) throw new Error(units.reason);
+    expect(units.value.service).toContain('Restart=on-failure');
+    expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "ntfy" /m);
+  });
+
   it('names its check row by its id, and its job pins only the state home, state root, identity and operator', () => {
     const world = installWorld();
     const report = mustInstall(world, 'listen:telegram', { fullAccess: true });
@@ -1956,6 +1976,24 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     const refused = installSchedule(world.input('listen:terminal'));
     expect(refused).toMatchObject({ ok: false, reason: 'listen-channel-invalid' });
     expect(readdirSync(world.agentsDir)).toEqual([]);
+  });
+
+  it('installs listen:imessage as a launchd job and refuses it under systemd, writing no unit', () => {
+    const launchd = mustInstall(installWorld(), 'listen:imessage');
+    expect((plistJson(launchd.plistPaths[0] as string).ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'imessage']);
+
+    // A systemctl that answers every verb, so the systemd seams are reached without a real systemd.
+    const home = tempDir('bots-linux-home-');
+    const systemctl = (args: string[]): CommandResult => (args[0] === 'is-enabled' ? { status: 1, stdout: 'disabled\n', stderr: '' } : { status: 0, stdout: '', stderr: '' });
+    const seams: InstallerSeams = { ...systemdSeams({ accountHome: home, configHome: join(home, '.config'), systemctl }), checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }) };
+    const world = installWorld();
+    const refused = installSchedule(world.input('listen:imessage', { seams }));
+    expect(refused).toMatchObject({ ok: false, reason: 'listen-platform-refused' });
+    expect(!refused.ok && refused.detail).toContain('never on a Linux host');
+    expect(existsSync(join(home, '.config', 'systemd', 'user'))).toBe(false);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:imessage')).toBeNull();
+    // Telegram still installs through the same systemd seams, so only iMessage is refused.
+    expect(installSchedule(installWorld().input('listen:telegram', { seams })).ok).toBe(true);
   });
 });
 

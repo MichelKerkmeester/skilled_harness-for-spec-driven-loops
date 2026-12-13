@@ -20,9 +20,10 @@
 // known secret literal is withheld rather than sent. The chat channels never
 // send from here. A chat target becomes one entry on the durable send queue
 // that its drain sends, and a chat prompt is checked with its choice block
-// before it is queued. A notify-only channel is queued one title line and no
-// item, so the prompt's text never leaves the host on it and the prompt stays
-// with a chat that can answer it. A bot that opts into escalation queues a
+// before it is queued. A notify-only chat, one whose channel answers nothing
+// or whose reply path the host has not linked, is queued one title line and
+// no item, so the prompt's text never leaves the host on it and the prompt
+// stays with a chat that can answer it. A bot that opts into escalation queues a
 // parked question to its first chat that can hold it, and hands every later
 // chat target to the approval index, which reaches them one at a time.
 
@@ -33,13 +34,13 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { chatMayHoldPrompt, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
+import { chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
-import { CAPABILITY_MATRIX, NETWORK_CHANNEL_NAMES } from './channel.js';
+import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
-import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, readRunRecord, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
 import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
 
 import type { EscalationTarget } from './channel-approval.js';
@@ -69,12 +70,6 @@ function isChatChannel(channel: string): channel is ChatChannel {
   return (CHAT_CHANNELS as readonly string[]).includes(channel);
 }
 
-/** Whether a chat channel only notifies: nothing comes back on it, so it can neither hold nor answer a prompt. */
-function isNotifyOnly(channel: ChatChannel): boolean {
-  const capabilities = CAPABILITY_MATRIX[channel];
-  return !capabilities.receiveText && !capabilities.buttons;
-}
-
 /** The evidence of a chat target that waits for escalation to reach it, kept with the escalation it waits on. */
 export { ESCALATION_WAITING };
 
@@ -89,6 +84,7 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   discord: true,
   teams: true,
   webpush: true,
+  imessage: true,
 });
 
 /** The one entry of a run that sends nothing: local-only, no target, or a refusal that is not a failure. */
@@ -242,7 +238,8 @@ function outcomeWord(record: RunRecord): string {
 
 /**
  * Build the notice for one run: bot id, run id, outcome, evidence pointers,
- * a kept worktree's path and branch, and a parked run's question.
+ * a kept worktree's path and branch, a parked run's question, and the pull
+ * request a run opened, so a person can review and merge it from the message.
  */
 export function deliveryMessage(
   record: RunRecord,
@@ -260,6 +257,7 @@ export function deliveryMessage(
   if (tree?.disposition === 'kept' && record.evidence.worktreePath !== null) {
     lines.push(`Worktree kept (${tree.keptReason ?? 'unknown'}): ${pointer(record.evidence.worktreePath, stateRoot, home)} on ${record.evidence.branch ?? 'unknown branch'}`);
   }
+  if (record.evidence.pullRequest !== undefined) lines.push(pullRequestLine(record.evidence.pullRequest));
   lines.push(`Record: ${pointer(recordFile(stateRoot, record.identity.repository, record.identity.runId), stateRoot, home)}`);
   return { title: `Skilled bot ${record.identity.botId}`, body: lines.join('\n') };
 }
@@ -269,11 +267,15 @@ function choicesOf(item: Pick<NeedsYouItem, 'options'>): string[] {
   return item.options !== null && item.options.length > 0 ? item.options : ['YES', 'NO'];
 }
 
-/** The choice block a prompt ends with. The text form numbers the options, two spaces after each number, or asks for YES or NO. The button form points at the buttons. */
-export function choiceBlock(item: Pick<NeedsYouItem, 'options'>, form: 'buttons' | 'text'): string {
+/**
+ * The choice block a prompt ends with. The text form numbers the options, two
+ * spaces after each number, or asks for YES or NO, or for 1 or 2 on a channel
+ * that takes no word as an answer. The button form points at the buttons.
+ */
+export function choiceBlock(item: Pick<NeedsYouItem, 'options'>, form: 'buttons' | 'text', numbersOnly = false): string {
   if (form === 'buttons') return 'Press a button to answer.';
   const options = item.options;
-  if (options === null || options.length === 0) return 'Reply YES or NO.';
+  if (options === null || options.length === 0) return numbersOnly ? 'Reply 1 for YES or 2 for NO.' : 'Reply YES or NO.';
   return ['Reply with a number:', ...options.map((option, i) => `${i + 1}  ${option}`)].join('\n');
 }
 
@@ -434,11 +436,12 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
           entry.evidence = 'channel-conversation-missing';
         } else {
           const form = item !== null ? promptForm(entry.channel, choicesOf(item)) : 'text';
-          const notifyOnly = isNotifyOnly(entry.channel);
+          // Nothing comes back from a chat that only notifies, so it can neither hold nor answer a prompt.
+          const notifyOnly = chatOnlyNotifies(input.stateRoot, input.identity, { channel: entry.channel, conversation });
           // A notify-only channel gets the title and the outcome on one line, never the body or the question.
           const text = notifyOnly
             ? `${message.title}: ${outcomeWord(record)}`
-            : item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form)}` : `${message.title}\n${message.body}`;
+            : item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form, NUMBERED_ANSWERS_ONLY[entry.channel] === true)}` : `${message.title}\n${message.body}`;
           const key = noticeKey(input.runId, entry.channel);
           if (escalateAfterMs !== null && holderQueued) {
             // The send waits for escalation, which records its own outcome on this entry once it goes out.
