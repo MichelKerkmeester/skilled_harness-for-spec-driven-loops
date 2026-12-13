@@ -35,7 +35,7 @@ import { answerFromChat, removePromptEntry } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, failDeliveredEntry, listQueueEntries, replyKey, writeSentRecord } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, readSeenRecord, recordLastInbound, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, whatsappWindow, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, cursorParts, landedUnrecorded, readSeenRecord, recordLastInbound, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, whatsappWindow, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -54,6 +54,7 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  SendCursor,
 } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -1035,7 +1036,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
    * worth retrying, because a 4xx other than 408 left the account untouched,
    * and a throttle is read from the body's error code before the HTTP status.
    * Every other refusal sets sentBeforeError to whether an earlier chunk of the
-   * same text already landed.
+   * same text already landed that no cursor recorded.
    */
   const chunkError = (result: ChunkFailure, token: string, landed: boolean): SendErrorWithWait => {
     const failed = (kind: string, message: string, retryable: boolean, sentBeforeError: boolean): SendErrorWithWait => ({
@@ -1087,7 +1088,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     return failed('rejected', message, false, landed);
   };
 
-  const send = async (intent: ChannelOutboundIntent): Promise<ChannelSendResult> => {
+  const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
     const refused = checkDeclared('whatsapp', CAPABILITY_MATRIX.whatsapp, intent);
     if (refused !== null) return refused;
 
@@ -1121,10 +1122,12 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     // The provider addresses a recipient by digits, so the leading plus a chat id carries is dropped.
     const to = intent.conversationId.replace(/^\+/, '');
     const platformMessageIds: string[] = [];
+    // A resumed send posts the parts the first send cut.
+    const { parts: chunks, fromPart } = cursorParts(() => chunkText(intent.text), cursor);
 
-    for (const chunk of chunkText(intent.text)) {
-      const result = await postChunk(token, phoneNumberId.value, to, chunk);
-      if (result.kind !== 'ok') return { ok: false, error: chunkError(result, token, platformMessageIds.length > 0) };
+    for (let index = fromPart; index < chunks.length; index += 1) {
+      const result = await postChunk(token, phoneNumberId.value, to, chunks[index]);
+      if (result.kind !== 'ok') return { ok: false, error: chunkError(result, token, landedUnrecorded(cursor, platformMessageIds.length)) };
 
       platformMessageIds.push(result.id);
       // The record is written before the next chunk, so a later failed status for this id finds its queue entry.
@@ -1136,6 +1139,7 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
         key: intent.idempotencyKey,
         now: now(),
       });
+      cursor?.landed(index, result.id);
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };

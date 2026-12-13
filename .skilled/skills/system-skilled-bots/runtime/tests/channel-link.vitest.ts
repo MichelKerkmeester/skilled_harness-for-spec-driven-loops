@@ -608,14 +608,19 @@ describe('the channel verb policy', () => {
     expect(outcome.value.text).toBe(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
   }, 120_000);
 
-  it('keeps every verb of every existing channel, and the roster verdict as before', () => {
+  it('keeps every verb of every chat channel, and the roster verdict as before', () => {
     const world = temporaryStateRoot();
     expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
-    for (const name of CHANNEL_NAMES) {
+    // ntfy is tier d and send-only, so it grants answer alone; the tier is asked before the roster.
+    for (const name of CHANNEL_NAMES.filter((channel) => channel !== 'ntfy')) {
       for (const verb of ['answer', 'start', 'chat'] as const) {
         expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('approver');
         expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('not-approver');
       }
+    }
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS.ntfy, 'answer')).toBe('approver');
+    for (const verb of ['start', 'chat'] as const) {
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS.ntfy, verb), verb).toBe('verb-refused');
     }
   });
 });

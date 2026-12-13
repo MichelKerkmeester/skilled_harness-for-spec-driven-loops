@@ -36,7 +36,7 @@ import { answerFromChat } from './channel-approval.js';
 import { errorCodeOf } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff, LISTENER_BACKOFF_MAX_MS } from './listener-backoff.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -55,6 +55,7 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  SendCursor,
 } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -707,7 +708,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
     sentBeforeError,
   });
 
-  const send = async (intent: ChannelOutboundIntent): Promise<ChannelSendResult> => {
+  const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
     const refused = checkDeclared('signal', CAPABILITY_MATRIX.signal, intent);
     if (refused !== null) return refused;
 
@@ -726,12 +727,13 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
     }
     const account = secret.value;
 
-    // The text is sent as it was queued, cut on code points because the daemon counts characters and not bytes.
-    const chunks = splitCodePoints(intent.text, SIGNAL_CHUNK_CHARS);
+    // The text is sent as it was queued, cut on code points because the daemon counts characters and not bytes. A resumed send posts the parts the first send cut.
+    const { parts: chunks, fromPart } = cursorParts(() => splitCodePoints(intent.text, SIGNAL_CHUNK_CHARS), cursor);
     const group = intent.conversationId.startsWith(SIGNAL_GROUP_PREFIX);
     const platformMessageIds: string[] = [];
 
-    for (const message of chunks) {
+    for (let index = fromPart; index < chunks.length; index += 1) {
+      const message = chunks[index];
       const params = group
         ? { account, groupId: intent.conversationId.slice(SIGNAL_GROUP_PREFIX.length), message }
         : { account, recipient: [intent.conversationId], message };
@@ -745,7 +747,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
           body,
         });
       } catch (error: unknown) {
-        const landed = platformMessageIds.length > 0;
+        const landed = landedUnrecorded(cursor, platformMessageIds.length);
         // A refused connection never reached the daemon, so nothing was sent and the queue keeps the entry.
         if (!landed && errorCodeOf(error) === 'ECONNREFUSED') {
           return {
@@ -794,7 +796,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
         };
       }
 
-      const landed = platformMessageIds.length > 0;
+      const landed = landedUnrecorded(cursor, platformMessageIds.length);
       const errorBody = asRecord(asRecord(parsed)?.error);
       if (errorBody !== null) {
         const detail = typeof errorBody.message === 'string' ? errorBody.message : 'unknown';
@@ -825,6 +827,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
         };
       }
       platformMessageIds.push(String(timestamp));
+      cursor?.landed(index, String(timestamp));
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
