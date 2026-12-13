@@ -16,7 +16,10 @@
 // include refuses the step wherever it came from. A bot tree is a linked
 // worktree that shares the operator checkout's config, so the keys the
 // operator had before the run are read from a baseline the runner took when
-// it made the tree, held outside the tree, and are left alone. A second layer pins the
+// it made the tree, held outside the tree, and are left alone. A baseline is
+// only what the shared config held when the tree was made, which an earlier
+// run may have written, so it never vouches for a key that steers the
+// transport: those must be inert on every run. A second layer pins the
 // risky keys on every git command line, which outranks the checkout. No
 // system or global config is read, the helper list is cleared before the bots
 // helper is named, hooks, submodule recursion, tag following and signing are
@@ -31,7 +34,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { BRANCH_NAME_PATTERN } from './definition.js';
@@ -116,6 +119,13 @@ const ALLOWED_CONFIG_KEYS: ReadonlySet<string> = new Set([
 
 /** A branch's upstream remote and ref, read by pull and status, never by a push to a URL. */
 const BRANCH_UPSTREAM_KEY = /^branch\..+\.(?:remote|merge)$/;
+
+/**
+ * Keys that steer where the push and its credential go: every http setting, scoped by URL or
+ * not, which outranks a plain command-line pin, URL rewrites, credential and protocol settings,
+ * remotes, and the programs git starts for ssh, a proxy or a prompt. No baseline vouches for them.
+ */
+const TRANSPORT_KEY = /^(?:http\.|url\.|credential\.|protocol\.|remote\.|core\.sshcommand$|core\.gitproxy$|core\.askpass$)/;
 
 /** The one fetch refspec a clone or `git remote add` writes for origin. */
 const ORIGIN_FETCH = '+refs/heads/*:refs/remotes/origin/*';
@@ -293,7 +303,75 @@ export function configBaselineFile(stateRoot: string, identity: string, tree: { 
 
 /** Keep a tree's baseline in the identity's state, outside the tree, for a resumed run to read. */
 export function writeConfigBaseline(stateRoot: string, identity: string, tree: { path: string; branch: string }, digests: readonly string[]): void {
-  writeStateFile(configBaselineFile(stateRoot, identity, tree), { schemaVersion: 1, digests });
+  writeStateFile(configBaselineFile(stateRoot, identity, tree), { schemaVersion: 1, treePath: tree.path, digests });
+}
+
+/**
+ * Remove every kept baseline whose tree is gone or that does not read, so a run refused after its
+ * tree was made leaves nothing behind for long. Never throws.
+ *
+ * @returns The names removed.
+ */
+export function sweepConfigBaselines(stateRoot: string, identity: string): string[] {
+  const folder = join(identityStatePaths(stateRoot, identity).base, CONFIG_BASELINE_FOLDER);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return [];
+  }
+  const removed: string[] = [];
+  for (const name of names) {
+    try {
+      const parsed = JSON.parse(readFileSync(join(folder, name), 'utf8')) as { treePath?: unknown };
+      if (typeof parsed.treePath === 'string' && existsSync(parsed.treePath)) continue;
+    } catch {
+      // A file that does not read is no baseline, and goes too.
+    }
+    try {
+      rmSync(join(folder, name), { force: true });
+      removed.push(name);
+    } catch {
+      // Tried again by the next sweep.
+    }
+  }
+  return removed;
+}
+
+/**
+ * A config key as it may be shown to the operator: its section and name, with any subsection,
+ * which the bot could have chosen, replaced by `*`.
+ */
+export function configKeyName(key: string): string {
+  const lower = key.toLowerCase();
+  const first = lower.indexOf('.');
+  const last = lower.lastIndexOf('.');
+  const shown = first === last ? lower : `${lower.slice(0, first)}.*.${lower.slice(last + 1)}`;
+  return shown.replace(/[^a-z0-9.*_-]/g, '?');
+}
+
+/**
+ * The repository-scope config entries a run added or changed against its baseline: the shared
+ * config of the operator's checkout, which a bot tree writes through. A removed entry is not one.
+ *
+ * @returns The keys as configKeyName shows them, in listing order, or `config-unreadable`.
+ */
+export function sharedConfigChanges(workDir: string, env: NodeJS.ProcessEnv, baseline: readonly string[]): Result<string[]> {
+  const listed = listCheckoutConfig(workDir, gitEnv(env));
+  if (!listed.ok) return listed;
+  const before = new Map<string, number>();
+  for (const digest of baseline) before.set(digest, (before.get(digest) ?? 0) + 1);
+  const changed: string[] = [];
+  for (const entry of listed.value) {
+    const digest = entryDigest(entry);
+    const left = before.get(digest) ?? 0;
+    if (left > 0) {
+      before.set(digest, left - 1);
+      continue;
+    }
+    if (entry.scope === 'local') changed.push(configKeyName(entry.key));
+  }
+  return { ok: true, value: [...new Set(changed)] };
 }
 
 /** A tree's kept baseline, or null when none was kept or it does not read, which holds every entry to the inert list. */
@@ -315,11 +393,12 @@ export function removeConfigBaseline(stateRoot: string, identity: string, tree: 
 
 /**
  * The first checkout config key the push must not run under. An include is refused wherever it
- * came from, because the file it names can change after any baseline. An entry in the baseline,
- * the same scope, name and value the operator had before the run, passes. Any other entry is one
- * the run added or changed: a worktree-scope one is refused, and a repository-scope one passes
- * only when it is inert. Origin's URL passes only when it names the run's own repository, and its
- * fetch refspec only in the form a clone writes.
+ * came from, because the file it names can change after any baseline. A transport key is judged
+ * on every run whatever the baseline says: only origin's URL naming the run's own repository and
+ * its fetch refspec in the form a clone writes pass. Of the rest, an entry in the baseline, the
+ * same scope, name and value the operator had before the run, passes. Any other entry is one the
+ * run added or changed: a worktree-scope one is refused, and a repository-scope one passes only
+ * when it is inert.
  *
  * @param baseline - The digests taken before the run, or null to hold every entry to the inert list.
  * @returns The offending key, null when there is none, or a refusal line when the config cannot be read.
@@ -333,6 +412,11 @@ export function checkoutConfigProblem(workDir: string, identity: string, env: No
   for (const entry of listed.value) {
     const lower = entry.key.toLowerCase();
     if (lower.startsWith('include.') || lower.startsWith('includeif.')) return entry.key;
+    if (TRANSPORT_KEY.test(lower)) {
+      if (lower === 'remote.origin.url' && isOwnOrigin(entry.value, identity)) continue;
+      if (lower === 'remote.origin.fetch' && entry.value === ORIGIN_FETCH) continue;
+      return entry.key;
+    }
     const digest = entryDigest(entry);
     const left = before.get(digest) ?? 0;
     if (left > 0) {
@@ -341,8 +425,6 @@ export function checkoutConfigProblem(workDir: string, identity: string, env: No
     }
     if (entry.scope === 'worktree') return entry.key;
     if (ALLOWED_CONFIG_KEYS.has(lower) || BRANCH_UPSTREAM_KEY.test(lower)) continue;
-    if (lower === 'remote.origin.url' && isOwnOrigin(entry.value, identity)) continue;
-    if (lower === 'remote.origin.fetch' && entry.value === ORIGIN_FETCH) continue;
     return entry.key;
   }
   return null;
@@ -459,7 +541,7 @@ export async function deliverPullRequest(input: PullRequestStepInput): Promise<P
   if (!IDENTITY_PATTERN.test(input.identity)) return end('failed', 'push-identity-invalid', input.identity);
   const url = input.pushUrl ?? `https://github.com/${input.identity}.git`;
   const problem = checkoutConfigProblem(input.workDir, input.identity, env, input.configBaseline ?? null);
-  if (problem !== null) return end('refused', 'push-config-refused', problem);
+  if (problem !== null) return end('refused', 'push-config-refused', problem.startsWith('the checkout config') ? problem : configKeyName(problem));
   const title = clip(commitSubject(input.workDir, tipCommit, env), TITLE_MAX) || `${input.botId}: run ${input.runId}`;
   if (input.stopping?.() === true) return end('skipped', 'stopping', 'the process is ending, so no token was minted');
 

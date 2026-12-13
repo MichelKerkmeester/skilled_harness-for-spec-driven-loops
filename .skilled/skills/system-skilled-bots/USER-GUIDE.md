@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.90.0
+version: 1.2.91.0
 ---
 
 # Skilled Bots User Guide
@@ -2784,12 +2784,17 @@ After a completed run, bots checks whether the run's branch moved past the commi
 
 The record keeps the number and URL under `evidence.pullRequest`, and the run's message carries the same line, so a chat-linked bot sends you the link. A failed run, or one that parked a question, pushes nothing and records `pr: none (run not completed)`.
 
-The push trusts nothing the bot could have changed in its checkout. A bot tree is a linked worktree, so it shares your checkout's git config. When bots makes the tree, before the bot runs, it takes a baseline of that config and of the tree's own worktree config. It keeps the baseline in the run's state, outside the tree. Keys you had before the run, such as `speckit.worktreeBase` or `core.fsmonitor`, are yours and pass. Before it mints anything, bots reads the config again and checks every key the run added or changed. A key added to the worktree config is refused. Any other added or changed key must be on a short inert list:
+The push trusts nothing the bot could have changed in its checkout. A bot tree is a linked worktree, so it shares your checkout's git config. When bots makes the tree, before the bot runs, it takes a baseline of that config and of the tree's own worktree config. It keeps the baseline in the run's state, outside the tree. Keys you had before the run, such as `speckit.worktreeBase` or `core.fsmonitor`, are yours and pass.
+
+After the run, bots compares your repository's shared config with that baseline. When the run added or changed a key there, bots refuses the push as `pr-refused: push-config-changed: <keys>` and raises one inbox item that names the keys. It does not undo the change, so look at your `.git/config` and remove what you did not set. Keys are shown as section and name, with any part the bot chose replaced by `*`, such as `http.*.proxy`.
+
+A baseline only says what the shared config held when the tree was made, and an earlier run may have written it. So it never vouches for a key that steers where the push and its credential go: any `http.*` key, scoped by URL or not, `url.*`, `credential.*`, `protocol.*`, `remote.*`, `core.sshCommand`, `core.gitProxy` and `core.askPass`. On every run, the only such keys that pass are `remote.origin.url` naming the run's own repository on GitHub and `remote.origin.fetch` in the form a clone writes. Any other one refuses the step, even one you set yourself, so keep settings such as `http.postBuffer` or a second remote out of a checkout whose bots open pull requests.
+
+Before it mints anything, bots reads the config again and checks every key the run added or changed. A key added to the worktree config is refused. Any other added or changed key must be on a short inert list:
 
 - `core.repositoryformatversion`, `core.filemode`, `core.bare`, `core.logallrefupdates`, `core.ignorecase`, `core.precomposeunicode` and `core.symlinks`, which `git init` writes.
 - `extensions.worktreeconfig` and `extensions.objectformat`.
 - `user.name`, `user.email`, and `branch.<name>.remote` and `branch.<name>.merge`.
-- `remote.origin.url` when it names the run's own repository on GitHub, and `remote.origin.fetch` in the form a clone writes.
 
 Any other added or changed key fails the step as `pr-refused: push-config-refused: <key>`. An `include.path` or `includeIf` key fails it even when it was there before the run, because the file it names can change after the baseline. A resumed run uses the baseline its first run kept. Where none was kept, every key must be on the inert list.
 
@@ -2803,6 +2808,7 @@ A refused or failed step never changes the run's own outcome, and the commits st
 |-------------|---------------|------------|
 | `pr-refused: push-protected-branch` | The run's branch is the base, `main`, `master` or the remote's default branch | Point the bot at work that lands on its own branch |
 | `pr-refused: push-config-refused: <key>` | The checkout's git config holds a key that could reroute the push | Remove the key from the checkout's config, then push by hand or rerun |
+| `pr-refused: push-config-changed: <keys>` | The run wrote these keys into your repository's shared git config. An inbox item names them too | Check `.git/config`, remove what you did not set, then push by hand or rerun |
 | `pr-refused: deliver-needs-worktree` | The run had no tree of its own | Declare `isolation: worktree` |
 | `pr-failed: push-failed: <git's reason>` | Git refused the push, such as a branch that moved on the remote | Merge or rebase the branch yourself, then push. Bots never forces it |
 | `pr-failed: pr-api-failed: HTTP <status>: <message>` | The branch is pushed but GitHub refused the pull request call | Open the pull request from the pushed branch, or fix the App's access |

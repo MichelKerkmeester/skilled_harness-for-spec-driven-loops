@@ -16,8 +16,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { ensureRunToken, runTokenFile } from '../lib/github-app.js';
-import { commitSubject, configBaseline, deliverPullRequest, gitPins, pushArgs, transportArgs, transportEnv } from '../lib/pull-request.js';
+import { commitSubject, configBaseline, deliverPullRequest, gitPins, pushArgs, readConfigBaseline, sweepConfigBaselines, transportArgs, transportEnv, writeConfigBaseline } from '../lib/pull-request.js';
 import { DEFAULT_GITHUB_KEY_SECRET_NAME } from '../lib/repo-config.js';
+import { readNeedsYouItem } from '../lib/needs-you.js';
 import { pullRequestLine, readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
@@ -291,11 +292,11 @@ describe('pull request step through the runner', () => {
     expect(existsSync(join(identityStatePaths(own.stateRoot, IDENTITY).base, 'pr-config-baselines'))
       ? readdirSync(join(identityStatePaths(own.stateRoot, IDENTITY).base, 'pr-config-baselines')) : []).toEqual([]);
 
-    for (const [planted, key] of [
+    for (const [planted, keys] of [
       ['STUB:git-config=core.fsmonitor=/tmp/run-me', 'core.fsmonitor'],
       ['STUB:git-config=push.autoSetupRemote=false', 'push.autosetupremote'],
       ['STUB:git-config=submodule.recurse=true', 'submodule.recurse'],
-      ['STUB:git-config=log.showSignature=true\nSTUB:git-config=gpg.program=/tmp/run-me', 'log.showsignature'],
+      ['STUB:git-config=log.showSignature=true\nSTUB:git-config=gpg.program=/tmp/run-me', 'log.showsignature, gpg.program'],
       ['STUB:git-config=push.followTags=true', 'push.followtags'],
     ] as const) {
       const world = prWorld(api);
@@ -303,11 +304,47 @@ describe('pull request step through the runner', () => {
       const remote = bareRemote();
       writeBot(world, 'planter', prBot('planter', `STUB:commit=fix.txt\n${planted}\n`));
       const outcome = await runBot(world.input('planter', { senders: {}, pushUrl: remote }));
-      expect(outcome.kind, key).toBe('completed');
-      expect(recordOf(world, outcome.runId as string).evidence.pullRequest, key).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: key });
-      expect(remoteHeads(remote), key).toEqual({});
+      expect(outcome.kind, keys).toBe('completed');
+      expect(recordOf(world, outcome.runId as string).evidence.pullRequest, keys).toMatchObject({ state: 'refused', reason: 'push-config-changed', detail: keys });
+      expect(remoteHeads(remote), keys).toEqual({});
+      const notice = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.runId as string);
+      if (!notice.ok) throw new Error(notice.reason);
+      expect(notice.value.question, keys).toContain(`it wrote ${keys} into this repository's git config`);
     }
   }, 180_000);
+
+  it('never lets transport keys an earlier run planted in the shared config into a later push', async () => {
+    const api = await fake();
+    const world = prWorld(api);
+    const remote = bareRemote();
+    const plant = 'STUB:git-config=http.https://github.com/.proxy=http://127.0.0.1:9\nSTUB:git-config=http.https://github.com/.sslVerify=false';
+    writeBot(world, 'planter', prBot('planter', `STUB:commit=fix.txt\n${plant}\n`));
+    const first = await runBot(world.input('planter', { senders: {}, pushUrl: remote }));
+    expect(recordOf(world, first.runId as string).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-changed', detail: 'http.*.proxy, http.*.sslverify' });
+    const notice = readNeedsYouItem(world.stateRoot, IDENTITY, first.runId as string);
+    if (!notice.ok) throw new Error(notice.reason);
+    expect(notice.value).toMatchObject({ kind: 'failure-notice', botId: 'planter' });
+    expect(notice.value.question).toContain('http.*.proxy, http.*.sslverify');
+
+    // The next run's baseline holds the planted keys, and still they never pass.
+    writeBot(world, 'follower', prBot('follower', 'STUB:commit=more.txt\n'));
+    const second = await runBot(world.input('follower', { senders: {}, pushUrl: remote }));
+    expect(recordOf(world, second.runId as string).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'http.*.proxy' });
+    expect(api.requests).toEqual([]);
+    expect(remoteHeads(remote)).toEqual({});
+  }, 120_000);
+
+  it('sweeps a kept baseline whose tree is gone', async () => {
+    const api = await fake();
+    const world = prWorld(api);
+    const gone = { path: join(tempDir('bots-pr-gone-'), 'tree'), branch: 'worktrees/001-bot-gone' };
+    writeConfigBaseline(world.stateRoot, IDENTITY, gone, []);
+    const kept = { path: tempDir('bots-pr-kept-'), branch: 'worktrees/002-bot-kept' };
+    writeConfigBaseline(world.stateRoot, IDENTITY, kept, []);
+    expect(sweepConfigBaselines(world.stateRoot, IDENTITY)).toHaveLength(1);
+    expect(readConfigBaseline(world.stateRoot, IDENTITY, kept)).toEqual([]);
+    expect(readConfigBaseline(world.stateRoot, IDENTITY, gone)).toBeNull();
+  }, 60_000);
 
   it('keeps the record of a bot that does not opt in free of any pull request field', async () => {
     const api = await fake();
@@ -392,7 +429,7 @@ describe('pull request step', () => {
     }
     const elsewhere = botBranch();
     git(elsewhere.repo, ['remote', 'set-url', 'origin', 'https://github.com/acme/other.git']);
-    expect(await deliverPullRequest(stepInput(elsewhere.repo, elsewhere.baseCommit, api, bareRemote()))).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'remote.origin.url' });
+    expect(await deliverPullRequest(stepInput(elsewhere.repo, elsewhere.baseCommit, api, bareRemote()))).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'remote.*.url' });
     expect(api.requests).toEqual([]);
   }, 60_000);
 

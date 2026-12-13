@@ -92,7 +92,7 @@ import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_T
 import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
-import { configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, writeConfigBaseline } from './pull-request.js';
+import { configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
 import { readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
 import { buildRequest } from './request-record.js';
@@ -1278,6 +1278,7 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
   const context = resolved.value;
   // A push token left by a run that was killed or lost its host goes before any new run starts.
   sweepRunTokens(context.stateRoot, context.identity);
+  sweepConfigBaselines(context.stateRoot, context.identity);
   if (!isSafeSegment(input.botId)) {
     return { kind: 'refused', cause: 'definition-missing', detail: 'bot-id-invalid', runId: null, recordPath: null, itemId: null };
   }
@@ -2274,11 +2275,17 @@ async function runSeeded(
     const pullRequest = definition.pullRequest;
     if (pullRequest !== undefined) {
       const base = pullRequest.base;
+      // The operator's own repository config is shared with the tree, so a key the run wrote there
+      // is told to the operator and stops this run's push. It is reported, never reverted.
+      const changed = tree !== null && prBaseline !== null ? sharedConfigChanges(tree.path, env, prBaseline) : null;
+      const changedKeys = changed !== null && changed.ok ? changed.value : [];
       let pull: PullRequestEvidence;
       if (result.kind !== 'completed') {
         pull = { state: 'none', reason: 'run-not-completed', detail: null, branch: tree?.branch ?? null, base, pushed: false, number: null, url: null };
       } else if (tree === null) {
         pull = { state: 'refused', reason: 'deliver-needs-worktree', detail: 'the run had no tree of its own to push from', branch: null, base, pushed: false, number: null, url: null };
+      } else if (changedKeys.length > 0) {
+        pull = { state: 'refused', reason: 'push-config-changed', detail: changedKeys.join(', ').slice(0, 300), branch: tree.branch, base, pushed: false, number: null, url: null };
       } else {
         // The token file exists only from here on, so nothing the run left running may outlive it.
         endRunLeftovers(runId, [runChild as RunChild | null, postcheckChild as RunChild | null]);
@@ -2310,6 +2317,21 @@ async function runSeeded(
       }
       seed.evidence = { ...seed.evidence, pullRequest: pull };
       observe(seed, 'pull-request', pull.state, { reason: pull.reason, number: pull.number });
+      // A parked run's item already holds this run id, and its resume compares against the same baseline.
+      if (changedKeys.length > 0 && exit.needsYouItemId === null) {
+        const shown = changedKeys.length > 5 ? `${changedKeys.slice(0, 5).join(', ')} and ${changedKeys.length - 5} more` : changedKeys.join(', ');
+        const notice = raiseFailureNotice({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          botId: input.botId,
+          runId,
+          reason: `push-config-changed (it wrote ${shown} into this repository's git config)`,
+          prompt,
+          expiryDays: context.config.needsYou.expiryDays,
+        });
+        if (notice.ok && notice.value !== null) writeGenerationStamp(context.stateRoot, context.identity);
+        observe(seed, 'config-changed', notice.ok ? 'raised' : 'refused', notice.ok ? { item: notice.value } : { reason: notice.reason });
+      }
       // Only a tree that waits for an answer is worked in again, so only its baseline is kept.
       if (tree !== null && exit.needsYouItemId === null) removeConfigBaseline(context.stateRoot, context.identity, tree);
     }

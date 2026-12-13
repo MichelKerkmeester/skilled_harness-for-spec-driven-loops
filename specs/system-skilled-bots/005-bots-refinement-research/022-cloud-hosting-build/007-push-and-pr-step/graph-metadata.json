@@ -207,7 +207,7 @@
     ],
     "causal_summary": "A bot run ends with commits on its sk-git branch in its worktree, and the runtime has no push or pull-request step at all",
     "created_at": "2026-12-12T19:16:27Z",
-    "last_save_at": "2026-12-13T02:25:19.689Z",
+    "last_save_at": "2026-12-13T03:12:37.134Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:43084240b40954a8106bd73b2066adc47b940d22a9b02a84c27bd4f4952847cd",
+    "source_fingerprint": "sha256:ed820c3d5244a984e8ecc1454773d4001106b951fdc8023ddb237e96611c8428",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ca386d1ef37716374c974fb2f39e1a54e85460933b92b29ff8f6b53c3651eec4",
       "plan.md": "8f2365a377485f017d442150cfab0931ae23125f96a4753878609ce85a92382e",
       "tasks.md": "05021219f1ca9dcf6abbaa1de7fafb4059ac6e2dcc44c2c370186620dd9f8c4f",
-      "implementation-summary.md": "a818967dbfed1b7c24a357b4c22e0dca467b0f8aaecd0bb9132e959c18e3aa0e"
+      "implementation-summary.md": "88a964e110b5a538d3de9dc8e9e398314cc5f02767a53eae227dfbad823d358d"
     },
     "last_active_at": null
   }
