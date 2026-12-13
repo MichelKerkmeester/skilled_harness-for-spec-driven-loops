@@ -214,12 +214,15 @@ function printedPolicyWord(recommendation: AdvisorRecommendation): string | unde
 }
 
 // A dispatched child prints the parent-named marker in place of start and ask, so
-// it never reads the word this line explains.
+// it never reads the word this line explains. A typed command already reflects
+// the user's choice, so it leaves no ask policy to explain.
 function offersAskPolicy(recommendations: readonly AdvisorRecommendation[]): boolean {
   if (process.env.AI_SESSION_CHILD === '1') {
     return false;
   }
-  return recommendations.some((recommendation) => printedPolicyWord(recommendation) === 'ask');
+  return recommendations.some((recommendation) => (
+    recommendation.typed !== true && printedPolicyWord(recommendation) === 'ask'
+  ));
 }
 
 // The sentence joins the route block ahead of the directives capsule, so it sits

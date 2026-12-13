@@ -181,7 +181,7 @@ const HEAD_CASES: readonly HeadCase[] = [
       confidence: 0.94,
       uncertainty: 0.12,
     },
-    expectedHead: `Advisor: live; use system-deep-loop → /deep:review (ask) 0.94/0.12 pass.\n${ASK_POLICY_LINE}`,
+    expectedHead: 'Advisor: live; use system-deep-loop → /deep:review (ask) 0.94/0.12 pass.',
   },
   {
     name: 'a typed research command prints no offer options',
@@ -195,7 +195,7 @@ const HEAD_CASES: readonly HeadCase[] = [
       confidence: 0.84,
       uncertainty: 0.12,
     },
-    expectedHead: `Advisor: live; use system-deep-loop → /deep:research (ask) 0.84/0.12 pass.\n${ASK_POLICY_LINE}`,
+    expectedHead: 'Advisor: live; use system-deep-loop → /deep:research (ask) 0.84/0.12 pass.',
   },
 ];
 
@@ -360,6 +360,13 @@ describe('command brief golden heads', () => {
       expect(head).not.toContain('A /deep:review:auto');
     });
 
+    it('omits the ask sentence for a typed deep-loop auto command', () => {
+      const head = degradedHead('system-deep-loop', '  /deep:loop:auto "review auth"  ');
+
+      expect(head).toContain('system-deep-loop → /deep:loop (ask)');
+      expect(head).not.toContain(ASK_POLICY_LINE);
+    });
+
     // The degraded producer keeps a command row only when the prompt typed it,
     // so an untyped deep row arrives as its owner skill. A command row that does
     // reach the normalizer without the typed marker must still offer the modes,
@@ -392,6 +399,7 @@ describe('command brief golden heads', () => {
       const head = headOf(renderAdvisorBrief({ ...result, metrics: { tokenCap: 80 } }));
 
       expect(head).toContain('/deep:review (ask: A /deep:review:auto (Recommended), B /deep:review:confirm, C no loop)');
+      expect(head).toContain(ASK_POLICY_LINE);
     });
   });
 });
@@ -537,6 +545,22 @@ describe('ask policy in the produced brief', () => {
     expect(askIndex).toBeLessThan(brief.indexOf(DIRECTIVES_LABEL));
     expect(headOf(brief).length).toBeLessThanOrEqual(HEAD_CHARACTER_CAP);
     expect(brief.slice(askIndex + ASK_POLICY_LINE.length).startsWith(DIRECTIVES_LABEL)).toBe(true);
+  });
+
+  it('omits the ask sentence when the command is already typed', () => {
+    const brief = producedBrief({
+      skill: 'system-deep-loop',
+      kind: 'command',
+      command: '/deep:loop',
+      policy: 'ask',
+      ownerSkillId: 'system-deep-loop',
+      typed: true,
+      confidence: 0.82,
+      uncertainty: 0.12,
+    });
+
+    expect(brief).toContain('system-deep-loop → /deep:loop (ask)');
+    expect(brief).not.toContain(ASK_POLICY_LINE);
   });
 
   it('reads the ask policy from the command row when the row arrives as an id', () => {

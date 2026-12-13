@@ -276,13 +276,15 @@ function commandLabel(recommendation: RenderableRecommendation, childSession: bo
 // The ask sentence explains a word the reader can only see on a printed label,
 // so it follows the label's own resolution rather than the raw policy field. A
 // recommendation that prints no word, and a child session that prints the
-// parent-named marker, both leave nothing for the sentence to explain.
+// parent-named marker, both leave nothing for the sentence to explain. A typed
+// command already carries the user's choice, so the extra sentence would conflict.
 function printsAskPolicy(
   recommendations: readonly RenderableRecommendation[],
   childSession: boolean,
 ): boolean {
   return recommendations.some(
-    (recommendation) => commandLabelParts(recommendation, childSession)?.policyPart === 'ask',
+    (recommendation) => recommendation.typed !== true
+      && commandLabelParts(recommendation, childSession)?.policyPart === 'ask',
   );
 }
 
