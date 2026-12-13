@@ -1,0 +1,39 @@
+{
+  "type": "iteration",
+  "iteration": 5,
+  "run": 5,
+  "runId": "fanout-luna-1797165407305-qkm9a7",
+  "sessionId": "fanout-luna-1797165407305-qkm9a7",
+  "lineageId": "fanout-luna-1797165407305-qkm9a7",
+  "mode": "research",
+  "target_agent": "deep-research",
+  "agent_definition_loaded": true,
+  "resolved_route": "Resolved route: mode=research target_agent=deep-research",
+  "status": "complete",
+  "focus": "Trace the Windows containment failure and verify the two registration-count claims against their current test assertions and authoritative registration data for Gaps 7 and 8.",
+  "findingsCount": 2,
+  "newInfoRatio": 1.0,
+  "noveltyJustification": "The separator-dependent helper and its enforcement callers are confirmed, while current test and registration sources show the recorded 119/9 counts are stale descriptions rather than current expectations.",
+  "keyQuestions": [
+    "Gaps 7 and 8: Which path containment primitive is POSIX-specific, and which registration tests retain stale expected counts?"
+  ],
+  "answeredQuestions": [
+    "Gaps 7 and 8: Which path containment primitive is POSIX-specific, and which registration tests retain stale expected counts?"
+  ],
+  "ruledOut": [
+    "The current named test files do not pin 119 bindings or 9 SessionStart hooks; current expectations are 124 and 10."
+  ],
+  "focusTrack": "path-and-test-contracts",
+  "edgeCase": "contradictory-evidence",
+  "toolsUsed": ["Read", "Grep", "Bash", "clock"],
+  "sourcesQueried": [
+    ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs:1891-1910,1956-1981",
+    ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs:1709-1742",
+    "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md:142,146",
+    ".skilled/skills/system-spec-kit/runtime/cli/tests/hook-registration-sync.vitest.ts:142-144",
+    ".skilled/skills/system-skilled-advisor/runtime/tests/hooks/settings-driven-invocation-parity.vitest.ts:102-106,162-166",
+    ".skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json:1-2",
+    ".claude/settings.json:180-186"
+  ],
+  "graphEvents": []
+}

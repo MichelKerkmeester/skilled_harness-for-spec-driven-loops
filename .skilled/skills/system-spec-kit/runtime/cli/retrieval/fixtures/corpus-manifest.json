@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4e11b450263aeb54fdb40215ce90e65c79b8b5e57bac306c02dbd60e19b15273",
+  "corpusHash": "169d1cf43cd20403653366a1895fcecf005cec980a453392fc24a6ec2b0e8cea",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31534,
+  "includedPathCount": 31539,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -12485,6 +12485,11 @@
     "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/plan.md",
     "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/research.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/tasks.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/plan.md",
@@ -31558,7 +31563,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "ab117cebe3b970874c80991f713982d0d52e2754ad0f6996e913d778f3fadbf5",
+  "manifestHash": "e70554b5e15129bacbd0283882c4d8ad3a15487f1dbcb01ecee9a199567beeba",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -34602,6 +34607,26 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/scratch",
       "reason": "excluded directory"
     },
     {

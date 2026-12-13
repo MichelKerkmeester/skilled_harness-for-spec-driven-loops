@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ab117cebe3b970874c80991f713982d0d52e2754ad0f6996e913d778f3fadbf5",
+  "manifestHash": "e70554b5e15129bacbd0283882c4d8ad3a15487f1dbcb01ecee9a199567beeba",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -83064,6 +83064,18 @@
     "open findings follow up tasks": [
       "open findings follow up tasks"
     ],
+    "open gaps research": [
+      "open gaps research"
+    ],
+    "open gaps research implementation summary": [
+      "open gaps research implementation summary"
+    ],
+    "open gaps research plan": [
+      "open gaps research plan"
+    ],
+    "open gaps research tasks": [
+      "open gaps research tasks"
+    ],
     "open horizons check": [
       "open horizons check"
     ],
@@ -105366,6 +105378,9 @@
     ],
     "research how the skill advisor should surface slash": [
       "research how the skill advisor should surface slash"
+    ],
+    "research how to properly fix eight open spec": [
+      "research how to properly fix eight open spec"
     ],
     "research implementation summary": [
       "research implementation summary"
@@ -127793,6 +127808,9 @@
     ],
     "spec gate mutation notice": [
       "spec gate mutation notice"
+    ],
+    "spec gate open gaps fix plan": [
+      "spec gate open gaps fix plan"
     ],
     "spec gate opencode plugin": [
       "spec gate opencode plugin"
