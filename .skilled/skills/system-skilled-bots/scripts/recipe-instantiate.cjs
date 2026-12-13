@@ -15,11 +15,12 @@
 //     [--param <name>=<value>]... [--recipes-dir <path>]
 //   node recipe-instantiate.cjs --check [--recipes-dir <path>]
 //
-// Output: `WROTE: <path>` and one `COMMAND: <command>` line per operator
-// command on a fill, or one `PASS: <recipe-name>` or
-// `FAIL: <recipe-name>: <reason>: <detail>` line per recipe on the gate.
-// Exit 0 on success, 1 when a recipe fails the gate, 2 on a refusal or a
-// usage error.
+// Output on a fill: `WROTE: <path>`, then the definition checker's lines for
+// that one bot, then one `COMMAND: <command>` line per operator command once
+// the check passes. On the gate: one `PASS: <recipe-name>` or
+// `FAIL: <recipe-name>: <reason>: <detail>` line per recipe. Exit 0 on
+// success, 1 when a recipe fails the gate or the written bot fails its
+// check, 2 on a refusal, a usage error or a check that could not finish.
 
 'use strict';
 
@@ -412,8 +413,25 @@ function main(argv) {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, filled.value.text, { flag: 'wx' });
   console.log(`WROTE: ${target}`);
+  // The author sees what the checker says of this file now, not at the first install or fire.
+  const check = checkWritten(checkoutRoot, filled.value.botId);
+  for (const line of check.lines) console.log(line);
+  if (check.exitCode !== 0) return check.exitCode;
   for (const command of filled.value.commands) console.log(`COMMAND: ${command}`);
   return 0;
+}
+
+/**
+ * Run the definition checker on the one bot a fill wrote.
+ *
+ * @returns {{lines: string[], exitCode: 0|1|2}} The checker's lines, and 0 when it passes, 1 when the bot fails an invariant and 2 when the check could not finish.
+ */
+function checkWritten(checkoutRoot, botId) {
+  const result = spawnSync(process.execPath, [CHECKER, resolve(checkoutRoot), '--bot', botId], { env: process.env, encoding: 'utf8' });
+  const lines = (result.stdout ?? '').split(/\r?\n/).filter((line) => line !== '');
+  if (result.status === 0 || result.status === 1) return { lines, exitCode: result.status };
+  const code = result.status === null ? (result.error && result.error.code ? result.error.code : 'null') : result.status;
+  return { lines: [...lines, `FAIL: ${botId}: checker-exit: ${code}`], exitCode: 2 };
 }
 
 if (require.main === module) {

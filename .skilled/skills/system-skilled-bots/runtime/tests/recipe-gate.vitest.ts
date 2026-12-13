@@ -38,6 +38,14 @@ function run(...args: string[]): Run {
   return { lines: result.stdout.split('\n').filter((line) => line !== ''), status: result.status, stdout: result.stdout };
 }
 
+/** A checkout whose bots folder declares an identity, the one repository setting the written bot's check needs. */
+function identifiedCheckout(): string {
+  const checkout = tempDir();
+  mkdirSync(join(checkout, 'bots'));
+  writeFileSync(join(checkout, 'bots', 'config.json'), JSON.stringify({ identity: 'local/recipes' }));
+  return checkout;
+}
+
 afterEach(() => cleanupTemp());
 
 describe('WF-13 every shipped recipe passes the checker', () => {
@@ -57,7 +65,7 @@ describe('WF-13 every shipped recipe passes the checker', () => {
   }, 120_000);
 
   it('writes a copy that keeps the origin comment and prints the operator commands', () => {
-    const checkout = tempDir();
+    const checkout = identifiedCheckout();
     const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
     expect(result.status).toBe(0);
 
@@ -69,6 +77,28 @@ describe('WF-13 every shipped recipe passes the checker', () => {
 
     expect(result.lines).toContain('COMMAND: bots secret set github-token');
     expect(result.lines).toContain('COMMAND: bots schedule install review-bot');
+  }, 120_000);
+
+  it('instantiate: prints the scoped check of the file it wrote, then the operator commands', () => {
+    const checkout = identifiedCheckout();
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(0);
+    const wrote = result.lines.findIndex((line) => line.startsWith('WROTE: '));
+    const firstCommand = result.lines.findIndex((line) => line.startsWith('COMMAND: '));
+    const checked = result.lines.slice(wrote + 1, firstCommand);
+    expect(checked).toContain('PASS: definition: bots/review-bot/BOT.md parses as review-bot');
+    expect(checked.every((line) => /^(PASS|INFO|WARN): /.test(line))).toBe(true);
+  }, 120_000);
+
+  it('instantiate: exits nonzero with the failed invariant and no operator commands when the written bot fails its check', () => {
+    // No identity and no remote: the bot is written, but nothing could install it, and the author is told so now.
+    const checkout = tempDir();
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(1);
+    expect(existsSync(join(checkout, 'bots', 'review-bot', 'BOT.md'))).toBe(true);
+    expect(result.lines[0]).toMatch(/^WROTE: /);
+    expect(result.lines).toContainEqual(expect.stringMatching(/^FAIL: identity-missing: /));
+    expect(result.lines.some((line) => line.startsWith('COMMAND: '))).toBe(false);
   }, 120_000);
 
   it('refuses to fill a recipe when a required value is missing', () => {
@@ -192,9 +222,11 @@ describe('WF-13 refuses a value that could change the frontmatter', () => {
   }, 120_000);
 
   it('keeps a queue name with a comma inside the trigger name', () => {
-    const checkout = tempDir();
+    const checkout = identifiedCheckout();
     const result = run('ci-queue-worker', checkout, '--param', 'bot_id=q-bot', '--param', 'queue_name=ci, extra');
-    expect(result.status).toBe(0);
+    // The comma stays inside the one scalar, and the check run on the written file names the queue name the runtime refuses.
+    expect(result.status).toBe(1);
+    expect(result.lines).toContain('FAIL: definition.trigger-name-invalid: bots/q-bot/BOT.md: trigger-name-invalid');
 
     const bot = readFileSync(join(checkout, 'bots', 'q-bot', 'BOT.md'), 'utf8');
     const frontmatter = parseYaml(bot.split('\n---\n')[0].replace(/^---\n/, '')) as { trigger: Record<string, unknown> };
@@ -203,7 +235,7 @@ describe('WF-13 refuses a value that could change the frontmatter', () => {
   }, 120_000);
 
   it('quotes an artifact path that holds a space in the precheck', () => {
-    const checkout = tempDir();
+    const checkout = identifiedCheckout();
     const result = run('artifact-hand-off', checkout, '--param', 'bot_id=hand-bot', '--param', 'artifact_path=notes/a b.md');
     expect(result.status).toBe(0);
 
@@ -214,7 +246,7 @@ describe('WF-13 refuses a value that could change the frontmatter', () => {
 
 describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
   it('refuses a second fill of the same bot id and leaves the first file as it was', () => {
-    const checkout = tempDir();
+    const checkout = identifiedCheckout();
     const first = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
     expect(first.status).toBe(0);
     const bot = join(checkout, 'bots', 'review-bot', 'BOT.md');

@@ -50,6 +50,7 @@ const DEFECTS: Record<string, string> = {
   'delivery-channel-unknown': 'delivery-channel-unknown',
   'reserved-id': 'reserved-id',
   'executor-kind-native': 'executor-kind-native',
+  'runtime-undeclared': 'runtime-undeclared',
   'posture-unhonorable': 'posture-unhonorable',
   'apps-unknown-server': 'apps-unknown-server',
   'routine-trigger-conflict': 'definition.routine-trigger-conflict',
@@ -76,9 +77,19 @@ const DEFECTS: Record<string, string> = {
   'spec-folder-missing': 'spec-folder-missing',
 };
 
+/** Fixtures that carry more than one defect on purpose, to prove one run reports them all. */
+const MULTI_DEFECT = ['three-defects'];
+
 interface Run {
   lines: string[];
   status: number | null;
+}
+
+/** One finding of the checker's --json document. */
+interface Finding {
+  status: string;
+  id: string;
+  message: string;
 }
 
 function run(target: string, ...flags: string[]): Run {
@@ -150,13 +161,14 @@ function appsRepo(): string {
 afterEach(() => cleanupTemp());
 
 describe('fixtures', () => {
-  it('has one defect fixture per hard invariant, plus the four clean ones', () => {
+  it('has one defect fixture per hard invariant, plus the four clean ones and the multi-defect ones', () => {
     expect(Object.values(DEFECTS).sort()).toEqual([...HARD_INVARIANTS].sort());
     const folders = readdirSync(FIXTURES).filter((name) => statSync(join(FIXTURES, name)).isDirectory()).sort();
-    expect(folders).toEqual(['clean', 'routine-clean', 'skills-clean', 'workflow-clean', ...Object.keys(DEFECTS)].sort());
+    expect(folders).toEqual(['clean', 'routine-clean', 'skills-clean', 'workflow-clean', ...MULTI_DEFECT, ...Object.keys(DEFECTS)].sort());
   });
 
   it('differs from the clean fixture by one injected defect each', () => {
+    // A multi-defect fixture is not in DEFECTS, so this rule never reads it.
     for (const name of Object.keys(DEFECTS)) {
       const clean = tree(join(FIXTURES, baseOf(name)));
       const defect = tree(join(FIXTURES, name));
@@ -266,6 +278,59 @@ describe('bot-check.cjs', () => {
 
   it('exits 2 on an unknown option', () => {
     expect(run(copyFixture('clean'), '--fast').status).toBe(2);
+  });
+});
+
+describe('the author loop', () => {
+  /** The three-defect fixture with the clean bot beside it, so a scoped run has another bot to leave out. */
+  function twoBotRepo(): string {
+    const repo = copyFixture('three-defects');
+    cpSync(join(FIXTURES, 'clean', 'bots', 'nightly-digest'), join(repo, 'bots', 'nightly-digest'), { recursive: true });
+    return repo;
+  }
+
+  function runJson(repo: string, ...flags: string[]): { status: number | null; document: { bot: string | null; exitCode: number; failed: number; findings: Finding[] } } {
+    const result = spawnSync(process.execPath, [CHECKER, repo, '--json', ...flags], { env: isolatedEnv(), encoding: 'utf8' });
+    return { status: result.status, document: JSON.parse(result.stdout) };
+  }
+
+  it('every refusal: prints each defect of one file in one run', () => {
+    const result = run(copyFixture('three-defects'));
+    expect(result.status).toBe(1);
+    expect(result.lines.filter((line) => line.startsWith('FAIL: '))).toEqual([
+      'FAIL: definition.unknown-key: bots/three-defects/BOT.md: unknown-key (isolaton; did you mean isolation?)',
+      'FAIL: definition.budget.maxIterations-invalid: bots/three-defects/BOT.md: budget.maxIterations-invalid (expected a positive integer)',
+      'FAIL: definition.enabled-invalid: bots/three-defects/BOT.md: enabled-invalid (expected true or false)',
+    ]);
+  });
+
+  it('json: prints one document for the named bot only and exits 1 on its refusals', () => {
+    const { status, document } = runJson(twoBotRepo(), '--bot', 'three-defects');
+    expect(status).toBe(1);
+    expect(document).toMatchObject({ bot: 'three-defects', exitCode: 1, failed: 3 });
+    expect(document.findings.filter((finding) => finding.status === 'FAIL').map((finding) => finding.id)).toEqual([
+      'definition.unknown-key',
+      'definition.budget.maxIterations-invalid',
+      'definition.enabled-invalid',
+    ]);
+    // The repository checks the bot depends on stay; the other bot's findings do not.
+    expect(document.findings.map((finding) => finding.id)).toContain('identity');
+    expect(document.findings.some((finding) => finding.message.includes('nightly-digest'))).toBe(false);
+  });
+
+  it('json: passes a clean bot scoped beside a failing one with exit 0', () => {
+    const { status, document } = runJson(twoBotRepo(), '--bot', 'nightly-digest');
+    expect(status).toBe(0);
+    expect(document).toMatchObject({ bot: 'nightly-digest', exitCode: 0, failed: 0 });
+    expect(document.findings.some((finding) => finding.message.includes('three-defects'))).toBe(false);
+  });
+
+  it('json: exits 2 naming a bot that has no folder, and refuses --bot with no id', () => {
+    const { status, document } = runJson(twoBotRepo(), '--bot', 'absent');
+    expect(status).toBe(2);
+    expect(document.findings.filter((finding) => finding.status === 'FAIL')).toEqual([expect.objectContaining({ id: 'bot-missing' })]);
+    expect(run(twoBotRepo(), '--bot').status).toBe(2);
+    expect(run(twoBotRepo(), '--bot', '../clean').status).toBe(2);
   });
 });
 

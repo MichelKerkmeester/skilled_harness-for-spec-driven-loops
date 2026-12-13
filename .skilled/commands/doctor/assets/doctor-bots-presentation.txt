@@ -14,12 +14,14 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults, and show the rep
 |-------|----------|------------|
 | `root` | No | Optional repository root, passed as --root <dir>. Defaults to the current working directory. |
 | `strict` | No | When present, pass --strict so advisory findings count as failures. Defaults to false. |
+| `bot` | No | Optional bot id, passed as --bot <id>. Scopes the check to `bots/<id>/BOT.md` and the repository checks it depends on. Every bot is checked without it. |
+| `json` | No | When present, pass --json so the checker prints one JSON document. Defaults to false. |
 
 ### Argument Failure Display
 
 ```text
 /doctor:bots does not take [argument].
-Usage: /doctor:bots [--root <dir>] [--strict] [:auto|:confirm]
+Usage: /doctor:bots [--root <dir>] [--strict] [--bot <id>] [--json] [:auto|:confirm]
 
 STATUS=FAIL ERROR="Unknown argument: [argument]"
 ```
@@ -30,6 +32,8 @@ STATUS=FAIL ERROR="Unknown argument: [argument]"
 /doctor:bots setup
 - root: [value or default]
 - strict: [value or default]
+- bot: [value or every bot]
+- json: [value or default]
 
 Reply with the change, or "go" to run the check.
 ```
@@ -42,13 +46,15 @@ The confirm workflow stops once, before the checker runs. The checker reads only
 /doctor:bots checkpoint
 - Root: {root}
 - Strict: [yes|no]
+- Bot: [id|every bot]
+- JSON: [yes|no]
 
 Proceed, Change or Cancel?
 ```
 
 ## 3. CHECK REPORT AND RESULTS
 
-Show every finding line exactly as the checker prints it, one `PASS`, `FAIL`, `WARN` or `INFO` line each, with its invariant id.
+Show every finding line exactly as the checker prints it, one `PASS`, `FAIL`, `WARN` or `INFO` line each, with its invariant id. Under `--json` the checker prints one document whose `findings` array holds the same findings: show each as one `[status]: [id]: [message]` line. Every refusal of one BOT.md prints, not only the first, so list each FAIL line. Under `--bot <id>` the report holds that bot and the repository checks it depends on, and the workflow findings block reads `Workflow findings: not checked for one bot`.
 
 ### Workflow Findings
 

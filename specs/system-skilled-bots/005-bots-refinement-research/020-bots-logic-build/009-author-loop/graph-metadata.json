@@ -18,7 +18,8 @@
       "author loop plan",
       "author loop tasks",
       "author loop acceptance criteria",
-      "author loop goal"
+      "author loop goal",
+      "author loop summary"
     ],
     "key_topics": [
       "author",
@@ -35,13 +36,19 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/README.md",
       ".skilled/commands/doctor/bots.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
@@ -75,6 +82,42 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "definition.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+        "source": "derived"
+      },
+      {
+        "name": "posture.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "recipe-instantiate.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/scripts/README.md",
         "source": "derived"
       },
       {
@@ -154,47 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`bot-check.cjs` prints `usage: node bot-check.cjs <checkout-root> [--strict]` and accepts nothing else",
     "created_at": "2026-12-12T19:15:56Z",
-    "last_save_at": "2026-12-12T19:36:59.438Z",
+    "last_save_at": "2026-12-13T04:58:34.650Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +209,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f12d1d3ea14976db7bb33e4c1a99aa726d5f339046c4cd1f8fdb5dc676bc2761",
+    "source_fingerprint": "sha256:8dca1b3d38ef2b933465543ac84ecc89d8d8b73f039960951fb4fca1f4a349e6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "80fdfaf5b313fb6cad194bb032bc40ed85dd05ba6c4a83285bd3e8f36ab3d881",
+      "spec.md": "790eb58397bddecc7d7bee1421f32199fcc941594380b8e9d80c035499c0eff7",
       "plan.md": "09487c434dbe67ad545ca13bcb94854fb4340f5d560d145734f477f11468a4a1",
-      "tasks.md": "89f40970c141fc32840ba979cf9d02df6263b68df9947341dad6dcb6b22a81d9"
+      "tasks.md": "ac90a0368618ba9ee1786d949f1de7d5d9de5e9d09b28f9cf9a50568ae6ccf77",
+      "implementation-summary.md": "1b1f9e612fcc64ce3fbb360359d1be8bd4fffc6861cb0023cc848baca9661b3e"
     },
     "last_active_at": null
   }
