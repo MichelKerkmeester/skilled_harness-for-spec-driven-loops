@@ -45,6 +45,7 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      "review/review.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/board.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/timeline.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/board.vitest.ts",
@@ -92,6 +93,12 @@
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -189,17 +196,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The screen draws its picture from four reads (status, activity, routines and inbox) and still cannot show one bot's history: the CLI has no verb that lists each bot once and no verb that returns one bot's messages, runs and questions together",
     "created_at": "2026-12-12T16:56:01Z",
-    "last_save_at": "2026-12-12T17:38:22.923Z",
+    "last_save_at": "2026-12-13T08:21:07.255Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +211,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:10ce81d348737fcc9a85912db2c25e72e4e5b36756fe577c3b4f535dfac88451",
+    "source_fingerprint": "sha256:b2d85f36ac79d59146fa2905cae2e603970196c7dae0710a4bc708c42af392e9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a467a546ad36bdb3d145e7419660915407147e978024667b2f9801b9871bd8d2",
+      "spec.md": "17cd1696a03f058d5d04789eb589ee227bc3dbf1cbbb0ed09e2479f154dec7db",
       "plan.md": "0cfd915c40e7808674166f87abad88e25e824b526fff26cf8e089c7f9d20a171",
-      "tasks.md": "1aa8352d9e1ef6ca325eaafb79fe63a925a7abc398225f3e7479b67849324fdb",
-      "implementation-summary.md": "4508d182f9dac5d34ea7e2d54dc7790cb7a6b250113c5fd55c634b6d55e82ed2"
+      "tasks.md": "05b7a213ccd0da8c47688e497cd8cef9eb0f75fe46d9d2e4784e341ea78c57b0",
+      "implementation-summary.md": "2959fafea15263411db461f2115c6bfe0ac9803008a44e5f7064aad8a51cff12"
     },
     "last_active_at": null
   }

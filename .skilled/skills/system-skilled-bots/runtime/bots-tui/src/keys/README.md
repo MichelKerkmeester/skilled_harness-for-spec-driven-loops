@@ -29,7 +29,7 @@ The crate modules this folder may name are `ids` and `keys` itself, as the impor
 ```text
 keys/
 ├── mod.rs      # the types, the conditions, the resolution and the palette view
-├── chat.rs     # the chat pane's scroll, type and picker keys
+├── chat.rs     # the chat pane's scroll, type and title keys
 ├── health.rs   # the health page's scroll, page and close keys
 ├── overlay.rs  # the prompt's list, typing, paging and confirm keys
 ├── shell.rs    # the main, inbox, palette, help and too-small keys
@@ -68,7 +68,7 @@ keys/
 
 `When` names one condition a row needs beyond its context, and `Cond` holds the facts those conditions read. The facts group by what they describe: the tab and its panes (`inbox_tab`, `chat_tab`, `picking`, `drill_pending`, `detail_column`), the prompt's phase (`has_options`, `typing`, `gone`, `sending`, `confirming`) and the chat draft (`after_backslash`, `empty_draft`, `held`, `queued`, `word_start`). `Cond::default` is the closed and idle screen, which is what a caller uses when it needs the rows that bind there.
 
-`Action` is what a key does, and the variants read in groups: the tabs and the panes, a list move, a page, a drill, a detail, a panel that opens or closes, the prompt's answer, the typed line's caret and its deletes, the chat's send, stash, history and picker and the way out. `Action::Pick`, `PaletteType` and `TypeChar` carry a payload slot the pressed character fills, and `Action::Exit` carries the exit key so the first press draws the hint and the second one quits.
+`Action` is what a key does, and the variants read in groups: the tabs and the panes, a list move, a page, a drill, a detail, a panel that opens or closes, the prompt's answer, the typed line's caret and its deletes, the chat's send, stash and history and the way out. `Action::Pick`, `PaletteType` and `TypeChar` carry a payload slot the pressed character fills, and `Action::Exit` carries the exit key so the first press draws the hint and the second one quits.
 
 `FooterLine` is where a label lands: `One` and `Two` are the footer's two lines, and `Help` is listed in the help panel and drawn on no footer line. `ExitKey` is the two keys that leave the screen, `CtrlC` and `CtrlD`, and `ExitKey::name` is how the exit hint writes one.
 

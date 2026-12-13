@@ -18,12 +18,14 @@ import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-
 import { classifyAction } from '../lib/action-kind.js';
 import { answerItem } from '../lib/answer.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage } from '../lib/conversation.js';
+import { DEFAULT_BUDGET } from '../lib/definition.js';
 import {
   escapeRequestTags,
   REQUEST_BLOCK_CLOSE,
   REQUEST_BLOCK_OPEN,
   REQUEST_PROMPT_HEADER,
   REQUEST_UNTRUSTED_LABEL,
+  RUN_END_PREFIX,
   RUN_MARKER_ENV,
   WORKING_PLACE_PREFIX,
   workingPlaceLine,
@@ -1462,6 +1464,26 @@ describe('working place', () => {
   });
 });
 
+describe('run end line', () => {
+  it('tells the child its end time, never later than the kill', async () => {
+    const world = botWorld();
+    const before = Date.now();
+    const outcome = await runBot(world.input('manual-ok'));
+    expect(outcome.kind).toBe('completed');
+    const prompt = stubReceipt(world, outcome.runId as string)?.prompt ?? '';
+    const end = prompt.split('\n').filter((line) => line.startsWith(RUN_END_PREFIX));
+    expect(end).toHaveLength(1);
+    const endsAt = Date.parse(new RegExp(`^${RUN_END_PREFIX}(\\S+)`).exec(end[0] as string)?.[1] ?? '');
+    expect(Number.isNaN(endsAt)).toBe(false);
+    // A bot with no budget block runs to the executor timeout, so that is the bound the line states.
+    const boundMs = DEFAULT_BUDGET.timeoutSeconds * 1000;
+    expect(endsAt).toBeGreaterThanOrEqual(before + boundMs);
+    // The child's deadline is its spawn plus the bound plus the kill grace, and the spawn follows the
+    // dispatch stamp, so this upper bound is no looser than the deadline the side file carries.
+    expect(endsAt).toBeLessThanOrEqual(Date.parse(record(world, outcome).dispatch.dispatchedAt) + boundMs);
+  }, 60_000);
+});
+
 describe('memory in a run', () => {
   it('remember', async () => {
     const world = botWorld();
@@ -1871,5 +1893,37 @@ describe('WF-15 a cron bot resumes from its cursor', () => {
       expect(calls).toBe(0);
       expect(readFileSync(file, 'utf8')).toBe(body);
     }
+  });
+});
+
+describe('a bot run marks its commits with a trailer', () => {
+  // The child commits the way the prompt asks, passing the variable the run hands it to git commit.
+  const COMMIT_SCRIPT = [
+    "const { execFileSync } = require('node:child_process');",
+    "execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'user.email=bot@example.invalid', '-c', 'user.name=bot', 'commit', '-q', '--allow-empty', '-m', 'docs(notes): tidy the notes', '-m', 'The bot tidied the notes.', '--trailer', process.env.SKILLED_BOT_COMMIT_TRAILER ?? 'missing: none']);",
+    "process.stdout.write('Committed.');",
+  ].join(' ');
+  const commits: CommandBuilder = () => ({ command: process.execPath, args: ['-e', COMMIT_SCRIPT] });
+
+  it('hands the child the Skilled-Bot trailer naming the bot and run, and asks for it in the prompt', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: commits }));
+    if (outcome.kind !== 'completed') throw new Error(outcome.kind);
+    const trailers = execFileSync('git', ['-C', world.checkoutRoot, 'log', '-1', '--format=%(trailers:key=Skilled-Bot)'], { encoding: 'utf8', env: isolatedEnv() });
+    expect(trailers.trim()).toBe(`Skilled-Bot: manual-ok run ${outcome.runId}`);
+    const record = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
+    if (!record.ok) throw new Error(record.reason);
+    expect(record.value.record.exit.reason).toBe('converged');
+  });
+
+  it('names the trailer variable, never the trailer line, in the prompt it builds', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok'));
+    if (outcome.runId === null) throw new Error('no run');
+    const seen = stubReceipt(world, outcome.runId);
+    expect(seen?.prompt).toContain('--trailer "$SKILLED_BOT_COMMIT_TRAILER"');
+    // A resumed run reuses its parked prompt, so the prompt names the variable and the environment carries this run's line.
+    expect(seen?.prompt).not.toContain('Skilled-Bot: manual-ok run');
+    expect(seen?.env.SKILLED_BOT_COMMIT_TRAILER).toBe(`Skilled-Bot: manual-ok run ${outcome.runId}`);
   });
 });

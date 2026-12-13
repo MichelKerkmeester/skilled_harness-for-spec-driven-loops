@@ -23,6 +23,8 @@ import {
   escalatePrompts,
   issueAnswerToken,
   mayHoldPrompt,
+  NOT_APPROVER_REPLY_COOLDOWN_MS,
+  notApproverReply,
   queueAnsweredPromptEdits,
   queuePromptEdit,
   readApprovalIndex,
@@ -1194,6 +1196,25 @@ describe('the answered fan-out', () => {
     expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'))).toEqual([]);
   });
 
+  it('answered via a chat: an email address that holds the prompt beside the chat is told by a note, because a sent mail cannot be rewritten', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('email', 'ops@example.com')], start);
+    const transports = { telegram: fakeTransport(), email: fakeTransport({ name: 'email' }) };
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567', 'email:ops@example.com']);
+
+    const won = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: answererVia(made, 'telegram') });
+    expect(won).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }), reason: null });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes.map((note) => [note.channel, note.conversationId, note.text])).toEqual([['email', 'ops@example.com', `Prompt ${i.id} was answered via telegram: Answered merge by ada.`]]);
+    // The chat's own prompt is rewritten in place, and the mail, which cannot be, gets no rewrite entry.
+    expect(readQueueEntry(made.stateRoot, IDENTITY, promptEditKey('telegram', '81234567', i.id))).toMatchObject({ ok: true });
+    expect(readQueueEntry(made.stateRoot, IDENTITY, promptEditKey('email', 'ops@example.com', i.id)).ok).toBe(false);
+  });
+
   it('answered via the terminal: every holder the rewrite cannot reach is told once, over any number of passes', async () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);
@@ -1488,5 +1509,78 @@ describe('ntfy as a prompt holder', () => {
     expect(notes.map((note) => [note.channel, note.conversationId, note.text])).toEqual([
       ['signal', '99887766', `Prompt ${i.id} was answered via ntfy: Answered open a PR by ada.`],
     ]);
+  });
+});
+
+describe('stranger reply cooldown', () => {
+  it('cooldown: ten messages from a stranger in one cooldown are all counted and get one reply', () => {
+    const made = world();
+    const start = new Date('2026-12-13T10:00:00.000Z');
+    const reply = REPLIES.M24({ actor: 'mallory' });
+    const told: Array<string | null> = [];
+    for (let n = 0; n < 10; n += 1) told.push(notApproverReply(made.stateRoot, IDENTITY, 'mallory', reply, new Date(start.getTime() + n * 30_000)));
+    expect(told).toEqual([reply, ...Array.from({ length: 9 }, () => null)]);
+    const counted = readApprovalIndex(made.stateRoot, IDENTITY, start);
+    if (!counted.ok) throw new Error(counted.reason);
+    expect(counted.value.index.notApprover.mallory).toMatchObject({ failures: 10, lastReplyAt: start.toISOString() });
+    // Another stranger has a cooldown of their own.
+    expect(notApproverReply(made.stateRoot, IDENTITY, 'eve', REPLIES.M24({ actor: 'eve' }), start)).toBe(REPLIES.M24({ actor: 'eve' }));
+    // A broken index costs the cooldown and never the reply.
+    writeFileSync(approvalsFile(made.stateRoot, IDENTITY), 'not json');
+    expect(notApproverReply(made.stateRoot, IDENTITY, 'mallory', reply, new Date(start.getTime() + 60_000))).toBe(reply);
+  });
+
+  it('cooldown: ten presses from a stranger in one cooldown are all counted and get one reply', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const direct: ChannelConversation = { id: '81234567', isGroup: false };
+    const start = new Date('2026-12-13T10:00:00.000Z');
+    prompt(made, i.id, 'telegram', direct.id, start);
+    const press = (at: Date) =>
+      answerFromChat({
+        stateRoot: made.stateRoot,
+        identity: IDENTITY,
+        channel: 'telegram',
+        conversation: direct,
+        actor: 'mallory',
+        actionId: actionIdFor(i.id, 1),
+        text: '',
+        delivered: () => true,
+        answer: answererVia(made, 'telegram', 'mallory'),
+        now: at,
+      });
+    const replies: Array<string | null> = [];
+    for (let n = 0; n < 10; n += 1) {
+      const outcome = press(new Date(start.getTime() + n * 30_000));
+      if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('expected a reply outcome');
+      expect(outcome.value.reason).toBe('answer-not-approver');
+      replies.push(outcome.value.text);
+    }
+    expect(replies.filter((text) => text !== null)).toEqual([REPLIES.M14({ actor: 'mallory' })]);
+    expect(replies[0]).toBe(REPLIES.M14({ actor: 'mallory' }));
+    const counted = readApprovalIndex(made.stateRoot, IDENTITY, start);
+    if (!counted.ok) throw new Error(counted.reason);
+    expect(counted.value.index.notApprover.mallory).toMatchObject({ failures: 10, lastReplyAt: start.toISOString() });
+
+    // Once the cooldown has passed the stranger is told again, and the count keeps climbing.
+    const later = new Date(start.getTime() + NOT_APPROVER_REPLY_COOLDOWN_MS);
+    const again = press(later);
+    expect(again).toMatchObject({ ok: true, value: { kind: 'reply', text: REPLIES.M14({ actor: 'mallory' }), reason: 'answer-not-approver' } });
+    const recounted = readApprovalIndex(made.stateRoot, IDENTITY, later);
+    if (!recounted.ok) throw new Error(recounted.reason);
+    expect(recounted.value.index.notApprover.mallory).toMatchObject({ failures: 11, lastReplyAt: later.toISOString() });
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: null } });
+  });
+
+  it('cooldown: a count row written before replies were rate-limited replies once, and a damaged reply time is dropped', () => {
+    const made = world();
+    const at = new Date('2026-12-13T10:00:00.000Z');
+    ensureChannelState(made.stateRoot, IDENTITY);
+    writeFileSync(approvalsFile(made.stateRoot, IDENTITY), JSON.stringify({ schemaVersion: 1, prompts: {}, notApprover: { mallory: { failures: 3, lastAt: '2026-12-12T10:00:00.000Z' }, eve: { failures: 1, lastAt: '2026-12-12T10:00:00.000Z', lastReplyAt: 'not a time' } } }));
+    const first = countNotApprover(made.stateRoot, IDENTITY, 'mallory', at);
+    expect(first).toMatchObject({ ok: true, value: { failures: 4, lastReplyAt: at.toISOString() } });
+    const second = countNotApprover(made.stateRoot, IDENTITY, 'mallory', new Date(at.getTime() + 1_000));
+    expect(second).toMatchObject({ ok: true, value: { failures: 5, lastReplyAt: at.toISOString() } });
+    expect(countNotApprover(made.stateRoot, IDENTITY, 'eve', at)).toMatchObject({ ok: true, value: { failures: 2, lastReplyAt: at.toISOString() } });
   });
 });

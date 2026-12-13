@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research",
+  "children_ids": [
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "omega recs build phase parent spec",
+      "bots omega recommendations build",
+      "omega recommendations loop",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "omega recs build decisions"
+    ],
+    "key_topics": [
+      "omega",
+      "recs",
+      "phase",
+      "parent",
+      "spec",
+      "bots",
+      "recommendations",
+      "loop",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      ".skilled/bin/bots.cjs",
+      "001-pr-pushed-status-line/goal.md",
+      "002-retry-after-ceiling/goal.md",
+      "003-memory-proposal-sightings/goal.md",
+      "004-recipe-smoke-and-acceptance/goal.md",
+      "005-seatbelt-nesting-spike/goal.md",
+      "006-tool-result-scan/goal.md",
+      "007-withdrawn-and-success-line/goal.md",
+      "008-run-end-time-and-output-ceiling/goal.md",
+      "009-bot-readiness-report/goal.md",
+      "010-cross-run-spend-window/goal.md",
+      "011-eval-labels-and-doc-markers/goal.md",
+      "012-regression-fixture-candidates/goal.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Omega",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The Omega",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "1. DURABLE DIRECTIVE",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "2. BINDING",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "3. COMPLETION CRITERIA",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "4. LOG",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Wording As Received",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "opencode",
+        "kind": "key_phrase",
+        "path": "decision-record.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The Omega research (`../023-omega-research/research/research.md`, sections 1 to 5) ranks seventeen small ideas bots should take from the Omega agent framework",
+    "created_at": "2026-12-13T08:27:15Z",
+    "last_save_at": "2026-12-13T13:32:24.077Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:3d338ce4b4df1809432c05be75ad1f472665ba14b0d3be0b782da83317098361",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ae980c183faf2c390eced7c6d2ae2a74ce102473b02bde4b8244b41d6c9db3f9",
+      "decision-record.md": "55fd4fc85195e8d93403454bd58fc22193d410cea1cd1948e8377dfeb7fd2237"
+    },
+    "last_active_at": null
+  }
+}

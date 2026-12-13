@@ -3,8 +3,9 @@
 # COMPONENT: Prepare-Commit-Msg Hook — Machine Trailer Stamper
 # ───────────────────────────────────────────────────────────────
 # Mints a repository-wide ordinal through the sk-git allocator and appends the
-# machine trailer paragraph: `Commit-Id:` always, and `Spec:` only when the
-# environment supplies the packet. An amend keeps its existing id, a
+# machine trailer paragraph: `Commit-Id:` always, `Spec:` only when the
+# environment supplies the packet, and `Skilled-Bot:` only when a bot run hands
+# its commits the line. An amend keeps its existing id, a
 # cherry-pick re-mints a fresh one, and lib/commit-id-policy.sh decides which
 # repositories are stamped; every other repository is left alone.
 #
@@ -13,6 +14,7 @@
 #
 # Bypass: SPECKIT_SKIP_PREPARE_COMMIT_MSG=1 git commit ...
 # Spec:   SPECKIT_COMMIT_SPEC=<track>/<packet>[/<phase>] git commit ...
+# Bot:    SKILLED_BOT_COMMIT_TRAILER='Skilled-Bot: <id> run <runId>' (set by the bots runner)
 # Install: bash .opencode/scripts/install-git-hooks.sh
 # Uninstall: bash .opencode/scripts/install-git-hooks.sh --uninstall
 #
@@ -285,6 +287,7 @@ done
 
 HAS_SPEC=0
 HAS_COMMIT_ID=0
+HAS_BOT=0
 index=0
 while (( index < REAL_COUNT )); do
   case "${REAL[$index]}" in
@@ -293,6 +296,9 @@ while (( index < REAL_COUNT )); do
       ;;
     Commit-Id:*)
       HAS_COMMIT_ID=1
+      ;;
+    Skilled-Bot:*)
+      HAS_BOT=1
       ;;
   esac
   index=$((index + 1))
@@ -319,7 +325,25 @@ if [[ -n "${SPECKIT_COMMIT_SPEC:-}" && "$HAS_SPEC" -eq 0 ]]; then
   fi
 fi
 
-if (( REQUIRE_ID == 0 && REQUIRE_SPEC == 0 && FORBIDDEN_FOUND == 0 )); then
+# A bot run hands its commits one line naming the bot and the run. The line lands
+# verbatim, so only that one shape is taken: a forged value cannot open a second
+# line or a second key, and a commit that already carries the key keeps its own.
+# The id class is the bot id grammar, which sets no length. A repository whose
+# commit rules predate the key would read the line as prose beside Commit-Id and
+# refuse the commit, so there the line is not stamped and the reason is printed.
+REQUIRE_BOT=0
+if [[ -n "${SKILLED_BOT_COMMIT_TRAILER:-}" && "$HAS_BOT" -eq 0 ]]; then
+  if [[ ! "$SKILLED_BOT_COMMIT_TRAILER" =~ ^Skilled-Bot:\ [a-z0-9][a-z0-9-]*\ run\ [A-Za-z0-9][A-Za-z0-9-]{0,63}$ ]]; then
+    printf 'prepare-commit-msg: SKILLED_BOT_COMMIT_TRAILER is not a Skilled-Bot line; it was not stamped.\n' >&2
+  elif [[ -r "$HOOK_DIR/lib/message-contract-gate.sh" ]] \
+    && ( . "$HOOK_DIR/lib/message-contract-gate.sh" && ! mcg_rules_allow_trailer_key "$REPO_ROOT" Skilled-Bot ); then
+    printf 'prepare-commit-msg: this repository'"'"'s commit rules do not list the Skilled-Bot trailer key; it was not stamped.\n' >&2
+  else
+    REQUIRE_BOT=1
+  fi
+fi
+
+if (( REQUIRE_ID == 0 && REQUIRE_SPEC == 0 && REQUIRE_BOT == 0 && FORBIDDEN_FOUND == 0 )); then
   exit 0
 fi
 
@@ -343,7 +367,7 @@ BLOCK_START="$REAL_COUNT"
 while (( BLOCK_START > 0 )); do
   previous=$((BLOCK_START - 1))
   case "${REAL[$previous]}" in
-    Spec:*|Commit-Id:*)
+    Spec:*|Commit-Id:*|Skilled-Bot:*)
       BLOCK_START="$previous"
       ;;
     *)
@@ -386,6 +410,10 @@ write_stamped_message() {
     printf '%s\n' "${REAL[$position]}" >> "$TMP_MESSAGE" || return 1
     position=$((position + 1))
   done
+
+  if (( REQUIRE_BOT == 1 )); then
+    printf '%s\n' "$SKILLED_BOT_COMMIT_TRAILER" >> "$TMP_MESSAGE" || return 1
+  fi
 
   if (( REQUIRE_ID == 1 )); then
     printf 'Commit-Id: %s\n' "$NEW_ID" >> "$TMP_MESSAGE" || return 1

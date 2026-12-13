@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "withdrawn and success line",
+      "phase 7 withdrawn and success line",
+      "withdrawn needs-you state",
+      "success line since approval",
+      "omega rank 6 rank 7",
+      "withdrawn and success line plan",
+      "withdrawn and success line tasks",
+      "withdrawn and success line acceptance criteria",
+      "withdrawn and success line goal",
+      "withdrawn and success line implementation summary"
+    ],
+    "key_topics": [
+      "withdrawn",
+      "success",
+      "line",
+      "phase",
+      "needs-you",
+      "state",
+      "since",
+      "approval",
+      "omega",
+      "rank",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/scratch/harness/capture.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "capture.sh",
+        "kind": "script",
+        "path": "specs/system-skilled-bots/005-bots-refinement-research/012-tui-style-trials/scratch/harness/capture.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Runner",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Current Role",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`R` below is `.skilled/skills/system-skilled-bots/runtime`, `L` is `$R/lib`, `C` is `$R/bots-tui` and `B` is `.skilled/bin/bots.cjs`",
+    "created_at": "2026-12-13T08:27:31Z",
+    "last_save_at": "2026-12-13T08:48:26.537Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:103131650ff23d8022875cbfd656c15f4a20a9deea3aefa15ce463e70ef33b78",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e45fecae98f35f3c3f7251ac1dd344a4dda89783c79e0bfbc69aa64ec349b992",
+      "plan.md": "6a856014b4b11fb5de97f149612c4ca7d35ac6c33344ff9bae061ead00aadd4c",
+      "tasks.md": "62785e7840cfe0aba20a6774b08b7c8a09b7c70fa5af3749ac6c94f38a0bd507",
+      "implementation-summary.md": "a4c06dd642da919976dada484d1d296b9d5306808432e497a09dbc188d365b42"
+    },
+    "last_active_at": null
+  }
+}

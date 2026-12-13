@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards"
     last_updated_at: "2026-12-12T20:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
+    recent_action: "Marked every criterion Met with observed evidence"
     next_safe_action: "Build the phase, then mark each row with its evidence"
     blockers: []
     key_files: []
@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-011"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 011-schedule-and-queue-guards
 **Level:** 1
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given this phase, When its decision record is read, Then ADR-001 to ADR-003 exist | `rg -c '^### ADR-00[123]' $P/decision-record.md` prints 3 | Unmet | - |
-| AC-002 | REQ-002 | Given catch_up: skip and a fire 8 hours late, When it fires, Then the run is refused as misfire-skipped | `npx vitest run --no-coverage tests/slot-accounting.vitest.ts -t 'catch_up'` prints 0 failed | Unmet | - |
-| AC-003 | REQ-002 | Given no catch_up setting, When a fire is late, Then it runs as today | The default case in the same test passes | Unmet | - |
-| AC-004 | REQ-003 | Given a planted dead sidecar and two claimers, When both claim, Then the request runs once | `npx vitest run --no-coverage tests/race.vitest.ts -t 'sidecar'` prints 0 failed | Unmet | - |
-| AC-005 | REQ-004 | Given the judge on and one tool error repeated past the threshold, When the run continues, Then it ends as stuck-repeating-error and is quarantined | `npx vitest run --no-coverage tests/runner-hardening.vitest.ts -t 'stuck'` prints 0 failed | Unmet | - |
+| AC-001 | REQ-001 | Given this phase, When its decision record is read, Then ADR-001 to ADR-003 exist | `rg -c '^### ADR-00[123]' $P/decision-record.md` prints 3. Observed: 3 | Met | - |
+| AC-002 | REQ-002 | Given catch_up: skip and a fire 8 hours late, When it fires, Then the run is refused as misfire-skipped | `npx vitest run --no-coverage tests/slot-accounting.vitest.ts -t 'catch_up'` prints 0 failed. Observed: 4 passed, 0 failed; the skip case refuses `misfire-skipped` with lateness 28800 s and no child run | Met | - |
+| AC-003 | REQ-002 | Given no catch_up setting, When a fire is late, Then it runs as today | The default case in the same test passes. Observed: `catch_up absent runs a fire 8 hours late as it always has` passed, run completed | Met | - |
+| AC-004 | REQ-003 | Given a planted dead sidecar and two claimers, When both claim, Then the request runs once | `npx vitest run --no-coverage tests/race.vitest.ts -t 'sidecar'` prints 0 failed. Observed: 2 passed, 0 failed; both failed on the old code | Met | - |
+| AC-005 | REQ-004 | Given the judge on and one tool error repeated past the threshold, When the run continues, Then it ends as stuck-repeating-error and is quarantined | `npx vitest run --no-coverage tests/runner-hardening.vitest.ts -t 'stuck'` prints 0 failed. Observed: 10 passed, 0 failed after the re-check fixes; the run ends `stuck-repeating-error`, `routeOutcome` returns quarantine, a vault secret in the error stays out of the record, and an error separated by successes does not trip it | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is Met with the evidence observed on 2026-12-13 in the build worktree.
 <!-- /ANCHOR:closure -->

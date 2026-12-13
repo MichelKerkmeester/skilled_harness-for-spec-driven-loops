@@ -25,7 +25,9 @@
     "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign",
     "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build",
     "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build",
-    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build"
+    "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build",
+    "system-skilled-bots/005-bots-refinement-research/023-omega-research",
+    "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build"
   ],
   "manual": {
     "depends_on": [],
@@ -219,7 +221,7 @@
     ],
     "causal_summary": "The `system-skilled-bots` skill grew through a nine-phase first build, an OpenBot parity build and six overnight fix cycles, and each of those reviewed its own units against its own plan",
     "created_at": "2026-12-09T21:31:14Z",
-    "last_save_at": "2026-12-12T19:41:36.329Z",
+    "last_save_at": "2026-12-13T08:54:44.245Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -230,10 +232,10 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:4e5e686e270956cb6cff5c86d754491ecfa908f06b4926196f8fd59ecab993be",
+    "source_fingerprint": "sha256:af085846cee37a467567b5fa779c8d4b10a870769d4c04b609b8c7f809cea96f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d9e8320652d83fae77972cf157b0786b04628bd6d726c21baee19ebc106424f2",
+      "spec.md": "1ff06d7d894d73aeba6b82280b14a396908ea933da767d92d8307aaf5d04858d",
       "plan.md": "2201390e0bf8e16747eefdc686f577f6d651e2c5d2be411efd4c0cd2d077cb4f",
       "tasks.md": "f75243341a0237d4f6805766db76ccb0271e87ff81618e499786e0aea04b4b89",
       "decision-record.md": "e7aa75643e82e66b3c35a399ca65b7c54954301533c589bc0891135faef60b68",

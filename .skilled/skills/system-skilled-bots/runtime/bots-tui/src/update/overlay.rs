@@ -47,6 +47,12 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let ask_on_card = on_card && card_shows(state, None, false);
             let cursor_on_card = on_card && card_shows(state, state.overlay_view.cursor, false);
             let confirm_on_card = on_card && card_shows(state, None, true);
+            // The reply the arming Enter would take: the cursor's, else the least-granting one.
+            let arm_row = state
+                .overlay_view
+                .cursor
+                .or_else(|| state.overlay.as_ref().and_then(crate::state::default_row));
+            let arm_row_on_card = on_card && card_shows(state, arm_row, false);
             // The page is paged with the prompt still in the state, so the card is measured at
             // the size it draws and the page can scroll up to its ask.
             if on_card && matches!(action, Action::PageUp | Action::PageDown) {
@@ -75,6 +81,9 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                 return Vec::new();
             }
             let mut reveal = false;
+            // The page moves to the reply under the cursor once the overlay is back in the state,
+            // since the card is measured from it.
+            let mut follow = false;
             let Some(mut overlay) = state.overlay.take() else {
                 return Vec::new();
             };
@@ -118,6 +127,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                             Some(_) => {
                                 state.overlay_view.cursor = Some(index);
                                 state.overlay_view.armed = Some(id.clone());
+                                follow = true;
                             }
                             None => {}
                         }
@@ -142,6 +152,12 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                             Some((index, ListRow::Type)) => {
                                 overlay.phase = Phase::Typing;
                                 state.overlay_view.cursor = Some(index);
+                            }
+                            // A reply out of view is not armed: the page moves to it first, so the
+                            // operator sees what the next Enter would arm.
+                            Some((index, _)) if !arm_row_on_card => {
+                                state.overlay_view.cursor = Some(index);
+                                follow = true;
                             }
                             Some((index, _)) => {
                                 state.overlay_view.cursor = Some(index);
@@ -169,7 +185,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                             if let Some(index) = state.overlay_view.cursor {
                                 if !cursor_on_card {
                                     // A reply out of view is not sent: the page moves to it first.
-                                    reveal = true;
+                                    follow = true;
                                 } else if list_rows(&overlay).get(index) == Some(&ListRow::Grant) {
                                     // The grant keeps its confirm step, so its armed Enter opens
                                     // the confirm line and writes nothing.
@@ -261,6 +277,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     if let Some(index) = state.overlay_view.cursor {
                         reveal_row(state, &layout, index);
                     }
+                    follow = on_card;
                 }
                 Action::MoveUp if listing => {
                     let last = list_rows(&overlay).len().saturating_sub(1);
@@ -272,6 +289,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     if let Some(index) = state.overlay_view.cursor {
                         reveal_row(state, &layout, index);
                     }
+                    follow = on_card;
                 }
                 Action::PageDown => {
                     let layout = crate::layout::overlay::layout(state, &overlay);
@@ -379,6 +397,9 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             if reveal {
                 reveal_card(state);
             }
+            if follow {
+                reveal_cursor(state);
+            }
             effects
         }
     }
@@ -442,6 +463,22 @@ fn ask_rows(state: &State) -> std::ops::Range<usize> {
 /// draw the whole card the window can hold.
 pub(super) fn reveal_card(state: &mut State) {
     if let Some(scroll) = crate::layout::chat::card_scroll(state) {
+        let most = crate::layout::chat::chat_max_scroll(state);
+        state.chat_view.scroll_from_bottom = scroll.min(most);
+    }
+    state.overlay_view.revealed_at = Some(state.chat_view.scroll_from_bottom);
+}
+
+/// Moves the page so the card window draws the reply under the card's cursor, with the question
+/// above it wherever both fit, when the window does not already draw them. A card taller than the
+/// window would otherwise leave the cursor on a reply the operator cannot see, which an `Enter`
+/// would then arm or try to send.
+pub(super) fn reveal_cursor(state: &mut State) {
+    if card_shows(state, state.overlay_view.cursor, false) {
+        return;
+    }
+    state.overlay_view.follows_cursor = true;
+    if let Some(scroll) = crate::layout::chat::cursor_scroll(state) {
         let most = crate::layout::chat::chat_max_scroll(state);
         state.chat_view.scroll_from_bottom = scroll.min(most);
     }

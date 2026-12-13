@@ -171,8 +171,8 @@ pub fn land_chat(state: &mut State, name: &str) {
     land(state, Surface::Chat, Payload::Chat(transcript(name)));
 }
 
-/// The thirteen chat frames the snapshot tests compare against.
-pub const CHAT_FRAMES: [&str; 13] = [
+/// The twelve chat frames the snapshot tests compare against.
+pub const CHAT_FRAMES: [&str; 12] = [
     "Chat, loading",
     "Chat, empty",
     "Chat, loaded",
@@ -185,7 +185,6 @@ pub const CHAT_FRAMES: [&str; 13] = [
     "Chat, unanswered message",
     "Chat, stale with the rows kept",
     "Chat, load error with no rows",
-    "Chat, bot picker",
 ];
 
 /// The state one chat frame is drawn from.
@@ -263,13 +262,6 @@ pub fn frame_state(heading: &str, cols: u16, rows: u16) -> State {
         "Chat, load error with no rows" => {
             let mut state = base(cols, rows);
             fail_chat(&mut state, UNREADABLE);
-            state
-        }
-        "Chat, bot picker" => {
-            let mut state = base(cols, rows);
-            land_chat(&mut state, "chat-transcript.json");
-            state.chat_view.mode = ChatMode::Picking;
-            state.chat_view.picker_selected = Some(hello());
             state
         }
         other => panic!("no chat frame state is built for {other}"),

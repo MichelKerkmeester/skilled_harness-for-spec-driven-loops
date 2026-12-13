@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "scaffold/023-omega-research"
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/023-omega-research"
     last_updated_at: "2026-12-13T07:12:03Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"

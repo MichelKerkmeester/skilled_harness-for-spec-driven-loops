@@ -102,6 +102,7 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   webpush: true,
   imessage: true,
   sms: true,
+  email: true,
 });
 
 /** The one entry of a run that sends nothing: local-only, no target, or a refusal that is not a failure. */

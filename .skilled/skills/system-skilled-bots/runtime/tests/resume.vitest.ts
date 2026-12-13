@@ -11,11 +11,13 @@ import { dirname } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
+import { DEFAULT_BUDGET } from '../lib/definition.js';
+import { RUN_END_PREFIX } from '../lib/dispatch.js';
 import { enqueueFromCheckout, RETRY_BOUND, readQuarantineReasons } from '../lib/request-queue.js';
 import { runBot } from '../lib/runner.js';
 import { installFile } from '../lib/state-root.js';
 import { writeNeedsYouItem, readNeedsYouItem } from '../lib/needs-you.js';
-import { approveBots, botWorld, IDENTITY, stubRunCount, writeBot } from './runner-support.js';
+import { approveBots, botWorld, IDENTITY, stubReceipt, stubRunCount, writeBot } from './runner-support.js';
 import { drain, entries, queueOf, records, writeItem } from './queue-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -209,4 +211,43 @@ describe('resume requests', () => {
     expect(resumedRecord?.evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'awaiting-decision' });
     expect(existsSync(tree)).toBe(true);
   }, 90_000);
+
+  it('run end line: a resumed run states its own time, in one line, with an old line or none', async () => {
+    /** Every end time a prompt states, in order. */
+    const endTimes = (prompt: string): number[] => prompt
+      .split('\n')
+      .filter((line) => line.startsWith(RUN_END_PREFIX))
+      .map((line) => Date.parse(new RegExp(`^${RUN_END_PREFIX}(\\S+)`).exec(line)?.[1] ?? ''));
+
+    for (const variant of ['an old line', 'no line'] as const) {
+      const world = botWorld();
+      const started = Date.now();
+      const parked = await runBot(world.input('needs-decision'));
+      if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
+      const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+      if (!item.ok) throw new Error(item.reason);
+      const parkedPrompt = item.value.prompt;
+      // The body parks the parked run; without its directive the resumed child answers instead.
+      // A prompt parked before the line existed carries none of it at all.
+      const prompt = parkedPrompt
+        .split('\n')
+        .filter((line) => !line.startsWith('STUB:decide') && (variant === 'an old line' || !line.startsWith(RUN_END_PREFIX)))
+        .join('\n');
+      expect(prompt, variant).not.toBe(parkedPrompt);
+      writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'merge', { prompt }));
+
+      const resumed = await runBot(world.input('needs-decision', {
+        senders: {},
+        request: { kind: 'resume', requestId: `rq-end-${variant.replace(' ', '-')}`, itemId: parked.itemId },
+      }));
+      expect(resumed.kind, JSON.stringify(resumed)).toBe('completed');
+      const seen = stubReceipt(world, resumed.runId as string)?.prompt ?? '';
+      const times = endTimes(seen);
+      expect(times, variant).toHaveLength(1);
+      // The resumed run states its own end, not the one its parked prompt carried.
+      expect(times[0], variant).toBeGreaterThanOrEqual(started + DEFAULT_BUDGET.timeoutSeconds * 1000);
+      const parkedTimes = endTimes(parkedPrompt);
+      if (variant === 'an old line') expect(times[0], variant).toBeGreaterThan(parkedTimes[0] as number);
+    }
+  }, 120_000);
 });

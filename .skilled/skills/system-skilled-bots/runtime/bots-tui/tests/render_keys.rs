@@ -199,7 +199,7 @@ const SHELL_80X24: [(usize, &str); 4] = [
     ),
     (
         23,
-        " Enter type  Tab bots  ↑↓ scroll  / commands  ? help  b bot  Ctrl+D exit",
+        " Enter type  Tab bots  ↑↓ scroll  / commands  ? help  t title  Ctrl+D exit",
     ),
 ];
 
@@ -216,7 +216,7 @@ const SHELL_120X40: [(usize, &str); 4] = [
     (38, "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"),
     (
         39,
-        " Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit",
+        " Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit",
     ),
 ];
 
@@ -252,11 +252,7 @@ fn every_bound_label_is_drawn() {
                 (30, 7)
             }
             Context::Composer => {
-                state.chat_view.mode = if row.when.contains(&When::Picking) {
-                    ChatMode::Picking
-                } else {
-                    ChatMode::Typing
-                };
+                state.chat_view.mode = ChatMode::Typing;
                 // The queue key binds only while a send is out.
                 if row.when.contains(&When::Sending) {
                     state.chat_view.sending = Some(ChatSending {
@@ -442,7 +438,7 @@ fn ui_02_question_mark_on_chat_opens_help_and_a_second_closes_it() {
     let drawn = draw(&state, 80, 70).join("\n");
     // The panel carries no title, so the sections only the Chat tab lists are what says whose
     // keys it draws.
-    for text in ["Enter type", "b bot", "Typing a message"] {
+    for text in ["Enter type", "t title", "Typing a message"] {
         assert!(
             drawn.contains(text),
             "the panel does not draw {text:?}:\n{drawn}"
@@ -453,7 +449,7 @@ fn ui_02_question_mark_on_chat_opens_help_and_a_second_closes_it() {
     assert!(press(&mut state, Key::PageDown).is_empty());
     let paged = draw(&state, 80, 70).join("\n");
     assert!(
-        paged.contains("Choosing a bot"),
+        paged.contains("Command menu"),
         "the panel does not draw the last group:\n{paged}"
     );
 
@@ -522,15 +518,15 @@ fn ui_02_help_scrolls_when_it_does_not_fit() {
     );
 }
 
-/// The chat tab draws its own status bar in each of its four modes, one key per action inside
-/// the footer width.
+/// The chat tab draws its own status bar at rest, typing and with a send out, one key per action
+/// inside the footer width.
 #[test]
-fn chat_footer_draws_the_four_lines() {
-    let cases: [(ChatMode, Option<&str>, &str); 4] = [
+fn chat_footer_draws_the_three_lines() {
+    let cases: [(ChatMode, Option<&str>, &str); 3] = [
         (
             ChatMode::Main,
             None,
-            " Enter type  Tab bots  \u{2191}\u{2193} scroll  / commands  ? help  b bot  Ctrl+D exit",
+            " Enter type  Tab bots  \u{2191}\u{2193} scroll  / commands  ? help  t title  Ctrl+D exit",
         ),
         (
             ChatMode::Typing,
@@ -541,11 +537,6 @@ fn chat_footer_draws_the_four_lines() {
             ChatMode::Typing,
             Some("hi"),
             " Enter queue  Ctrl+J new line  Esc stop  ? every key  Tab bots  Ctrl+D exit",
-        ),
-        (
-            ChatMode::Picking,
-            None,
-            " \u{2191}\u{2193} select   Enter choose   Esc close   Tab bots   Ctrl+D exit",
         ),
     ];
     for (mode, sending, bar) in cases {
@@ -966,7 +957,6 @@ fn palette_lists_every_binding() {
             "enable",
             "disable",
             "print",
-            "conversations",
             "health",
             "settings",
             "is:needs",
@@ -979,7 +969,6 @@ fn palette_lists_every_binding() {
             "Ctrl+F search",
             "Ctrl+O transcript",
             "Enter type",
-            "b bot",
             "t title",
             "Ctrl+L redraw",
             "Alt+H highlight",
@@ -1198,15 +1187,15 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
 /// as its content the body it docks in holds every entry.
 #[test]
 fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
-    // The page's menu holds the six verbs, the print, conversations, health and settings commands,
-    // the three panel filters, the ask and the seventeen keys of the page, so a 44-row window must
-    // hold thirty-one rows.
+    // The page's menu holds the six verbs, the print, health and settings commands, the three panel
+    // filters, the ask and the sixteen keys of the page, so a 44-row window must hold twenty-nine
+    // rows.
     let (cols, rows) = (80u16, 44u16);
     let mut state = with_bot_row(routines_state());
     state.size = Size { cols, rows };
     press(&mut state, Key::Ctrl('p'));
     let matches = bots_tui::state::palette_listed(&state).len();
-    assert_eq!(matches, 31, "the page's menu lists {matches} commands");
+    assert_eq!(matches, 29, "the page's menu lists {matches} commands");
 
     let details: Vec<String> = bots_tui::state::palette_listed(&state)
         .into_iter()
@@ -2173,7 +2162,7 @@ fn tx_14_chat_lists_its_main_rows_and_enter_type_starts_a_draft() {
         ["run", "stop", "pause", "resume", "enable", "disable", "print"],
         "{names:?}"
     );
-    assert!(names.iter().any(|name| name == "b bot"), "{names:?}");
+    assert!(!names.iter().any(|name| name == "b bot"), "{names:?}");
     type_filter(&mut state, "type");
     assert_eq!(menu_names(&state)[0], "Enter type");
     press(&mut state, Key::Enter);
@@ -2795,45 +2784,6 @@ fn tx_26_a_click_on_a_menu_entry_runs_it_through_its_confirm_line() {
     }
 }
 
-/// A click on a bot picker row picks that bot as `Enter` on it would, and a click on the note
-/// under the rows picks nothing.
-#[test]
-fn tx_26_a_click_on_a_picker_row_picks_that_bot() {
-    for cols in [80u16, 100, 120, 140] {
-        let mut state = State { ..shell(cols, 24) };
-        state.mouse = true;
-        state.status.rows.rows = ["alpha", "beta", "gamma"]
-            .iter()
-            .map(|bot| StatusRow {
-                kind: "bot".to_string(),
-                bot_id: (*bot).to_string(),
-                ..StatusRow::default()
-            })
-            .collect();
-        press(&mut state, Key::Char('b'));
-        assert_eq!(state.chat_view.mode, ChatMode::Picking, "{cols}");
-        let frame = draw(&state, cols, 24);
-        let below = frame
-            .iter()
-            .rposition(|line| line.contains("gamma"))
-            .expect("the picker draws gamma");
-        click(&mut state, 4, below as u16 + 2);
-        assert_eq!(
-            state.chat_view.mode,
-            ChatMode::Picking,
-            "{cols}: the note picked"
-        );
-        let (column, beta) = cell_of(&frame, 2, "beta");
-        click(&mut state, column, beta);
-        assert_eq!(
-            state.chat_view.bot,
-            Some(BotId("beta".to_string())),
-            "{cols}: the click picked another bot"
-        );
-        assert_ne!(state.chat_view.mode, ChatMode::Picking, "{cols}");
-    }
-}
-
 /// The screen opens on the Chat tab with the composer focused: the first status read chooses the
 /// bot last chatted with while it is still defined, else the only bot, else the first, and starts a
 /// message to it, so typing and Enter talk to it at once. Every character typed is text, a digit
@@ -3317,7 +3267,7 @@ fn first_status_read(state: &mut State, outcome: Result<Read, ReadError>) {
 }
 
 /// A first status read that lists no bot, or fails, ends the start-up typing window, so `r`
-/// reads again, `b` opens the picker and `?` opens help instead of landing in a hidden draft.
+/// reads again, `b` stays out of a hidden draft and opens nothing, and `?` opens help.
 #[test]
 fn tx_26_a_first_read_with_no_bot_or_a_failure_ends_the_early_typing() {
     let outcomes: [(&str, Result<Read, ReadError>); 2] = [
@@ -3352,13 +3302,13 @@ fn tx_26_a_first_read_with_no_bot_or_a_failure_ends_the_early_typing() {
             "{name}: r asked for no status read: {effects:?}"
         );
         assert_eq!(state.chat_view.draft, "", "{name}: r was typed");
-        press(&mut state, Key::Char('b'));
+        let effects = press(&mut state, Key::Char('b'));
+        assert!(effects.is_empty(), "{name}: b started {effects:?}");
         assert_eq!(
             state.chat_view.mode,
-            ChatMode::Picking,
-            "{name}: b opened no picker"
+            ChatMode::Main,
+            "{name}: b opened a mode"
         );
-        press(&mut state, Key::Esc);
         press(&mut state, Key::Char('?'));
         assert!(state.help.is_some(), "{name}: ? opened no help");
         assert_eq!(state.chat_view.draft, "", "{name}: a key was typed");

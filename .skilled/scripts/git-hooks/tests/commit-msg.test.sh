@@ -613,6 +613,27 @@ else
 fi
 rm -rf "$ODD_BASE"
 
+# ── a bot run's Skilled-Bot trailer may share the final paragraph with the machine keys ──
+setup_repo
+cat > "$TMP/message.txt" <<'MSG'
+docs(notes): tidy the notes
+
+The bot tidied the notes.
+
+Skilled-Bot: on-commit run 20261213T000000Z-0a1b2c3d
+Commit-Id: 0009301
+MSG
+run_hook; RC=$?
+check "a Skilled-Bot trailer beside Commit-Id passes" 0 "$RC"
+cat > "$TMP/message.txt" <<'MSG'
+docs(notes): tidy the notes
+
+Skilled-Bot: on-commit run 20261213T000000Z-0a1b2c3d
+Commit-Id: 0009302
+MSG
+run_hook; RC=$?
+check "a Skilled-Bot trailer is no prose body" 1 "$RC" "A prose body is required"
+
 echo ""
 echo "PASS=$PASS FAIL=$FAIL"
 [[ "$FAIL" -eq 0 ]]

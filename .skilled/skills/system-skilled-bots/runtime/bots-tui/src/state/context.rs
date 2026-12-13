@@ -99,7 +99,7 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
         return vec![Context::Detail];
     }
     match state.chat_view.mode {
-        ChatMode::Typing | ChatMode::Picking => vec![Context::Composer],
+        ChatMode::Typing => vec![Context::Composer],
         ChatMode::Main if state.zone == super::Zone::Panel => vec![Context::Panel, Context::Main],
         ChatMode::Main => vec![Context::Page, Context::Main],
     }
@@ -138,7 +138,6 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         }),
         sending: overlay.is_some_and(|open| open.phase == Phase::Sending)
             || (chat && state.chat_view.sending.is_some()),
-        picking: chat && state.chat_view.mode == ChatMode::Picking,
         empty_draft: state.chat_view.draft.is_empty(),
         held: chat_held(state).is_some(),
         queued: state.chat_view.queued.is_some(),

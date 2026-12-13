@@ -20,8 +20,8 @@ use bots_tui::model::{
     Transcript,
 };
 use bots_tui::state::{
-    bot_name, bot_name_with_id, help_lines, AnswerError, AnswerOk, ChatMode, Effect, FailKind,
-    Finished, Msg, Payload, Read, ReadError, Size, State,
+    bot_name, bot_name_with_id, help_lines, AnswerError, AnswerOk, Effect, FailKind, Finished, Msg,
+    Palette, Payload, Read, ReadError, Size, State,
 };
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -97,6 +97,14 @@ fn land_list(state: &mut State, list: Vec<ConversationSummary>) {
             }),
         },
     );
+}
+
+/// The command menu filtered to its conversation entries.
+fn conversation_menu() -> Palette {
+    Palette {
+        filter: "conv".to_string(),
+        ..Palette::default()
+    }
 }
 
 /// Types every character of `text` as one key press each.
@@ -231,16 +239,6 @@ fn id_the_chat_title_and_a_reply_name_the_bot_by_its_alias() {
     );
 }
 
-/// The picker's bot row keeps the id beside the alias, so the id is always one key away.
-#[test]
-fn id_the_picker_bot_row_keeps_the_id_beside_the_alias() {
-    let mut state = helper_state(80, 24);
-    state.chat_view.mode = ChatMode::Picking;
-    state.chat_view.picker_selected = Some(hello());
-    let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("helper (hello)"), "{drawn}");
-}
-
 /// A status payload carrying the new keys parses them, and one without them reads as before.
 #[test]
 fn id_the_status_payload_reads_the_alias_keys() {
@@ -297,10 +295,10 @@ fn id_the_chat_title_names_the_conversation_title() {
     assert!(drawn.contains("   helper  Needs you"), "{drawn}");
     assert!(!drawn.contains("Release notes"), "{drawn}");
 }
-/// The picker draws each named conversation by its title, with its id after it, and one without a
+/// The command menu lists each named conversation by its id and then its title, and one without a
 /// title by its id alone.
 #[test]
-fn id_the_picker_draws_a_conversation_by_its_title_and_id() {
+fn id_the_menu_lists_a_conversation_by_its_id_and_title() {
     let mut state = helper_state(80, 24);
     land_list(
         &mut state,
@@ -309,11 +307,10 @@ fn id_the_picker_draws_a_conversation_by_its_title_and_id() {
             titled("retro", None, None),
         ],
     );
-    state.chat_view.mode = ChatMode::Picking;
-    state.chat_view.picker_selected = Some(hello());
+    state.palette = Some(conversation_menu());
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("Standup notes (standup)"), "{drawn}");
-    assert!(drawn.contains("    retro"), "{drawn}");
+    assert!(drawn.contains("standup: Standup notes"), "{drawn}");
+    assert!(drawn.contains("retro"), "{drawn}");
 }
 
 /// A title is untrusted text: control characters, bidi overrides and zero-width characters leave
@@ -357,9 +354,8 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
                     titled("standup", Some(title), Some("auto")),
                 ],
             );
-            for mode in [ChatMode::Main, ChatMode::Picking] {
-                state.chat_view.mode = mode;
-                state.chat_view.picker_selected = Some(hello());
+            for menu in [None, Some(conversation_menu())] {
+                state.palette = menu;
                 let drawn = draw_frame(&state, cols, rows);
                 assert_eq!(drawn.len(), usize::from(rows));
             }
@@ -490,7 +486,7 @@ fn id_a_landed_rename_reads_the_list_again() {
 }
 
 /// A landed transcript read of the chosen bot reads its conversation list when that list was never
-/// read, so the pane's title can name the conversation without the picker being opened first; a
+/// read, so the pane's title can name the conversation without the menu being opened first; a
 /// list that holds the conversation is not read again on the next poll.
 #[test]
 fn id_a_landed_transcript_reads_its_conversation_list_once() {
@@ -941,29 +937,28 @@ fn id_a_narrow_prompt_keeps_the_typed_end_in_view() {
     assert!(drawn.contains("0123_"), "{drawn}");
 }
 
-/// A long title in the picker is cut before the conversation id, so the id stays readable.
+/// A long title in the menu is cut after the conversation id, so the id stays readable.
 #[test]
-fn id_the_picker_cuts_a_long_title_before_the_id() {
+fn id_the_menu_cuts_a_long_title_after_the_id() {
     let mut state = helper_state(60, 24);
-    let long = "a very long title that goes on and on well past the picker's edge";
+    let long = "a very long title that goes on and on well past the menu's edge";
     land_list(
         &mut state,
         vec![titled("standup", Some(long), Some("operator"))],
     );
-    state.chat_view.mode = ChatMode::Picking;
-    state.chat_view.picker_selected = Some(hello());
+    state.palette = Some(conversation_menu());
     let drawn = draw_frame(&state, 60, 24).join("\n");
-    assert!(drawn.contains("(standup)"), "{drawn}");
+    assert!(drawn.contains("standup: a very"), "{drawn}");
 }
 
-/// The picker's own list read shows its failure even when a quiet title read was already out.
+/// The menu's own list read shows its failure even when a quiet title read was already out.
 #[test]
-fn id_a_picker_list_read_is_never_quiet() {
+fn id_a_menu_list_read_is_never_quiet() {
     let mut state = helper_state(80, 24);
     state.chat_view.conversations_for = None;
     state.chat_view.listing = true;
     state.chat_view.listing_quiet = true;
-    update(&mut state, Msg::Key(Key::Char('b')));
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
     update(
         &mut state,
         Msg::ConversationsListed {

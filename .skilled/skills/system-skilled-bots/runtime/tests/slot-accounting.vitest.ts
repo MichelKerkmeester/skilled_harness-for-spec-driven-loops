@@ -12,7 +12,7 @@ import { translateCron } from '../lib/cron-translator.js';
 import { writeNeedsYouItem } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
 import { validateRunRecord } from '../lib/run-record.js';
-import { accountFire, graceWindowSeconds, recordScheduledFire, GRACE_MAX_SECONDS, GRACE_MIN_SECONDS, HELD_SLOT_REASON } from '../lib/slot-accounting.js';
+import { accountFire, graceWindowSeconds, misfireDetail, recordScheduledFire, GRACE_MAX_SECONDS, GRACE_MIN_SECONDS, HELD_SLOT_REASON } from '../lib/slot-accounting.js';
 import { records, writeItem } from './queue-support.js';
 import { approveBots, botWorld, stubRunCount, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
@@ -170,6 +170,77 @@ describe('scheduled fires through the runner', () => {
     expect(stale).toMatchObject({ kind: 'refused', cause: 'schedule-stale' });
     expect(stubRunCount(world)).toBe(1);
   }, 120_000);
+});
+
+describe('the catch_up misfire policy', () => {
+  /** A daily 09:00 digest, with the given catch_up line or none. */
+  function digestBot(catchUp: string | null): string {
+    return [
+      '---',
+      'id: digest',
+      'trigger: {kind: cron, expression: "0 9 * * *"}',
+      'runtime: {kind: cli-codex}',
+      'isolation: shared',
+      ...(catchUp === null ? [] : [`catch_up: ${catchUp}`]),
+      '---',
+      'Write the morning digest.',
+      '',
+    ].join('\n');
+  }
+
+  function fireDigest(world: BotWorld, firedAt: Date) {
+    approveBots(world);
+    return runBot(world.input('digest', { request: { kind: 'scheduled', scheduleIndex: 0, firedAt } }));
+  }
+
+  it('catch_up: skip refuses a fire 8 hours past its slot as misfire-skipped, counts the slot once, and runs the next on-time fire', async () => {
+    const world = botWorld();
+    writeBot(world, 'digest', digestBot('skip'));
+
+    const stale = await fireDigest(world, local(2026, 11, 23, 17, 0));
+    expect(stale).toMatchObject({ kind: 'refused', cause: 'misfire-skipped' });
+    if (stale.kind !== 'refused') throw new Error('expected a refusal');
+    expect(stale.detail).toContain('28800 s');
+    expect(stubRunCount(world)).toBe(0);
+    const record = recordOf(world, stale.runId);
+    expect(record.exit.reason).toBe('misfire-skipped');
+    expect(record.dispatch).toMatchObject({ scheduledAt: local(2026, 11, 23, 9, 0).toISOString(), latenessSeconds: 8 * 3600, latenessClass: 'late' });
+
+    const next = await fireDigest(world, local(2026, 11, 24, 9, 0, 4));
+    expect(next.kind).toBe('completed');
+    expect(stubRunCount(world)).toBe(1);
+    // The refused fire was counted, so the next one does not list its slot as missed.
+    expect(recordOf(world, next.runId).dispatch).toMatchObject({ latenessClass: 'on-time', skippedSlots: { count: 0 } });
+  }, 120_000);
+
+  it('catch_up in minutes runs a fire inside the limit and refuses one past it', async () => {
+    const world = botWorld();
+    writeBot(world, 'digest', digestBot('60'));
+
+    const inside = await fireDigest(world, local(2026, 11, 23, 9, 30));
+    expect(inside.kind).toBe('completed');
+    const past = await fireDigest(world, local(2026, 11, 24, 17, 0));
+    expect(past).toMatchObject({ kind: 'refused', cause: 'misfire-skipped' });
+    expect(stubRunCount(world)).toBe(1);
+  }, 120_000);
+
+  it('catch_up absent runs a fire 8 hours late as it always has', async () => {
+    const world = botWorld();
+    writeBot(world, 'digest', digestBot(null));
+
+    const late = await fireDigest(world, local(2026, 11, 23, 17, 0));
+    expect(late.kind).toBe('completed');
+    expect(stubRunCount(world)).toBe(1);
+    expect(recordOf(world, late.runId).dispatch).toMatchObject({ latenessSeconds: 8 * 3600, latenessClass: 'late' });
+  }, 120_000);
+
+  it('catch_up: skip runs a fire that stood in for missed slots but woke inside the grace of its own slot', () => {
+    const account = accountFire({ translation: DAILY, firedAt: local(2026, 11, 23, 9, 0, 7), previous: local(2026, 11, 16, 9, 0), summaryCap: 10 });
+    if (!account.ok) throw new Error(account.reason);
+    expect(account.value.latenessClass).toBe('catch-up');
+    expect(misfireDetail('skip', account.value)).toBeNull();
+    expect(misfireDetail('run', { ...account.value, latenessSeconds: 86_400 })).toBeNull();
+  });
 });
 
 describe('run record slot fields', () => {

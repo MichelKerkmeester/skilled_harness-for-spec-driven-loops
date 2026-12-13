@@ -60,6 +60,10 @@ contextType: "general"
 - [x] T011 Compare the four old reads with the saved output (`scratch/before/`). Verify: `diff` of each saved file and a fresh run exits 0 four times. Evidence: four `diff` runs exit 0 from the final state.
 - [x] T012 Time the new board read (`$B`). Verify: `time node $B list --json --repo <fixture>` is at most 120% of the T003 time. Evidence: median 0.31 s vs 0.30 s, 103%.
 - [x] T013 Run the whole gates (`$C`, `$R`). Verify: `cargo test --locked --no-fail-fast 2>&1 | rg -c 'test result: FAILED'` prints 0, `npx vitest run --no-coverage` prints 0 failed, and `cargo clippy --locked --all-targets -- -D warnings` exits 0. Evidence: cargo 1354 passed, 0 failed, 1 ignored, FAILED count 0; vitest 1990 passed; clippy exit 0.
+- [x] T014 Make `list` and `show` write nothing under the state root, cold, stale or left behind (`$B`, `$L/status.ts`, `$L/status-index.ts`). Verify: the `board.vitest.ts` write-nothing case, which fingerprints every file's path, size and mtime before the first read, fails on the old code and passes after. Evidence: before the fix it failed (one file more after the first `list --json`); after it, `board.vitest.ts` 7 passed, 0 failed.
+- [x] T015 Print a failed source's refusal as one prose line in the plain forms of `list` and `show` (`$B`). Verify: the `board.vitest.ts` plain-refusal case passes and failed with the prose rendering removed. Evidence: failed with the old capture, passes after.
+- [x] T016 Answer `show <unknown> --json` with the CLI contract's usage object, the typed id masked (`$B`). Verify: `npx vitest run tests/timeline.vitest.ts` prints 0 failed. Evidence: 7 passed, 0 failed; the case types a secret-looking id and finds `<value>` on stdout and nothing on stderr.
+- [x] T017 Rerun the targeted gates from the final state (`$R`). Verify: the fourteen targeted vitest files and `npm run typecheck` exit 0. Evidence: 14 files, 263 passed, exit 0; typecheck exit 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---

@@ -1,0 +1,51 @@
+{
+  "run_id": "1797103135644-s63syc",
+  "loop_type": "research",
+  "spec_folder": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study",
+  "base_artifact_dir": "/Users/michelkerkmeester/worktrees/public/673-dynamic-loop-mode/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research",
+  "total_cli_lineages": 2,
+  "orphaned_lineages": [],
+  "total": 2,
+  "succeeded": 2,
+  "failed": 0,
+  "all_failed": false,
+  "completed_with_containment_advisory": 0,
+  "gauges": {
+    "lag": 0,
+    "pending": 0,
+    "failed": 0
+  },
+  "failure_classes": {
+    "timeout": 0,
+    "exit": 0,
+    "salvage_miss": 0,
+    "artifact_miss": 0,
+    "projection_refusal": 0,
+    "unattributed_state_log": 0,
+    "needs_input": 0,
+    "quota": 0
+  },
+  "lineages": [
+    {
+      "label": "a-opus-medium",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "b-deepseek-flash-opencode-go",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    }
+  ],
+  "provider_cost_usd": {
+    "total": 8.849272,
+    "by_lineage": {
+      "a-opus-medium": 8.849272,
+      "b-deepseek-flash-opencode-go": 0
+    }
+  }
+}

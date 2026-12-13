@@ -26,7 +26,7 @@ import type { PartForm } from './channel-format.js';
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms', 'email'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -413,6 +413,18 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A prompt is a mail whose numbered choices and reply reference stand in for buttons, answered by a reply whose first line is the choice.
+  // A sent mail cannot be rewritten, so an answered prompt is told by a note instead.
+  email: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -452,6 +464,10 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   // Twilio joins a text of up to 1600 characters and a long code sends about one segment a second. A phone number can be spoofed or recycled, so SMS sits at tier e.
   // A Twilio signature carries no timestamp, so a replayed request is told apart only by its seen record, which is kept for good: a prompt can stay open longer than any window.
   sms: Object.freeze({ name: 'sms', chunkLimit: 1600, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: null, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e', threadModel: 'none' }),
+  // A mail server names no per-recipient figure, so email declares no interval. A mailbox keeps a message until it is deleted,
+  // so its seen records are kept a week like any undocumented window. A From header proves nothing on its own: the mail tier.
+  // Each mail stands alone, so an address is never split at a thread mark, which a mailbox local part may legally hold.
+  email: Object.freeze({ name: 'email', chunkLimit: 64_000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'c', threadModel: 'none' }),
 });
 
 /**

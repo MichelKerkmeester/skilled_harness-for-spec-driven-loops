@@ -1,0 +1,26 @@
+Received: from AM0PR01MB1234.eurprd01.prod.outlook.com (2603:10a6:208::1)
+ by AM0PR01MB5678.eurprd01.prod.outlook.com with HTTPS; Sun, 13 Dec 2026
+ 10:00:02 +0000
+Authentication-Results: spf=pass (sender IP is 192.0.2.10)
+ smtp.mailfrom=example.com; dkim=pass (signature was verified)
+ header.d=example.com;dmarc=pass action=none
+ header.from=example.com;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of example.com designates
+ 192.0.2.10 as permitted sender) receiver=protection.outlook.com;
+ client-ip=192.0.2.10; helo=mail.example.com; pr=C
+Return-Path: ops@example.com
+From: Ops <ops@example.com>
+To: bots@example.net
+Subject: RE: Skilled bot ops [bots-{{TOKEN}}]
+Date: Sun, 13 Dec 2026 10:00:02 +0000
+Message-ID: <reply-m365@example.com>
+In-Reply-To: {{IN_REPLY_TO}}
+MIME-Version: 1.0
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+2
+
+________________________________
+From: bots@example.net
+Prompt reference, keep it in the reply: bots-{{TOKEN}}

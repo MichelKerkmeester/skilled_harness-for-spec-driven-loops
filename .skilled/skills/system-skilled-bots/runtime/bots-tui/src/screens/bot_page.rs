@@ -16,8 +16,6 @@ use crate::components::clip_spans;
 use crate::components::composer::{chat_composer_block, draft_start};
 use crate::components::empty_state::{note_line, CHAT_ERROR_NOTE};
 use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
-use crate::components::pane_title::chat_title;
-use crate::components::picker_row::{chat_picker_lines, chat_picker_row_title, picker_window};
 use crate::components::question_card::{card_line, receipt_line};
 use crate::components::schedule_line::{schedule_line, unread_line};
 use crate::components::scroll_marker;
@@ -36,8 +34,8 @@ use crate::layout::chat::{
 use crate::layout::pane::geometry;
 use crate::state::{
     chat_held, chat_held_step_words, chat_queued_line, file_list_matches, notice_key_label,
-    page_has_events, page_items, page_schedule, page_stale, page_unread, picker_rows, refusal_of,
-    refusal_words, shown_timeline, ChatMode, NoticeKey, PageItem, PaneState, PickerRow, State,
+    page_has_events, page_items, page_schedule, page_stale, page_unread, refusal_of, refusal_words,
+    shown_timeline, NoticeKey, PageItem, PaneState, State,
 };
 use crate::style::look::Look;
 use crate::text::draft::{draft_caret, draft_index_at};
@@ -232,36 +230,10 @@ fn transcript_lines(
     padded
 }
 
-/// The picker row drawn at one screen cell of the body, so a click picks the row under it.
-pub fn picker_row_at(
-    state: &State,
-    look: &Look,
-    area: Rect,
-    column: u16,
-    row: u16,
-) -> Option<PickerRow> {
-    if state.chat_view.mode != ChatMode::Picking {
-        return None;
-    }
-    let (body, _) = chat_pane(state, look, area);
-    let rows = picker_rows(state);
-    let (_, start, end) = picker_window(state, geometry(area).visible);
-    let keys: Vec<Option<PickerRow>> = rows
-        .get(start..end)
-        .unwrap_or_default()
-        .iter()
-        .cloned()
-        .map(Some)
-        .collect();
-    row_at(area, &body, &keys, column, row)
-}
-
 /// Which end of the transcript a click on one cell jumps to: `Some(true)` on the earlier marker,
 /// `Some(false)` on the newer one, absent on every other cell.
 pub fn marker_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> Option<bool> {
-    if state.chat_view.mode == ChatMode::Picking || state.chat_view.bot.is_none() {
-        return None;
-    }
+    state.chat_view.bot.as_ref()?;
     let (body, _) = chat_pane(state, look, area);
     let width = geometry(area).width;
     let rows = chat_window_rows(state);
@@ -338,9 +310,6 @@ pub fn card_reply_at(
 /// ready. Absent once a turn is there or a send is out, so the block never covers a turn.
 fn welcome_form(state: &State) -> Option<Form> {
     let bot = state.chat_view.bot.as_ref()?;
-    if state.chat_view.mode == ChatMode::Picking {
-        return None;
-    }
     // A question the cursor is on is the page's business while its other reads are still out or
     // failed, so the card draws in place of the block that would say so.
     if page_holds_card(state) {
@@ -386,9 +355,6 @@ fn welcome_form(state: &State) -> Option<Form> {
 
 /// The welcome block's click target at one screen cell, absent on every other cell.
 pub fn welcome_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) -> Option<Target> {
-    if state.chat_view.mode == ChatMode::Picking {
-        return None;
-    }
     let (form, rows, head) = match state.chat_view.bot.as_ref() {
         Some(_) => (
             welcome_form(state)?,
@@ -658,7 +624,7 @@ pub fn transcript_rows(
     state: &State,
     area: Rect,
 ) -> Vec<(u16, Option<(u16, crate::text::markdown::Join)>)> {
-    if state.chat_view.mode == ChatMode::Picking || state.chat_view.bot.is_none() {
+    if state.chat_view.bot.is_none() {
         return Vec::new();
     }
     if welcome_form(state).is_some() {
@@ -714,39 +680,32 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
     let g = geometry(area);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let bot = state.chat_view.bot.as_ref();
-    let mode = state.chat_view.mode;
     let pane = state.chat.pane_state();
     let framed = chat_composer_framed(state);
     // The transcript's own rows, which the caption, the composer and the ask have already left.
     let rows = chat_transcript_rows(state);
-    // A body of one row gives its only row to the picker's highlighted bot, so the bot Enter picks
-    // is the bot on screen.
-    let title = if mode != ChatMode::Picking {
-        // The title names the bot, the state it is in and since when, on the pane's first row,
-        // where a ruled pane's top edge would stand, so it costs the timeline no row.
-        match bot {
-            // The title's key ends on the pane's last text column, the column the schedule
-            // line's keys and the composer's rule end on too.
-            Some(bot) => crate::components::sidebar::page_title_line(state, look, &bot.0, g.width),
-            None => Line::default(),
+    // The title names the bot, the state it is in and since when, on the pane's first row, where a
+    // ruled pane's top edge would stand, so it costs the timeline no row.
+    let title = match bot {
+        // The title's key ends on the pane's last text column, the column the schedule line's
+        // keys and the composer's rule end on too. Set into a rule, the title keeps a blank before
+        // the rule goes on, so it is laid out one column narrower and drops its key whole rather
+        // than lose the key's last letters.
+        Some(bot) => {
+            let width = match look.titles_rows() {
+                true => g.width,
+                false => g.width.saturating_sub(1),
+            };
+            crate::components::sidebar::page_title_line(state, look, &bot.0, width)
         }
-    } else if area.height == 1 {
-        chat_picker_row_title(state, look, g.width)
-    } else {
-        Line::from(clip(
-            &chat_title(state, bot, pane, ellipsis, look),
-            g.width,
-            ellipsis,
-        ))
+        None => Line::default(),
     };
     // The schedule line and the line naming a source that did not read stand above the timeline.
     let top = top_lines(state, look, g.width);
     let head = top.len();
     let mut lines: Vec<Line<'static>> = Vec::new();
     let mut composer: Option<Composer> = None;
-    if mode == ChatMode::Picking {
-        lines.extend(chat_picker_lines(state, look, g.width, g.visible));
-    } else if let Some(bot) = bot {
+    if let Some(bot) = bot {
         lines.extend(top);
         match pane {
             _ if welcome_form(state).is_some() => {
@@ -822,7 +781,7 @@ mod tests {
     use crate::ids::ItemId;
     use crate::layout::frame::body_rect;
     use crate::model::{InboxItem, ItemState, Message, Role, StatusPayload, StatusRow, Transcript};
-    use crate::state::{Remote, Size};
+    use crate::state::{ChatMode, Remote, Size};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -1357,15 +1316,10 @@ mod tests {
         assert_eq!(composer.lines.len(), 1);
     }
 
-    /// The picker and the pane with no bot keep their own words without the tab's name, so the tab
-    /// bar is the only place the word `Chat` stands.
+    /// The pane with no bot keeps its own words without the tab's name, so the tab bar is the
+    /// only place the word `Chat` stands.
     #[test]
-    fn the_picker_and_the_no_bot_pane_drop_the_tab_name() {
-        let (mut picking, area) = state_at(80, 24);
-        picking.chat_view.mode = ChatMode::Picking;
-        let body = pane(&picking, &look(), area);
-        assert_eq!(words(&body.title), "choose a bot");
-
+    fn the_no_bot_pane_drops_the_tab_name() {
         let (mut none, area) = state_at(80, 24);
         none.chat_view.bot = None;
         let body = pane(&none, &look(), area);

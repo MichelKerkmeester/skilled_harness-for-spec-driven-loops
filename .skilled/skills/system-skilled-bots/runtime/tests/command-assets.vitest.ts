@@ -112,6 +112,7 @@ const WAIVERS: Waiver[] = [
   { verb: 'enqueue', option: 'origin', reason: 'the route records the operator as the origin' },
   { verb: 'enqueue', option: 'fired-slot', reason: 'only the scheduler fires a slot' },
   { verb: 'enqueue', option: 'git-commit', reason: 'the hook producer writes the git-commit fan-out, never a hand-typed route' },
+  { verb: 'enqueue', option: 'git-rewrite', reason: 'the post-rewrite hook pipes git\'s commit pairs to it, never a hand-typed route' },
   { verb: 'drain', option: 'scheduled', reason: 'only the installed drain job passes it' },
   { verb: 'channel', option: 'role', reason: 'the route passes the roster subverb through and leaves the role to the CLI' },
   { verb: 'channel', option: 'secret', reason: 'a secret name is the operator own choice, so the route does not guess one' },

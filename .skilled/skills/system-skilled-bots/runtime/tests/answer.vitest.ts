@@ -28,8 +28,8 @@ import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { generationStampFile, newRunId, runBot } from '../lib/runner.js';
 import { proposalFile, writeProposal } from '../lib/skill-proposal.js';
 import { loadSkills } from '../lib/skills.js';
-import { grantsFolder, identityStatePaths, needsYouFile, readLiveGrant } from '../lib/state-root.js';
-import { botWorld, IDENTITY, runCli } from './runner-support.js';
+import { grantCoversQuestion, grantsFolder, identityStatePaths, needsYouFile, parseGrantTarget, readLiveGrant } from '../lib/state-root.js';
+import { approveBots, botWorld, IDENTITY, runCli, writeBot } from './runner-support.js';
 import { entries, queueOf, records, writeItem } from './queue-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
 
@@ -1631,4 +1631,130 @@ describe('IO-31 a standing grant answers only a question the question gate raise
     expect(refused).toMatchObject({ ok: false, reason: 'grant-kind-too-wide' });
     expect(storedItem(world, item.id).answer).toBeNull();
   }, 60_000);
+});
+
+describe('a standing grant narrowed to one target', () => {
+  /** A world whose bot manual-ok holds a send grant given by an answer with the target named. */
+  function targetedWorld(target: string): BotWorld {
+    const world = botWorld();
+    const item = questionItem(world);
+    const given = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'always', expires: 2, target, resume: false });
+    if (!given.ok) throw new Error(given.reason);
+    return world;
+  }
+
+  /** Run manual-ok once with a body that parks the given question, and return the answer its item holds. */
+  async function parkedAnswer(world: BotWorld, question: string): Promise<{ answer: NeedsYouItem['answer']; events: string }> {
+    writeBot(world, 'manual-ok', `---\nid: manual-ok\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nSend the weekly notes when they are ready.\nSTUB:decide=${question}\n`);
+    approveBots(world);
+    const outcome = await runBot(world.input('manual-ok'));
+    if (outcome.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${outcome.kind}`);
+    const record = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
+    if (!record.ok) throw new Error(record.reason);
+    const events = readFileSync(record.value.record.evidence.observabilityStream as string, 'utf8');
+    return { answer: storedItem(world, outcome.itemId).answer, events };
+  }
+
+  it('target: a send grant for one channel answers a question to that channel and asks for another', async () => {
+    const covered = targetedWorld('channel:#Ops');
+    const grant = readLiveGrant(covered.stateRoot, IDENTITY, 'manual-ok', 'send');
+    expect(grant?.target).toEqual({ type: 'channel', value: '#ops' });
+    expect((await parkedAnswer(covered, 'Send the weekly notes to #ops?')).answer).toMatchObject({ text: 'approve', scope: 'once' });
+
+    const other = targetedWorld('channel:#ops');
+    const asked = await parkedAnswer(other, 'Send the weekly notes to #general?');
+    expect(asked.answer).toBeNull();
+    expect(asked.events).toContain('grant-target-not-covered');
+  }, 120_000);
+
+  it('target: a question that names no place it can read asks, so the narrowing fails closed', async () => {
+    const world = targetedWorld('recipient:ada@example.com');
+    const asked = await parkedAnswer(world, 'Send the weekly notes to the team?');
+    expect(asked.answer).toBeNull();
+    expect(asked.events).toContain('grant-target-not-covered');
+  }, 120_000);
+
+  it('target: every place the question names must be covered, and a domain covers its subdomains', () => {
+    const target = (text: string) => {
+      const parsed = parseGrantTarget(text);
+      if (!parsed.ok) throw new Error(parsed.reason);
+      return { target: parsed.value };
+    };
+    const rows: Array<[string, string, boolean]> = [
+      ['recipient:Ada@Example.com', 'Email the notes to ada@example.com?', true],
+      ['recipient:ada@example.com', 'Email the notes to ada@example.com and bob@example.com?', false],
+      ['recipient:ada@example.com', 'Email the notes to ada@example.com and post them in #ops?', false],
+      ['recipient:@ada', 'Send @ada the weekly notes?', true],
+      ['recipient:@ada', 'Send the weekly notes to ada@example.com?', false],
+      ['channel:ops', 'Post the notes in #ops?', true],
+      ['channel:#ops', 'Post the notes in #ops-archive?', false],
+      ['domain:example.com', 'Email the notes to ada@example.com and bob@mail.example.com?', true],
+      ['domain:example.com', 'Send the notes to https://hooks.example.com/notes#ops?', true],
+      ['domain:example.com', 'Email the notes to ada@example.com.evil.test?', false],
+      ['domain:example.com', 'Send the notes to https://notexample.com/hook?', false],
+      ['domain:example.com', 'Send the weekly notes?', false],
+    ];
+    for (const [given, question, covers] of rows) {
+      expect(grantCoversQuestion(target(given), question), `${given} / ${question}`).toBe(covers);
+    }
+    // A grant with no target covers every question of its kind, as before.
+    expect(grantCoversQuestion({}, 'Send the weekly notes?')).toBe(true);
+  });
+
+  it.each([
+    ['a bare host', 'domain:example.com', 'Send to https://api.example.com/hook and also evil.net?'],
+    ['a phone number', 'domain:example.com', 'Send to bob@example.com and to +15551234567?'],
+    ['a URL host with a backslash', 'domain:example.com', 'Send it to https://evil.net\\.example.com/x?'],
+    ['a fullwidth channel sigil', 'channel:#ops', 'Post it in #ops and \uFF03general?'],
+    ['a chat user id', 'channel:#ops', 'Post it in #ops and DM U012ABCDE?'],
+    ['a Cyrillic look-alike handle', 'recipient:@alice', 'Send it to @alice and @\u0430lice?'],
+    ['a fullwidth handle sigil', 'recipient:@alice', 'Send it to @alice and \uFF20mallory?'],
+    ['a plain handle', 'recipient:@alice', 'Send it to @alice and mallory?'],
+    ['a non-ASCII letter glued to a read handle', 'recipient:@alice', 'Send it to @alice\u0432?'],
+    ['another URL scheme', 'domain:example.com', 'Send it to ftp://evil.net/x and https://example.com/y?'],
+  ])('target: %s beside a covered place asks the operator', (_label, given, question) => {
+    const parsed = parseGrantTarget(given);
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(grantCoversQuestion({ target: parsed.value }, question)).toBe(false);
+  });
+
+  it('target: the URL parser reads a backslash as Node does, and readable places alone stay covered', () => {
+    const target = (text: string) => {
+      const parsed = parseGrantTarget(text);
+      if (!parsed.ok) throw new Error(parsed.reason);
+      return { target: parsed.value };
+    };
+    // The host is evil.net here, not a subdomain of example.com.
+    expect(new URL('https://evil.net\\.example.com/x').hostname).toBe('evil.net');
+    expect(grantCoversQuestion(target('domain:example.com'), 'Send to https://api.example.com/hook?')).toBe(true);
+    expect(grantCoversQuestion(target('channel:#ops'), 'Post it in #ops?')).toBe(true);
+    expect(grantCoversQuestion(target('recipient:@alice'), 'Send it to @alice?')).toBe(true);
+  });
+
+  it('target: a malformed target or one beside another scope is a usage refusal at exit 2, and writes nothing', () => {
+    const world = botWorld();
+    const item = questionItem(world);
+    for (const bad of ['channel', 'team:#ops', 'recipient:ada', 'domain:localhost', 'channel:#']) {
+      const refused = runCli(world, ['answer', item.id, 'approve', '--scope', 'always', '--expires', '2', '--target', bad]);
+      expect(refused.status, bad).toBe(2);
+      expect(refused.stderr.split('\n')[0], bad).toMatch(/^bots: --target: grant-target-invalid: /);
+    }
+    const once = runCli(world, ['answer', item.id, 'approve', '--target', 'channel:#ops']);
+    expect(once.status).toBe(2);
+    expect(once.stderr.split('\n')[0]).toBe('bots: --target needs --scope always');
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', target: 'channel:#ops' })).toMatchObject({ ok: false, reason: 'grant-target-needs-always' });
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(existsSync(grantsFolder(world.stateRoot, IDENTITY))).toBe(false);
+
+    const given = runCli(world, ['answer', item.id, 'approve', '--scope', 'always', '--expires', '2', '--target', 'channel:#ops']);
+    expect(given.status).toBe(0);
+    expect(given.stdout).toMatch(/^bots: grant manual-ok\.send lets manual-ok send to channel:#ops without asking until \S+Z\n/);
+    const listed = runCli(world, ['grants', 'list']);
+    expect(listed.stdout).toMatch(/^manual-ok\.send\tmanual-ok\tsend\tuntil \S+Z\tby \S+\tto channel:#ops\n$/);
+    const json = runCli(world, ['grants', 'list', '--json']);
+    expect((JSON.parse(json.stdout) as { grants: Array<{ target?: unknown }> }).grants[0]?.target).toEqual({ type: 'channel', value: '#ops' });
+    const history = runCli(world, ['grants', 'list', '--history']);
+    expect(history.status).toBe(0);
+    expect(history.stdout).toMatch(/^\S+Z\tissue\tmanual-ok\.send\tchannel:#ops\tby \S+\tuntil \S+Z\n$/);
+  }, 120_000);
 });

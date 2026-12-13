@@ -6,6 +6,8 @@
 // enforce adapters, operator-only classification and the ask delivery record.
 
 import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import * as specGateCore from '../../../skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs';
@@ -172,4 +174,54 @@ test('spec enforcement announces a detected binding on the result of the call th
   assert.equal(after.additionalContexts[0].content[0].text, detail);
   const later = await handlers.get('tools/post-execute')(call, { content: 'ok' }, async () => ({ kind: 'result' }));
   assert.equal(later.additionalContexts, undefined);
+});
+
+test('an answered ask_user_question, live or as a late reply, binds the session to the spec folder', async () => {
+  const directory = tempDir();
+  try {
+    const folderRel = 'specs/001-answered';
+    const folder = path.join(directory, folderRel);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(path.join(folder, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+    writeFileSync(path.join(folder, 'description.json'), '{}\n');
+    writeFileSync(path.join(folder, 'graph-metadata.json'), '{}\n');
+    const env = {};
+    const questions = [{ id: 'folder', question: 'Which spec folder should this change live in?', header: 'Spec folder' }];
+    const stateOf = (sessionId) => specGateCore.readGateState(
+      specGateCore.resolveGuardPaths(directory).stateDir,
+      specGateCore.resolveSessionKey({ sessionId }),
+    );
+    const openGate = (sessionId) => specGateCore.runClassifyGate({
+      prompt: 'I need to create a new file for this change.',
+      sessionID: specGateCore.resolveSessionKey({ sessionId }),
+      projectDir: directory,
+      env,
+      runtimeLabel: 'DSH',
+    });
+
+    const { ctx, handlers } = adapterHarness();
+    registerSpecGateEnforce(ctx, { core: specGateCore, env, cwd: directory });
+
+    openGate('answer-live');
+    const session = { id: 'answer-live', header: { cwd: directory } };
+    await handlers.get('tools/result')(
+      { name: 'ask_user_question', callId: 'call-1', arguments: { questions }, agent: { session } },
+      { isError: false, value: { answers: [{ id: 'folder', selected: [], custom: folderRel }] }, content: [] },
+    );
+    assert.equal(stateOf('answer-live').status, 'satisfied');
+    assert.equal(stateOf('answer-live').boundSpecFolder.path, folderRel);
+
+    openGate('answer-late');
+    const reply = { tool: 'ask_user_question', callId: 'call-2', questions, answers: [{ id: 'folder', selected: ['D) Skip'] }] };
+    handlers.get('session/event')({ id: 'answer-late', header: { cwd: directory } }, {
+      type: 'user/message',
+      data: {
+        source: { kind: 'user-question-reply', outcome: 'answered', callId: 'call-2' },
+        content: [{ type: 'text', text: JSON.stringify(reply) }],
+      },
+    });
+    assert.equal(stateOf('answer-late').status, 'skipped');
+  } finally {
+    cleanup(directory);
+  }
 });

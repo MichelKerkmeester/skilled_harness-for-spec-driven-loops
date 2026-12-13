@@ -22,6 +22,7 @@ These files are what `bots channel setup <channel>` prints and uses. The step sh
 | `sms.md` | The manual steps, what setup does, the vault names, the numbers-only answer rule and how remove undoes it for SMS through Twilio |
 | `teams.md` | The manual steps, what setup does, the vault names and how remove undoes it for Microsoft Teams |
 | `webpush.md` | The manual steps, what setup does, the vault names and how remove undoes it for web push |
+| `email.md` | The manual steps, what setup does, the vault names, the trust rule and how remove undoes it for email |
 
 ---
 
