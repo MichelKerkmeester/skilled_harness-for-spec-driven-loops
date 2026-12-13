@@ -68,6 +68,7 @@ import {
   parseDecisionMarker,
   harnessSessionArgs,
   harnessSessionHeld,
+  METERED_KEY_IN_RUN,
   parseNoUpdateMarker,
   parseRememberMarker,
   READ_ONLY_UNCONFINED,
@@ -1833,10 +1834,10 @@ async function runSeeded(
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
       return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', outcome.detail, null, nonce);
     }
-    // Off macOS a plain Mistral key bills the API budget, and no bot chose that, so no child was started.
-    if (outcome.reason === VIBE_METERED_KEY) {
+    // The child would have started with a metered provider key the bot did not choose, so no child was started.
+    if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) {
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
-      return refusalRecord(context.stateRoot, seed, 'vibe-metered-key', outcome.detail, null, nonce);
+      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, outcome.detail, null, nonce);
     }
 
     const postRunCauses: PostRunCause[] = [];

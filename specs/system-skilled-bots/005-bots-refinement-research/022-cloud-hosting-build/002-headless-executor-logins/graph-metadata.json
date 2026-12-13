@@ -47,6 +47,9 @@
       ".pi/custom-providers.md",
       ".skilled/bin/bots.cjs",
       "runtime/tests/README.md",
+      ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json",
+      "specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/013-live-activation/activation/system-cli-orchestration/manifest.json",
+      ".skilled/bin/compiled-route-guard.cjs",
       ".pi/models.json",
       "tests/README.md"
     ],
@@ -106,6 +109,18 @@
         "source": "derived"
       },
       {
+        "name": "manifest.json",
+        "kind": "config",
+        "path": ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "compiled-route-guard.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/compiled-route-guard.cjs",
+        "source": "derived"
+      },
+      {
         "name": "models.json",
         "kind": "config",
         "path": ".pi/models.json",
@@ -113,6 +128,12 @@
       },
       {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Review",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -137,12 +158,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement On",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -182,23 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "On a Linux host three executor logins break or change billing: the child env allowlist keeps `USER` and `LOGNAME` for the claude OAuth Keychain lookup, pi's repo providers read keys with a `!security` Keychain command, and Vibe's sign-in key read returns null off macOS, so Vibe falls back to a plain Mistral key that bills the API budget",
     "created_at": "2026-12-12T19:16:16Z",
-    "last_save_at": "2026-12-12T23:28:55.256Z",
+    "last_save_at": "2026-12-13T00:34:50.385Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +212,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7c24d73e5b556a12ce70aa94b401824173ccb5f9c8eb48f3bf348eb4d48dbce9",
+    "source_fingerprint": "sha256:4efa74576fefadfdbbb9b7e2469e3b3bd478a0c62f254ea7c1f4fd0af9119ad8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e525927fc920eab2fd0615e069b69a4c43c38ba2dda6e0352ab2969cfee73908",
+      "spec.md": "74d5947f9520a3c537f00fa6e7192054d25f7569b393b4804031706177d64f80",
       "plan.md": "cd0c9d191b081c95e3e700947b044aa942446bdf9403c4df806a4949e0bacd89",
-      "tasks.md": "96fd0937f0d039c954f288a3e36a05e2340d043a37e3739a222b584b6dd3b123",
-      "implementation-summary.md": "371e64dd3d6912b8eae026eb4c999c64a98eb3f5a71da5008da9e81078b63195"
+      "tasks.md": "03758162732f212f46e4e3c82fffb57efd7b7a5eddaa55f08e31ff699d72e862",
+      "implementation-summary.md": "6a14f0377955affcf8ad7f08388f2758eaad325f06b15584aad68709a6e8e7a3"
     },
     "last_active_at": null
   }

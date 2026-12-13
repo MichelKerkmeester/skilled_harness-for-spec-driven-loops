@@ -161,8 +161,8 @@ describe('systemd unit rendering', () => {
 class FakeSystemctl {
   calls: string[][] = [];
   enabled = new Set<string>();
-  /** What the user manager's environment holds, one NAME=value per line. */
-  environment = 'HOME=/home/bots\nPATH=/usr/bin:/bin\n';
+  /** What the user manager's environment holds, one NAME=value per line, or null when the read fails. */
+  environment: string | null = 'HOME=/home/bots\nPATH=/usr/bin:/bin\n';
   run = (args: string[]): CommandResult => {
     this.calls.push(args);
     const [verb = '', ...rest] = args;
@@ -181,7 +181,7 @@ class FakeSystemctl {
       case 'show':
         return { status: 0, stdout: 'ActiveState=inactive\nExecMainStartTimestampMonotonic=0\nExecMainStatus=0\n', stderr: '' };
       case 'show-environment':
-        return { status: 0, stdout: this.environment, stderr: '' };
+        return this.environment === null ? { status: 1, stdout: '', stderr: 'Failed to connect to bus' } : { status: 0, stdout: this.environment, stderr: '' };
       default:
         return { status: 64, stdout: '', stderr: `unknown verb ${verb}` };
     }
@@ -256,6 +256,13 @@ describe('the installer through systemd seams', () => {
 
     const installed = must(installSchedule(world.input({ metered: true })));
     expect(existsSync(installed.plistPaths[0] as string)).toBe(true);
+  });
+
+  it('refuses scheduler-env-unreadable when the user manager environment cannot be read', () => {
+    const world = linuxWorld();
+    world.systemctl.environment = null;
+    expect(installSchedule(world.input())).toMatchObject({ ok: false, reason: 'scheduler-env-unreadable' });
+    expect(existsSync(world.unitDir) ? readdirSync(world.unitDir) : []).toEqual([]);
   });
 
   it('picks systemd on Linux and launchd on macOS, and builds the Linux seams without calling systemctl', () => {

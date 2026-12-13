@@ -32,7 +32,9 @@ import {
   installSchedule,
   JOB_ENV_DIVERGES,
   jobEnv,
+  launchdEnvironment,
   METERED_KEY_IN_UNIT,
+  METERED_KEYS,
   meteredKeysInJob,
   LAUNCHD_PATH,
   launchdJobEnv,
@@ -44,6 +46,7 @@ import {
   resolveSkilledTree,
   scheduledDrain,
   scheduledRunEnv,
+  SCHEDULER_ENV_UNREADABLE,
   SERVICE_THROTTLE_SECONDS,
   uninstallSchedule,
 } from '../lib/installer.js';
@@ -2453,26 +2456,55 @@ describe('WF-17 the clickup intake records the team it polls', () => {
 });
 
 describe('a metered provider key never reaches a job unless the install chose it', () => {
-  it('refuses metered-key-in-unit, writes no job file and tells the scheduler nothing', () => {
-    const world = installWorld();
-    const seams = { ...world.seams, schedulerEnvironment: () => ['PATH', 'ANTHROPIC_API_KEY'] };
-    const refused = installSchedule(world.input('digest', { seams }));
-    expect(refused).toMatchObject({ ok: false, reason: METERED_KEY_IN_UNIT });
-    expect(!refused.ok && refused.detail).toContain('ANTHROPIC_API_KEY');
-    expect(!refused.ok && refused.detail).toContain('--metered');
-    expect(filesUnder(world.agentsDir)).toEqual([]);
-    expect(world.scheduler.verbs()).toEqual([]);
-    expect(readInstallRecord(world.stateRoot, IDENTITY, 'digest')).toBeNull();
+  /** A value no refusal may print. */
+  const NEVER_READ = 'value-never-read';
+
+  it('refuses metered-key-in-unit for each metered name, writes no job file and tells the scheduler nothing', () => {
+    for (const name of METERED_KEYS) {
+      const world = installWorld();
+      const seams = { ...world.seams, schedulerEnvironment: () => ({ PATH: '/usr/bin', [name]: 'value-never-read' }) };
+      const refused = installSchedule(world.input('digest', { seams }));
+      expect(refused, name).toMatchObject({ ok: false, reason: METERED_KEY_IN_UNIT });
+      expect(!refused.ok && refused.detail, name).toContain(name);
+      expect(!refused.ok && refused.detail, name).toContain('--metered');
+      expect(!refused.ok && refused.detail, name).not.toContain('value-never-read');
+      expect(filesUnder(world.agentsDir), name).toEqual([]);
+      expect(world.scheduler.verbs(), name).toEqual([]);
+      expect(readInstallRecord(world.stateRoot, IDENTITY, 'digest'), name).toBeNull();
+    }
+  });
+
+  it('names both credentials that move Claude and Codex off the plan', () => {
+    expect(METERED_KEYS).toEqual(expect.arrayContaining(['ANTHROPIC_AUTH_TOKEN', 'CODEX_API_KEY']));
   });
 
   it('installs the same job once the install says --metered', () => {
     const world = installWorld();
-    const seams = { ...world.seams, schedulerEnvironment: () => ['OPENAI_API_KEY'] };
+    const seams = { ...world.seams, schedulerEnvironment: () => ({ OPENAI_API_KEY: NEVER_READ }) };
     const report = mustInstall(world, 'digest', { seams, metered: true });
     expect(existsSync(report.plistPaths[0] as string)).toBe(true);
   });
 
-  it('reads the names a job file sets as well as the scheduler\'s, and never a value', () => {
+  it('refuses scheduler-env-unreadable when the scheduler environment cannot be read, unless --metered', () => {
+    const world = installWorld();
+    const seams = { ...world.seams, schedulerEnvironment: () => null };
+    expect(installSchedule(world.input('digest', { seams }))).toMatchObject({ ok: false, reason: SCHEDULER_ENV_UNREADABLE });
+    expect(filesUnder(world.agentsDir)).toEqual([]);
+    expect(mustInstall(world, 'digest', { seams, metered: true }).loaded).toBe(false);
+  });
+
+  it('reads launchd one metered name at a time and treats a failed read as unreadable', () => {
+    const asked: string[][] = [];
+    const set = launchdEnvironment((args) => {
+      asked.push(args);
+      return { status: 0, stdout: args[1] === 'CODEX_API_KEY' ? 'value-never-read\n' : '\n', stderr: '' };
+    });
+    expect(asked).toEqual(METERED_KEYS.map((name) => ['getenv', name]));
+    expect(Object.keys(set ?? {})).toEqual(['CODEX_API_KEY']);
+    expect(launchdEnvironment(() => ({ status: 1, stdout: '', stderr: 'failed' }))).toBeNull();
+  });
+
+  it('reads the names a job file sets as well as the scheduler\'s', () => {
     const plist = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
@@ -2481,8 +2513,7 @@ describe('a metered provider key never reaches a job unless the install chose it
       '</dict></plist>',
     ].join('\n');
     expect(meteredKeysInJob(plist, {})).toEqual(['MISTRAL_API_KEY']);
-    expect(meteredKeysInJob(plist, { schedulerEnvironment: () => ['ANTHROPIC_API_KEY', 'HOME'] })).toEqual(['ANTHROPIC_API_KEY', 'MISTRAL_API_KEY']);
-    // A scheduler whose environment cannot be read adds nothing, and a job with no metered key passes.
-    expect(meteredKeysInJob(plist.replace('MISTRAL_API_KEY', 'XDG_STATE_HOME'), { schedulerEnvironment: () => null })).toEqual([]);
+    expect(meteredKeysInJob(plist, { ANTHROPIC_AUTH_TOKEN: 'x', HOME: '/home' })).toEqual(['ANTHROPIC_AUTH_TOKEN', 'MISTRAL_API_KEY']);
+    expect(meteredKeysInJob(plist.replace('MISTRAL_API_KEY', 'XDG_STATE_HOME'), {})).toEqual([]);
   });
 });

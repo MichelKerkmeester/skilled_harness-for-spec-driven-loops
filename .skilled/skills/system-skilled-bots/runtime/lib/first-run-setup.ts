@@ -25,16 +25,16 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 
 import { checkChannel, setupChannel } from './channel-setup.js';
 import { CONFIGURED_CHANNELS } from './channel.js';
 import { readDefinition } from './definition.js';
-import { probeExecutorLogin, withLoginToken } from './dispatch.js';
+import { probeExecutorLogin, READ_ONLY_UNCONFINED, withLoginToken } from './dispatch.js';
 import { findOnPath, HOST_TOOLS, installPlan, uninstallPlan } from './host-tools.js';
 import { resolveIdentity } from './identity.js';
-import { detectSkilledTree, DRAIN_ID } from './installer.js';
-import { validatePosture } from './posture.js';
+import { accountHome, defaultSeams, detectSkilledTree, DRAIN_ID, launchdJobEnv, pinExecutor, SCHEDULER_ENV_UNREADABLE } from './installer.js';
+import { kindHonorsSandbox, validatePosture } from './posture.js';
 import { parseRepoConfig, readRepoConfig } from './repo-config.js';
 import {
   checkDocument,
@@ -51,6 +51,7 @@ import {
 } from './setup-steps.js';
 import { ensureIdentityState, identityStatePaths, REQUEST_FOLDERS } from './state-root.js';
 
+import type { ExecutorConfig, ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { ChannelSetupOptions, SetupHost, SetupIo, SetupJobs } from './channel-setup.js';
 import type { ConfiguredChannel } from './channel.js';
 import type { Result } from './repo-config.js';
@@ -221,6 +222,8 @@ export interface FirstRunOptions {
   fonts?: { platform: NodeJS.Platform; folders: string[] };
   /** The login probe for one executor kind, defaulting to one real round trip through the bot dispatch. */
   loginProbe?: LoginProber;
+  /** The scheduler's own environment a scheduled run starts with, defaulting to the host scheduler's read. */
+  schedulerEnv?: () => Record<string, string> | null;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -520,9 +523,39 @@ export function executorKindsInUse(checkoutRoot: string): string[] {
 }
 
 /**
+ * The environment a scheduled run of one kind starts from, so a probe proves the login a job
+ * will use rather than the one the setup shell happens to carry.
+ *
+ * A scheduled job starts with the scheduler's bare PATH, the account home and the scheduler's
+ * own environment, then the run puts the executor's folder and the interpreter's folder first on
+ * PATH and fills the login token from the vault. Nothing else the setup shell exports is kept.
+ *
+ * @returns The environment, or null when the scheduler's environment could not be read.
+ */
+export function scheduledProbeEnv(options: FirstRunOptions, kind: string): NodeJS.ProcessEnv | null {
+  const read = options.schedulerEnv ?? defaultSeams().schedulerEnvironment ?? ((): Record<string, string> => ({}));
+  const scheduler = read();
+  if (scheduler === null) return null;
+  const home = options.host.env.HOME ?? accountHome();
+  const base: NodeJS.ProcessEnv = { ...launchdJobEnv({ accountHome: home }), ...scheduler };
+  const pinned = pinExecutor(kind, options.host.env)?.path ?? null;
+  const first = [...new Set([...(pinned === null ? [] : [dirname(pinned)]), dirname(process.execPath)])];
+  const rest = String(base.PATH ?? '').split(delimiter).filter((entry) => entry !== '' && !first.includes(entry));
+  return withLoginToken(kind, { ...base, PATH: [...first, ...rest].join(delimiter) }, {
+    stateRoot: options.stateRoot,
+    identity: options.identity,
+    options: options.secretOptions ?? { env: options.host.env },
+  });
+}
+
+/**
  * The real login probe: one kind's fixed prompt sent through the bot dispatch,
- * with the executor config, the metered choice and the login token the first
- * bot of that kind would run with.
+ * from the environment a scheduled run starts with, with the executor config and
+ * the metered choice of the first bot of that kind.
+ *
+ * The probe needs no write access, so it runs read-only on a kind that honors
+ * that sandbox. An OpenCode config that leaves a write open refuses a read-only
+ * run before any child starts, so that kind then falls back to the bot's own posture.
  */
 function dispatchLoginProbe(options: FirstRunOptions): LoginProber {
   return async (kind) => {
@@ -533,17 +566,14 @@ function dispatchLoginProbe(options: FirstRunOptions): LoginProber {
       if (!definition.ok || definition.value.runtime.kind !== kind) continue;
       const posture = validatePosture(definition.value, config.value);
       if (!posture.ok) return { kind, ok: false, detail: posture.reason };
-      const parentEnv = withLoginToken(kind, options.host.env, {
-        stateRoot: options.stateRoot,
-        identity: options.identity,
-        options: options.secretOptions ?? { env: options.host.env },
-      });
-      const result = await probeExecutorLogin({
-        executor: posture.value.executor,
-        cwd: options.checkoutRoot,
-        parentEnv,
-        metered: definition.value.metered,
-      });
+      const parentEnv = scheduledProbeEnv(options, kind);
+      if (parentEnv === null) return { kind, ok: false, detail: SCHEDULER_ENV_UNREADABLE };
+      const probe = (executor: ExecutorConfig) =>
+        probeExecutorLogin({ executor, cwd: options.checkoutRoot, parentEnv, metered: definition.value.metered });
+      const own = posture.value.executor;
+      const readOnly = kindHonorsSandbox(kind as ExecutorKind, 'read-only');
+      let result = await probe(readOnly ? { ...own, sandboxMode: 'read-only' } : own);
+      if (readOnly && result.detail === READ_ONLY_UNCONFINED) result = await probe(own);
       return { kind, ok: result.ok, detail: result.detail };
     }
     return { kind, ok: false, detail: 'no bot uses this kind' };

@@ -103,7 +103,8 @@ function writeFakeCodex(bin: string): void {
     [
       "if (process.argv.includes('--version')) { process.stdout.write('codex-cli 0.0.0-fake\\n'); process.exit(0); }",
       "const prompt = require('node:fs').readFileSync(0, 'utf8');",
-      "process.stdout.write(((prompt.match(/exactly one word: ([^.\\s]+)/) || [])[1] || '') + '\\n');",
+      "const sum = prompt.match(/What is (\\d+) plus (\\d+)/);",
+      "process.stdout.write((sum ? String(Number(sum[1]) + Number(sum[2])) : '') + '\\n');",
     ].join('\n'),
   );
   writeFileSync(join(bin, 'codex'), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`, { mode: 0o755 });
@@ -427,6 +428,7 @@ describe('FS-09 the check document lists every step and names one next command',
       host,
       jobs,
       checker,
+      schedulerEnv: () => ({}),
     });
 
     expect(setupExit, stderr.text).toBe(0);
@@ -635,6 +637,7 @@ describe('FS-03 a skilledTree the config step writes is the tree later steps use
       jobsFor,
       runInteractive,
       checker,
+      schedulerEnv: () => ({}),
     });
 
     expect(exit, stderr.text).toBe(0);

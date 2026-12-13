@@ -77,9 +77,11 @@ const USAGE = [
   '                 --team names the ClickUp team intake:clickup polls on a bot\'s poll start, kept on reinstall',
   '                 --full-access lets a definition\'s danger-full-access sandbox run',
   '                 and needs a tty',
-  '                 --metered lets the job start with ANTHROPIC_API_KEY, OPENAI_API_KEY or',
-  '                 MISTRAL_API_KEY in its environment, which bills an API budget;',
-  '                 without it such an install is refused metered-key-in-unit',
+  '                 --metered lets the job start with ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN,',
+  '                 CODEX_API_KEY, MISTRAL_API_KEY or OPENAI_API_KEY in its environment, which',
+  '                 bills an API budget; without it such an install is refused',
+  '                 metered-key-in-unit, and one whose scheduler environment cannot be read',
+  '                 is refused scheduler-env-unreadable',
   '  schedule uninstall <id>',
   '                 remove a schedule and sweep this repository\'s orphaned ones',
   '  schedule preview <id>',
@@ -2675,7 +2677,7 @@ async function runChannelVerb(argv, transports, io = {}) {
  * process with fake seams.
  *
  * @param {string[]} argv - The arguments after the script name, the setup verb first
- * @param {Object} [io] - Optional env, streams, tty and reader, plus the host, jobs, jobsFor, runInteractive, checker, channel and bootstrap seams a test fakes
+ * @param {Object} [io] - Optional env, streams, tty and reader, plus the host, jobs, jobsFor, runInteractive, checker, channel, scheduler-environment and bootstrap seams a test fakes
  * @returns {Promise<number>} The exit code
  */
 async function runSetupVerb(argv, io = {}) {
@@ -2761,6 +2763,8 @@ async function runSetupVerb(argv, io = {}) {
       checker: io.checker ?? rt.installer.defaultSeams().checker,
     };
     if (io.channels !== undefined) options.channels = io.channels;
+    // A test hands the scheduler environment in, so the probe never reads the host scheduler's.
+    if (io.schedulerEnv !== undefined) options.schedulerEnv = io.schedulerEnv;
 
     // A check reads only local state, so it asks nothing, starts nothing and needs no tty.
     if (mode === 'check') {
@@ -4429,4 +4433,4 @@ if (require.main === module) {
 // 14. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { parseArgs, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };
+module.exports = { parseArgs, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };

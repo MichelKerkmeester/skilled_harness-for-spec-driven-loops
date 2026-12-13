@@ -56,6 +56,7 @@ import { approveDefinition, digestOf } from './approval.js';
 import { readWorkflowWithDigest, workflowFilePath } from './chain.js';
 import { translateCron, translateCronStarts } from './cron-translator.js';
 import { BOT_ID_PATTERN, definitionPath, parseDefinition } from './definition.js';
+import { METERED_KEYS } from './dispatch.js';
 import { DEFAULT_INTAKE_PORT, pollStartExpressions } from './event-intake.js';
 import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
@@ -232,12 +233,10 @@ export const JOB_ENV_DIVERGES = 'job-env-diverges';
 /** An install whose job environment would carry a metered provider key the operator did not choose. */
 export const METERED_KEY_IN_UNIT = 'metered-key-in-unit';
 
-/**
- * Provider keys that bill an API budget rather than a plan. In print mode Claude Code takes an
- * `ANTHROPIC_API_KEY` over its OAuth login whenever one is present, so a stray key in a job's
- * environment moves every run to metered billing without a word.
- */
-export const METERED_KEYS = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'MISTRAL_API_KEY'] as const;
+/** An install whose scheduler environment could not be read, so a metered key in it could not be ruled out. */
+export const SCHEDULER_ENV_UNREADABLE = 'scheduler-env-unreadable';
+
+export { METERED_KEYS };
 
 /** The PATH launchd gives a per-user job. */
 export const LAUNCHD_PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
@@ -303,11 +302,12 @@ export interface InstallerSeams {
   /** Runs the definition checker over a checkout. */
   checker(checkoutRoot: string, env: NodeJS.ProcessEnv): { exitCode: number; lines: string[] };
   /**
-   * The variable names the scheduler gives every job it starts beside the job file's own, or null when they
-   * cannot be read. systemd's user manager hands its environment to every user unit, so the systemd seams read
-   * it. The launchd seams leave this out, so on macOS the check reads the job file alone.
+   * The variables the scheduler gives every job it starts beside the job file's own, or null when they
+   * cannot be read. systemd's user manager hands its whole environment to every user unit. launchd hands
+   * a job what `launchctl setenv` set, which has no listing, so the launchd seams read only the metered
+   * key names. Values stay in memory and are never written.
    */
-  schedulerEnvironment?(): string[] | null;
+  schedulerEnvironment?(): Record<string, string> | null;
 }
 
 /** What `.skilled` resolves to in one repository. */
@@ -519,11 +519,34 @@ export function defaultSeams(platform: NodeJS.Platform = process.platform): Inst
     launchctl: (args) => runCommand('/bin/launchctl', args),
     plutil: (args) => runCommand('/usr/bin/plutil', args),
     checker: runChecker,
+    schedulerEnvironment: () => launchdEnvironment((args) => runCommand('/bin/launchctl', args)),
   };
 }
 
+/**
+ * The metered key names launchd would hand a job, read with `launchctl getenv` one name at a
+ * time, because launchd lists no environment of its own.
+ *
+ * @param launchctl - Runs `launchctl` with the given arguments.
+ * @returns The keys set, or null when a read failed, so a failure never reads as no keys.
+ */
+export function launchdEnvironment(launchctl: (args: string[]) => CommandResult): Record<string, string> | null {
+  const found: Record<string, string> = {};
+  for (const name of METERED_KEYS) {
+    const read = launchctl(['getenv', name]);
+    if (read.status !== 0) return null;
+    const value = read.stdout.trim();
+    if (value !== '') found[name] = value;
+  }
+  return found;
+}
+
 function seamsFor(input: { seams?: Partial<InstallerSeams> }): InstallerSeams {
-  return { ...defaultSeams(), ...input.seams };
+  const seams: InstallerSeams = { ...defaultSeams(), ...input.seams };
+  // The environment read belongs to the scheduler the launchctl seam reaches, so a caller that
+  // stands in for launchctl without one never has the real scheduler's environment read.
+  if (input.seams?.launchctl !== undefined && input.seams.schedulerEnvironment === undefined) delete seams.schedulerEnvironment;
+  return seams;
 }
 
 /**
@@ -1167,20 +1190,19 @@ function holdingClone(seams: InstallerSeams, plistPath: string, checkoutRoot: st
 
 /**
  * The metered provider keys a job would start with: the ones its rendered file
- * sets and the ones the scheduler hands every job. Only names are read, never a value.
+ * sets and the ones the scheduler hands every job. Only names are compared.
  *
  * @param rendered - The job document as the renderer wrote it.
- * @param seams - The scheduler seams, whose environment read may be absent.
+ * @param scheduler - The scheduler's own environment, empty when it offers none.
  * @returns The metered key names, sorted, empty when the job would carry none.
  */
-export function meteredKeysInJob(rendered: string, seams: Pick<InstallerSeams, 'schedulerEnvironment'>): string[] {
-  const names = new Set<string>();
+export function meteredKeysInJob(rendered: string, scheduler: Record<string, string>): string[] {
+  const names = new Set<string>(Object.keys(scheduler));
   const parsed = parsePlistXml(rendered);
   const environment = parsed.ok ? parsed.value.EnvironmentVariables : null;
   if (environment !== null && typeof environment === 'object' && !Array.isArray(environment)) {
     for (const name of Object.keys(environment)) names.add(name);
   }
-  for (const name of seams.schedulerEnvironment?.() ?? []) names.add(name);
   return METERED_KEYS.filter((key) => names.has(key)).sort();
 }
 
@@ -1195,10 +1217,12 @@ export function meteredKeysInJob(rendered: string, seams: Pick<InstallerSeams, '
  * spec keeps the kind its last install recorded.
  *
  * A job that runs bots and would start with a metered provider key is
- * refused `metered-key-in-unit` unless the install says `metered`.
+ * refused `metered-key-in-unit` unless the install says `metered`, and a
+ * scheduler whose environment cannot be read is refused
+ * `scheduler-env-unreadable` the same way.
  *
  * @returns The report, a preflight refusal, `intake-poll-team-invalid`,
- *   `metered-key-in-unit`, `label-kill-switch`, `label-held-by-clone`, or
+ *   `metered-key-in-unit`, `scheduler-env-unreadable`, `label-kill-switch`, `label-held-by-clone`, or
  *   `install-step-failed` naming the step and the state it left.
  */
 export function installSchedule(input: InstallInput): Result<InstallReport> {
@@ -1401,7 +1425,15 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   // A job that runs bots must never move them to metered billing unless the operator said so, and
   // the refusal lands before any file is written. A host tool's job runs no executor, so it is not read.
   if (pre.agent !== 'daemon' && pre.agent !== 'tunnel' && input.metered !== true) {
-    const metered = meteredKeysInJob(rendered.value, seams);
+    const scheduler = seams.schedulerEnvironment === undefined ? {} : seams.schedulerEnvironment();
+    if (scheduler === null) {
+      return {
+        ok: false,
+        reason: SCHEDULER_ENV_UNREADABLE,
+        detail: "the scheduler's environment could not be read, so a metered provider key in it cannot be ruled out; fix the read, or pass --metered to install anyway. Nothing changed",
+      };
+    }
+    const metered = meteredKeysInJob(rendered.value, scheduler);
     if (metered.length > 0) {
       return {
         ok: false,

@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins"
-    last_updated_at: "2026-12-12T20:30:00Z"
+    last_updated_at: "2026-12-13T02:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Build the phase in its own worktree against the completion criteria"
+    recent_action: "Fixed the review findings; criterion 4 still waits on one full deep-loop run"
+    next_safe_action: "Reviewer re-check, then one full deep-loop run on an idle host"
     blockers: []
     key_files: []
     session_dedup:
@@ -76,13 +76,14 @@ and findings belong here.
 | Baseline | Done | Base `54a8389784c`, run from a clean export of that commit with `specs/` linked: `npx vitest run --no-coverage` 2027 passed, 2 failed (2029), 107 files, both failures load timeouts in `queue-property` and `race`. `npm run typecheck` exit 0. A first run inside the worktree was stopped and discarded, because files changed under it |
 | Token location | Decided: the vault | A vault secret reaches a dispatch today only as `SKILLED_BOT_SECRET_<NAME>`, which the deep-loop caller-key gate admits and Claude does not read, so the name needed a bridge. The bridge lives in bots dispatch, not in the shared gate: `withLoginToken` reads the vault entry `claude-code-oauth-token` and sets `CLAUDE_CODE_OAUTH_TOKEN` on the environment the dispatch starts from, which the allowlist already admits through the `CLAUDE_CODE_` prefix. No `EnvironmentFile=` was needed |
 | Build | Done | Built in worktree `698-r022-002`, see `implementation-summary.md` |
-| Final gates | Partly met | Bots suite 2044 passed, 0 failed, typecheck exit 0. Deep-loop full run 4140 passed, 11 failed, all load-timing cases in `tests/stress/cli-adapter/`, which this phase does not touch. Each failing file passed on rerun, so criterion 4 stays open until one full deep-loop run exits 0 |
+| Final gates | Partly met | Before the review fixes: bots suite 2044 passed, 0 failed, typecheck exit 0. After them: the 11 affected test files 356 passed, 0 failed, typecheck exit 0, and the whole bots suite is the coordinator's merge gate on the integration branch, because a whole run here hit a full disk. Deep-loop full run 4140 passed, 11 failed, all load-timing cases in `tests/stress/cli-adapter/`, which this phase does not touch. Each failing file passed on rerun, so criterion 4 stays open until one full deep-loop run exits 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Files beyond the spec's list | `first-run-setup.ts` holds the setup table, so the step is wired there while its logic sits in `setup-steps.ts`. `runner.ts` and `run-context.ts` carry the vault token, the opt-in and the `vibe-metered-key` refusal record. `definition.ts` and the bot template carry the `metered` key, because a bot has no other config to opt in with. `systemd-seams.ts` reads the user manager's environment. The `/bots:schedule` command doc and its mirrors, `schedule-lifecycle.md`, `bot-definition.md`, `USER-GUIDE.md` and `tests/README.md` describe the new flag, key and refusals |
-| What a job's environment is | No code path puts a metered key into a rendered job file today, so a check of the file alone could never fire. The check also reads the systemd user manager's environment (`systemctl --user show-environment`), because every user unit inherits it, and a key in an `environment.d` file is the real trap on a Linux host. On macOS the check reads the job file only, since reading launchd's environment would make the installer suite reach the real scheduler |
+| What a job's environment is | No code path puts a metered key into a rendered job file today, so a check of the file alone could never fire. The check also reads the scheduler's environment: the systemd user manager's (`systemctl --user show-environment`), which every user unit inherits, and on macOS each metered name through `launchctl getenv`. A failed read refuses `scheduler-env-unreadable` |
+| Review fixes | The review of `0ce17cd5f6a` raised F1 to F8. The probe now starts from the scheduled run's environment, not the setup shell's. The metered list gains `ANTHROPIC_AUTH_TOKEN` and `CODEX_API_KEY` as one exported constant. A run-time guard, `metered-key-in-run`, catches a key added after the install. The probe answer is a computed sum, the probe runs read-only, the CLI flag has its own test and the regenerated routing manifests are named in `implementation-summary.md`. D2 says "a metered key in a rendered unit": the run-time guard widens that to the child's environment, in the decision's spirit |
 | The probe's place in the walk | The step is last in the table, after the channels, because it is the only step that spends an executor call. A passed probe is recorded with the kinds it covered, and `--check` reads that record rather than spending a call, so a re-proof happens when the set of kinds changes |
 <!-- /ANCHOR:log -->

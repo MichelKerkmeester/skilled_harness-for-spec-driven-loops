@@ -73,6 +73,17 @@ export const READ_ONLY_UNCONFINED = 'read-only-unconfined';
 /** The refusal of a Vibe run off macOS that would bill a plain Mistral key to the API budget. */
 export const VIBE_METERED_KEY = 'vibe-metered-key';
 
+/** The refusal of a run whose child would start with a metered provider key the bot did not choose. */
+export const METERED_KEY_IN_RUN = 'metered-key-in-run';
+
+/**
+ * Provider credentials that bill an API budget rather than a plan. Claude Code takes
+ * `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, over its OAuth login whenever either is
+ * set, and Codex takes `CODEX_API_KEY` or `OPENAI_API_KEY` over its ChatGPT login. The install
+ * check, the run guard and the login probe all read this one list.
+ */
+export const METERED_KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CODEX_API_KEY', 'MISTRAL_API_KEY', 'OPENAI_API_KEY'] as const;
+
 /** Values shorter than this are too common to be a secret and would refuse ordinary text. */
 export const MIN_SECRET_LENGTH = 8;
 
@@ -897,14 +908,14 @@ function readFailureRows(stateLogPath: string): FailureRow[] {
  */
 export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOutcome> {
   // Refused before any folder is made or child spawned, so a run that would bill the wrong budget costs nothing.
-  const metered = vibeMeteredKeyRefusal({
+  const metered = meteredKeyRefusal({
     kind: input.executor.kind,
     env: input.parentEnv,
     platform: input.platform ?? process.platform,
     metered: input.metered === true,
   });
   if (metered !== null) {
-    return { clean: false, reason: VIBE_METERED_KEY, detail: metered, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
+    return { clean: false, reason: metered.reason, detail: metered.detail, class: 'environment', runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false };
   }
   const lineageDir = LINEAGE_FOLDER_KINDS.has(input.executor.kind as ExecutorKind)
     ? mkdtempSync(join(input.parentEnv.TMPDIR ?? tmpdir(), 'skilled-bot-lineage-'))
@@ -1078,11 +1089,14 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
 // 6. EXECUTOR LOGINS
 // ───────────────────────────────────────────────────────────────────
 
-/** The one word a login probe's answer must hold. A status or auth-check command never stands in for it. */
-export const LOGIN_PROBE_WORD = 'BOTS-LOGIN-OK';
+/**
+ * The fixed prompt a login probe sends: one model round trip that reads and writes nothing. It asks
+ * for a computed answer the prompt does not contain, so a child that echoes the prompt never passes.
+ */
+export const LOGIN_PROBE_PROMPT = 'What is 1234 plus 4321? Reply with the number only. Do not use any tool, and do not read or change any file.';
 
-/** The fixed prompt a login probe sends: one model round trip that reads and writes nothing. */
-export const LOGIN_PROBE_PROMPT = `Reply with exactly one word: ${LOGIN_PROBE_WORD}. Do not use any tool, and do not read or change any file.`;
+/** The only answer that proves a login, compared after spaces, commas and a closing full stop are dropped. */
+export const LOGIN_PROBE_ANSWER = '5555';
 
 /** The longest one login probe may take, so a hung executor holds a setup walk for at most this long per kind. */
 export const LOGIN_PROBE_BOUND_SECONDS = 60;
@@ -1108,19 +1122,41 @@ export interface LoginProbeResult {
 const LOGIN_FAILURE_PATTERN = /not logged in|not authenticated|please run \/login|login required|unauthori[sz]ed|invalid api key|authentication/i;
 
 /**
- * Why a Vibe run off macOS would bill the Mistral API budget, or null when it would not.
+ * The metered provider keys that would reach a child of one kind from an environment.
  *
- * Vibe's sign-in key is read from the macOS keychain, so off macOS only a plain
- * `MISTRAL_API_KEY` can reach the child, and that key bills the API budget rather
- * than the Vibe plan. The run is refused unless the bot opted into metered billing.
+ * Only a key the deep-loop allowlist admits for the kind counts, so a key no child of that kind
+ * can read bills nothing. On macOS Vibe's own sign-in key replaces a plain `MISTRAL_API_KEY`, so
+ * that key counts only off macOS.
  *
- * @returns The refusal detail, or null when the run may go ahead.
+ * @returns The key names, in list order, empty when none would reach the child.
  */
-export function vibeMeteredKeyRefusal(input: { kind: string; env: NodeJS.ProcessEnv; platform: NodeJS.Platform; metered: boolean }): string | null {
-  if (input.kind !== 'cli-mistral-vibe' || input.platform === 'darwin' || input.metered) return null;
-  const key = input.env.MISTRAL_API_KEY;
-  if (key === undefined || key.trim() === '') return null;
-  return 'off macOS this run would bill a plain MISTRAL_API_KEY to the Mistral API budget; set metered: true in the bot definition to choose that';
+export function meteredKeysReaching(kind: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string[] {
+  if (kind === 'native') return [];
+  const admitted = buildExecutorDispatchEnv({ kind } as ExecutorConfig, env, { mistralSignInKey: () => null });
+  return METERED_KEYS.filter((key) => {
+    if (kind === 'cli-mistral-vibe' && key === 'MISTRAL_API_KEY' && platform === 'darwin') return false;
+    const value = admitted[key];
+    return value !== undefined && value.trim() !== '';
+  });
+}
+
+/**
+ * Why a run would bill an API budget the bot did not choose, or null when it would not.
+ *
+ * A child that starts with a metered provider key bills that key's budget rather than the plan,
+ * so the run is refused unless the bot set `metered: true`. Vibe keeps its own refusal name,
+ * because off macOS a plain Mistral key is the only key it can be given.
+ *
+ * @returns The refusal name and the key names it found, never a value, or null when the run may go ahead.
+ */
+export function meteredKeyRefusal(input: { kind: string; env: NodeJS.ProcessEnv; platform: NodeJS.Platform; metered: boolean }): { reason: string; detail: string } | null {
+  if (input.metered) return null;
+  const keys = meteredKeysReaching(input.kind, input.env, input.platform);
+  if (keys.length === 0) return null;
+  return {
+    reason: input.kind === 'cli-mistral-vibe' ? VIBE_METERED_KEY : METERED_KEY_IN_RUN,
+    detail: `the child would start with ${keys.join(', ')}, which bills an API budget; set metered: true in the bot definition to choose that`,
+  };
 }
 
 /**
@@ -1150,7 +1186,7 @@ export function withLoginToken(
 /** The fixed word a failed probe reports, read from how the dispatch ended and what the child printed. */
 function loginFailure(outcome: DispatchOutcome): string {
   if (outcome.reason === 'timeout' || outcome.reason === 'maxDurationReached') return 'timeout';
-  if (outcome.reason === VIBE_METERED_KEY) return VIBE_METERED_KEY;
+  if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) return outcome.reason;
   if (outcome.reason === 'executor-unavailable') return 'executor-unavailable';
   if (LOGIN_FAILURE_PATTERN.test(`${outcome.stdout}\n${outcome.stderr}`)) return 'not logged in';
   if (outcome.clean) return 'no answer word';
@@ -1161,8 +1197,8 @@ function loginFailure(outcome: DispatchOutcome): string {
  * Prove one executor login with one real model round trip.
  *
  * The fixed prompt goes through the same dispatch a bot run uses, with the same
- * environment filter, and the probe passes only when the answer holds the fixed
- * word. A login or status command is never asked, because one can pass while a
+ * environment filter, and the probe passes only when the answer is the fixed
+ * computed number. A login or status command is never asked, because one can pass while a
  * prompt fails. The child's output stays in a private folder that is removed
  * before this returns, and the result names a fixed word, never the output, so
  * no credential the child echoed reaches a record or a log.
@@ -1205,7 +1241,7 @@ export async function probeExecutorLogin(input: {
       ...(input.guard !== undefined ? { guard: input.guard } : {}),
     });
     const answer = outcome.clean ? finalAnswerText(input.executor.kind, outcome.stdout) : null;
-    const ok = answer !== null && answer.includes(LOGIN_PROBE_WORD);
+    const ok = answer !== null && answer.replace(/[\s,]/g, '').replace(/\.$/, '') === LOGIN_PROBE_ANSWER;
     return { kind: input.executor.kind, ok, detail: ok ? 'ok' : loginFailure(outcome), elapsedMs: outcome.elapsedMs };
   } finally {
     rmSync(scratch, { recursive: true, force: true });

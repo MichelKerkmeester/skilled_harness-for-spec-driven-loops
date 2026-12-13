@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-002"
       parent_session_id: null
-    completion_pct: 100
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 002-headless-executor-logins
 **Level:** 2
-**Status:** Complete
+**Status:** In Review
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,8 +51,8 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a fake claude and an empty HOME, When the probe runs with and without the token, Then it passes and fails respectively | Observed: `tests/executor-login.vitest.ts` 11 passed, 0 failed. The fake claude passes with `CLAUDE_CODE_OAUTH_TOKEN` and fails `not logged in` without it, HOME an empty folder | Met | - |
-| AC-002 | REQ-002 | Given a job env with ANTHROPIC_API_KEY, When it installs without --metered, Then the install is refused and no unit file exists | Observed: `tests/installer.vitest.ts -t metered` 3 passed: the refusal leaves no file in the agents folder, no scheduler call and no install record, and `--metered` installs. The systemd case refuses with no unit and no job document | Met | - |
+| AC-001 | REQ-001 | Given a fake claude and an empty HOME, When the probe runs with and without the token, Then it passes and fails respectively | Observed: `tests/executor-login.vitest.ts` 18 passed, 0 failed, after the review fixes. The fake claude passes with `CLAUDE_CODE_OAUTH_TOKEN` and fails `not logged in` without it, HOME an empty folder | Met | - |
+| AC-002 | REQ-002 | Given a job env with ANTHROPIC_API_KEY, When it installs without --metered, Then the install is refused and no unit file exists | Observed: `tests/installer.vitest.ts -t "metered provider key"` 6 passed: the refusal for each of the five metered names leaves no file in the agents folder, no scheduler call and no install record, `--metered` installs, and an unreadable scheduler environment refuses `scheduler-env-unreadable`. `tests/systemd-backend.vitest.ts` 15 passed: the systemd case refuses with no unit and no job document | Met | - |
 | AC-003 | REQ-003 | Given a linux platform stub and a plain Mistral key, When a Vibe bot dispatches, Then it is refused unless the bot opts in | Observed: in `tests/executor-login.vitest.ts`, platform `linux` with a plain key returns `vibe-metered-key` with no dispatch, and `metered: true` dispatches. Against the base tree the same refusal case fails, the run dispatching clean | Met | - |
 | AC-004 | REQ-004 | Given a fake that passes its status check but fails a prompt, When the probe runs, Then it fails | Observed: the status-only case passes its `auth status` check (exit 0, `Logged in`) and the probe still fails `not logged in` | Met | - |
 | AC-005 | REQ-005 | Given the amended SKILL.md files, When grepped, Then each names both paths | Observed: `rg setup-token` on cli-claude-code prints 5 lines, `rg -i 'shared host'` on cli-codex prints 1 | Met | - |
@@ -83,5 +83,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** Yes
 
-Every row is Met, each by a command run in worktree `698-r022-002` on 2026-12-13.
+Every row is Met, each by a command run in worktree `698-r022-002` on 2026-12-13. The packet itself stays In Review, as in spec.md and goal.md, until goal criterion 4 holds: one full deep-loop suite run with 0 failed.
 <!-- /ANCHOR:closure -->
