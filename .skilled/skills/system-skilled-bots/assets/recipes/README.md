@@ -5,7 +5,7 @@ trigger_phrases:
   - "recipe gallery"
   - "bot recipes"
   - "bots create --recipe"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -71,7 +71,7 @@ A script can make the same copy without the command:
 node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs commit-reviewer . --param bot_id=review-bot
 ```
 
-It prints one `WROTE:` line for the file it wrote and one `COMMAND:` line for each operator command, and it refuses a bot that already exists. It also refuses a value that holds anything but letters, digits, space and `. _ / * , @ + -`, and a `bots` path that passes through a symbolic link. `/doctor:bots` then checks the new file.
+It prints one `WROTE:` line for the file it wrote, then the lines of `bot-check.cjs --bot <id>` on that file, then one `COMMAND:` line for each operator command once that check passes. When the check fails, it prints `INFO: kept: <path>` with how to fix the file or remove it, prints no commands and exits 1. It refuses a bot that already exists. It also refuses a value that holds anything but letters, digits, space and `. _ / * , @ + -`, and a `bots` path that passes through a symbolic link. `/doctor:bots` then checks the new file.
 
 ---
 

@@ -82,7 +82,10 @@ Built in worktree `722-r020-009`, fast-forwarded to `14e1815945d`. The baseline 
 | `parseDefinition` returns the first refusal of `collectDefinition` | One check list with two stopping rules, so the risk that the two parses drift is gone by construction, and a test still asserts the equality on every parse fixture |
 | `runtime-undeclared` is raised by the posture check on the parsed definition, not as a parse refusal | A parse refusal would make every bot without a runtime block unreadable to `bots status`, the list and first-run setup. The bot was already refused at posture, and only the reason misled, which is what the research names. The AC test parses the file and runs posture on it |
 | `--bot` keeps the config and identity findings | The bot cannot install or run without them, so a scoped pass must not hide them |
-| A scoped run leaves out workflow files and queue folders | They are not one bot's findings |
+| A clash between two bots is recorded under both | A duplicate id or alias, or an alias equal to another bot's id, used to land on whichever folder sorted second, so a scoped run of the other bot and a recipe fill passed |
+| A scoped run keeps the workflow findings of steps that name its bot, and leaves out the queue folders | An edit to a bot's precheck can break a workflow step; the queue folders are no bot's findings |
+| A failed post-write check keeps the file and says so | The author sees the path and how to fix or remove it, and a rerun's `bot-exists` says the same |
+| The near-key hint skips candidates whose length differs past the hint distance and stops after three unknown keys | The runtime parse runs the whole check list, so a file of many long unknown keys must parse as fast as before |
 | `--bot` is matched against the folder names read, never joined into a path | A value such as `../x` cannot reach outside `bots/`, and it exits 2 as `bot-missing` |
 | Instantiation prints the operator commands only after a passing check | An install command for a bot the checker refuses would only fail later |
 | The create mode keeps its tools | The goal's D2: the scoped check in instantiation closes the loop without Bash |
@@ -97,6 +100,8 @@ Built in worktree `722-r020-009`, fast-forwarded to `14e1815945d`. The baseline 
 |-------|--------|
 | Baseline on `14e1815945d`, 17 affected files (apps, bot-check, bot-identity, definition, executor-login, first-run-setup, orphan-recovery, postcheck, posture, recipe-gate, routine, run-logic-review, secrets, until-continue, workflow, installer, command-assets) | 17 files, 571 passed, 0 failed |
 | Same 17 files after the change | 17 files, 585 passed, 0 failed, +14 tests |
+| Same 17 files after the review fixes | 17 files, 591 passed, 0 failed, +6 over the first build |
+| Parse timing, 2000 unknown keys of 500 characters, and 2000 near misspellings, base `14e1815945d` against the fixed head (5-run mean) | 39.1 ms against 42.4 ms, and 29.6 ms against 29.6 ms |
 | `tests/bot-check.vitest.ts -t 'every refusal'` / `-t 'json'` | 1 and 3 passed, 0 failed |
 | `tests/recipe-gate.vitest.ts -t 'instantiate'` | 2 passed, 0 failed |
 | `tests/definition.vitest.ts -t 'runtime-undeclared'` / `-t 'collect'` / `-t 'near key'` | 2, 4 and 1 passed, 0 failed |
@@ -113,10 +118,24 @@ Built in worktree `722-r020-009`, fast-forwarded to `14e1815945d`. The baseline 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Posture reasons in the guides** - `USER-GUIDE.md` and `INSTALL-GUIDE.md` list the posture refusals and the hard invariant ids without `runtime-undeclared`. They sit outside this phase's file list and are left for a docs pass.
+1. **Guides brought in scope by the review** - `USER-GUIDE.md` (two instantiation samples and the posture reason list), `INSTALL-GUIDE.md` (the hard ids) and `assets/recipes/README.md` now show the check lines, the kept-file line and `runtime-undeclared`.
 2. **A parse refusal still hides the later checks** - when a file does not parse, the checker prints every parse refusal but runs no posture, schedule or skills check, because those need a definition.
 3. **One recipe test changed meaning** - filling `ci-queue-worker` with `queue_name=ci, extra` now exits 1 with `trigger-name-invalid`, because the instantiation check refuses the queue name the runtime would refuse. The test still proves the comma stays inside one scalar.
-4. **Seams for the merge** - `definition.ts` gains `collectDefinition`, `readDefinitionCollecting`, `Refusal`, `DefinitionCheck` and `BotDefinition.runtimeUndeclared?: true`; `validatePosture` takes `runtimeUndeclared` in its `Pick`. `runCheck` returns `findings` beside `lines` and takes a `bot` option. `recipe-instantiate.cjs` changed only its fill path in `main` and a new `checkWritten`; no recipe, no `command-metadata.json` and no skill loader file was touched.
+4. **Seams for the merge** - `definition.ts` gains `collectDefinition`, `readDefinitionCollecting`, `Refusal`, `DefinitionCheck` and `BotDefinition.runtimeUndeclared?: true`; `validatePosture` takes `runtimeUndeclared` in its `Pick`. `runCheck` returns `findings` beside `lines` and takes a `bot` option; a finding's internal scope may be a list of bot paths. `recipe-instantiate.cjs` changed only its fill path in `main` and a new `checkWritten`; no recipe, no `command-metadata.json` and no skill loader file was touched.
 5. **Likely conflicts** - `runtime/lib/definition.ts` with any sibling that adds a frontmatter key or changes `parseDefinition` (it was rewritten as the collecting core). `bot-check.cjs` with the skill-reference phase if it changes the skills block, which this phase left as it was. `recipe-gate.vitest.ts` with the advisor routing and recipes phase if it adds recipe fills that expect exit 0 in a checkout without an identity.
+
+
+### Review fixes
+
+| Finding | Fix |
+|---------|-----|
+| R-01 | A duplicate id, a duplicate alias and an alias equal to another bot's id are recorded under both bots. Tests run `--bot` on each side and a recipe fill whose id an existing bot uses as its alias, each exiting 1 |
+| R-02 | A usage error under `--json` prints one document with a `usage` finding, exit 2 |
+| R-03 | A scoped run keeps the lines of workflow files whose steps name the bot, and a step finding only for that step's bot |
+| R-04 | REQ-004 and AC-004 now say posture refuses an omitted runtime block, and why the parse still reads it |
+| R-05 | The near-key hint is length-filtered and capped at three keys; timing matches the base |
+| R-06 | The guides and the recipes README show the new output and list `runtime-undeclared` |
+| R-07 | `INFO: kept:` names the kept file and how to fix or remove it, and `bot-exists` gives the same advice |
+| R-08 | A seeded fast-check property (2000 runs) checks the runtime parse equals the first collected refusal over generated valid and broken definitions |
 
 <!-- /ANCHOR:limitations -->

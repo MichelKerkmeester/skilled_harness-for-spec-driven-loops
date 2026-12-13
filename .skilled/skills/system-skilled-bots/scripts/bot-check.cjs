@@ -26,8 +26,9 @@
 // Output: one `PASS|FAIL|WARN|INFO: <id>: <message>` line per finding, or
 // with --json one JSON document holding the same findings. `--bot <id>`
 // keeps the findings of bots/<id>/BOT.md and the repository checks it
-// depends on (config and identity), and leaves out every other bot, the
-// workflow files and the queue folders. Exit 0 when every hard invariant
+// depends on (config and identity), any clash it shares with another bot and
+// the workflow findings of steps that name it, and leaves out every other
+// bot and the queue folders. Exit 0 when every hard invariant
 // passes, 1 on any failure, 2 when the target or the named bot is missing or
 // the audit cannot finish. `--strict` turns advisory findings from WARN
 // into FAIL; it never changes a hard failure.
@@ -174,8 +175,9 @@ async function runCheck(checkoutRoot, options = {}) {
   const strict = options.strict === true;
   const env = options.env ?? process.env;
   const scopedBot = options.bot ?? null;
-  // Every finding carries what it is about: null for the repository, the bot's shown path, or a workflow or
-  // queue mark. A scoped run keeps the repository and its own bot only.
+  // Every finding carries what it is about: null for the repository, the shown path of each bot it
+  // concerns, or a workflow or queue mark. A clash between two bots names both, so a scoped run of
+  // either side sees it. A scoped run keeps the repository and the findings that name its bot.
   const findings = [];
   let scope = null;
   // A message can quote file text, so a control character becomes a space and every finding stays one line.
@@ -188,7 +190,8 @@ async function runCheck(checkoutRoot, options = {}) {
   let scopedShown = null;
   const finish = (exitCode) => {
     const kept = findings
-      .filter((finding) => scopedBot === null || finding.scope === null || finding.scope === scopedShown)
+      .filter((finding) => scopedBot === null || finding.scope === null || finding.scope === scopedShown
+        || (Array.isArray(finding.scope) && finding.scope.includes(scopedShown)))
       .map(({ status, id, message }) => ({ status, id, message }));
     const failed = kept.some((finding) => finding.status === 'FAIL');
     return {
@@ -215,19 +218,29 @@ async function runCheck(checkoutRoot, options = {}) {
   // Every bot that parses, by id, so a workflow step is checked against the BOT.md it names.
   const knownBots = new Map();
   // Workflow files sit beside the bot folders and are checked after every bot, so a step sees every bot.
+  // A parsed workflow's lines name every bot its steps name, and a step finding names that step's bot,
+  // so a scoped run shows what an edit to its bot's precheck breaks.
+  const botShown = (id) => relative(root, join(botsDir, id, DEFINITION_FILE));
   const auditWorkflows = () => {
-    scope = 'workflow';
     for (const name of runtime.workflow.listWorkflowFiles(botsDir)) {
       const path = join(botsDir, name);
       const shown = relative(root, path);
+      scope = 'workflow';
       const parsed = runtime.workflow.readWorkflow(path);
       if (!parsed.ok) {
         fail(`workflow.${parsed.reason}`, describe(shown, parsed));
         continue;
       }
+      const named = parsed.value.steps.map((step) => botShown(step.bot));
+      scope = named;
       pass('workflow', `${shown} parses as ${parsed.value.id} with ${parsed.value.steps.length} step(s)`);
       const findings = runtime.workflow.checkWorkflowSteps(parsed.value, knownBots);
-      for (const finding of findings) fail(`workflow.${finding.reason}`, `${shown}: ${finding.detail}`);
+      for (const finding of findings) {
+        const step = parsed.value.steps.find((candidate) => candidate.id === finding.step);
+        scope = step === undefined ? named : [botShown(step.bot)];
+        fail(`workflow.${finding.reason}`, `${shown}: ${finding.detail}`);
+      }
+      scope = named;
       if (findings.length === 0) pass('workflow-steps', `${shown}: every step names a parsed bot and the precheck it declares`);
       // The drain starts a chain run when the first step completes and follows it under the step cap.
       const steps = parsed.value.steps;
@@ -327,7 +340,9 @@ async function runCheck(checkoutRoot, options = {}) {
     if (!knownBots.has(bot.id)) knownBots.set(bot.id, { precheck: bot.precheck });
 
     if (seen.has(bot.id)) {
+      scope = [shown, seen.get(bot.id)];
       fail('duplicate-id', `${shown} reuses id ${bot.id} from ${seen.get(bot.id)}`);
+      scope = shown;
     } else {
       seen.set(bot.id, shown);
     }
@@ -458,8 +473,10 @@ async function runCheck(checkoutRoot, options = {}) {
     if (alias === id) {
       fail('alias-id-clash', `${shown}: alias ${alias} is the bot's own id`);
     } else if (seen.has(alias) || runtime.label.RESERVED_BOT_IDS.includes(alias)) {
+      if (seen.has(alias)) scope = [shown, seen.get(alias)];
       fail('alias-id-clash', `${shown}: alias ${alias} is the id of another bot`);
     } else if (aliasOwners.has(alias)) {
+      scope = [shown, aliasOwners.get(alias)];
       fail('duplicate-alias', `${shown} reuses alias ${alias} from ${aliasOwners.get(alias)}`);
     } else {
       aliasOwners.set(alias, shown);
@@ -467,10 +484,8 @@ async function runCheck(checkoutRoot, options = {}) {
     }
   }
 
-  if (scopedBot === null) {
-    auditWorkflows();
-    auditQueue();
-  }
+  auditWorkflows();
+  if (scopedBot === null) auditQueue();
 
   return finish();
 }
@@ -527,7 +542,13 @@ function parseArgs(argv) {
 async function main(argv) {
   const options = parseArgs(argv);
   if (options.error !== undefined) {
-    console.log(`FAIL: ${USAGE} (${options.error})`);
+    const message = `${USAGE} (${options.error})`;
+    // A caller that asked for JSON reads a usage refusal as a document too.
+    if (argv.includes('--json')) {
+      console.log(JSON.stringify({ checkoutRoot: null, bot: null, exitCode: 2, failed: 1, findings: [{ status: 'FAIL', id: 'usage', message }] }, null, 2));
+    } else {
+      console.log(`FAIL: ${message}`);
+    }
     return 2;
   }
   let result;

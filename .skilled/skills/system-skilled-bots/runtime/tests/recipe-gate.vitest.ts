@@ -99,6 +99,24 @@ describe('WF-13 every shipped recipe passes the checker', () => {
     expect(result.lines[0]).toMatch(/^WROTE: /);
     expect(result.lines).toContainEqual(expect.stringMatching(/^FAIL: identity-missing: /));
     expect(result.lines.some((line) => line.startsWith('COMMAND: '))).toBe(false);
+    expect(result.lines.at(-1)).toMatch(/^INFO: kept: .*review-bot\/BOT\.md was written and kept; fix it and rerun .* --bot review-bot, or remove /);
+
+    const again = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(again.status).toBe(2);
+    expect(again.stdout).toMatch(/FAIL: commit-reviewer: bot-exists: .*is already there; fix it and rerun .* --bot review-bot, or remove /);
+  }, 120_000);
+
+  it('instantiate: fails a fill whose id an existing bot already uses as its alias', () => {
+    const checkout = identifiedCheckout();
+    const first = run('commit-reviewer', checkout, '--param', 'bot_id=old-bot');
+    expect(first.status).toBe(0);
+    const old = join(checkout, 'bots', 'old-bot', 'BOT.md');
+    writeFileSync(old, readFileSync(old, 'utf8').replace('id: old-bot', 'id: old-bot\nalias: review-bot'));
+
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(1);
+    expect(result.lines).toContainEqual(expect.stringMatching(/^FAIL: alias-id-clash: bots\/old-bot\/BOT\.md: alias review-bot is the id of another bot$/));
+    expect(result.lines.some((line) => line.startsWith('COMMAND: '))).toBe(false);
   }, 120_000);
 
   it('refuses to fill a recipe when a required value is missing', () => {

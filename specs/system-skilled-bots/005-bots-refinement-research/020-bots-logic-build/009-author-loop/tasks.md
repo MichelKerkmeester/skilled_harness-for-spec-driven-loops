@@ -47,7 +47,7 @@ A fixture with three defects is the yardstick for the whole phase.
 - [x] T003 Add the collecting parse from the same check list (`$L/definition.ts`). Verify: `npx vitest run --no-coverage tests/definition.vitest.ts -t 'collect'` prints 0 failed with the first collected refusal equal to the runtime's. Evidence: 4 passed, 0 failed.
 - [x] T004 Add --bot and --json to the checker (`$K/scripts/bot-check.cjs`). Verify: `npx vitest run --no-coverage tests/bot-check.vitest.ts -t 'every refusal|json'` prints 0 failed. Evidence: 1 and 3 passed, 0 failed.
 - [x] T005 Run the scoped check from recipe instantiation (`$K/scripts/recipe-instantiate.cjs`). Verify: `npx vitest run --no-coverage tests/recipe-gate.vitest.ts -t 'instantiate'` prints 0 failed. Evidence: 2 passed, 0 failed.
-- [x] T006 Name an absent runtime block runtime-undeclared and hint near top-level keys (`$L/definition.ts`). Verify: `npx vitest run --no-coverage tests/definition.vitest.ts -t 'runtime-undeclared|near key'` prints 0 failed. Evidence: 2 and 1 passed, 0 failed. The refusal is raised by the posture check, see implementation-summary.md.
+- [x] T006 Name an absent runtime block runtime-undeclared and hint near top-level keys (`$L/definition.ts`). Verify: `npx vitest run --no-coverage tests/definition.vitest.ts -t 'runtime-undeclared|near key'` prints 0 failed. Evidence: 2 and 1 passed, 0 failed. The refusal is a posture finding, as REQ-004 now says.
 - [x] T007 Pass --bot and --json through /doctor:bots (`.skilled/commands/doctor/bots.md`). Verify: `npx vitest run --no-coverage tests/command-assets.vitest.ts` prints 0 failed. Evidence: 10 passed, 0 failed.
 <!-- /ANCHOR:phase-2 -->
 

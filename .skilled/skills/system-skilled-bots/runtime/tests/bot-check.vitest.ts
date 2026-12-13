@@ -325,6 +325,54 @@ describe('the author loop', () => {
     expect(document.findings.some((finding) => finding.message.includes('three-defects'))).toBe(false);
   });
 
+  /** The clean checkout plus a second bot, aaa-new, whose BOT.md carries the given extra line. */
+  function clashRepo(extra: string, nightlyExtra?: string): string {
+    const repo = copyFixture('clean');
+    const clean = join(repo, 'bots', 'nightly-digest', 'BOT.md');
+    const text = readFileSync(clean, 'utf8');
+    mkdirSync(join(repo, 'bots', 'aaa-new'));
+    writeFileSync(join(repo, 'bots', 'aaa-new', 'BOT.md'), text.replace('id: nightly-digest', `id: aaa-new\n${extra}`));
+    if (nightlyExtra !== undefined) writeFileSync(clean, text.replace('id: nightly-digest', `id: nightly-digest\n${nightlyExtra}`));
+    return repo;
+  }
+
+  it('scope: reports a shared alias under both bots, whichever folder sorts first', () => {
+    const repo = clashRepo('alias: shared-alias', 'alias: shared-alias');
+    for (const bot of ['aaa-new', 'nightly-digest']) {
+      const result = run(repo, '--bot', bot);
+      expect(result.status, bot).toBe(1);
+      expect(result.lines, bot).toContainEqual(expect.stringMatching(/^FAIL: duplicate-alias: /));
+    }
+  });
+
+  it('scope: reports an alias equal to another bot id under both bots', () => {
+    const repo = clashRepo('alias: nightly-digest');
+    for (const bot of ['aaa-new', 'nightly-digest']) {
+      const result = run(repo, '--bot', bot);
+      expect(result.status, bot).toBe(1);
+      expect(result.lines, bot).toContainEqual(expect.stringMatching(/^FAIL: alias-id-clash: bots\/aaa-new\/BOT\.md: alias nightly-digest is the id of another bot$/));
+    }
+  });
+
+  it('scope: keeps a workflow step finding for the bot the step names, and not for the other step bots', () => {
+    const repo = copyFixture('workflow-step-precheck-mismatch');
+    const review = run(repo, '--bot', 'review');
+    expect(review.status).toBe(1);
+    expect(review.lines).toContainEqual(expect.stringMatching(/^FAIL: workflow\.step-precheck-mismatch: /));
+    const triage = run(repo, '--bot', 'triage');
+    expect(triage.status).toBe(0);
+    expect(triage.lines).toContainEqual(expect.stringMatching(/^PASS: workflow: bots\/review-chain\.workflow\.yaml parses/));
+  });
+
+  it('json: prints a usage refusal as one document too', () => {
+    const repo = copyFixture('clean');
+    for (const args of [['--json'], [repo, '--json', '--bogus'], [repo, '--json', '--bot']]) {
+      const result = spawnSync(process.execPath, [CHECKER, ...args], { env: isolatedEnv(), encoding: 'utf8' });
+      expect(result.status, args.join(' ')).toBe(2);
+      expect(JSON.parse(result.stdout), args.join(' ')).toMatchObject({ exitCode: 2, failed: 1, findings: [{ status: 'FAIL', id: 'usage' }] });
+    }
+  });
+
   it('json: exits 2 naming a bot that has no folder, and refuses --bot with no id', () => {
     const { status, document } = runJson(twoBotRepo(), '--bot', 'absent');
     expect(status).toBe(2);

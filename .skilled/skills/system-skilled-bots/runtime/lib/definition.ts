@@ -181,6 +181,9 @@ export const SPECS_DIR = 'specs';
 /** The farthest a misspelt key may be from an allowed one and still be named as the likely meaning. */
 const NEAR_KEY_DISTANCE = 2;
 
+/** The unknown top-level keys of one file that get a near-key hint; the rest are named bare, so a file of many unknown keys parses as fast as before. */
+const NEAR_KEY_HINTS_MAX = 3;
+
 const QUEUE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const DOC_VERSION_PATTERN = /^\d+\.\d+\.\d+\.\d+$/;
 const EVENT_TYPE_MAX_LENGTH = 128;
@@ -221,6 +224,8 @@ const FRONTMATTER_KEYS = new Set([
   // included. It describes the file, not the bot, so it is checked and dropped.
   'version',
 ]);
+
+const FRONTMATTER_KEY_LIST: readonly string[] = [...FRONTMATTER_KEYS];
 
 const TRIGGER_KEYS: Record<TriggerKind, readonly string[]> = {
   cron: ['kind', 'expression'],
@@ -333,7 +338,9 @@ function editDistance(a: string, b: string): number {
 
 /** The one allowed key nearest a misspelt one within the hint distance, or null when none is or two tie. */
 function nearestKey(key: string, allowed: readonly string[]): string | null {
+  // A length gap past the hint distance cannot close, so those candidates skip the quadratic distance.
   const ranked = allowed
+    .filter((candidate) => Math.abs(candidate.length - key.length) <= NEAR_KEY_DISTANCE)
     .map((candidate) => ({ candidate, distance: editDistance(key, candidate) }))
     .filter((entry) => entry.distance <= NEAR_KEY_DISTANCE)
     .sort((a, b) => a.distance - b.distance);
@@ -499,9 +506,11 @@ export function collectDefinition(text: string): DefinitionCheck {
     return null;
   };
 
+  let hinted = 0;
   for (const key of Object.keys(raw)) {
     if (FRONTMATTER_KEYS.has(key)) continue;
-    const near = nearestKey(key, [...FRONTMATTER_KEYS]);
+    const near = hinted < NEAR_KEY_HINTS_MAX ? nearestKey(key, FRONTMATTER_KEY_LIST) : null;
+    hinted += 1;
     refuse('unknown-key', near === null ? key : `${key}; did you mean ${near}?`);
   }
 

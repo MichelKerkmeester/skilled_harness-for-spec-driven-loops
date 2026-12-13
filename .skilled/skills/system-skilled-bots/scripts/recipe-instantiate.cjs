@@ -17,7 +17,8 @@
 //
 // Output on a fill: `WROTE: <path>`, then the definition checker's lines for
 // that one bot, then one `COMMAND: <command>` line per operator command once
-// the check passes. On the gate: one `PASS: <recipe-name>` or
+// the check passes. When the check fails, an `INFO: kept:` line names the
+// file, which stays on disk, and how to fix or remove it. On the gate: one `PASS: <recipe-name>` or
 // `FAIL: <recipe-name>: <reason>: <detail>` line per recipe. Exit 0 on
 // success, 1 when a recipe fails the gate or the written bot fails its
 // check, 2 on a refusal, a usage error or a check that could not finish.
@@ -408,7 +409,10 @@ function main(argv) {
     }
     if (stats.isSymbolicLink()) return refuseLine(recipeName, { reason: 'bot-path-outside', detail: step });
   }
-  if (existsSync(target)) return refuseLine(recipeName, { reason: 'bot-exists', detail: target });
+  if (existsSync(target)) {
+    // A fill whose check failed keeps its file, so a rerun lands here and says what to do with it.
+    return refuseLine(recipeName, { reason: 'bot-exists', detail: `${target} is already there; ${keptAdvice(checkoutRoot, filled.value.botId)}` });
+  }
 
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, filled.value.text, { flag: 'wx' });
@@ -416,9 +420,18 @@ function main(argv) {
   // The author sees what the checker says of this file now, not at the first install or fire.
   const check = checkWritten(checkoutRoot, filled.value.botId);
   for (const line of check.lines) console.log(line);
-  if (check.exitCode !== 0) return check.exitCode;
+  if (check.exitCode !== 0) {
+    console.log(`INFO: kept: ${target} was written and kept; ${keptAdvice(checkoutRoot, filled.value.botId)}`);
+    return check.exitCode;
+  }
   for (const command of filled.value.commands) console.log(`COMMAND: ${command}`);
   return 0;
+}
+
+/** What to do with a bot file a fill left behind: fix and recheck it, or remove its folder to fill again. */
+function keptAdvice(checkoutRoot, botId) {
+  const root = resolve(checkoutRoot);
+  return `fix it and rerun node ${CHECKER} ${root} --bot ${botId}, or remove ${join(root, 'bots', botId)} to fill the recipe again`;
 }
 
 /**

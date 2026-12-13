@@ -87,7 +87,7 @@ Measured on `5bd376a5991`, 2026-12-12, from the checkout root. The usage line an
 - Add a collecting parse that returns every refusal in a definition with its key, keeping the first-refusal API for the runtime.
 - Add `--bot <id>` and `--json` to `bot-check.cjs`, and pass both through `/doctor:bots`.
 - Run the scoped check from recipe-instantiate.cjs after it writes, and print its result under WROTE.
-- Name an absent runtime block `runtime-undeclared` instead of `executor-kind-native`.
+- Name an absent runtime block `runtime-undeclared` instead of `executor-kind-native`, as a posture finding: a parse refusal would make the bot unreadable to status, the bot list and first-run setup.
 - Suggest a near key for any unknown top-level key, reusing 003's did-you-mean helper.
 
 ### Out of Scope
@@ -123,7 +123,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-004 | A definition with no runtime block is refused as `runtime-undeclared`. | `npx vitest run --no-coverage tests/definition.vitest.ts -t 'runtime-undeclared'` prints 0 failed |
+| REQ-004 | A definition with no runtime block, when it is checked or run, is refused by the posture check as `runtime-undeclared`. The parse still reads it, so status, the bot list and first-run setup can show the bot. | `npx vitest run --no-coverage tests/definition.vitest.ts -t 'runtime-undeclared'` prints 0 failed |
 | REQ-005 | `/doctor:bots` documents and passes --bot and --json. | `npx vitest run --no-coverage tests/command-assets.vitest.ts` prints 0 failed |
 
 The build checks these against `acceptance-criteria.md`, which the loop treats as this phase's evidence bar.

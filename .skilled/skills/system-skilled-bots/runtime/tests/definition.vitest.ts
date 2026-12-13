@@ -11,6 +11,7 @@
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { executorConfigSchema } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
@@ -172,6 +173,44 @@ describe('the collecting parse', () => {
       else expect(checked.refusals[0], name).toEqual(parsed);
     }
     expect(readDefinitionCollecting(join(FIXTURES, 'absent.md')).refusals).toEqual([{ ok: false, reason: 'definition-missing', detail: 'ENOENT' }]);
+  });
+
+  it('collect: agrees with the runtime parse on generated definitions, valid and broken', () => {
+    // Each key takes a valid value, a wrong one or is left out, so a later check often meets a field an earlier one refused.
+    const field = (key: string, good: string[], bad: string[]) =>
+      fc.option(fc.constantFrom(...good.map((value) => `${key}: ${value}`), ...bad.map((value) => `${key}: ${value}`)), { nil: null });
+    const lines = fc.tuple(
+      field('id', ['b', 'nightly-digest'], ['""', 'Bad_ID', '7']),
+      field('alias', ['ada'], ['"A B"', '[x]']),
+      field('trigger', ['{kind: manual}', '{kind: cron, expression: "0 9 * * *"}', '{kind: queue, name: ci}'], ['{kind: webhook}', '{kind: cron}', 'nope']),
+      field('routine', ['{what: x, starts: [{kind: manual}], does: act}', '{what: x, starts: [{kind: manual}], does: tell}'], ['{what: x, starts: [], does: act}', '7']),
+      field('runtime', ['{kind: cli-codex}', '{kind: cli-pi}', '{kind: native}'], ['{kind: cli-codex, modle: x}', '{}', 'cli-codex']),
+      field('budget', ['{maxIterations: 4}'], ['{maxIterations: 0}', '{steps: 1}', '[]']),
+      field('delivery', ['local-only', '{targets: [desktop]}'], ['{to: [x]}', '{targets: [1]}', '7']),
+      field('enabled', ['true', 'false'], ['"no"']),
+      field('cursor', ['true', 'false'], ['1']),
+      field('isolation', ['shared', 'worktree'], ['sometimes']),
+      field('secrets', ['github-token'], ['"Bad Name"', '""']),
+      field('stall_minutes', ['5'], ['0', '"x"']),
+      field('spec_folder', ['specs/a/001-b'], ['/abs', '../up']),
+      field('skills', ['[system-skilled-bots]'], ['[1]', 'x']),
+      field('deliver', ['pull-request'], ['push']),
+      field('base', ['main'], ['-main']),
+      field('isolaton', ['shared'], []),
+      fc.constantFrom('body', ''),
+    );
+    fc.assert(
+      fc.property(lines, (generated) => {
+        const body = generated[generated.length - 1] as string;
+        const frontmatter = (generated.slice(0, -1) as (string | null)[]).filter((line): line is string => line !== null);
+        const text = ['---', ...frontmatter, '---', body, ''].join('\n');
+        const parsed = parseDefinition(text);
+        const checked = collectDefinition(text);
+        if (parsed.ok) expect(checked).toEqual({ definition: parsed.value, refusals: [] });
+        else expect(checked.refusals[0]).toEqual(parsed);
+      }),
+      { seed: 42, numRuns: 2_000 },
+    );
   });
 
   it('collect: stops at once when the frontmatter does not read, and skips a check whose field was refused', () => {

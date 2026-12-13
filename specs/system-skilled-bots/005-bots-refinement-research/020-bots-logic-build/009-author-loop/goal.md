@@ -73,6 +73,7 @@ and findings belong here.
 | Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
 | Baseline | Done | 17 affected files on `14e1815945d`: 571 passed, 0 failed; `npm run typecheck` exit 0 |
 | Built | Done | 17 affected files: 585 passed, 0 failed (+14); typecheck exit 0 |
+| Review fixes | Done | One P1 and seven P2 closed; 17 affected files: 591 passed, 0 failed; typecheck exit 0 |
 
 ### Deviations and findings
 
