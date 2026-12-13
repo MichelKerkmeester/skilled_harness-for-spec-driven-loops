@@ -179,4 +179,35 @@ Not checked: the whole bots suite (the machine is loaded, and the brief limits t
 
 Review status: REQUESTED_CHANGES
 
-COUNTS p0=0 p1=1
+Second re-check counts: p0=0, p1=1.
+
+## Third re-check
+
+I re-read `git diff 68ee4d8ed4a..eb95e55fb55`. All probes used fakes, throwaway stand-in shell scripts under `--live` (temp scripts, not vendor binaries) and loopback servers. Temp folders lived only under my own scratchpad subfolder and were removed after the run.
+
+### Status
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F12 | fixed | **The four probes from the second re-check** now each give exit 5, `started-unknown`, `sent: true`, with the id kept:<br>- a claude session printed, then exit 1: `session_EXIT1` and its url<br>- a claude session printed, then SIGSEGV: `session_SEGV1` and its url<br>- a codex task URL printed, then exit 1: `task_e_EXIT1` and its url<br>- HTTP 500, 502, 503 and 504 naming a session: `session_GW1` and its url<br><br>**The three exceptions** stay exit 3, `unavailable`, `sent: true`:<br>- HTTP 400, 401, 403, 404 and 429 with no session<br>- a claude `ok: false` line, both with exit 1 and with exit 0<br>- a Codex exit 2 with only a usage error on stderr<br><br>**Edge cases:**<br>- A Codex exit 2 that printed a URL is exit 5, keeping `task_e_EXIT2`. A 4xx (409) whose body names a session is exit 5, keeping the id. Both match the rule that a printed id overrides any exit or status.<br>- A 5xx with no session and a SIGTERM death with no URL are exit 5.<br>- The fake's organization-policy refusal (exit 1, stderr only) is now exit 5. This is the noise the ruling accepted: the operator's live run (OA6) records the real Claude pre-flight outputs, and 008 can narrow from there. |
+| F13 | fixed (read, no path to trigger) | `main` creates `progress = { sent: false }` (`cloud-spike.cjs:504`).<br>- The claude and codex adapters set `progress.sent = true` on the line just before `runCommand` (`:391`, `:406`).<br>- The routine adapter sets it just before `fetch` (`:446`), after the header check, so a refused token never sets it.<br>- The catch-all reads it (`:527-528`): `started-unknown` with `sent: true` once set, and `unavailable` with `sent: false` otherwise.<br><br>I found no throwing path to exercise it, the same as before. |
+| F14 | fixed | Each of these is exit 3, `unavailable`, `sent: false`:<br>- **Token with a bad character** (control character, space, non-ASCII or newline): refused before fetch, with 0 connections and 0 requests at the server.<br>- **Unbuildable request** (credentials in the URL): fetch's own `TypeError`, with 0 connections and 0 requests.<br>- **Blocked ports 1 and 6000:** "bad port".<br>- **Connect refused** on a closed loopback port: `ECONNREFUSED`.<br>- **TLS handshake against a plain HTTP server:** the server saw 1 TCP connection and 0 HTTP requests.<br><br>DNS failure was read, not probed. `ENOTFOUND` and `EAI_AGAIN` are in `PRE_SEND_CODES` (`:79`), but triggering them would need a lookup outside loopback.<br><br>Still classed as sent, which is correct:<br>- A plain HTTP server that read the request and then closed the socket: 1 request seen, exit 5.<br>- A TLS peer that reset during the handshake: exit 5, `sent: true`. That is the safe direction. |
+| F9 | closed | The integration branch's `f920120ea87` amends `008-vendor-sandbox-delegate/spec.md`. Its scope and REQ-002 target `codex exec --cloud` with a validated `--env=<id>`, and it adds a scope line that reads the harness by `sent` and `state`. The same commit amends the parent `spec.md`: OA3 now notes that `setup-token` cannot start cloud sessions and cites the docs section, and OA6 records which Codex surface was used and whether `--cloud=<task>` is accepted. Checked with `git show f920120ea87:<path>`. |
+
+### Residual notes (not findings)
+
+- `TLS_CODE` (`:81`) matches `ERR_SSL_*`, `ERR_TLS_*` and any code containing `CERT`. A verification code without `CERT`, such as `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, falls through to `started-unknown` with `sent: true`. That is the safe direction, only noisy.
+- An `ERR_SSL_*` raised after the request was written would be classed as before-send. I have no realistic case for it, because certificate and handshake failures happen before the client writes the request, so this is not reported as a finding.
+
+### Checks run
+
+- `(cd runtime && npx vitest run --no-coverage tests/cloud-spike.vitest.ts tests/bot-check.vitest.ts)`: 2 files passed, 122 tests passed (122), exit 0. Of those, 36 cases are in `cloud-spike.vitest.ts`. Load average was near 12.
+- `npm run typecheck` in the runtime: exit 0.
+- Bypass and label grep over the added lines of the three cloud-spike code files: no match.
+- About 35 probes, from a scratchpad script, covering everything in the table above.
+
+Not checked: the whole bots suite (it is outside this brief and the machine is loaded), real vendor CLIs and their real exit codes (no live run, by design), and DNS failure (read only).
+
+Review status: APPROVED
+
+COUNTS p0=0 p1=0
