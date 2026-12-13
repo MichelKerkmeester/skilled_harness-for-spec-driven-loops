@@ -1,6 +1,6 @@
 ---
 title: "Decision Record: Verify Integrity"
-description: "The operator approval this phase rests on and the four rule choices the work packages left open."
+description: "The operator approval this phase rests on, its four rule choices and the detector placement decision."
 trigger_phrases:
   - "verify integrity decisions"
   - "013-verify-integrity operator decisions"
@@ -9,15 +9,19 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity"
-    last_updated_at: "2026-12-12T00:00:00Z"
-    last_updated_by: "vibe-worker"
-    recent_action: "Recorded the operator approval and the four rule decisions"
-    next_safe_action: "Build WP1 in tasks.md"
-    blockers: []
+    last_updated_at: "2026-12-13T01:17:05Z"
+    last_updated_by: "codex"
+    recent_action: "Closed the phase with every gate passing"
+    next_safe_action: "None. The phase is complete."
+    blockers:
+      - "Strict validation requires generated metadata refresh outside the listed file scope."
+      - "A modified playbook file outside the packet remains in the worktree, origin UNKNOWN."
     key_files:
       - "spec.md"
       - "acceptance-criteria.md"
-    completion_pct: 0
+      - "tasks.md"
+      - "implementation-summary.md"
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -41,7 +45,7 @@ _memory:
 <!-- ANCHOR:rule-decisions -->
 ## Rule Decisions
 
-These are the choices `spec.md` records under `## Rule Decisions`. Each one is fixed here because a refusal message names its ADR id.
+These are the rule decisions for this build. The refusal messages name the ADR id where a decision affects a refusal.
 
 | ADR | Status | Decision | Why | Carried by |
 |-----|--------|----------|-----|------------|
@@ -49,6 +53,7 @@ These are the choices `spec.md` records under `## Rule Decisions`. Each one is f
 | ADR-013-003 | Accepted | The baseline runs in `next` for the first ready mutating unit, and `record --run` captures it lazily when no baseline row exists | A command that runs after a writer touched the tree proves nothing, so the capture has to happen before dispatch. The lazy path keeps a hand-run record from skipping the guard. | REQ-004, T014, T017 |
 | ADR-013-004 | Accepted | The failure cap counts `failed` rows for one unit, defaults to 3, and is read before the `blocked` check | A failed row still accepts records, so the cap has to report a stop that refuses writes. `repaired` rows are not failures. | REQ-005, T019 |
 | ADR-013-005 | Accepted | A protected path resolves from the project root | That is the directory `record --run` runs the verify in, so one path names one file in both places. | REQ-001, T005 |
+| ADR-013-006 | Accepted | Keep `verifyAlwaysSucceeds` in `loop.cjs` and test it in `loop.test.cjs`. The plan named `loop-verify-command.cjs` and a separate test file. | The helper is small and the runner uses it at the contract-check and repaired-row validation sites. A separate module and test file would add a surface no requirement needs. | T009, T010, CHK-011, CHK-013, CHK-020, CHK-FIX-004, CHK-051, implementation-summary.md |
 <!-- /ANCHOR:rule-decisions -->
 
 ---

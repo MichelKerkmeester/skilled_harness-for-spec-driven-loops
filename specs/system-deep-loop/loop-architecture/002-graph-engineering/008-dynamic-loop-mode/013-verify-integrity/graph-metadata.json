@@ -39,16 +39,28 @@
       "plan"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "decision-record.md",
-      ".skilled/commands/deep/loop.md",
+      "implementation-summary.md",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
-      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md"
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+      ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+      ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+      ".skilled/skills/system-deep-loop/deep-loop/README.md",
+      ".skilled/commands/deep/loop.md",
+      ".skilled/commands/deep/assets/deep-loop.yaml",
+      ".skilled/commands/deep/assets/deep-loop-presentation.txt",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verified-record-guard.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/protected-files.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/check-command.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/record-command.md",
+      ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md"
     ],
     "entities": [
       {
@@ -82,15 +94,93 @@
         "source": "derived"
       },
       {
-        "name": "loop.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": ".skilled/commands/deep/loop.md",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
         "name": "loop.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "loop.test.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "loop-contract.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop.md",
+        "kind": "doc",
+        "path": ".skilled/commands/deep/loop.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-loop.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "deep-loop-presentation.txt",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/deep-loop-presentation.txt",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "verified-record-guard.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verified-record-guard.md",
+        "source": "derived"
+      },
+      {
+        "name": "protected-files.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/protected-files.md",
+        "source": "derived"
+      },
+      {
+        "name": "check-command.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/check-command.md",
+        "source": "derived"
+      },
+      {
+        "name": "record-command.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/record-command.md",
+        "source": "derived"
+      },
+      {
+        "name": "status-command.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md",
         "source": "derived"
       },
       {
@@ -116,89 +206,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Contract",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`contractDigests` hashes `goal.md` and `loop.md` only [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387-391], so a self-improvement loop can edit the scorer its verify runs and no row records it",
     "created_at": "2026-12-12T21:31:07Z",
-    "last_save_at": "2026-12-12T21:34:55.829Z",
+    "last_save_at": "2026-12-13T01:19:59.452Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,15 +218,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "decision-record.md"
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d58eca9e1c5b433d34169acc3a93d05ef656003df928e936fb967261a3966b63",
+    "source_fingerprint": "sha256:cc3b6c6225de6c866183139623215ffe1c04859051bb81efe8f5f83a93baae77",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "977992e03e1aa584626e74fcc1bb123b807a987fa7096113f3f16672c1f26b02",
+      "spec.md": "a437015da70809e491ae1372f3c8ddc0828f623c8a0708b9ccb59ddea49e1f82",
       "plan.md": "cd8d673141ec827fcb834f89081d23d5bb806cff0f2ed5bc5927ff3aa872c615",
-      "tasks.md": "f79495db69bd030add8741363ecb4b2076b55bbf0985a6b082293cfb019d3e71",
-      "decision-record.md": "9eb846f90f2463c8c0eda830f2fc8876fe4bf276ecc679b9b28cf0a717a1c11f"
+      "tasks.md": "4e8884c7a535debfab0e860e7e82121d1e27b7cc9feb11a129ca7b22513dbc58",
+      "decision-record.md": "d25db9d05ac1c9ef60ca5436563cdbc413d143a57fc982f7948a808fa0bb50ef",
+      "implementation-summary.md": "77d35aaf9e7440cfa10a13576c24d2c720295bcdac352208f7a2c0b5f707a8e2"
     },
     "last_active_at": null
   }
