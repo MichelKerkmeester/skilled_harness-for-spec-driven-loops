@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding"
-    last_updated_at: "2026-12-13T08:51:03Z"
+    last_updated_at: "2026-12-13T08:57:33Z"
     last_updated_by: "generate-context"
-    recent_action: "Round 2 review fix: subfolder files and non-folder tokens no longer block the bind"
-    next_safe_action: "Commit, then merge to main and tick T009"
+    recent_action: "Merged to main and verified there, T009 ticked, packet closed"
+    next_safe_action: "None, packet complete"
     packet_purpose: "Purpose: The turn that opens the gate binds itself only to a folder it names alone and that already exists."
     blockers: []
     key_files:
@@ -19,17 +19,17 @@ _memory:
       - ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs"
       - ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md"
     session_dedup:
-      fingerprint: "sha256:6c989e0c457801a2e23d80666b8c0c1eb646b51e2b5e44a3d55c0f31adb73133"
+      fingerprint: "sha256:6a54fba5e2fa67e30d8af7e2b8ef9a6dfb1f493dae9cdc98eb59ffd6cb0cdafd"
       session_id: "scaffold-003-quoted-path-self-binding"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "4be10227-6279-47eb-ac53-8332091624a6"
-      workspace: "/Users/michelkerkmeester/worktrees/public/696-answer-binding-provenance"
-      savedAt: "2026-12-13T08:51:03Z"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-13T08:57:33Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -115,6 +115,7 @@ The binding was traced to the round 3 reviewer notification by matching the gate
 | Folder-named-three-ways test, `.opencode/` strip or last-segment filter removed alone | FAIL each time |
 | Core suite, after the round 2 fix | 166 tests, 163 pass, 0 fail, 3 skipped, exit 0 |
 | Other runtimes' spec-gate tests, OpenCode plugin | 88 of 88, 14 of 14 |
+| Main after merge `09bf1c78696` | Core 166 tests, 163 pass, 0 fail, 3 skipped; other spec-gate tests 102 of 102 |
 <!-- /ANCHOR:verification -->
 
 ---
