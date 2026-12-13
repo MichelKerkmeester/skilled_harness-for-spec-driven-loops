@@ -298,11 +298,12 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     file: false,
   }),
   // A prompt is an Adaptive Card whose buttons post back to the webhook, and an answered card is replaced in place.
+  // A typed number answers the card too, for a client that shows only the card's numbered fallback text.
   teams: Object.freeze({
     sendText: true,
     receiveText: true,
     buttons: true,
-    numberedReply: false,
+    numberedReply: true,
     groupKnown: true,
     edit: true,
     react: false,

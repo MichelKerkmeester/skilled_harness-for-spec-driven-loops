@@ -54,7 +54,7 @@ _memory:
 
 `teams` joins the one channel-name list at tier b, the signed-webhook tier, so it may answer, start and chat. It declares text, buttons, edit and group facts, and refuses a reaction or a file before any I/O. Its descriptor cuts at 4,000 code points and spaces posts to one conversation half a second apart, which keeps Teams' 60 posts in 30 seconds.
 
-The new `lib/channel-teams.ts` binds `127.0.0.1:8790` and answers `POST /api/messages` only. A body over 256 KiB answers 413. The Bot Framework token is checked before the body is parsed: RS256 only, the signature against the key its `kid` names, then the issuer `https://api.botframework.com`, the audience (the app id) and the lifetime with five minutes of skew. A missing, malformed or forged token answers 401 with an empty body. After the parse the activity's `serviceUrl` must equal the token's claim, a key endorsed for named channels must name `msteams`, and an activity from another tenant is dropped. The signing keys come from the OpenID metadata document, are kept in `channels/teams-keys.json`, are fetched again only for an unknown key id or a set older than a day, and never more than once a minute. A failed fetch keeps the cached keys.
+The new `lib/channel-teams.ts` binds `127.0.0.1:8790` and answers `POST /api/messages` only. A body over 256 KiB answers 413. The Bot Framework token is checked before the body is parsed: RS256 only, the signature against the key its `kid` names, then the issuer `https://api.botframework.com`, the audience (the app id) and the lifetime with five minutes of skew. A missing, malformed or forged token answers 401 with an empty body. After the parse the activity's `serviceUrl` must equal the token's claim and be https to a Microsoft Bot Connector or Teams host, a key endorsed for named channels must name `msteams`, and an activity from another tenant or from no tenant is dropped. A body past 256 KiB is not read further and its connection is closed. The app id and the tenant id are kept in memory until the vault changes. The signing keys come from the OpenID metadata document, read only from https on `login.botframework.com` with no redirect followed, are kept in `channels/teams-keys.json`, are fetched again only for an unknown key id or a set older than a day, and never more than once a minute. A failed fetch keeps the cached keys.
 
 A message activity then runs the same pipeline WhatsApp uses: seen record, link or pairing code, `answerFromChat` with the roster and per-item lock, then the start gate `mayStartFromChat(..., CHANNEL_DESCRIPTORS[CHANNEL], 'start')` before the one `enqueueFromCheckout`. A card press arrives as a message whose `value.skilledAction` carries `approval-v1:<item>:<n>`, and an unlinked sender's press is dropped in silence. Every validated message records the conversation's service address under `channels/teams-conversations/`. A send reads that reference, takes an app token from `<login>/<tenant>/oauth2/v2.0/token` (cached until five minutes before expiry), waits its pacing turn, then posts with a 30 s timeout. A buttons intent puts an Adaptive Card with one `Action.Submit` per choice on the last part, and an edit `PUT`s a card with the answer line and no buttons. The per-part cursor is honoured, and failures follow the shared classifier: a pre-connect code before any part landed is `channel-offline`, a 429 or 412 backs off with `Retry-After`, and a timeout, 5xx or unreadable 2xx is uncertain and never repeated.
 
@@ -98,7 +98,7 @@ The worktree was fast-forwarded to `8a897d1341d`, and the 19 targeted files and 
 | 502 and 504 stay uncertain, though Microsoft suggests retrying them | The queue is at-most-once. A repeated post after a gateway error could post a prompt twice. 429 and 412 are refusals, so they back off |
 | Half a second per conversation | Teams documents 7 a second and 60 in 30 seconds per conversation, and the pacer has one interval, so the tighter window decides |
 | Port 8790 | The coordinator assigned one port per webhook listener: WhatsApp 8787, SMS 8788, web push 8789, Teams 8790 |
-| A card prompt answers by its buttons only | The approval path takes typed numbers only for a text-form prompt on a buttons channel. The card's fallback text numbers the choices for a client that cannot draw it |
+| A typed number answers a card prompt too | Teams declares numbered replies, and the approval path lets a typed reply answer a buttons prompt on a channel that declares them. The card's fallback text numbers the choices, so a client that cannot draw the card still has a working answer. Teams is the only channel that declares both, so no other channel's behaviour changed |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -118,6 +118,7 @@ The worktree was fast-forwarded to `8a897d1341d`, and the 19 targeted files and 
 | Comment hygiene and the secret-literal pattern on the diff, new files included | no match, exit 1 |
 | Whole suite | Not run here. The builder brief keeps it for the coordinator's merge gate |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED |
+| Review fixes, F1 to F8 | Batch A 740 passed, exit 0. Batch B 285 passed (+9 Teams cases), exit 0. `npm run typecheck` exit 0. Each new test fails when its check is removed (see the fix addendum in `tasks.md`) |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -132,7 +133,7 @@ The worktree was fast-forwarded to `8a897d1341d`, and the 19 targeted files and 
 
 ### Seams for the merge
 
-- **Degradation ladder.** Owns a numbered fallback for a card a client cannot draw. Today a card prompt is answered by buttons only.
+- **Degradation ladder.** A typed number already answers a Teams card prompt, because Teams declares numbered replies. The ladder only needs to keep that row.
 - **Shared lists.** `channel.ts` (name list, capability row, descriptor), `channel-setup.ts` (imports, `createProbe`, `channelSteps`, `removalLines`), `bots.cjs` (`LISTEN_TRANSPORTS`, usage line), `delivery.ts` (`CHANNEL_ACKNOWLEDGES`), `installer.ts` (`RESERVED_INTAKE_PORTS`), `plist-render.ts` (port constants), `channel-support.ts` and `channel-conformance.vitest.ts` (matrix rows, counts 35/22/13), `channel.vitest.ts` (list string, tier map, edit row), `cli-setup.vitest.ts` and `first-run-setup.vitest.ts` (channel count), `event-intake.vitest.ts` (reserved ports), the section numbers of `messaging-channels.md`, the step counts in `INSTALL-GUIDE.md` and `assets/channels/README.md`. Siblings 007 Discord, 013 Matrix, 015 web push and 017 SMS touch the same rows.
 - **Install guide counts.** The guide now says fifteen steps. The runtime also has an `executor-login` step the guide's table never listed.
 <!-- /ANCHOR:limitations -->

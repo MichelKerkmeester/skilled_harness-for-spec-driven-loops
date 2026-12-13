@@ -35,7 +35,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,7 +45,8 @@
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
       "runtime/lib/README.md",
-      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      "review/review.md"
     ],
     "entities": [
       {
@@ -100,6 +101,12 @@
         "name": "messaging-channels.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -185,17 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "There is no Teams channel",
     "created_at": "2026-12-12T19:17:07Z",
-    "last_save_at": "2026-12-13T02:45:32.831Z",
+    "last_save_at": "2026-12-13T03:17:02.867Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e7f28a18f2c4679129d2ca11625568290c30bf20f106093c5154bb2d3cd36d00",
+    "source_fingerprint": "sha256:dc0ec3079c2c719db19bb3cc105c4b36ed0e6ed757e4ab4ebd91d8cf568b4fe7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "19cade81f73440728af8312787c9c800c4d3b61144091234913a13498526c280",
+      "spec.md": "945a9efbd14412d17bbe09168c5592a34f5fa0f6417badbdb1375dc2a0d5edfc",
       "plan.md": "d72a3da63c2c60d51d2af2423b43faf235c5265fd20a13f92c45409e4dc6cffe",
-      "tasks.md": "6653e988e0464daadab3a68dadcb74b9b7aa16aef6a88fd4edefe3ade5dac4d9",
-      "implementation-summary.md": "690f0e880ccc58da71a980c1640dd5a3a505ce1965c99cb96ee4a0acd4643e01"
+      "tasks.md": "1c7c9e8ec45656567ef658bce15daa4f69ec1622b5d7847354fa6a54b479e2c0",
+      "implementation-summary.md": "1de000e147c5f322d94987990728dadf3fc1f0af7ccdbb13c1192a0b38609a34"
     },
     "last_active_at": null
   }

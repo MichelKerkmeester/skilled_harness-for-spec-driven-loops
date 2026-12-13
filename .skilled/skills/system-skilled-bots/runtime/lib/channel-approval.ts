@@ -620,9 +620,15 @@ function answerRefusal(input: ChatAnswerInput, itemId: string | null): ChannelRe
   return replyOutcome(verbRefusedReply({ channel: input.channel, verb: 'answer' }), itemId, 'channel-verb-refused');
 }
 
-/** Whether a prompt on this channel went out in the text form, the only form a typed reply answers. A buttons channel draws buttons except for a prompt whose drawn label is over the channel's cap. */
+/**
+ * Whether a typed reply may answer a prompt on this channel. A text-form prompt
+ * always takes one, and a buttons channel draws buttons except for a prompt
+ * whose drawn label is over the channel's cap. A channel that declares
+ * numbered replies takes a typed number for a buttons prompt too, because its
+ * prompt shows the numbers beside the buttons.
+ */
 function takesTypedReply(channel: ChannelName, choices: readonly string[]): boolean {
-  if (CAPABILITY_MATRIX[channel].buttons !== true) return true;
+  if (CAPABILITY_MATRIX[channel].buttons !== true || CAPABILITY_MATRIX[channel].numberedReply === true) return true;
   const cap = BUTTON_LABEL_MAX[channel] ?? Infinity;
   return drawnButtonLabels(choices).some((label) => [...label].length > cap);
 }

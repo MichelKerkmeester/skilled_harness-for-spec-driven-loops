@@ -35,7 +35,7 @@ contextType: "general"
 
 - [x] T001 Record the baseline in `goal.md` before the first code change: the runtime suite's pass count and the commit it ran on (`goal.md`). Verify: `rg -n 'baseline' goal.md` prints the `npx vitest run --no-coverage` pass count and the HEAD hash, recorded as `BASE`. Evidence: `BASE` is `8a897d1341d`. The builder brief forbids the whole suite in a build worktree, so the baseline is the 19 targeted files, 732 passed, exit 0, recorded in `goal.md` section 4.
 - [x] T002 Re-run the Measured Behavior commands in `spec.md` from `$R` and note any line drift (`spec.md`, `goal.md`). Verify: `rg -n 'measured' goal.md` prints the re-run date and either `no drift` or the new line numbers. Evidence: re-run 2026-12-13, no drift, recorded in `goal.md` section 4.
-- [x] T003 Build a local key set, a fake key endpoint and a token signer for the tests (`$T/channel-teams.vitest.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t signer` exits 0. Evidence: `-t signer` 1 passed, exit 0. Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:297`.
+- [x] T003 Build a local key set, a fake key endpoint and a token signer for the tests (`$T/channel-teams.vitest.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t signer` exits 0. Evidence: `-t signer` 1 passed, exit 0. Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:318`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -44,9 +44,9 @@ contextType: "general"
 ## Phase 2: Implementation
 
 - [x] T004 Add `teams` at tier b (`$L/channel.ts`). Verify: `npx vitest run --no-coverage tests/channel.vitest.ts -t "one list"` exits 0 with teams listed. Evidence: `-t "one list"` 3 passed, exit 0, the list ending `'ntfy', 'teams'`; `-t tier` 4 passed with `teams: 'b'`.
-- [x] T005 Write the token validator with the key cache (`$L/channel-teams.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t forged` exits 0. Evidence: `-t forged` 2 passed, exit 0. Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:303` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:332`.
-- [x] T006 Write the loopback webhook (`$L/channel-teams.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t loopback` exits 0. Evidence: `-t loopback` 1 passed, exit 0. Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:372`.
-- [x] T007 Write proactive send, update and Adaptive Card prompts (`$L/channel-teams.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t card` exits 0. Evidence: `-t card` 2 passed, exit 0. Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:456` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:495`.
+- [x] T005 Write the token validator with the key cache (`$L/channel-teams.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t forged` exits 0. Evidence: `-t forged` 2 passed, exit 0. Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:345` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:374`.
+- [x] T006 Write the loopback webhook (`$L/channel-teams.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t loopback` exits 0. Evidence: `-t loopback` 1 passed, exit 0. Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:414`.
+- [x] T007 Write proactive send, update and Adaptive Card prompts (`$L/channel-teams.ts`). Verify: `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t card` exits 0. Evidence: `-t card` 2 passed, exit 0. Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:517` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:568`.
 - [x] T008 Add setup and the webhook job (`$B`, `$L/channel-setup.ts`, `$L/installer.ts`). Verify: `npx vitest run --no-coverage tests/cli-channel-setup.vitest.ts -t teams` exits 0. Evidence: `-t teams` 1 passed, 12 skipped, exit 0. Test: `.skilled/skills/system-skilled-bots/runtime/tests/cli-channel-setup.vitest.ts:577`.
 <!-- /ANCHOR:phase-2 -->
 
@@ -57,7 +57,7 @@ contextType: "general"
 
 - [x] T009 Run the conformance suite with Teams (`$T/channel-conformance.vitest.ts`). Verify: `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0. Evidence: 61 passed, exit 0, with three declared and two undeclared Teams cases.
 - [x] T010 Update the channel reference for this phase (`$D`). Verify: `rg -n 'Teams' $D` prints at least one line. Evidence: `rg -n 'Teams' $D` prints 8 lines, section 9 among them.
-- [x] T011 Run the whole runtime suite and the type check (`$R`). Verify: `npx vitest run --no-coverage` exits 0 with a pass count at least the baseline plus the new tests, and `npm run typecheck` exits 0. Evidence: deviation. The builder brief keeps the whole suite for the coordinator's merge gate. The 19 baseline files pass 740 (732 plus 8), and `channel-teams` with 7 importing files passes 276, both exit 0. `npm run typecheck` exit 0.
+- [x] T011 Run the whole runtime suite and the type check (`$R`). Verify: `npx vitest run --no-coverage` exits 0 with a pass count at least the baseline plus the new tests, and `npm run typecheck` exits 0. Evidence: deviation. The builder brief keeps the whole suite for the coordinator's merge gate. The 19 baseline files pass 740 (732 plus 8), and `channel-teams` with 7 importing files passes 285 after the review fixes, both exit 0. `npm run typecheck` exit 0.
 - [x] T012 Check comment hygiene on the phase diff (`$L`, `$T`, `$B`). Verify: `git diff -U0 "$BASE" | rg -n '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Evidence: no match, exit 1, on the tracked diff and on the three new files.
 <!-- /ANCHOR:phase-3 -->
 
@@ -116,7 +116,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-010 [P0] The type check passes. Verify: `npm run typecheck` exits 0 in `$R`. Evidence: exit 0 on the final state.
 - [x] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff -U0 "$BASE" | rg -n '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Evidence: no match, exit 1.
-- [x] CHK-012 [P1] Every new failure path returns one of the transport's typed send errors and has a test. Verify: code review of the diff names no new error path without a test. Evidence: the new failure kinds `teams-conversation-unknown`, `teams-token-refused`, `rate-limited`, `server-error`, `unreadable-response`, `transport-error` and `channel-offline` each have a case at `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:644` and `:662`. `teams-token-unavailable` and `edit-target-missing` follow the existing kinds' paths and have no case of their own.
+- [x] CHK-012 [P1] Every new failure path returns one of the transport's typed send errors and has a test. Verify: code review of the diff names no new error path without a test. Evidence: the new failure kinds `teams-conversation-unknown`, `teams-token-refused`, `rate-limited`, `server-error`, `unreadable-response`, `transport-error` and `channel-offline` each have a case at `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:717` and `:735`, and `teams-service-url-refused` at `:857`. `teams-token-unavailable` and `edit-target-missing` follow the existing kinds' paths and have no case of their own.
 - [x] CHK-013 [P1] The channel contract still holds for every transport. Verify: `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0. Evidence: 61 passed, exit 0.
 <!-- /ANCHOR:code-quality -->
 
@@ -135,7 +135,18 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-N/A: this phase adds a channel and fixes no reported defect.
+The independent review (`review/review.md`) found no P0 or P1 and eight P2 items, all closed in one follow-up change:
+
+- F1: a reply goes only to https on Microsoft's Bot Connector and Teams hosts, checked on the inbound activity and again on the send. Plain http to 127.0.0.1 passes only behind a test-only option the CLI never sets. Test at `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:334` and `:857`.
+- F2: the key set is read only from https on `login.botframework.com`, and no key read or send follows a redirect. Test at `:878`.
+- F3: a running listener keeps the app id and the tenant id in memory and reads them again only when the vault's index changes. Test at `:896`: 20 unauthenticated calls cost 2 reads, and a vault change costs 2 more.
+- F4: an activity that names no tenant is dropped like one from another tenant. Test at `:808`.
+- F5: new cases for the endorsement check (`:787`), the tenant check (`:808`), HS256 algorithm confusion (`:324`) and a 50-activity burst (`:831`).
+- F6: a body past 256 KiB is no longer read, the 413 closes the connection, and the server cuts slow headers at 10 s and slow requests at 30 s. Test at `:414`, with an endless body.
+- F7: Teams declares numbered replies, so a typed number answers a card prompt through the same roster and lock. Test at `:556`.
+- F8: `spec.md` status set to Complete.
+
+Each new test was checked by removing its check and rerunning it: the endorsement, tenant (both the missing-tenant and the whole check), algorithm, service host, key host, secret cache, body cut, typed number and shared key fetch removals each fail their test (exit 1). Removing only the seen-record check does not fail the burst test, because the stored-message and reply-queue keys also stop a repeat, so the burst test guards the shared key fetch instead.
 <!-- /ANCHOR:fix-completeness -->
 
 ---

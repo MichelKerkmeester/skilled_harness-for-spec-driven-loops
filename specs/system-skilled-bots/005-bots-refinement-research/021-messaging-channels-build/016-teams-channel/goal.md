@@ -75,6 +75,7 @@ and findings belong here.
 | Measured behavior | Done | measured: re-run 2026-12-13 on `BASE`, no drift. Both Teams searches exit 1, `WHATSAPP_LOCAL_URL` still at `plist-render.ts:49` |
 | Build | Done | `channel-teams.ts`, `teams` at tier b in the one list, setup steps, the CLI listen row, the reserved port 8790, the step sheet and the reference section |
 | Final gates | Done | Batch A, the 19 baseline files: 740 passed (+8), exit 0. Batch B, `channel-teams` (12 new) plus 7 files that import the changed modules: 276 passed, exit 0. `npm run typecheck` exit 0 |
+| Review fixes | Done | Review clean at p0=0 p1=0. The eight P2 items are closed (see `tasks.md` fix addendum). Batch A 740 passed, exit 0. Batch B 285 passed (+9 Teams cases), exit 0. `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 
@@ -83,5 +84,5 @@ and findings belong here.
 | Whole suite | The third completion criterion names the whole suite. The builder brief keeps it for the coordinator's merge gate, so it waits for that merge |
 | Listen port | The coordinator assigned the webhook listeners one port each, so Teams binds `127.0.0.1:8790` and the installer reserves it against intake jobs |
 | `systemd-render.ts` | Named in the spec's file list but unchanged: the `listen:<channel>` job is rendered from the channel list with no per-channel code |
-| Typed numbered replies | A card prompt is answered by its buttons. A typed number answers only a text-form prompt, the rule every buttons channel follows. The card's fallback text numbers the choices. The degradation ladder will own a numbered fallback for a card a client cannot draw |
+| Typed numbered replies | After review, Teams declares numbered replies, so a typed number answers a card prompt as well as a press does. The shared rule now lets a typed reply answer a buttons prompt on a channel that declares numbered replies, and Teams is the only channel that declares both |
 <!-- /ANCHOR:log -->

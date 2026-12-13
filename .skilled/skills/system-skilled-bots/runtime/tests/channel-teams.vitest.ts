@@ -9,21 +9,24 @@
 // a real credential. A parked run on the stub executor gives a card a prompt
 // to answer.
 
-import { createSign, generateKeyPairSync } from 'node:crypto';
+import { createHmac, createSign, generateKeyPairSync } from 'node:crypto';
 import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
+import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { writePromptEntry } from '../lib/channel-approval.js';
 import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, listQueueEntries, replyKey } from '../lib/channel-queue.js';
+import { listInbox, queueFolders } from '../lib/request-queue.js';
 import {
   BOT_FRAMEWORK_ISSUER,
   BOT_UNKNOWN_REPLY,
   checkBotToken,
   createTeamsTransport,
+  serviceUrlAllowed,
   readTeamsConversation,
   recordTeamsConversation,
   TEAMS_CARD_ACTION_FIELD,
@@ -34,6 +37,7 @@ import { readSeenRecord, REPLIES, RUN_RECEIPT_REPLY } from '../lib/channel.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
+import { channelFolder, writeStateFile } from '../lib/state-root.js';
 import { temporaryStateRoot } from './channel-support.js';
 import { botWorld, IDENTITY, waitFor, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
@@ -46,6 +50,20 @@ import type { ChannelSendError, ChannelSendResult, SendCursor } from '../lib/cha
 import type { BotWorld } from './runner-support.js';
 
 const openServers: Server[] = [];
+
+/** Every vault name the transport resolves, so a test counts the reads a flood of strangers' calls makes. */
+const { resolvedNames } = vi.hoisted(() => ({ resolvedNames: [] as string[] }));
+
+vi.mock('../lib/secrets.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../lib/secrets.js')>();
+  return {
+    ...real,
+    resolveSecret: (...args: Parameters<typeof real.resolveSecret>) => {
+      resolvedNames.push(args[2]);
+      return real.resolveSecret(...args);
+    },
+  };
+});
 
 afterEach(async () => {
   await Promise.all(openServers.splice(0).map((server) => new Promise<void>((resolve) => {
@@ -109,9 +127,9 @@ function claimsFor(serviceUrl: string, at = Date.now()): Record<string, unknown>
 }
 
 /** One published key as the key set lists it. */
-function jwkOf(kid: string, pair: { publicKey: KeyObject }): Record<string, unknown> {
+function jwkOf(kid: string, pair: { publicKey: KeyObject }, endorsements: readonly string[] = ['msteams']): Record<string, unknown> {
   const jwk = pair.publicKey.export({ format: 'jwk' });
-  return { kty: 'RSA', use: 'sig', kid, n: jwk.n, e: jwk.e, endorsements: ['msteams'] };
+  return { kty: 'RSA', use: 'sig', kid, n: jwk.n, e: jwk.e, endorsements: [...endorsements] };
 }
 
 /** Start one loopback server and hand back its base URL. */
@@ -136,7 +154,7 @@ interface KeyServer {
   keyReads: number;
 }
 
-async function keyServer(): Promise<KeyServer> {
+async function keyServer(jwksUri?: string): Promise<KeyServer> {
   const state: KeyServer = { metadataUrl: '', keys: [jwkOf('kid-published', PUBLISHED)], down: false, keyReads: 0 };
   const base = await serve((request, _body, response) => {
     if (state.down) {
@@ -146,7 +164,7 @@ async function keyServer(): Promise<KeyServer> {
     }
     response.writeHead(200, { 'content-type': 'application/json' });
     if (request.url === '/openid') {
-      response.end(JSON.stringify({ issuer: BOT_FRAMEWORK_ISSUER, jwks_uri: `${base}/keys` }));
+      response.end(JSON.stringify({ issuer: BOT_FRAMEWORK_ISSUER, jwks_uri: jwksUri ?? `${base}/keys` }));
       return;
     }
     state.keyReads += 1;
@@ -221,6 +239,8 @@ function teamsTransport(world: TeamsWorld, keys: KeyServer, extra: Partial<Teams
     listenPort: 0,
     sleep: async () => {},
     log: () => {},
+    // The fakes listen on plain http to 127.0.0.1, which only this test seam lets the transport take.
+    testLoopback: true,
     ...extra,
   });
 }
@@ -235,17 +255,18 @@ async function listening(transport: TeamsTransport): Promise<{ url: string; port
 }
 
 /** One Teams message activity from the linked person, a typed line or a card press. */
-function activity(serviceUrl: string, id: string, fields: { text?: string; press?: string; conversation?: string; from?: string; conversationType?: string } = {}): Record<string, unknown> {
+function activity(serviceUrl: string, id: string, fields: { text?: string; press?: string; conversation?: string; from?: string; conversationType?: string; tenant?: string | null; channelId?: string } = {}): Record<string, unknown> {
+  const tenant = fields.tenant === undefined ? TENANT_ID : fields.tenant;
   return {
     type: 'message',
     id,
     timestamp: '2026-12-13T10:00:00.000Z',
-    channelId: 'msteams',
+    channelId: fields.channelId ?? 'msteams',
     serviceUrl,
     from: { id: fields.from ?? SENDER, name: 'Ada' },
-    conversation: { id: fields.conversation ?? CHAT, conversationType: fields.conversationType ?? 'personal', tenantId: TENANT_ID },
+    conversation: { id: fields.conversation ?? CHAT, conversationType: fields.conversationType ?? 'personal', ...(tenant === null ? {} : { tenantId: tenant }) },
     recipient: { id: `28:${APP_ID}`, name: 'skilled' },
-    channelData: { tenant: { id: TENANT_ID } },
+    ...(tenant === null ? {} : { channelData: { tenant: { id: tenant } } }),
     ...(fields.press === undefined ? { text: fields.text ?? '' } : { value: { [TEAMS_CARD_ACTION_FIELD]: fields.press } }),
   };
 }
@@ -298,6 +319,27 @@ describe('the Teams token check', () => {
     const key: TeamsSigningKey = { kid: 'kid-published', key: PUBLISHED.publicKey, endorsements: ['msteams'] };
     const checked = await checkBotToken(`Bearer ${signToken(claimsFor('https://smba.example.test/'))}`, { appId: APP_ID, findKey: async (kid) => (kid === key.kid ? key : null), now: new Date() });
     expect(checked).toMatchObject({ ok: true, endorsements: ['msteams'], claims: { aud: APP_ID, serviceUrl: 'https://smba.example.test/' } });
+  });
+
+  it('refuses an HS256 token keyed with the public key, the algorithm confusion forgery', async () => {
+    const key: TeamsSigningKey = { kid: 'kid-published', key: PUBLISHED.publicKey, endorsements: null };
+    const head = segment({ alg: 'HS256', typ: 'JWT', kid: 'kid-published' });
+    const body = segment(claimsFor('https://smba.trafficmanager.net/teams/'));
+    const pem = PUBLISHED.publicKey.export({ type: 'spki', format: 'pem' });
+    const mac = createHmac('sha256', pem).update(`${head}.${body}`).digest('base64url');
+    const checked = await checkBotToken(`Bearer ${head}.${body}.${mac}`, { appId: APP_ID, findKey: async () => key, now: new Date() });
+    expect(checked).toEqual({ ok: false, reason: 'algorithm' });
+  });
+
+  it('takes https to Microsoft Bot Connector and Teams hosts only, and plain http to 127.0.0.1 only behind the test seam', () => {
+    for (const allowed of ['https://smba.trafficmanager.net/amer/', 'https://smba.trafficmanager.net/teams/', 'https://smba.infra.gcc.teams.microsoft.com/teams', 'https://smba.infra.gov.teams.microsoft.us/teams', 'https://europe.webchat.botframework.com/']) {
+      expect(serviceUrlAllowed(allowed), allowed).toBe(true);
+    }
+    for (const refused of ['https://attacker.example/', 'http://smba.trafficmanager.net/amer/', 'https://smba.trafficmanager.net.attacker.example/', 'https://evilbotframework.com/', 'https://smba.trafficmanager.net:8443/amer/', 'https://user:pw@smba.trafficmanager.net/amer/', 'http://127.0.0.1:9/', 'not a url']) {
+      expect(serviceUrlAllowed(refused), refused).toBe(false);
+    }
+    expect(serviceUrlAllowed('http://127.0.0.1:9/', true)).toBe(true);
+    expect(serviceUrlAllowed('http://10.0.0.1/', true)).toBe(false);
   });
 
   it('refuses a forged token whose every claim but one is genuine', async () => {
@@ -388,8 +430,27 @@ describe('the Teams webhook', () => {
 
     // The size bound runs before the token, so an oversize body with a genuine token is still refused unparsed.
     const token = `Bearer ${signToken(claimsFor(bot.base))}`;
-    expect(await post(url, Buffer.alloc(TEAMS_MAX_BODY_BYTES + 1, 0x20), token)).toBe(413);
+    expect(await post(url, Buffer.alloc(TEAMS_MAX_BODY_BYTES + 1, 0x20), token).catch(() => 'cut')).toBeOneOf([413, 'cut']);
     expect(parsed).toEqual([]);
+
+    // A body that passes the bound and then never ends is cut off at once rather than read for minutes.
+    let pushedBytes = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull: async (controller) => {
+        if (pushedBytes > TEAMS_MAX_BODY_BYTES * 2) {
+          await new Promise(() => {});
+          return;
+        }
+        pushedBytes += 64 * 1024;
+        controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
+      },
+    });
+    const started = Date.now();
+    const cut = await fetch(url, { method: 'POST', headers: { authorization: token }, body: endless, duplex: 'half', signal: AbortSignal.timeout(8_000) } as RequestInit)
+      .then((response) => response.status)
+      .catch((error: unknown) => (error instanceof Error && error.name === 'TimeoutError' ? 'still reading' : 'cut'));
+    expect(cut).toBeOneOf([413, 'cut']);
+    expect(Date.now() - started).toBeLessThan(8_000);
     expect(await post(url, '{"type": "message", ', token)).toBe(400);
     // Only the one messaging path answers.
     expect((await fetch(url.replace('/api/messages', '/other'), { method: 'POST', body: '{}' })).status).toBe(404);
@@ -490,6 +551,18 @@ describe('Teams card answers', () => {
     const replaced = (updates[0]?.body.attachments as Array<{ content: Record<string, unknown> }>)[0]?.content;
     expect(replaced?.actions).toBeUndefined();
     expect(JSON.stringify(replaced?.body)).toContain('Answered email by ada from teams.');
+  }, 120_000);
+
+  it('takes a typed number as the card answer, through the same roster and lock path', async () => {
+    const { world, teamsWorld, itemId, transport, url, done, bot } = await cardWorld();
+    expect(await postSigned(url, activity(bot.base, 'typed-1', { text: '2' }))).toBe(200);
+    await transport.stop();
+    await done;
+
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, itemId);
+    expect(item.ok && item.value.answer?.text).toBe('chat');
+    expect(item.ok && item.value.answer?.by).toBe('ada');
+    expect(chatLines(teamsWorld)).toContain(REPLIES.M07({ choice: '2', itemId, actor: 'ada' }));
   }, 120_000);
 
   it('drops a card press from a Teams user who is not linked, and the prompt stays open', async () => {
@@ -608,7 +681,7 @@ function scriptedFetch(script: Scripted[]): { fetch: FetchLike; calls: Array<{ u
 function sendWorld(script: Scripted[]): { transport: TeamsTransport; calls: Array<{ url: string; method: string; body: string }>; sleeps: number[]; world: TeamsWorld } {
   const world = temporaryStateRoot();
   storeTeamsSecrets(world);
-  recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CHAT, serviceUrl: 'https://smba.example.test/teams/', isGroup: false, tenantId: TENANT_ID }, new Date());
+  recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CHAT, serviceUrl: 'https://smba.trafficmanager.net/teams/', isGroup: false, tenantId: TENANT_ID }, new Date());
   const wire = scriptedFetch(script);
   const sleeps: number[] = [];
   // The clock moves only by the pacer's sleeps, so each wait is the exact interval.
@@ -662,7 +735,7 @@ describe('the Teams send', () => {
   it('refuses a send whose app credentials the login endpoint rejects, with the password kept out of the message', async () => {
     const world = temporaryStateRoot();
     storeTeamsSecrets(world);
-    recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CHAT, serviceUrl: 'https://smba.example.test/teams/', isGroup: false, tenantId: TENANT_ID }, new Date());
+    recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CHAT, serviceUrl: 'https://smba.trafficmanager.net/teams/', isGroup: false, tenantId: TENANT_ID }, new Date());
     const transport = createTeamsTransport({
       stateRoot: world.stateRoot,
       identity: world.identity,
@@ -699,4 +772,144 @@ describe('the Teams send', () => {
     // The app token is asked for once and reused while it has time left.
     expect(calls.filter((call) => call.url.endsWith('/oauth2/v2.0/token'))).toHaveLength(1);
   });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 9. DEFENCE IN DEPTH
+// ───────────────────────────────────────────────────────────────────
+
+/** Keep a key set in the state folder as a listener that fetched it would, so a transport needs no key server. */
+function keepKeys(world: TeamsWorld, keys: Array<Record<string, unknown>>): void {
+  writeStateFile(join(channelFolder(world.stateRoot, world.identity), 'teams-keys.json'), { schemaVersion: 1, fetchedAt: new Date().toISOString(), keys });
+}
+
+describe('Teams defence in depth', () => {
+  it('refuses a token from a key endorsed only for another channel', async () => {
+    const world = temporaryStateRoot();
+    storeTeamsSecrets(world);
+    linkTeamsChat(world);
+    const keys = await keyServer();
+    keys.keys = [...keys.keys, jwkOf('kid-webchat', UNPUBLISHED, ['webchat'])];
+    const bot = await connector();
+    const transport = teamsTransport(world, keys);
+    const { url, done } = await listening(transport);
+
+    const body = JSON.stringify(activity(bot.base, 'webchat-key-1', { text: 'hello' }));
+    expect(await post(url, body, `Bearer ${signToken(claimsFor(bot.base), { kid: 'kid-webchat', key: UNPUBLISHED.privateKey })}`)).toBe(401);
+    expect(readTeamsConversation(world.stateRoot, world.identity, CHAT)).toBeNull();
+    expect(listQueueEntries(world.stateRoot, world.identity)).toEqual([]);
+    // The same activity signed by the Teams-endorsed key passes, so the refusal above is the endorsement's.
+    expect(await postSigned(url, activity(bot.base, 'teams-key-1', { text: 'hello' }))).toBe(200);
+    expect(readTeamsConversation(world.stateRoot, world.identity, CHAT)).not.toBeNull();
+    await transport.stop();
+    await done;
+  }, 120_000);
+
+  it('drops an activity from another tenant or from no tenant at all', async () => {
+    const world = temporaryStateRoot();
+    storeTeamsSecrets(world);
+    linkTeamsChat(world);
+    const keys = await keyServer();
+    const bot = await connector();
+    const pushed: unknown[] = [];
+    const transport = teamsTransport(world, keys);
+    const done = transport.start({ push: (message) => { pushed.push(message); } });
+    await waitFor(() => transport.address() !== null);
+    const url = `http://127.0.0.1:${transport.address()?.port}/api/messages`;
+
+    expect(await postSigned(url, activity(bot.base, 'other-tenant-1', { text: 'hello', tenant: '00000000-0000-4000-8000-0000000f0f0f' }))).toBe(200);
+    expect(await postSigned(url, activity(bot.base, 'no-tenant-1', { text: 'hello', tenant: null }))).toBe(200);
+    expect(pushed).toEqual([]);
+    expect(readTeamsConversation(world.stateRoot, world.identity, CHAT)).toBeNull();
+    expect(readSeenRecord(world.stateRoot, world.identity, 'teams', `${CHAT}|other-tenant-1`)).toBeNull();
+    expect(readSeenRecord(world.stateRoot, world.identity, 'teams', `${CHAT}|no-tenant-1`)).toBeNull();
+    expect(listQueueEntries(world.stateRoot, world.identity)).toEqual([]);
+    await transport.stop();
+    await done;
+  }, 120_000);
+
+  it('validates and handles each of a burst of 50 activities once', async () => {
+    const world = botWorld();
+    writeBot(world, 'digest', '---\nid: digest\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nReport on the notes folder.\n');
+    const teamsWorld = { ...world, identity: IDENTITY };
+    storeTeamsSecrets(teamsWorld);
+    linkTeamsChat(teamsWorld);
+    const keys = await keyServer();
+    const bot = await connector();
+    const transport = teamsTransport(teamsWorld, keys);
+    const { url, done } = await listening(transport);
+    const ids = Array.from({ length: 50 }, (_, index) => `burst-${index}`);
+
+    const first = await Promise.all(ids.map((id) => postSigned(url, activity(bot.base, id, { text: '@digest summarise the notes' }))));
+    expect(first).toEqual(ids.map(() => 200));
+    // The whole burst again is acknowledged and starts nothing more.
+    const again = await Promise.all(ids.map((id) => postSigned(url, activity(bot.base, id, { text: '@digest summarise the notes' }))));
+    expect(again).toEqual(ids.map(() => 200));
+    await transport.stop();
+    await done;
+
+    for (const id of ids) expect(readSeenRecord(world.stateRoot, IDENTITY, 'teams', `${CHAT}|${id}`), id).not.toBeNull();
+    expect(listInbox(queueFolders(world.stateRoot, IDENTITY))).toHaveLength(50);
+    expect(chatLines(teamsWorld)).toEqual(ids.map(() => RUN_RECEIPT_REPLY));
+    expect(keys.keyReads).toBe(1);
+  }, 120_000);
+
+  it('refuses a signed activity whose service address is off Microsoft hosts, and never sends there', async () => {
+    const world = temporaryStateRoot();
+    storeTeamsSecrets(world);
+    linkTeamsChat(world);
+    keepKeys(world, [jwkOf('kid-published', PUBLISHED)]);
+    // No test seam here, as in production: only https to Microsoft's hosts is a service address.
+    const transport = createTeamsTransport({ stateRoot: world.stateRoot, identity: world.identity, checkoutRoot: world.checkoutRoot, secretName: 'teams', env: world.env, resolveEnv: world.env, listenPort: 0, log: () => {}, fetch: async () => { throw new Error('no call is expected'); } });
+    const { url, done } = await listening(transport);
+
+    expect(await postSigned(url, activity('https://attacker.example/', 'off-host-1', { text: 'hello' }))).toBe(401);
+    expect(readTeamsConversation(world.stateRoot, world.identity, CHAT)).toBeNull();
+    expect(await postSigned(url, activity('https://smba.trafficmanager.net/amer/', 'on-host-1', { text: 'hello' }))).toBe(200);
+    expect(readTeamsConversation(world.stateRoot, world.identity, CHAT)?.serviceUrl).toBe('https://smba.trafficmanager.net/amer/');
+    await transport.stop();
+    await done;
+
+    // A reference written by hand to another host is refused before the vault or the network is touched.
+    recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CHAT, serviceUrl: 'https://attacker.example/', isGroup: false, tenantId: TENANT_ID }, new Date());
+    expect(errorOf(await transport.send(hello()))).toMatchObject({ kind: 'teams-service-url-refused', sentBeforeError: false });
+  }, 120_000);
+
+  it('reads signing keys only from Microsoft\'s login host, whatever the metadata names', async () => {
+    const world = temporaryStateRoot();
+    storeTeamsSecrets(world);
+    const keys = await keyServer('https://keys.attacker.example/keys');
+    const bot = await connector();
+    const fetched: string[] = [];
+    const recording: FetchLike = async (url, init) => {
+      fetched.push(url);
+      return globalThis.fetch(url, init) as unknown as FetchResponseLike;
+    };
+    const transport = teamsTransport(world, keys, { fetch: recording });
+    const { url, done } = await listening(transport);
+    expect(await postSigned(url, activity(bot.base, 'keys-off-host-1', { text: 'hello' }))).toBe(401);
+    expect(fetched).toEqual([keys.metadataUrl]);
+    await transport.stop();
+    await done;
+  }, 120_000);
+
+  it('reads the app id and the tenant id once for a flood of strangers, and again after the vault changes', async () => {
+    const world = temporaryStateRoot();
+    storeTeamsSecrets(world);
+    const keys = await keyServer();
+    const transport = teamsTransport(world, keys);
+    const { url, done } = await listening(transport);
+    const reads = (): number => resolvedNames.filter((name) => name === 'teams-app-id' || name === 'teams-tenant-id').length;
+    const before = reads();
+
+    for (let index = 0; index < 20; index += 1) expect(await post(url, '{}')).toBe(401);
+    expect(reads() - before).toBe(2);
+
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'teams-app-id', value: '00000000-0000-4000-8000-0000000a7799', store: 'file', setBy: null });
+    expect(stored.ok).toBe(true);
+    expect(await post(url, '{}')).toBe(401);
+    expect(reads() - before).toBe(4);
+    await transport.stop();
+    await done;
+  }, 120_000);
 });

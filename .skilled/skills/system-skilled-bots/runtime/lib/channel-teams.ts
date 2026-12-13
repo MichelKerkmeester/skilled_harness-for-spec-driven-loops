@@ -27,7 +27,7 @@
 // so a follow-up is answered with the earlier lines in view.
 
 import { createHash, createPublicKey, verify } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 
@@ -41,7 +41,7 @@ import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, rem
 import { TEAMS_LISTEN_PORT } from './plist-render.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
-import { channelFolder, ensureChannelState, writeStateFile } from './state-root.js';
+import { channelFolder, ensureChannelState, identityStatePaths, writeStateFile } from './state-root.js';
 
 import type { KeyObject } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
@@ -81,6 +81,27 @@ export const BOT_FRAMEWORK_ISSUER = 'https://api.botframework.com';
 
 /** The document that names where the Bot Connector's signing keys are published. */
 export const BOT_FRAMEWORK_OPENID_URL = 'https://login.botframework.com/v1/.well-known/openidconfiguration';
+
+/**
+ * The hosts a reply may be posted to, exactly. Teams names its service
+ * address per region and cloud: `smba.trafficmanager.net` with a region path
+ * in the public cloud, and one `smba.infra` host each for GCC, GCC High and
+ * DoD. The signed claim already binds the address, and this list is the
+ * second guard, so a broken claim check still sends the app token to no
+ * other host.
+ */
+export const TEAMS_SERVICE_HOSTS: readonly string[] = Object.freeze([
+  'smba.trafficmanager.net',
+  'smba.infra.gcc.teams.microsoft.com',
+  'smba.infra.gov.teams.microsoft.us',
+  'smba.infra.dod.teams.microsoft.us',
+]);
+
+/** The domains whose subdomains a reply may be posted to: the Bot Connector's own and Teams' public and government domains. */
+export const TEAMS_SERVICE_DOMAINS: readonly string[] = Object.freeze(['.botframework.com', '.teams.microsoft.com', '.teams.microsoft.us']);
+
+/** The hosts a signing key set may be read from, so a metadata document can point the keys nowhere else. */
+export const TEAMS_KEY_HOSTS: readonly string[] = Object.freeze(['login.botframework.com']);
 
 /** The login host an app token for a send is asked from. */
 export const TEAMS_LOGIN_BASE = 'https://login.microsoftonline.com';
@@ -136,7 +157,7 @@ export interface FetchResponseLike {
 /** The fetch call shapes this transport makes: a key read, a token request, a post and an update. */
 export type FetchLike = (
   url: string,
-  init: { method: 'GET' | 'POST' | 'PUT'; headers: Record<string, string>; body?: string; signal?: AbortSignal },
+  init: { method: 'GET' | 'POST' | 'PUT'; headers: Record<string, string>; body?: string; signal?: AbortSignal; redirect?: 'error' },
 ) => Promise<FetchResponseLike>;
 
 /** What a start probe found, so the listen verb prints one line and picks one exit. */
@@ -174,6 +195,13 @@ export interface TeamsTransportOptions {
   sendTimeoutMs?: number;
   /** Defaults to the platform parser. A test passes a spy, so a refused body proves it was never read. */
   parseJson?: (text: string) => unknown;
+  /**
+   * Tests only: also take plain http to 127.0.0.1 as a service address and a
+   * key set address, so a loopback fake can stand where Microsoft stands. The
+   * CLI never passes it, so a running listener takes https to Microsoft's
+   * hosts alone.
+   */
+  testLoopback?: boolean;
 }
 
 /** The Teams adapter, with the probe and the bound address a caller reads while it listens. */
@@ -386,16 +414,46 @@ export function recordTeamsConversation(
   writeStateFile(teamsConversationFile(stateRoot, identity, ref.conversationId), record);
 }
 
-/** Whether a service address is one a reply may be posted to: https, or http to this machine only. */
-function acceptableServiceUrl(value: string): boolean {
+/**
+ * Whether an address is https on the default port to one of the allowed
+ * hosts or a subdomain of one of the allowed domains, with no credentials in
+ * it. Plain http to 127.0.0.1 passes only when the caller says it is a test.
+ */
+function hostAllowed(value: string, hosts: readonly string[], domains: readonly string[], loopback: boolean): boolean {
   let url: URL;
   try {
     url = new URL(value);
   } catch {
     return false;
   }
-  if (url.protocol === 'https:') return true;
-  return url.protocol === 'http:' && (url.hostname === '127.0.0.1' || url.hostname === '[::1]' || url.hostname === 'localhost');
+  if (url.username !== '' || url.password !== '') return false;
+  if (url.protocol === 'https:') {
+    const host = url.hostname.toLowerCase();
+    return url.port === '' && (hosts.includes(host) || domains.some((domain) => host.endsWith(domain)));
+  }
+  return loopback && url.protocol === 'http:' && url.hostname === '127.0.0.1';
+}
+
+/**
+ * Whether a service address is one a reply may be posted to: https to a
+ * Microsoft Bot Connector or Teams host.
+ *
+ * @param value - The address an activity or a kept reference names.
+ * @param loopback - Tests only: also take plain http to 127.0.0.1.
+ */
+export function serviceUrlAllowed(value: string, loopback = false): boolean {
+  return hostAllowed(value, TEAMS_SERVICE_HOSTS, TEAMS_SERVICE_DOMAINS, loopback);
+}
+
+/**
+ * Whether a key set address is one signing keys may be read from: https to
+ * Microsoft's Bot Framework login host.
+ *
+ * @param value - The `jwks_uri` the metadata document names.
+ * @param loopback - Tests only: also take plain http to 127.0.0.1.
+ */
+export function keySetUrlAllowed(value: string, loopback = false): boolean {
+  return hostAllowed(value, TEAMS_KEY_HOSTS, [], loopback);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -472,24 +530,26 @@ function withoutMentions(text: string): string {
  * Read one request body as bytes, counting them as they arrive.
  *
  * A declared length is not trusted, because a caller controls it. Once the
- * count passes the bound the kept chunks are dropped and the rest is still
- * read, so the socket drains and the caller gets an answer instead of a reset.
+ * count passes the bound the read stops at once and the rest is never taken,
+ * so the caller can cut the connection rather than let a stranger stream
+ * into it.
  */
 function readBody(request: IncomingMessage): Promise<BodyRead> {
   return new Promise<BodyRead>((resolve, reject) => {
     const chunks: Buffer[] = [];
     let bytes = 0;
-    let over = false;
-    request.on('data', (chunk: Buffer) => {
+    const onData = (chunk: Buffer): void => {
       bytes += chunk.length;
       if (bytes > TEAMS_MAX_BODY_BYTES) {
-        over = true;
-        chunks.length = 0;
+        request.removeListener('data', onData);
+        request.pause();
+        resolve({ over: true, body: Buffer.alloc(0) });
         return;
       }
       chunks.push(chunk);
-    });
-    request.on('end', () => resolve({ over, body: Buffer.concat(chunks) }));
+    };
+    request.on('data', onData);
+    request.on('end', () => resolve({ over: false, body: Buffer.concat(chunks) }));
     request.on('error', reject);
   });
 }
@@ -512,6 +572,7 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
   const parseJson = options.parseJson ?? ((text: string) => JSON.parse(text));
+  const loopback = options.testLoopback === true;
   const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
   // One pacer per transport, so the parts of one message and the next message to the same conversation share one spacing.
   const pacer = createChatPacer(CHANNEL_DESCRIPTORS.teams, { sleep, now });
@@ -557,7 +618,8 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
   /** One GET read as JSON, or null when the call failed in any way. The platform parser reads it, because the injected one stands for the webhook's alone. */
   const getJson = async (url: string): Promise<unknown> => {
     try {
-      const response = await fetchImpl(url, { method: 'GET', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(sendTimeoutMs) });
+      // A redirect is refused, so the pinned addresses are the only ones read.
+      const response = await fetchImpl(url, { method: 'GET', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(sendTimeoutMs), redirect: 'error' });
       if (response.status < 200 || response.status >= 300) return null;
       return JSON.parse(await response.text()) as unknown;
     } catch {
@@ -582,6 +644,11 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
       const jwksUri = metadata?.jwks_uri;
       if (typeof jwksUri !== 'string' || jwksUri === '') {
         log('bots: teams signing keys not fetched: the metadata named no key set');
+        return;
+      }
+      // The keys come only from Microsoft's login host, whatever the metadata names.
+      if (!keySetUrlAllowed(jwksUri, loopback)) {
+        log('bots: teams signing keys not fetched: the metadata named a key set off the allowed hosts');
         return;
       }
       const document = await getJson(jwksUri);
@@ -884,13 +951,17 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
 
     // A single-tenant bot serves one tenant, so an activity from another one is not this host's business.
     const activityTenant = asRecord(asRecord(activity.channelData)?.tenant)?.id ?? conversation?.tenantId;
-    if (typeof activityTenant === 'string' && activityTenant !== tenantId) return;
+    // An activity that names no tenant cannot be shown to come from this one, so it is dropped too.
+    if (typeof activityTenant !== 'string' || activityTenant !== tenantId) {
+      log('bots: teams activity dropped: not from the registered tenant');
+      return;
+    }
 
     const isGroup = typeof conversation?.conversationType === 'string' ? conversation.conversationType !== 'personal' : conversation?.isGroup === true;
     recordTeamsConversation(
       options.stateRoot,
       options.identity,
-      { conversationId, serviceUrl: String(activity.serviceUrl), isGroup, tenantId: typeof activityTenant === 'string' ? activityTenant : null },
+      { conversationId, serviceUrl: String(activity.serviceUrl), isGroup, tenantId: activityTenant },
       now(),
     );
 
@@ -933,6 +1004,31 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
     return null;
   };
 
+  // The app id and the tenant are read once and kept, so a flood of strangers' calls never reaches the vault, which on a Mac spawns a keychain program per read.
+  const secretsIndex = join(identityStatePaths(options.stateRoot, options.identity).secrets, 'index.json');
+  let keptIds: { stamp: string; value: { appId: string; tenantId: string } | null } | null = null;
+
+  /**
+   * The app id and the tenant id, from memory while the vault's index is
+   * unchanged. Every store and every removal rewrites the index, so a setup
+   * rerun or a rotated value is read again on the next call, and a value that
+   * could not be read is not asked for again until the index changes.
+   */
+  const listenerIds = (): { appId: string; tenantId: string } | null => {
+    let stamp: string;
+    try {
+      const stat = statSync(secretsIndex);
+      stamp = `${stat.mtimeMs}:${stat.size}`;
+    } catch {
+      stamp = 'absent';
+    }
+    if (keptIds !== null && keptIds.stamp === stamp) return keptIds.value;
+    const appId = listenerSecret(TEAMS_APP_ID_SUFFIX);
+    const tenantId = listenerSecret(TEAMS_TENANT_ID_SUFFIX);
+    keptIds = { stamp, value: appId === null || tenantId === null ? null : { appId, tenantId } };
+    return keptIds.value;
+  };
+
   /**
    * Serve one request.
    *
@@ -954,18 +1050,19 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
 
     const read = await readBody(request);
     if (read.over) {
+      // The rest of the body is never read, so the connection is closed once the 413 is written.
       log('bots: teams body over 256 KiB refused');
-      answer(response, 413);
+      response.writeHead(413, { connection: 'close' });
+      response.end(() => request.destroy());
       return;
     }
 
-    // The app id and the tenant are resolved on every call, so a rotated value takes effect without a restart.
-    const appId = listenerSecret(TEAMS_APP_ID_SUFFIX);
-    const tenantId = listenerSecret(TEAMS_TENANT_ID_SUFFIX);
-    if (appId === null || tenantId === null) {
+    const ids = listenerIds();
+    if (ids === null) {
       answer(response, 500);
       return;
     }
+    const { appId, tenantId } = ids;
 
     // No byte of the body reaches the parser before this check passed.
     const token = await checkBotToken(request.headers.authorization, { appId, findKey, now: now() });
@@ -992,7 +1089,7 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
 
     // A token is issued for one service address, so an activity that names another was not sent by the service the token names.
     const serviceUrl = activity.serviceUrl;
-    if (typeof serviceUrl !== 'string' || serviceUrl !== token.claims.serviceUrl || !acceptableServiceUrl(serviceUrl)) {
+    if (typeof serviceUrl !== 'string' || serviceUrl !== token.claims.serviceUrl || !serviceUrlAllowed(serviceUrl, loopback)) {
       log('bots: teams channel-token refused: service address');
       answer(response, 401);
       return;
@@ -1037,6 +1134,9 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
     sink = next;
 
     const created = createServer(handler);
+    // A caller that sends its headers or its body slowly is cut off, so one stranger cannot hold a socket for minutes.
+    created.headersTimeout = 10_000;
+    created.requestTimeout = 30_000;
     server = created;
 
     try {
@@ -1087,7 +1187,7 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
   const call = async (url: string, method: 'POST' | 'PUT', headers: Record<string, string>, body: string): Promise<CallResult> => {
     let response: FetchResponseLike;
     try {
-      response = await fetchImpl(url, { method, headers, body, signal: AbortSignal.timeout(sendTimeoutMs) });
+      response = await fetchImpl(url, { method, headers, body, signal: AbortSignal.timeout(sendTimeoutMs), redirect: 'error' });
     } catch (error: unknown) {
       return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
@@ -1227,8 +1327,12 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
 
     // A reply goes to the service address the conversation last wrote through, so a conversation that never wrote has none.
     const ref = readTeamsConversation(options.stateRoot, options.identity, intent.conversationId);
-    if (ref === null || !acceptableServiceUrl(ref.serviceUrl)) {
+    if (ref === null) {
       return { ok: false, error: unsent('teams-conversation-unknown', 'Teams has no service address for this conversation: it must send the bot a message first', false) };
+    }
+    // The kept address is checked again, so a reference written by hand or by an older build never receives the app token.
+    if (!serviceUrlAllowed(ref.serviceUrl, loopback)) {
+      return { ok: false, error: unsent('teams-service-url-refused', 'Teams service address for this conversation is not a Microsoft host', false) };
     }
 
     const secrets: string[] = [];

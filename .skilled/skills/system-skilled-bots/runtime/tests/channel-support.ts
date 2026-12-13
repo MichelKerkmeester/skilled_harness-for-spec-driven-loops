@@ -592,9 +592,9 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
     case 'teams':
-      // A reply goes to the service address the conversation last wrote through, so the world keeps one, pointed at the dead port.
+      // A reply goes to the service address the conversation last wrote through, so the world keeps one, pointed at the dead port, which only the test seam lets the transport take.
       recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CONFORMANCE_CONVERSATION.teams, serviceUrl: UNREACHABLE_BASE, isGroup: false, tenantId: null }, new Date());
-      return createTeamsTransport({ ...shared, secretName: 'teams', fetch: platform.fetch, loginBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {} });
+      return createTeamsTransport({ ...shared, secretName: 'teams', fetch: platform.fetch, loginBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {}, testLoopback: true });
   }
 }
 

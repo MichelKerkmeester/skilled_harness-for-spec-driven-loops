@@ -11,7 +11,7 @@ trigger_phrases:
   - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -306,10 +306,11 @@ Teams delivers a chat only to a public HTTPS endpoint registered with an Azure b
 |------|--------|
 | Credentials | A single-tenant Azure Bot resource in your tenant, its app id, its tenant id and a client secret of its app registration. Registering the bot may cost money. Multi-tenant bots can no longer be created |
 | Public URL | Required. Set the bot's messaging endpoint to `https://<hostname>/api/messages` and forward that to `http://127.0.0.1:8790/api/messages` |
-| Who may post | Every call carries a Bot Framework token. Its RS256 signature is checked against the keys Microsoft publishes, then the issuer `https://api.botframework.com`, the audience (your app id) and the lifetime, with five minutes of clock skew allowed. The activity's own service address must match the one in the token, and a key endorsed for named channels must name Teams. Any failure answers `401` with an empty body before the body is parsed. A body over 256 KiB answers `413` and one that is not JSON answers `400` |
-| Signing keys | Fetched on the first call, kept in `channels/teams-keys.json`, fetched again for an unknown key id or a set older than a day, and never more than once a minute. A key server that is down leaves the kept keys in use and refuses an unknown key id |
+| Who may post | Every call carries a Bot Framework token. Its RS256 signature is checked against the keys Microsoft publishes, then the issuer `https://api.botframework.com`, the audience (your app id) and the lifetime, with five minutes of clock skew allowed. The activity's own service address must match the one in the token and be https to a Microsoft host (see Service hosts), and a key endorsed for named channels must name Teams. Any failure answers `401` with an empty body before the body is parsed. A body over 256 KiB answers `413` and the connection is closed without reading the rest, and one that is not JSON answers `400`. An activity that names another tenant, or no tenant at all, is acknowledged with `200` and dropped |
+| Service hosts | A reply goes only to https on the default port at `smba.trafficmanager.net`, `smba.infra.gcc.teams.microsoft.com`, `smba.infra.gov.teams.microsoft.us`, `smba.infra.dod.teams.microsoft.us`, or a subdomain of `botframework.com`, `teams.microsoft.com` or `teams.microsoft.us`. The four `smba` hosts are the public, GCC, GCC High and DoD service addresses Microsoft lists in [Send proactive messages](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/send-proactive-messages). The signed token already binds the address, and this list is the second guard: an inbound activity off the list answers `401`, and a kept address off it ends a send `failed` with `teams-service-url-refused` before the vault or the network is touched |
+| Signing keys | Fetched on the first call, kept in `channels/teams-keys.json`, fetched again for an unknown key id or a set older than a day, and never more than once a minute. The key set is read only from https on `login.botframework.com`, the host [Bot Connector authentication](https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication) names, whatever address the metadata gives, and neither read follows a redirect. A key server that is down leaves the kept keys in use and refuses an unknown key id |
 | Replies | Sent proactively. The service address each conversation last wrote through is kept under `channels/teams-conversations/`, and a send to a conversation that never wrote ends `failed` with `teams-conversation-unknown` before any call. Each send asks the tenant's login endpoint for an app token and reuses it until five minutes before it expires |
-| Prompts | An Adaptive Card with one button per choice. A press posts back as a message, goes through the roster and the per-item lock like any other answer, and a second press of an answered prompt gets `Item <id> already has this answer. Nothing changed.` An answered card is replaced in place by one with the answer line and no buttons. The card's fallback text numbers the choices for a client that cannot draw it |
+| Prompts | An Adaptive Card with one button per choice. A press posts back as a message, goes through the roster and the per-item lock like any other answer, and a second press of an answered prompt gets `Item <id> already has this answer. Nothing changed.` An answered card is replaced in place by one with the answer line and no buttons. The card's fallback text numbers the choices for a client that cannot draw it, and a typed number answers the card through the same roster and lock |
 | Pacing | Teams allows a bot 7 posts a second and 60 in 30 seconds in one conversation, so posts to one conversation are spaced half a second apart. A `429` or a `412` is retried after its `Retry-After`. A `502`, a `504` or any other server error ends `unknown`, because the post may have landed |
 
 ```text
@@ -328,7 +329,7 @@ Send the link code to the bot in a one-to-one Teams chat. `bots channel setup te
 |-------|-----|------|
 | Preflight | `bots secret list` | `teams`, `teams-app-id` and `teams-tenant-id` are listed |
 | Health | `curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:8790/api/messages -d '{}'` from the host | Prints `401`, because a call with no token is refused before parse. A `200` here would mean the token check is off |
-| Rotation | Create a new client secret in the app registration, then set `teams` again | The password is read at the next app token request, made by the next process that sends or by a running listener once its cached token is within five minutes of expiring. The app id and the tenant id are read on every inbound call |
+| Rotation | Create a new client secret in the app registration, then set `teams` again | The password is read at the next app token request, made by the next process that sends or by a running listener once its cached token is within five minutes of expiring. A running listener keeps the app id and the tenant id in memory and reads them again only after the vault changes, so a flood of calls never reaches the keychain |
 
 ---
 
