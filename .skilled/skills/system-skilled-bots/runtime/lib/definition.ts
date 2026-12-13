@@ -18,7 +18,7 @@ import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
 import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
-import { parseSkillList } from './skills.js';
+import { parseSkillEntries } from './skills.js';
 
 import type { Isolation, RepoConfig, Result } from './repo-config.js';
 import type { EventField } from './request-record.js';
@@ -113,6 +113,8 @@ export interface BotDefinition {
   retryTimeout: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
   skills: string[];
+  /** The `{ref: ...}` entries of the skills list: skills or hub modes the child reads by path, digest-pinned by the approval and never inlined. */
+  skillReferences: string[];
   delivery: Delivery;
   posture: Posture;
   /** Command whose non-zero exit or `[SILENT]` output skips the run. */
@@ -425,7 +427,7 @@ function parseApps(raw: unknown): Result<string[] | null> {
  * Parse BOT.md text into a definition with its defaults filled.
  *
  * @param text - The whole file.
- * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron` or `empty-body`, or one the routine block names itself.
+ * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-ref-invalid`, `skills-ref-outside`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron` or `empty-body`, or one the routine block names itself.
  */
 export function parseDefinition(text: string): Result<BotDefinition> {
   const match = FRONTMATTER.exec(text);
@@ -548,7 +550,7 @@ export function parseDefinition(text: string): Result<BotDefinition> {
   }
 
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
-  const skills = parseSkillList(raw.skills);
+  const skills = parseSkillEntries(raw.skills);
   if (!skills.ok) return skills;
 
   return {
@@ -566,7 +568,8 @@ export function parseDefinition(text: string): Result<BotDefinition> {
       recovery: raw.recovery === true,
       metered: raw.metered === true,
       retryTimeout: raw.retry_timeout === true,
-      skills: skills.value,
+      skills: skills.value.names,
+      skillReferences: skills.value.references,
       delivery: resolvedDelivery,
       posture: {
         isolation: (raw.isolation as Isolation | undefined) ?? null,

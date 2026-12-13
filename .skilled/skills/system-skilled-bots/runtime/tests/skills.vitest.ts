@@ -17,7 +17,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   botSkillFile,
+  loadSkillReferences,
   loadSkills,
+  parseSkillEntries,
   parseSkillList,
   renderSkillsPrompt,
   skillDigest,
@@ -234,5 +236,96 @@ describe('renderSkillsPrompt', () => {
     const lines = blocks[0].split('\n');
     expect(lines.filter((line) => line === '</skill_content>')).toHaveLength(1);
     expect(lines.at(-1)).toBe('</skill_content>');
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// REFERENCES
+// ───────────────────────────────────────────────────────────────────
+//
+// A reference names a skill or a hub mode by path under .skilled/skills. Its
+// body is never inlined, so no cap applies, and only its location and digest
+// are read for the approval and for the prompt line that asks the child to read it.
+
+/** Write one SKILL.md under the Skilled tree's skills folder, at a path of one or two segments. */
+function writeSkillAt(tree: string, ref: string, body: string): string {
+  const path = join(tree, '.skilled', 'skills', ...ref.split('/'), 'SKILL.md');
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, body);
+  return path;
+}
+
+describe('skill references', () => {
+  it('parses a reference to a hub mode beside a name, keeping the two apart', () => {
+    expect(parseSkillEntries(['sk-doc', { ref: 'sk-code/sk-code-review' }])).toEqual({
+      ok: true,
+      value: { names: ['sk-doc'], references: ['sk-code/sk-code-review'] },
+    });
+    expect(parseSkillEntries(undefined)).toEqual({ ok: true, value: { names: [], references: [] } });
+  });
+
+  it('resolves a reference to sk-code/sk-code-review to its SKILL.md and inlines nothing, whatever its size', () => {
+    const tree = tempDir();
+    const body = 'r'.repeat(SKILL_MAX_BYTES + 9_535);
+    const path = writeSkillAt(tree, 'sk-code/sk-code-review', body);
+    const parsed = parseSkillEntries([{ ref: 'sk-code/sk-code-review' }]);
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(parsed.value.names).toEqual([]);
+    expect(loadSkills({ skilledTree: tree, names: parsed.value.names, pins: null })).toEqual({ ok: true, value: [] });
+    expect(loadSkillReferences({ skilledTree: tree, references: parsed.value.references })).toEqual({
+      ok: true,
+      value: [{ ref: 'sk-code/sk-code-review', path, digest: skillDigest(Buffer.from(body)) }],
+    });
+  });
+
+  it('resolves a one-segment reference to the Skilled skill first, and to an installed proposal only when no Skilled skill holds the name', () => {
+    const tree = tempDir();
+    const proposal = botSkillFile(tree, 'digest');
+    mkdirSync(dirname(proposal), { recursive: true });
+    writeFileSync(proposal, 'bot written');
+    expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toMatchObject({ ok: true, value: [{ path: proposal }] });
+    const real = writeSkillAt(tree, 'digest', 'skilled');
+    expect(loadSkillReferences({ skilledTree: tree, references: ['digest'] })).toMatchObject({ ok: true, value: [{ path: real }] });
+  });
+
+  it('refuses a reference that names no SKILL.md, and never looks for a hub mode among the proposals', () => {
+    const tree = tempDir();
+    expect(loadSkillReferences({ skilledTree: tree, references: ['sk-code/no-such-mode'] })).toEqual({
+      ok: false,
+      reason: 'skill-unknown',
+      detail: 'sk-code/no-such-mode',
+    });
+    const proposal = join(tree, '.skilled', 'bot-skills', 'sk-code', 'sk-code-review', 'SKILL.md');
+    mkdirSync(dirname(proposal), { recursive: true });
+    writeFileSync(proposal, 'bot written');
+    expect(loadSkillReferences({ skilledTree: tree, references: ['sk-code/sk-code-review'] })).toMatchObject({ ok: false, reason: 'skill-unknown' });
+  });
+
+  it('refuses a reference outside .skilled/skills, deeper than two segments or holding ..', () => {
+    for (const bad of ['../x', 'sk-code/../x', '..', '/etc/passwd', 'a/b/c', 'sk-code/', '/sk-code', '', 'Sk-Code/x', 'sk-code\\x', './sk-code']) {
+      expect(parseSkillEntries([{ ref: bad }]), bad).toEqual({ ok: false, reason: 'skills-ref-outside', detail: bad });
+    }
+  });
+
+  it('refuses a malformed reference entry and a repeated reference', () => {
+    for (const bad of [{ ref: 7 }, { ref: 'sk-code', extra: true }, {}, { name: 'sk-code' }, ['sk-code']]) {
+      expect(parseSkillEntries([bad]), JSON.stringify(bad)).toMatchObject({ ok: false, reason: 'skills-ref-invalid' });
+    }
+    expect(parseSkillEntries([{ ref: 'sk-code/sk-code-review' }, { ref: 'sk-code/sk-code-review' }])).toEqual({
+      ok: false,
+      reason: 'skills-duplicate',
+      detail: 'sk-code/sk-code-review',
+    });
+    expect(parseSkillEntries(['sk-code', { ref: 'sk-code' }])).toEqual({ ok: false, reason: 'skills-duplicate', detail: 'sk-code' });
+  });
+
+  it('keeps the inline form, its name grammar and its caps beside references', () => {
+    expect(parseSkillEntries(['sk-code/sk-code-review'])).toEqual({ ok: false, reason: 'skills-name-invalid', detail: 'sk-code/sk-code-review' });
+    expect(parseSkillList([{ ref: 'sk-code/sk-code-review' }])).toMatchObject({ ok: false, reason: 'skills-name-invalid' });
+    expect(SKILL_MAX_BYTES).toBe(16_384);
+    expect(SKILLS_TOTAL_MAX_BYTES).toBe(20_480);
+    const tree = tempDir();
+    writeSkill(tree, 'big', 'x'.repeat(SKILL_MAX_BYTES + 1));
+    expect(loadSkills({ skilledTree: tree, names: ['big'], pins: null })).toMatchObject({ ok: false, reason: 'skill-too-large' });
   });
 });

@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T06:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built and verified the phase"
+    next_safe_action: "Coordinator runs the whole suite and merges"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "plan-020-008"
+      session_id: "build-020-008"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,9 +51,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/skills.vitest.ts -t reference` prints 0 failed with sk-code/sk-code-review resolved.
-- [ ] `npx vitest run --no-coverage tests/approval.vitest.ts -t reference` prints 0 failed with a changed reference refused as drifted.
-- [ ] `npx vitest run --no-coverage tests/recipe-gate.vitest.ts` prints 0 failed.
+- [x] `npx vitest run --no-coverage tests/skills.vitest.ts -t reference` prints 0 failed with sk-code/sk-code-review resolved.
+- [x] `npx vitest run --no-coverage tests/approval.vitest.ts -t reference` prints 0 failed with a changed reference refused as drifted.
+- [x] `npx vitest run --no-coverage tests/recipe-gate.vitest.ts` prints 0 failed.
 - [ ] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
 <!-- /ANCHOR:completion -->
 
@@ -70,11 +70,15 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Targeted baseline | Recorded | On `4507185e285`: the ten affected test files 488 passed (488), typecheck exit 0 |
+| Build | Done | 2026-12-13: the ten affected files 503 passed (503), typecheck exit 0; the whole runtime suite is the coordinator's merge gate |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite not run here | The builder brief forbids whole-suite runs in a builder worktree, since parallel runs filled the disk; the coordinator runs it once at merge, so the fourth completion criterion is checked there |
+| One-segment references reach bot-skills | D1 says references resolve under .skilled/skills. A one-segment reference keeps a name's precedence, the Skilled skill first and the bots-owned proposal only when none holds the name, as the coordinator asked. The approval pins the resolved file, so a proposal can never stand in for an approved Skilled skill; a two-segment reference resolves only under .skilled/skills |
+| Runner and installer touched | spec.md lists skills.ts, definition.ts, approval.ts and dispatch.ts. The approval writes live in runner.ts and installer.ts, and the checker in scripts/bot-check.cjs, so each gained the references; without them a reference would never be pinned |
 <!-- /ANCHOR:log -->

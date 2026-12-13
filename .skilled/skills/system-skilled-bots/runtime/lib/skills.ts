@@ -9,6 +9,13 @@
 // than truncate, because a truncated SKILL.md is a half instruction. A body
 // is trusted repository content and not a security boundary, so its digest
 // is pinned and a body that changed refuses before any child starts.
+//
+// A list entry may instead be a reference, `{ref: <skill>}` or
+// `{ref: <skill>/<mode>}`, for a skill or hub mode too large to inline. Its
+// body never reaches the prompt: the child is told the file's path and reads
+// it there, so no cap applies. What keeps it safe is the definition approval,
+// which digests the file the reference resolved to, so an edit or a stand-in
+// refuses the next unattended run as drifted.
 
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -55,6 +62,22 @@ export interface LoadedSkill {
  */
 export const BOT_SKILLS_FOLDER = 'bot-skills';
 
+/** The most path segments a reference may hold: a skill, or a skill and one of its hub modes. */
+export const SKILL_REFERENCE_MAX_SEGMENTS = 2;
+
+/** A definition's skills list split by form: names whose bodies are inlined, references the child reads by path. */
+export interface SkillEntries {
+  names: string[];
+  references: string[];
+}
+
+/** One reference resolved: the reference as written, the absolute SKILL.md it names and the SHA-256 hex of its bytes. */
+export interface ResolvedSkillReference {
+  ref: string;
+  path: string;
+  digest: string;
+}
+
 /** The digests a run's bodies must match, and where they came from. */
 export interface SkillPins {
   digests: Readonly<Record<string, string>>;
@@ -86,23 +109,49 @@ export function botSkillFile(skilledTree: string, name: string): string {
 }
 
 /**
- * Read one named body: the Skilled skill when one holds the name, else the
- * installed proposal. Only a missing file falls through, so a Skilled skill
- * that does not read refuses rather than being skipped for another body.
+ * The files a reference may resolve to, in precedence order. A one-segment
+ * reference follows a name's order, the Skilled skill and then the installed
+ * proposal. A hub mode lives only in the Skilled tree, so a two-segment
+ * reference has the one candidate and a bot-written file never answers it.
  *
+ * @param skilledTree - The folder that holds `.skilled`.
+ * @param ref - A reference that already passed the parse.
+ */
+export function skillReferenceFiles(skilledTree: string, ref: string): string[] {
+  const segments = ref.split('/');
+  if (segments.length === 1) return [skillFile(skilledTree, ref), botSkillFile(skilledTree, ref)];
+  return [join(skilledTree, '.skilled', 'skills', ...segments, 'SKILL.md')];
+}
+
+/**
+ * Read the first of the candidate files that exists. Only a missing file falls
+ * through, so a Skilled skill that does not read refuses rather than being
+ * skipped for another body.
+ *
+ * @param label - The name or reference a refusal names.
  * @returns The bytes and the file they came from, or `skill-unknown` or `skill-unreadable`.
  */
-function readSkillBody(skilledTree: string, name: string): Result<{ bytes: Buffer; path: string }> {
-  for (const path of [skillFile(skilledTree, name), botSkillFile(skilledTree, name)]) {
+function readFirstSkillFile(paths: readonly string[], label: string): Result<{ bytes: Buffer; path: string }> {
+  for (const path of paths) {
     try {
       return { ok: true, value: { bytes: readFileSync(path), path } };
     } catch (error: unknown) {
       const code = (error as NodeJS.ErrnoException | null)?.code;
       if (code === 'ENOENT' || code === 'ENOTDIR') continue;
-      return { ok: false, reason: 'skill-unreadable', detail: `${name} (${code ?? 'unknown error'})` };
+      return { ok: false, reason: 'skill-unreadable', detail: `${label} (${code ?? 'unknown error'})` };
     }
   }
-  return { ok: false, reason: 'skill-unknown', detail: name };
+  return { ok: false, reason: 'skill-unknown', detail: label };
+}
+
+/** Read one named body: the Skilled skill when one holds the name, else the installed proposal. */
+function readSkillBody(skilledTree: string, name: string): Result<{ bytes: Buffer; path: string }> {
+  return readFirstSkillFile([skillFile(skilledTree, name), botSkillFile(skilledTree, name)], name);
+}
+
+/** True for a value that is an object and not an array, so a parsed file is read field by field. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -138,6 +187,49 @@ export function parseSkillList(raw: unknown): Result<string[]> {
     names.push(entry);
   }
   return { ok: true, value: names };
+}
+
+/**
+ * True for a reference of one or two segments that each match the name
+ * grammar. The grammar holds no dot, slash or backslash, so `..`, an absolute
+ * path and anything outside `.skilled/skills` fail here without a path join.
+ */
+function isSkillReference(ref: string): boolean {
+  const segments = ref.split('/');
+  return segments.length <= SKILL_REFERENCE_MAX_SEGMENTS && segments.every((segment) => SKILL_NAME_PATTERN.test(segment));
+}
+
+/**
+ * Check the shape of a definition's `skills` list, names and references both,
+ * and read no file. A string entry is a name whose body is inlined; an object
+ * entry holding only `ref` is a reference. A name and a reference to the same
+ * skill count as a repeat.
+ *
+ * @param raw - The parsed frontmatter value.
+ * @returns The names and references in list order, or `skills-name-invalid`,
+ *   `skills-ref-invalid`, `skills-ref-outside` or `skills-duplicate`.
+ */
+export function parseSkillEntries(raw: unknown): Result<SkillEntries> {
+  if (raw === undefined || raw === null) return { ok: true, value: { names: [], references: [] } };
+  if (!Array.isArray(raw)) return { ok: false, reason: 'skills-name-invalid', detail: 'not a list' };
+  const names: string[] = [];
+  const references: string[] = [];
+  for (const entry of raw) {
+    if (typeof entry === 'string') {
+      if (!SKILL_NAME_PATTERN.test(entry)) return { ok: false, reason: 'skills-name-invalid', detail: entry };
+      if (names.includes(entry) || references.includes(entry)) return { ok: false, reason: 'skills-duplicate', detail: entry };
+      names.push(entry);
+      continue;
+    }
+    if (!isPlainObject(entry) || Object.keys(entry).length !== 1 || typeof entry.ref !== 'string') {
+      return { ok: false, reason: 'skills-ref-invalid', detail: JSON.stringify(entry) ?? String(entry) };
+    }
+    const ref = entry.ref;
+    if (!isSkillReference(ref)) return { ok: false, reason: 'skills-ref-outside', detail: ref };
+    if (names.includes(ref) || references.includes(ref)) return { ok: false, reason: 'skills-duplicate', detail: ref };
+    references.push(ref);
+  }
+  return { ok: true, value: { names, references } };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -200,14 +292,26 @@ export function loadSkills(input: {
   return { ok: true, value: kept };
 }
 
+/**
+ * Resolve every reference once, in list order, reading each file only for its
+ * digest, and stop at the first refusal so no run starts with a reference that
+ * names nothing. No cap applies, because no body reaches the prompt.
+ *
+ * @returns Each reference with its file and digest, or `skill-unknown` or `skill-unreadable`.
+ */
+export function loadSkillReferences(input: { skilledTree: string; references: readonly string[] }): Result<ResolvedSkillReference[]> {
+  const resolved: ResolvedSkillReference[] = [];
+  for (const ref of input.references) {
+    const read = readFirstSkillFile(skillReferenceFiles(input.skilledTree, ref), ref);
+    if (!read.ok) return read;
+    resolved.push({ ref, path: read.value.path, digest: skillDigest(read.value.bytes) });
+  }
+  return { ok: true, value: resolved };
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 5. PINS
 // ───────────────────────────────────────────────────────────────────
-
-/** True for a value that is an object and not an array, so a parsed file is read field by field. */
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /**
  * The digests one bot's install record pins, or null when the bot has no

@@ -71,6 +71,17 @@ describe('WF-13 every shipped recipe passes the checker', () => {
     expect(result.lines).toContain('COMMAND: bots schedule install review-bot');
   }, 120_000);
 
+  it('pins sk-code-review by reference in both review recipes, so neither inlines a body over the cap', () => {
+    for (const name of ['commit-reviewer', 'review-then-fix']) {
+      const checkout = tempDir();
+      const result = run(name, checkout, '--param', 'bot_id=review-bot');
+      expect(result.status, name).toBe(0);
+      const bot = readFileSync(join(checkout, 'bots', 'review-bot', 'BOT.md'), 'utf8');
+      const frontmatter = parseYaml(bot.split('\n---\n')[0].replace(/^---\n/, '')) as { skills?: unknown };
+      expect(frontmatter.skills, name).toEqual([{ ref: 'sk-code/sk-code-review' }]);
+    }
+  }, 120_000);
+
   it('refuses to fill a recipe when a required value is missing', () => {
     const checkout = tempDir();
     const result = run('nightly-report', checkout);

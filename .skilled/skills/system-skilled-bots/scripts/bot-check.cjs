@@ -376,6 +376,16 @@ async function runCheck(checkoutRoot, options = {}) {
       }
     }
 
+    // A reference is never inlined, so no cap applies; it only has to name a SKILL.md the runner can read.
+    if (bot.skillReferences.length > 0) {
+      const resolved = runtime.skills.loadSkillReferences({ skilledTree: SKILLED_TREE, references: bot.skillReferences });
+      if (resolved.ok) {
+        pass('skill-references', `${shown}: ${resolved.value.length} reference(s) resolve under .skilled/skills, read by the child and never inlined`);
+      } else {
+        fail(SKILL_INVARIANTS[resolved.reason] ?? resolved.reason, `${bot.id}: ${resolved.detail}`);
+      }
+    }
+
     if (bot.delivery.mode === 'targets') {
       const targets = [...bot.delivery.targets, ...(bot.delivery.onFailure ?? [])];
       const unknown = targets.filter((target) => !runtime.delivery.parseTarget(target).known);

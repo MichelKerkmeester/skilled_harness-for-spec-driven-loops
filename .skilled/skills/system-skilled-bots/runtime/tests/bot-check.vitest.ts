@@ -350,6 +350,21 @@ describe('the skills invariants', () => {
     expect(clean.lines.some((line) => line.startsWith('PASS: skills: '))).toBe(true);
   });
 
+  it('resolves a reference to a hub mode without the caps, and refuses one that names no SKILL.md', () => {
+    const repo = copyFixture('skills-clean');
+    const bot = join(repo, 'bots', 'nightly-digest', 'BOT.md');
+    const original = readFileSync(bot, 'utf8');
+    writeFileSync(bot, original.replace('skills: [system-skilled-bots]', 'skills: [{ref: sk-code/sk-code-review}]'));
+    const pinned = run(repo);
+    expect(pinned.status).toBe(0);
+    expect(pinned.lines).toContain('PASS: skill-references: bots/nightly-digest/BOT.md: 1 reference(s) resolve under .skilled/skills, read by the child and never inlined');
+
+    writeFileSync(bot, original.replace('skills: [system-skilled-bots]', 'skills: [{ref: sk-code/no-such-mode}]'));
+    const unknown = run(repo);
+    expect(unknown.status).toBe(1);
+    expect(unknown.lines).toContain('FAIL: skills-unknown: nightly-digest: sk-code/no-such-mode');
+  });
+
   it('refuses a body over the per-skill cap', () => {
     const result = run(copyFixture('skills-too-large'));
     expect(result.status).toBe(1);
