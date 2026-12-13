@@ -11,7 +11,7 @@ trigger_phrases:
   - "discord gateway channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.20.0
+version: 1.0.22.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -48,9 +48,25 @@ A link completed from a group carries one warning line after the link reply, tha
 
 A prompt answered on Slack, Telegram or Discord is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Signal and WhatsApp declare no edit, so their prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
 
-A prompt is held by one chat, the first one it reached. A button pressed in another chat answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel that holds the prompt, or `another telegram chat` when the holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in the second chat answers the item as usual.
+A prompt is held by the chat it reached first. A button pressed in a chat that does not hold it answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel of the first holder, or `another telegram chat` when that holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in another chat answers the item as usual.
 
 A photo, a file, a voice note or another attachment sent to Telegram, Slack or WhatsApp is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
+
+### Escalation to More Chats
+
+A bot can let an unanswered question reach its other chats one at a time with `escalateAfter` in its `delivery` block, a whole number of minutes or hours from `1m` to `24h`:
+
+```yaml
+delivery:
+  targets: [telegram:81234567, slack:C0123ABC, ntfy:skilled-alerts]
+  escalateAfter: 10m
+```
+
+With it set, the question goes at once to the first target that can hold a prompt, and to any notify-only target listed before it. Each later target waits its turn: 10 minutes after the first chat is sent the prompt, with no answer, the next one is reached, and 10 minutes after that the one after it, in the order the list names them. The delivery of the question also sets a deadline, 10 minutes after the run parked it: a first chat whose prompt has not gone out by then, because its listener is down, it has no transport or it waits behind a stuck message, holds no one back, and the next target is reached on that deadline. When the first chat's prompt then goes out late, that chat holds the prompt too and the clock keeps running from the step already taken. After a long gap with no drain, such as a host that was off, the deadline has already passed, so the first and the second chat can be sent in the same pass; that is by design, because reaching someone matters more than the spacing. A listener checks once a minute, so a target is reached within a minute of its turn. A chat reached this way holds the prompt as well, so its buttons and its typed replies answer it. An ntfy target only notifies: it is sent its one-line notice at its turn and never holds the prompt. A chat whose channel tier lacks the answer verb is skipped, and the next target is reached in the same step. A channel already told about the run in another chat is skipped too, because a run sends each channel one notice.
+
+Escalation never widens who may approve. Every answer still passes the roster check and the per-item lock, and the first answer wins. Every other chat escalation involved is then told once how the prompt was answered: a holder whose Slack or Telegram prompt went out is rewritten in place as above, and any other chat is sent one note such as `Prompt <item> was answered via telegram: Answered merge by ada.` That includes a chat escalation had queued the prompt for but not sent it yet: its queued prompt is ended as failed with `item-answered` and it gets the note instead, so no chat is shown live choices for an answered item. An answer given on the host stops the escalation and tells the chats the same way on the next drain pass, naming `the terminal`. Each chat is told once, even after retention clears the queue entries. The chat that answered, and any chat on its channel, learns from its own reply instead. A send that fails for good drops only that chat's hold. Once no chat holds the prompt, the next target is due at once, and the item stays open to answer on the host. While a target waits, the run's record shows it `not-attempted` with the evidence `escalation-waiting`, until its own send records its outcome. A target whose queued prompt was ended because the item was answered first, the first chat included, shows `not-attempted` with `escalation-cancelled: item-answered` instead.
+
+Without `escalateAfter` nothing changes: every chat target is sent the question at once and the first chat it reaches holds it.
 
 ### Pacing and Order
 
@@ -94,7 +110,7 @@ A seen record is what makes a redelivered message a duplicate, so each is kept p
 
 ### What `bots channel list` Shows
 
-`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, and a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`.
+`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, and a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`.
 
 ---
 

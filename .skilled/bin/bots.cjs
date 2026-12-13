@@ -1937,7 +1937,7 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       const entry = config.value.channels[name];
       const linkedChats = Object.values(links.value.links).filter((record) => record.channel === name).length;
       const queueDepth = entries.filter((queued) => queued.channel === name && (queued.state === 'queued' || queued.state === 'sending')).length;
-      const held = prompts.filter((prompt) => prompt.channel === name).length;
+      const held = prompts.filter((prompt) => prompt.holders.some((holder) => holder.channel === name)).length;
       const health = channel.readListenerHealth(stateRoot, identity, name);
       return { name, enabled: entry.enabled, secret: entry.secret, linkedChats, queueDepth, held, listener: health.state, listenerSince: health.state === 'up' ? health.since : null };
     });
@@ -1970,9 +1970,12 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       io.stdout.write(`listener ${row.name} ${row.listener === 'up' ? `up since ${row.listenerSince}` : 'down'}\n`);
     }
     const heldByChat = new Map();
+    // A prompt several chats hold counts once in each of them.
     for (const prompt of prompts) {
-      const chatKey = `${prompt.channel}\u0000${prompt.conversation}`;
-      heldByChat.set(chatKey, (heldByChat.get(chatKey) ?? 0) + 1);
+      for (const holder of prompt.holders) {
+        const chatKey = `${holder.channel}\u0000${holder.conversation}`;
+        heldByChat.set(chatKey, (heldByChat.get(chatKey) ?? 0) + 1);
+      }
     }
     for (const [chatKey, count] of [...heldByChat.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))) {
       const [heldChannel, conversation] = chatKey.split('\u0000');
@@ -2101,8 +2104,9 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
   return 0;
 }
 
-// The drain writes a prompt's approval index entry before it goes sending and removes it when the send fails, because the queue module may not import the approval module.
-// Before each pass it queues the rewrite of every prompt answered on the host, with the pass's own instant, so the same pass sends it.
+// The drain writes a prompt's approval index entry before it goes sending and drops the failing chat's hold when the send fails, because the queue module may not import the approval module.
+// A failed send drops only its own chat, so another chat that holds the prompt keeps its buttons.
+// Before each pass it queues the rewrite of every prompt answered on the host and reaches each escalation that is due, with the pass's own instant, so the same pass sends both.
 function drainHooks(approval, stateRoot, identity) {
   return {
     beforeSend: (entry) => {
@@ -2110,7 +2114,14 @@ function drainHooks(approval, stateRoot, identity) {
       return written.ok ? { ok: true, value: { choices: written.value.choices } } : written;
     },
     afterFailed: (entry) => { approval.removePromptEntry(stateRoot, identity, entry.itemId, { channel: entry.channel, conversation: entry.conversationId }); },
-    beforePass: (now) => { approval.queueAnsweredPromptEdits({ stateRoot, identity, now }); },
+    beforePass: (now) => {
+      // A rewrite that throws must not stop an escalation that is due, so the escalation runs either way.
+      try {
+        approval.queueAnsweredPromptEdits({ stateRoot, identity, now });
+      } finally {
+        approval.escalatePrompts({ stateRoot, identity, now });
+      }
+    },
   };
 }
 

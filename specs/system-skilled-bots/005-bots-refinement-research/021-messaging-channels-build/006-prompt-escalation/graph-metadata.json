@@ -18,7 +18,8 @@
       "prompt escalation plan",
       "prompt escalation tasks",
       "prompt escalation acceptance criteria",
-      "prompt escalation goal"
+      "prompt escalation goal",
+      "prompt escalation implementation summary"
     ],
     "key_topics": [
       "prompt",
@@ -35,15 +36,17 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -77,6 +80,12 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -86,6 +95,12 @@
         "name": "messaging-channels.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -177,23 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The approval index holds one chat per item, a recorded choice in the code",
     "created_at": "2026-12-12T19:16:42Z",
-    "last_save_at": "2026-12-12T19:37:51.366Z",
+    "last_save_at": "2026-12-13T02:53:32.949Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +204,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0e476ceb7b0ded70286f5983f905f540285ace16ccd563131818841becccf2dd",
+    "source_fingerprint": "sha256:3fe94c75e2e0d4bffcbd14248617300feddf28a7f983d37b26aba5aa68acaad2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "deb570b999e8a7ee0e51b35a44b6e73cc39d43e97647ba533bb533b4d25e62b4",
+      "spec.md": "a82c6f22070f8a797a737b7c90106d055bb7ee2ba6cd77d8ee34781c91dee863",
       "plan.md": "3c246d41b832c60827479f65e4660cc28313655d9928178fff3d16f1564333a0",
-      "tasks.md": "e1e6421b22a7f90e9eb8cd17ce99538a63d63e11d909db052da8503d9437b978"
+      "tasks.md": "2d22affc7d2cec16a8318e198cbe30d2d0e76762e56bbb12d1692d33d7de462f",
+      "implementation-summary.md": "48869714bf8827c3acabd39904a28b660fb649ea4553da4553542d9a885fa4ec"
     },
     "last_active_at": null
   }
