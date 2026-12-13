@@ -194,7 +194,8 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
 }
 
 /// A run's menu entry leads with the run id's short form and fits the panel: whole where it fits,
-/// and else cut at a character with the ellipsis, never run into the panel's edge.
+/// and else cut after the last whole word that fits and marked with the ellipsis, never mid-word
+/// and never run into the panel's edge.
 #[test]
 fn run_detail_entry_names_its_run_and_fits_the_menu() {
     let long_reason = TimelineEntry::Run(RunEntry {
@@ -225,7 +226,26 @@ fn run_detail_entry_names_its_run_and_fits_the_menu() {
             drawn.ends_with(whole) || drawn.ends_with('…'),
             "{cols} columns: the entry is cut with no ellipsis: {row:?}"
         );
+        let shown = &drawn[drawn.find("e7d1c0a5").expect("the entry names its run")..];
+        assert!(
+            cut_on_a_word(whole, shown),
+            "{cols} columns: the entry is cut mid-word: {row:?}"
+        );
     }
+}
+
+/// Whether a drawn detail is the whole detail, or a cut that keeps only whole words before its
+/// ellipsis; a detail of one token has no blank to cut at, so any cut of it counts.
+fn cut_on_a_word(whole: &str, shown: &str) -> bool {
+    if shown == whole {
+        return true;
+    }
+    let Some(kept) = shown.strip_suffix('…') else {
+        return false;
+    };
+    whole.starts_with(kept)
+        && !kept.ends_with(' ')
+        && (whole[kept.len()..].starts_with(' ') || !whole.contains(' '))
 }
 
 /// A run read that fails says so on the sheet rather than drawing an empty run, and a reply for

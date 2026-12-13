@@ -190,18 +190,12 @@ fn entry_line(
     }
     let pad = columns.saturating_sub(UnicodeWidthStr::width(name));
     spans.push(Span::styled(" ".repeat(pad), row));
-    // A detail wider than the room left ends on the ellipsis, so a cut entry reads as cut rather
-    // than running into the panel's edge.
-    // The ellipsis follows the last letter kept, not a blank the cut left before it.
+    // A detail wider than the room left ends on the ellipsis after its last whole word, so a cut
+    // entry reads as cut rather than running into the panel's edge or stopping inside a word.
     let room = width.saturating_sub(2 + UnicodeWidthStr::width(name).max(columns));
     let detail = crate::text::printable(&entry.detail);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let mut fitted = crate::text::clip(&detail, room, ellipsis);
-    if fitted != detail {
-        if let Some(kept) = fitted.strip_suffix(ellipsis) {
-            fitted = format!("{}{ellipsis}", kept.trim_end());
-        }
-    }
+    let fitted = crate::text::clip_words(&detail, room, ellipsis);
     spans.push(Span::styled(fitted, look.role(|roles| roles.row_meta)));
     Line::from(spans)
 }

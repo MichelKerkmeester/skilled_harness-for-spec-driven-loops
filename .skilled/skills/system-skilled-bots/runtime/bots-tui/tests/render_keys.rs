@@ -4407,6 +4407,46 @@ fn revoke_a_grant_waits_on_its_confirm_line_then_reads_again() {
     assert!(!menu_names(&state).contains(&"revoke".to_string()));
 }
 
+/// A revoke entry too wide for a narrow menu is cut after the last whole word that fits and marked
+/// with the ellipsis, so the grant's end time never reads as a lone digit.
+#[test]
+fn a_narrow_menu_cuts_the_revoke_entry_on_a_word() {
+    let whole = "release-notes: send without asking until 2026-12-05 20:00 UTC";
+    let grant = bots_tui::model::StandingGrant {
+        grant_id: "release-notes.send".to_string(),
+        bot_id: "release-notes".to_string(),
+        expires_at: "2026-12-05T20:00:00.000Z".to_string(),
+        ..standing_grant()
+    };
+    for cols in [70, 60] {
+        let rows = 24;
+        let mut state = routines_state();
+        state.size = Size { cols, rows };
+        open_menu_with_grants(&mut state, vec![grant.clone()]);
+        type_filter(&mut state, "revoke");
+        let frame = draw(&state, cols, rows);
+        let row = frame
+            .iter()
+            .find(|row| row.contains("release-notes: send"))
+            .unwrap_or_else(|| panic!("{cols} columns: no revoke entry:\n{}", frame.join("\n")));
+        let drawn = row.trim_end().trim_end_matches('│').trim_end();
+        let shown = &drawn[drawn
+            .find("release-notes: send")
+            .expect("the entry names its grant")..];
+        assert_ne!(
+            shown, whole,
+            "{cols} columns: the entry was not cut: {row:?}"
+        );
+        let kept = shown
+            .strip_suffix('…')
+            .unwrap_or_else(|| panic!("{cols} columns: the cut has no ellipsis: {row:?}"));
+        assert!(
+            whole.starts_with(kept) && !kept.ends_with(' ') && whole[kept.len()..].starts_with(' '),
+            "{cols} columns: the entry is cut mid-word: {row:?}"
+        );
+    }
+}
+
 /// A live grant with a real `<bot>.<kind>` id.
 fn grant_of(bot: &str, kind: &str) -> bots_tui::model::StandingGrant {
     bots_tui::model::StandingGrant {
