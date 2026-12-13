@@ -18,7 +18,8 @@
       "discord adapter plan",
       "discord adapter tasks",
       "discord adapter acceptance criteria",
-      "discord adapter goal"
+      "discord adapter goal",
+      "discord adapter implementation summary"
     ],
     "key_topics": [
       "discord",
@@ -35,15 +36,19 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+      "runtime/lib/README.md",
+      "lib/README.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -77,15 +82,33 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
         "name": "messaging-channels.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -171,29 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "There is no Discord transport",
     "created_at": "2026-12-12T19:16:44Z",
-    "last_save_at": "2026-12-12T19:37:58.968Z",
+    "last_save_at": "2026-12-13T02:02:29.669Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +206,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5d041a230ff957c0adaf01a9f8e4f11b35e9ed1b8db3073445a1e9f51227dbc0",
+    "source_fingerprint": "sha256:6cf89a82639d4e9cebaf84e07afe0fc3100959cf376bac8138cc3e96ab453ccb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2e4acd2f6d14641ebf0ef487557bbe878f3cab3f718105e5021e15c9f74b4bf3",
-      "plan.md": "9cbe1d16821c223a2798b566436d10794dba916f76c82f8517f64fb905cb3b02",
-      "tasks.md": "5e965ac135dcfd4b1d359285906fc453f17dde14ec41ef3fdbecf7bb7d76868c"
+      "spec.md": "adb3a436db41a2dc0a4f471d3531afbfdb2e9ad3f4b2940e8f3a230baae26f45",
+      "plan.md": "c9da461b392e207d93747e95408f6fdf0bd66a54a1500c178cca24340ed15d8b",
+      "tasks.md": "977e62975f4de7a97b7b3e14e1444991d4f37b6857cccddde66c8133e0c6825c",
+      "implementation-summary.md": "9c347236f9b9822b093f07657fad745bf4d1328e375b261242ce6ba75d0fd906"
     },
     "last_active_at": null
   }

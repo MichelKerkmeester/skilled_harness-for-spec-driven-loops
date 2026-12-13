@@ -133,7 +133,7 @@ const USAGE = [
   '  channel link <channel> [--secret <name>] [--as <name>]',
   '                 print a one-time code that a chat sends back to link itself to',
   '                 you, or with --as to a roster member, which needs a tty unless',
-  '                 it is you; the channel is telegram, slack, signal or whatsapp and',
+  '                 it is you; the channel is telegram, slack, signal, whatsapp or discord and',
   '                 --secret names the vault secret it reads, the channel name by default',
   '  channel unlink <channel>',
   '                 switch a channel off and remove its linked chats',
@@ -152,7 +152,8 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy or terminal',
+  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord',
+  '                 or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1894,6 +1895,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   signal: Object.freeze({ module: 'channel-signal', create: 'createSignalTransport', private: true }),
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
   ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
+  discord: Object.freeze({ module: 'channel-discord', create: 'createDiscordTransport' }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -2360,6 +2362,10 @@ async function listenVerb(rt, ctx, io) {
     await draining;
     const rejection = typeof transport.rejection === 'function' ? transport.rejection() : null;
     if (rejection !== null) return rejectionExit(name, secretName, rejection, io);
+    // A transport that stopped itself short of a provider penalty, the Discord identify stop line among them,
+    // stops deliberately, so it exits 0 with one line the job's log keeps.
+    const halt = typeof transport.halted === 'function' ? transport.halted() : null;
+    if (halt !== null) io.stderr.write(`bots: ${name} stopped: ${halt}\n`);
     return 0;
   } catch (error) {
     io.stderr.write(`bots: ${error instanceof Error ? error.message : String(error)}\n`);
