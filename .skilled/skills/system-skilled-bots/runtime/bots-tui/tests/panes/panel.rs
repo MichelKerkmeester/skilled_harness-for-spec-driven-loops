@@ -260,3 +260,53 @@ fn panel_click_hands_the_bot_to_the_page() {
         "{effects:?}"
     );
 }
+
+/// Under 100 columns a click lands on the bot the stacked panel draws under the pointer, read
+/// through the split the draw uses, and a click on the expanded page's strip brings the list back.
+#[test]
+fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
+    let (cols, rows) = (80u16, 24u16);
+    let mut state = base(cols, rows, Tab::Chat);
+    land(&mut state, Payload::Inbox(inbox_fixture()));
+    state.mouse = true;
+    let drawn = draw_frame(&state, cols, rows, Options::default());
+    let split = bots_tui::layout::frame::state_split(&state);
+    let panel = split.sidebar.expect("80 columns stacks the bots");
+    let digest = drawn
+        .iter()
+        .position(|row| row.contains("? digest"))
+        .expect("the stacked panel draws digest");
+    assert!(
+        u16::try_from(digest).unwrap() < panel.bottom(),
+        "{drawn:#?}"
+    );
+    update(
+        &mut state,
+        Msg::Click {
+            column: 8,
+            row: u16::try_from(digest).unwrap(),
+        },
+    );
+    assert_eq!(bots_tui::state::shown_bot(&state), Some("digest"));
+    assert_eq!(state.zone, Zone::Panel);
+
+    // Opened, the panel is the shown bot's strip, and a click on it gives the list its rows back.
+    state.page_expanded = true;
+    let strip = bots_tui::layout::frame::state_split(&state)
+        .sidebar
+        .expect("the strip stands above the page");
+    let drawn = draw_frame(&state, cols, rows, Options::default());
+    assert!(
+        drawn[usize::from(strip.y)].contains("Esc all bots"),
+        "{drawn:#?}"
+    );
+    update(
+        &mut state,
+        Msg::Click {
+            column: 10,
+            row: strip.y,
+        },
+    );
+    assert!(!state.page_expanded);
+    assert_eq!(state.zone, Zone::Panel);
+}

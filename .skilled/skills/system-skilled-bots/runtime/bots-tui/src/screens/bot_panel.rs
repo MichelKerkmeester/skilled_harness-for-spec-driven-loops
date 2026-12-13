@@ -57,6 +57,8 @@ pub enum Hit {
     Bot(String),
     /// A quiet group's heading, which folds or opens the group.
     Group(Group),
+    /// The shown bot's lines while the page is expanded, which give the list its rows back.
+    List,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -111,12 +113,18 @@ fn all_entries(state: &State) -> Vec<Entry> {
     entries
 }
 
-/// How many bots a run of entries names.
+/// How many bots a run of entries holds: the bots it names and those a folded heading counts.
 fn bots_in(entries: &[Entry]) -> usize {
     entries
         .iter()
-        .filter(|entry| matches!(entry, Entry::Name(_)))
-        .count()
+        .map(|entry| match entry {
+            Entry::Name(_) => 1,
+            Entry::Heading {
+                count, open: false, ..
+            } => *count,
+            _ => 0,
+        })
+        .sum()
 }
 
 /// The rows the panel draws in a region `rows` tall: every entry while they fit, else a window
@@ -141,14 +149,31 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
         let more_below = all.len() - start > room;
         let cap = room - usize::from(more_below);
         if target + 1 < start + cap || start + cap >= all.len() {
-            let window = &all[start..(start + cap).min(all.len())];
+            // A bot's first line never stands at the window's foot without its second, nor a
+            // group's heading without a bot under it, so what the window cuts counts below it
+            // whole.
+            let mut end = (start + cap).min(all.len());
+            while end < all.len()
+                && end > start + 1
+                && matches!(
+                    all[end - 1],
+                    Entry::Name(_) | Entry::Blank | Entry::Heading { open: true, .. }
+                )
+            {
+                end -= 1;
+            }
+            let window = &all[start..end];
             let mut out = Vec::with_capacity(rows);
             if top == 1 {
                 out.push(Entry::Above(bots_in(&all[..start])));
             }
             out.extend(window.iter().cloned());
             if more_below {
-                out.push(Entry::Below(bots_in(&all[start + cap..])));
+                // The count keeps the window's last row however many rows the cut gave back.
+                while out.len() + 1 < rows {
+                    out.push(Entry::Blank);
+                }
+                out.push(Entry::Below(bots_in(&all[end..])));
             }
             return out;
         }
@@ -163,6 +188,54 @@ pub fn hit_at(state: &State, rows: usize, index: usize) -> Option<Hit> {
         Entry::Heading { group, .. } if group.quiet() => Some(Hit::Group(group)),
         _ => None,
     }
+}
+
+/// The key that gives a stacked panel its rows back while the page is expanded, as the strip
+/// names it at its right edge.
+pub const COLLAPSE_HINT: (&str, &str) = ("Esc", " all bots");
+
+/// The shown bot's two lines while a narrow terminal's page holds the panel's rows: its name line,
+/// with the key that brings the list back at the right edge when `hint` holds, then what it asks
+/// for now. The bot stands on the band only while the panel holds the keys, as in the full panel.
+/// A state that shows no bot draws the panel's title alone.
+pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<Line<'static>> {
+    let bots = bots_by_attention(state);
+    let row = shown_bot(state).and_then(|id| bots.iter().copied().find(|row| row.bot_id == id));
+    let Some(row) = row else {
+        return vec![title(state, look)];
+    };
+    let focused = state.zone == Zone::Panel;
+    let banded = look.on(Surface::Selection);
+    let row_look = if focused { &banded } else { look };
+    let group = group_of(state, row);
+    let (key, words) = COLLAPSE_HINT;
+    let room = match hint {
+        true => key.len() + words.len() + 1,
+        false => 0,
+    };
+    let mut name = sidebar::panel_name_line(
+        state,
+        row_look,
+        row,
+        group,
+        focused,
+        width.saturating_sub(room + 2 * usize::from(hint)),
+    );
+    let used = name.width();
+    if hint && width >= used + room + 2 {
+        name.spans.push(Span::raw(" ".repeat(width - used - room)));
+        // The key and its words in the status bar's own roles, so the strip reads as a hint.
+        name.spans
+            .push(Span::styled(key, look.role(|roles| roles.footer_key)));
+        name.spans.push(Span::styled(
+            format!("{words} "),
+            look.role(|roles| roles.footer),
+        ));
+    }
+    vec![
+        name,
+        sidebar::panel_news_line(state, row_look, row, group, width),
+    ]
 }
 
 /// The panel's title: how many bots it lists, marked stale while the board read failed, because

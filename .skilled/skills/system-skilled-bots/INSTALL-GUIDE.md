@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.20.0
+version: 1.1.24.0
 ---
 
 # Skilled Bots Install Guide
@@ -407,6 +407,33 @@ Three more parts are optional, and USER-GUIDE.md holds the steps for each.
 - A chat client that answers a needs-you item from the chat where it was asked is [USER-GUIDE.md section 7](./USER-GUIDE.md), which covers `bots channel setup <channel>`.
 - The vault secret a channel reads is [USER-GUIDE.md section 9](./USER-GUIDE.md), which covers `bots secret set`.
 
+### 3.10 Log executors in on a Linux host (optional)
+
+On macOS several executors log in through the keychain. A Linux host has none, so each executor kind your bots use needs a login that works without one. The setup walk proves each login with a real prompt, so this section ends with that check.
+
+| Kind | Headless login | Where it lives |
+|---|---|---|
+| `cli-claude-code` | Run `claude setup-token` once on a machine with a browser. On a shared host use an API key instead, as the cli-claude-code skill says | The bots vault: `bots secret set claude-code-oauth-token --store file` keeps it as a 0600 file under the state root. A claude run reads it into `CLAUDE_CODE_OAUTH_TOKEN` when the environment carries none, and an exported value wins |
+| `cli-codex` | Copy `~/.codex/auth.json` from a machine where `codex login` ran, or run `codex login --device-auth` on the host | `$CODEX_HOME/auth.json`, else `~/.codex/auth.json`, at mode 0600 |
+| `cli-pi` | The provider key as a `${VAR}` reference instead of the `!security` keychain command | The host environment, such as `LLMGATEWAY_API_KEY`. [.pi/custom-providers.md](../../../.pi/custom-providers.md) section 3 has the host-side form |
+| `cli-mistral-vibe` | A plain `MISTRAL_API_KEY`, because the Vibe sign-in key is read from the macOS keychain | The host environment. The key bills the Mistral API budget, so a run is refused `vibe-metered-key` unless its `BOT.md` sets `metered: true` |
+| Any other kind | Its own login in the account's home folder | The kind's own CLI. The check below proves it the same way |
+
+**Keep metered keys out of scheduled jobs.** `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `AZURE_OPENAI_API_KEY`, `CODEX_API_KEY`, `MISTRAL_API_KEY` and `OPENAI_API_KEY` bill an API budget, not a plan. Claude Code takes `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, over its OAuth login whenever one is set, and Codex reads `CODEX_API_KEY`, or `AZURE_OPENAI_API_KEY` for an Azure provider, as an API key login, so one stray key moves every run of that kind to metered billing. Two checks keep that from happening unchosen:
+
+- `bots schedule install` refuses a job that would start with one of these keys with `metered-key-in-unit` and writes nothing, unless you pass `--metered`. It reads the job file and the scheduler's own environment: on Linux the user manager's, which every user unit starts with (`systemctl --user show-environment` lists it), and on macOS each key through `launchctl getenv`. When that read fails the install is refused `scheduler-env-unreadable`, because a failed read cannot rule a key out.
+- A key added after the install, such as a new line in `~/.config/environment.d`, is not seen by the install. Each run checks again before its child starts: a child that would start with a metered key its executor reads is refused `metered-key-in-run` (`vibe-metered-key` for Vibe), unless the bot's `BOT.md` sets `metered: true`.
+- Neither check can see a key under a custom name that a Codex provider config sets through `env_key`, so never export such a key on the host.
+
+**Prove each login.** `bots setup` ends with the `executor-login` step. After one yes it sends one fixed prompt to each executor kind your bots use, each bounded at 60 seconds, and passes only when the answer is the sum the prompt asks for, which the prompt never states. Each probe starts from the environment a scheduled run gets: the scheduler's PATH and environment, the account home and the vault's login token, plus on macOS the account variables launchd hands every user job (`USER`, `LOGNAME`, `SHELL`, `TMPDIR` and `__CF_USER_TEXT_ENCODING`), which a Keychain login reads. It never takes anything else your setup shell exports. So a key or token only your shell holds does not pass the probe, and a metered key the scheduler would hand a job fails it with `metered-key-in-run`. A kind that honors the read-only sandbox is probed read-only. It never asks a status command such as `claude auth status` or `pi auth check`, because those can pass while a real prompt fails. It prints one line per kind:
+
+```text
+bots: login cli-claude-code: ok
+bots: login cli-codex: failed (not logged in)
+```
+
+A failed kind fails the step and setup exits 1, and every other kind is still probed. A passed probe is recorded with the kinds it covered, so `bots setup --check` reads it as done until the set of kinds changes. With no executor in use the step prints `bots: no executors in use` and passes. No probe line, record or log holds a credential.
+
 ---
 
 ## 4. VERIFICATION
@@ -440,7 +467,7 @@ channel:ntfy missing: secret:ntfy: missing
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A built screen reads `screen done`.
 
-Each line is `<id> <state>` or `<id> <state>: <detail>`. The thirteen rows come in the order a setup run walks them. The state word is one of six:
+Each line is `<id> <state>` or `<id> <state>: <detail>`. The fourteen rows come in the order a setup run walks them. The state word is one of six:
 
 | State | What it means |
 |---|---|

@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its published picture holds, and that the seven pictures land in the skill's capture set under the window- prefix the set's index gives a real-window shot."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -224,7 +224,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - The Activity frame holds the heading `Needs you 1` and the row of the bot that parked, and the Inbox frame holds the question whole in its detail column.
 - The first-run frame holds `Your AI teammate` and `No bot in this repository yet.`, with a done mark on both checks that passed and the scheduled mark on the bot that is missing.
 - The Routines frame holds `No routine yet`, the pane's empty title, because the throwaway world defines no routine. A frame saved on any other tab prints `0` with `exit=1` there.
-- The chat frame holds the pane's caption `pb-chat · 2 messages` on the pane's first row, over the two turns `❯ hello` and the bot's reply, which reads `⏺ stub done` under stub and is a non-empty model reply under pi.
+- The chat frame holds the pane's caption `pb-chat · 2 messages` on the pane's first row, over the two turns `❯ hello` and the bot's reply, which reads `● stub done` under stub and is a non-empty model reply under pi.
 - The approval frame holds `Permission needed`, the question and `1. Approve once`, and the typing frame holds the same panel with `> ship it` under `typing · single-key shortcuts paused`.
 - Turn 1 prints `140` and `40`, turn 3 prints `7`, and each picture holds the rows of its text file.
 - The copy prints `exit=0` and the seven files stand in `terminal-screen/desktop/` with their `window-` prefix.

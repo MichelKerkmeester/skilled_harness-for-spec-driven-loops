@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-001"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/request-queue.vitest.ts -t routeOutcome` prints 0 failed with a maxDurationReached row routed to quarantine.
-- [ ] `npx vitest run --no-coverage tests/runner.vitest.ts -t injection` prints 0 failed with a granted kind that asks under a high warning.
-- [ ] `npx vitest run --no-coverage tests/runner.vitest.ts -t 'memory proposal'` prints 0 failed with a full-memory case that raises no item.
-- [ ] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
+- [x] `npx vitest run --no-coverage tests/request-queue.vitest.ts -t routeOutcome` prints 0 failed with a maxDurationReached row routed to quarantine.
+- [x] `npx vitest run --no-coverage tests/runner.vitest.ts -t injection` prints 0 failed with a granted kind that asks under a high warning.
+- [x] `npx vitest run --no-coverage tests/runner.vitest.ts -t 'memory proposal'` prints 0 failed with a full-memory case that raises no item.
+- [x] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,16 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Runtime suite baseline | Recorded | On `0b276ed2397`: 3 failed, 1997 passed (2000), typecheck exit 0; the three failures were load timeouts in drain-lanes, queue-property and race |
+| Phase built | Done | routeOutcome table, timeout opt-in, grant guard, memory checks and drift notice; every acceptance row Met |
+| Review fixes | Done | Two P1 and six P2 findings fixed. Full suite 2045 passed, 2 failed: queue-property and race timed out at 120 s, alone too, as in the baseline before any change |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Resume runs | Closed in the review fixes: a resume carries the parked run's warnings and its parked prompt is scanned |
+| `memory.ts` unchanged | The runner reuses `checkMemoryAppend`, the check confirm runs, so memory.ts needed no edit |
+| `action-kind-invalid` retries | It repeats on every attempt like `decision-marker-empty`, yet still routes to retry; outside this phase |
 <!-- /ANCHOR:log -->

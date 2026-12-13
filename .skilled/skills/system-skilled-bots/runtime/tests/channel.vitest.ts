@@ -19,14 +19,19 @@ import {
   CHANNEL_DESCRIPTORS,
   CHANNEL_NAMES,
   channelConfigFile,
+  channelVerbCheck,
+  narrowTier,
   CONFIGURED_CHANNELS,
   NETWORK_CHANNEL_NAMES,
   checkDeclared,
+  createChatPacer,
   listenLeaseFile,
   readChannelConfig,
   readListenerHealth,
   redactToken,
   REPLIES,
+  TIER_VERBS,
+  verbRefusedReply,
 } from '../lib/channel.js';
 import { NETWORK_CHAT_CHANNELS } from '../lib/conversation.js';
 import { CHAT_CHANNELS, DELIVERY_CHANNELS } from '../lib/delivery.js';
@@ -316,6 +321,62 @@ describe('IO-13 listener health reads the listen lease', () => {
   });
 });
 
+describe('per-chat send interval', () => {
+  /** A clock that only moves when the pacer sleeps, so every wait is read exactly. */
+  function heldClock(start = Date.parse('2026-12-12T10:00:00.000Z')) {
+    let at = start;
+    const sleeps: number[] = [];
+    return {
+      sleeps,
+      read: () => at,
+      clock: {
+        now: () => new Date(at),
+        sleep: async (ms: number) => {
+          sleeps.push(ms);
+          at += ms;
+        },
+      },
+    };
+  }
+
+  it('declares the interval each provider documents', () => {
+    expect(CHANNEL_DESCRIPTORS.telegram).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 3000 });
+    expect(CHANNEL_DESCRIPTORS.slack).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 1000 });
+    for (const name of ['terminal', 'signal', 'whatsapp', 'ntfy'] as const) {
+      expect(CHANNEL_DESCRIPTORS[name]).toMatchObject({ minIntervalMs: 0, groupMinIntervalMs: 0 });
+    }
+  });
+
+  it('spaces posts to one chat by the interval and never delays another chat', async () => {
+    const held = heldClock();
+    const pacer = createChatPacer(CHANNEL_DESCRIPTORS.telegram, held.clock);
+    const posts: { chat: string; at: number }[] = [];
+    for (const chat of ['81234567', '81234567', '99887766', '81234567']) {
+      await pacer.wait(chat, false);
+      posts.push({ chat, at: held.read() });
+    }
+    const first = posts.filter((post) => post.chat === '81234567').map((post) => post.at);
+    expect(first[1] - first[0]).toBe(1000);
+    expect(first[2] - first[1]).toBeGreaterThanOrEqual(1000);
+    // The other chat's first post went out with no wait of its own.
+    expect(held.sleeps).toEqual([1000, 1000]);
+  });
+
+  it('spaces a group by its own interval and waits for nothing on a channel that declares none', async () => {
+    const held = heldClock();
+    const group = createChatPacer(CHANNEL_DESCRIPTORS.telegram, held.clock);
+    await group.wait('-1001234567890', true);
+    await group.wait('-1001234567890', true);
+    expect(held.sleeps).toEqual([3000]);
+
+    const none = heldClock();
+    const signal = createChatPacer(CHANNEL_DESCRIPTORS.signal, none.clock);
+    await signal.wait('+15550122', false);
+    await signal.wait('+15550122', false);
+    expect(none.sleeps).toEqual([]);
+  });
+});
+
 describe('the channel names come from one list', () => {
   const LIB = resolve(import.meta.dirname, '..', 'lib');
   const CLI = resolve(import.meta.dirname, '..', '..', '..', '..', 'bin', 'bots.cjs');
@@ -361,5 +422,46 @@ describe('the channel names come from one list', () => {
     expect(channelLists("const A = [\n  'telegram',\n  'slack',\n  'whatsapp',\n];")).toEqual(["['telegram', 'slack', 'whatsapp',]"]);
     expect(channelLists("type B = 'telegram' | 'slack'\n  | 'signal';")).toEqual(["'telegram' | 'slack' | 'signal'"]);
     expect(channelLists("const C = ['telegram', 'slack'];")).toEqual([]);
+  });
+});
+
+describe('the channel trust tier', () => {
+  it('declares a tier on every channel descriptor: the chat channels at a and b, send-only ntfy at d', () => {
+    for (const name of CHANNEL_NAMES) {
+      expect(Object.keys(TIER_VERBS), name).toContain(CHANNEL_DESCRIPTORS[name].tier);
+    }
+    expect(Object.fromEntries(CHANNEL_NAMES.map((name) => [name, CHANNEL_DESCRIPTORS[name].tier]))).toEqual({
+      terminal: 'a',
+      telegram: 'a',
+      slack: 'a',
+      signal: 'a',
+      whatsapp: 'b',
+      ntfy: 'd',
+    });
+  });
+
+  it('grants every verb to a and b, only answer to c and d, and answer after a link to e', () => {
+    const verbs = ['answer', 'start', 'chat'] as const;
+    const granted = (tier: keyof typeof TIER_VERBS, linked: boolean) => verbs.filter((verb) => channelVerbCheck({ tier }, verb, linked) === 'allowed');
+    expect(granted('a', true)).toEqual(['answer', 'start', 'chat']);
+    expect(granted('b', true)).toEqual(['answer', 'start', 'chat']);
+    expect(granted('c', true)).toEqual(['answer']);
+    expect(granted('d', true)).toEqual(['answer']);
+    expect(granted('e', true)).toEqual(['answer']);
+    expect(granted('e', false)).toEqual([]);
+    expect(channelVerbCheck({ tier: 'e' }, 'answer', false)).toBe('link-required');
+    expect(channelVerbCheck({ tier: 'e' }, 'start', true)).toBe('verb-refused');
+  });
+
+  it('lets a passed tier narrow a channel and never widen it', () => {
+    expect(narrowTier('a', 'c')).toBe('c');
+    expect(narrowTier('e', 'a')).toBe('e');
+    expect(narrowTier('b', undefined)).toBe('b');
+  });
+
+  it('refuses with one line that names the verb the channel lacks', () => {
+    expect(verbRefusedReply({ channel: 'email', verb: 'start' })).toBe('This email chat lacks the start verb, so no run was started.');
+    expect(verbRefusedReply({ channel: 'email', verb: 'chat' })).toBe('This email chat lacks the chat verb, so the message was not taken.');
+    expect(verbRefusedReply({ channel: 'sms', verb: 'answer' })).toBe('This sms chat lacks the answer verb, so the answer was not recorded.');
   });
 });

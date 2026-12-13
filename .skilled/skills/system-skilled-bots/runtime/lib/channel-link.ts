@@ -14,10 +14,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { normalizeActor } from './actor.js';
-import { channelLockFile, CONFIGURED_CHANNELS, readChannelConfig, withStateLock, writeChannelConfig } from './channel.js';
+import { channelLockFile, channelVerbCheck, CONFIGURED_CHANNELS, readChannelConfig, withStateLock, writeChannelConfig } from './channel.js';
 import { channelFolder, ensureChannelState, operatorsFile, writeStateFile } from './state-root.js';
 
-import type { ChannelResult, ConfiguredChannel } from './channel.js';
+import type { ChannelDescriptor, ChannelResult, ChannelVerb, ConfiguredChannel } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. ROSTER
@@ -103,22 +103,37 @@ export function isApprover(stateRoot: string, identity: string, actor: string | 
   return roster.members.includes(name) ? 'approver' : 'not-approver';
 }
 
+/** What a chat may do with one verb: the roster's verdict, or the channel's refusal before the roster is asked. */
+export type ChatVerbCheck = ApproverCheck | 'verb-refused' | 'link-required';
+
 /**
- * The roster's verdict on whether a linked chat may start a run for the actor
- * its link names.
+ * Whether a chat may use a verb, asked of its channel's tier and then of the
+ * roster for the actor its link names.
  *
- * Only an `approver` may start a run from a chat, the same rule that decides
- * who may answer from one. `not-approver` and `roster-missing` start nothing,
- * and the kind is returned so the transport can send the reply that names why.
- * A missing or damaged roster starts nothing, because a chat has no other
- * authority to fall back on.
+ * The channel's tier decides first, because a weakly proven sender must not
+ * reach the roster at all for a verb its channel lacks: a forged mail must not
+ * start a run just because it names a roster actor. The roster check then runs
+ * as it always did and is never skipped, so only an `approver` may act.
+ * `not-approver` and `roster-missing` do nothing, and the kind is returned so
+ * the transport can send the reply that names why. A missing or damaged roster
+ * allows nothing, because a chat has no other authority to fall back on.
  *
  * @param stateRoot - The resolved user-level state root.
  * @param identity - An `owner/name` identity.
- * @param actor - The actor the chat's link record names.
- * @returns The roster's verdict on the actor.
+ * @param actor - The actor the chat's link record names, or null when the chat holds no link.
+ * @param channel - The channel's descriptor, which carries its tier.
+ * @param verb - The verb the chat is about to use.
+ * @returns The channel's refusal, or the roster's verdict on the actor.
  */
-export function mayStartFromChat(stateRoot: string, identity: string, actor: string): ApproverCheck {
+export function mayStartFromChat(
+  stateRoot: string,
+  identity: string,
+  actor: string | null,
+  channel: Pick<ChannelDescriptor, 'tier'>,
+  verb: ChannelVerb,
+): ChatVerbCheck {
+  const allowed = channelVerbCheck(channel, verb, actor !== null);
+  if (allowed !== 'allowed') return allowed;
   return isApprover(stateRoot, identity, actor);
 }
 

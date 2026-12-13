@@ -34,7 +34,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection } from './needs-you.js';
@@ -313,6 +313,11 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 // 5. THE TRANSPORT
 // ───────────────────────────────────────────────────────────────────
 
+/** Whether a chat id names a group: Telegram gives every group and supergroup a negative id and every person a positive one. */
+function isGroupChat(chatId: string): boolean {
+  return chatId.trim().startsWith('-');
+}
+
 /**
  * Build the Telegram transport.
  *
@@ -329,6 +334,8 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
   const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
+  // One pacer per transport, so the chunks of one message and the next message to the same chat share one spacing.
+  const pacer = createChatPacer(CHANNEL_DESCRIPTORS.telegram, { sleep, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -624,11 +631,12 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
 
       // An empty message reaches no bot, so it leaves the request and the reply both null.
       if (text.trim() !== '') {
-        const start = mayStartFromChat(options.stateRoot, options.identity, actor);
+        const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
         if (start !== 'approver') {
+          // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : REPLIES.M24({ actor });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset sent to another bot account in a shared chat clears nothing here and is not answered.
         } else if (reset === 'reset') {
@@ -967,6 +975,8 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       const chunks = splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES);
       const suffix = typeof intent.editSuffix === 'string' && intent.editSuffix !== '' ? `\n\n${intent.editSuffix}` : '';
       const text = fitUtf8Head(chunks[chunks.length - 1], suffix, TELEGRAM_CHUNK_BYTES);
+      // The pacing wait comes first, so the send timeout starts only once the post is allowed.
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
       const result = await call(
         'editMessageText',
         token,
@@ -994,6 +1004,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         };
       }
 
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
       const result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, platformMessageIds.length > 0) };
 

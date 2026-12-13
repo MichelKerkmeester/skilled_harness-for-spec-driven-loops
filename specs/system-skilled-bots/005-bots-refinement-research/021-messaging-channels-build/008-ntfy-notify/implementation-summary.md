@@ -146,6 +146,8 @@ The review found two P1 and six P2 findings, all fixed: the transport now gates 
 
 ### Seams for the merge
 
+Resolved when the integration branch was merged in: the ntfy descriptor takes `minIntervalMs: 0`, `groupMinIntervalMs: 0` and `tier: 'd'`, the channel tests list `ntfy: 'd'` and add ntfy to the zero-interval list, the verb-policy test in `channel-link.vitest.ts` keeps every verb for the chat channels and pins ntfy to answer alone, the reference's tier table names ntfy at d, and `cli-setup` keeps both `channel:ntfy` and `executor-login`. After the merge, typecheck exited 0 and 18 channel, setup and delivery test files passed 780 tests, the verb-policy file in a second run after its fix. The rows below are the record of what the merge needed.
+
 - **Per-chat pacing** adds `minIntervalMs` and `groupMinIntervalMs` to `ChannelDescriptor`. The ntfy descriptor needs both, `0` and `0`: a notice is one post and ntfy names no per-topic figure.
 - **The channel verb policy** adds `tier` to `ChannelDescriptor`. The ntfy descriptor takes `tier: 'd'`. It declares no `receiveText`, so it never reaches an answer or a start whatever the tier grants.
 - **ntfy answers** will give ntfy buttons and a reply-topic reader. `isNotifyOnly` in `delivery.ts` reads `receiveText` and `buttons`, so once ntfy declares buttons its entries carry the item again and the full-prompt rule there must be revisited, and `start` in `channel-ntfy.ts` becomes the reader.

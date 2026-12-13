@@ -13,7 +13,7 @@
 use ratatui::layout::Rect;
 use unicode_width::UnicodeWidthStr;
 
-use crate::layout::frame::body_rect;
+use crate::layout::frame::docked_rect;
 use crate::model::{parse_utc, InboxItem, ItemState};
 use crate::state::{Overlay, Phase, State};
 use crate::style::metrics::PANEL_MARGIN;
@@ -492,7 +492,7 @@ fn gone_options(overlay: &Overlay) -> String {
 /// decide whether the ask counts as read. Any other phase draws a status line of its own, such as a
 /// refusal's, which pages the panel sooner, so the measure counts it as the panel draws it.
 pub fn ask_shown(state: &State, overlay: &Overlay) -> bool {
-    let main = body_rect(state);
+    let main = docked_rect(state);
     let width = usize::from(main.width.saturating_sub(PANEL_MARGIN));
     let status = overlay.phase != Phase::Idle;
     let content = content_with(state, overlay, width, capacity(main), status);
@@ -588,7 +588,7 @@ pub fn answer_value(buffer: &str, caret: usize, width: usize) -> (String, usize)
 
 /// The panel's inner width and the number of content lines its view shows at once.
 pub fn view_size(state: &State, overlay: &Overlay) -> (usize, usize) {
-    let placed = fit(body_rect(state), state, overlay);
+    let placed = fit(docked_rect(state), state, overlay);
     (usize::from(placed.panel.width), placed.content.room)
 }
 
@@ -597,7 +597,7 @@ pub fn view_size(state: &State, overlay: &Overlay) -> (usize, usize) {
 /// lines above when it stands at the top, then the content lines from the view's top.
 pub fn list_row_at(state: &State, column: u16, row: u16) -> Option<usize> {
     let overlay = state.overlay.as_ref()?;
-    let main = body_rect(state);
+    let main = docked_rect(state);
     let (_, panel) = split(main, state);
     if column < panel.x || column >= panel.right() || row < panel.y || row >= panel.bottom() {
         return None;
@@ -759,7 +759,7 @@ fn card_status(state: &State, overlay: &Overlay) -> Option<(String, Ink)> {
 
 /// Lays out the prompt's content for the state's current size.
 pub fn layout(state: &State, overlay: &Overlay) -> ListLayout {
-    let placed = fit(body_rect(state), state, overlay);
+    let placed = fit(docked_rect(state), state, overlay);
     let room = placed.content.room;
     let max_top = placed.content.lines.len().saturating_sub(room);
     let top = state.overlay_view.top.min(max_top);

@@ -89,7 +89,7 @@ fn markdown_every_block_strips_inline_marks_and_draws_lists_and_code() {
     let rows = frame("markdown-every-block.json", TALL);
     assert_drawn(&rows, "· 6 messages");
     // Headings lose their hashes, inline marks lose their delimiters.
-    assert_drawn(&rows, "⏺ Sprint 47 Digest");
+    assert_drawn(&rows, "● Sprint 47 Digest");
     assert_absent(&rows, "# Sprint 47");
     assert_drawn(
         &rows,
@@ -233,7 +233,7 @@ fn long_wrapped_wraps_every_long_paragraph_inside_the_pane() {
             "queue, docs, and everything still blocking sign-off.",
         ),
         (
-            "⏺ Here is the Monday picture. Release candidate 2.14.0-rc3",
+            "● Here is the Monday picture. Release candidate 2.14.0-rc3",
             "full regression suite now, with the smoke tier already green.",
         ),
     ] {
@@ -282,7 +282,7 @@ fn failed_turn_marks_the_failure_the_park_and_the_redaction() {
         &rows,
         "? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)",
     );
-    assert_drawn(&rows, "⏺ Retry succeeded.");
+    assert_drawn(&rows, "● Retry succeeded.");
     assert_drawn(&rows, "[redacted:");
     assert_drawn(&rows, "deploy-token]");
     let resent = rows_with(
@@ -296,7 +296,7 @@ fn failed_turn_marks_the_failure_the_park_and_the_redaction() {
 fn empty_reply_draws_a_placeholder_for_both_blank_replies() {
     let rows = frame("empty-reply.json", TALL);
     assert_drawn(&rows, "· 6 messages");
-    let placeholders = rows_with(&rows, "⏺ (empty reply)");
+    let placeholders = rows_with(&rows, "● (empty reply)");
     assert_eq!(
         placeholders.len(),
         2,

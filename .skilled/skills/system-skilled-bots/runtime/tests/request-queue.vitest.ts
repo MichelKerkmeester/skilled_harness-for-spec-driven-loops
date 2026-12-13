@@ -6,12 +6,14 @@
 // filesystem.
 
 import { chmodSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import * as dispatchModule from '../lib/dispatch.js';
 import { routeOutcome } from '../lib/request-drain.js';
+import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { buildRequest, eventDigest } from '../lib/request-record.js';
 import {
   claimRequest,
@@ -27,7 +29,11 @@ import {
   readQuarantineReasons,
   retryRequest,
 } from '../lib/request-queue.js';
+import * as runRecordModule from '../lib/run-record.js';
+import { FAILED_RUN_REASONS } from '../lib/runner.js';
 import { REQUEST_FOLDERS } from '../lib/state-root.js';
+import { drain } from './queue-support.js';
+import { botWorld, FIXTURE_BOTS, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 import type { RunOutcome } from '../lib/runner.js';
 
@@ -406,5 +412,108 @@ describe('routeOutcome', () => {
     // only a refusal from before any run exists is a setup fault worth stopping for.
     expect(routeOutcome(refusal(null))).toEqual({ kind: 'stop', detail: 'identity-unknown: no identity' });
     expect(routeOutcome(refusal('run-1'))).toEqual({ kind: 'quarantine', reason: 'identity-unknown', detail: 'no identity' });
+  });
+
+  /** One failed run, ended on the given reason. */
+  function failed(reason: string): RunOutcome {
+    return { kind: 'failed', reason, class: null, runId: 'run-1', recordPath: null, recursionGuard: false };
+  }
+
+  // One row per reason dispatch and the runner can end a run on. A run that spent its budget, or
+  // that already did work a second dispatch would redo, is quarantined rather than run again.
+  const FAILED_ROUTES: ReadonlyArray<{ reason: string; retryTimeout?: boolean; route: string }> = [
+    { reason: 'provider-unavailable', route: 'defer' },
+    { reason: 'executor-unavailable', route: 'stop' },
+    { reason: 'executor-command-invalid', route: 'retry' },
+    { reason: 'recursion-guard', route: 'retry' },
+    { reason: 'recursion-guard-ancestry', route: 'retry' },
+    { reason: 'vibe-run-unfinished', route: 'retry' },
+    // The runner turns this one into a refusal before the drain sees it, so its row only keeps the list whole.
+    { reason: 'read-only-unconfined', route: 'retry' },
+    { reason: 'recursion-guard-lineage', route: 'retry' },
+    { reason: 'recursion-guard-stack', route: 'retry' },
+    { reason: 'recursion-guard-env', route: 'retry' },
+    { reason: 'recursion-guard-lockfile', route: 'retry' },
+    { reason: 'maxDurationReached', route: 'quarantine' },
+    { reason: 'maxDurationReached', retryTimeout: true, route: 'quarantine' },
+    { reason: 'timeout', route: 'quarantine' },
+    { reason: 'timeout', retryTimeout: true, route: 'retry' },
+    { reason: 'crash', route: 'retry' },
+    { reason: 'missing_output', route: 'retry' },
+    { reason: 'invalid_output', route: 'retry' },
+    { reason: 'model_mismatch', route: 'retry' },
+    { reason: 'other', route: 'retry' },
+    { reason: 'dispatch_receipt_write_failed', route: 'retry' },
+    { reason: 'stalled', route: 'retry' },
+    { reason: 'stopped-by-operator', route: 'quarantine' },
+    { reason: 'action-kind-invalid', route: 'retry' },
+    { reason: 'needs-you-item-refused:item-unwritable', route: 'retry' },
+    { reason: 'decision-marker-empty', route: 'quarantine' },
+    { reason: 'postcheck-failed', route: 'quarantine' },
+    { reason: 'error', route: 'retry' },
+    { reason: 'result-event-unrecorded', route: 'quarantine' },
+    { reason: 'runner-error', route: 'retry' },
+  ];
+
+  it.each(FAILED_ROUTES)('routes a failed run on $reason (retryTimeout $retryTimeout) to $route', ({ reason, retryTimeout, route }) => {
+    const routed = routeOutcome(failed(reason), retryTimeout === undefined ? undefined : { retryTimeout });
+    expect(routed.kind).toBe(route);
+    if (routed.kind === 'quarantine') expect(routed.reason).toBe(reason);
+  });
+
+  it('reads the timeout opt-in from the bot that ran, so only an opted-in bot is run again', async () => {
+    const world = botWorld();
+    const base = readFileSync(join(FIXTURE_BOTS, 'manual-ok', 'BOT.md'), 'utf8');
+    writeBot(world, 'retries', base.replace('id: manual-ok', 'id: retries').replace('\nisolation: shared\n', '\nisolation: shared\nretry_timeout: true\n'));
+    for (const [botId, eventId] of [['manual-ok', 'evt-plain'], ['retries', 'evt-opted']] as const) {
+      const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: botId, source: 'test', eventId }, world.env);
+      if (!sent.ok) throw new Error(sent.reason);
+    }
+    const timedOut = async (input: { botId: string }): Promise<RunOutcome> => ({ ...failed('timeout'), runId: `run-${input.botId}` }) as RunOutcome;
+    const report = await drain(world, { runBot: timedOut });
+    if (!report.ok) throw new Error(report.reason);
+    const byBot = new Map(report.value.lines.map((line) => [line.runId, line.outcome]));
+    expect(byBot.get('run-manual-ok')).toBe('quarantined');
+    expect(byBot.get('run-retries')).toBe('retry');
+  });
+
+  it('holds a row for every reason a failed run can end on', () => {
+    const rows = new Set(FAILED_ROUTES.map((row) => row.reason));
+    expect(FAILED_RUN_REASONS.filter((reason) => !rows.has(reason))).toEqual([]);
+    expect(rows.has('needs-you-item-refused:item-unwritable')).toBe(true);
+  });
+
+  it('lists every reason dispatch, the runner and the audited executor runner can name', () => {
+    // A reason left off the list would fall through to the default retry unseen, so a new one fails here first.
+    const lib = resolve(import.meta.dirname, '..', 'lib');
+    const constants: Record<string, unknown> = { ...dispatchModule, ...runRecordModule };
+    const named = new Set<string>();
+    for (const file of ['dispatch.ts', 'runner.ts']) {
+      const text = readFileSync(join(lib, file), 'utf8');
+      // Each failure object, one line or many, up to its first closing brace.
+      for (const start of text.matchAll(/clean: false|kind: 'failed'|exit = \{|ended = \{/g)) {
+        const object = text.slice(start.index, text.indexOf('}', start.index));
+        // A literal a condition compares against is not a reason the object can carry.
+        const reason = (/reason:([^,\n]+)/.exec(object)?.[1] ?? '').replace(/[!=]==\s*'[^']*'/g, '');
+        for (const literal of reason.matchAll(/'([^']+)'/g)) named.add(literal[1] as string);
+        for (const name of reason.matchAll(/\b[A-Z][A-Z_]+\b(?!\.)/g)) {
+          const value = constants[name[0]];
+          if (typeof value !== 'string') throw new Error(`unresolved reason constant ${name[0]} in ${file}`);
+          named.add(value);
+        }
+      }
+    }
+    // Dispatch passes the audited runner's failure rows on as they are, so its whole reason union counts.
+    const audit = readFileSync(resolve(lib, '..', '..', '..', 'system-deep-loop', 'runtime', 'lib', 'deep-loop', 'executor-audit.ts'), 'utf8');
+    for (const union of ['DispatchFailureReason', 'RecursionGuardFailureReason']) {
+      const body = new RegExp(`export type ${union} =([^;]+);`).exec(audit)?.[1] ?? '';
+      const members = [...body.matchAll(/'([^']+)'/g)].map((match) => match[1] as string);
+      expect(members.length, union).toBeGreaterThan(0);
+      for (const member of members) named.add(member);
+    }
+    // A parked run's exit is no failure; a completed run's exit names a member of a stop table, skipped above.
+    named.delete(runRecordModule.AWAITING_DECISION);
+    expect(named.size).toBeGreaterThan(15);
+    expect([...named].filter((reason) => !FAILED_RUN_REASONS.includes(reason))).toEqual([]);
   });
 });

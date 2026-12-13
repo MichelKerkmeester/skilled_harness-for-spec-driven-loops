@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots drain"
   - "drain the bot queue"
   - "bot request quarantine"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Queue drain (bots drain)
@@ -27,7 +27,7 @@ Each request is claimed by rename and handed to the bot runner. A completed run 
 
 ### Retry Bound
 
-A run failure counts an attempt and goes back to the inbox until the retry bound, then to quarantine with the reason `retry-bound` and a reason file. Each retry waits first: 30 seconds after the first failure and 60 after the second. A request that came from a chat is never retried, because a second dispatch would answer the conversation twice, so one that would retry is quarantined at once under its own cause and never reaches `retry-bound`. Four failure reasons skip the retry as well and are quarantined at once under their own reason. `postcheck-failed` means the run's work already ran and its check failed, and `stopped-by-operator` means the operator ended the run on purpose. `result-event-unrecorded` means the run already ran and its work is on disk, so a second dispatch would do the work twice. `decision-marker-empty` is the definition's own error and repeats on every attempt. A pass handles only what was in the inbox when it started, so a request retried in this pass waits for the next one. It also peeks at each inbox entry before claiming one, so a request whose `notBefore` has not come is skipped with no line and waits for a later pass. A malformed request is quarantined as `malformed-request`.
+A run failure counts an attempt and goes back to the inbox until the retry bound, then to quarantine with the reason `retry-bound` and a reason file. Each retry waits first: 30 seconds after the first failure and 60 after the second. A request that came from a chat is never retried, because a second dispatch would answer the conversation twice, so one that would retry is quarantined at once under its own cause and never reaches `retry-bound`. Six failure reasons skip the retry as well and are quarantined at once under their own reason. `postcheck-failed` means the run's work already ran and its check failed, and `stopped-by-operator` means the operator ended the run on purpose. `result-event-unrecorded` means the run already ran and its work is on disk, so a second dispatch would do the work twice. `decision-marker-empty` is the definition's own error and repeats on every attempt. `maxDurationReached` means the run used its whole time budget, often after it edited files, so it is never run again. `timeout` means the executor timed out before the budget ran out; it is quarantined too, unless the bot sets `retry_timeout: true`, which retries it within the bound. A pass handles only what was in the inbox when it started, so a request retried in this pass waits for the next one. It also peeks at each inbox entry before claiming one, so a request whose `notBefore` has not come is skipped with no line and waits for a later pass. A malformed request is quarantined as `malformed-request`.
 
 ### Declared Chain
 

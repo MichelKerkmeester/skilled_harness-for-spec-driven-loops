@@ -193,7 +193,7 @@
     ],
     "causal_summary": "The runtime reaches the operator only through chat platforms, so an operator with no Telegram, Slack, Signal or WhatsApp account gets nothing on the phone",
     "created_at": "2026-12-12T19:16:47Z",
-    "last_save_at": "2026-12-13T00:51:31.448Z",
+    "last_save_at": "2026-12-13T00:56:17.230Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,13 +203,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1b3af56dfec326fe74ee0285bb5b159845f3c500aeb1709ae79d35f0bc1e0dc2",
+    "source_fingerprint": "sha256:7f4a755ebd88d446371c39def564ce15a6320c35d881d9625c493f19e7040088",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8f667d2f689ced339e90f725ed3b39578d2b4263b1f1b90536c6dccc4c69f8df",
       "plan.md": "a7d110793fa20c57cd17420033550bfecf0c7caa7daffccd4dfa9e9bdfd7929b",
       "tasks.md": "e91d298aceb4d8bead7bc4807f0ea7eab0a4f114e4fcdb77ce7702f9d32eca21",
-      "implementation-summary.md": "b6741e37ff434b8d52283bc2c68294dd16c4089dbca082fd5d7cf12d4755e496"
+      "implementation-summary.md": "b02ac8802679d8c42fb1c962673ef4ac43642bf360b95f6ebdac2f944075ca5d"
     },
     "last_active_at": null
   }

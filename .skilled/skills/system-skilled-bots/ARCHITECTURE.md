@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.107.0
+version: 1.0.108.0
 ---
 
 # Architecture: system-skilled-bots
@@ -299,7 +299,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 
 **Files the channel setup added.** `assets/channels/` holds one step sheet per channel and the Slack app manifest. A setup run prints the sheet's manual steps before it starts work, and the Slack sheet's manifest becomes a prefilled app link (`runtime/lib/channel-setup.ts:992`, `runtime/lib/channel-setup.ts:1020`) `[built: channel-setup]`.
 
-**Calls the trust gates added.** The Telegram, Slack, WhatsApp and Signal transports call `mayStartFromChat` first, before the address check and before their one `enqueueFromCheckout(` call, so a chat line from an actor the roster does not name queues nothing and gets reply `M24`, or `M17` when the host has no roster, whatever bot it names (`runtime/lib/channel-telegram.ts:594`, `runtime/lib/channel-link.ts:121`). `dispatch.ts` wraps the request text of every queued request whose source is not `answer` in a request block, the label `REQUEST_UNTRUSTED_LABEL` and the escaped text (`runtime/lib/dispatch.ts:433`). `renderEventFields` is the only path from an event field to a prompt (`runtime/lib/request-record.ts:341`) `[built: trust-gates]`.
+**Calls the trust gates added.** The Telegram, Slack, WhatsApp and Signal transports call `mayStartFromChat` first, before the address check and before their one `enqueueFromCheckout(` call. It checks the channel's trust tier first, then the roster, so a chat line on a channel whose tier lacks the start verb queues nothing and gets the one-line `verbRefusedReply`, and a line from an actor the roster does not name queues nothing and gets reply `M24`, or `M17` when the host has no roster, whatever bot it names (`runtime/lib/channel-telegram.ts:627`, `runtime/lib/channel-link.ts:128`). `dispatch.ts` wraps the request text of every queued request whose source is not `answer` in a request block, the label `REQUEST_UNTRUSTED_LABEL` and the escaped text (`runtime/lib/dispatch.ts:433`). `renderEventFields` is the only path from an event field to a prompt (`runtime/lib/request-record.ts:341`) `[built: trust-gates]`.
 
 **Files the recipe gallery added.** `assets/recipes/` holds six ready bot definitions, each a `bot.txt` definition and a `recipe.json`. `scripts/recipe-instantiate.cjs` fills one into `bots/<id>/BOT.md` or, with `--check`, runs `scripts/bot-check.cjs` on every recipe filled with its sample values. `/bots:create --recipe` copies one recipe and prints its operator commands without running them `[built: recipe-gallery]`. `first-run-setup.ts` reaches the folder through the recipe script (`runtime/lib/first-run-setup.ts:147`) `[built: first-run-setup]`.
 
@@ -537,10 +537,10 @@ Five paths carry almost everything the system does. Each one starts outside a bo
         pairChat with the          does the text answer a prompt this chat holds?
         one-time code                   │ yes                  │ no
                                         ▼                      ▼
-                                   answerItem         mayStartFromChat: is the actor on the roster?
+                                   answerItem         mayStartFromChat: does the tier allow start, then is the actor on the roster?
                             (surface channel:<name>)  │ yes                       │ no
                                                       ▼                           ▼
-                                              /reset? remove the conversation     reply M24 (M17 with no roster), no run
+                                              /reset? remove the conversation     verb refusal, or M24 (M17 with no roster), no run
                                               file, reply, no run
                                               otherwise append to the chat's own
                                               conversation, queue one run with
@@ -697,7 +697,7 @@ A channel is a chat network a conversation can travel over. `channel.ts` defines
 
 The tunnel and the daemon jobs are `[built: channel-setup]`, and the tunnel forwards a public hostname to the loopback listener the WhatsApp transport binds (`runtime/lib/plist-render.ts:48`, `runtime/lib/plist-render.ts:267`). Neither setup module binds a public address. The event listener binds `127.0.0.1` as well and answers `GET /healthz` `[built: event-intake]`.
 
-A chat may start a run only when `mayStartFromChat` allows the actor, and an unlink drops the channel's pending link code (`runtime/lib/channel-link.ts:121`, `runtime/lib/channel-link.ts:469`) `[built: trust-gates]`. `bots channel list` reports whether each listener is up, the prompts a chat holds and the actors a chat refused (`.skilled/bin/bots.cjs:1691`, `.skilled/bin/bots.cjs:1696`) `[built: channel-health]`. An answered prompt is edited in place on Slack and Telegram, a Slack run's later messages stay in its thread, and `bots channel list` shows the WhatsApp window of each linked chat `[built: channel-messages]`.
+A chat may start a run only when `mayStartFromChat` allows it: the channel's trust tier is checked first, then the roster, and an unlink drops the channel's pending link code (`runtime/lib/channel-link.ts:128`, `runtime/lib/channel-link.ts:484`) `[built: trust-gates]`. `bots channel list` reports whether each listener is up, the prompts a chat holds and the actors a chat refused (`.skilled/bin/bots.cjs:1691`, `.skilled/bin/bots.cjs:1696`) `[built: channel-health]`. An answered prompt is edited in place on Slack and Telegram, a Slack run's later messages stay in its thread, and `bots channel list` shows the WhatsApp window of each linked chat `[built: channel-messages]`.
 
 ### The terminal app and its CLI boundary
 

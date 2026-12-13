@@ -92,6 +92,24 @@ function setupWorld(): SetupWorld {
   return { checkout, state, env: isolatedEnv(state), tree: tempDir('bots-tree-') };
 }
 
+/**
+ * A fake codex in a bin folder that answers the setup walk's login probe with the word it asks
+ * for, so a full setup ends on a passed login with no real executor.
+ */
+function writeFakeCodex(bin: string): void {
+  const script = join(bin, 'codex.cjs');
+  writeFileSync(
+    script,
+    [
+      "if (process.argv.includes('--version')) { process.stdout.write('codex-cli 0.0.0-fake\\n'); process.exit(0); }",
+      "const prompt = require('node:fs').readFileSync(0, 'utf8');",
+      "const sum = prompt.match(/What is (\\d+) plus (\\d+)/);",
+      "process.stdout.write((sum ? String(Number(sum[1]) + Number(sum[2])) : '') + '\\n');",
+    ].join('\n'),
+  );
+  writeFileSync(join(bin, 'codex'), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`, { mode: 0o755 });
+}
+
 /** Every file under a folder, walked through its subfolders. */
 function filesBelow(folder: string): string[] {
   const found: string[] = [];
@@ -315,6 +333,7 @@ describe('FS-09 the check document lists every step and names one next command',
       'channel:signal',
       'channel:whatsapp',
       'channel:ntfy',
+      'executor-login',
     ]);
     for (const step of doc.steps) expect(Object.keys(step).sort()).toEqual(['by', 'detail', 'id', 'state']);
     // A check writes nothing, so the state root reads the same after it.
@@ -370,8 +389,11 @@ describe('FS-09 the check document lists every step and names one next command',
         return { ok: true, value: null };
       },
     };
+    // The recipe's bot runs on codex, so the walk's last step proves that login against a fake.
+    const bin = tempDir('bots-bin-');
+    writeFakeCodex(bin);
     const host = {
-      env: { PATH: tempDir('bots-bin-'), HOME: tempDir('bots-home-') },
+      env: { PATH: bin, HOME: tempDir('bots-home-') },
       run: (argv: string[]) => {
         runs.push(argv);
         return { status: 0, stdout: '', stderr: '' };
@@ -407,6 +429,7 @@ describe('FS-09 the check document lists every step and names one next command',
       host,
       jobs,
       checker,
+      schedulerEnv: () => ({}),
     });
 
     expect(setupExit, stderr.text).toBe(0);
@@ -551,6 +574,7 @@ describe('FS-03 a skilledTree the config step writes is the tree later steps use
     // A fake cargo on PATH keeps the tool step done, so the run reaches the build seam below.
     const bin = tempDir('bots-bin-');
     writeFileSync(join(bin, 'cargo'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    writeFakeCodex(bin);
 
     const interactive: string[][] = [];
     const runInteractive = (argvIn: string[]): number => {
@@ -614,6 +638,7 @@ describe('FS-03 a skilledTree the config step writes is the tree later steps use
       jobsFor,
       runInteractive,
       checker,
+      schedulerEnv: () => ({}),
     });
 
     expect(exit, stderr.text).toBe(0);

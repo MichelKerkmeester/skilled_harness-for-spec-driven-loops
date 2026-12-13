@@ -128,7 +128,27 @@ export interface ChannelDescriptor {
    * seen records.
    */
   redeliveryWindowMs: number | null;
+  /** How well the transport proves who sent a message, which decides the verbs a chat on it may use. */
+  tier: ChannelTier;
+  /** The least time between two posts to one chat, in milliseconds. Zero means the provider names no figure, so nothing waits. */
+  minIntervalMs: number;
+  /** The same floor for a group chat, which a provider may cap lower. Equal to minIntervalMs where the provider names no group figure. */
+  groupMinIntervalMs: number;
 }
+
+/**
+ * How well a transport proves who sent a message, strongest first: (a) a
+ * platform-authenticated socket or poll, (b) a signed webhook, (c) mail,
+ * (d) a shared secret in a phone-originated request, (e) a spoofable or
+ * recyclable handle such as a phone number.
+ */
+export type ChannelTier = 'a' | 'b' | 'c' | 'd' | 'e';
+
+/** What a chat may do: answer a prompt, start a run, or chat in a conversation. */
+export type ChannelVerb = 'answer' | 'start' | 'chat';
+
+/** Whether a tier grants a verb: always, only once the chat is linked, or never. */
+export type VerbGrant = 'yes' | 'after-link' | 'no';
 
 /** What a transport can do, one boolean per capability. */
 export type ChannelCapabilities = Readonly<Record<
@@ -246,16 +266,103 @@ const UNDOCUMENTED_REDELIVERY_MS = 7 * 24 * HOUR_MS;
  * 36 hours, the two windows the providers document.
  */
 export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor>> = Object.freeze({
-  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null }),
-  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS }),
-  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS }),
-  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS }),
-  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS }),
-  ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null }),
+  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
+  // Telegram asks for at most one message a second in a chat and 20 a minute in a group.
+  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 3000, tier: 'a' }),
+  // Slack allows about one message a second per channel, a DM or a channel alike.
+  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'a' }),
+  // Signal and WhatsApp publish no per-chat figure, so they declare none until a source gives one.
+  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
+  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b' }),
+  // A notice is one post and ntfy publishes no per-topic figure, so it declares no interval.
+  ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
 });
+
+/**
+ * The verbs each tier grants, the one place the policy is decided. A weakly
+ * proven sender may answer a prompt it was sent, because the answer path still
+ * checks the roster and the per-item lock, but it never starts a run or talks
+ * to a bot, so a forged mail or a leaked topic cannot set work going.
+ */
+export const TIER_VERBS: Readonly<Record<ChannelTier, Readonly<Record<ChannelVerb, VerbGrant>>>> = Object.freeze({
+  a: Object.freeze({ answer: 'yes', start: 'yes', chat: 'yes' }),
+  b: Object.freeze({ answer: 'yes', start: 'yes', chat: 'yes' }),
+  c: Object.freeze({ answer: 'yes', start: 'no', chat: 'no' }),
+  d: Object.freeze({ answer: 'yes', start: 'no', chat: 'no' }),
+  e: Object.freeze({ answer: 'after-link', start: 'no', chat: 'no' }),
+});
+
+/**
+ * The tier a check uses when a caller passes one beside the channel's declared
+ * tier: the weaker of the two, so a passed tier can narrow what a channel may
+ * do and never widen it. Tiers run from a, the strongest, to e, the weakest.
+ *
+ * @param declared - The tier the channel's descriptor declares.
+ * @param requested - A tier the caller passed, or undefined when it passed none.
+ */
+export function narrowTier(declared: ChannelTier, requested: ChannelTier | undefined): ChannelTier {
+  if (requested === undefined) return declared;
+  return requested > declared ? requested : declared;
+}
+
+/** What the tier table says about one verb on one chat. */
+export type ChannelVerbCheck = 'allowed' | 'verb-refused' | 'link-required';
+
+/**
+ * Ask the tier table whether a chat on a channel may use a verb.
+ *
+ * This is only the channel's half of the decision. An allowed verb still goes
+ * through the roster check and the per-item lock, and never instead of them.
+ *
+ * @param channel - The channel's descriptor, or any value that carries its tier.
+ * @param verb - The verb the chat is about to use.
+ * @param linked - Whether the chat holds a link record.
+ * @returns `allowed`, `verb-refused` when the tier never grants the verb, or `link-required` when it grants it only to a linked chat.
+ */
+export function channelVerbCheck(channel: Pick<ChannelDescriptor, 'tier'>, verb: ChannelVerb, linked: boolean): ChannelVerbCheck {
+  const grant = TIER_VERBS[channel.tier][verb];
+  if (grant === 'no') return 'verb-refused';
+  if (grant === 'after-link' && !linked) return 'link-required';
+  return 'allowed';
+}
 
 /** The margin a seen record is kept past its channel's redelivery window, so a late redelivery near the edge is still recognised. */
 export const SEEN_MARGIN_MS = 2 * HOUR_MS;
+
+/** Spaces the posts one transport makes to each chat, so no chat receives messages faster than its provider allows. */
+export interface ChatPacer {
+  /** Wait until one more post to this chat keeps the descriptor's interval, then count that post as made now. */
+  wait(chatId: string, group: boolean): Promise<void>;
+}
+
+/**
+ * Build the pacer one transport sends through.
+ *
+ * The pacer remembers when it last let a post through to each chat, so the
+ * chunks of one message and the next message to the same chat are spaced
+ * alike, while another chat never waits. The slot a post takes is the later of
+ * now and the previous slot plus the interval, so a clock a test holds still
+ * still yields evenly spaced slots. It lives in memory, so two processes
+ * sending to one chat are not spaced against each other.
+ */
+export function createChatPacer(
+  descriptor: Pick<ChannelDescriptor, 'minIntervalMs' | 'groupMinIntervalMs'>,
+  clock: { sleep: (ms: number) => Promise<void>; now: () => Date },
+): ChatPacer {
+  const lastSlot = new Map<string, number>();
+  return {
+    wait: async (chatId: string, group: boolean): Promise<void> => {
+      const interval = group ? descriptor.groupMinIntervalMs : descriptor.minIntervalMs;
+      if (!(interval > 0)) return;
+      const previous = lastSlot.get(chatId);
+      const at = clock.now().getTime();
+      const slot = previous === undefined ? at : Math.max(at, previous + interval);
+      // The slot is taken before the sleep, so a second wait that starts during this one queues behind it rather than sharing it.
+      lastSlot.set(chatId, slot);
+      if (slot > at) await clock.sleep(slot - at);
+    },
+  };
+}
 
 /** The capability each intent kind needs before send may do any I/O. */
 export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey>> = Object.freeze({
@@ -993,6 +1100,22 @@ export type ReplyId = keyof typeof REPLIES;
  * bot nor the request.
  */
 export const RUN_RECEIPT_REPLY = 'Received, run started.';
+
+/** What did not happen when a chat used a verb its channel lacks, as the refusal line ends. */
+const VERB_REFUSED_OUTCOME: Readonly<Record<ChannelVerb, string>> = Object.freeze({
+  answer: 'the answer was not recorded',
+  start: 'no run was started',
+  chat: 'the message was not taken',
+});
+
+/**
+ * The line a chat gets when it uses a verb its channel's tier lacks. It names
+ * the channel and the verb, so the person knows the channel was refused and
+ * not the actor, whom the roster never got to judge.
+ */
+export function verbRefusedReply(f: { channel: string; verb: ChannelVerb }): string {
+  return `This ${f.channel} chat lacks the ${f.verb} verb, so ${VERB_REFUSED_OUTCOME[f.verb]}.`;
+}
 
 /**
  * The line a press gets from a chat that does not hold the prompt. One chat

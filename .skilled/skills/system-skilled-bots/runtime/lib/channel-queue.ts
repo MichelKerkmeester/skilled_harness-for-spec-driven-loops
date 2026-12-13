@@ -459,7 +459,10 @@ export interface DrainInput {
   hooks?: DrainHooks;
   /** Drain this one key only. */
   only?: string;
+  /** The pass's own instant, which decides what is due. */
   now?: Date;
+  /** The wall clock a claim is stamped and aged by, read each time. Defaults to the system clock. Kept apart from `now`, because a pass can run long after its own instant. */
+  wallClock?: () => Date;
 }
 
 /** One entry's outcome in a drain report. */
@@ -548,9 +551,36 @@ function recordOutcome(stateRoot: string, identity: string, entry: QueueEntry): 
   }
 }
 
-/** Whether one entry is due at the drain's own time. */
+/**
+ * Whether one entry is due at the drain's own time. A time that does not
+ * parse reads as due, so a damaged file is tried rather than holding its chat
+ * for good.
+ */
 function isDue(entry: QueueEntry, now: Date): boolean {
-  return entry.nextAttemptAt === null || Date.parse(entry.nextAttemptAt) <= now.getTime();
+  if (entry.nextAttemptAt === null) return true;
+  const at = Date.parse(entry.nextAttemptAt);
+  return !Number.isFinite(at) || at <= now.getTime();
+}
+
+/**
+ * How long a claim holds its entry without being refreshed, in milliseconds.
+ * A claim is stamped on the wall clock when it is taken and stamped again
+ * every CLAIM_REFRESH_MS while its send runs, so a live send of any length
+ * stays fresh. A send ends within the transport's 30 s timeout per chunk plus
+ * the chat's pacing wait of at most 3 s per chunk, so even with no refresh 15
+ * minutes covers a message of more than 25 chunks. A claim older than this is
+ * a drain that stopped, even when its process id now names another process,
+ * so its chat is released.
+ */
+export const CLAIM_MAX_AGE_MS = 15 * 60 * 1000;
+
+/** How often a drain stamps the claim of the send it is running, well inside the age limit. */
+export const CLAIM_REFRESH_MS = 60 * 1000;
+
+/** Whether a claim is older than the age limit on the wall clock. A time that does not parse reads as old. */
+function claimExpired(claim: QueueClaim, clock: () => Date): boolean {
+  const at = Date.parse(claim.at);
+  return !Number.isFinite(at) || clock().getTime() - at > CLAIM_MAX_AGE_MS;
 }
 
 /** What one drain writes in a claim file: the process that holds the entry and when it took it. */
@@ -603,13 +633,13 @@ function readClaim(path: string): QueueClaim | null | 'torn' {
 /**
  * Whether another drain still holds one entry.
  *
- * A claim that names no live process is a send that stopped, so the entry is
- * swept rather than left sending.
+ * A claim that names no live process, or that is older than the age limit, is
+ * a send that stopped, so the entry is swept rather than left sending.
  */
-function claimHeld(stateRoot: string, identity: string, key: string): boolean {
+function claimHeld(stateRoot: string, identity: string, key: string, clock: () => Date): boolean {
   const held = readClaim(queueClaimFile(stateRoot, identity, key));
   if (held === null || held === 'torn') return false;
-  return pidAlive(held.pid);
+  return pidAlive(held.pid) && !claimExpired(held, clock);
 }
 
 /**
@@ -617,12 +647,14 @@ function claimHeld(stateRoot: string, identity: string, key: string): boolean {
  *
  * The create is exclusive, so two drains over one queue cannot both hold the
  * entry and only the one that created the file sends it. A claim whose owner is
- * gone is taken over once, so a drain that stopped never blocks the entry.
+ * gone, or that is older than the age limit, is taken over once, so a drain
+ * that stopped never blocks the entry.
  *
  * @returns True when this drain holds the claim.
  */
-function takeClaim(stateRoot: string, identity: string, key: string, now: Date): boolean {
-  const claim: QueueClaim = { pid: process.pid, at: now.toISOString() };
+function takeClaim(stateRoot: string, identity: string, key: string, clock: () => Date): boolean {
+  // The stamp is the wall-clock moment the claim is taken, never the pass's own instant, so a long pass never hands out a claim that already looks old.
+  const claim: QueueClaim = { pid: process.pid, at: clock().toISOString() };
   const body = `${JSON.stringify(claim, null, 2)}\n`;
   const file = queueClaimFile(stateRoot, identity, key);
   try {
@@ -634,7 +666,7 @@ function takeClaim(stateRoot: string, identity: string, key: string, now: Date):
 
   // A claim whose owner is gone is a drain that stopped, so this drain takes it over rather than skipping the entry for good.
   const stale = readClaim(file);
-  if (stale !== null && stale !== 'torn' && pidAlive(stale.pid)) return false;
+  if (stale !== null && stale !== 'torn' && pidAlive(stale.pid) && !claimExpired(stale, clock)) return false;
 
   // The link is the exclusive step, so two drains over one stale claim cannot both take it over.
   const tombstone = queueTombstoneFile(stateRoot, identity, key, stale === null || stale === 'torn' ? 0 : stale.pid);
@@ -652,7 +684,7 @@ function takeClaim(stateRoot: string, identity: string, key: string, now: Date):
   const sameClaim = stale === null || stale === 'torn'
     ? linked === stale
     : linked !== null && linked !== 'torn' && linked.pid === stale.pid;
-  if (!sameClaim || (linked !== null && linked !== 'torn' && pidAlive(linked.pid))) {
+  if (!sameClaim || (linked !== null && linked !== 'torn' && pidAlive(linked.pid) && !claimExpired(linked, clock))) {
     rmSync(tombstone, { force: true });
     return false;
   }
@@ -667,6 +699,19 @@ function takeClaim(stateRoot: string, identity: string, key: string, now: Date):
     if ((error as NodeJS.ErrnoException | null)?.code === 'EEXIST') return false;
     throw error;
   }
+}
+
+/**
+ * Stamp this drain's claim on one entry with the wall clock again, so a long
+ * send never looks stopped to another drain. A claim this process no longer
+ * holds is left alone, and the write replaces the file whole so no reader sees
+ * it torn.
+ */
+function refreshClaim(stateRoot: string, identity: string, key: string, clock: () => Date): void {
+  const file = queueClaimFile(stateRoot, identity, key);
+  const held = readClaim(file);
+  if (held === null || held === 'torn' || held.pid !== process.pid) return;
+  writeStateFile(file, { pid: process.pid, at: clock().toISOString() } satisfies QueueClaim);
 }
 
 /** Remove the claim on one entry, so a later drain can take it. */
@@ -709,6 +754,49 @@ function threadOf(entry: QueueEntry, listed: readonly QueueEntry[]): string | nu
   return null;
 }
 
+/** The chat one entry goes to. A platform thread inside the chat shares the chat's pace, so it is not part of the key. */
+function chatKey(entry: QueueEntry): string {
+  return `${entry.channel}\u0000${entry.conversationId}`;
+}
+
+/**
+ * The key of the earlier entry one entry waits behind in its chat, or null when it may go.
+ *
+ * Any earlier entry of the same chat that is still queued or sending holds the
+ * chat: a later entry would overtake it, and a run's first message could end
+ * up under its own follow-up. The pass tries every earlier entry of the chat
+ * first, so one that lands releases the chat in the same pass, and one in
+ * back-off or in flight keeps it held. The one exception is an entry the
+ * drain's hook held this pass: nothing it waits on is a send, and a prompt
+ * whose item is gone must never stall the chat behind it.
+ */
+function headBefore(entry: QueueEntry, listed: readonly QueueEntry[], waived: ReadonlySet<string>): string | null {
+  const chat = chatKey(entry);
+  for (const other of listed) {
+    if (other.idempotencyKey === entry.idempotencyKey) return null;
+    if (chatKey(other) !== chat || waived.has(other.idempotencyKey)) continue;
+    if (other.state === 'queued' || other.state === 'sending') return other.idempotencyKey;
+  }
+  return null;
+}
+
+/**
+ * The entries one pass works on, in queue order.
+ *
+ * A drain of one key also takes every earlier entry of that key's chat that is
+ * still queued or sending, so a manual send never overtakes an earlier message
+ * whose back-off just ran out, and an earlier send that stopped is swept first.
+ */
+function passEntries(listed: readonly QueueEntry[], only: string | undefined): QueueEntry[] {
+  if (only === undefined) return [...listed];
+  const wanted = listed.find((entry) => entry.idempotencyKey === only);
+  if (wanted === undefined) return [];
+  const chat = chatKey(wanted);
+  const index = listed.indexOf(wanted);
+  return listed.filter((entry, at) =>
+    entry === wanted || (at < index && chatKey(entry) === chat && (entry.state === 'queued' || entry.state === 'sending')));
+}
+
 /**
  * Send every due entry once, in queue order.
  *
@@ -722,11 +810,17 @@ function threadOf(entry: QueueEntry, listed: readonly QueueEntry[]): string | nu
  * outcome is written, and a sending entry whose claim owner is still alive is
  * left for that owner. A claim left by a drain that stopped is taken over once,
  * so a queued entry is never skipped for good.
+ *
+ * Each chat keeps its order: an entry waits while an earlier entry of the same
+ * chat is in flight, in back-off or not yet tried, and goes in the same pass
+ * once that head reached a final state. A drain of one key also tries the
+ * earlier entries of its chat first.
  */
 export async function drainQueue(input: DrainInput): Promise<DrainReport> {
   const now = input.now ?? new Date();
   const hooks = input.hooks ?? {};
   const only = input.only;
+  const wallClock = input.wallClock ?? (() => new Date());
   const report: DrainReport = { lines: [], unknown: [], failed: 0, refusal: null };
   let recorded = false;
 
@@ -744,15 +838,15 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
 
   // The whole queue is listed, so a drain of one key still finds the first message of its run.
   const listed = listQueueEntries(input.stateRoot, input.identity);
-  const entries = listed.filter((entry) => only === undefined || entry.idempotencyKey === only);
+  const entries = passEntries(listed, only);
 
   // A sending entry at the start belongs to a process that stopped mid-send, so it is never resent.
   for (const entry of entries) {
     if (entry.state !== 'sending') continue;
     // A live claim owner is still sending, so its entry is left for that drain.
-    if (claimHeld(input.stateRoot, input.identity, entry.idempotencyKey)) continue;
+    if (claimHeld(input.stateRoot, input.identity, entry.idempotencyKey, wallClock)) continue;
     // The claim is taken before the entry is read again, so an owner that finished between the list and here is never overwritten.
-    if (!takeClaim(input.stateRoot, input.identity, entry.idempotencyKey, now)) continue;
+    if (!takeClaim(input.stateRoot, input.identity, entry.idempotencyKey, wallClock)) continue;
     try {
       const swept = readQueueEntry(input.stateRoot, input.identity, entry.idempotencyKey);
       if (!swept.ok || swept.value.state !== 'sending') continue;
@@ -760,6 +854,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       advance(stopped, 'unknown');
       stopped.nextAttemptAt = null;
       write(stopped);
+      // The listed copy follows the file, so the chat this entry headed is no longer held behind it.
+      Object.assign(entry, stopped);
       if (recordOutcome(input.stateRoot, input.identity, stopped)) recorded = true;
       report.unknown.push(stopped);
       report.lines.push({
@@ -774,6 +870,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
   }
 
   const due = entries.filter((entry) => entry.state === 'queued' && isDue(entry, now));
+  // Entries the hook held this pass, which never hold their chat.
+  const waived = new Set<string>();
 
   for (const entry of due) {
     const transport = input.transports[entry.channel];
@@ -782,7 +880,14 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       continue;
     }
 
-    if (!takeClaim(input.stateRoot, input.identity, entry.idempotencyKey, now)) {
+    // The listed copies carry every outcome of this pass, so a head delivered a moment ago lets the next entry go.
+    const head = headBefore(entry, listed, waived);
+    if (head !== null) {
+      report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: 'queued', note: `waits for ${head} in its chat` });
+      continue;
+    }
+
+    if (!takeClaim(input.stateRoot, input.identity, entry.idempotencyKey, wallClock)) {
       report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: 'queued', note: 'held by another drain' });
       continue;
     }
@@ -791,6 +896,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       // Another drain may have moved the entry between the list and the claim, so the file is read again before it goes sending.
       const claimed = readQueueEntry(input.stateRoot, input.identity, entry.idempotencyKey);
       if (!claimed.ok || claimed.value.state !== 'queued' || !isDue(claimed.value, now)) {
+        // The listed copy follows the file, so a later entry of the chat sees where this one now stands.
+        if (claimed.ok) Object.assign(entry, claimed.value);
         report.lines.push({
           key: entry.idempotencyKey,
           channel: entry.channel,
@@ -809,6 +916,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           held = { ok: false, reason: error instanceof Error ? error.message : String(error) };
         }
         if (!held.ok) {
+          waived.add(entry.idempotencyKey);
           report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: 'queued', note: `held: ${held.reason}` });
           continue;
         }
@@ -837,6 +945,15 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       };
 
       let result: ChannelSendResult;
+      // A long message keeps its claim fresh while it sends, so no other drain reads it as stopped.
+      const keepAlive = setInterval(() => {
+        try {
+          refreshClaim(input.stateRoot, input.identity, entry.idempotencyKey, wallClock);
+        } catch {
+          // A refresh that fails leaves the stamp it had, which the age limit still covers for a send of normal length.
+        }
+      }, CLAIM_REFRESH_MS);
+      keepAlive.unref();
       try {
         result = await transport.send(intent);
       } catch (error: unknown) {
@@ -851,6 +968,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
             sentBeforeError: true,
           },
         };
+      } finally {
+        clearInterval(keepAlive);
       }
 
       // A platform can report one chunk failed while a later chunk is still posting, so the entry on disk is read again before the send's own result is written.
@@ -858,6 +977,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       const onDisk = settled.ok ? settled.value : null;
       if (onDisk !== null && onDisk.state === 'failed' && onDisk.error?.kind === 'platform-failed') {
         // The platform's own report is the outcome, so the send's result never overwrites it.
+        Object.assign(entry, onDisk);
         report.lines.push({ key: onDisk.idempotencyKey, channel: onDisk.channel, state: 'failed', note: onDisk.error?.message ?? null });
         report.failed += 1;
         continue;

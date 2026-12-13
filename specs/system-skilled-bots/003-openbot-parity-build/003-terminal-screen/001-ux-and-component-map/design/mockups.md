@@ -88,6 +88,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                      read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
    Activity · 2 need you · 1 working · 1 failed
    Needs you 2
      ? hello                                                           2m ago
@@ -99,15 +108,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
      ◐ nightly-report                                                     24s
 
    ▸ Scheduled 2
-   ▸ Done 1
-   ▸ Stopped 1
- ──────────────────────────────────────────────────────────────────────────────
-   hello · 1 needs you
-
-   Ship the release?
-   Wants your approval · Alt+2 → inbox
-
-   asked 2m ago · 21:12
 ────────────────────────────────────────────────────────────────────────────────
  Enter answer   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
@@ -164,6 +164,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
    Inbox · 2 need you · 1 expired
    Permission needed 1
      ? Ship the release?                                               2m ago
@@ -175,15 +184,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    Expired 1
        Delete the old runs?                                            1d ago
        archive
-
-       Expired items stay listed and cannot be answered.
- ──────────────────────────────────────────────────────────────────────────────
-   hello · Wants your approval
-
-   Ship the release?
-
-   asked 2m ago · 21:12
-   expires in 23h · 26 Nov 21:12
 ────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
@@ -240,6 +240,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
    Routines · 2 routines
      ✓ digest                                                        every 6h
        tell · until the digest is sent
@@ -251,15 +260,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
        next in 5d · 1 Dec 02:00
        enabled · last run failed · 1 slot missed
 
-
-
- ──────────────────────────────────────────────────────────────────────────────
-   digest · every 6h
-
-   the morning digest
-
-   last run completed in 4d · 30 Nov 18:15
-   last fire 30 Nov 18:15 · on time
 ────────────────────────────────────────────────────────────────────────────────
  Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```
@@ -316,17 +316,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
 
    Loading activity…  bots activity --json
-
-
-
-
-
-
-
-
-
 
 
 
@@ -392,24 +392,24 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ✗ 1 failed                                                   read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Failed 1
+    ✗ nightly-report                                                   4m ago
+      Failed · error · environment
+
+   ▸ Done 3
+
+
+────────────────────────────────────────────────────────────────────────────────
 
    No items yet
    When a bot takes on something for you, it shows up here
    with what it is doing and what it needs from you.
 
-   Bots 4
 
-    N  nightly-report ✗
-       ✗ Run failed 4m ago
 
-    H  hello
-       Run ended 2m ago
 
-    D  digest
-       Run ended 9m ago
 
-    A  archive
-       Run ended 1h ago
 
 
 ────────────────────────────────────────────────────────────────────────────────
@@ -468,6 +468,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 2m ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
    Activity · stale 2m
    Needs you 2
      ? hello                                                           2m ago
@@ -479,15 +488,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
      ◐ nightly-report                                                     24s
 
    ▸ Scheduled 1
-   ▸ Done 1
-   ▸ Stopped 1
- ──────────────────────────────────────────────────────────────────────────────
-   hello · 1 needs you
-
-   Ship the release?
-   Wants your approval · Alt+2 → inbox
-
-   asked 2m ago · 21:12
 ────────────────────────────────────────────────────────────────────────────────
  Enter answer  Ctrl+D exit       ✗ bots: activity --json exited 1: index locked
 ```
@@ -544,18 +544,18 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
 
    No rows yet. The last read failed.
    bots: activity --json exited 1: index locked
-
-
-
-
-
-
-
-
-
 
 
 
@@ -620,17 +620,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Failed 1
+    ✗ nightly-report                                                   4m ago
+      Failed · error · environment
+
+   ▸ Done 3
+
+
+────────────────────────────────────────────────────────────────────────────────
 
    Loading inbox…  bots inbox --json
-
-
-
-
-
-
-
-
-
 
 
 
@@ -696,18 +696,18 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ✗ 1 failed                                                   read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Failed 1
+    ✗ nightly-report                                                   4m ago
+      Failed · error · environment
+
+   ▸ Done 3
+
+
+────────────────────────────────────────────────────────────────────────────────
 
    Nothing needs you
    A bot that needs an answer appears here.
-
-
-
-
-
-
-
-
-
 
 
 
@@ -772,6 +772,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 2m ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
    Inbox · stale 2m
    Permission needed 1
      ? Ship the release?                                               2m ago
@@ -783,15 +792,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    Expired 1
        Delete the old runs?                                            1d ago
        archive
-
-       Expired items stay listed and cannot be answered.
- ──────────────────────────────────────────────────────────────────────────────
-   hello · Wants your approval
-
-   Ship the release?
-
-   asked 2m ago · 21:12
-   expires in 23h · 26 Nov 21:12
 ────────────────────────────────────────────────────────────────────────────────
  Enter open  ? help  Ctrl+D exit    ✗ bots: inbox --json exited 1: index locked
 ```
@@ -848,18 +848,18 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Failed 1
+    ✗ nightly-report                                                   4m ago
+      Failed · error · environment
+
+   ▸ Done 3
+
+
+────────────────────────────────────────────────────────────────────────────────
 
    No rows yet. The last read failed.
    bots: inbox --json exited 1: index locked
-
-
-
-
-
-
-
-
-
 
 
 
@@ -924,17 +924,17 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
 
    Loading routines…  bots routines --json
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1000,20 +1000,20 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
 
    No routine yet
    A routine is the four-part block in a BOT.md: what it
    does, when it starts, whether it acts or tells, and when
    it is done.
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1076,6 +1076,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 2m ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
    Routines · stale 2m
      ✓ digest                                                        every 6h
        tell · until the digest is sent
@@ -1087,15 +1096,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
        next in 5d · 1 Dec 02:00
        enabled · last run failed · 1 slot missed
 
-
-
- ──────────────────────────────────────────────────────────────────────────────
-   digest · every 6h
-
-   the morning digest
-
-   last run completed in 4d · 30 Nov 18:15
-   last fire 30 Nov 18:15 · on time
 ────────────────────────────────────────────────────────────────────────────────
  ? help  Ctrl+D exit             ✗ bots: routines --json exited 1: index locked
 ```
@@ -1152,18 +1152,18 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
 
    No rows yet. The last read failed.
    bots: routines --json exited 1: index locked
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1228,6 +1228,15 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                    status failed
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+   Needs you 2
+    ? hello                                                            2m ago
+      Needs you · Ship the release?
+    ? digest                                                           9m ago
+      Needs you · Which channel?
+
+    ↓ 2 more
+────────────────────────────────────────────────────────────────────────────────
    Activity · 2 need you · 1 working · 1 failed
    Needs you 2
      ? hello                                                           2m ago
@@ -1239,15 +1248,6 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
      ◐ nightly-report                                                     24s
 
    ▸ Scheduled 2
-   ▸ Done 1
-   ▸ Stopped 1
- ──────────────────────────────────────────────────────────────────────────────
-   hello · 1 needs you
-
-   Ship the release?
-   Wants your approval · Alt+2 → inbox
-
-   asked 2m ago · 21:12
 ────────────────────────────────────────────────────────────────────────────────
  Enter answer  Ctrl+D exit         ✗ bots: status --json exited 1: index locked
 ```
@@ -1926,8 +1926,16 @@ Too small · Ctrl+D exit
 ```text
  bots  ? 1 need you · ◐ 1 working · ✗ 1 failed                      read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
+   Bots 4
+    ↑ 2 more
+      Failed · rerun working
+
+   ▾ Done 2
+    ✓ hello                                                            2m ago
+      Done · Ship the release?
+    ↓ 1 more
+────────────────────────────────────────────────────────────────────────────────
    Inbox · 1 needs you · 1 expired · 1 closed
-   Waiting for you 1
      ? Which channel?                                                  9m ago
        digest
 
@@ -1938,14 +1946,6 @@ Too small · Ctrl+D exit
    Closed 1
        Ship the release?                                             approved
        hello
-
- ──────────────────────────────────────────────────────────────────────────────
-   hello · approved
-
-   Ship the release?
-
-   asked 2m ago · 21:12
-
 ────────────────────────────────────────────────────────────────────────────────
  Enter open   Alt+1..4 tabs   ↑↓ select   / commands   ? help   Ctrl+D exit
 ```

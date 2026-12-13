@@ -33,8 +33,8 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline in `goal.md` before the first code change: the runtime suite's pass count and the commit it ran on (`goal.md`). Verify: `rg -n 'baseline' goal.md` prints the `npx vitest run --no-coverage` pass count and the HEAD hash, recorded as `BASE`.
-- [ ] T002 Re-run the Measured Behavior commands in `spec.md` from `$R` and note any line drift (`spec.md`, `goal.md`). Verify: `rg -n 'measured' goal.md` prints the re-run date and either `no drift` or the new line numbers.
+- [x] T001 Record the baseline in `goal.md` before the first code change: the runtime suite's pass count and the commit it ran on (`goal.md`). Verify: `rg -n 'baseline' goal.md` prints the `npx vitest run --no-coverage` pass count and the HEAD hash, recorded as `BASE`. Evidence: BASE `e7c3f6813d3`; baseline `npx vitest run --no-coverage` 2054 passed of 2054, 108 files, exit 0; recorded in `goal.md`.
+- [x] T002 Re-run the Measured Behavior commands in `spec.md` from `$R` and note any line drift (`spec.md`, `goal.md`). Verify: `rg -n 'measured' goal.md` prints the re-run date and either `no drift` or the new line numbers. Evidence: re-run 2026-12-13 against BASE: `mayStartFromChat` at lines 121 to 123, `rg -n 'tier|verbs' lib/channel.ts` exit 1; no drift.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -42,10 +42,10 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Add the tier field and the verb table (`$L/channel.ts`). Verify: `npx vitest run --no-coverage tests/channel.vitest.ts -t tier` exits 0.
-- [ ] T004 Check the verb in `mayStartFromChat` (`$L/channel-link.ts`). Verify: `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "answer only"` exits 0.
-- [ ] T005 Check `answer` before resolving a press or numbered reply (`$L/channel-approval.ts`). Verify: `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t verb` exits 0.
-- [ ] T006 Check `chat` before a conversation message runs (`$L/conversation.ts`). Verify: `npx vitest run --no-coverage tests/conversation.vitest.ts -t verb` exits 0.
+- [x] T003 Add the tier field and the verb table (`$L/channel.ts`). Verify: `npx vitest run --no-coverage tests/channel.vitest.ts -t tier` exits 0. Evidence: `tests/channel.vitest.ts -t tier` 3 passed, exit 0.
+- [x] T004 Check the verb in `mayStartFromChat` (`$L/channel-link.ts`). Verify: `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "answer only"` exits 0. Evidence: `tests/channel-link.vitest.ts -t "answer only"` 1 passed, exit 0.
+- [x] T005 Check `answer` before resolving a press or numbered reply (`$L/channel-approval.ts`). Verify: `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t verb` exits 0. Evidence: `tests/channel-approval.vitest.ts -t verb` 1 passed, exit 0.
+- [x] T006 Check `chat` before a conversation message runs (`$L/conversation.ts`). Verify: `npx vitest run --no-coverage tests/conversation.vitest.ts -t verb` exits 0. Evidence: `tests/conversation.vitest.ts -t verb` 2 passed, exit 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,10 +53,10 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T007 Run the tier e case (`$T/channel-link.vitest.ts`). Verify: `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "tier e"` exits 0.
-- [ ] T008 Update the channel reference for this phase (`$D`). Verify: `rg -n 'tier' $D` prints at least one line.
-- [ ] T009 Run the whole runtime suite and the type check (`$R`). Verify: `npx vitest run --no-coverage` exits 0 with a pass count at least the baseline plus the new tests, and `npm run typecheck` exits 0.
-- [ ] T010 Check comment hygiene on the phase diff (`$L`, `$T`, `$B`). Verify: `git diff -U0 "$BASE" | rg -n '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing.
+- [x] T007 Run the tier e case (`$T/channel-link.vitest.ts`). Verify: `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "tier e"` exits 0. Evidence: `tests/channel-link.vitest.ts -t "tier e"` 1 passed, exit 0.
+- [x] T008 Update the channel reference for this phase (`$D`). Verify: `rg -n 'tier' $D` prints at least one line. Evidence: `rg -n 'tier' $D` prints the tier paragraph and table rows.
+- [x] T009 Run the whole runtime suite and the type check (`$R`). Verify: `npx vitest run --no-coverage` exits 0 with a pass count at least the baseline plus the new tests, and `npm run typecheck` exits 0. Evidence: final suite 2064 passed of 2064 (baseline 2054, +10 new tests), exit 0; `npm run typecheck` exit 0.
+- [x] T010 Check comment hygiene on the phase diff (`$L`, `$T`, `$B`). Verify: `git diff -U0 "$BASE" | rg -n '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Evidence: the grep over `git diff -U0 e7c3f6813d3 -- .skilled` printed nothing (exit 1).
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,10 +64,10 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] An answer-only channel refuses starts and existing channels keep every verb
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed (none required: plan.md lists no manual test)
+- [x] An answer-only channel refuses starts and existing channels keep every verb
 <!-- /ANCHOR:completion -->
 
 ---
