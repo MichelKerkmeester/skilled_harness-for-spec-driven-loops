@@ -33,7 +33,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
@@ -53,6 +53,7 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  SendCursor,
 } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -977,7 +978,8 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
    * chunk landed: nothing left the host, so the queue keeps the entry. A rate
    * limit is the one error worth retrying, and it carries the wait the
    * provider named. Every other refusal sets both flags false, and an earlier
-   * chunk that landed makes sentBeforeError true whatever the later error is.
+   * chunk that landed makes sentBeforeError true whatever the later error is,
+   * unless the caller's cursor recorded it, which `landed` then reads false.
    */
   const sendError = (result: CallResult, token: string, landed: boolean, method = 'chat.postMessage'): SendErrorWithWait => {
     const message = redactToken(sendFailure(result, method), token);
@@ -1007,7 +1009,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     return { kind: 'rejected', message, unsupported: false, retryable: false, sentBeforeError: landed };
   };
 
-  const send = async (intent: ChannelOutboundIntent): Promise<ChannelSendResult> => {
+  const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
     const refused = checkDeclared('slack', CAPABILITY_MATRIX.slack, intent);
     if (refused !== null) return refused;
 
@@ -1063,23 +1065,27 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
 
-    // The text is sent as it was queued, never re-rendered, so the escape runs before the cut and no chunk passes the cap.
-    const chunks = splitSlackText(escapeSlackText(intent.text), SLACK_CHUNK_CHARS);
-
     const itemId = intent.kind === 'buttons' ? intent.itemId : null;
     const choices = intent.kind === 'buttons' ? intent.choices : null;
     const labels = itemId !== null && choices !== null ? buttonLabels(choices) : null;
 
-    // The buttons ride the last chunk, so that chunk is cut again to the section cap the provider allows.
-    if (labels !== null && itemId !== null) {
-      const last = chunks[chunks.length - 1];
-      if ([...last].length > SLACK_SECTION_CHARS) {
-        chunks.splice(chunks.length - 1, 1, ...splitSlackText(last, SLACK_SECTION_CHARS));
+    /** The text is sent as it was queued, never re-rendered, so the escape runs before the cut and no chunk passes the cap. */
+    const cut = (): string[] => {
+      const pieces = splitSlackText(escapeSlackText(intent.text), SLACK_CHUNK_CHARS);
+      // The buttons ride the last chunk, so that chunk is cut again to the section cap the provider allows.
+      if (labels !== null && itemId !== null) {
+        const last = pieces[pieces.length - 1];
+        if ([...last].length > SLACK_SECTION_CHARS) {
+          pieces.splice(pieces.length - 1, 1, ...splitSlackText(last, SLACK_SECTION_CHARS));
+        }
       }
-    }
+      return pieces;
+    };
+    // A resumed send posts the parts the first send cut, escaped already.
+    const { parts: chunks, fromPart } = cursorParts(cut, cursor);
 
     const platformMessageIds: string[] = [];
-    for (let index = 0; index < chunks.length; index += 1) {
+    for (let index = fromPart; index < chunks.length; index += 1) {
       const chunk = chunks[index];
       const payload: Record<string, unknown> = { channel: intent.conversationId, text: chunk };
       // A run started from a thread answers in that thread. Otherwise a later message of a run is posted under the run's first message, so one thread holds the run.
@@ -1091,9 +1097,11 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
 
       await pacer.wait(intent.conversationId, false);
       const result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
-      if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, platformMessageIds.length > 0) };
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, landedUnrecorded(cursor, platformMessageIds.length)) };
 
-      platformMessageIds.push(String(result.body.ts));
+      const ts = String(result.body.ts);
+      platformMessageIds.push(ts);
+      cursor?.landed(index, ts);
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };

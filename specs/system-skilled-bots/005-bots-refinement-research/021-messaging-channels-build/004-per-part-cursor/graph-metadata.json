@@ -18,7 +18,9 @@
       "per part cursor plan",
       "per part cursor tasks",
       "per part cursor acceptance criteria",
-      "per part cursor goal"
+      "per part cursor goal",
+      "per part cursor implementation summary",
+      "queue entry schema v2 summary"
     ],
     "key_topics": [
       "per",
@@ -35,13 +37,15 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      "runtime/tests/fixtures/README.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
     ],
@@ -74,6 +78,18 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/tests/fixtures/README.md",
         "source": "derived"
       },
       {
@@ -177,23 +193,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A queue entry covers every chunk of a message, and the platform ids are written only when the entry goes delivered",
     "created_at": "2026-12-12T19:16:38Z",
-    "last_save_at": "2026-12-12T19:37:37.588Z",
+    "last_save_at": "2026-12-13T01:39:54.548Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +205,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:391cc95346ace53f6c9c770204331324b22bbd360579504c8f35a41867036b05",
+    "source_fingerprint": "sha256:7d6f9875710b3da97d4e48900bf0e9c7f4e75b828476261a99cf4e1dead20f52",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c5b17056be2f7159c3afe1a7a05b45f61a26d63ecedcad841074982a407dc01",
-      "plan.md": "442259dc6c739781fb2cace36637b728e4da3659f546de4149b6d8af6b96f6ea",
-      "tasks.md": "f3bb4cd4eee3b271e6c3e0935aa005552c334d9a3437f5c5c401e4714f30cdf0"
+      "spec.md": "48e5bc515958024a5b7e65778f44914fae521a4cc100a694420c6464b020cb63",
+      "plan.md": "d435a3a68413d11022340c0c8a8fc4188a6beb37517d4f203a2174f259095eab",
+      "tasks.md": "4faf5b3262dfad3a4005e1d329bfec8b057a90bd5d27c1558cdbbeda1b4c8292",
+      "implementation-summary.md": "5f0ad55ffe9e9642cacd191c4ec8498e61d3f84a26b06f6c34ac967990906fbe"
     },
     "last_active_at": null
   }
