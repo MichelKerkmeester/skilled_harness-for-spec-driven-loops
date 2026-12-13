@@ -24,6 +24,7 @@ import { createIMessageTransport } from '../lib/channel-imessage.js';
 import { createEmailTransport } from '../lib/channel-email.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
+import { createSmsTransport } from '../lib/channel-sms.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTeamsTransport, recordTeamsConversation } from '../lib/channel-teams.js';
 import { createTelegramTransport } from '../lib/channel-telegram.js';
@@ -297,6 +298,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
     imessage: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    sms: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     email: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
   });
 }
@@ -334,6 +336,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   teams: 'a:1conformance-teams',
   webpush: 'skilled-conformance',
   imessage: '+15550103',
+  sms: '+15550103',
   email: 'ops@example.com',
 });
 
@@ -366,6 +369,10 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   // The application server key of the published web push example, a throwaway key that signs nothing real.
   ['webpush-vapid', 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'],
   ['webpush-origin', 'https://bots.example.com'],
+  ['sms', 'test-twilio-auth-token-conformance-1'],
+  ['sms-account-sid', 'ACconformance000000000000000000001'],
+  ['sms-from', '+15550104'],
+  ['sms-webhook-url', 'https://sms.example.test/conformance'],
   ['email', 'test-email-app-password-conformance-1'],
   ['email-address', 'bots@example.net'],
   ['email-authserv-id', 'mx.example.net'],
@@ -613,6 +620,15 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'sms') {
+      // Twilio takes a form, not JSON, and answers a send with the message sid.
+      if (init?.method === 'POST' && path.endsWith('/Messages.json')) {
+        observe('sendText', new URLSearchParams(body).get('To') ?? '');
+        sent += 1;
+        return json(201, { sid: `SMconformance${String(sent).padStart(21, '0')}`, status: 'queued' });
+      }
+      return json(404, {});
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -766,6 +782,8 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
         sleep: async () => {},
         log: () => {},
       });
+    case 'sms':
+      return createSmsTransport({ ...shared, secretName: 'sms', fetch: platform.fetch, apiBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {} });
     case 'email':
       seedEmailLink(world);
       return createEmailTransport({ ...shared, secretName: 'email', client: () => platform.mail, sleep: async () => {}, log: () => {} });
@@ -796,6 +814,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   teams: '1764104700001',
   webpush: 'webpush-conformance-1',
   imessage: 'imessage-conformance-1',
+  sms: 'SMconformance000000000000000000001',
   email: '<conformance-1@example.net>',
 });
 

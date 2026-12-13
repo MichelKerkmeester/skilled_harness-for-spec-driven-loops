@@ -22,7 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { osActor } from '../lib/actor.js';
 import { readChannelConfig, writeChannelConfig } from '../lib/channel.js';
 import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
-import { readLinks, rosterAdd } from '../lib/channel-link.js';
+import { readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { forgetSecret, readSecretsIndex, setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
@@ -620,7 +620,79 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 8. DISCORD: ONE BOT TOKEN, PROBED OVER REST
+// 8. SMS: FOUR VALUES, THEN THE CHAT ORDER
+// ───────────────────────────────────────────────────────────────────
+
+/** The auth token the sms cases store, distinct so a leak into any printed line is found by a plain search. */
+const SMS_FAKE_AUTH = 'test-twilio-auth-token-cli-setup-1';
+
+/** Store the four values sms setup asks for, so a run goes straight on to the config and the probe. */
+function storeSms(world: TemporaryStateRoot, webhookUrl = 'https://sms.example.test/sms'): void {
+  for (const [name, value] of [['sms', SMS_FAKE_AUTH], ['sms-account-sid', 'ACclisetup0000000000000000000001'], ['sms-from', '+15550100'], ['sms-webhook-url', webhookUrl]]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('sms setup stores four values and walks the chat order', () => {
+  it('sms: the table asks the four values, then the config, probe, roster, listener and link', () => {
+    const world = temporaryStateRoot();
+    const ids = channelSteps({ ...stepOptions(world), channel: 'sms' }).map((step) => step.id);
+    expect(ids).toEqual(['secret:sms', 'secret:sms-account-sid', 'secret:sms-from', 'secret:sms-webhook-url', 'config', 'probe', 'roster', 'job:listen:sms', 'link']);
+  });
+
+  it('sms: passes the probe with no network call and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    storeSms(world);
+    const run = await channelRun(world, ['channel', 'setup', 'sms'], {
+      tty: true,
+      readLine: () => 'no',
+      fetch: async () => {
+        throw new Error('sms setup reached the network');
+      },
+    });
+
+    // The roster step is the first that asks a yes, so the config and the probe before it both ran and passed.
+    expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+    expect(run.stderr).not.toContain('setup-step-failed');
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.sms).toEqual({ secret: 'sms', enabled: true });
+    expect(`${run.stdout}${run.stderr}`).not.toContain(SMS_FAKE_AUTH);
+    expect(`${run.stdout}${run.stderr}`).not.toContain('reached the network');
+  }, 120_000);
+
+  it('sms: refuses a base secret name over 52 characters before anything is written, at setup and at link', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+    const long = `s${'a'.repeat(52)}`;
+    const setup = await channelRun(world, ['channel', 'setup', 'sms', '--secret', long], { tty: true, readLine: () => 'yes' });
+    expect(setup.code).not.toBe(0);
+    expect(setup.stdout).toContain('bots: secret-name-invalid: a sms secret name is at most 52 characters, nothing changed');
+    expect(setup.stderr).not.toContain('Type yes to run them');
+    expect(snapshot(world.root)).toEqual(before);
+
+    // The link verb takes the same bound, checked after the roster and before the config is written.
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const rostered = snapshot(world.root);
+    const linked = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', actor: 'ada', secret: long });
+    expect(linked).toMatchObject({ ok: false, reason: 'secret-name-invalid', detail: 'a sms secret name is at most 52 characters' });
+    expect(snapshot(world.root)).toEqual(rostered);
+  }, 120_000);
+
+  it('sms: refuses a webhook URL that is not https at the probe', async () => {
+    const world = temporaryStateRoot();
+    storeSms(world, 'http://sms.example.test/sms');
+    const run = await channelRun(world, ['channel', 'setup', 'sms'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain('bots: sms probe failed: the stored webhook URL in sms-webhook-url must be the public https address Twilio calls');
+    expect(run.stderr).toContain('bots: setup-step-failed: probe');
+    expect(`${run.stdout}${run.stderr}`).not.toContain(SMS_FAKE_AUTH);
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 9. DISCORD: ONE BOT TOKEN, PROBED OVER REST
 // ───────────────────────────────────────────────────────────────────
 
 /** The bot token the Discord cases store, distinct so a leak into any printed line is found by a plain search. */

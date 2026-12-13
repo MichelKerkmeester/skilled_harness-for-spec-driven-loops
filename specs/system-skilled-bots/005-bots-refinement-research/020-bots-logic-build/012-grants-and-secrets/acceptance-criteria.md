@@ -57,6 +57,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-004 | REQ-004 | Given a stored value, When the output holds its base64, hex or URL-encoded form, Then the matcher catches it | `npx vitest run --no-coverage tests/secret-matcher.vitest.ts -t 'encoded'` prints 0 failed | Unmet | - |
 | AC-005 | REQ-005 | Given the secrets page, When read, Then it states the same-user boundary and the UNKNOWN sandbox defaults | `rg -n 'same OS user' $K/skilled-bot-execution/references` prints a line | Unmet | - |
 | AC-006 | REQ-006 | Given a stranger sending 10 messages in one cooldown, When the channel refuses them, Then one reply goes out and the count is 10 | `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t 'cooldown'` prints 0 failed | Unmet | - |
+| AC-007 | REQ-007 | Given `VITEST` set and no scratch keychain, When a secret is set with the default store on a host with a keychain program, Then it lands in the file store and no keychain program runs | `npx vitest run --no-coverage tests/secrets.vitest.ts -t 'test marker'` prints 0 failed | Unmet | - |
 
 ### Status values
 

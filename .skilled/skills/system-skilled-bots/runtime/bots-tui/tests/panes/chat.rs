@@ -5,7 +5,7 @@
 //! The chat body's pane test.
 
 use super::support::*;
-use bots_tui::ids::{BotId, Tab};
+use bots_tui::ids::BotId;
 use bots_tui::state::Payload;
 use bots_tui::Options;
 
@@ -14,7 +14,7 @@ use bots_tui::Options;
 fn chat_body_draws_the_first_message() {
     // A conversation on a narrow terminal is read with its bot opened, the page expanded under
     // the stacked panel's strip.
-    let mut state = opened(base(80, 24, Tab::Chat));
+    let mut state = opened(base(80, 24));
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     land(&mut state, Payload::Chat(chat_fixture()));

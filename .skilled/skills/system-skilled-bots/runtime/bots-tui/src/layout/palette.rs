@@ -181,7 +181,11 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
             .map(|line| format!("{pad}{line}"))
             .collect()
     };
-    for row in crate::state::health_rows(state) {
+    let source = match state.health.as_ref().is_some_and(|open| open.settings) {
+        true => crate::state::settings_rows(state),
+        false => crate::state::health_rows(state),
+    };
+    for row in source {
         match row {
             HealthRow::Detail(text) => {
                 rows.extend(wrapped(&text, 2).into_iter().map(HealthRow::Detail));
@@ -202,14 +206,12 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
 
 /// Whether the Chat pane draws its input, so a panel that would cover it docks above it instead.
 pub fn chat_input_drawn(state: &State) -> bool {
-    state.active_tab == crate::ids::Tab::Chat
-        && state.chat_view.bot.is_some()
-        && state.chat_view.mode != crate::state::ChatMode::Picking
+    state.chat_view.bot.is_some() && state.chat_view.mode != crate::state::ChatMode::Picking
 }
 
 /// The rectangle the command menu, help and the health page dock into at one main pane.
 ///
-/// On the Chat tab a body too short to keep the input under these panels gives them the rows
+/// On the page a body too short to keep the input under these panels gives them the rows
 /// above the input instead, so they take only the rows left, page their content there and never
 /// cover the input. Elsewhere, and on a body that keeps the input, they dock to the whole pane.
 pub fn panels_main(state: &State, main: Rect) -> Rect {
@@ -404,9 +406,6 @@ pub fn help_visible(state: &State) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    use crate::ids::Tab;
-    use crate::model::Routine;
     use crate::state::{Help as HelpState, Palette};
 
     /// The bot every landed case names, so the menu lists the verbs that act on it.
@@ -428,15 +427,10 @@ mod tests {
         }
     }
 
-    /// A state whose Routines tab names one bot, so the menu lists every verb that acts on it.
+    /// A state whose page shows one bot, so the menu lists every verb that acts on it.
     fn landed_state(filter: &str, selected: usize) -> State {
         let mut state = menu_state(filter);
-        state.active_tab = Tab::Routines;
-        state.routines.rows = vec![Routine {
-            bot_id: BotId(BOT.to_string()),
-            ..Routine::default()
-        }];
-        state.routines_view.selected = Some(BotId(BOT.to_string()));
+        state.chat_view.bot = Some(BotId(BOT.to_string()));
         if let Some(palette) = state.palette.as_mut() {
             palette.selected = selected;
         }
@@ -457,12 +451,12 @@ mod tests {
     fn menu_docks_under_one_rule_as_tall_as_its_content() {
         let state = menu_state("");
         let placed = menu(&state, main(80, 19));
-        // The head is four rows and the filter names one command, and a 19-row pane spares no
-        // blank row under the content.
-        assert_eq!(placed.panel, Rect::new(1, 15, 78, 6));
-        assert_eq!(placed.window, (0, 1));
+        // The head is four rows and the menu names six commands with no bot shown: health,
+        // settings, the three filters and the ask. A 19-row pane spares no blank row under them.
+        assert_eq!(placed.panel, Rect::new(1, 10, 78, 11));
+        assert_eq!(placed.window, (0, 6));
         assert!(!placed.confirm);
-        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 13));
+        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 8));
     }
 
     /// A pane of twenty rows or more also spares the blank row under the menu's content, so the
@@ -470,7 +464,7 @@ mod tests {
     #[test]
     fn menu_takes_the_blank_row_a_tall_pane_spares() {
         let placed = menu(&menu_state(""), main(80, 35));
-        assert_eq!(placed.panel, Rect::new(1, 30, 78, 7));
+        assert_eq!(placed.panel, Rect::new(1, 25, 78, 12));
     }
 
     /// The menu pages its entries with the window the selection keeps, and it is never taller than
@@ -495,7 +489,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 7));
+        assert_eq!(placed.window, (0, 13));
         // A five-row pane holds the head and its rule alone, so the line is left out and the keys
         // read that as nothing to send.
         let floor = menu(&state, main(80, 5));
@@ -519,7 +513,7 @@ mod tests {
             help: Some(HelpState::default()),
             ..State::default()
         };
-        let placed = help(&state, main(80, 19));
+        let placed = help(&state, main(80, 100));
         let names: Vec<String> = placed
             .rows
             .iter()
@@ -534,8 +528,8 @@ mod tests {
             .expect("the key list names a section");
         assert_eq!(placed.rows.get(at - 1), Some(&HelpRow::Gap));
         assert_eq!(placed.room, placed.rows.len());
-        assert!(placed.panel.y > main(80, 19).y);
-        assert_eq!(pane(&state, main(80, 19)).bottom(), placed.panel.y);
+        assert!(placed.panel.y > main(80, 100).y);
+        assert_eq!(pane(&state, main(80, 100)).bottom(), placed.panel.y);
     }
 
     /// The window moves only when the selection would leave it.

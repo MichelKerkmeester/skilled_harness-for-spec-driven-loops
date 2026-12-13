@@ -58,6 +58,10 @@ pub struct OverlayView {
     /// The item the card's first `Enter` armed. The second `Enter` sends only while this names the
     /// overlay's own item, so no refresh between the two presses can carry an answer to another.
     pub armed: Option<ItemId>,
+    /// The transcript scroll the page last moved to so the card shows, absent until it first
+    /// moves. While the scroll still equals it the operator has not scrolled away, so a read that
+    /// lands keeps the card in view.
+    pub revealed_at: Option<usize>,
 }
 
 /// The line a landed card answer leaves on its bot's page: what was decided, in words, and the

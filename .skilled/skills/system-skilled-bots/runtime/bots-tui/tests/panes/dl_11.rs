@@ -14,7 +14,7 @@ use ratatui::buffer::Buffer;
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::ids::{BotId, Tab};
+use bots_tui::ids::BotId;
 use bots_tui::state::{Payload, State};
 use bots_tui::style::look::Tier;
 use bots_tui::Options;
@@ -80,12 +80,17 @@ fn shell(state: &State, options: &Options) -> Buffer {
 /// The chat tab at eighty by twenty-four with the fixture's bot chosen and its transcript landed,
 /// the last reply's text set to the sentence a case hands in, so the drawn rows hold that address.
 fn chat_state(reply: &str) -> State {
-    let mut state = base(80, 24, Tab::Chat);
+    let mut state = base(80, 24);
     let mut transcript = chat_fixture();
     if let Some(last) = transcript.messages.last_mut() {
         last.text = reply.to_string();
     }
-    state.chat_view.bot = Some(BotId(transcript.conversation_id.clone()));
+    // The page shows only the shown bot's own turns, so every turn is addressed to it.
+    let bot = transcript.conversation_id.clone();
+    for message in &mut transcript.messages {
+        message.bot_id = bot.clone();
+    }
+    state.chat_view.bot = Some(BotId(bot));
     land(&mut state, Payload::Chat(transcript));
     state
 }

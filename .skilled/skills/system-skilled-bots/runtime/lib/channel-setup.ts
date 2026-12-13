@@ -17,11 +17,12 @@ import { fileURLToPath } from 'node:url';
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
 import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
-import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
+import { channelSecretMax, readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_REFERENCE_KEY_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
+import { createSmsTransport, SMS_ACCOUNT_SID_SUFFIX, SMS_FROM_SUFFIX, SMS_LISTEN_HOST, SMS_LISTEN_PORT, SMS_WEBHOOK_URL_SUFFIX } from './channel-sms.js';
 import { createTeamsTransport, TEAMS_APP_ID_SUFFIX, TEAMS_LISTEN_HOST, TEAMS_LISTEN_PORT, TEAMS_TENANT_ID_SUFFIX, TEAMS_WEBHOOK_PATH } from './channel-teams.js';
 import { createTelegramTransport } from './channel-telegram.js';
 import { createWebPushTransport, readWebPushOrigin, WEBPUSH_ORIGIN_SUFFIX, WEBPUSH_VAPID_SUFFIX, webpushLinkUrl } from './channel-webpush.js';
@@ -53,6 +54,7 @@ import type { IMessageProbeResult } from './channel-imessage.js';
 import type { LinksFile } from './channel-link.js';
 import type { NtfyProbeResult } from './channel-ntfy.js';
 import type { ProbeResult as SignalProbeResult } from './channel-signal.js';
+import type { SmsProbeResult } from './channel-sms.js';
 import type { ProbeResult as TelegramProbeResult } from './channel-telegram.js';
 import type { WebPushProbeResult } from './channel-webpush.js';
 import type { HostTool } from './host-tools.js';
@@ -190,7 +192,7 @@ interface ProbedName {
  * and a missing secret, then differs in how it names a failure, so the failure
  * line reads this union instead of one transport's own set.
  */
-type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | WebPushProbeResult | IMessageProbeResult;
+type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | WebPushProbeResult | IMessageProbeResult | SmsProbeResult;
 
 /** The probe answers a failure prints a line for, because a passing probe already returned. */
 type ProbeFailure = Extract<ProbeAnswer, { ok: false }>;
@@ -857,6 +859,10 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (!started.ok) return { state: 'failed', detail: started.reason };
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
+      // The code comes back as a text, so the ingress must already forward Twilio's webhook to the listener.
+      if (options.channel === 'sms') {
+        options.io.out(`bots: sms webhook: point the VM's ingress at http://${SMS_LISTEN_HOST}:${SMS_LISTEN_PORT} and the Twilio number's incoming message webhook at the address in secret ${base}${SMS_WEBHOOK_URL_SUFFIX}`);
+      }
       // A mail is linked by the code it carries from the address that will answer, so the line names the mailbox to send it to.
       const mailbox = options.channel === 'email' ? resolveSecret(options.stateRoot, options.identity, `${base}${EMAIL_ADDRESS_SUFFIX}`, options.secretOptions) : null;
       if (mailbox !== null && mailbox.ok) {
@@ -969,6 +975,17 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       if (result.ok) clearDiscordHealth(options.stateRoot, options.identity);
       return result;
     };
+  }
+  if (options.channel === 'sms') {
+    return createSmsTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
   }
   if (options.channel === 'teams') {
     return createTeamsTransport({
@@ -1120,9 +1137,13 @@ export function channelScope(channel: ConfiguredChannel): string {
  * carries to the page.
  * iMessage stores no value: it checks the platform first and records the
  * operator's terms review before the config, so a host the gate refuses
- * never gets an entry or a job. Email stores the app password, the mailbox
- * address, the server's authserv-id and the two servers, makes a reference
- * key of its own, and links the address a code is mailed from.
+ * never gets an entry or a job.
+ * SMS stores its four values, the auth token first because the other names
+ * derive from its base, then walks the chat order; the operator's ingress
+ * forwards the webhook, so setup installs no tunnel. Email stores the app
+ * password, the mailbox address, the server's authserv-id and the two
+ * servers, makes a reference key of its own, and links the address a code
+ * is mailed from.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -1139,6 +1160,7 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'teams' &&
     options.channel !== 'webpush' &&
     options.channel !== 'imessage' &&
+    options.channel !== 'sms' &&
     options.channel !== 'email'
   ) {
     return [];
@@ -1178,6 +1200,19 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       configStep(filled, base),
       jobStep(filled, 'listen:ntfy'),
+    ];
+  }
+  if (filled.channel === 'sms') {
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${SMS_ACCOUNT_SID_SUFFIX}`),
+      secretStep(filled, `${base}${SMS_FROM_SUFFIX}`),
+      secretStep(filled, `${base}${SMS_WEBHOOK_URL_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:sms'),
+      linkStep(filled, base, probed),
     ];
   }
   if (filled.channel === 'teams') {
@@ -1335,6 +1370,21 @@ function hostnameRefusal(
 }
 
 /**
+ * The refusal a run earns before any step, or null when it may start: a
+ * `--hostname` it cannot fetch against, or a base secret name too long for
+ * the names derived from it. A base whose derived names the vault cannot hold
+ * would store the first value and then stop part way, so it is refused here,
+ * before anything is written.
+ */
+function startRefusal(options: ChannelSetupOptions): { ok: false; reason: 'hostname-invalid' | 'secret-name-invalid'; detail: string } | null {
+  const hostname = hostnameRefusal(options);
+  if (hostname !== null) return hostname;
+  const max = channelSecretMax(options.channel);
+  if (baseName(options).length <= max) return null;
+  return { ok: false, reason: 'secret-name-invalid', detail: `a ${options.channel} secret name is at most ${max} characters, nothing changed` };
+}
+
+/**
  * Take one channel from nothing to a linked chat.
  *
  * A `--hostname` this run cannot fetch against is refused first, so a typo
@@ -1348,10 +1398,10 @@ function hostnameRefusal(
  * @returns Done once every step settled, else the step that stopped the run.
  */
 export async function setupChannel(options: ChannelSetupOptions): Promise<RunOutcome> {
-  const refused = hostnameRefusal(options);
+  const refused = startRefusal(options);
   if (refused !== null) {
     options.io.out(`bots: ${refused.reason}: ${refused.detail}`);
-    return { kind: 'failed', step: 'hostname', detail: refused.reason };
+    return { kind: 'failed', step: refused.reason === 'hostname-invalid' ? 'hostname' : 'secret', detail: refused.reason };
   }
 
   const steps = channelSteps(options);
@@ -1393,8 +1443,8 @@ export async function setupChannel(options: ChannelSetupOptions): Promise<RunOut
 export async function checkChannel(
   options: ChannelSetupOptions,
 ): Promise<Result<{ rows: CheckRow[]; document: CheckDocument; exit: number }>> {
-  const refused = hostnameRefusal(options);
-  if (refused !== null) return refused;
+  const refused = startRefusal(options);
+  if (refused !== null) return { ok: false, reason: refused.reason, detail: refused.detail };
   const steps = channelSteps(options);
   const scope = channelScope(options.channel);
   const checked = await checkSteps({
@@ -1426,8 +1476,8 @@ export async function checkChannel(
  * @returns The commands, or the refusal that stopped the run.
  */
 export async function planChannel(options: ChannelSetupOptions): Promise<Result<string[]>> {
-  const refused = hostnameRefusal(options);
-  if (refused !== null) return refused;
+  const refused = startRefusal(options);
+  if (refused !== null) return { ok: false, reason: refused.reason, detail: refused.detail };
   const steps = channelSteps(options);
   const scope = channelScope(options.channel);
   const checked = await checkSteps({
@@ -1484,6 +1534,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
   if (channel === 'discord') return ['bots: delete the application at https://discord.com/developers/applications if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
+  if (channel === 'sms') return ['bots: release the Twilio number and clear its webhook in the Twilio console if you no longer need them, and remove the ingress route to the SMS listener'];
   if (channel === 'teams') return ['bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them'];
   if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
   if (channel === 'imessage') return ['bots: remove Full Disk Access from the node binary in System Settings, Privacy & Security, if nothing else needs it'];

@@ -53,8 +53,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel-sms.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with the signature, keyword and no start cases.
-- [ ] `npx vitest run --no-coverage tests/channel.vitest.ts -t "one list"` exits 0 with sms listed.
+- [x] `npx vitest run --no-coverage tests/channel-sms.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with the signature, keyword and no start cases.
+- [x] `npx vitest run --no-coverage tests/channel.vitest.ts -t "one list"` exits 0 with sms listed.
 - [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
@@ -71,11 +71,17 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Baseline | Done | `BASE` = `8a897d1341d`. Targeted files only, per the coordinator brief: 16 files, 714 passed, exit 0 |
+| Measured lines re-checked | Done | measured 2026-12-13 on `8a897d1341d`: both searches exit 1, no drift |
+| Build | Done | `lib/channel-sms.ts`, `sms` at tier e in the one list, setup, the `listen:sms` job, the reference section |
+| Gate | Done | typecheck exit 0; 17 targeted files 740 passed, exit 0 (+26 on the gated files) |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | Not run in the worktree: the coordinator brief bars it and runs it once on the integration branch at merge |
+| Yes or no prompts | A text yes is no answer here, so a yes or no prompt sent by SMS asks for 1 or 2 (`NUMBERED_ANSWERS_ONLY` in `channel.ts`, read by `delivery.ts`) |
+| Replies to strangers | No reply to an unlinked number except the link confirmation, so a forged sender cannot make the host text a number of its choosing |
 <!-- /ANCHOR:log -->

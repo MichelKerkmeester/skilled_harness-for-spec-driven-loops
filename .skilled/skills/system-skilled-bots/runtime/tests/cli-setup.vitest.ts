@@ -336,6 +336,7 @@ describe('FS-09 the check document lists every step and names one next command',
       'channel:discord',
       'channel:teams',
       'channel:webpush',
+      'channel:sms',
       'channel:email',
       'executor-login',
     ]);

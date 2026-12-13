@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "botId": "hello",
+  "transcript": "ok",
+  "runs": "ok",
+  "items": "ok",
+  "truncated": false,
+  "entries": [
+    {
+      "kind": "schedule",
+      "summary": "every day at 09:00",
+      "nextFireAt": "2026-11-26T09:00:00.000Z"
+    },
+    {
+      "kind": "run",
+      "at": "2026-11-24T20:50:00.000Z",
+      "runId": "20261124T205000Z-aa11bb22",
+      "state": "failed",
+      "actor": "schedule",
+      "reason": "git push rejected",
+      "detail": null,
+      "progress": null
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T210212Z-3f9a0c11",
+      "at": "2026-11-25T21:02:12.000Z",
+      "role": "human",
+      "by": "ada",
+      "text": "what changed on main since yesterday?",
+      "runId": null
+    },
+    {
+      "kind": "run",
+      "at": "2026-11-25T21:02:14.000Z",
+      "runId": "20261125T210214Z-5d7e2a90",
+      "state": "done",
+      "actor": "ada",
+      "reason": null,
+      "detail": null,
+      "progress": null
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T210214Z-5d7e2a90",
+      "at": "2026-11-25T21:03:40.000Z",
+      "role": "bot",
+      "by": "bot",
+      "text": "Three merges: the lint fix, the changelog and the CI cache bump.",
+      "runId": "20261125T210214Z-5d7e2a90"
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T210408Z-b41d2e07",
+      "at": "2026-11-25T21:04:08.000Z",
+      "role": "human",
+      "by": "ada",
+      "text": "@digest summarize the open review threads",
+      "runId": null
+    },
+    {
+      "kind": "message",
+      "id": "msg-20261125T210410Z-c2a81f3e",
+      "at": "2026-11-25T21:04:31.000Z",
+      "role": "bot",
+      "by": "bot",
+      "text": "Two threads wait on you: the release notes and the cache key.",
+      "runId": "20261125T210410Z-c2a81f3e"
+    },
+    {
+      "kind": "run",
+      "at": "2026-11-25T21:10:00.000Z",
+      "runId": "20261125T211000Z-cc33dd44",
+      "state": "working",
+      "actor": "push",
+      "reason": null,
+      "detail": null,
+      "progress": null
+    },
+    {
+      "kind": "item",
+      "id": "20261125T211204Z-7c1e9a40",
+      "at": "2026-11-25T21:12:04.000Z",
+      "itemKind": null,
+      "question": "Ship the release?",
+      "state": "open",
+      "options": null,
+      "expiresAt": "2099-11-26T21:12:04.000Z",
+      "answer": null,
+      "grants": null
+    }
+  ]
+}

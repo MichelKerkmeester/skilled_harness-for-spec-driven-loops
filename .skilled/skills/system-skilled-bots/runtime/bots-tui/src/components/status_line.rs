@@ -132,7 +132,7 @@ fn with_resend(state: &State, look: &Look, line: String, room: usize) -> String 
 }
 
 /// The bar end's leading cases as styled parts: the exit hint, a toast, the failure line and the
-/// warning the tab strip could not hold.
+/// warning the header line could not hold.
 ///
 /// Each one stands alone, because each one is news the reader has to act on and none of them is
 /// worth less than the whole row.
@@ -247,9 +247,9 @@ fn read_parts(state: &State, look: &Look, width: usize) -> Option<Vec<(String, S
 }
 
 /// What the status bar draws at its right end: the exit hint, a toast, the newest failure, the
-/// flag the tab strip had no room for, a run that just finished or the read age the ruled strip
-/// gave up, and nothing at all otherwise, because the tab strip says how old the reads are and the
-/// Inbox tab counts what waits.
+/// flag the header line had no room for, a run that just finished or the read age the ruled strip
+/// gave up, and nothing at all otherwise, because the header line says how old the reads are and
+/// counts what waits.
 pub fn bar_parts(
     state: &State,
     look: &Look,
@@ -278,7 +278,7 @@ pub fn bar_text(state: &State, width: usize, look: &Look, overflow: Option<&str>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ids::{BotId, ItemId, Tab};
+    use crate::ids::{BotId, ItemId};
     use crate::keys::ExitKey;
     use crate::model::{ActivityGroup, ActivityRow, InboxItem, ItemState, RunState};
     use crate::state::{ChatMode, ExitHint, Overlay, Phase, Remote, Size, Source, StatusLine};
@@ -291,10 +291,9 @@ mod tests {
     }
 
     /// A state at a size that is not the too-small context, on the given tab.
-    fn state_on(tab: Tab) -> State {
+    fn state_on() -> State {
         State {
             size: Size { cols: 80, rows: 24 },
-            active_tab: tab,
             ..State::default()
         }
     }
@@ -320,6 +319,10 @@ mod tests {
                     title: "Today".to_string(),
                     rows,
                 }],
+                last_ok_at: Some(at),
+                ..Remote::default()
+            },
+            chat: Remote {
                 last_ok_at: Some(at),
                 ..Remote::default()
             },
@@ -351,7 +354,7 @@ mod tests {
     /// The status bar draws the first stderr line only, with control characters made visible.
     #[test]
     fn status_text_takes_the_first_line() {
-        let clean = state_on(Tab::Activity);
+        let clean = state_on();
         assert_eq!(status_text(&clean, &look()), "");
 
         let failed = State {
@@ -359,7 +362,7 @@ mod tests {
                 source: Source::Shell,
                 text: "bots: index locked\nsecond".to_string(),
             }),
-            ..state_on(Tab::Activity)
+            ..state_on()
         };
         assert_eq!(status_text(&failed, &look()), "bots: index locked");
 
@@ -368,7 +371,7 @@ mod tests {
                 source: Source::Shell,
                 text: "bots: bad\u{1b}[2Jvalue".to_string(),
             }),
-            ..state_on(Tab::Activity)
+            ..state_on()
         };
         assert_eq!(status_text(&escaped, &look()), "bots: bad?[2Jvalue");
     }
@@ -389,7 +392,7 @@ mod tests {
             }],
             ..crate::model::CheckoutScope::default()
         });
-        let parts = bar_parts(&state, &look(), 100, None);
+        let parts = bar_parts(&state, &look(), 160, None);
         assert_eq!(
             parts,
             vec![(
@@ -424,7 +427,7 @@ mod tests {
     /// A failure draws its mark and its first line alone, and a removal notice draws plain.
     #[test]
     fn a_failure_marks_the_row_and_a_notice_does_not() {
-        let mut state = with_open(state_on(Tab::Activity), 2);
+        let mut state = with_open(state_on(), 2);
         let mark = look().glyph(|glyphs| glyphs.failed);
         state.last_error = Some(StatusLine {
             source: Source::Shell,
@@ -444,7 +447,7 @@ mod tests {
         );
     }
 
-    /// The warning the tab strip could not hold takes the bar end alone, in the strip's own role
+    /// The warning the header line could not hold takes the bar end alone, in the strip's own role
     /// rule.
     #[test]
     fn the_overflow_flag_takes_the_row() {
@@ -470,7 +473,7 @@ mod tests {
     #[test]
     fn a_failure_row_is_exact() {
         let line = "bots: status --json exited 1: index locked";
-        let mut state = state_on(Tab::Activity);
+        let mut state = state_on();
         state.last_error = Some(StatusLine {
             source: Source::Shell,
             text: line.to_string(),
@@ -489,7 +492,7 @@ mod tests {
                 source: Source::Answer,
                 text: line.to_string(),
             }),
-            ..state_on(Tab::Inbox)
+            ..state_on()
         };
         state.overlay = Some(Overlay {
             item_id: ItemId("x".to_string()),
@@ -520,7 +523,7 @@ mod tests {
         );
     }
 
-    /// A state on the Chat tab with a failed send for the bot on screen, on a body of that height.
+    /// A state on the page with a failed send for the bot on screen, on a body of that height.
     fn failed_send(rows: u16) -> State {
         let bot = BotId("hello".to_string());
         let mut state = State {
@@ -529,7 +532,6 @@ mod tests {
                 text: "bots: quota-spent".to_string(),
             }),
             size: Size { cols: 80, rows },
-            active_tab: Tab::Chat,
             ..State::default()
         };
         state.chat_view.bot = Some(bot.clone());

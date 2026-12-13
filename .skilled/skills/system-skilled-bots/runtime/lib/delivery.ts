@@ -35,6 +35,7 @@ import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
+import { readLinks } from './channel-link.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
 import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
@@ -70,6 +71,21 @@ function isChatChannel(channel: string): channel is ChatChannel {
   return (CHAT_CHANNELS as readonly string[]).includes(channel);
 }
 
+/**
+ * Whether a target may be sent to: always, except on SMS, where the target
+ * must be a phone that linked itself with the host's code. A text costs a fee
+ * and a bot definition could otherwise name any number, so a link is the only
+ * proof the number is the operator's. A links file that does not read refuses
+ * the send. iMessage is weakly proven too, but a post costs nothing and its own
+ * path decides what a handle may hold, so it is left to that path.
+ */
+function targetLinkedWhereRequired(stateRoot: string, identity: string, channel: ChatChannel, conversation: string): boolean {
+  if (channel !== 'sms') return true;
+  const links = readLinks(stateRoot, identity);
+  if (!links.ok) return false;
+  return Object.values(links.value.links).some((link) => link.channel === channel && link.chatId === conversation);
+}
+
 /** The evidence of a chat target that waits for escalation to reach it, kept with the escalation it waits on. */
 export { ESCALATION_WAITING };
 
@@ -85,6 +101,7 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   teams: true,
   webpush: true,
   imessage: true,
+  sms: true,
   email: true,
 });
 
@@ -435,6 +452,9 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
         if (conversation === '') {
           entry.state = 'not-attempted';
           entry.evidence = 'channel-conversation-missing';
+        } else if (!targetLinkedWhereRequired(input.stateRoot, input.identity, entry.channel, conversation)) {
+          entry.state = 'not-attempted';
+          entry.evidence = `channel-not-linked: ${entry.channel} sends only to a chat linked with the host's code`;
         } else {
           const form = item !== null ? promptForm(entry.channel, choicesOf(item)) : 'text';
           // Nothing comes back from a chat that only notifies, so it can neither hold nor answer a prompt.

@@ -29,6 +29,7 @@ import {
   storeConformanceSecrets,
   telegramConformanceTransport,
   temporaryStateRoot,
+  CONFORMANCE_CONVERSATION,
   CONFORMANCE_SECRETS,
   CONFORMANCE_OPERATIONS,
 } from './channel-support.js';
@@ -67,6 +68,15 @@ async function runCase(name: string): Promise<void> {
   if (found === undefined) throw new Error(`the driver yields no case named ${name}`);
   const world = temporaryStateRoot();
   storeConformanceSecrets(world);
+  // SMS texts only a phone that linked itself, so its conversation is linked first, the way a real phone would be.
+  if (found.channel === 'sms') {
+    const phone = CONFORMANCE_CONVERSATION.sms;
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', actor: 'ada' });
+    if (!started.ok) throw new Error(started.reason);
+    const paired = pairChat({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', chatId: phone, senderId: phone, text: started.value.code });
+    if (!paired.ok || paired.value.kind !== 'linked') throw new Error('the conformance phone did not link');
+  }
   const platform = fakePlatform(found.channel);
   const transport = keyedAdapter(conformanceTransport(world, found.channel, platform), platform);
   const intent = conformanceIntent(found);
@@ -102,9 +112,9 @@ async function runCase(name: string): Promise<void> {
 describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
-    expect(cases).toHaveLength(55);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(33);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(22);
+    expect(cases).toHaveLength(60);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(37);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(23);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -148,6 +158,10 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('imessage edit R1 R2', () => runCase('imessage edit R1 R2'), 120_000);
   it('imessage react R1 R2', () => runCase('imessage react R1 R2'), 120_000);
   it('imessage file R1 R2', () => runCase('imessage file R1 R2'), 120_000);
+  it('sms buttons R1 R2', () => runCase('sms buttons R1 R2'), 120_000);
+  it('sms edit R1 R2', () => runCase('sms edit R1 R2'), 120_000);
+  it('sms react R1 R2', () => runCase('sms react R1 R2'), 120_000);
+  it('sms file R1 R2', () => runCase('sms file R1 R2'), 120_000);
   it('email edit R1 R2', () => runCase('email edit R1 R2'), 120_000);
   it('email react R1 R2', () => runCase('email react R1 R2'), 120_000);
   it('email file R1 R2', () => runCase('email file R1 R2'), 120_000);
@@ -174,6 +188,7 @@ describe('declared operations return a receipt under one key', () => {
   it('webpush sendText R3 R4 R5', () => runCase('webpush sendText R3 R4 R5'), 120_000);
   it('webpush buttons R3 R4 R5', () => runCase('webpush buttons R3 R4 R5'), 120_000);
   it('imessage sendText R3 R4 R5', () => runCase('imessage sendText R3 R4 R5'), 120_000);
+  it('sms sendText R3 R4 R5', () => runCase('sms sendText R3 R4 R5'), 120_000);
   it('email sendText R3 R4 R5', () => runCase('email sendText R3 R4 R5'), 120_000);
   it('email buttons R3 R4 R5', () => runCase('email buttons R3 R4 R5'), 120_000);
 });

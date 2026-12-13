@@ -70,11 +70,16 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Baseline | Done | On `4507185e285` before any change: the 33 runtime test files that load the CLI by name 1040 passed, 0 failed; `hub-routing.vitest.ts` 2 passed; 15 more files that run the CLI through the test helpers, run on an archive of the base, 181 of 184 passed, the misses being environment artifacts of the archive; typecheck exit 0; `cargo test --locked --no-fail-fast` 1311 passed, 0 failed, 1 ignored |
+| Phase built | Done | 48 targeted files 1288 passed, 0 failed (the 33 files 1048); typecheck exit 0; cargo 1311 passed, 0 failed, 1 ignored; human output of the five write verbs byte-identical to the setup snapshot |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole vitest suite | Not run in the builder worktree by the build brief's rule; the coordinator's merge run is the whole-suite gate |
+| Crate | Not changed, so fmt, clippy and the crate suite are not rerun; the exit-code survey found no crate reader that a crash exiting 70 breaks |
+| Usage object stream | The spec puts the usage object on stdout, while every other --json refusal stays one object on stderr |
+| Compiled routing manifest | Widening the allowlist changes the hub's policy hash, so the activation manifest was refreshed with `compiled-route-manifest.cjs refresh` and copied to its authored path |
 <!-- /ANCHOR:log -->

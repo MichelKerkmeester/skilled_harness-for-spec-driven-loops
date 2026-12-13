@@ -4,7 +4,7 @@ description: "The modules of the bots-ui binary: the argument parser, the loop, 
 trigger_phrases:
   - "bots-ui source modules"
   - "bots-tui src architecture"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # bots-tui src: the modules of the bots-ui binary
@@ -88,7 +88,7 @@ src/
 | `main.rs` | Passes argv in and the exit code out. | `main` |
 | `lib.rs` | The argument parser, the version line, the environment reads and the run entry. | `CONTRACT`, `Args`, `Options`, `env_mono`, `env_tier`, `version_line`, `parse_args`, `local_offset`, `run`, `main_with`, `main_with_env` |
 | `app.rs` | The loop that draws a frame and reads the next message. | `App`, `App::new`, `App::sender`, `App::handle`, `App::settle`, `App::draw`, `title_text`, `run` |
-| `ids.rs` | The names every module shares: the ids, the epoch clock, the tabs and the surfaces. | `EpochMs`, `ItemId`, `BotId`, `Tab`, `Surface` |
+| `ids.rs` | The names every module shares: the ids, the epoch clock and the surfaces. | `EpochMs`, `ItemId`, `BotId`, `Surface` |
 | `state/` | The screen state, its messages, its view types and the questions the screen asks of it, a bot's alias and a conversation's title among them. | `State`, `Msg`, `Effect`, `Effect::FetchRefresh`, `Effect::RenameConversation`, `Payload`, `Remote`, `PaneView`, `PaneState`, `Overlay`, `OverlayView`, `Palette`, `ChatView`, `ChatMode`, `RenamePrompt`, `FailKind`, `Scope`, `ListRow`, `context_stack`, `cond`, `list_rows`, `row_label`, `bot_name`, `bot_name_with_id`, `conversation_title`, `shown_title` |
 | `update/` | How the state changes: the reducer's entry points, one file per area, and the merged refresh it plans as one `Effect::FetchRefresh`. | `update`, `on_key`, `apply`, `refresh`, `merge_refresh`, `on_fetched`, `on_answered` |
 | `keys/` | The key table, its contexts and the label each row draws. | `Context`, `Key`, `KeyMatch`, `When`, `FooterLine`, `Row`, `Action`, `Action::PickRow`, `Cond`, `SHELL_ROWS`, `LIST_ROWS`, `OVERLAY_ROWS`, `CHAT_ROWS`, `rows`, `resolve`, `row_holds`, `palette_filtered`, `palette_action` |
@@ -105,8 +105,8 @@ src/
 | `terminal.rs` | The terminal guard, the signal handling and the suspend. | `Mode`, `Modes`, `CrosstermModes`, `Guard`, `suspend`, `install_signal_handler`, `take_signal`, `input_is_terminal`, `hung_up` |
 | `text/` | The pure string functions: the sanitizers, the title cleaner, the cut, the pad, the count and the age forms. | `printable`, `strip_hidden`, `title_line`, `clip`, `pad`, `count`, `tail`, `head_within`, `tail_within`, `age::span`, `age::age_label`, `age::stale_label`, `age::instant`, `age::age`, `age::clock`, `age::short_date`, `age::when` |
 | `style/` | The style sheet, its types and resolver, the theme, the sizes and the ASCII table. | `SHEET`, `Sheet`, `Inks`, `Roles`, `Glyphs`, `Spacing`, `Borders`, `Colour`, `Ink`, `Role`, `Glyph`, `Look`, `Tier`, `BorderKind`, `idx`, `hex`, `tiers`, `role`, `on_top`, `glyph`, `Theme`, `Colors`, `MIN_COLS`, `MIN_ROWS`, `CHROME_ROWS`, `BODY_MARGIN`, `RULED_SIDEBAR_FROM`, `DETAIL_FROM`, `WIDE`, `DETAIL_WIDTH`, `DOCK_ROWS`, `PROMPT_MAX_ROWS`, `ascii_symbol` |
-| `layout/` | The three bands and the body split, a pane's geometry by kind, the blank rows between groups and the dock and windows every panel takes. | `Bands`, `BodySplit`, `bands`, `split_body`, `body_rect`, `PaneKind`, `Geometry`, `geometry`, `rhythm`, `Ink`, `Run`, `ContentLine`, `Content`, `ListLayout`, `rule_rows`, `dock`, `split`, `content`, `ask_shown`, `status_text`, `grant_confirm_text`, `answer_value`, `view_size`, `layout`, `Menu`, `HelpRow`, `Help`, `menu`, `help`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `confirm_view`, `palette_confirm_shown` |
-| `components/` | The 34 visual parts of the screen, one part per file. | `clip_spans` and one draw or line builder per part, such as `header::draw_top_bar`, `sidebar::panel_name_line` and `overlay_panel::draw` |
+| `layout/` | The three bands and the body split, a pane's geometry, the blank rows between groups and the dock and windows every panel takes. | `Bands`, `BodySplit`, `bands`, `split_body`, `body_rect`, `Geometry`, `geometry`, `rhythm`, `Ink`, `Run`, `ContentLine`, `Content`, `ListLayout`, `rule_rows`, `dock`, `split`, `content`, `ask_shown`, `status_text`, `grant_confirm_text`, `answer_value`, `view_size`, `layout`, `Menu`, `HelpRow`, `Help`, `menu`, `help`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `confirm_view`, `palette_confirm_shown` |
+| `components/` | The 31 visual parts of the screen, one part per file. | `clip_spans` and one draw or line builder per part, such as `header::draw_top_bar`, `sidebar::panel_name_line` and `question_card::card_line` |
 | `screens/` | The band split, the draw order, the ASCII pass, the covered-column mark and the four pane screens. | `draw`, `draw_shell`, `ascii_pass`, `skip_covered_columns`, `body::draw`, `activity::activity_pane`, `inbox::inbox_pane`, `routines::routines_pane`, `chat::chat_pane` |
 
 `style/` holds the sheet the frame draws with. `sheet.rs` holds one line per ink, role, glyph, border and column width, `look.rs` holds the types behind those lines and the resolver, `mod.rs` holds the theme, `metrics.rs` holds the sizes the key logic reads beside the frame and `ascii.rs` maps a drawn symbol to its ASCII stand-in. [`style/README.md`](style/README.md) is the guide to changing a look.

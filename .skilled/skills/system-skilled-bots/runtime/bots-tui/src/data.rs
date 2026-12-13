@@ -203,7 +203,7 @@ impl Worker {
             // The loop stops the process itself, so no worker ever runs this effect.
             Effect::Suspend => return,
             // The loop hands the terminal to the editor itself.
-            Effect::OpenEditor { .. } => return,
+            Effect::OpenEditor { .. } | Effect::EditFile { .. } => return,
             // The loop lists the files on a thread of its own.
             Effect::ListFiles { .. } => return,
             // The loop copies on its own, so a copy never reaches the read worker.
