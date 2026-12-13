@@ -201,7 +201,7 @@
     ],
     "causal_summary": "Lateness is classed and recorded but never acted on: no `catchup` or misfire setting exists in definition.ts, runner.ts or slot-accounting.ts",
     "created_at": "2026-12-12T19:16:00Z",
-    "last_save_at": "2026-12-13T08:37:45.372Z",
+    "last_save_at": "2026-12-13T08:49:22.229Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +213,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bb41df8fcd7a35724b4c1116ae9378ab687de4e39453000e32738787f155b318",
+    "source_fingerprint": "sha256:4c16ff029665c8281cb5798e8a966b0c54bee720db563657b0d67191e3535e3b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4a2c2c77c5b1372343f91b10da92108cb0817ad85f325a120eb61252c933b3f3",
       "plan.md": "67b477d0da47017bfb20fb8df0db9c2840aab95be10abd771012ccc7afc7a77f",
       "tasks.md": "2f36676484b6482e37cf807cb9d78c9c14a81304dcb56985eb6771855369278e",
-      "decision-record.md": "99467abdd98e7aef45bfe8340c81a4fd105818cd75f99e400a1aca019d8afba5",
-      "implementation-summary.md": "1d306d08d612239bd6e6b4e94295f64d08094eb38804757241e1f1653d610f57"
+      "decision-record.md": "964f3b694d8c27e02a07efea93b5b09f5900bf7cc17c01e2fca1e3ca53c548ff",
+      "implementation-summary.md": "9b5cc0b1e5f3e1cc382b94bc0f9a6055e0b3768a4e3d7949b42c3361f76d4869"
     },
     "last_active_at": null
   }

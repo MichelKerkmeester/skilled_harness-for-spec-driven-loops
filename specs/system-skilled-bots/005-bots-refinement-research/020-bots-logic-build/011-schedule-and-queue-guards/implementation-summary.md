@@ -56,7 +56,7 @@ _memory:
 
 **Claim race.** The two-claimer test failed on the old code: the second claimer deleted the winner's sidecar by path and the winner's live claim read `no owner`. Now each sidecar carries a random `claimId`, a stale sidecar is renamed aside into `tmp/` and deleted only when it is the one judged stale (anything else is linked back and the claim is lost), a lost rename deletes the sidecar only while it still holds this claimer's bytes, and a claim sets the request file's mtime to now just before its rename, so a sidecar-less claim ages from its claim time.
 
-**Stuck judge.** A bot may set `stuck_repeats`, 3 to 50. The control timer reads the stdout log's new bytes each poll and reads each line as an error, a success or neither. A JSON line is an error for `is_error: true`, `type: "error"`, or a `status` or `state` of `error`; it is a success for a tool result not marked as an error or a finished `status` or `state`. A plain line holding the word `error` is an error and any other plain line is a success. Only consecutive identical failures count: the whole normalized error text is compared through its SHA-256 digest, a different error restarts the count and a success resets it. At the threshold the run ends through the abort signal as failed `stuck-repeating-error`, class `author`, with a detail naming only the count and a 12-character digest, never the child's error text. A run the dispatch classed `provider-unavailable` keeps that reason. The drain's no-retry set quarantines `stuck-repeating-error`. The key is refused for the kinds `stall_minutes` refuses.
+**Stuck judge.** A bot may set `stuck_repeats`, 3 to 50. The control timer reads the stdout log's new bytes each poll and reads each line as an error, a success or neither. A JSON line is an error for `is_error: true`, `type: "error"`, or a `status` or `state` of `error`; it is a success for a tool result not marked as an error or a finished `status` or `state`. A plain line holding the word `error` is an error and any other plain line is a success. Only consecutive identical failures count: the whole normalized error text is compared through its SHA-256 digest, a different error restarts the count and a success resets it. At the threshold the run ends through the abort signal as failed `stuck-repeating-error`, class `author`, with a detail naming only the count, never the child's error text or a digest of it. A run the dispatch classed `provider-unavailable` keeps that reason only when the repeated error was the executor's own top-level JSON error event or failed result, never a tool result or a plain line. The drain's no-retry set quarantines `stuck-repeating-error`. The key is refused for the kinds `stall_minutes` refuses.
 
 ### Files Changed
 
@@ -108,7 +108,7 @@ The ADRs were written first. The two-claimer test was written and run on the old
 
 | Check | Result |
 |-------|--------|
-| Nine targeted files (slot-accounting, race, runner-hardening, request-queue, definition, run-logic-review, run-control, cli-golden-output, cli-json-error) | 157 passed at the base; 170 passed after the build; 174 passed, 0 failed after the review fixes (+17 new cases in all) |
+| Nine targeted files (slot-accounting, race, runner-hardening, request-queue, definition, run-logic-review, run-control, cli-golden-output, cli-json-error) | 157 passed at the base; 170 passed after the build; 174 passed after the first review fixes; 176 passed, 0 failed after the re-check fixes (+19 new cases in all) |
 | Fourteen importer files (bot-check, drain-lanes, import-closure, installer, orphan-race, orphan-recovery, orphan-triage, quarantine, queue-property, queued-run, retry, routine, runner, slot-lister) | 413 passed, 0 failed after; no baseline was taken for these |
 | `slot-accounting.vitest.ts -t catch_up` | 4 passed, 0 failed |
 | `race.vitest.ts -t sidecar` | 2 failed on the old code; 2 passed, 0 failed after |
@@ -128,7 +128,7 @@ The ADRs were written first. The two-claimer test was written and run on the old
 2. **The typecheck baseline was not captured before the first edit.** It exits 0 after.
 3. **An error whose text carries a changing id is not caught.** That is the chosen trade (ADR-003).
 4. **Architecture docs are not updated.** `USER-GUIDE.md` and `bot-definition.md` now name the keys and reasons; `ARCHITECTURE.md`, `runtime/lib/README.md` and the feature catalog do not yet name `stuck-judge.ts` or the keys.
-6. **Review P2s left open.** F-04 (a third claimer in the aside-rename gap can leave the winner bare), F-05 (a plain line holding the word `error` counts as an error) and F-07 (the tail of a dropped over-long line reads as a fresh line) stay open as recorded in `review/review.md`. On plain-text executors F-02's reset makes F-05 harder to trip: only back-to-back error lines count.
+6. **Review P2s left open.** F-04 (a third claimer in the aside-rename gap can leave the winner bare), F-05 (a plain line holding the word `error` counts as an error), F-07 (the tail of a dropped over-long line reads as a fresh line) and F-11 (on plain text any line between errors resets the count) stay open as recorded in `review/review.md`. On plain-text executors F-02's reset makes F-05 harder to trip: only back-to-back error lines count.
 5. **No screen change.** Nothing the terminal screen draws changed, so no screenshot was retaken.
 <!-- /ANCHOR:limitations -->
 
@@ -138,11 +138,13 @@ The ADRs were written first. The two-claimer test was written and run on the old
 
 | Finding | Fix | Proof |
 |---------|-----|-------|
-| F-01 (P0) | The stuck detail carries only the count and a 12-character SHA-256 digest of the error text | New case puts vault secret `demo` in the repeated error; the value is absent from the run record, the status index summary and `bots runs show`. It failed on the build commit: `exit.detail` held the value |
+| F-01 (P0) | The stuck detail carries only the repeat count (a 12-character digest at first, dropped for F-09) | New case puts vault secret `demo` in the repeated error; the value is absent from the run record, the status index summary and `bots runs show`. It failed on the build commit: `exit.detail` held the value |
 | F-02 (P1) | A success resets the count; ADR-003 amended | New case: error, success, error, success, error returns null. The build commit's judge returned `came 3 times in a row` on the same input (probe with Node type stripping) |
 | F-03 (P1) | The whole normalized text is compared through its digest; no length cut | New case: three errors sharing a 330-character head return null. The build commit's judge returned stuck |
 | F-06 (P2) | A stuck ending does not replace a dispatch's `provider-unavailable` | New case: a child repeating a 429 rate-limit error ends `provider-unavailable`. It failed on the build commit with `stuck-repeating-error` |
 | F-08 (P2) | `USER-GUIDE.md` and `bot-definition.md` name both keys and both reasons | Read |
+| F-10 (P1, re-check) | Each error carries its source; `provider-unavailable` survives a stuck ending only when the repeated error was the executor's own error event | Two new cases end `stuck-repeating-error`: one 429 line on stderr then a looping tool error, and a looping tool `401 Unauthorized`. Both ended `provider-unavailable` on `92eb1e7a308` per the re-check. The executor-429 case now has the executor report its error as a JSON `error` event, since a plain line cannot be told from a tool's output, and still ends `provider-unavailable` |
+| F-09 (P2, re-check) | Chose to drop the digest from the detail; the full SHA-256 stays in memory for the comparison only | The judge unit case asserts the verdict detail is exactly `the same tool error came 3 times in a row` |
 
 ## Seams for the merge
 

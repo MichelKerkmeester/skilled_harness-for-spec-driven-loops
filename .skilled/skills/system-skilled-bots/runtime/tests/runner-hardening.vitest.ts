@@ -241,27 +241,48 @@ describe('the stuck judge', () => {
     expect(`${shown.stdout}${shown.stderr}`).not.toContain(value);
   }, 60_000);
 
-  it('keeps a provider outage the child repeats as provider-unavailable, so the queue still waits and retries it', async () => {
+  it('keeps a provider outage the executor keeps reporting in its own error event as provider-unavailable, so the queue still waits and retries it', async () => {
     const world = botWorld();
     stuckBot(world);
     const outage: CommandBuilder = () => ({
       command: process.execPath,
-      args: ['-e', "let n = 0; const t = setInterval(() => { process.stderr.write('Error: 429 Too Many Requests: rate limit reached\\n'); process.stdout.write('Error: 429 Too Many Requests: rate limit reached\\n'); if (++n >= 60) { clearInterval(t); process.exit(1); } }, 40)"],
+      args: ['-e', "let n = 0; const t = setInterval(() => { process.stderr.write('Error: 429 Too Many Requests: rate limit reached\\n'); process.stdout.write(JSON.stringify({ type: 'error', message: '429 Too Many Requests: rate limit reached' }) + '\\n'); if (++n >= 60) { clearInterval(t); process.exit(1); } }, 40)"],
     });
     const outcome = await runBot(world.input('looper', { buildCommand: outage, controlPollMs: 50 }));
     expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'failed', reason: PROVIDER_UNAVAILABLE });
   }, 60_000);
 
+  it('ends a repeated tool error as stuck even when one 429 line went to stderr', async () => {
+    const world = botWorld();
+    stuckBot(world);
+    const warned: CommandBuilder = () => ({
+      command: process.execPath,
+      args: ['-e', "process.stderr.write('warning: 429 from provider, retried once\\n'); let n = 0; const t = setInterval(() => { process.stdout.write('Error: ENOENT: no such file or directory, open config.yml\\n'); if (++n >= 60) { clearInterval(t); process.exit(1); } }, 40)"],
+    });
+    const outcome = await runBot(world.input('looper', { buildCommand: warned, controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'failed', reason: STUCK_REPEATING_ERROR });
+  }, 60_000);
+
+  it('ends a repeated tool 401 Unauthorized as stuck, not as the provider\'s outage', async () => {
+    const world = botWorld();
+    stuckBot(world);
+    const outcome = await runBot(world.input('looper', { buildCommand: looping("'Error: curl https://api.example.test returned 401 Unauthorized'"), controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'failed', reason: STUCK_REPEATING_ERROR });
+  }, 60_000);
+
   it('reads stuck errors from JSON tool results, holds a cut line for its end, and refuses a key it cannot judge', () => {
-    expect(lineOutcome('{"type":"user","message":{"content":[{"type":"tool_result","is_error":true,"content":"exit 1: no such file"}]}}')).toEqual({ kind: 'error', text: 'exit 1: no such file' });
+    expect(lineOutcome('{"type":"user","message":{"content":[{"type":"tool_result","is_error":true,"content":"exit 1: no such file"}]}}')).toEqual({ kind: 'error', text: 'exit 1: no such file', source: 'tool' });
+    expect(lineOutcome('{"type":"error","message":"429 rate limit"}')).toEqual({ kind: 'error', text: '429 rate limit', source: 'executor' });
+    expect(lineOutcome('{"type":"result","is_error":true,"result":"overloaded"}')).toEqual({ kind: 'error', text: 'overloaded', source: 'executor' });
+    expect(lineOutcome('Error: 429 Too Many Requests')).toEqual({ kind: 'error', text: 'Error: 429 Too Many Requests', source: 'tool' });
     expect(lineOutcome('{"type":"user","message":{"content":[{"type":"tool_result","is_error":false,"content":"ok"}]}}')).toEqual({ kind: 'success' });
     expect(lineOutcome('{"type":"assistant","message":{"content":[{"type":"text","text":"Trying again."}]}}')).toBeNull();
     expect(lineOutcome('all tests passed')).toEqual({ kind: 'success' });
     const judge = createStuckJudge(3);
     expect(judge.feed('Error: denied\nError: den')).toBeNull();
     const stuck = judge.feed('ied\nError: denied\n');
-    expect(stuck).toMatch(/^the same tool error came 3 times in a row \(error sha256:[0-9a-f]{12}\)$/);
-    expect(stuck).not.toContain('denied');
+    // The reason holds no error text and no digest of it, which a short secret in a known sentence could be guessed back from.
+    expect(stuck).toEqual({ detail: 'the same tool error came 3 times in a row', executorError: false });
     const body = (kind: string, value: string) => ['---', 'id: x', 'trigger: {kind: manual}', `runtime: {kind: ${kind}}`, 'sandbox: read-only', `stuck_repeats: ${value}`, '---', 'Work.', ''].join('\n');
     expect(parseDefinition(body('cli-codex', '5'))).toMatchObject({ ok: true, value: { stuckRepeats: 5 } });
     expect(parseDefinition(body('cli-codex', '2'))).toMatchObject({ ok: false, reason: 'stuck_repeats-invalid' });
