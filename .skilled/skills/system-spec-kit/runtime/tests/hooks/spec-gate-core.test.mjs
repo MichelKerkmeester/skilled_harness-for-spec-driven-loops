@@ -1884,6 +1884,40 @@ test('WS2 self-bind: a trigger prompt naming a valid bare NNN-slug folder satisf
   }
 });
 
+test('WS2 self-bind: a report scope mention keeps the spec-folder question open', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug, details below.\n\n## Review report\nScope: ${folderRel}\n- P1: the parser drops the last line.`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+    assert.ok(result.question && result.question.includes('SPEC FOLDER QUESTION'));
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('WS2 self-bind: every direct placement cue satisfies on the same turn', () => {
+  const { root, folderRel } = makeWorkspace();
+  const placementCues = ['use', 'in', 'under', 'into', 'put it in', 'bind to', 'for this work'];
+  try {
+    for (const cue of placementCues) {
+      const sessionID = nextSessionID();
+      const result = core.classifyIntent({
+        prompt: `fix the login bug, ${cue} ${folderRel}`,
+        sessionID,
+        projectDir: root,
+      });
+      assert.equal(result.status, 'satisfied', `cue "${cue}" should bind`);
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('WS2 self-bind: a trigger prompt naming an INVALID folder still opens the gate (never guesses)', () => {
   const { root } = makeWorkspace();
   try {

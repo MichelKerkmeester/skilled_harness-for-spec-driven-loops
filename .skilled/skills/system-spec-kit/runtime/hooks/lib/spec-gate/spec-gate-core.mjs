@@ -1521,6 +1521,24 @@ export function extractSpecFolderCandidate(promptText) {
   return null;
 }
 
+function hasPlacementCueForPath(promptText, candidatePath) {
+  if (typeof promptText !== 'string' || typeof candidatePath !== 'string' || !candidatePath) return false;
+
+  const escapedPath = candidatePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const quotedCandidatePath = `["'\\x60]?${escapedPath}(?![a-z0-9-])`;
+  const destinationCue = new RegExp(
+    `(?:^|\\b)(?:use|in|under|into|put\\s+it\\s+in|bind\\s+to|for\\s+this\\s+work)\\s+${quotedCandidatePath}`,
+    'i',
+  );
+  if (destinationCue.test(promptText)) return true;
+
+  const trailingCommaCue = new RegExp(
+    `,\\s*${quotedCandidatePath}(?=[\\s\\p{P}]*$)`,
+    'iu',
+  );
+  return trailingCommaCue.test(promptText);
+}
+
 const BARE_FOLDER_TOKEN_GLOBAL_REGEX = new RegExp(BARE_FOLDER_TOKEN_REGEX.source, 'gi');
 const FOLDER_SEGMENT_REGEX = /^\d{3}-[a-z0-9][a-z0-9-]*$/i;
 // Spec folder names carry no dot, so a last segment with one is a file.
@@ -2288,16 +2306,12 @@ export function classifyIntent(request) {
         return { status: 'satisfied', question: null };
       }
 
-      // Trigger-turn self-binding: the SAME prompt that just opened the gate
-      // may also already name a folder ("fix the login bug, use the auth
-      // folder") -- validate it before falling back to asking again, rather
-      // than opening the gate and denying the very next Write for a turn
-      // that already answered its own question. Only a folder the prompt names
-      // alone and that already exists counts: a pasted report or an agent
-      // notification can quote paths that say nothing about where this work
-      // lives, and a new folder is chosen by answering the question.
+      // Trigger-turn self-binding: the same prompt can answer its placement
+      // question only when the candidate has a destination phrase immediately
+      // before it, or is the final comma-led item. A quoted report path alone
+      // leaves the question open.
       const candidatePath = extractSpecFolderCandidate(prompt);
-      if (candidatePath && countFolderReferences(prompt, dir) <= 1) {
+      if (candidatePath && hasPlacementCueForPath(prompt, candidatePath) && countFolderReferences(prompt, dir) <= 1) {
         const accepted = acceptPriorAnswerBinding(candidatePath, dir);
         if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) {
           const answeredAtMs = Date.now();

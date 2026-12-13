@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes",
+  "description": "Fix the open spec-gate gaps from the 005 research ranking",
+  "keywords": [
+    "open",
+    "spec-gate",
+    "gaps",
+    "research",
+    "ranking"
+  ],
+  "lastUpdated": "2026-12-13T14:02:46.403Z",
+  "specId": "006",
+  "folderSlug": "open-gaps-fixes",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_15-02__phased-packet-006-created-with-seven-children-for.md"
+  ]
+}

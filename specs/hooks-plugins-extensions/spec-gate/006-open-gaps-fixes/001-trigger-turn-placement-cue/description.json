@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue",
+  "description": "Phase 1: trigger-turn-placement-cue",
+  "keywords": [
+    "phase",
+    "trigger-turn-placement-cue"
+  ],
+  "lastUpdated": "2026-12-13T14:32:53.018Z",
+  "specId": "001",
+  "folderSlug": "trigger-turn-placement-cue",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate",
+    "006-open-gaps-fixes"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "13-12-26_15-32__gap-3-fixed-the-trigger-turn-self-bind-now-needs.md",
+    "13-12-26_15-32__gap-3-fixed-the-trigger-turn-self-bind-now-needs.md"
+  ]
+}
