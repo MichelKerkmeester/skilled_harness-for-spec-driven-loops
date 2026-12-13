@@ -46,6 +46,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "review/review.md",
       "runtime/lib/README.md",
       "tests/README.md",
       ".skilled/bin/bots.cjs"
@@ -85,6 +86,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -188,17 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Bots runs only on one laptop",
     "created_at": "2026-12-12T19:16:21Z",
-    "last_save_at": "2026-12-13T09:04:22.014Z",
+    "last_save_at": "2026-12-13T12:55:11.423Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c7f0bdfccb2fbe9cb2baedd07e6d4928d69a845937d80b0da3800c5b9a533874",
+    "source_fingerprint": "sha256:700a454cf5ece8942dea81d5d2d3e72a9744c8e43b2f652ca4ef3f014fe284aa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "3657cd66b8843c0d4bcde233bd9b216915ab4935acf0dee5831b2482315a8953",
       "plan.md": "09a813ac98f48cac2d210e05f0947ac057eefd23e586df14900aaaae65678e1d",
       "tasks.md": "16718ae642786d97f51b1857ed028aebae1bf42c4b56431e4bb51aed8ab90e23",
-      "implementation-summary.md": "59e4ae629a3a862f1f66de16a1f6deae8589ec8f100d308ac8a2cde82619407d"
+      "implementation-summary.md": "0e9b6a0623bfafb251c092729523ce5a4f5aa26ca06100cf8502a7b2edc69488"
     },
     "last_active_at": null
   }

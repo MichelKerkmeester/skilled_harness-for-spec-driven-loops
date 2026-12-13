@@ -78,7 +78,8 @@ const USAGE = [
   '                 recorded, else 47800; a port another installed intake holds is refused',
   '                 the id tunnel:intake a kept-alive cloudflared job that runs the named',
   '                 skilled-bots-intake tunnel to 127.0.0.1 on --port, else its recorded',
-  '                 port, else 47800; --tunnel own installs nothing, for a TLS reverse proxy',
+  '                 port, else the port an installed intake holds, else 47800; --tunnel own',
+  '                 installs nothing and prints that address, for a TLS reverse proxy',
   '                 --team names the ClickUp team intake:clickup polls on a bot\'s poll start, kept on reinstall',
   '                 --full-access lets a definition\'s danger-full-access sandbox run',
   '                 and needs a tty',
@@ -3647,10 +3648,22 @@ function scheduleVerb(rt, parsed, checkoutRoot, skilledTree) {
     process.stdout.write('bots: run folders and run records were left in place\n');
     return 0;
   }
-  // An own TLS reverse proxy belongs to the operator, so there is no job to install for it.
+  // An own TLS reverse proxy belongs to the operator, so there is no job to install for it. The
+  // address it forwards to is resolved through the installer, so this line names the same port the
+  // named tunnel would install and refuses a service port the same way.
   if (parsed.options.tunnel === 'own') {
-    const port = parsed.options.port ?? '47800';
-    process.stdout.write(`bots: an own TLS reverse proxy is yours to run: send its webhook host to http://127.0.0.1:${port}; no tunnel job was installed\n`);
+    const config = rt.repoConfig.readRepoConfig(checkoutRoot);
+    if (!config.ok) return installerRefusal(rt, config);
+    const identity = rt.identity.resolveIdentity({ checkoutRoot, config: config.value, env: process.env });
+    if (!identity.ok) return installerRefusal(rt, identity);
+    const port = rt.installer.resolveIntakePort({
+      stateRoot: rt.stateRoot.userStateRoot(config.value, process.env),
+      identity: identity.value.identity,
+      botId: parsed.id,
+      ...(parsed.options.port === undefined ? {} : { port: Number(parsed.options.port) }),
+    });
+    if (!port.ok) return installerRefusal(rt, port);
+    process.stdout.write(`bots: an own TLS reverse proxy is yours to run: send its webhook host to http://127.0.0.1:${port.value}; no tunnel job was installed\n`);
     return 0;
   }
   const result = rt.installer.installSchedule({

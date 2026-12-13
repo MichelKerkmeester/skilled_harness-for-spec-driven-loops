@@ -11,6 +11,7 @@
 // one identity never lose each other's progress.
 
 import { readFileSync } from 'node:fs';
+import { endianness } from 'node:os';
 
 import { withStateLock } from './channel.js';
 import { setupFile, setupLockFile, writeStateFile } from './state-root.js';
@@ -662,21 +663,30 @@ export interface HostProbes {
   meteredChosen(): boolean;
 }
 
-/** One host item's verdict: a pass names what it found, and a fail names the command that fixes it. */
+/** One host item's verdict: a pass names what it found, and a fail names what fixes it. */
 interface HostVerdict {
   pass: boolean;
   detail: string;
+  /** What fixes a failure, shown beside the detail. */
   fix: string | null;
+  /** The one command that answers a failure, which is empty when the fix is an edit only the operator can make. */
+  commands: string[];
 }
 
 /** A pass. */
 function hostPass(detail: string): HostVerdict {
-  return { pass: true, detail, fix: null };
+  return { pass: true, detail, fix: null, commands: [] };
 }
 
-/** A fail, whose detail ends with the one command that fixes it. */
-function hostFail(detail: string, fix: string): HostVerdict {
-  return { pass: false, detail, fix };
+/**
+ * A fail, whose detail ends with what fixes it.
+ *
+ * @param detail - What the read found.
+ * @param fix - What fixes it, shown with the detail.
+ * @param command - The command a plan may print, or null when the fix is an edit no verb makes.
+ */
+function hostFail(detail: string, fix: string, command: string | null = fix): HostVerdict {
+  return { pass: false, detail, fix, commands: command === null ? [] : [command] };
 }
 
 /**
@@ -725,12 +735,16 @@ export interface ListeningSocket {
   loopback: boolean;
 }
 
-/** The kernel prints each 32-bit word of an address in host byte order, little-endian on every host bots supports. */
-function addressBytes(hex: string): number[] | null {
+/** The kernel prints each 32-bit word of an address in host byte order, so the decode follows the host. */
+function addressBytes(hex: string, order: 'LE' | 'BE'): number[] | null {
   if (!/^[0-9A-Fa-f]+$/.test(hex) || (hex.length !== 8 && hex.length !== 32)) return null;
   const bytes: number[] = [];
   for (let word = 0; word < hex.length; word += 8) {
     const chunk = hex.slice(word, word + 8);
+    if (order === 'BE') {
+      for (let at = 0; at < 8; at += 2) bytes.push(Number.parseInt(chunk.slice(at, at + 2), 16));
+      continue;
+    }
     for (let at = 6; at >= 0; at -= 2) bytes.push(Number.parseInt(chunk.slice(at, at + 2), 16));
   }
   return bytes;
@@ -740,15 +754,16 @@ function addressBytes(hex: string): number[] | null {
  * Every listening socket in the kernel's TCP tables, the rows whose state is 0A.
  *
  * @param tables - /proc/net/tcp and /proc/net/tcp6 joined, header lines included.
+ * @param order - The host's byte order, which the kernel prints address words in.
  * @returns One entry per listening socket, in table order.
  */
-export function listeningSockets(tables: string): ListeningSocket[] {
+export function listeningSockets(tables: string, order: 'LE' | 'BE' = endianness()): ListeningSocket[] {
   const sockets: ListeningSocket[] = [];
   for (const line of tables.split('\n')) {
     const fields = line.trim().split(/\s+/);
     if (fields.length < 4 || fields[3] !== '0A') continue;
     const [hex = '', portHex = ''] = (fields[1] as string).split(':');
-    const bytes = addressBytes(hex);
+    const bytes = addressBytes(hex, order);
     if (bytes === null || !/^[0-9A-Fa-f]{4}$/.test(portHex)) continue;
     const port = Number.parseInt(portHex, 16);
     if (bytes.length === 4) {
@@ -764,9 +779,15 @@ export function listeningSockets(tables: string): ListeningSocket[] {
   return sockets;
 }
 
+/** A user name a shell carries as one word: a letter or underscore, then letters, digits, dots, underscores and hyphens. */
+const USER_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
+
 /** Linger keeps the user manager running with nobody logged in, so a timer fires after a reboot or a closed SSH session. */
 function lingerVerdict(probes: HostProbes): HostVerdict {
-  const fix = `sudo loginctl enable-linger ${probes.user}`;
+  // The name is quoted and held to what a shell reads as one word, so a name carrying a space or a
+  // metacharacter never turns the printed command into a different one. A name outside that set falls
+  // back to the shell's own variable, which always holds this account's name.
+  const fix = `sudo loginctl enable-linger ${USER_NAME_PATTERN.test(probes.user) ? `'${probes.user}'` : '"$USER"'}`;
   const shown = probes.loginctl(['show-user', probes.user, '--property=Linger']);
   if (shown.status !== 0) {
     const why = shown.stderr.trim().split('\n')[0] || `exit ${String(shown.status)}`;
@@ -779,13 +800,15 @@ function lingerVerdict(probes: HostProbes): HostVerdict {
 
 /** The state root holds every lease and pending question, so it must sit on a disk only this host writes and a reboot keeps. */
 function stateRootVerdict(probes: HostProbes): HostVerdict {
-  const fix = 'set "stateRoot" in bots/config.json to a folder on the host\'s own disk';
+  const fix = 'set "stateRoot" in bots/config.json to a folder on the host\'s own disk, which no verb writes for you';
+  // No verb writes that setting, so the row shows the edit and offers no command a plan could print.
+  const edit = (why: string): HostVerdict => hostFail(why, fix, null);
   const mounts = probes.mounts();
-  if (mounts === null) return hostFail('the mount table does not read', fix);
+  if (mounts === null) return edit('the mount table does not read');
   const real = probes.realPath(probes.stateRoot);
   const mount = filesystemOf(real, mounts);
-  if (mount === null) return hostFail(`no mount holds ${real}`, fix);
-  if (NON_LOCAL_FILESYSTEMS.includes(mount.type)) return hostFail(`${real} is on ${mount.type} at ${mount.mountPoint}`, fix);
+  if (mount === null) return edit(`no mount holds ${real}`);
+  if (NON_LOCAL_FILESYSTEMS.includes(mount.type)) return edit(`${real} is on ${mount.type} at ${mount.mountPoint}`);
   return hostPass(`${mount.type} at ${mount.mountPoint}`);
 }
 
@@ -808,10 +831,15 @@ function unitEnvVerdict(probes: HostProbes): HostVerdict {
   const keys = probes.meteredKeys.filter((key) => Object.hasOwn(environment, key));
   if (keys.length === 0) return hostPass('no metered key');
   if (probes.meteredChosen()) return hostPass(`${keys.join(', ')} chosen by a bot with metered: true`);
-  return hostFail(`the user manager hands every unit ${keys.join(', ')}, which no bot chose`, `systemctl --user unset-environment ${keys.join(' ')}, and remove ${keys.length === 1 ? 'it' : 'them'} from ~/.config/environment.d`);
+  // The unset command answers the user manager; the file that would set the key again is the
+  // operator's own edit, so it rides in the detail and never in the command a plan prints.
+  return hostFail(
+    `the user manager hands every unit ${keys.join(', ')}, which no bot chose; remove ${keys.length === 1 ? 'it' : 'them'} from ~/.config/environment.d`,
+    `systemctl --user unset-environment ${keys.join(' ')}`,
+  );
 }
 
-/** The line a host row carries: what a pass found, or what failed and the command that fixes it. */
+/** The line a host row carries: what a pass found, or what failed and what fixes it. */
 function verdictDetail(verdict: HostVerdict): string {
   return verdict.fix === null ? verdict.detail : `${verdict.detail}; fix: ${verdict.fix}`;
 }
@@ -822,7 +850,7 @@ function hostStep(id: string, read: () => HostVerdict): SetupStep {
     id,
     commands: () => {
       const verdict = read();
-      return verdict.fix === null ? [] : [verdict.fix];
+      return verdict.commands;
     },
     check: async () => {
       const verdict = read();
@@ -839,8 +867,9 @@ function hostStep(id: string, read: () => HostVerdict): SetupStep {
  * The host group: what an always-on Linux host needs before bots can run on it
  * unattended. Linger is on, the state root sits on the host's own disk, every
  * bots port listens on loopback only and the unit environment holds no metered
- * key no bot chose. Each row passes or fails with the command that fixes it,
- * and setup never runs that command itself.
+ * key no bot chose. Each row passes or fails with what fixes it, and it
+ * offers a command only when one command answers the failure, because setup
+ * never runs a fix itself.
  *
  * @param probes - The host reads, faked in tests.
  * @returns The four steps, in HOST_STEP_IDS order.

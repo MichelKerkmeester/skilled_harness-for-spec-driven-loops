@@ -7,10 +7,14 @@
 // environment. Every read here is a fake: no loginctl, mount table, socket
 // table or user manager of the machine running the tests is touched.
 
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { checkFirstRun, firstRunSteps } from '../lib/first-run-setup.js';
 import { checkExit, checkSteps, filesystemOf, HOST_STEP_IDS, hostCheckSteps, lingerOf, listeningSockets } from '../lib/setup-steps.js';
+import { installFile } from '../lib/state-root.js';
 import { cleanupTemp, tempDir, tempRepo } from './support.js';
 
 import type { FirstRunOptions } from '../lib/first-run-setup.js';
@@ -81,18 +85,20 @@ describe('the host check group', () => {
   });
 
   it('fails each item on its own with the command that fixes it, and any failure exits 1', async () => {
-    const cases: Array<{ id: string; overrides: Partial<HostProbes>; detail: string; fix: string }> = [
+    const cases: Array<{ id: string; overrides: Partial<HostProbes>; detail: string; fix: string; commands?: string[] }> = [
       {
         id: 'host:linger',
         overrides: { loginctl: () => ({ status: 0, stdout: 'Linger=no\n', stderr: '' }) },
-        detail: 'Linger=no; fix: sudo loginctl enable-linger ada',
-        fix: 'sudo loginctl enable-linger ada',
+        detail: "Linger=no; fix: sudo loginctl enable-linger 'ada'",
+        fix: "sudo loginctl enable-linger 'ada'",
       },
       {
         id: 'host:state-root',
         overrides: { mounts: () => '/dev/sda1 / ext4 rw 0 0\nnas:/export /home/ada/.local/state nfs4 rw 0 0\n' },
         detail: '/home/ada/.local/state/system-skilled-bots is on nfs4 at /home/ada/.local/state',
-        fix: 'set "stateRoot" in bots/config.json to a folder on the host\'s own disk',
+        fix: 'set "stateRoot" in bots/config.json to a folder on the host\'s own disk, which no verb writes for you',
+        // No verb writes the setting, so the plan must offer no line for this row.
+        commands: [],
       },
       {
         id: 'host:loopback',
@@ -103,8 +109,8 @@ describe('the host check group', () => {
       {
         id: 'host:unit-env',
         overrides: { unitEnvironment: () => ({ HOME: '/home/ada', OPENAI_API_KEY: 'fake key never read' }) },
-        detail: 'the user manager hands every unit OPENAI_API_KEY, which no bot chose',
-        fix: 'systemctl --user unset-environment OPENAI_API_KEY, and remove it from ~/.config/environment.d',
+        detail: 'the user manager hands every unit OPENAI_API_KEY, which no bot chose; remove it from ~/.config/environment.d',
+        fix: 'systemctl --user unset-environment OPENAI_API_KEY',
       },
     ];
     for (const item of cases) {
@@ -114,7 +120,7 @@ describe('the host check group', () => {
       expect(failed[0]?.state, item.id).toBe('failed');
       expect(failed[0]?.detail, item.id).toContain(item.detail);
       expect(failed[0]?.detail, item.id).toContain(`fix: ${item.fix}`);
-      expect(failed[0]?.commands, item.id).toEqual([item.fix]);
+      expect(failed[0]?.commands, item.id).toEqual(item.commands ?? [item.fix]);
       expect(checkExit(rows), item.id).toBe(1);
     }
   });
@@ -135,12 +141,12 @@ describe('the host check group', () => {
       unitEnvironment: () => null,
     }).probes);
     expect(rows.map((row) => row.state)).toEqual(['failed', 'failed', 'failed', 'failed']);
-    expect(rows[0]?.detail).toBe('loginctl show-user did not answer (Failed to get user: User ada is not logged in or lingering); fix: sudo loginctl enable-linger ada');
+    expect(rows[0]?.detail).toBe("loginctl show-user did not answer (Failed to get user: User ada is not logged in or lingering); fix: sudo loginctl enable-linger 'ada'");
   });
 
   it('applies nothing on the host: a failing item waits on the operator and a passing one is done', async () => {
     const [linger] = hostCheckSteps(readyHost({ loginctl: () => ({ status: 0, stdout: 'Linger=no\n', stderr: '' }) }).probes);
-    expect(await linger?.apply()).toEqual({ state: 'manual', detail: 'Linger=no; fix: sudo loginctl enable-linger ada' });
+    expect(await linger?.apply()).toEqual({ state: 'manual', detail: "Linger=no; fix: sudo loginctl enable-linger 'ada'" });
     const [ready] = hostCheckSteps(readyHost().probes);
     expect(await ready?.apply()).toMatchObject({ state: 'done', detail: 'Linger=yes' });
   });
@@ -169,6 +175,19 @@ describe('the host reads', () => {
       { address: '127.0.0.1', port: 47800, loopback: true },
       { address: '0:0:0:0:0:0:0:0', port: 8787, loopback: false },
       { address: '::ffff:127.0.0.1', port: 8788, loopback: true },
+    ]);
+  });
+
+  it('decodes the same addresses on a host that prints its address words big-endian', () => {
+    // The kernel prints a word in host byte order, so a big-endian host swaps the four bytes of each word.
+    const v4Loopback = '7F000001';
+    const v6Any = '00000000000000000000000000000000';
+    const v6Loopback = '00000000000000000000000000000001';
+    const sockets = listeningSockets([TCP_HEADER, listenRow(v4Loopback, 47800), listenRow(v6Any, 8788), listenRow(v6Loopback, 8789)].join('\n'), 'BE');
+    expect(sockets).toEqual([
+      { address: '127.0.0.1', port: 47800, loopback: true },
+      { address: '0:0:0:0:0:0:0:0', port: 8788, loopback: false },
+      { address: '0:0:0:0:0:0:0:1', port: 8789, loopback: true },
     ]);
   });
 });
@@ -218,8 +237,39 @@ describe('the host group in the setup walk', () => {
   it('carries a failing host row into bots setup --check, which then exits 1', async () => {
     const checked = await checkFirstRun(options('linux', readyHost({ loginctl: () => ({ status: 0, stdout: 'Linger=no\n', stderr: '' }) }).probes));
     if (!checked.ok) throw new Error(checked.reason);
-    expect(checked.value.rows.find((row) => row.id === 'host:linger')).toMatchObject({ state: 'failed', detail: 'Linger=no; fix: sudo loginctl enable-linger ada' });
+    expect(checked.value.rows.find((row) => row.id === 'host:linger')).toMatchObject({ state: 'failed', detail: "Linger=no; fix: sudo loginctl enable-linger 'ada'" });
     expect(checked.value.document.steps.find((step) => step.id === 'host:linger')?.state).toBe('failed');
     expect(checked.value.exit).toBe(1);
+  });
+
+  it('hands the loopback row every port a bots listener binds, and an installed intake port replaces the default', async () => {
+    // Every read here is a fake and the ports are the one read under test, so the walk's own list is
+    // the only source: a service port or an intake port that went missing fails the case.
+    const fakeReads = (): Partial<HostProbes> => {
+      const full = readyHost().probes;
+      return {
+        user: full.user,
+        stateRoot: full.stateRoot,
+        loginctl: full.loginctl,
+        mounts: full.mounts,
+        realPath: full.realPath,
+        sockets: full.sockets,
+        unitEnvironment: full.unitEnvironment,
+        meteredKeys: full.meteredKeys,
+        meteredChosen: full.meteredChosen,
+      };
+    };
+    const plain = options('linux', fakeReads());
+    const plainChecked = await checkFirstRun(plain);
+    if (!plainChecked.ok) throw new Error(plainChecked.reason);
+    expect(plainChecked.value.rows.find((row) => row.id === 'host:loopback')?.detail).toBe('no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47800)');
+
+    const recorded = options('linux', fakeReads());
+    const file = installFile(recorded.stateRoot, recorded.identity, 'intake.github');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify({ schemaVersion: 1, agent: 'intake', botId: 'intake:github', identity: recorded.identity, labels: [], port: 48123 }));
+    const recordedChecked = await checkFirstRun(recorded);
+    if (!recordedChecked.ok) throw new Error(recordedChecked.reason);
+    expect(recordedChecked.value.rows.find((row) => row.id === 'host:loopback')?.detail).toBe('no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 48123)');
   });
 });

@@ -77,6 +77,15 @@ export const TEAMS_LISTEN_PORT = 8790;
 /** A named tunnel's name: a letter or digit, then up to 62 letters, digits, underscores or hyphens. */
 export const TUNNEL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/;
 
+/**
+ * The name the WhatsApp channel's named tunnel carries, so the callback URL a
+ * provider was given survives a restart.
+ *
+ * Two connectors of one named tunnel split its traffic between their listeners,
+ * so no second job may run this name.
+ */
+export const TUNNEL_NAME = 'skilled-bots';
+
 /** Which tunnel a WhatsApp tunnel job runs: a quick tunnel to the local listener or a named tunnel the operator created. */
 export type TunnelSpec = { kind: 'quick' } | { kind: 'named'; name: string };
 

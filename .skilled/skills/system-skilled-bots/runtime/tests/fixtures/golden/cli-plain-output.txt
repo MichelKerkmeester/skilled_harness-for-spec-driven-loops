@@ -96,7 +96,8 @@ verbs:
                  recorded, else 47800; a port another installed intake holds is refused
                  the id tunnel:intake a kept-alive cloudflared job that runs the named
                  skilled-bots-intake tunnel to 127.0.0.1 on --port, else its recorded
-                 port, else 47800; --tunnel own installs nothing, for a TLS reverse proxy
+                 port, else the port an installed intake holds, else 47800; --tunnel own
+                 installs nothing and prints that address, for a TLS reverse proxy
                  --team names the ClickUp team intake:clickup polls on a bot's poll start, kept on reinstall
                  --full-access lets a definition's danger-full-access sandbox run
                  and needs a tty

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.32.0
+version: 1.1.33.0
 ---
 
 # Skilled Bots Install Guide
@@ -485,7 +485,7 @@ Bots runs unchanged on one always-on Linux VM, so your schedules keep firing wit
    host:unit-env done: no metered key
    ```
 
-   Check: each host row reads `done`. A failed row ends with `fix: <command>`, such as `host:linger failed: Linger=no; fix: sudo loginctl enable-linger <you>`, and makes the check exit 1. The loopback row fails when any port a bots listener uses listens outside loopback, whoever holds it. The unit environment row fails on a metered key the user manager hands every unit, unless a bot chose metered billing with `metered: true`. Setup never runs a fix itself.
+   Check: each host row reads `done`. A failed row ends with `fix: <what fixes it>`, such as `host:linger failed: Linger=no; fix: sudo loginctl enable-linger '<you>'`, and makes the check exit 1. A row whose fix is an edit rather than one command, such as `host:state-root`, shows the edit and adds no line to the plan `bots setup` prints. The loopback row fails when any port a bots listener uses listens outside loopback, whoever holds it. The unit environment row fails on a metered key the user manager hands every unit, unless a bot chose metered billing with `metered: true`. Setup never runs a fix itself.
 7. Install and enable each bot's schedule on the VM with `bots schedule install <bot>` and `bots enable <bot>`, then run `bots schedule uninstall <bot>` for the same bot on the laptop, so only one host fires it. Check: `systemctl --user list-timers` on the VM lists one timer per schedule.
 
 **Let GitHub events reach the intake.** The intake binds `127.0.0.1:47800`, so a webhook reaches it only through a tunnel. The `tunnel:intake` job runs its own named tunnel, `skilled-bots-intake`, separate from the WhatsApp one, and sends every request to the intake's port.
@@ -503,7 +503,7 @@ Bots runs unchanged on one always-on Linux VM, so your schedules keep firing wit
    An intake on another port takes `--port <n>` on both installs, and the tunnel then sends to that port. A host with no `cloudflared` on `PATH` is refused `tool-path-invalid`.
 3. Set the GitHub webhook URL to `https://<host>/` with its secret, as [USER-GUIDE.md](./USER-GUIDE.md) shows for the intake.
 
-Check: `curl -fsS https://<host>/healthz` exits 0. If `~/.cloudflared/config.yml` also names the WhatsApp tunnel, run `cloudflared tunnel info skilled-bots-intake` after the first start and confirm the tunnel has a connection. To keep your own TLS reverse proxy instead, run `bots schedule install tunnel:intake --tunnel own`: it installs nothing and prints the loopback address the proxy forwards to.
+Check: `curl -fsS https://<host>/healthz` exits 0, and `systemctl --user status 'com.skilled.bots.*.tunnel-intake.service'` prints `active` once after that first start, so a unit the scheduler restarts shows its one log line instead of a silent dead webhook. If `~/.cloudflared/config.yml` also names the WhatsApp tunnel, run `cloudflared tunnel info skilled-bots-intake` after the first start and confirm the tunnel has a connection. To keep your own TLS reverse proxy instead, run `bots schedule install tunnel:intake --tunnel own`: it installs nothing and prints the loopback address the proxy forwards to, which is the port the installed intake holds, or 47800 when none is installed.
 
 **The 7-day soak.** For 7 days, every scheduled bot fires once per slot on the VM and zero times on the laptop. Check: `bots runs` on the VM lists one run per slot, and `bots runs` on the laptop lists no scheduled run dated inside the 7 days.
 
