@@ -50,14 +50,14 @@
       ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-control.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+      ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/github-app.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts",
-      ".skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/github-app.vitest.ts",
       "review/review.md",
-      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs",
-      "scratch/stop-path.md",
-      ".skilled/bin/bots.cjs"
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs"
     ],
     "entities": [
       {
@@ -133,6 +133,24 @@
         "source": "derived"
       },
       {
+        "name": "installer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "request-queue.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "github-app.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/github-app.ts",
@@ -142,12 +160,6 @@
         "name": "runner-kill.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "request-queue.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts",
         "source": "derived"
       },
       {
@@ -166,18 +178,6 @@
         "name": "codex-stub.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "stop-path.md",
-        "kind": "doc",
-        "path": "scratch/stop-path.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
@@ -207,7 +207,7 @@
     ],
     "causal_summary": "No handler exists in `runtime/lib`: the only `process.on('SIG...')` calls are the CLI's chat and channel handlers (bots.cjs lines 1564 and 4188)",
     "created_at": "2026-12-12T19:15:46Z",
-    "last_save_at": "2026-12-13T01:57:49.013Z",
+    "last_save_at": "2026-12-13T02:18:30.816Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0747359861e6efaa00e35a546577cd7dac0a8a8fd77ce2e0a564577a1171b82a",
+    "source_fingerprint": "sha256:b567560337f188ed328735079b29218f532086f2715d8b9c0256bf5e1c79d101",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "f5ad202d33e1b92fefb1b3fb7665691bf231b0e4e3e4c5886da43c63c63ac797",
       "plan.md": "c6f4a997cc0a21719a472bbc5da4dc5eb4bad48e6c29128e5e8d3dd752e09851",
-      "tasks.md": "aa82829e1a54d6aabcdce133c9850bec2f1307b632681b1ac392a72ed12c6fe7",
-      "implementation-summary.md": "f07118c9f2c1b68937f2947a196a3a5942093391845064a36e9b7aaf00d4b32d"
+      "tasks.md": "71688921dd1ca3e16c0646d0499d32412ff86e4612f043eb8515108a7e8e053e",
+      "implementation-summary.md": "c27b0f1e0322649c9d2064fcccdd24df86d3e97cc8c66316c3e5d091ebb02069"
     },
     "last_active_at": null
   }

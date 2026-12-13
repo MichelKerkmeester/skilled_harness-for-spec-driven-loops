@@ -15,7 +15,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { DISPATCH_KILL_GRACE_MS } from '../lib/dispatch.js';
 import { runBot, RUNNER_SIGNALS } from '../lib/runner.js';
-import { listInbox, enqueueFromCheckout, queueFolders } from '../lib/request-queue.js';
+import { readDrainBackoff } from '../lib/installer.js';
+import { enqueueFromCheckout, listInbox, queueFolders } from '../lib/request-queue.js';
 import { failureStreak } from '../lib/routine-state.js';
 import { readRunRecord, RUNNER_KILLED } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
@@ -160,7 +161,7 @@ describe('a run whose process is signalled', () => {
     expect(after.ok && after.value.record.exit.reason).toBe(RUNNER_KILLED);
   }, 60_000);
 
-  it('ends a drain at the signal: the running request is recorded as killed and the queued ones stay in the inbox', async () => {
+  it.each([[['drain']], [['drain', '--scheduled']]])('ends a drain (%j) at the signal: the running request is recorded as killed, the queued ones stay in the inbox and no back-off is written', async (args) => {
     const world = botWorld();
     approveBots(world);
     for (const eventId of ['evt-1', 'evt-2', 'evt-3']) {
@@ -170,7 +171,7 @@ describe('a run whose process is signalled', () => {
     const folders = queueFolders(world.stateRoot, IDENTITY);
     expect(listInbox(folders)).toHaveLength(3);
 
-    const cli = startCli(world, ['drain']);
+    const cli = startCli(world, args);
     const runId = await firstStubRun(world);
     const stubPid = stubReceipt(world, runId)?.pid;
     if (stubPid === undefined) throw new Error('the stub wrote no pid');
@@ -186,6 +187,8 @@ describe('a run whose process is signalled', () => {
     expect(killed.value.record.exit).toMatchObject({ reason: RUNNER_KILLED, class: 'environment', detail: 'SIGTERM' });
     expect(listInbox(folders)).toHaveLength(2);
     expect(groupAlive(stubPid)).toBe(false);
+    // A signal is no setup fault, so the scheduled drain must not hold the queue back for the next start.
+    expect(readDrainBackoff(world.stateRoot, IDENTITY)).toBeNull();
   }, 60_000);
 
   it('ends a child group that ignores SIGTERM with SIGKILL once the grace has passed, whatever a second signal does', async () => {

@@ -76,6 +76,7 @@ and findings belong here.
 | Build | Done | Run signal watch, `runner-killed` reason, drain no-retry row, token-listener marker, spawn-and-signal tests |
 | Final gates | Done | the 55 test files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape: 55 passed (55), 1126 passed (1126), 0 failed, exit 0. The baseline on the base files was 1120 passed (1120), so the delta is +6 tests, all passing; typecheck exit 0; the whole suite is the coordinator's merge gate |
 | Review fixes | Done | R-01 to R-08 of `review/review.md` fixed: process-wide stopping state, pass-on while only run and hold listeners remain, hold refused once stopping, `watch.close()` in a `finally`, a signalled throw recorded as killed, dropped notices documented, streak-exempt, AC-001 reworded. 57-file targeted set 1168 passed (1168), 0 failed; typecheck exit 0 |
+| Re-check fixes | Done | R-09 to R-11: no drain back-off for a pass a signal stopped, the channel listener holds its signals with `process.on`, a chat request refused `process-stopping` goes back. 61-file targeted set 1285 passed (1285), 0 failed; typecheck exit 0 |
 
 ### Deviations and findings
 

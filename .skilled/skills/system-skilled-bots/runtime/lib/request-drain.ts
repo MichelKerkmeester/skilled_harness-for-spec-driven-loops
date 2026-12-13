@@ -795,7 +795,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     switch (route.kind) {
       case 'stop': {
         // A chat request is never put back, because a second dispatch would answer the conversation twice.
-        if (request.source === CHAT_SOURCE) {
+        // A run refused because its process was told to end never started, so even a chat request goes back.
+        const neverStarted = outcome?.kind === 'refused' && outcome.cause === PROCESS_STOPPING;
+        if (request.source === CHAT_SOURCE && !neverStarted) {
           const quarantine: Route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
           const moved = quarantineRequest(folders, name, request.id, quarantine.reason, quarantine.detail, now());
           if (!moved.ok) return moved;

@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler"
     last_updated_at: "2026-12-13T02:40:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed review findings R-01 to R-08 and reran the targeted gates"
+    recent_action: "Fixed the re-check findings R-09 to R-11 and reran the targeted gates"
     next_safe_action: "Review and merge into the integration branch"
     blockers: []
     key_files:
@@ -52,7 +52,7 @@ A schedule reinstall, a job bootout, a logout or a service stop used to end a ru
 - **The signal ends the run's current child group.** The handler sends SIGTERM to the group the spawn named and waits the grace. It sends SIGKILL to whatever is left, then waits up to 2 s more. The group is the executor's during dispatch and the shell's during a precheck, postcheck or until check. It always comes from the spawn and never from disk.
 - **The run records itself as `runner-killed`.** The signal aborts the dispatch the way `bots stop` does. The run's own flow then writes one terminal record: reason `runner-killed`, class `environment`, with the signal name as its detail. A signal caught before the lease writes the record and takes no lease. A signal during the precheck or the postcheck also records `runner-killed`, not a check failure. A stop the operator already asked for keeps its own reason. So does a parked question.
 - **The lease is freed.** The lease release moved into `releaseRunLease` and now runs once, through the watch. A run that cannot close itself within 2 s of its child group ending is closed by the handler: the record (unless the run wrote one), then the lease. A guard drops any later write from the run's suspended flow, so the run keeps one record.
-- **The process is marked as stopping.** A caught signal sets a process-wide state, `processStopping()` in the new `process-stop.ts`, that never clears. From then on no new work starts in the process. A drain pass claims no further request and stops with the rest still in the inbox. `runBot` refuses with `process-stopping` before it writes a record or takes a lease. `withRunToken` refuses with `process-stopping` before it mints or adds a listener. After the result event, a stopping run starts no memory proposal, no until check and no continuation.
+- **The process is marked as stopping.** A caught signal sets a process-wide state, `processStopping()` in the new `process-stop.ts`, that never clears. From then on no new work starts in the process. A drain pass claims no further request and stops with the rest still in the inbox. Under `--scheduled`, a pass a signal stopped writes no drain back-off and leaves any back-off a real fault opened as it was, so a reinstall or bootout does not hold the queue. A chat request whose run was refused this way goes back to the inbox rather than to quarantine, because it never ran. `runBot` refuses with `process-stopping` before it writes a record or takes a lease. `withRunToken` refuses with `process-stopping` before it mints or adds a listener. After the result event, a stopping run starts no memory proposal, no until check and no continuation.
 - **The signal goes on.** Once the run is closed and its group has ended, the handlers come off. The signal is raised again whenever only run handlers and token-hold listeners are left. Another run's handler then ends its own run and passes the signal on in turn, and a hold removes its file and does the same. The last of them ends the process with the signal's own status. A listener the process added for itself keeps the signal.
 - **A signalled run starts no delivery.** Nothing sends a record's notices later, because `deliverRecord` has one caller, so a signalled run's notices are dropped. The record still says why the run ended.
 - **A signalled run that throws is still killed.** A throw while the signal ends the run is recorded as `runner-killed`, not `runner-error`, so the drain does not retry it.
@@ -72,7 +72,10 @@ The token-file handler in `github-app.ts` (`withRunToken`) keeps working beside 
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-context.ts` | Modified | The `process-stopping` refusal cause, class `environment` |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | Modified | The `RUNNER_KILLED` exit reason, which joins `STREAK_EXEMPT_REASONS` |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | Modified | `endChildGroup` exported for the handler |
-| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Modified | `runner-killed` joins `NO_RETRY_FAILURES`; a stopping process ends the pass before its next claim; `process-stopping` joins the put-back causes |
+| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Modified | `runner-killed` joins `NO_RETRY_FAILURES`; a stopping process ends the pass before its next claim; `process-stopping` joins the put-back causes, a chat request included |
+| `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Modified | `scheduledDrain` writes no back-off for a pass a signal stopped |
+| `.skilled/bin/bots.cjs` | Modified | The channel listener holds SIGINT and SIGTERM with `process.on` and explicit removal |
+| `.skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts` (second change) | Modified | A chat request refused `process-stopping` goes back to the inbox |
 | `.skilled/skills/system-skilled-bots/runtime/lib/github-app.ts` | Modified | Token-hold listeners marked, `isRunTokenListener` exported, a hold refused once the process is stopping |
 | `.skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts` | Modified | Spawn-and-signal cases for SIGTERM and SIGHUP (with the streak check), the drain case, a SIGTERM-ignoring child with a second signal, the own-listener and handler-removed case |
 | `.skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts` | Modified | The `runner-killed` routing row |
@@ -89,7 +92,7 @@ The token-file handler in `github-app.ts` (`withRunToken`) keeps working beside 
 
 The worktree `704-r020-004` was already at `f8cef094476`, the integration head; the fast-forward merge reported "Already up to date". I read the stop path first, then wrote the code and the tests. To prove the tests catch the defect, I put back the base versions of the five library files for one run. `tests/runner-kill.vitest.ts tests/request-queue.vitest.ts` then printed 5 failed | 55 passed (60): the routing row and all four new runner-kill cases. Then I restored the fixed files and ran the gates below from the final state.
 
-The review (`review/review.md`) found one P0, one P1 and six P2s; all eight are fixed here. The two new tests fail on the first commit `5ba2c627a8a`: with its five library files put back, `-t "drain at the signal|told to end"` printed 2 failed. The drain case timed out at 60 s because the drain went on to the next request. The hold case minted a token after the signal.
+The review (`review/review.md`) found one P0, one P1 and six P2s; all eight are fixed here. Its re-check found R-09 (P1) and R-10 and R-11 (P2), fixed in a third commit. With `installer.ts` put back, the `--scheduled` drain case failed on its back-off assertion. With `request-drain.ts` put back, the chat put-back case failed. The two new tests fail on the first commit `5ba2c627a8a`: with its five library files put back, `-t "drain at the signal|told to end"` printed 2 failed. The drain case timed out at 60 s because the drain went on to the next request. The hold case minted a token after the signal.
 
 <!-- /ANCHOR:how-delivered -->
 ---
@@ -121,7 +124,7 @@ The review (`review/review.md`) found one P0, one P1 and six P2s; all eight are 
 | Runner kill | Pass | `npx vitest run --no-coverage tests/runner-kill.vitest.ts`: 6 passed (6), 0 failed, in the targeted run |
 | Review fixes before the fix | Fails as expected | With the five library files of `5ba2c627a8a` put back: the drain case and the late-hold case, 2 failed |
 | Per criterion | Pass | `-t SIGHUP` 1 passed, `-t group` 3 passed, `-t lease` 3 passed, `-t 'handler removed'` 1 passed, `request-queue.vitest.ts -t routeOutcome` 35 passed, 0 failed each |
-| Targeted set | Pass | First build: 55 files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape. They printed 1126 passed (1126), 0 failed, against a base of 1120 passed (1120). After the review fixes the set adds `repo-config` and `routine-state`, which import run-context or routine-state: 57 passed (57), 1168 passed (1168), 0 failed, exit 0. That is 1126 plus the 2 new tests plus the 40 tests of the two added files |
+| Targeted set | Pass | First build: 55 files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape. They printed 1126 passed (1126), 0 failed, against a base of 1120 passed (1120). After the review fixes the set adds `repo-config` and `routine-state`, which import run-context or routine-state: 57 passed (57), 1168 passed (1168), 0 failed, exit 0. That is 1126 plus the 2 new tests plus the 40 tests of the two added files. After the re-check fixes, the set adds the files that drive `scheduledDrain` or the channel listener (`installer`, `cli-run`, `cli-intake`, `cli-verb-aliases`, `event-intake`, `channel-transports`, `status`): 61 passed (61), 1285 passed (1285), 0 failed, exit 0 |
 | Typecheck | Pass | `npm run typecheck` exit 0, before and after |
 | Stray processes | Pass | `pgrep -f codex-stub.cjs` after the runs: no process, exit 1 |
 
@@ -136,7 +139,8 @@ The whole runtime suite was not run in this worktree. The builder brief reserves
 | Handler life | Removed when the run ends | A process listener of its own keeps the signal, and the run completes |
 | Drain routing | `runner-killed` routes to quarantine | Every `FAILED_RUN_REASONS` entry still has a row |
 | Token marker | A hold's listener is marked | A plain listener is not |
-| Drain | SIGTERM during the first of three queued runs: exit by SIGTERM, one stub run, `runner-killed` | The other two requests stay in the inbox |
+| Drain | SIGTERM during the first of three queued runs, plain and `--scheduled`: exit by SIGTERM, one stub run, `runner-killed` | The other two requests stay in the inbox, and no drain back-off is written |
+| Chat put-back | A chat request whose run is refused `process-stopping` goes back to the inbox | Nothing is quarantined |
 | Late hold | A hold asked for after the signal is refused `process-stopping` | No mint, no listener added, the process dies by the signal |
 | Streak | The killed run leaves the bot's failure streak at 0 | - |
 
@@ -157,7 +161,7 @@ The whole runtime suite was not run in this worktree. The builder brief reserves
 ## Known Limitations
 
 1. **SIGKILL.** It cannot be caught, so a run ended that way is still closed as `unknown` by the next run, as before.
-2. **Channel listener jobs.** `bots channel listen` adds its own SIGTERM listener, so a run it drains in-process leaves SIGTERM to the listener, as before this phase. SIGHUP there is handled by the run.
+2. **Channel listener jobs.** `bots channel listen` keeps its own SIGINT and SIGTERM listeners on (`process.on`, removed when the listener ends) rather than `process.once`, which Node removes before calling it. A run it drains in-process therefore leaves SIGTERM to the listener: the listener stops and the run in flight finishes, as before this phase. SIGHUP there is handled by the run. The listener change has no test of its own; `cli-channel.vitest.ts` drives the listener through an abort signal, not process signals.
 3. **Synchronous steps.** A run blocked in a synchronous call, such as a worktree create, handles the signal only once that call returns.
 4. **Live checks.** A systemd stop on the Linux VM and a launchd bootout mid-run on macOS were not run live; both are operator checks in the parent spec. The spawn-and-signal tests stand in for them.
 5. **Dropped notices.** A signalled run's delivery notices are dropped, because nothing sends a record's notices after its run. The record and the run list still show the `runner-killed` run.
@@ -195,5 +199,6 @@ Nothing the terminal screen draws changed, so no screenshot was retaken.
 | Grace 10 s | 5 s | See Key Decisions |
 | Whole runtime suite in T008 | The 55 test files that import the changed modules, plus the chat, channel, closure and shape files | Builder brief: the coordinator runs the whole suite on the integration branch at merge |
 | Files to Change listed no `github-app.ts` | `github-app.ts` gained the listener marker and the stopping refusal | Coordinator direction to coordinate with the token-file handler, and review R-02 |
+| Files to Change listed no `installer.ts` or `bots.cjs` | `scheduledDrain` and the channel listener changed | Review R-09 and R-10 |
 | Files to Change listed no `process-stop.ts` or `run-context.ts` | A new `process-stop.ts` and a `process-stopping` refusal cause | Review R-01 and R-02: the stopping state must be readable by the drain, the runner and `github-app.ts` without an import cycle |
 | Streak behavior unchanged | `runner-killed` is streak-exempt | Review R-06 |

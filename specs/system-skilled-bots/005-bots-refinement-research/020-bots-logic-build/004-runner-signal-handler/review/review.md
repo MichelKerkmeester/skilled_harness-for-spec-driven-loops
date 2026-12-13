@@ -59,4 +59,43 @@ Reviewed `git diff f8cef094476..HEAD` (commit `5ba2c627a8a`) in worktree `704-r0
 - The base-branch behavior in R-01 (immediate death) is inferred, not run: the spec's measured `rg` shows no SIGTERM listener in the drain path on the base.
 - The whole suite was not run; per the brief, it runs only on the integration branch.
 
-COUNTS p0=1 p1=1
+## Re-check of 48a60da4d4c
+
+Reviewed `git diff 5ba2c627a8a..48a60da4d4c`, which adds `lib/process-stop.ts` and edits runner, request-drain, github-app, run-context, run-record, the tests and the packet docs.
+
+### Status of the original findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| R-01 | Fixed | `passOn` now raises the signal again when `!signalOwnedElsewhere(caught)`. A caught signal sets the process-wide mark, and the drain's `handle` returns `drain-stopped` before its next claim. My original reproduction, rerun twice for each of `bots drain` and `bots drain --scheduled`, gave `{"code":null,"signal":"SIGTERM"}` about 0.9 s after the signal. It also gave 1 stub run, records `runner-killed:SIGTERM` only, inbox 2, claimed 0, done 0, and quarantine holding only the killed request. No request was lost or run twice. The new drain case in `runner-kill.vitest.ts` covers this. |
+| R-02 | Fixed on this branch; the merge tests are still owed | `withRunToken` refuses `process-stopping` before it mints, counts a holder or adds a listener. A hold active at the signal now ends correctly through the new `passOn` rule. The "told to end" test proves the refusal in a spawned process that dies by SIGTERM. The three combined tests and the push-step gate are recorded in the summary's merge seams and stay a requirement of whichever merge comes second. |
+| R-03 | Fixed | `watch.close()` is in a `finally` around the seeded block. |
+| R-04 | Fixed | `closeFailedRun` records `runner-killed` when `watch.caught()` is set and no record exists, and the kept tree's reason follows. As the summary says, it is covered by reading only. |
+| R-05 | Fixed | The code comment and the summary now say the notices are dropped. |
+| R-06 | Fixed | `RUNNER_KILLED` is in `STREAK_EXEMPT_REASONS`, and the SIGTERM case asserts `failureStreak` is 0. |
+| R-07 | Fixed | The NFR row states the 9 s worst case and is marked amended. |
+| R-08 | Fixed | The AC-001 cell names the SIGTERM case and explains the SIGKILL case. |
+
+### Adversarial checks
+
+- **Who can set the mark.** `markProcessStopping` has one library call site, `runner.ts:1409`. It sits inside the run listener, after the `caught !== null` and `signalOwnedElsewhere` guards. The only other caller is the test's spawned script. The mark never clears, which fits a process on its way out.
+- **A window between the check and the run.** In `handle` there is no `await` between the `processStopping()` check and the call to `runBot`. In `runBot` there is no `await` between its own check and `watchRunSignals`. So a signal cannot slip in between, whether the drain runs one lane or several.
+- **No listener leak.** The `process-stopping` refusals in `runBot` and `withRunToken` return before any listener is added, and before the holder count changes. The close sits in a `finally`.
+- **`channel listen` draining in-process.** Only the terminal channel drains requests in-process, through `drainRequest`. Its SIGTERM listener is added with `process.once`, which causes R-10 below. SIGHUP there is caught by the run and raised again, the same as the base default.
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| R-09 | P1 | `lib/installer.ts:2015` (`scheduledDrain`), reached via `lib/request-drain.ts:716` | A scheduled drain stopped by a signal now returns `drain-stopped` to `scheduledDrain` while the process is still alive. `scheduledDrain` records that as a fault and writes a drain back-off. Observed in both `--scheduled` reruns: `{"failures":1,"until":"<now + 300 s>","reason":"drain-stopped: process-stopping: SIGTERM"}`. | The back-off is meant for setup faults (the CLI help says "backs off after a setup fault"). Now every reinstall or bootout during a scheduled drain holds the queue for 5 minutes, and repeats double the wait up to 1 hour. On the base the process died before writing anything, so this behavior is new with the fix. | In `scheduledDrain`, write no back-off when `processStopping() !== null`; return `refused` with `backoffUntil: null`. Add an assertion that no back-off file exists to a `--scheduled` variant of the drain case. |
+| R-10 | P2 | `bin/bots.cjs:2335`; `lib/runner.ts:1331` (`signalOwnedElsewhere`) | The terminal channel's listener uses `process.once('SIGTERM', stop)`. Node removes a `once` listener before calling it, so when the run's listener runs next, `process.listeners('SIGTERM')` holds only the run's own listener. The run then catches SIGTERM, records `runner-killed` and raises it again, and the listener's graceful close never runs. I confirmed the Node behavior directly: after a `once` handler fired, a later listener saw 1 listener, itself. Known Limitation 2 in the summary says the opposite. | Documented behavior is wrong on a low-traffic path: a terminal channel sent SIGTERM mid-run. The result is not harmful, since the process was told to end, but the doc and the design disagree. | Either correct Limitation 2, or make the listener use `process.on` with explicit removal so it keeps SIGTERM. The second option touches `bots.cjs`, which is outside this child's Files to Change. |
+| R-11 | P2 | `lib/request-drain.ts:188`, the `stop` route | `process-stopping` joins `ENVIRONMENT_CAUSES`, so it takes the `stop` route. That route quarantines a chat-source request rather than releasing its claim. It is unreachable today, because no `await` separates the drain's check from `runBot`'s. | It is only defense in depth, but if it were ever reached it would quarantine a chat message that never ran. | Release the claim for `process-stopping` whatever the source, or leave a comment saying the path is unreachable. |
+
+### Re-check verification
+
+- From the runtime folder: `npx vitest run --no-coverage tests/runner-kill.vitest.ts tests/request-queue.vitest.ts tests/github-app.vitest.ts tests/drain-lanes.vitest.ts tests/queued-run.vitest.ts tests/quarantine.vitest.ts tests/queue-property.vitest.ts tests/orphan-recovery.vitest.ts tests/orphan-race.vitest.ts tests/orphan-live-child.vitest.ts tests/orphan-triage.vitest.ts` exited 0, printing `Test Files 11 passed (11)` and `Tests 134 passed (134)`.
+- `npm run typecheck` exit 0.
+- Stray processes: no `codex-stub.cjs` from this worktree was alive afterwards. A bare `pgrep -f codex-stub.cjs` did match one process, but its command path was in worktree `706-r022-007`, from that sibling's own tests.
+- The R-01 and R-09 runs were scratch vitests kept outside the worktree and deleted afterwards. The whole suite was not run, per the brief.
+
+COUNTS p0=0 p1=1

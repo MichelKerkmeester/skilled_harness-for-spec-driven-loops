@@ -2326,14 +2326,22 @@ async function listenVerb(rt, ctx, io) {
       timer.unref();
     }
 
-    const stop = () => { void transport.stop(); };
+    let stopAsked = false;
+    const stop = () => {
+      if (stopAsked) return;
+      stopAsked = true;
+      void transport.stop();
+    };
     if (io.signal !== undefined) {
       io.signal.addEventListener('abort', stop, { once: true });
       listeners.push(() => io.signal.removeEventListener('abort', stop));
       if (io.signal.aborted) stop();
     } else {
-      process.once('SIGINT', stop);
-      process.once('SIGTERM', stop);
+      // Kept on until the listener ends, not once: Node removes a once listener before it runs, so
+      // a bot run the listener drains would read the signal as nobody's and end itself. Held here,
+      // the signal stops the listener and the run in flight finishes.
+      process.on('SIGINT', stop);
+      process.on('SIGTERM', stop);
       listeners.push(() => process.removeListener('SIGINT', stop), () => process.removeListener('SIGTERM', stop));
     }
 
