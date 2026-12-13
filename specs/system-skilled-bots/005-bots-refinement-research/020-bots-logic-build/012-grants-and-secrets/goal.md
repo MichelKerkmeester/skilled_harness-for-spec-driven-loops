@@ -8,9 +8,9 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T12:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
+    recent_action: "Built the phase and recorded the baseline"
     next_safe_action: "Execute against the completion criteria"
     blockers: []
     key_files: []
@@ -71,11 +71,15 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Targeted baseline | Recorded | On `2ddd075fb65`, 15 affected files (secrets, secret-matcher, state-root, answer, channel-approval, approval-ladder, cli-logic, cli-golden-output, needs-you, dispatch, delivery, import-closure, suite-shape, runner, channel-setup): 15 passed, 480 passed (480), 0 failed. Keychain `skilled-bots` items: 4 |
+| Phase built | Done | Same 15 files after the change: see `implementation-summary.md`; 15 channel and CLI files that read the changed modules: 561 passed (561) |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole-suite baseline | Not run: the coordinator's brief bars the whole vitest suite in a build worktree; the coordinator runs it once at merge. The baseline is the 15 targeted files above |
+| Keychain items before the build | 4 `skilled-bots` items were already in the login keychain, the ones the email setup test wrote; this phase removes none of them |
+| Stranger cooldown reach | The research's rank 27 names the run refusal each chat adapter sends, not only the press refusal in `channel-approval.ts`, so eight adapters take a one-expression change |
 <!-- /ANCHOR:log -->

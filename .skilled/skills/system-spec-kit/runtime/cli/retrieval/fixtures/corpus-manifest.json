@@ -1,5 +1,5 @@
 {
-  "corpusHash": "eb47e77c01a7ae1119eadeb0cac8aff3d7904d8cdbde9d75d7e4c8bc92737aa1",
+  "corpusHash": "c6fc8a86d0e9feb48a69b986d72d62e765be55351aa0fee5248c994962765dfb",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30985,
+  "includedPathCount": 31525,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7636,6 +7636,14 @@
     ".skilled/skills/system-deep-loop/benchmark/README.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-11-28--manual-testing-playbook--executor-audit/README.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-11-28--manual-testing-playbook--executor-audit/source.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-final-runner/README.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-final-runner/source.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-1/README.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-1/source.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-2/README.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-2/source.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-3/README.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-3/source.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/README.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/baseline/README.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/baseline/failed-runs.md",
@@ -7742,16 +7750,21 @@
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/record-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/status-command.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/runner-commands/stop-values.md",
+    ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/protected-files.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/single-writer-rule.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/state-binding.md",
     ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/verified-record-guard.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/advisor-loop-offer-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/auto-missing-situation-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/changed-contract-refusal-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/confirm-setup-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/command-flow/resume-after-restart-conversation.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/always-true-verify-refused.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/check-contract-shapes.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/goal-lint-loop-cap.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/contract-validation/protected-file-change-refused.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/next-single-writer.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/passing-baseline-refused.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-unknown-flag.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/blocked-graph-conversation.md",
@@ -7767,6 +7780,8 @@
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/rebind-edited-contract.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/regular-state-file-guard.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/state-binding/verify-swap-needs-rebind.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/failure-cap-no-progress.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/stop-and-status/status-stop-values.md",
     ".skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md",
     ".skilled/skills/system-deep-loop/deep-research/README.md",
@@ -8631,9 +8646,15 @@
     ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
     ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
     ".skilled/skills/system-skilled-bots/assets/channels/README.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/discord.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/email.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/ntfy.md",
     ".skilled/skills/system-skilled-bots/assets/channels/signal.md",
     ".skilled/skills/system-skilled-bots/assets/channels/slack.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/sms.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/teams.md",
     ".skilled/skills/system-skilled-bots/assets/channels/telegram.md",
+    ".skilled/skills/system-skilled-bots/assets/channels/webpush.md",
     ".skilled/skills/system-skilled-bots/assets/channels/whatsapp.md",
     ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
     ".skilled/skills/system-skilled-bots/assets/screenshots/components/index.md",
@@ -8652,6 +8673,7 @@
     ".skilled/skills/system-skilled-bots/feature-catalog/definition/definition-checker.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/capability-report.md",
+    ".skilled/skills/system-skilled-bots/feature-catalog/foundations/cli-short-help-and-aliases.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/first-run-setup.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/repository-config-and-identity.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/foundations/state-layout.md",
@@ -8742,6 +8764,8 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/telegram-chat-follows-its-history.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/whatsapp-chat-follows-its-history.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/first-run-setup-declined-step-waits.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/old-verb-names-notice.md",
+    ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/short-help-and-help-all.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/author-new-bot.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/command-assets-match-cli.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/hub-routing/hub-only-defer.md",
@@ -8805,8 +8829,6 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/chat-send-progress.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/chat-stop-send.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/claude-code-look.md",
-    ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/compact-bots-column.md",
-    ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/compact-tile-prefix.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/composer-editing-and-stash.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/composer-held-and-sending.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/crisp-panes.md",
@@ -8846,7 +8868,6 @@
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/status-signals-and-bell.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/tabs-and-navigation.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/theme-follow.md",
-    ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/themes-and-theme-list.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-download-verified-release.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/ui-own-window.md",
     ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/unseen-run-mark.md",
@@ -10743,6 +10764,11 @@
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/plan.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/spec.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/tasks.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/decision-record.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/plan.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/spec.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/goal.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/handover.md",
@@ -11235,6 +11261,10 @@
     "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/plan.md",
     "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/spec.md",
     "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/tasks.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/implementation-summary.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/plan.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/spec.md",
+    "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/tasks.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/001-research/implementation-summary.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/001-research/plan.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/001-pi-caching-like-reasonix/001-research/research/research.md",
@@ -12361,6 +12391,10 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon/plan.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon/spec.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/research.md",
@@ -12432,6 +12466,16 @@
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/scope-sweep.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/decision-record.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/decision-record.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/tasks.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/plan.md",
@@ -19282,6 +19326,18 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/research/research.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity/tasks.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/decision-record.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/goal.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/review/deep-review-dashboard.md",
@@ -19309,6 +19365,85 @@
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/review/resource-map.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/review/review-report.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/plan.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/spec.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/tasks.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/spec.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/context-index.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/handover.md",
     "specs/system-deep-loop/loop-architecture/002-graph-engineering/reference/01-graph-engineering-primer.md",
@@ -21963,36 +22098,49 @@
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/goal.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/006-narrow-layout/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/acceptance-criteria.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/review/review.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/acceptance-criteria.md",
@@ -22002,6 +22150,398 @@
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/tasks.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/review/review.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/acceptance-criteria.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/implementation-summary.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/plan.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/spec.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/tasks.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/decision-record.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/goal.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md",
+    "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/spec.md",
     "specs/system-skilled-bots/005-bots-refinement-research/decision-record.md",
     "specs/system-skilled-bots/005-bots-refinement-research/implementation-summary.md",
     "specs/system-skilled-bots/005-bots-refinement-research/plan.md",
@@ -31009,7 +31549,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "7c7a783b8bd74460fe3d89a6b74049bacee814946ce45d08b4d4e6c1d18c267d",
+  "manifestHash": "ce8097135de06fc50bc381cb418199bacc63b71a716645259e3b8ed3dc1fbb0e",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31536,11 +32076,19 @@
       "reason": "duplicate of an already-indexed document"
     },
     {
+      "path": ".skilled/hooks/spec-gate/claude/spec-gate-answer.mjs",
+      "reason": "symlink not followed"
+    },
+    {
       "path": ".skilled/hooks/spec-gate/claude/spec-gate-classify.mjs",
       "reason": "symlink not followed"
     },
     {
       "path": ".skilled/hooks/spec-gate/claude/spec-gate-enforce.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/codex/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -31561,6 +32109,10 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/cursor/spec-gate-prebind.mjs",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/devin/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -31589,6 +32141,10 @@
     },
     {
       "path": ".skilled/hooks/spec-gate/pi/spec-gate-enforce.ts",
+      "reason": "symlink not followed"
+    },
+    {
+      "path": ".skilled/hooks/spec-gate/vibe/spec-gate-answer.mjs",
       "reason": "symlink not followed"
     },
     {
@@ -32776,6 +33332,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/research/lineages",
       "reason": "excluded directory"
     },
@@ -33045,6 +33605,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/hook-platform/009-claude-user-hook-sync/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/hook-platform/010-registration-count-pins/scratch",
       "reason": "excluded directory"
     },
     {
@@ -33964,6 +34528,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/lineages",
       "reason": "excluded directory"
     },
@@ -34009,6 +34577,14 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/scratch",
       "reason": "excluded directory"
     },
     {
@@ -38880,7 +39456,87 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/012-loop-runner-hardening/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/013-verify-integrity/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/001-loop-verify-review-gate/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/003-loop-scorer-isolation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/006-research-synthesis-honesty/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/008-fanout-merge-and-pool/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/009-executor-guards-and-secrets/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/scratch",
       "reason": "excluded directory"
     },
     {
@@ -40957,6 +41613,278 @@
     },
     {
       "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/008-docs-and-pictures/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/005-listener-health-and-retention/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/008-skill-pin-references/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/014-screen-grants-and-runs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/007-discord-adapter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/002-headless-executor-logins/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/005-host-deploy-routine/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/006-github-app-tokens/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/008-vendor-sandbox-delegate/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/011-egress-allowlist/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/001-pr-pushed-status-line/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/002-retry-after-ceiling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/007-withdrawn-and-success-line/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/009-bot-readiness-report/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/010-cross-run-spend-window/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/011-eval-labels-and-doc-markers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/012-regression-fixture-candidates/scratch",
       "reason": "excluded directory"
     },
     {

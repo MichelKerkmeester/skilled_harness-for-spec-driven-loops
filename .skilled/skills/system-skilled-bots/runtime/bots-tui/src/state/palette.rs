@@ -14,7 +14,7 @@ use crate::text::printable;
 
 use super::attention::{waiting_items, PanelFilter};
 use super::chat::chat_bots;
-use super::identity::bot_name;
+use super::identity::{bot_name, conversation_title};
 use super::messages::Verb;
 use super::{cond_with, help_stack, stack_of, State};
 
@@ -46,8 +46,9 @@ pub enum Command {
     Verb(Verb),
     /// A key of the context the menu was opened from, named by its label, run as the key runs.
     Key(&'static str),
-    /// Open the list of the shown bot's conversations, to read another one on its page.
-    Conversations,
+    /// Read another conversation of the shown bot on its page: the named one, or the bot's own
+    /// when absent.
+    Conversation(Option<String>),
     /// Open the health page: what each bot needs from the operator.
     Health,
     /// Open the settings page: how the screen was started and the flag that changes each setting.
@@ -82,7 +83,7 @@ impl Command {
         match self {
             Command::Verb(verb) => verb.word(),
             Command::Key(label) => label,
-            Command::Conversations => "conversations",
+            Command::Conversation(_) => "conversation",
             Command::Health => "health",
             Command::Settings => "settings",
             Command::Filter(filter) => filter.word(),
@@ -118,6 +119,41 @@ pub fn pause_verb(state: &State, bot: &str) -> Verb {
     }
 }
 
+/// One entry per conversation of the shown bot the page does not show: the bot's own first while a
+/// named one is shown, then the named ones the last good list read carried, newest first.
+///
+/// A named conversation reads by its id, which is what `--conversation` takes, then its title when
+/// it has one, so a long title the menu cuts never cuts the id.
+fn conversation_entries(state: &State, bot: &BotId) -> Vec<MenuEntry> {
+    let shown = state.chat_view.conversation.as_deref();
+    let mut entries: Vec<MenuEntry> = Vec::new();
+    if shown.is_some() {
+        entries.push(MenuEntry {
+            command: Command::Conversation(None),
+            detail: printable(&format!("{}'s own conversation", bot.0)),
+        });
+    }
+    if state.chat_view.conversations_for.as_ref() != Some(bot) {
+        return entries;
+    }
+    for summary in &state.chat_view.conversations {
+        let id = summary.conversation_id.as_str();
+        // The bot's own conversation has its entry above, and the shown one needs none.
+        if id == bot.0 || Some(id) == shown {
+            continue;
+        }
+        let detail = match conversation_title(state, bot, id) {
+            Some(title) => format!("{id}: {title}"),
+            None => id.to_string(),
+        };
+        entries.push(MenuEntry {
+            command: Command::Conversation(Some(id.to_string())),
+            detail: printable(&detail),
+        });
+    }
+    entries
+}
+
 /// The commands the menu lists where it was opened: the names a word of which opens with the needle,
 /// then the details a word of which does, then the matches inside a word, then the names whose word
 /// initials spell the needle, each in table order.
@@ -144,10 +180,7 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
             detail: "write this conversation to the shell on exit".to_string(),
         });
         if chat_bots(state).contains(bot) {
-            entries.push(MenuEntry {
-                command: Command::Conversations,
-                detail: format!("read another of {}'s conversations", bot.0),
-            });
+            entries.extend(conversation_entries(state, bot));
         }
     }
     entries.push(MenuEntry {

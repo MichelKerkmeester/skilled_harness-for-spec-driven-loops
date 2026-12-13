@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
+import { deliveryMessage } from '../lib/delivery.js';
 import { ensureRunToken, runTokenFile } from '../lib/github-app.js';
 import { commitSubject, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, gitPins, pushArgs, readConfigBaseline, sweepConfigBaselines, transportArgs, transportEnv, writeConfigBaseline } from '../lib/pull-request.js';
 import { DEFAULT_GITHUB_KEY_SECRET_NAME } from '../lib/repo-config.js';
@@ -26,6 +27,7 @@ import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { approveBots, BOTS_CLI, botWorld, commitAll, IDENTITY, stubRunCount, waitFor, writeBot } from './runner-support.js';
+import { statusWorld, writeRecord } from './status-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, writeConfig } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 
@@ -33,7 +35,7 @@ import type { ChildProcess } from 'node:child_process';
 
 import type { PullRequestStepInput } from '../lib/pull-request.js';
 import type { GithubConfig } from '../lib/repo-config.js';
-import type { PullRequestEvidence, RunRecord } from '../lib/run-record.js';
+import type { PullRequestEvidence, PullRequestState, RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
 import type { FakeGithub, FakeGithubOptions } from './support/fake-github.js';
 
@@ -151,6 +153,51 @@ function recordOf(world: BotWorld, runId: string): RunRecord {
   if (!read.ok) throw new Error(read.reason);
   return read.value.record;
 }
+
+/**
+ * One end of the pull request step, with the fields its line never reads filled in.
+ * An opened or updated pull request carries the number and url the line prints.
+ */
+function pullEnd(state: PullRequestState, pushed: boolean, reason: string | null, detail: string | null): PullRequestEvidence {
+  const opened = state === 'opened' || state === 'updated';
+  return {
+    state,
+    reason: opened ? null : reason,
+    detail: opened ? null : detail,
+    branch: 'bots/fix',
+    base: 'main',
+    pushed,
+    number: opened ? 3 : null,
+    url: opened ? 'https://github.com/acme/tool/pull/3' : null,
+  };
+}
+
+/** A failed create call whose push already landed, and the words that evidence reads as. */
+const PUSHED_FAILURE = pullEnd('failed', true, 'pr-api-failed', 'HTTP 422: Validation Failed');
+const PUSHED_FAILURE_LINE = 'pr-failed (branch pushed): pr-api-failed: HTTP 422: Validation Failed';
+
+/**
+ * Every end the step reaches, by whether the branch landed, so no end can drift from its
+ * words: the marker appears exactly when the branch was pushed on a failed, refused or
+ * skipped end, and never on an opened, updated or none one.
+ */
+const PULL_LINE_ROWS: Array<{ name: string; pull: PullRequestEvidence; line: string }> = [
+  { name: 'an opened pull request whose branch landed', pull: pullEnd('opened', true, null, null), line: 'pr: opened #3 https://github.com/acme/tool/pull/3' },
+  { name: 'an opened pull request that records no push', pull: pullEnd('opened', false, null, null), line: 'pr: opened #3 https://github.com/acme/tool/pull/3' },
+  { name: 'an updated pull request whose branch landed', pull: pullEnd('updated', true, null, null), line: 'pr: updated #3 https://github.com/acme/tool/pull/3' },
+  { name: 'an updated pull request that records no push', pull: pullEnd('updated', false, null, null), line: 'pr: updated #3 https://github.com/acme/tool/pull/3' },
+  { name: 'nothing to push after the branch landed', pull: pullEnd('none', true, 'no-commits', null), line: 'pr: none (no commits)' },
+  { name: 'nothing to push with no push recorded', pull: pullEnd('none', false, 'no-commits', null), line: 'pr: none (no commits)' },
+  { name: 'a skipped end after the branch landed', pull: pullEnd('skipped', true, 'stopping', 'the process is ending, so no token was minted'), line: 'pr-skipped (branch pushed): stopping: the process is ending, so no token was minted' },
+  { name: 'a skipped end before any push', pull: pullEnd('skipped', false, 'stopping', 'the process is ending, so no token was minted'), line: 'pr-skipped: stopping: the process is ending, so no token was minted' },
+  { name: 'a refused end after the branch landed', pull: pullEnd('refused', true, 'push-protected-branch', null), line: 'pr-refused (branch pushed): push-protected-branch' },
+  { name: 'a refused end before any push', pull: pullEnd('refused', false, 'push-protected-branch', null), line: 'pr-refused: push-protected-branch' },
+  { name: 'a failed create call after the branch landed', pull: PUSHED_FAILURE, line: PUSHED_FAILURE_LINE },
+  { name: 'a failed create call with no push recorded', pull: pullEnd('failed', false, 'pr-api-failed', 'HTTP 422: Validation Failed'), line: 'pr-failed: pr-api-failed: HTTP 422: Validation Failed' },
+  { name: 'a pushed failure that names no detail', pull: pullEnd('failed', true, 'pr-api-failed', null), line: 'pr-failed (branch pushed): pr-api-failed' },
+  { name: 'a pushed failure whose detail is empty', pull: pullEnd('failed', true, 'pr-api-failed', ''), line: 'pr-failed (branch pushed): pr-api-failed' },
+  { name: 'a rejected push', pull: pullEnd('failed', false, 'push-failed', '! [rejected] bots/fix -> bots/fix (fetch first)'), line: 'pr-failed: push-failed: ! [rejected] bots/fix -> bots/fix (fetch first)' },
+];
 
 /** The config baselines kept in an identity's state. */
 function baselineFiles(stateRoot: string): string[] {
@@ -568,7 +615,7 @@ describe('pull request step', () => {
     const { repo, baseCommit } = botBranch();
     const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
     expect(pull).toMatchObject({ state: 'failed', reason: 'pr-api-failed', pushed: true, number: null, detail: 'HTTP 422: Validation Failed' });
-    expect(pullRequestLine(pull)).toBe('pr-failed: pr-api-failed: HTTP 422: Validation Failed');
+    expect(pullRequestLine(pull)).toBe('pr-failed (branch pushed): pr-api-failed: HTTP 422: Validation Failed');
     expect(remoteHeads(remote)['bots/fix']).toBe(git(repo, ['rev-parse', 'bots/fix']));
   });
 
@@ -664,6 +711,28 @@ describe('pull request step', () => {
     expect(fill.stdout).not.toContain('leaked');
     expect(git(repo, ['config', '--get', 'remote.origin.url'])).toBe(ORIGIN);
     expect(existsSync(runTokenFile(input.stateRoot, IDENTITY, input.runId))).toBe(true);
+  });
+
+  // Every end the step reaches, paired with the words its line reads as.
+  for (const row of PULL_LINE_ROWS) {
+    it(`reads ${row.name}`, () => {
+      expect(pullRequestLine(row.pull)).toBe(row.line);
+    });
+  }
+
+  it('names the pushed branch in the run message', () => {
+    const world = statusWorld();
+    const record = writeRecord(world.stateRoot, {
+      identity: IDENTITY,
+      botId: 'fixer',
+      runId: 'run-20261213-pr1',
+      dispatchedAt: '2026-12-13T09:00:00.000Z',
+      repositoryPath: '/checkouts/acme-tool',
+    });
+    const pulled = { ...record, evidence: { ...record.evidence, pullRequest: PUSHED_FAILURE } };
+    // The message is built from the record, so no channel is called and nothing is sent.
+    const message = deliveryMessage(pulled, null, world.stateRoot, { HOME: world.home });
+    expect(message.body.split('\n')).toContain(PUSHED_FAILURE_LINE);
   });
 });
 

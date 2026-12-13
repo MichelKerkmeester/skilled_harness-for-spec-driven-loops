@@ -220,7 +220,7 @@ fn exit_4_puts_the_draft_back_and_sends_once_more() {
     );
 }
 
-/// The main context draws the shell's keys and the chat pane's scroll, type and picker keys.
+/// The main context draws the shell's keys and the chat pane's scroll, type and title keys.
 #[test]
 fn keys_main_lines() {
     let state = chat_state(80, 24);
@@ -228,7 +228,7 @@ fn keys_main_lines() {
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
     // The page is opened over the stacked bots panel, so `Esc` gives the list back.
     assert_eq!(one, "Enter type · Tab bots · ↑↓ scroll · Esc list");
-    assert_eq!(two, "/ commands · ? help · b bot · t title · Ctrl+D exit");
+    assert_eq!(two, "/ commands · ? help · t title · Ctrl+D exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -283,18 +283,6 @@ fn keys_sending_lines() {
         "Enter queue · Ctrl+J new line · Esc stop · ? every key · Tab bots"
     );
     assert_eq!(two, "Ctrl+D exit");
-    assert_labels_drawn(&state, &one, &two);
-}
-
-/// The picker draws its own select, choose and close keys in place of the typing ones.
-#[test]
-fn keys_picking_lines() {
-    let mut state = chat_state(80, 24);
-    state.chat_view.mode = ChatMode::Picking;
-    let one = footer_keys::key_line(&state, FooterLine::One, 80);
-    let two = footer_keys::key_line(&state, FooterLine::Two, 80);
-    assert_eq!(one, "↑↓ select · Enter choose · Esc close · Tab bots");
-    assert_eq!(two, "Ctrl+C close · Ctrl+D exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -1493,7 +1481,7 @@ fn ui_11_every_window_and_scroll_step_draws_a_message_text() {
 /// A reason with no sentence of its own reads as its reason and detail.
 #[test]
 fn a_chat_read_refusal_reads_as_a_sentence_with_a_step() {
-    let step = "Press b to choose another bot, or run /bots:create.";
+    let step = "Pick another bot in the bots list, or run /bots:create.";
     for (reason, sentence) in [
         ("bot-unknown", "hello is not a bot in this repository."),
         ("odd-thing", "odd-thing: hello"),

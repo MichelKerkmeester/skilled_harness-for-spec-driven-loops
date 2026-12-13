@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { conversationFile, readConversation } from '../lib/conversation.js';
 import { writeNeedsYouItem, needsYouExpiry } from '../lib/needs-you.js';
 import { requestStop } from '../lib/run-control.js';
+import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { activityReport } from '../lib/status.js';
 import { BOTS_CLI, botWorld, IDENTITY, runCli, waitFor } from './runner-support.js';
@@ -24,9 +25,23 @@ import { cleanupTemp } from './support.js';
 
 import type { ConversationMessage } from '../lib/conversation.js';
 import type { CommandBuilder } from '../lib/dispatch.js';
+import type { PullRequestEvidence } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
 
 afterEach(cleanupTemp);
+
+/** A failed create call whose push already landed, and the words that evidence reads as. */
+const PUSHED_FAILURE: PullRequestEvidence = {
+  state: 'failed',
+  reason: 'pr-api-failed',
+  detail: 'HTTP 422: Validation Failed',
+  branch: 'bots/fix',
+  base: 'main',
+  pushed: true,
+  number: null,
+  url: null,
+};
+const PUSHED_FAILURE_LINE = 'pr-failed (branch pushed): pr-api-failed: HTTP 422: Validation Failed';
 
 const longRun: CommandBuilder = () => ({ command: process.execPath, args: ['-e', "process.stdout.write('{\"type\":\"assistant\"}\\n'); setTimeout(() => {}, 60_000)"] });
 
@@ -117,6 +132,27 @@ describe('bots runs show', () => {
     expect(run.status).toBe(4);
     expect(run.stderr).toContain('run-unknown');
   });
+
+  it('prints the pull request line and carries the evidence as JSON', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: () => ({ command: process.execPath, args: ['-e', "process.stdout.write('Tidied four notes.')"] }) }));
+    if (outcome.runId === null) throw new Error('no run id');
+    // None of the fixture bots declares a pull request step, so the record is rewritten to hold one.
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
+    if (!read.ok) throw new Error(read.reason);
+    const written = writeRunRecord(world.stateRoot, { ...read.value.record, evidence: { ...read.value.record.evidence, pullRequest: PUSHED_FAILURE } });
+    expect(written.ok).toBe(true);
+
+    const text = runCli(world, ['runs', 'show', outcome.runId]);
+    expect(text.status, text.stderr).toBe(0);
+    expect(text.stdout).toContain(PUSHED_FAILURE_LINE);
+
+    const json = runCli(world, ['runs', 'show', outcome.runId, '--json']);
+    expect(json.status, json.stderr).toBe(0);
+    const payload = JSON.parse(json.stdout) as { run: { pullRequest: PullRequestEvidence | null; pullRequestLine: string | null } };
+    expect(payload.run.pullRequest).toEqual(PUSHED_FAILURE);
+    expect(payload.run.pullRequestLine).toBe(PUSHED_FAILURE_LINE);
+  }, 60_000);
 });
 
 describe('bots status counts what waits elsewhere', () => {

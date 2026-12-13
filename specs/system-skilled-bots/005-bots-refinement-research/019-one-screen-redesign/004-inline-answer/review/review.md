@@ -56,3 +56,17 @@ Harness note: the fixture CLI never closes an answered item. The next refresh st
 - Comment hygiene: the added lines of `a122bf57a7c` hold no spec path, phase number or task id.
 
 COUNTS p0=0 p1=1
+
+## Re-check after the UI fixes
+
+Range checked: `git diff worktrees/679-bots-claude-code-dark-match...HEAD` (618c5ce3bfe, 8261f784ec0, 12facef2960, 6dc30b1047d).
+
+| ID | Sev | Status at HEAD | Evidence |
+|----|-----|----------------|----------|
+| F1 | P1 | Fixed | ↑↓ on the card now set `follow` (`$C/src/update/overlay.rs:280`, `:292`), and `reveal_cursor` moves `chat_view.scroll_from_bottom` so the card window draws the cursor's reply (`overlay.rs:472-490`, window maths in `$C/src/layout/chat.rs:904-990`, `card_window_end`, `cursor_scroll` and `card_window`). An arming Enter on an unseen reply now moves to it and arms nothing (`overlay.rs:156-161`), and the armed Enter off the card follows instead of calling `reveal_card` (`overlay.rs:186-189`). The footer drops `Enter send armed` while the armed reply is not drawn (`$C/src/components/footer_keys.rs:51-71`). Tests: `answer_flow::card::the_cursor_stays_in_view_at_60x14` and `..._at_70x16` (↓↓, Enter, Enter writes `deny` once, and each step draws the cursor row). With the `reveal_cursor` call removed in a copy of the crate, both fail (2 failed). Headless capture at 60x14 (shots 95 and 96): the fixture's card is expired, so it has no cursor, but ↓↓ brings all three replies and the status line into view where the resting card showed `1. Approve once` and `↓ 3 more lines`. |
+| F2 | P2 | Not fixed | Shot 95 still draws `↓ 3 more lines · Ctrl+O read all` on the card at 60x14. |
+| F3 | P2 | Not checked | The closure metadata was not reread in this pass. |
+
+What I ran: `cargo test --locked --no-fail-fast` (1140 passed, 1 failed: the known `pty_smoke` paste flake, which passed alone), `cargo clippy --locked --all-targets -- -D warnings` (exit 0), the mutation above, and `capture.sh --no-window` with the release build of HEAD and a fresh `$TMPDIR` state root and home.
+
+COUNTS p0=0 p1=0

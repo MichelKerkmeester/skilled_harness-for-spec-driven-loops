@@ -1,0 +1,40 @@
+Return-Path: <ops@example.com>
+Authentication-Results: mx.example.net;
+	dkim=pass (2048-bit key; unprotected) header.d=example.com header.i=@example.com header.s=sel1 header.b=AbCdEf12;
+	spf=pass (mx.example.net: domain of ops@example.com designates 192.0.2.10 as permitted sender) smtp.mailfrom=ops@example.com;
+	dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=example.com
+Received: from mail.example.com (mail.example.com [192.0.2.10])
+	by mx.example.net with ESMTPS id abc123
+	for <bots@example.net>; Sun, 13 Dec 2026 10:00:00 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.com; s=sel1;
+	h=from:to:subject:date:message-id; bh=fixturebodyhash=; b=fixturesignature=
+From: "Ops, the operator" <OPS@Example.com>
+To: bots@example.net
+Subject: Re: Skilled bot ops [bots-{{TOKEN}}]
+Date: Sun, 13 Dec 2026 10:00:00 +0000
+Message-ID: <reply-genuine@example.com>
+In-Reply-To: {{IN_REPLY_TO}}
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="fixture-boundary"
+
+--fixture-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+2
+
+On Sun, 13 Dec 2026 at 09:58, bots@example.net wrote:
+> Which channel?
+> Reply to this email with the number of your choice alone on the first line:
+> 1  merge
+> 2  open a PR
+>
+> Prompt reference, keep it in the reply: bots-{{TOKEN}}
+
+--=20
+Ops
+--fixture-boundary
+Content-Type: text/html; charset=utf-8
+
+<p>1</p>
+--fixture-boundary--

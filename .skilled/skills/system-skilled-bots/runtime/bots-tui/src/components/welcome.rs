@@ -211,7 +211,10 @@ fn heading(state: &State, look: &Look, form: &Form) -> Vec<Vec<(String, Kind)>> 
         ],
         Form::NoBotChosen => vec![
             vec![("No bot chosen.".to_string(), Kind::Strong)],
-            vec![("Press b to choose one.".to_string(), Kind::Quiet)],
+            vec![(
+                "Press Tab and pick one in the bots list.".to_string(),
+                Kind::Quiet,
+            )],
         ],
         Form::Loading(bot) => vec![
             vec![
@@ -276,9 +279,12 @@ fn centred(look: &Look, parts: &[(String, Kind)], width: usize) -> Line<'static>
     for (text, kind) in parts {
         let (text, style) = match kind {
             // The selected weight names no ink of its own, so on a surface fill the heading takes
-            // the row's ink chosen against that fill and never lands there in the page's ink.
+            // the row's ink chosen against that fill and never lands there in the page's ink. It
+            // takes the band's weight, which is the selected weight without its reverse video:
+            // reverse video marks the one selection at sixteen colours and in mono, and a heading
+            // is not a selection.
             Kind::Strong => {
-                let strong = look.role(|roles| roles.row_selected);
+                let strong = look.role(|roles| roles.row_band);
                 let style = if strong.bg.is_some() {
                     look.role(|roles| roles.row).patch(strong)
                 } else {

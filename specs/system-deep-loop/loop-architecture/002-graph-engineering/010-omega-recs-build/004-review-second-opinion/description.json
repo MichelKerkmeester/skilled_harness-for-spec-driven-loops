@@ -1,0 +1,20 @@
+{
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/004-review-second-opinion",
+  "description": "Phase 4: review-second-opinion",
+  "keywords": [
+    "phase",
+    "review-second-opinion"
+  ],
+  "lastUpdated": "2026-12-13T06:28:14.773Z",
+  "specId": "004",
+  "folderSlug": "review-second-opinion",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

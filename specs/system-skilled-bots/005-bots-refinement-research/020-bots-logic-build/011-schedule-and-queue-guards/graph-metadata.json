@@ -19,7 +19,10 @@
       "schedule and queue guards plan",
       "schedule and queue guards tasks",
       "schedule and queue guards acceptance criteria",
-      "schedule and queue guards goal"
+      "schedule and queue guards goal",
+      "catch_up misfire policy decision",
+      "stale sidecar claim race decision",
+      "stuck repeats judge decision"
     ],
     "key_topics": [
       "schedule",
@@ -36,13 +39,17 @@
       "stuck"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "review/review.md",
+      "runtime/lib/README.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
     ],
@@ -75,6 +82,30 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
         "source": "derived"
       },
       {
@@ -166,35 +197,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Lateness is classed and recorded but never acted on: no `catchup` or misfire setting exists in definition.ts, runner.ts or slot-accounting.ts",
     "created_at": "2026-12-12T19:16:00Z",
-    "last_save_at": "2026-12-12T19:36:59.447Z",
+    "last_save_at": "2026-12-13T08:49:22.229Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +209,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3a7416d4a13b8f1e9b8ac3f975e8e9ace2920670d3aaff5ba5cc6645f8124492",
+    "source_fingerprint": "sha256:4c16ff029665c8281cb5798e8a966b0c54bee720db563657b0d67191e3535e3b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "29481d6aae2d508fce22a135a69d4f1d8150f14d59c89e9c40bbe562f44427ae",
+      "spec.md": "4a2c2c77c5b1372343f91b10da92108cb0817ad85f325a120eb61252c933b3f3",
       "plan.md": "67b477d0da47017bfb20fb8df0db9c2840aab95be10abd771012ccc7afc7a77f",
-      "tasks.md": "7e19e35b05943ba64842335e4e410a36e5f90a51dac441e8d3a129f4f6466a00"
+      "tasks.md": "2f36676484b6482e37cf807cb9d78c9c14a81304dcb56985eb6771855369278e",
+      "decision-record.md": "964f3b694d8c27e02a07efea93b5b09f5900bf7cc17c01e2fca1e3ca53c548ff",
+      "implementation-summary.md": "9b5cc0b1e5f3e1cc382b94bc0f9a6055e0b3768a4e3d7949b42c3361f76d4869"
     },
     "last_active_at": null
   }

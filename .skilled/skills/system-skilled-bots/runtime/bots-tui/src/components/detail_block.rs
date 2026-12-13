@@ -13,9 +13,7 @@ use ratatui::text::Line;
 
 use crate::ids::BotId;
 use crate::model::{InboxItem, Role};
-use crate::state::{
-    bot_name_with_id, chat_bots, chat_unanswered, shown_title, waiting, ChatMode, PaneState, State,
-};
+use crate::state::{bot_name_with_id, chat_unanswered, shown_title, waiting, PaneState, State};
 use crate::style::look::Look;
 use crate::text::age::clock;
 use crate::text::{clip, printable};
@@ -73,29 +71,6 @@ pub fn chat_detail(
     let separator = look.glyph(|glyphs| glyphs.separator);
     let messages = &state.chat.rows.messages;
     let mut lines = vec![Line::from(clip("Detail", width, ellipsis)), Line::from("")];
-    if state.chat_view.mode == ChatMode::Picking {
-        let bots = chat_bots(state);
-        let selected = state
-            .chat_view
-            .picker_selected
-            .as_ref()
-            .filter(|selected| bots.contains(*selected));
-        if let Some(selected) = selected {
-            let name = bot_name_with_id(state, &selected.0);
-            lines.push(chat_detail_line("bot", &name, width, look));
-            lines.push(chat_detail_line("conversation", &selected.0, width, look));
-            // The count belongs to the chosen conversation, so it is drawn only for that row.
-            if Some(selected) == bot && state.chat.last_ok_at.is_some() {
-                lines.push(chat_detail_line(
-                    "messages",
-                    &messages.len().to_string(),
-                    width,
-                    look,
-                ));
-            }
-        }
-        return lines;
-    }
     let Some(bot) = bot else {
         return lines;
     };

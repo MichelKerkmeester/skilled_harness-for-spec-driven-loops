@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import * as dispatchModule from '../lib/dispatch.js';
 import { routeOutcome } from '../lib/request-drain.js';
-import { enqueueFromCheckout } from '../lib/request-queue.js';
+import { enqueueCommit, enqueueFromCheckout, listInbox, supersedeRewritten, SUPERSEDED_REASON } from '../lib/request-queue.js';
 import { buildRequest, eventDigest } from '../lib/request-record.js';
 import {
   claimRequest,
@@ -34,7 +34,7 @@ import { FAILED_RUN_REASONS } from '../lib/runner.js';
 import { REQUEST_FOLDERS } from '../lib/state-root.js';
 import { drain } from './queue-support.js';
 import { botWorld, FIXTURE_BOTS, writeBot } from './runner-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, tempDir, writeConfig } from './support.js';
 import type { RunOutcome } from '../lib/runner.js';
 
 afterEach(cleanupTemp);
@@ -446,6 +446,10 @@ describe('routeOutcome', () => {
     { reason: 'dispatch_receipt_write_failed', route: 'retry' },
     { reason: 'stalled', route: 'retry' },
     { reason: 'stopped-by-operator', route: 'quarantine' },
+    // A run ended for repeating one tool error would loop on it again.
+    { reason: 'stuck-repeating-error', route: 'quarantine' },
+    // A ceiling the bot chose ended it, and a second run would write the same output again.
+    { reason: 'output-capped', route: 'quarantine' },
     { reason: 'action-kind-invalid', route: 'retry' },
     { reason: 'needs-you-item-refused:item-unwritable', route: 'retry' },
     { reason: 'decision-marker-empty', route: 'quarantine' },
@@ -530,5 +534,70 @@ describe('routeOutcome', () => {
     named.delete(runRecordModule.AWAITING_DECISION);
     expect(named.size).toBeGreaterThan(15);
     expect([...named].filter((reason) => !FAILED_RUN_REASONS.includes(reason))).toEqual([]);
+  });
+});
+
+describe('a rewrite supersedes the waiting request of each replaced commit', () => {
+  const OLD = 'a'.repeat(40);
+  const NEW = 'b'.repeat(40);
+  const HOOK_BOT = ['---', 'id: on-commit', 'trigger: {kind: git-hook}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Review the commit.', ''].join('\n');
+
+  function hookWorld(gitHookTrigger = true) {
+    const world = botWorld();
+    writeConfig(world.checkoutRoot, { identity: 'acme/tool', gitHookTrigger });
+    writeBot(world, 'on-commit', HOOK_BOT);
+    const folders = queuePaths(world.stateRoot, 'acme/tool');
+    return { world, folders };
+  }
+
+  function requestIdFor(sha: string, world: ReturnType<typeof botWorld>): string {
+    const built = buildRequest({ kind: 'run', workflowId: 'on-commit', source: 'git-commit', eventId: sha, origin: `commit ${sha}`, target: { identity: 'acme/tool', path: world.checkoutRoot } });
+    if (!built.ok) throw new Error(built.reason);
+    return built.value.id;
+  }
+
+  it('quarantines the old request as superseded and leaves one live request, for the new SHA', () => {
+    const { world, folders } = hookWorld();
+    expect(enqueueCommit(world.checkoutRoot, OLD, world.env).ok).toBe(true);
+    expect(enqueueCommit(world.checkoutRoot, NEW, world.env).ok).toBe(true);
+    const result = supersedeRewritten(world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], world.env);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.value).toMatchObject([{ botId: 'on-commit', oldSha: OLD, newSha: NEW, requestId: requestIdFor(OLD, world), replacement: { ok: true, value: { status: 'duplicate' } } }]);
+    expect(listInbox(folders)).toEqual([`${requestIdFor(NEW, world)}.json`]);
+    expect(readQuarantineReasons(folders)).toMatchObject([{ requestId: requestIdFor(OLD, world), reason: SUPERSEDED_REASON, detail: `rewritten as ${NEW}` }]);
+  });
+
+  it('supersedes nothing when the same rewrite is replayed', () => {
+    const { world, folders } = hookWorld();
+    expect(enqueueCommit(world.checkoutRoot, OLD, world.env).ok).toBe(true);
+    expect(enqueueCommit(world.checkoutRoot, NEW, world.env).ok).toBe(true);
+    const first = supersedeRewritten(world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], world.env);
+    if (!first.ok) throw new Error(first.reason);
+    expect(first.value).toHaveLength(1);
+    const snapshot = () => REQUEST_FOLDERS.filter((folder) => folder !== 'tmp').map((folder) => [folder, readdirSync(folders[folder]).sort()]);
+    const before = snapshot();
+    expect(supersedeRewritten(world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], world.env)).toEqual({ ok: true, value: [] });
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('enqueues the new SHA itself when post-commit never queued it', () => {
+    const { world, folders } = hookWorld();
+    expect(enqueueCommit(world.checkoutRoot, OLD, world.env).ok).toBe(true);
+    const result = supersedeRewritten(world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], world.env);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.value[0]?.replacement).toMatchObject({ ok: true, value: { status: 'enqueued' } });
+    expect(listInbox(folders)).toEqual([`${requestIdFor(NEW, world)}.json`]);
+  });
+
+  it('leaves a claimed request alone and supersedes nothing for a repository that did not opt in', () => {
+    const { world, folders } = hookWorld();
+    expect(enqueueCommit(world.checkoutRoot, OLD, world.env).ok).toBe(true);
+    const name = `${requestIdFor(OLD, world)}.json`;
+    expect(claimRequest(folders, name).ok).toBe(true);
+    expect(supersedeRewritten(world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], world.env)).toEqual({ ok: true, value: [] });
+    expect(readdirSync(folders.claimed)).toContain(name);
+    expect(listInbox(folders)).toEqual([]);
+    const off = hookWorld(false);
+    expect(supersedeRewritten(off.world.checkoutRoot, [{ oldSha: OLD, newSha: NEW }], off.world.env)).toEqual({ ok: true, value: [] });
   });
 });

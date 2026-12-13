@@ -77,28 +77,66 @@ async function askForSpecFolder(
   return { answered: true, reason: `Spec gate: bound to ${candidate} for this session. Retry the same call.` };
 }
 
+// Pi has no question tool of its own; these come from the rpiv-ask-user-question
+// and pi-plan-build packages, and a session may answer through either.
+const QUESTION_TOOLS = new Set(["ask_user_question", "question"]);
+
+function sessionKeyFor(guard: GateGuard, ctx: GateContext): string {
+  // The session file stays stable across invocations of one conversation
+  // while the session id is fresh per process; every hook must key state
+  // identically or classify's answer never reaches enforce's lookup.
+  let sessionFile: string | undefined;
+  try {
+    sessionFile = ctx.sessionManager.getSessionFile();
+  } catch {
+    // A session-file lookup failure must not lose the check -- fall back to
+    // the raw session id (resolveSessionKey handles it).
+    sessionFile = undefined;
+  }
+  return guard.resolveSessionKey({
+    sessionId: ctx.sessionManager.getSessionId(),
+    sessionFile,
+  });
+}
+
 /** Asks the Gate-3 question at the first write/edit, or blocks a denied call. */
 export default function specGateEnforce(pi: ExtensionAPI): void {
+  // The model can also ask through a question tool. That answer comes back as a
+  // tool result the input hook never sees, so it is handed to the core here; the
+  // core binds only when the question asks about the spec folder.
+  pi.on("tool_result", async (event, ctx) => {
+    try {
+      const result = event as unknown as {
+        toolName?: string;
+        input?: unknown;
+        isError?: boolean;
+        details?: unknown;
+      };
+      if (typeof result.toolName !== "string" || !QUESTION_TOOLS.has(result.toolName) || result.isError === true) {
+        return undefined;
+      }
+      const answers = await import("../lib/spec-gate/question-tool-answers.mjs");
+      const pairs = answers.piQuestionAnswers(result.toolName, result.input, result.details);
+      if (pairs.length === 0) return undefined;
+      const guard = await import("../lib/spec-gate/spec-gate-core.mjs");
+      answers.bindQuestionToolAnswers(pairs, {
+        sessionID: sessionKeyFor(guard, ctx),
+        projectDir: ctx.cwd,
+        env: process.env,
+      });
+    } catch {
+      // Fail open: a missed binding leaves the gate as it was and the result untouched.
+      return undefined;
+    }
+    return undefined;
+  });
+
   pi.on("tool_call", async (event, ctx) => {
     try {
       if (event.toolName !== "bash" && event.toolName !== "write" && event.toolName !== "edit") return;
 
       const guard = await import("../lib/spec-gate/spec-gate-core.mjs");
-      // The session file stays stable across invocations of one conversation
-      // while the session id is fresh per process; both hooks must key state
-      // identically or classify's answer never reaches enforce's lookup.
-      let sessionFile: string | undefined;
-      try {
-        sessionFile = ctx.sessionManager.getSessionFile();
-      } catch {
-        // A session-file lookup failure must not lose the mutation check --
-        // fall back to the raw session id (resolveSessionKey handles it).
-        sessionFile = undefined;
-      }
-      const sessionID = guard.resolveSessionKey({
-        sessionId: ctx.sessionManager.getSessionId(),
-        sessionFile,
-      });
+      const sessionID = sessionKeyFor(guard, ctx);
       const result = guard.runEnforceGate({
         tool: event.toolName,
         filePath: projectFilePath(event.input),

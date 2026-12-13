@@ -50,7 +50,7 @@ The concern key is `session-lifecycle`. It matches the folder name. Its switch i
 
 When `transcript_path` is present, `processStopHook()` reads new transcript content from the saved offset. It collects state changes and writes them in one `updateState()` call. Context autosave runs only when this stop produced a summary and its state update succeeded.
 
-After `processStopHook()`, Claude's `main()` runs `autoRecordDecisions()`. When the transcript tail names exactly one spec folder that holds a `spec.md`, it writes the session's queued tool answers into that folder's `decision-record.md` at the end of the turn. Chat candidates wait for a save. The decision-capture nudge then reports whatever is still pending.
+After `processStopHook()`, Claude's `main()` runs `autoRecordDecisions()`. When the transcript tail names exactly one spec folder that holds a `spec.md`, and the spec gate bound the session to that folder, it writes the session's queued tool answers into that folder's `decision-record.md` at the end of the turn. Chat candidates wait for a save. The decision-capture nudge then reports whatever is still pending.
 
 Claude's `compact-inject.ts` handles `PreCompact`. Codex and Cursor use matching pre-compaction entries. Devin and Pi recover from their post-compaction events. DSH calls `runSessionPrime()` with `source: 'compact'` after a completed compaction. Vibe registers `compaction-post-tool.mjs` to check for new journal data after a tool call.
 

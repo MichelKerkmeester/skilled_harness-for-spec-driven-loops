@@ -17,16 +17,16 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { osActor } from '../lib/actor.js';
 import { readChannelConfig, writeChannelConfig } from '../lib/channel.js';
 import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
 import { readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
-import { forgetSecret, setSecret } from '../lib/secrets.js';
+import { forgetSecret, readSecretsIndex, setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
-import { setupFile } from '../lib/state-root.js';
+import { identityStatePaths, setupFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -852,7 +852,7 @@ describe('web push setup and link', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 8. MATRIX: THE TOKEN AND THE HOMESERVER
+// 10. MATRIX: THE TOKEN AND THE HOMESERVER
 // ───────────────────────────────────────────────────────────────────
 
 /** The access token the Matrix cases store, distinct so a leak into any printed line is found by a plain search. */
@@ -929,5 +929,85 @@ describe('matrix setup stores two values, probes the homeserver and installs its
     } finally {
       await server.close();
     }
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 11. EMAIL: THE VALUES ARE STORED, THE PROBE NAMES THE MISSING CLIENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('email setup stores its five values, makes a reference key and stops at the probe until a mail library is approved', () => {
+  /** The app password the email case stores, distinct so a leak into any printed line is found by a plain search. */
+  const EMAIL_APP_CREDENTIAL = 'test-clisetup-email-password-91af';
+
+  // The CLI names no secret store, and the vault finds a keychain program through this process's PATH. Each case
+  // here runs with a PATH that holds none, so any value the walk stores lands in the temp file store, never in a
+  // keychain of this host.
+  beforeEach(() => {
+    vi.stubEnv('PATH', [dirname(process.execPath), '/bin'].join(':'));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  /** Every stored name and its backend, so a case proves nothing went to a keychain. */
+  const backends = (world: TemporaryStateRoot): Record<string, string> => {
+    const index = readSecretsIndex(identityStatePaths(world.stateRoot, world.identity).secrets);
+    if (!index.ok) return {};
+    return Object.fromEntries(Object.entries(index.value.entries).map(([name, entry]) => [name, entry.backend]));
+  };
+
+  it('email: prints the plan with no tty and changes nothing', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+
+    const run = await channelRun(world, ['channel', 'setup', 'email']);
+
+    expect(run.code).toBe(4);
+    const printed = lines(run.stdout);
+    for (const name of ['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-smtp']) expect(printed).toContain(`  bots secret set ${name}`);
+    expect(printed).toContain('  bots schedule install listen:email');
+    expect(printed).toContain('  bots channel link email');
+    // The walk makes the reference key itself, so the plan asks the operator to type nothing for it, and a check names its step.
+    expect(printed.some((line) => line.includes('email-reference-key'))).toBe(false);
+    const checked = await channelRun(world, ['channel', 'setup', 'email', '--check']);
+    expect(lines(checked.stdout)).toContain('secret:email-reference-key missing');
+    expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+
+  it('email: checks the stored values with no network and names the missing mail client, never the password', async () => {
+    const world = temporaryStateRoot();
+    // The reference key is stored here too, in the file store: the CLI names no store, so a key the walk made would go to
+    // this host's keychain, which a test must never touch. The library suite proves the walk makes and stores it.
+    for (const [name, value] of [['email', EMAIL_APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:587'], ['email-reference-key', '3c'.repeat(32)]]) {
+      const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+      expect(stored.ok).toBe(true);
+    }
+
+    const run = await channelRun(world, ['channel', 'setup', 'email'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain('bots: email probe failed: email-client-missing: no mail library is approved for this runtime yet');
+    expect(run.stderr).toContain('bots: setup-step-failed: probe');
+    // The sheet's manual steps print first, the authserv-id among them.
+    expect(run.stdout).toContain("3. Find your mail server's authserv-id");
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(`${run.stdout}${run.stderr}`).not.toContain(EMAIL_APP_CREDENTIAL);
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.email).toEqual({ secret: 'email', enabled: true });
+    expect(Object.values(backends(world)).every((backend) => backend === 'file')).toBe(true);
+  }, 120_000);
+
+  it('email: a walk that must make the reference key stores it in the file store when no keychain program is reachable', async () => {
+    const world = temporaryStateRoot();
+    for (const [name, value] of [['email', EMAIL_APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:587']]) {
+      expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    }
+
+    const run = await channelRun(world, ['channel', 'setup', 'email'], { tty: true, readLine: () => 'no' });
+
+    // With no keychain on PATH the made key lands in the file store, so the walk reaches the probe like any host.
+    expect(run.stdout).toContain('bots: email probe failed: email-client-missing');
+    expect(backends(world)).toEqual({ email: 'file', 'email-address': 'file', 'email-authserv-id': 'file', 'email-imap': 'file', 'email-smtp': 'file', 'email-reference-key': 'file' });
   }, 120_000);
 });

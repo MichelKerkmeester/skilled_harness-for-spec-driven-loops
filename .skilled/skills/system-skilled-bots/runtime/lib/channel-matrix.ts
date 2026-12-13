@@ -47,7 +47,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join } from 'node:path';
 
 import { answerItem } from './answer.js';
-import { answerFromChat, parseReply } from './channel-approval.js';
+import { answerFromChat, notApproverReply, parseReply } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { LINK_CODE_TTL_MS, linkKey, MAX_PAIR_ATTEMPTS, mayStartFromChat, PAIR_LOCKOUT_SECS, pairChat, readLinks, resolveLink, spendPendingCode } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from './channel-queue.js';
@@ -1150,7 +1150,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
           // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now()) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset meant for another bot account in a shared room clears nothing here and is not answered.
         } else if (reset === 'reset') {

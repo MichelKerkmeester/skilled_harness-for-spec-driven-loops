@@ -11,7 +11,9 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/005-noaa-paper-and-blog-theory",
     "system-deep-loop/loop-architecture/002-graph-engineering/006-cross-study-integration",
     "system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode",
-    "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode"
+    "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode",
+    "system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build"
   ],
   "manual": {
     "depends_on": [],
@@ -193,7 +195,7 @@
     ],
     "causal_summary": "The system-deep-loop workflows are iteration-based loops with linear dispatch, externalized JSONL state, and convergence detection",
     "created_at": "2026-08-08T14:32:54.230Z",
-    "last_save_at": "2026-12-12T13:49:49.917Z",
+    "last_save_at": "2026-12-13T07:42:35.749Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +203,14 @@
       "research/research.md",
       "handover.md"
     ],
-    "source_fingerprint": "sha256:f7a6f7f8fb5aec7d59a1575950340e6e1818ffe759c804bb385e445052823615",
+    "source_fingerprint": "sha256:b2e79d8bc7337695afb0071a10ef4d0e095365601f528ebca8bd88392ebf798e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7185ff2b95e8a74bae779a9581d3ad7edecb1e0a04ba866cfed11fe3f89b98cb",
+      "spec.md": "bdf10c22e385f2ece5f3f8d9f42681a4bafb2a3096277f36adf908c06f0761ab",
       "research/research.md": "a2fce4de9122c9d23838d284d9db5f2a74f4f998b02531416800442b0e55f2fa",
       "handover.md": "495e56ddc7b0aba3ae149b3a79048aeaa48dcbaccfbf43737d33ac18ca6ebdc2"
     },
-    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode",
-    "last_active_at": "2026-12-12T13:49:49.917Z"
+    "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study",
+    "last_active_at": "2026-12-12T20:43:23.069Z"
   }
 }

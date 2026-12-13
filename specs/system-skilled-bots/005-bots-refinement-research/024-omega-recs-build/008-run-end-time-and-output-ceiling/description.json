@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/008-run-end-time-and-output-ceiling",
+  "description": "Phase 8: run-end-time-and-output-ceiling",
+  "keywords": [
+    "phase",
+    "run-end-time-and-output-ceiling"
+  ],
+  "lastUpdated": "2026-12-13T08:27:37.146Z",
+  "specId": "008",
+  "folderSlug": "run-end-time-and-output-ceiling",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "024-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

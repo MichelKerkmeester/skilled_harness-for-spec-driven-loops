@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/003-memory-proposal-sightings",
+  "description": "Phase 3: memory-proposal-sightings",
+  "keywords": [
+    "phase",
+    "memory-proposal-sightings"
+  ],
+  "lastUpdated": "2026-12-13T08:27:21.726Z",
+  "specId": "003",
+  "folderSlug": "memory-proposal-sightings",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "024-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -1,41 +1,53 @@
 ---
 title: "Verified record guard"
-description: "Requires the declared verification command and exit 0 before an item counts as verified."
+description: "Requires a meaningful declared verify and runner-observed exit, plus a failed baseline or reasoned skip for mutating items."
 trigger_phrases:
   - "Verified record guard"
   - "verified status requirement"
   - "verification command"
   - "exit 0 guard"
-version: 1.0.0.0
+version: 1.0.2.0
 ---
 
 # Verified record guard
 
 ## 1. OVERVIEW
 
-Requires the declared verification command and exit 0 before an item counts as verified.
+Requires a meaningful declared verify and runner-observed exit, plus a failed baseline or reasoned skip for mutating items.
 
-The guard ties closure to a command that actually ran. A row marked `verified` must carry the command the contract declared and the real exit status of that command. A claim, an unrun command or an incomplete check cannot satisfy it.
+The guard ties closure to a command that can fail and whose exit the runner observed. For mutating work, `next` runs the baseline before offering the item. If a baseline is missing, `record --run` captures it before the completion verify and rejects a pass when that baseline also passes.
 
 ---
 
 ## 2. HOW IT WORKS
 
-### Verified Status
+### Verified Status And Verify Commands
 
-The command requires `--verify-cmd` and `--exit 0` for a verified row. The supplied command must equal the item's declared verify or the new command of an earlier repaired row for that item and area. This second path exists so a repair can change the command and later verification can succeed against the new command.
+A verified row is written only by `record --run`. The runner reads the item's declared `verify` command, runs it from the project root under a 120-second timeout and appends `verified` only when that run exits 0. The row stores `verify.cmd`, the exit code in `verify.exit`, `verify.timed_out` and `verify.output_tail`, the last 2000 characters of combined output.
 
-A rotation repeat item adds a findings requirement. Its verified record must carry `--p0`, `--p1` and `--fixed`, because the rotation close reads those counts to decide between a clean round, a no-progress close and a capped close. Older rows with missing counts still read as zero and can make `status` report `done` while findings remain open, so the guard refuses new rows with missing counts.
+A caller-supplied exit code cannot satisfy the guard. `--status verified` is refused with `verified is recorded only by --run, which executes the item verify itself; rerun with record --packet <dir> --item <id> --run`. A nonzero exit, timeout or signal kill appends a `failed` row with `verify.exit` set to the observed code or `null`.
+
+`check` rejects an empty or whitespace-only verify with `loop.md item "<id>" has an empty verify value ""`. It rejects a command the runner recognizes as always true with `loop.md item "<id>" has an always-true verify command "<command>"`. `record --status repaired` rejects an empty `--new-cmd` with `repaired verify command must not be empty` and rejects an always-true command with `repaired verify command "<command>" is always true and could not fail`.
+
+### Baseline And Repair Rules
+
+Before `next` offers the first ready mutating unit, the runner executes its verify and appends a row with `kind: "baseline"`, `status: "baseline"` and a `verify` object containing `cmd`, `exit`, `timed_out` and `output_tail`. If the baseline exits 0 without timing out, a later verified record is refused with `verified is refused because the baseline already passed for <item>`. `record --run` captures a missing baseline before its completion run, so a passing baseline leaves the baseline row and no verified row.
+
+`loop.md` can opt an item out with `baseline: skip <id> because <reason>`. The id must name a loop item and the reason cannot be empty. A skipped item has no baseline row. For a new repaired record, `--new-cmd` must match the item's declared `verify`. A mismatch is refused with `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`. If a mismatched repaired row already exists after the latest rebind, `next`, `status` and `record` refuse with that message until the verify cell is edited and `rebind` pins the change. A repeat rotation item also requires `--p0`, `--p1` and `--fixed` on a verified record.
+
+### Failure Cap
+
+`failure cap: <n>` sets the maximum number of `failed` rows for one unit and defaults to 3. Rotation repeats count separately by item and area. When the count reaches the cap, `stop` becomes `no_progress` before the `blocked` check, with a reason such as `inspect failed 3 times, reaching the failure cap of 3`. The resulting stop refuses another record with `record is refused while the loop stop is no_progress (inspect failed 3 times, reaching the failure cap of 3)`. Repaired rows do not count toward the cap.
 
 ### Repaired And Failed Status
 
-A repaired row requires the old command, the reason and the new command. It records that the verification approach changed. It is not completion, and the workflow calls `next` again and records verified only after the current command exits 0.
+A repaired row requires the old command, the reason and the new command. The new command must match the declared `verify`, and becomes the command `--run` executes for that unit next. It is not completion.
 
-A failed row records the actual result when verification stays nonzero and no repair can be completed, or when a required output line is missing. The workflow records the exact exit code and adds a note that names the missing line. It never substitutes zero for a line the item failed to print.
+A failed row is written by the runner from its own run when that run exits nonzero, times out or is killed. The row keeps the observed exit and the output tail, and `status` reports `blocked` for that item. The workflow records `failed` without a run only when the defect is a missing output line such as a COUNTS line, and then it omits `--exit` rather than claiming a code nothing observed.
 
 ### Workflow Evidence
 
-The dispatch step runs the item's verify command, captures its real integer exit code and reads the resulting diff before the item closes. The workflow's status rules bind `verified` to exit 0, `failed` to a remaining nonzero result and `repaired` to a changed command. A record refusal stops the run as `BLOCKED` and leaves the item unfinished.
+The dispatch step runs the item's executor, reads the resulting diff, then records the item with `--run` so the runner observes the verification itself. A refusal writes no row, so the workflow reports Contract refused and stops as `BLOCKED`. A failed row is reported as Item failed with the exit and output tail the runner stored. Recovery is to fix what the verify checks and record the same item with `--run` again, which the runner accepts while that item's latest row is `failed` or `repaired` and the failure cap has not been reached.
 
 ---
 
@@ -45,16 +57,16 @@ The dispatch step runs the item's verify command, captures its real integer exit
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements the verified, repaired and failed record rules. |
-| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the verification requirement and the finding counts. |
-| `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines how the verify result becomes a status and a record command. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs` | Script | Implements verify validation, baseline capture, repair checks, observed exits and the per-unit failure cap. |
+| `.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` | Contract | Documents the run requirement, the observed exit and the finding counts. |
+| `.skilled/commands/deep/assets/deep-loop.yaml` | Workflow | Defines the record --run command and the Contract refused and Item failed displays. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers the verified guard, the repaired command path and the rotation findings requirement. |
-| `.skilled/skills/system-deep-loop/manual-testing-playbook/loop-mode/verified-record-guard.md` | Manual playbook | Checks refusal behavior and the unchanged state file. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers empty and always-true verify refusals, baseline pass and skip behavior, verify swaps, failure caps, caller-supplied exit refusal and unchanged state after a refusal. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Manual playbook | Checks refusal behavior and the unchanged state file. |
 
 ---
 

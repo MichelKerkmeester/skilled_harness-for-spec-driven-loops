@@ -463,8 +463,13 @@ fn draw_stacked_panel(
     let width = usize::from(text.width);
     if state.page_over_panel() {
         // The strip names `Esc` only where that key gives the list back, not while an open
-        // panel takes it.
-        let lines = bot_panel::strip_lines(state, look, width, state.page_expanded);
+        // card, a filter or another nearer step takes it.
+        let gives_list_back = crate::keys::resolve(
+            &crate::state::context_stack(state),
+            &crate::keys::Key::Esc,
+            &crate::state::cond(state),
+        ) == Some(crate::keys::Action::CollapsePage);
+        let lines = bot_panel::strip_lines(state, look, width, gives_list_back);
         crate::components::pane_frame::band(frame, text, &lines, look);
         frame.render_widget(Paragraph::new(lines), text);
         return;

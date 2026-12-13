@@ -125,6 +125,7 @@ Close the four gaps and prove the whole pipeline in a live, multi-turn conversat
 | 15 | 015-devin-database-reader/ | Make the Devin sweep read a session from Devin's message store when no transcript file exists, under the hook's own keys | Complete |
 | 16 | 016-stop-hook-auto-record/ | Make the Claude Stop hook record this session's queued tool answers itself when the transcript names exactly one packet, and keep the nudge otherwise | Complete |
 | 17 | 017-orphan-session-adopt/ | Let the operator adopt an ended session's answers into a named packet through `/speckit:save`, and make the matcher consume an answer by the source key a written record names | Complete |
+| 18 | 018-auto-record-bound-packet/ | Make the Claude Stop hook record queued answers only into the packet the spec gate bound the session to, and leave them for a save otherwise | Complete |
 
 ### Phase Transition Rules
 
@@ -155,6 +156,7 @@ Close the four gaps and prove the whole pipeline in a live, multi-turn conversat
 | 014-devin-vibe-lock-probe | 015-devin-database-reader | The Devin and Vibe sweeps prefer the caller's locked session | A real Devin session recovers a missed answer under the hook's key and adds nothing when the hook queued it |
 | 015-devin-database-reader | 016-stop-hook-auto-record | The Devin sweep reads Devin's message store | A Claude session bound to one packet ends with its answers in that packet's decision record and no nudge |
 | 016-stop-hook-auto-record | 017-orphan-session-adopt | The Claude Stop hook records a bound session's answers itself | An adopted ended session's answers land in the named packet and leave the orphan scan of the project that holds their queue |
+| 017-orphan-session-adopt | 018-auto-record-bound-packet | Ended sessions' answers can be adopted into a named packet | A session whose transcript ends in a packet it is not bound to leaves its answers queued, and a bound one still records them |
 <!-- /ANCHOR:phase-map -->
 
 ---

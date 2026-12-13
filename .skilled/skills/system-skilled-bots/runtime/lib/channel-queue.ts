@@ -50,6 +50,16 @@ export const BACKOFF_MS: readonly number[] = Object.freeze([0, 5000, 25000, 1200
 export const MAX_ATTEMPTS = 5;
 
 /**
+ * The longest wait a provider may ask for, in milliseconds. An asked wait above it ends the
+ * send as a dead letter rather than holding this entry, and the chat behind it, for that long.
+ *
+ * The value is an operator default, not a provider figure: one hour sits above the longest
+ * back-off row above and above every wait a transport takes on its own. An operator who knows
+ * their providers may change it, and a test pins the value so the change is deliberate.
+ */
+export const RETRY_AFTER_CEILING_MS = 3_600_000;
+
+/**
  * The button label cap lives with the channel contract, so the approval index
  * reads it without importing the queue. It is re-exported here for the callers
  * that already read it from the queue.
@@ -1521,6 +1531,10 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         };
         // A part that may have landed is unknown, unless the transport repeats it safely. Every other failure left the part unposted, so it waits for the next send.
         if (stoppedAt !== undefined) stoppedAt.state = error.sentBeforeError && !repeatable ? 'unknown' : 'queued';
+        const wait = (error as SendErrorWithWait).retryAfterMs;
+        const retryAfterMs = typeof wait === 'number' && Number.isFinite(wait) && wait >= 0 ? wait : 0;
+        // A wait past the ceiling is never honoured, so the send ends a dead letter the operator sees rather than parking this entry, and the chat behind it, for as long as the provider asked.
+        const tooLong = error.retryable && retryAfterMs > RETRY_AFTER_CEILING_MS;
         if (error.sentBeforeError && !repeatable) {
           // The part that failed may have landed, so a retry could post it twice. The parts before it stay on record as landed.
           advance(entry, 'unknown');
@@ -1535,9 +1549,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           write(entry);
           report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: error.message });
           break;
-        } else if ((error.retryable || repeatable) && entry.attempts < MAX_ATTEMPTS) {
-          const wait = (error as SendErrorWithWait).retryAfterMs;
-          const retryAfterMs = typeof wait === 'number' && Number.isFinite(wait) && wait >= 0 ? wait : 0;
+        } else if ((error.retryable || repeatable) && entry.attempts < MAX_ATTEMPTS && !tooLong) {
           advance(entry, 'queued');
           entry.nextAttemptAt = new Date(now.getTime() + Math.max(BACKOFF_MS[entry.attempts], retryAfterMs)).toISOString();
         } else if (entry.mayHaveLanded === true) {
@@ -1549,6 +1561,16 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           entry.nextAttemptAt = null;
           report.unknown.push(entry);
         } else {
+          // The stored error names the asked wait in whole seconds and keeps no raw value, so nothing the provider sent is written down.
+          if (tooLong) {
+            entry.error = {
+              kind: RETRY_AFTER_TOO_LONG_KIND,
+              message: `${error.kind}: ${error.message} (the provider asked to wait ${Math.ceil(retryAfterMs / 1000)} s, above the ${Math.round(RETRY_AFTER_CEILING_MS / 1000)} s ceiling)`,
+              unsupported: false,
+              retryable: false,
+              sentBeforeError: false,
+            };
+          }
           advance(entry, 'failed');
           entry.nextAttemptAt = null;
           report.failed += 1;
@@ -1833,6 +1855,9 @@ export const RECONCILE_NOT_SENT_KIND = 'reconcile-not-sent';
 
 /** The error kind of an entry whose uncertain part the provider holds, while the parts after it were never posted. */
 export const RECONCILE_INCOMPLETE_KIND = 'reconcile-incomplete';
+
+/** The error kind of a retryable send whose provider asked for a wait past the ceiling, so it ended a dead letter instead of waiting. */
+export const RETRY_AFTER_TOO_LONG_KIND = 'retry-after-too-long';
 
 /**
  * Whether one entry is a send that may not have arrived and waits for the

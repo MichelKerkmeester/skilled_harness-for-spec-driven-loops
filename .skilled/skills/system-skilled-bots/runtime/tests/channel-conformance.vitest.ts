@@ -39,7 +39,7 @@ import { cleanupTemp } from './support.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { CHANNEL_NAMES, REPLIES, RUN_RECEIPT_REPLY, THREAD_MODELS } from '../lib/channel.js';
 import { pairChat, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
-import { chatTarget, drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from '../lib/channel-queue.js';
+import { chatTarget, drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey, splitChatThread } from '../lib/channel-queue.js';
 import { deliverRecord } from '../lib/delivery.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
@@ -117,9 +117,9 @@ async function runCase(name: string): Promise<void> {
 describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
-    expect(cases).toHaveLength(60);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(35);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(25);
+    expect(cases).toHaveLength(65);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(38);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(27);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -165,6 +165,9 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('sms edit R1 R2', () => runCase('sms edit R1 R2'), 120_000);
   it('sms react R1 R2', () => runCase('sms react R1 R2'), 120_000);
   it('sms file R1 R2', () => runCase('sms file R1 R2'), 120_000);
+  it('email edit R1 R2', () => runCase('email edit R1 R2'), 120_000);
+  it('email react R1 R2', () => runCase('email react R1 R2'), 120_000);
+  it('email file R1 R2', () => runCase('email file R1 R2'), 120_000);
   it('matrix buttons R1 R2', () => runCase('matrix buttons R1 R2'), 120_000);
   it('matrix react R1 R2', () => runCase('matrix react R1 R2'), 120_000);
   it('matrix file R1 R2', () => runCase('matrix file R1 R2'), 120_000);
@@ -194,6 +197,8 @@ describe('declared operations return a receipt under one key', () => {
   it('webpush buttons R3 R4 R5', () => runCase('webpush buttons R3 R4 R5'), 120_000);
   it('imessage sendText R3 R4 R5', () => runCase('imessage sendText R3 R4 R5'), 120_000);
   it('sms sendText R3 R4 R5', () => runCase('sms sendText R3 R4 R5'), 120_000);
+  it('email sendText R3 R4 R5', () => runCase('email sendText R3 R4 R5'), 120_000);
+  it('email buttons R3 R4 R5', () => runCase('email buttons R3 R4 R5'), 120_000);
   it('matrix sendText R3 R4 R5', () => runCase('matrix sendText R3 R4 R5'), 120_000);
   it('matrix edit R3 R4 R5', () => runCase('matrix edit R3 R4 R5'), 120_000);
 });
@@ -211,6 +216,7 @@ const THREAD_DESIGN: Readonly<Record<ChannelName, ThreadModel>> = Object.freeze(
   webpush: 'none',
   imessage: 'none',
   sms: 'none',
+  email: 'none',
   matrix: 'none',
 });
 
@@ -231,6 +237,9 @@ describe('every adapter declares one thread model', () => {
     // A channel with no thread model posts every reply in the chat itself, so the thread is dropped.
     expect(chatTarget('discord', '1090000000000000001', '42')).toBe('discord:1090000000000000001');
     expect(chatTarget('signal', '+15550101', '42')).toBe('signal:+15550101');
+    // A mailbox local part may hold the thread mark, so an email address is never split at it.
+    expect(chatTarget('email', 'ops#oncall@example.com', '42')).toBe('email:ops#oncall@example.com');
+    expect(splitChatThread('email', 'ops#oncall@example.com')).toEqual({ chatId: 'ops#oncall@example.com', threadId: null });
   });
 });
 
@@ -383,7 +392,7 @@ describe('IO-02 every chat transport asks the roster gate before it queues a run
       expect(address, name).toBeGreaterThan(gate);
       expect(enqueue, name).toBeGreaterThan(gate);
       expect(source.split('enqueueFromCheckout(\n').length - 1, name).toBe(1);
-      expect(source.slice(gate, enqueue), name).toContain("replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });");
+      expect(source.slice(gate, enqueue), name).toContain("replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? notApproverReply(options.stateRoot, options.identity, actor, REPLIES.M24({ actor }), now()) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });");
     }
 
     const terminal = readFileSync(resolve(import.meta.dirname, '..', 'lib', 'channel-terminal.ts'), 'utf8');

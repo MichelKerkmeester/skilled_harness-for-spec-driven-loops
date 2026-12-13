@@ -22,6 +22,7 @@ import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, w
 import { createDiscordTransport } from '../lib/channel-discord.js';
 import { attachmentsFolder } from '../lib/channel-format.js';
 import { createIMessageTransport } from '../lib/channel-imessage.js';
+import { createEmailTransport } from '../lib/channel-email.js';
 import { createMatrixTransport } from '../lib/channel-matrix.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
@@ -51,6 +52,7 @@ import type {
   ChannelStatus,
 } from '../lib/channel.js';
 import type { IMessageSender } from '../lib/channel-imessage.js';
+import type { EmailMailClient, EmailOutbound } from '../lib/channel-email.js';
 import type { TelegramTransport } from '../lib/channel-telegram.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -299,6 +301,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
     imessage: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     sms: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    email: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
     matrix: Object.freeze({ sendText: true, buttons: false, edit: true, react: false, file: false }),
   });
 }
@@ -337,6 +340,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   webpush: 'skilled-conformance',
   imessage: '+15550103',
   sms: '+15550103',
+  email: 'ops@example.com',
   matrix: '!conform:conformance.test',
 });
 
@@ -373,6 +377,12 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['sms-account-sid', 'ACconformance000000000000000000001'],
   ['sms-from', '+15550104'],
   ['sms-webhook-url', 'https://sms.example.test/conformance'],
+  ['email', 'test-email-app-password-conformance-1'],
+  ['email-address', 'bots@example.net'],
+  ['email-authserv-id', 'mx.example.net'],
+  ['email-imap', '127.0.0.1:9'],
+  ['email-smtp', '127.0.0.1:9'],
+  ['email-reference-key', 'c0'.repeat(32)],
   ['matrix', 'test-matrix-token-conformance-1'],
   ['matrix-homeserver', UNREACHABLE_BASE],
 ] as const);
@@ -409,6 +419,18 @@ export function seedWebPushDevice(world: ConformanceWorld, actor = 'ada', endpoi
   return deviceId;
 }
 
+/** Link one address on the email channel, written straight to the links file the transport reads, because a mail goes only to a linked address. */
+export function seedEmailLink(world: ConformanceWorld, address: string = CONFORMANCE_CONVERSATION.email, actor = 'ada'): void {
+  let links: { schemaVersion: 1; links: Record<string, unknown>; codes: Record<string, unknown>; lockouts: Record<string, unknown> } = { schemaVersion: 1, links: {}, codes: {}, lockouts: {} };
+  try {
+    links = JSON.parse(readFileSync(linksFile(world.stateRoot, world.identity), 'utf8')) as typeof links;
+  } catch {
+    // No links file yet, so the address's link is the first.
+  }
+  links.links[linkKey('email', address)] = { channel: 'email', chatId: address, senderId: address, actor, linkedAt: new Date().toISOString() };
+  writeStateFile(linksFile(world.stateRoot, world.identity), links);
+}
+
 /** Link the conformance ntfy reply topic to one actor, written straight to the links file, because a button's token is bound to that actor. */
 export function seedNtfyReplyLink(world: ConformanceWorld, actor = 'ada'): void {
   const topic = 'skilled-reply-conformance';
@@ -433,7 +455,7 @@ export interface ConformanceWorld {
 /** Store every secret a transport reads, so a case that declares a channel and one that does not run in the same world. */
 export function storeConformanceSecrets(world: ConformanceWorld): void {
   for (const [name, value] of CONFORMANCE_SECRETS) {
-    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null });
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
     if (!stored.ok) throw new Error(`${name}: ${stored.reason}`);
   }
 }
@@ -462,6 +484,8 @@ export interface FakePlatform {
   readonly output: { write(text: string): boolean };
   /** What each later getUpdates call answers, one array per call, then an empty list. */
   readonly telegramUpdates: unknown[][];
+  /** The mail client the email transport submits through, standing where an SMTP server stands. */
+  readonly mail: EmailMailClient;
   /** What each later Matrix sync answers, one body per call, then a body with no rooms. */
   readonly matrixSyncs: unknown[];
   /** No transport puts the key on the wire, so the fake tags every message call made while one send runs with that send's key. */
@@ -652,10 +676,25 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
+  // A notice that carries a prompt reference in its subject is the email form of a buttons prompt.
+  const mail: EmailMailClient = {
+    connect: async () => {
+      throw new Error('the conformance suite opens no mailbox');
+    },
+    fetchSince: async () => [],
+    idle: async () => 'aborted',
+    send: async (message: EmailOutbound) => {
+      requests.push({ channel, url: 'smtp', body: message.text });
+      observe(/\[bots-[0-9a-f]{32}\]/.test(message.subject) ? 'buttons' : 'sendText', message.to);
+    },
+    close: async () => {},
+  };
+
   return {
     channel,
     observations,
     requests,
+    mail,
     fetch: fetchImpl,
     output: {
       write: (text: string): boolean => {
@@ -792,6 +831,9 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
       });
     case 'sms':
       return createSmsTransport({ ...shared, secretName: 'sms', fetch: platform.fetch, apiBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {} });
+    case 'email':
+      seedEmailLink(world);
+      return createEmailTransport({ ...shared, secretName: 'email', client: () => platform.mail, sleep: async () => {}, log: () => {} });
     case 'matrix':
       // The homeserver address is a stored value here too, so the dead port is in the conformance secrets.
       return createMatrixTransport({ ...shared, secretName: 'matrix', fetch: platform.fetch, sleep: async () => {}, log: () => {} });
@@ -823,6 +865,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   webpush: 'webpush-conformance-1',
   imessage: 'imessage-conformance-1',
   sms: 'SMconformance000000000000000000001',
+  email: '<conformance-1@example.net>',
   matrix: '$conformance1',
 });
 

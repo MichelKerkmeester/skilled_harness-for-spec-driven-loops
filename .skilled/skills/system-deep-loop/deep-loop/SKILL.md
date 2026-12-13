@@ -48,7 +48,7 @@ If the request does not establish a loop intent or owner, use its `UNKNOWN_FALLB
 
 1. Put the loop in the packet, phase child or goal that owns the work. Keep `goal.md`, `loop.md` and `loop-state.jsonl` together.
 2. Add one `Loop:` row to the `Decisions` table in `goal.md`. Declare `list`, `rotation` or `graph`, an explicit cap and a no-progress exit.
-3. Write `loop.md` with the contract's six columns: `id`, `after`, `executor`, `mutates`, `evidence bar` and `verify`.
+3. Write `loop.md` with the contract's six columns: `id`, `after`, `executor`, `mutates`, `evidence bar` and `verify`. The optional `protected:`, `baseline: skip <id> because <reason>` and `failure cap: <n>` lines add the integrity checks described in the contract. `check` refuses blank and always-true `verify` commands.
 4. Match the table to the declared shape. A rotation requires a repeat line, and a list or graph must not have one. Every shape may use `after` edges.
 5. Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet <dir>`. Continue only when it reports `ok: true`.
 
@@ -56,15 +56,25 @@ If the request does not establish a loop intent or owner, use its `UNKNOWN_FALLB
 
 After the check passes, run this cycle:
 
-1. Run `next --packet <dir>` and read the returned `round`, `ready` items and `stop` value.
-2. Continue only when `stop` is `continue`. Any other value leaves the cycle for the close.
+1. Run `next --packet <dir>` and read the returned `round`, `ready` items and `stop` value. Before offering a ready mutating item, the runner executes its `verify` against the untouched state and appends a row with `kind: "baseline"` and `status: "baseline"`.
+2. Continue only when `stop` is `continue`. On `blocked`, repair the failed item as step 5 describes, then return to step 1. Any other value leaves the cycle for the close.
 3. Dispatch the ready items to assistants. The script never spawns them. It returns at most one ready mutating item so only one writer changes the worktree at a time.
-4. Run each item's declared `verify` command and inspect the resulting evidence. Read the diff for changes before closing the item.
-5. Run `record` for each result. A `verified` record requires `--verify-cmd` and `--exit 0`. Record `failed` or `repaired` only when that is the actual result, and never treat either as verified closure.
+4. Record each result with `record --run` from the project root. The runner executes the item's declared `verify` under a 120-second timeout, then appends a `verified` row on exit zero or a `failed` row with the exit code it observed and a short output tail. A repaired row's `new_cmd` must match the declared `verify`. Read the diff for changes before moving on.
+5. Read the row the runner printed. Report it as `Item failed` when its status is `failed`, including a verify that hit the timeout. Repair a `blocked` item with `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`, then record the rerun. If the repair needs a different verify command, edit the `verify` cell in `loop.md` and run `rebind` first. A mismatch prints `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
 6. Return to step 1.
 7. At the close, run `status` once. It prints `stop`, `reason`, `open_items` and `findings`, and the orchestrator reports them as printed.
 
-`loop.cjs` does not run verification commands or dispatch assistants. The orchestrator owns both actions and records the command it actually ran. The runner appends state to `loop-state.jsonl` and refuses rows bound to another packet or worktree.
+`loop.cjs` never dispatches assistants. It runs the verification itself and refuses a record for work that is not ready, for a second mutating item while another writer is open, and at a `done`, `capped` or `no_progress` stop. It appends state to `loop-state.jsonl` and refuses rows bound to another packet or worktree.
+
+### Verification Integrity
+
+The `protected: <path>, <path>` line hashes each listed file under `contract.protected_sha256`. If an approved file changes, `next`, `record` and `status` print `protected file "<path>" changed since the loop was approved; run rebind to re-approve`.
+
+Before a mutating item runs, `next` captures its verify result as a baseline. If that verify exits zero on the untouched state, a later success is refused with `verified is refused because the baseline already passed for <unit>`. Use `baseline: skip <id> because <reason>` only when that item cannot be meaningfully checked before the change. The reason is required.
+
+The `failure cap: <n>` line defaults to `3` and counts `failed` rows per item, or per item and area for repeated work. `repaired` rows do not count. Once the cap is reached, `status` reports `stop: "no_progress"` before the `blocked` check. Further `record` calls print `record is refused while the loop stop is no_progress (<unit> failed <count> times, reaching the failure cap of <cap>)`.
+
+For every exact integrity refusal from `check`, `record`, `next` or `status`, see [the loop contract](./references/loop-contract.md#integrity-refusal-messages).
 
 ---
 
@@ -73,14 +83,14 @@ After the check passes, run this cycle:
 ### ✅ ALWAYS
 
 - Keep one mutating writer active per worktree. Do not dispatch another mutating item until the current item is verified and recorded.
-- Verify every item before recording it as `verified`. Include the actual verification command and its zero exit status.
+- Record every result through `record --run`, which runs the declared verify and stamps the exit it observed. Include no verification command or exit code of your own.
 - Keep the loop files under the packet, phase child or goal that owns the work.
 - Use `loop.cjs record` as the only writer for `loop-state.jsonl`.
 - Keep the packet path and worktree binding unchanged when resuming a loop.
 
 ### ❌ NEVER
 
-- Never mark an item verified based on a claim, an unrun command or an incomplete check.
+- Never mark an item verified from a claim, an unrun command or a self-reported exit code.
 - Never edit or append to `loop-state.jsonl` by hand.
 - Never run concurrent mutating dispatches against one worktree.
 - Never let the runner decide or perform assistant dispatch.
@@ -104,7 +114,7 @@ After the check passes, run this cycle:
 ## 6. SUCCESS CRITERIA
 
 - The loop is stored beside the goal that owns it and passes `check`.
-- No item is recorded as verified without a successful verification command.
+- No item is recorded as verified unless the runner observed a zero exit from its verify.
 - State entries remain bound to the same packet and worktree.
 - The final status and any unfinished work are reported accurately.
 

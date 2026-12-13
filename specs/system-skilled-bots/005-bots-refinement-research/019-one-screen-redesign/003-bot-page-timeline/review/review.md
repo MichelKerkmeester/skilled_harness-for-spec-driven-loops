@@ -54,3 +54,17 @@ Scope:
 Not checked: NFR-P01 timing.
 
 COUNTS p0=0 p1=1
+
+## Re-check after the UI fixes
+
+Range checked: `git diff worktrees/679-bots-claude-code-dark-match...HEAD` (618c5ce3bfe, 8261f784ec0, 12facef2960, 6dc30b1047d).
+
+| ID | Sev | Status at HEAD | Evidence |
+|----|-----|----------------|----------|
+| F1 | P1 | Fixed | `local_day` moved to `$C/src/state/timeline.rs:269-274` and reads `state.local_offset`. `page_lines` buckets by it (`$C/src/layout/chat.rs:512`) and `day_name` compares against `local_day(state, state.now)` (`$C/src/components/timeline_event.rs:126-128`). No other caller of `utc_day` draws a day. Tests: `chat::timeline::day_lines_follow_the_operators_own_day` (a fixed -8 h offset, entries on both sides of UTC midnight) and the unit test `timeline_event_names_the_operators_own_day`. With `page_lines` put back on `utc_day` in a copy of the crate, `day_lines_follow_the_operators_own_day` fails (1 failed). Not seen on screen: the capture fixtures are 17 days old, so no shot can show a midnight split. |
+| F5 | P2 | Fixed | 12facef2960 removed the `b` key and the picker. See the `005-remove-tabs-keymap` review. |
+| F2, F3, F4, F6 | P2 | Not fixed | Untouched by this range. |
+
+What I ran: `cargo test --locked --no-fail-fast` (1140 passed, 1 failed: the known `pty_smoke` paste flake, which passed alone), `cargo clippy --locked --all-targets -- -D warnings` (exit 0), and the mutation above in a copy under `$TMPDIR`.
+
+COUNTS p0=0 p1=0

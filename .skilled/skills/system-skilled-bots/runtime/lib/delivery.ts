@@ -102,6 +102,7 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   webpush: true,
   imessage: true,
   sms: true,
+  email: true,
   matrix: true,
 });
 

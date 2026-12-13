@@ -84,6 +84,10 @@ verbs:
                  queue one request per bot with a git-hook trigger, when
                  bots/config.json sets gitHookTrigger (the post-commit hook); --json prints
                  one document with a row per request
+  enqueue --git-rewrite <amend|rebase> [--json]
+                 read git's old and new commit pairs on stdin and supersede each
+                 waiting request of an old commit with one for its new commit
+                 (the post-rewrite hook); --json prints one document
   drain [--scheduled]
                  claim every queued request once, run it, and route the outcome;
                  --scheduled backs off after a setup fault (the drain job uses it)
@@ -107,7 +111,7 @@ verbs:
   schedule preview <id> [--json]
                  print a cron bot's next five fire times in the local zone; writes nothing;
                  --json prints them as one document
-  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--json]
+  answer <item-id> <text> [--as <name>] [--scope once|deny|always] [--expires <hours>] [--target <type>:<value>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure
                  notice; --as records who answered
@@ -115,10 +119,13 @@ verbs:
                  answer grants, once or deny, and a NO with no --scope records
                  deny; --scope always approves the item once and lets its bot
                  act on that kind of action without asking for --expires hours,
-                 1 to 24, which it needs; conversation is refused grant-scope-unsupported;
+                 1 to 24, which it needs; --target narrows that grant to one
+                 recipient:<email or @handle>, channel:#<name> or domain:<host>;
+                 conversation is refused grant-scope-unsupported;
                  --json prints what the answer recorded as one document
-  grants list [--json]
-                 list each live standing grant with its bot, kind and expiry
+  grants list [--history] [--json]
+                 list each live standing grant with its bot, kind, expiry and target;
+                 --history prints every grant issue, replace and revoke instead
   grants revoke <grant-id>
                  end one standing grant now, so its bot asks again; both grant
                  verbs are refused inside a bot run
@@ -158,7 +165,7 @@ verbs:
                  print a one-time code that a chat sends back to link itself to
                  you, or with --as to a roster member, which needs a tty unless
                  it is you; the channel is telegram, slack, signal, whatsapp, discord,
-                 sms or matrix and --secret names the vault secret it reads, the channel name by default
+                 sms, email or matrix and --secret names the vault secret it reads, the channel name by default
   channel unlink <channel>
                  switch a channel off and remove its linked chats
   channel roster add <name> [--role owner|member]
@@ -186,7 +193,7 @@ verbs:
                  have landed, and never resends a message that may have landed
   channel listen <channel>
                  run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,
-                 teams, webpush, imessage, sms, matrix or terminal
+                 teams, webpush, imessage, sms, email, matrix or terminal
   setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]
                  [--tunnel quick|named|own] [--hostname <host>]
                  take a channel from nothing to a linked chat: store its secrets, start its jobs
@@ -704,6 +711,12 @@ $ bots grants list
 --- stdout
 bots: no live grants
 A grant appears here once you answer a question with --scope always --expires <hours>.
+--- stderr
+--- exit 0
+
+$ bots grants list --history
+--- stdout
+bots: no grant history
 --- stderr
 --- exit 0
 

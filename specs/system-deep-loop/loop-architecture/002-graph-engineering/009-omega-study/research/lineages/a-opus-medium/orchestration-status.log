@@ -1,0 +1,1 @@
+{"event":"completed","label":"single","terminal":true,"reason":"maxIterationsReached","at":"2026-12-12T19:33:51Z","duration_ms":854347,"loop_type":"research","sessionId":"fanout-a-opus-medium-1797103135644-s63syc","generation":1,"gauges":{"iterations":10,"elapsed_ms":854347,"score":0.1},"state_hash":"sha256:53b6d2c5927c4a475eba3eb76833ae71b8e44e5f9381c50d7011e33169bfddc3"}

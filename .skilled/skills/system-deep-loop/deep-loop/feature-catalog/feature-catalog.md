@@ -7,7 +7,7 @@ trigger_phrases:
   - "bounded verified loop"
   - "loop contract and runner"
 last_updated: "2026-12-12"
-version: 1.0.0.0
+version: 1.0.2.0
 ---
 
 # deep-loop: Feature Catalog
@@ -25,7 +25,7 @@ Use this catalog as the canonical inventory for the live `deep-loop` feature sur
 | Command surface | The `/deep:loop` entry point, its execution modes and its visible setup and result lines | [loop.md command router](../../../../commands/deep/loop.md), [deep-loop workflow](../../../../commands/deep/assets/deep-loop.yaml), [presentation contract](../../../../commands/deep/assets/deep-loop-presentation.txt) |
 | Loop contract | The goal decision, work table and shape rules that define a loop before work starts | [loop contract](./../references/loop-contract.md), [loop runner](./../scripts/loop.cjs) |
 | Runner commands | The five subcommands that check, select, record, report and re-approve loop work | [loop runner](./../scripts/loop.cjs), [runner tests](./../scripts/tests/loop.test.cjs) |
-| Safety guards | The dispatch, verification and state rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
+| Safety guards | The dispatch, verification, protected-file and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
 | Routing | Advisor and hub routing that reaches the loop mode through the single deep-loop identity | [hub skill](../../SKILL.md), [mode registry](../../mode-registry.json), [hub router](../../hub-router.json) |
 
 ---
@@ -42,7 +42,7 @@ Routes a bounded loop request from /deep:loop into the packet that owns the work
 
 #### How It Works
 
-The command binds the situation through a mandatory input gate, resolves the owning spec folder and keeps `goal.md`, `loop.md` and `loop-state.jsonl` in that packet. It loads the mode skill, the packet router and the loop contract before it runs the workflow, and it never uses the runner as an executor.
+The command binds the situation through a mandatory input gate, resolves the owning spec folder and keeps `goal.md`, `loop.md` and `loop-state.jsonl` in that packet. A recorded loop whose state still matches its contract resumes at `next` instead of being drafted again. The command loads the mode skill, the packet router and the loop contract before it runs the workflow, and it never uses the runner as an executor.
 
 #### Source Files
 
@@ -58,7 +58,7 @@ Runs the loop setup and dispatch as an autonomous or approval-gated execution.
 
 #### How It Works
 
-`:auto` resolves setup without a prompt, fails fast when a required field is missing and proceeds to the first round after the contract check passes. `:confirm` or no suffix shows the consolidated setup prompt, and the approval gate displays the drafted Loop row and the complete table before round one.
+`:auto` resolves setup without a prompt, fails fast when a required field is missing and proceeds to the first round after the contract check passes and the approved contract is pinned. `:confirm` or no suffix shows the consolidated setup prompt, and the approval gate displays the drafted Loop row and the complete table before round one. Both modes pin the approved contract with `rebind` before that first round, and a packet whose recorded loop still matches its contract resumes at `next`.
 
 #### Source Files
 
@@ -74,7 +74,7 @@ Defines the setup prompt, approval display and result lines an operator sees.
 
 #### How It Works
 
-The presentation contract owns the consolidated setup questions, the round line, the success and stopped-with-findings displays, the failure display and the next-step suggestions. The workflow reports the values the runner printed and never derives or rounds them.
+The presentation contract owns the consolidated setup questions, the round line, the success and stopped-with-findings displays, the Contract refused and Item failed displays, the examples and the next-step suggestions. The Item failed display prints the exit code and output tail the runner observed. The workflow reports the values the runner printed and never derives or rounds them.
 
 #### Source Files
 
@@ -142,11 +142,11 @@ These entries cover the five `loop.cjs` subcommands. Every subcommand validates 
 
 #### Description
 
-Validates goal.md and loop.md before any work starts.
+Validates goal.md, loop.md, verify commands and protected file declarations before work starts.
 
 #### How It Works
 
-`check` parses the goal decision and the loop table, applies the shape rules and prints one JSON line. A valid packet prints `ok: true` with the shape, cap, items and repeat block. A contract failure prints `ok: false` with an errors array and exits 1, while a usage error exits 2.
+`check` parses the goal decision and loop table, applies the shape rules, checks every verify command and validates each optional `protected` file. A valid packet prints `ok: true` with `shape`, `cap`, `items` and `repeat`, plus `protectedFiles`, `baselineSkips` or `failureCap` when those values are present. A contract failure prints `ok: false` with an `errors` array and exits 1. A usage error exits 2.
 
 #### Source Files
 
@@ -174,11 +174,11 @@ See [`runner-commands/next-command.md`](runner-commands/next-command.md) for ful
 
 #### Description
 
-Appends one verified, failed or repaired outcome to the loop state log.
+Records loop outcomes after checking verify, baseline, repair and stop guards.
 
 #### How It Works
 
-`record` supplies the timestamp and round, validates the item and area binding, then appends one JSON line to `loop-state.jsonl` and prints that row. A verified row needs the declared verify command and exit 0. A repaired row needs the old command, the reason and the new command. A refusal exits 1 without changing the state file.
+`record` validates the item, area and guards, then appends one JSON line to `loop-state.jsonl`. `record --run` executes the item's declared verify from the project root under a 120-second timeout and stores the observed exit and output tail. A mutating item needs a baseline that failed before it can become verified, unless `loop.md` gives that item a reasoned `baseline: skip` line. A repaired `--new-cmd` must match the item's `verify` cell. Reaching the per-item failure cap sets `stop` to `no_progress` and refuses further records.
 
 #### Source Files
 
@@ -190,11 +190,11 @@ See [`runner-commands/record-command.md`](runner-commands/record-command.md) for
 
 #### Description
 
-Reports loop progress, open items, findings and the current stop.
+Reports loop progress, open items, findings and stop reasons, including failure caps.
 
 #### How It Works
 
-`status` prints the shape, cap, round, item counts, open items, findings, stop and reason. For a rotation the round is completed rounds plus one, and findings come from the last completed round. The stop is chosen in a fixed order from blocked, done, no_progress, capped and continue.
+`status` prints `shape`, `cap`, `round`, item counts, `open_items`, `findings`, `stop` and `reason`. A configured failure cap counts `failed` rows per item, or per item and area for a repeat unit. When the count reaches the cap, `stop` is `no_progress` before the `blocked` and completion checks, and `reason` names the unit and count. Rotation findings still come from the last completed round. List and graph findings sum counts from each item's latest row.
 
 #### Source Files
 
@@ -222,11 +222,11 @@ See [`runner-commands/rebind-command.md`](runner-commands/rebind-command.md) for
 
 #### Description
 
-Resolves the loop stop as continue, done, blocked, no_progress or capped.
+Resolves loop stops from failure caps, failed items, completion and rotation progress.
 
 #### How It Works
 
-The stop order checks a failed latest row first, then clean completion, then a completed rotation that fixed nothing while findings remain, then the cap, and otherwise continues. Only `continue` allows dispatch. A close with `no_progress` or `capped` and open P0 or P1 findings takes the goal row's no-progress exit and reports the findings as follow-ups.
+The runner first checks whether an item has reached the `failure cap`, which defaults to 3 and counts `failed` rows only. A capped item sets `stop` to `no_progress` and names the item and count in `reason`. This check runs before `blocked`, so the cap closes recovery for that item. If no item reached the cap, a latest failed row sets `blocked`. Rotation completion, rotation no-progress and the rotation cap follow, then list or graph completion, with `continue` for remaining work. Only `continue` allows dispatch. A `done`, `capped` or `no_progress` stop refuses every record. A close with `no_progress` or `capped` and open P0 or P1 findings takes the goal row's no-progress exit and reports the findings as follow-ups.
 
 #### Source Files
 
@@ -236,7 +236,7 @@ See [`runner-commands/stop-values.md`](runner-commands/stop-values.md) for full 
 
 ## 5. SAFETY GUARDS
 
-These entries cover the rules that keep one writer active, keep verified closure tied to a real command and keep state bound to one packet and one checkout.
+These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, pin protected files into the approved contract, limit repeated failures and bind state to one packet and checkout.
 
 ### Single-writer rule
 
@@ -246,7 +246,7 @@ Keeps one mutating writer active per worktree during dispatch.
 
 #### How It Works
 
-The runner returns at most one ready item that mutates files. The orchestrator dispatches that item, runs its verify command, reads the diff and records the result before it dispatches another mutating item. Read-only ready items may run together, and the runner never dispatches an executor itself.
+The runner returns at most one ready item that mutates files, and it refuses a record for a mutating unit while another ready mutating unit is still open. The orchestrator dispatches that item and records it with `record --run`, which runs the verify and stores the observed exit, then reads the diff before it dispatches another mutating item. Read-only ready items may run together, and the runner never dispatches an executor itself.
 
 #### Source Files
 
@@ -258,15 +258,31 @@ See [`safety-guards/single-writer-rule.md`](safety-guards/single-writer-rule.md)
 
 #### Description
 
-Requires the declared verification command and exit 0 before an item counts as verified.
+Requires a meaningful declared verify and runner-observed exit, plus a failed baseline or reasoned skip for mutating items.
 
 #### How It Works
 
-A verified record must carry a verify command that equals the item's declared command or the new command of an earlier repaired row, plus exit 0. A repaired row records a changed command and is not completion. A rotation repeat item also needs the P0, P1 and fixed counts before a verified record is accepted.
+A verified row is written only by `record --run`, which runs the item's declared verify from the project root under a 120-second timeout. The command must be non-empty and cannot be one the runner recognizes as always true. For a mutating item, `next` runs the verify before the first writer is offered. If a baseline is missing, `record --run` captures it before the completion verify and rejects a pass when that baseline also passed. A repaired row cannot replace the declared verify. The failure cap also closes a unit after its allowed failed rows. A rotation repeat item still needs `--p0`, `--p1` and `--fixed` before a verified row is accepted.
 
 #### Source Files
 
 See [`safety-guards/verified-record-guard.md`](safety-guards/verified-record-guard.md) for full implementation and validation file listings.
+
+---
+
+### Protected files guard
+
+#### Description
+
+Hashes declared project files into the approved contract and refuses stateful runner commands after changes.
+
+#### How It Works
+
+An optional `protected: <path>, <path>` line lists files relative to the project root. `check` requires each path to name a readable file. The approved contract stores one SHA-256 digest per path in `contract.protected_sha256`. If a protected file changes, stateful runner commands refuse with `protected file "<path>" changed since the loop was approved; run rebind to re-approve`. A `rebind` row pins the new digest after the operator approves the change.
+
+#### Source Files
+
+See [`safety-guards/protected-files.md`](safety-guards/protected-files.md) for full implementation and validation file listings.
 
 ---
 
@@ -278,7 +294,7 @@ Binds every state row to one packet and one worktree and refuses unsafe state fi
 
 #### How It Works
 
-Every row carries `packet_path` relative to the Git top level and `worktree` as that absolute top level. A non-Git packet uses the real directory with symlinks resolved. The runner refuses a symlinked or non-regular state file, invalid JSON, a row bound to another packet or worktree, and a contract that changed since approval. Each refusal exits 1 and leaves the state file unchanged.
+Every row carries `packet_path` relative to the Git top level and `worktree` as that absolute top level. A non-Git packet uses the real directory with symlinks resolved. The workflow pins the approved contract with a `rebind` row after approval or an `:auto` check, before the first record, so an edit made in between is refused. The runner refuses a symlinked or non-regular state file, invalid JSON, a row bound to another packet or worktree, and a contract that changed since approval. Each refusal exits 1 and leaves the state file unchanged.
 
 #### Source Files
 

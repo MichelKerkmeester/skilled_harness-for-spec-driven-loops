@@ -2,7 +2,7 @@
 // MODULE: Chat
 // ───────────────────────────────────────────────────────────────────
 
-//! The chat's data and the questions the screen asks about it: picker rows, searches, held asks and notices.
+//! The chat's data and the questions the screen asks about it: searches, held asks and notices.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -131,10 +131,6 @@ pub struct ChatView {
     /// key draws only where this names the conversation on screen, so `Enter` never sends a line
     /// into a conversation whose draft never held it.
     pub notice_target: Option<(BotId, Option<String>)>,
-    /// The highlighted bot, by id, absent when no bot is listed.
-    pub picker_selected: Option<BotId>,
-    /// The highlighted conversation row, absent while a bot row is highlighted.
-    pub picker_conversation: Option<String>,
     /// The conversations of the bot named in `conversations_for`, newest first, from its last good list read.
     pub conversations: Vec<ConversationSummary>,
     /// The bot the conversation list belongs to, absent before the first good list read.
@@ -151,7 +147,7 @@ pub struct ChatView {
     pub highlight_off: bool,
 }
 
-/// Where the chat pane is: the main context, or one of the chat context's two modes.
+/// Where the chat pane is: the main context, or typing in the message box.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ChatMode {
     /// The main context, with the transcript in view and no text entry.
@@ -159,18 +155,6 @@ pub enum ChatMode {
     Main,
     /// Every printable key is text for the draft.
     Typing,
-    /// The bot picker is open.
-    Picking,
-}
-
-/// One row of the bot picker: a bot's own conversation, or one named conversation of the bot whose
-/// row it follows.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum PickerRow {
-    /// A bot's own conversation, the row the picker chooses the bot on.
-    Bot(BotId),
-    /// One named conversation of the bot whose row sits above it.
-    Conversation(BotId, String),
 }
 
 /// The reverse history search: the text typed, how many older matches it has stepped past, and
@@ -260,7 +244,7 @@ pub fn print_text(state: &State) -> Option<String> {
     Some(text)
 }
 
-/// The bots the picker lists: the bots the checkout defines when the last status read names them,
+/// The bots the screen can talk to: the bots the checkout defines when the last status read names them,
 /// else every bot row of that read, sorted and without repeats.
 pub fn chat_bots(state: &State) -> Vec<BotId> {
     if let Some(scope) = &state.status.rows.checkout {
@@ -285,43 +269,6 @@ pub fn chat_bots(state: &State) -> Vec<BotId> {
     bots.sort();
     bots.dedup();
     bots
-}
-
-/// The picker's rows: every listed bot in order, each followed by the named conversations of the
-/// bot whose list the last good read carried.
-///
-/// The conversations sit under the bot they belong to, so Enter on a bot row still chooses that
-/// bot while Enter on a conversation row chooses one of its named conversations.
-pub fn picker_rows(state: &State) -> Vec<PickerRow> {
-    let conversations_for = state.chat_view.conversations_for.as_ref();
-    let mut rows: Vec<PickerRow> = Vec::new();
-    for bot in chat_bots(state) {
-        rows.push(PickerRow::Bot(bot.clone()));
-        if conversations_for != Some(&bot) {
-            continue;
-        }
-        for summary in &state.chat_view.conversations {
-            // The bot's own conversation is the row above, so only the named ones are listed here.
-            if summary.conversation_id == bot.0 {
-                continue;
-            }
-            rows.push(PickerRow::Conversation(
-                bot.clone(),
-                summary.conversation_id.clone(),
-            ));
-        }
-    }
-    rows
-}
-
-/// The picker's highlighted row: the named conversation when one is highlighted over its bot,
-/// else the bot's own row, absent when no bot is listed.
-pub fn picker_highlighted_row(state: &State) -> Option<PickerRow> {
-    let selected = state.chat_view.picker_selected.clone()?;
-    match &state.chat_view.picker_conversation {
-        Some(conversation) => Some(PickerRow::Conversation(selected, conversation.clone())),
-        None => Some(PickerRow::Bot(selected)),
-    }
 }
 
 /// The history lines holding the search text, newest first, each once. An empty search text holds
@@ -463,7 +410,7 @@ pub fn refusal_words(reason: &str, detail: &str) -> (String, Option<&'static str
     match reason {
         "bot-unknown" if !detail.is_empty() => (
             format!("{detail} is not a bot in this repository."),
-            Some("Press b to choose another bot, or run /bots:create."),
+            Some("Pick another bot in the bots list, or run /bots:create."),
         ),
         _ if detail.is_empty() => (reason.to_string(), None),
         _ => (format!("{reason}: {detail}"), None),
