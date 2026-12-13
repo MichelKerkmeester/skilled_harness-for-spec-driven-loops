@@ -8,12 +8,13 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks"
-    last_updated_at: "2026-12-13T07:15:03Z"
+    last_updated_at: "2026-12-13T08:02:27Z"
     last_updated_by: "generate-context"
-    recent_action: "Captured the real watch entry from a live Stop payload; merged matcher is wrong"
-    next_safe_action: "Verify a monitor-shape matcher against the captured payload, then retest live"
+    recent_action: "Docs corrected to the monitor watch shape and matcher checks pinned"
+    next_safe_action: "Verify a live hop past a running watch, then tick T009"
     packet_purpose: "Purpose: The Stop arm skips artifact subscription tasks, still waits for every other background task, and names the task types in its deferral notice and log line."
-    blockers: []
+    blockers:
+      - "Live hop past a running watch not yet observed"
     key_files:
       - ".skilled/hooks/session-handover/claude/handover-stop-arm.mjs"
       - ".skilled/hooks/session-handover/tests/claude-adapters.test.cjs"
@@ -23,12 +24,12 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "4b281574-38bc-4b4b-92d5-5281c052dbd1"
+      sessionId: "7a32176a-243e-41ac-b7e8-e244e9623e16"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-13T07:15:03Z"
+      savedAt: "2026-12-13T08:02:27Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 70
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -61,14 +62,14 @@ A Claude session that published an artifact page can hand over again. Its Stop u
 
 ### Stop the Claude handover Stop hook from waiting on artifact comment watches
 
-Your session no longer parks with `Session handover is waiting on 1 background task` because of a page you published. The Stop arm skips the three artifact subscription types Claude reports, a comment watch, a room and a data watch, and still waits for every other background task. When it does wait, the notice and the `deferred-background-tasks` log line name the task types, such as `(shell)`, so you can see what holds the hop. A hop that goes ahead past watches logs one `subscription-tasks` line, because those watches end with the session.
+Your session no longer parks with `Session handover is waiting on 1 background task` because of a page you published. The Stop arm skips the comment watch Claude starts on every published page. The Stop payload reports it as a `monitor` with no command, server or tool, whose description starts with `live updates for artifact `. Every other background task still holds the hop, including a Monitor the session started itself, because that one carries its command or MCP tool. When the Stop arm does wait, the notice and the `deferred-background-tasks` log line name the task types, such as `(shell)`, so you can see what holds the hop. A hop that goes ahead past watches logs one `subscription-tasks` line, because those watches end with the session.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `.skilled/hooks/session-handover/claude/handover-stop-arm.mjs` | Modified | Skip artifact subscription tasks, name task types in the notice and log, log subscriptions after arming |
-| `.skilled/hooks/session-handover/tests/claude-adapters.test.cjs` | Modified | Three new Stop-arm tests and an `unknown` label assertion |
+| `.skilled/hooks/session-handover/claude/handover-stop-arm.mjs` | Modified | Skip the artifact watch, name task types in the notice and log, log the watches after arming |
+| `.skilled/hooks/session-handover/tests/claude-adapters.test.cjs` | Modified | Five new Stop-arm tests, the watch cases built on the captured entry, and an `unknown` label assertion |
 | `.skilled/hooks/session-handover/handoff-protocol.md` | Modified | State the subscription rule and the typed notice |
 | `.skilled/hooks/session-handover/troubleshooting.md` | Modified | Add the waiting-on-background-tasks entry |
 <!-- /ANCHOR:what-built -->
@@ -79,7 +80,7 @@ Your session no longer parks with `Session handover is waiting on 1 background t
 ## How It Was Delivered
 <!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-The stall was traced first. `relaunch.log` showed every hand-over of the affected session deferred with `tasks=1` from its first prepare after it published a page, and a second session with three watches deferred with `tasks=3`. A nested `claude -p` session with a Stop capture hook gave the real payload shape for a background shell. The comment watch could not be created there, because print mode does not load the artifacts connector, so its type came from the session's own task notifications and the Claude binary. The tests were written next and failed on the old hook, then the fix made them pass. Two fresh reviewer rounds followed: the first raised five minor points, all fixed, and the second found none.
+The stall was traced first. `relaunch.log` showed every hand-over of the affected session deferred with `tasks=1` from its first prepare after it published a page, and a second session with three watches deferred with `tasks=3`. A nested `claude -p` session with a Stop capture hook gave the real payload shape for a background shell. The comment watch could not be created there, because print mode does not load the artifacts connector, so the first fix took its type from the session's task notifications, `artifact-auto-react`. Two fresh reviewer rounds passed that fix, and it merged. The first live hop after the merge still deferred, now logging `types=monitor`. A temporary local Stop hook then captured the live session's own payload, which lists the watch as a `monitor` with no command, server or tool and the description `live updates for artifact <url> (auto-armed on publish)`. The matcher and its tests were rebuilt on that entry. On the hook before that rebuild, 2 of 23 Stop-arm tests fail, and on the rebuilt hook all pass.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -90,7 +91,8 @@ The stall was traced first. `relaunch.log` showed every hand-over of the affecte
 
 | Decision | Why |
 |----------|-----|
-| Match the three artifact types exactly | A prefix or keyword match could skip a future task that runs work, and a hop must never kill live work |
+| Match the watch by its captured shape: a `monitor`, no command, server or tool, and the `live updates for artifact ` prefix | The type alone is `monitor`, which a Monitor the session starts also carries. That one runs work and names its command or tool, and a hop must never kill live work |
+| Rebuild the tests on a captured live entry, not on a name from the task notifications | The first fix trusted the notification name and missed the payload's real shape |
 | Treat an entry with no usable type as running work | Skipping an unknown entry could end live work, while waiting on it only delays the hop |
 | Name the task types in the notice and log | The stall took a day to trace because the log carried only a count |
 | Keep only plain label characters, at most 64 | The label comes from the payload and reaches the terminal notice and the log |
@@ -104,13 +106,15 @@ The stall was traced first. `relaunch.log` showed every hand-over of the affecte
 
 | Check | Result |
 |-------|--------|
-| Stop-arm tests on the old hook | FAIL, 4 of 22: the watch-only test prints `waiting on 1 background task;` and the watch-beside-shell test `waiting on 2 background tasks;` |
-| Stop-arm tests on the new hook | PASS, 22 of 22 |
-| `node --check claude/handover-stop-arm.mjs` | PASS |
-| Review rounds | Round 1: five P2, all fixed. Round 2: no findings |
-| `node --test tests/claude-adapters.test.cjs` | PASS, 76 of 76 (baseline 73 of 73) |
-| `node --test .skilled/hooks/session-handover/tests/*.test.cjs` | 1092 of 1093 pass. Baseline on main: 1088 of 1090. The one failure is a killer takeover timing test the change does not touch |
-| Killer and core test files alone | main fails 2 of 238 and the worktree 1 of 238. The failing test changes between runs among three killer and lock timing tests, so they fail before this change too |
+| Stop-arm tests on the hook before the matcher rebuild | FAIL, 2 of 23: `arms past an artifact comment watch` and `still defers running work beside an artifact watch` |
+| Stop-arm tests on the rebuilt hook | PASS, 24 of 24 |
+| Each matcher check removed alone (type, command, server, tool, description) | FAIL, one Stop-arm test each |
+| Captured live watch entry through `isArtifactWatch` | Skipped, while the captured shell entry beside it still counts |
+| `node --test tests/claude-adapters.test.cjs` | PASS, 78 of 78 |
+| `node --test .skilled/hooks/session-handover/tests/*.test.cjs` | 1094 of 1095. The one failure is the killer timing test `leaves a takeover directory a contender replaced`, which passes alone twice. The failing test varies between runs among the killer timing tests, and this change touches no killer code |
+| Review rounds, first fix | Round 1: five P2, all fixed. Round 2: no findings |
+| Review rounds, corrected matcher | Round 1: one P2. Round 2: two P2. All three closed by tests |
+| Live hand-over past a running watch | Pending: the hop at 2026-12-13T07:39:01Z went ahead with its watch already stopped, so it does not count |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -119,7 +123,7 @@ The stall was traced first. `relaunch.log` showed every hand-over of the affecte
 ## Known Limitations
 <!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **The match depends on Claude's raw type names.** Claude has no friendly label for these tasks today. If a release adds one, the hop defers again, and the notice and log line name the new label to add.
+1. **The match depends on Claude's exact wording.** If a release rewords the watch's description or gives it a command field, the hop defers again. The log then shows `types=monitor` with no `subscription-tasks` line, and a fresh Stop capture gives the new shape.
 2. **The watches end with the hop.** Comments on a page published in the old session no longer wake the new one, and whether the new session can watch it again is untested.
 <!-- /ANCHOR:limitations -->
 

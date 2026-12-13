@@ -56,7 +56,7 @@ This is **Phase 58** of the session hand-over loop specification.
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-A Claude session that publishes an artifact page gets a comment watch on that page, and Claude lists the watch among the session's background tasks as `artifact-auto-react`. The Stop arm defers the hop while any background task runs, the watch never finishes and unwatching it returned HTTP 403, so every hand-over in such a session was deferred and then withdrawn by the operator's next prompt.
+A Claude session that publishes an artifact page gets a comment watch on that page. The Stop payload lists the watch among the session's background tasks as a `monitor` with no `command`, `server` or `tool`, whose description starts with `live updates for artifact `. Its task notifications call it `artifact-auto-react`. The Stop arm defers the hop while any background task runs. The watch never finishes and unwatching it returned HTTP 403, so every hand-over in such a session was deferred and then withdrawn by the operator's next prompt.
 
 ### Purpose
 The Stop arm skips artifact subscription tasks, still waits for every other background task, and names the task types in its deferral notice and log line.
@@ -75,6 +75,11 @@ $ (session 4b281574 transcript) <task-type>artifact-auto-react</task-type> 1 art
 $ (session acb40f40 transcript) <task-type>artifact-auto-react</task-type> 3 artifact comment watches paused by the interrupt
 $ mcp__claude-artifacts__unwatch {"slug": "da609276-..."}
 unwatch failed (HTTP 403): subscribing requires a session credential
+$ (after the first fix skipped the artifact-auto-react type) rg "49046" relaunch.log
+2026-12-13T07:11:07.678Z deferred-background-tasks loopId=49046 sessionId=4b281574-... tasks=1 types=monitor
+$ (session 4b281574, Claude 2.1.346, Stop payload captured by a temporary local Stop hook) background_tasks
+{"id":"sexzcn8v5","type":"monitor","status":"running","description":"live updates for artifact https://claude.ai/artifact/Ty38qhdZVoPBWfFKaSXFnR (auto-armed on publish)"}
+{"id":"b56delmpf","type":"shell","status":"running","description":"Wait 30 seconds ...","command":"sleep 30; echo \"wake after Stop capture\""}
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -85,8 +90,8 @@ unwatch failed (HTTP 403): subscribing requires a session credential
 <!-- FILL: List three to five things this change does, each starting with a verb. Before you list a new file, module, option, layer or dependency, name what fails today without it, or drop it. GOOD: Add a `--keep <n>` option that deletes all but the newest n archives in `logs/archive/`. WEAK: Update the script and docs. -->
 
 ### In Scope
-- Skip `artifact-auto-react`, `artifact-room` and `artifact-data-watch` tasks when the Stop arm decides whether to defer.
-- Name the task types in the deferral notice and the `deferred-background-tasks` log line, and log `subscription-tasks` when an armed hop goes ahead past subscriptions.
+- Skip a `monitor` task with no `command`, `server` or `tool` whose description starts with `live updates for artifact ` when the Stop arm decides whether to defer.
+- Name the task types in the deferral notice and the `deferred-background-tasks` log line, and log `subscription-tasks` when an armed hop goes ahead past artifact watches.
 - Keep a payload type label to plain characters and 64 characters before it reaches the log or the notice.
 - Add Stop-arm tests that fail on the old hook, and update `handoff-protocol.md` and `troubleshooting.md`.
 
@@ -99,8 +104,8 @@ unwatch failed (HTTP 403): subscribing requires a session credential
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `.skilled/hooks/session-handover/claude/handover-stop-arm.mjs` | Modify | Skip subscription tasks, name task types, log subscriptions after arming |
-| `.skilled/hooks/session-handover/tests/claude-adapters.test.cjs` | Modify | Three new Stop-arm tests and an `unknown` label assertion |
+| `.skilled/hooks/session-handover/claude/handover-stop-arm.mjs` | Modify | Skip artifact watches, name task types, log the watches after arming |
+| `.skilled/hooks/session-handover/tests/claude-adapters.test.cjs` | Modify | Five new Stop-arm tests, the watch cases built on the captured entry, and an `unknown` label assertion |
 | `.skilled/hooks/session-handover/handoff-protocol.md` | Modify | State the subscription rule and the typed notice |
 | `.skilled/hooks/session-handover/troubleshooting.md` | Modify | Add the waiting-on-background-tasks entry |
 <!-- /ANCHOR:scope -->
@@ -117,7 +122,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-001 | A Stop whose only background task is an artifact comment watch arms the pending record | The test `stop-arm arms past an artifact comment watch and logs it` passes and fails on the old hook |
-| REQ-002 | Any other background task still defers the hop, an untyped one included | The tests `stop-arm still defers running work beside an artifact watch and names its type` and `stop-arm defers pending state when background tasks exist and logs the reason` pass |
+| REQ-002 | Any other background task still defers the hop: an untyped one, a monitor that runs a command or an MCP tool, a monitor with another description and another type with the watch description | The tests `stop-arm still defers running work beside an artifact watch and names its type`, `stop-arm still defers a monitor that runs a command or an MCP tool`, `stop-arm still defers a bare monitor with another description and another type with the watch description` and `stop-arm defers pending state when background tasks exist and logs the reason` pass, and removing any one check of the matcher fails one of them |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -145,8 +150,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | Claude reports these types by their raw names because it has no friendly label for them | A release that adds a label stops the match and the hop defers again | The deferral log line and notice now name the type, so the new label shows at the first stalled hop |
-| Risk | A subscription type that does run work would be skipped | Low | Only the three artifact subscription types are skipped, matched exactly; every other type still defers |
+| Dependency | Claude's exact wording for the watch: a `monitor` with no command, server or tool and the description prefix `live updates for artifact ` | A release that rewords it stops the match and the hop defers again | The deferral log line and notice name the type, so a stalled hop logs `types=monitor` with no `subscription-tasks` line |
+| Risk | A monitor that does run work would be skipped | Low | A monitor the session starts carries the command or the MCP tool it runs, so only a monitor with neither and the artifact description is skipped |
 <!-- /ANCHOR:risks -->
 
 ---

@@ -32,7 +32,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Trace the stall (`relaunch.log`, session transcripts). Verify: every prepare of session 4b281574 from 2026-12-12T16:34 logs `deferred-background-tasks tasks=1`, and its transcript carries `<task-type>artifact-auto-react</task-type>`.
-- [x] T002 Capture real Stop payloads from a nested `claude -p` session with a capture hook (`scratch/` of the session). Verify: a background `sleep 90` shows as `{"type":"shell","status":"running"}`, and the Stop after it ends lists no task.
+- [x] T002 Capture real Stop payloads with a capture hook, first from a nested `claude -p` session and then from the live session that holds the watch (`scratch/` of the session). Verify: a background `sleep 90` shows as `{"type":"shell","status":"running"}`, and the live watch shows as `{"type":"monitor","status":"running","description":"live updates for artifact ... (auto-armed on publish)"}` with no `command`, `server` or `tool`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -40,8 +40,8 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T003 Skip artifact subscription tasks and name task types in the notice and log (`.skilled/hooks/session-handover/claude/handover-stop-arm.mjs`). Verify: `node --check` exits 0.
-- [x] T004 Add the Stop-arm tests (`.skilled/hooks/session-handover/tests/claude-adapters.test.cjs`). Verify: the watch-only and watch-beside-shell tests fail on the old hook with `waiting on 1 background task;` and `waiting on 2 background tasks;`.
+- [x] T003 Skip the artifact watch, a `monitor` with no command, server or tool whose description starts with `live updates for artifact `, and name task types in the notice and log (`.skilled/hooks/session-handover/claude/handover-stop-arm.mjs`). Verify: `node --check` exits 0. The first version matched three artifact type names that the Stop payload never carries, and the live hop deferred with `types=monitor`.
+- [x] T004 Add the Stop-arm tests, the watch cases built on the captured entry (`.skilled/hooks/session-handover/tests/claude-adapters.test.cjs`). Verify: on the hook before the matcher fix, `node --test --test-name-pattern=stop-arm` fails 2 of 23, `arms past an artifact comment watch` and `still defers running work beside an artifact watch`.
 - [x] T005 Update the protocol and troubleshooting docs (`.skilled/hooks/session-handover/handoff-protocol.md`, `troubleshooting.md`). Verify: `rg -n 'subscription-tasks' .skilled/hooks/session-handover/handoff-protocol.md` prints one line.
 <!-- /ANCHOR:phase-2 -->
 
@@ -50,10 +50,10 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T006 Run the Claude adapter tests (`.skilled/hooks/session-handover/tests/claude-adapters.test.cjs`). Verify: `node --test` prints `fail 0`. Result: 76 of 76 pass.
-- [x] T007 Run the full session-handover Node suite (`.skilled/hooks/session-handover/tests/*.test.cjs`). Verify: no failure beyond the baseline's. Result: 1092 of 1093 against a main baseline of 1088 of 1090, and the one failure is a killer timing test that main fails too.
-- [x] T008 Review the change with a fresh reviewer until a round finds nothing new (`scratch/`). Verify: the last round reports no P0 or P1. Result: round 1 five P2, all fixed. Round 2 no findings.
-- [ ] T009 Hand over the Claude session that holds the comment watch, after the merge to main (`relaunch.log`). Verify: the log shows `subscription-tasks` and `relaunch` for that loop.
+- [x] T006 Run the Claude adapter tests (`.skilled/hooks/session-handover/tests/claude-adapters.test.cjs`). Verify: `node --test` prints `fail 0`. Result: 78 of 78 pass.
+- [x] T007 Run the full session-handover Node suite (`.skilled/hooks/session-handover/tests/*.test.cjs`). Verify: no failure beyond the baseline's. Result: 1094 of 1095. The one failure is a killer timing test, `leaves a takeover directory a contender replaced`, that passes alone twice. The change touches no killer code, and the failing test varies between runs among the killer timing tests.
+- [x] T008 Review the change with a fresh reviewer until a round finds nothing new (`scratch/`). Verify: the last round reports no P0 or P1. Result: first fix, round 1 five P2, all fixed, round 2 none. Corrected matcher, round 1 one P2 (server and tool checks not pinned apart), round 2 two P2 (type and description checks not pinned). All three closed by tests that fail when that one check is removed. The count rose in round 2, so the loop stopped there.
+- [ ] T009 Hand over a Claude session that holds a running comment watch, after the merge to main (`relaunch.log`). Verify: the log shows `subscription-tasks` and `relaunch` for that loop. The 2026-12-13T07:39:01Z relaunch does not count: the transcript records that session's watch as stopped from 07:14:26Z, and the log has no `subscription-tasks` line before it.
 <!-- /ANCHOR:phase-3 -->
 
 ---

@@ -800,11 +800,33 @@ test('stop-arm still defers a monitor that runs a command or an MCP tool', async
     cwd: sandbox.repoRoot,
     background_tasks: [
       { id: 'm-1', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION, command: 'tail -f build.log' },
-      { id: 'm-2', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION, server: 'srv', tool: 'watch' },
+      { id: 'm-2', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION, server: 'srv' },
+      { id: 'm-3', type: 'monitor', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION, tool: 'watch' },
     ],
   });
   assert.equal(result.code, 0, result.stderr);
-  assert.match(JSON.parse(result.stdout.trim()).systemMessage, /waiting on 2 background tasks \(monitor\);/);
+  assert.match(JSON.parse(result.stdout.trim()).systemMessage, /waiting on 3 background tasks \(monitor\);/);
+  assert.equal(JSON.parse(fs.readFileSync(recordPath, 'utf8')).status, 'pending');
+});
+
+test('stop-arm still defers a bare monitor with another description and another type with the watch description', async (t) => {
+  const sandbox = createSandbox(t);
+  const loopId = String(process.pid);
+  const handoffPath = path.join(sandbox.repoRoot, 'handoff.md');
+  fs.writeFileSync(handoffPath, 'handoff');
+  const { recordPath } = createPendingRecord(sandbox, loopId, SESSION_ID, handoffPath);
+  sandbox.env.SKILLED_LOOP_ID = loopId;
+  const result = await runAdapter(sandbox, STOP_ARM_PATH, {
+    ...STOP_PAYLOAD,
+    session_id: SESSION_ID,
+    cwd: sandbox.repoRoot,
+    background_tasks: [
+      { id: 'm-1', type: 'monitor', status: 'running', description: 'deploy events' },
+      { id: 's-1', type: 'shell', status: 'running', description: ARTIFACT_WATCH_DESCRIPTION },
+    ],
+  });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(JSON.parse(result.stdout.trim()).systemMessage, /waiting on 2 background tasks \(monitor, shell\);/);
   assert.equal(JSON.parse(fs.readFileSync(recordPath, 'utf8')).status, 'pending');
 });
 

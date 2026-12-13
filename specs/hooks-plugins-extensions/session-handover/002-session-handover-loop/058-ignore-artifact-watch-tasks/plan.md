@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | `node --test` |
 
 ### Overview
-`handover-stop-arm.mjs` now filters the Stop payload's `background_tasks` against a set of three artifact subscription types before it decides to defer the hop. Deferral still happens for every other task, and the notice and log line name the remaining task types. A sanitized type label keeps the log and the terminal notice clean.
+`handover-stop-arm.mjs` now drops artifact comment watches from the Stop payload's `background_tasks` before it decides to defer the hop. A watch is a `monitor` with no `command`, `server` or `tool` whose description starts with `live updates for artifact `, the shape captured from a live Stop payload. Deferral still happens for every other task, and the notice and log line name the remaining task types. A sanitized type label keeps the log and the terminal notice clean.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -54,11 +54,11 @@ contextType: "general"
 Other: one filter added in front of an existing deferral check.
 
 ### Key Components
-- **`SUBSCRIPTION_TASK_TYPES` in `.skilled/hooks/session-handover/claude/handover-stop-arm.mjs`**: the three artifact subscription types that never hold a hop.
+- **`ARTIFACT_WATCH_DESCRIPTION` and `isArtifactWatch` in `.skilled/hooks/session-handover/claude/handover-stop-arm.mjs`**: the description prefix and the shape check for the artifact comment watch, the one task that never holds a hop.
 - **`taskType` and `taskTypes`**: read a task's label, keep plain characters up to 64, fall back to `unknown`, and join the distinct labels.
 
 ### Data Flow
-Stop reads `background_tasks`, keeps the entries whose type is not a subscription, and defers with a typed notice and log line when any remain. Otherwise it arms the record, then logs `subscription-tasks` for the subscriptions the hop goes ahead past.
+Stop reads `background_tasks`, keeps the entries that are not artifact watches, and defers with a typed notice and log line when any remain. Otherwise it arms the record, then logs `subscription-tasks` for the watches the hop goes ahead past.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -74,7 +74,7 @@ Setup reproduces the stall from the relaunch log and the transcripts, and captur
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-The live check is a real hand-over in the Claude session that holds the comment watch. After the merge, its Stop must log `subscription-tasks` and the loop must log `relaunch`.
+The replay check runs the Stop-arm tests, built on the captured watch entry, against the hook before and after the matcher fix. The live check is a real hand-over in a Claude session that holds a running comment watch. After the merge, its Stop must log `subscription-tasks` and the loop must log `relaunch`. A hop whose watch was already stopped proves nothing, so the watch's state is checked in the transcript first.
 <!-- /ANCHOR:testing -->
 
 ---
