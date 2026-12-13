@@ -437,13 +437,14 @@ const PASTE_END = '\x1b[201~';
 // The exit of an error nothing caught, the sysexits software-error code, kept apart from 1 so a
 // script can tell a crash from a run that failed.
 const INTERNAL_ERROR_EXIT = 70;
-// A usage message that echoes what was typed, and the shape of a word this CLI itself uses: an
-// option, a verb or an action name, lower-case words joined by dashes.
-const ECHOED_USAGE = /^(unknown [a-z ]+|unexpected argument): ([\s\S]*)$/;
-const PLAIN_WORD = /^-{0,2}[a-z]{1,32}(?:-[a-z]{1,32}){0,3}$/;
-// Whether this process prints a usage refusal as one object. main sets it once from the raw
-// arguments, before anything can refuse.
-let usageAsJson = false;
+// What a usage refusal under --json puts where the message echoed a typed value.
+const TYPED_VALUE = '<value>';
+// The arguments of a call that asked for --json, so a usage refusal prints one object and can tell
+// what was typed; null for a call that prints prose. main sets it once, before anything can refuse.
+let usageArgv = null;
+// The words the full help uses, built on first need: every verb, action, option name and value it
+// lists, such as a channel name. A usage object echoes only these.
+let helpWords = null;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. ARGUMENT PARSING & CALLER CHECKS
@@ -468,29 +469,42 @@ function jsonRequested(argv) {
   return (end === -1 ? argv : argv.slice(0, end)).includes('--json');
 }
 
+function isHelpWord(word) {
+  if (helpWords === null) {
+    helpWords = new Set(`${USAGE}\n${SHORT_USAGE}`.split(/[^A-Za-z0-9_-]+/).map((found) => found.replace(/^-+/, '')).filter(Boolean));
+  }
+  return helpWords.has(word.replace(/^-+/, ''));
+}
+
 /**
  * The detail a usage refusal carries under --json.
  *
- * A usage message that echoes what was typed, an unknown option, verb or action or a stray
- * argument, keeps the echoed word only when it is shaped like a word this CLI uses. A token pasted
- * where an option or an id belongs would otherwise land in a log as data. The prose form keeps the
- * full echo, because it goes to the person who typed it.
+ * Every value the message echoes from what was typed, an unknown option, a stray argument or an
+ * option's value, reads <value> unless it is a word the full help itself uses. A token pasted where
+ * an option, an id or a value belongs would otherwise land in a log as data. The prose form keeps
+ * the full echo, because it goes to the person who typed it.
  *
  * @param {string|undefined} message - The usage message the prose form prints
+ * @param {string[]} argv - The arguments of the call
  * @returns {string|null} The detail, or null when there is no message
  */
-function usageDetail(message) {
+function usageDetail(message, argv) {
   if (!message) return null;
-  const echoed = ECHOED_USAGE.exec(message);
-  if (echoed === null) return message;
-  const word = echoed[2].split('=')[0];
-  return PLAIN_WORD.test(word) ? `${echoed[1]}: ${word}` : echoed[1];
+  let detail = message;
+  // An option written --name=value echoes as one token, so its name and its value are judged apart.
+  const typed = new Set(argv.flatMap((token) => token.split(/[=,]/)).map((part) => part.trim()));
+  for (const part of typed) {
+    if (part.length < 2 || isHelpWord(part)) continue;
+    const escaped = part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    detail = detail.replace(new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`, 'g'), TYPED_VALUE);
+  }
+  return detail;
 }
 
 function usageExit(message, stream = process.stderr) {
   // A script that asked for a document reads stdout, so a mistyped call answers there as one object.
-  if (usageAsJson) {
-    process.stdout.write(`${JSON.stringify({ version: 1, ok: false, refusal: 'usage', detail: usageDetail(message) })}\n`);
+  if (usageArgv !== null) {
+    process.stdout.write(`${JSON.stringify({ version: 1, ok: false, refusal: 'usage', detail: usageDetail(message, usageArgv) })}\n`);
     return 2;
   }
   if (message) stream.write(`bots: ${message}\n`);
@@ -4455,7 +4469,7 @@ function runDocument(rt, botId, outcome) {
 }
 
 async function main(argv) {
-  usageAsJson = jsonRequested(argv);
+  usageArgv = jsonRequested(argv) ? argv : null;
   // The setup bar runs before the parser, so no form of it is measured against usage first.
   const setupBar = setupBarRefusal(argv, process.env);
   if (setupBar !== null) {
@@ -4763,8 +4777,31 @@ function noScheduleWarning(id) {
 // 13. ENTRY POINT
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * The one stderr line an error nothing caught prints, its message's first line.
+ *
+ * @param {unknown} error - What was thrown or rejected
+ * @returns {string} The line, with its line feed
+ */
+function crashLine(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  return `bots: ${message.split('\n')[0]}\n`;
+}
+
 if (require.main === module) {
   const argv = process.argv.slice(2);
+  // A throw in a timer, stream or socket callback, or a rejection nobody awaits, escapes main's
+  // promise and would take Node's own exit 1, the run-failure code, so it gets the crash exit too.
+  // The first one decides; the process ends once its line is written.
+  let crashed = false;
+  const crash = (error) => {
+    if (crashed) return;
+    crashed = true;
+    process.exitCode = INTERNAL_ERROR_EXIT;
+    process.stderr.write(crashLine(error), () => process.exit(INTERNAL_ERROR_EXIT));
+  };
+  process.on('uncaughtException', crash);
+  process.on('unhandledRejection', crash);
   main(argv).then(
     (code) => {
       // The pointer to an old name's new verb comes last, so a refusal or a row a script reads
@@ -4775,8 +4812,7 @@ if (require.main === module) {
     },
     (error) => {
       // A crash is not a failed run, so it exits with its own code and says one line.
-      const message = error instanceof Error ? error.message : String(error);
-      process.stderr.write(`bots: ${message.split('\n')[0]}\n`);
+      process.stderr.write(crashLine(error));
       process.exitCode = INTERNAL_ERROR_EXIT;
     },
   );

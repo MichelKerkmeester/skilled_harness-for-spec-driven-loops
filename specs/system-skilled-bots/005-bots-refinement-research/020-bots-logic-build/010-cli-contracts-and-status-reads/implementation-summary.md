@@ -52,9 +52,9 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Under `--json`, a usage error now prints one `{"version":1,"ok":false,"refusal":"usage","detail":...}` object on stdout, nothing on stderr, and still exits 2. Without `--json` the prose line and the short help are unchanged. `bots --json` with no verb gets the object too, not the screen. The flag is read from the raw arguments before the parser runs, so a call the parser refuses still gets the machine form, and a bare `--` ends the scan. When a usage message echoes what was typed (an unknown option, verb or action, or a stray argument), the object keeps the echoed word only when it is shaped like a word the CLI uses: lower-case letters joined by dashes. `--token=<value>` reads `unknown option: --token`, and a pasted token reads `unknown option` or `unexpected argument` with nothing echoed.
+Under `--json`, a usage error now prints one `{"version":1,"ok":false,"refusal":"usage","detail":...}` object on stdout, nothing on stderr, and still exits 2. Without `--json` the prose line and the short help are unchanged. `bots --json` with no verb gets the object too, not the screen. The flag is read from the raw arguments before the parser runs, so a call the parser refuses still gets the machine form, and a bare `--` ends the scan. Every value a usage message echoes from what was typed, an unknown option or verb, a stray argument or an option's value such as `--with` or `--unregister` takes, reads `<value>` in the object unless it is a word the full help itself uses: a verb, an action, an option name or a listed value such as a channel name. `--token=<secret>` reads `unknown option: --token=<value>`, `bots inbox --json --bogus` reads `unknown option: <value>`, and `schedule install x --json` still reads `schedule install takes no --json`.
 
-An error nothing caught now exits 70, the sysexits software-error code, and prints one stderr line. A run failure keeps 1. `bots help all` names 70 in its exit table and says where a usage refusal goes under `--json`.
+An error nothing caught now exits 70, the sysexits software-error code, and prints one stderr line, the first line of its message. A run failure keeps 1. That holds for an error that rejects main's promise and for one outside it: a throw in a timer, stream or socket callback, or a rejection nobody awaits, reaches an `uncaughtException` or `unhandledRejection` handler that writes the same line and exits 70. `bots help all` names 70 in its exit table and says where a usage refusal goes under `--json`.
 
 `bots help <verb>` and `bots <verb> --help` print that verb's entries from the full help and exit 0, every form of a verb with several (`grants list` and `grants revoke`). `bots help <word>` for a word that is no verb exits 2 with `unknown verb`.
 
@@ -69,6 +69,8 @@ An error nothing caught now exits 70, the sysexits software-error code, and prin
 | `schedule preview` | `{version, botId, starts, expression, zone, slots: [{at, local}]}` |
 
 The `/bots:status` allowlist in `mode-registry.json` gains `runs`, `grants list`, `channel list`, `remember --list`, `workflow check` and `help`. The status workflows name each read with its flags, and the router, the presentation, the status mode's SKILL.md and README name them. A test runs each added read, plain and with `--json`, on a world with a finished run in it and finds no file under the state root, the home or the checkout changed.
+
+The operator's rule that an old verb keeps its own output is now a standing test. `cli-golden-output.vitest.ts` runs 57 plain calls of the main verbs and their common refusals, in order, on one throwaway world with its own `SKILLED_BOTS_STATE_ROOT`, `HOME` and `TZ=UTC`, and compares each call's stdout, stderr and exit with `tests/fixtures/golden/cli-plain-output.txt`. It normalises only temp paths, the OS user, run and request ids, hashes, timestamps, dates, durations, git's default branch name and a memory file's byte count, which holds the user's name. `BOTS_GOLDEN_UPDATE=1` rewrites the file for a change meant to alter an output.
 
 ### Files Changed
 
@@ -106,7 +108,9 @@ The exit-code readers were surveyed first (`scratch/exit-readers.md`), and the h
 | 70 for an uncaught error | The sysexits software-error code, far from the 0 to 6 the CLI already uses, and the code the spec proposes |
 | The usage object on stdout | The spec names stdout. Every other `--json` refusal stays one object on stderr, so a script reads stdout for a usage refusal and stderr for the others |
 | `version: 1` in the usage object | Every other document the CLI prints carries it |
-| Echo only CLI-shaped words | A pasted token lands where an option or an id belongs, and a JSON refusal goes to logs, so only a word shaped like an option, verb or action is echoed. The prose keeps the full echo for the person who typed it |
+| Echo only words the help uses | A pasted token lands where an option, an id or a value belongs, and a JSON refusal goes to logs, so a typed value is echoed only when the full help names it. A shape rule (lower-case words) still echoed a dash-joined passphrase, so the vocabulary replaced it. The prose keeps the full echo for the person who typed it |
+| Process handlers for a crash outside main | A callback or an unawaited rejection never reaches main's promise, and Node's own exit for it is 1, the run-failure code |
+| A golden file, not a list of asserted lines | One file holds every call's whole output, so a change anywhere in it fails, and a deliberate change is one regenerated file to review |
 | Refusals of the five verbs use the existing stderr object | It keeps one refusal shape for every verb that already had `--json` |
 | `runs` moves from CLI-only to the status route in the asset test | The status workflows now run it |
 | Refresh the compiled-routing manifest | The resolver drops a hub to legacy routing when its manifest's policy hash no longer matches the hub's sources, and the allowlist is one of them |
@@ -136,7 +140,7 @@ The `-t` filters the tasks name: `cli-json-error.vitest.ts -t usage` 5 passed, 0
 | NFR ID | Target | Actual | Status |
 |--------|--------|--------|--------|
 | NFR-P01 | A usage refusal as fast as today's usage error | The object is written by the same `usageExit` before the runtime loads, with no extra read | Pass |
-| NFR-S01 | A JSON refusal never echoes a secret argument | The test passes a fake token as `--token=<value>`, as `--<value>`, as a stray argument and as the verb, and no object contains it | Pass |
+| NFR-S01 | A JSON refusal never echoes a secret argument | For usage refusals: three stand-in secrets (with a digit, dash-joined, a four-word passphrase) are passed as `--token=<secret>`, as `--<secret>`, as a stray argument, as the verb, as the `--with` value, inside a `--with` list, as a channel sub-verb, as a help word and as the `--unregister` value, and no object contains one. A secret that is itself a word the help uses, such as `telegram`, would be echoed. The other `--json` refusals (`{reason, class, detail}` on stderr) carry the runtime's own detail and are not covered by this check | Pass |
 | NFR-R01 | Every --json refusal parses | Every new case parses stdout or stderr with `JSON.parse` | Pass |
 
 ---
@@ -145,7 +149,7 @@ The `-t` filters the tasks name: `cli-json-error.vitest.ts -t usage` 5 passed, 0
 ## Known Limitations
 
 1. **The bars before the parser stay prose.** The setup, intake, workflow and grants bars and the `child-write-refused` lines print prose with exit 2 under `--json` too. They are refusals of a bot child's write, not usage errors, and they run before any argument is read.
-2. **A token made of lower-case letters and dashes is echoed.** It has the shape of an option or a verb, so the usage object keeps it. A token with a digit, an upper-case letter, an underscore or more than four parts is never echoed.
+2. **A typed value that is a help word is echoed.** The usage object echoes a value the full help names, such as `status` or `telegram`, so a secret that is one of those words would show. No real credential is one.
 3. **The screen's read error loses its stderr line for a usage error.** Under `--json` a usage error leaves stderr empty, so the screen's read error falls back to `bots-ui: <call> exited 2`. The screen builds its argv itself, so it never sends one.
 4. **A crash's partial document.** A crash while a document is being printed may leave part of it on stdout; the exit code and the stderr line say it crashed.
 <!-- /ANCHOR:limitations -->

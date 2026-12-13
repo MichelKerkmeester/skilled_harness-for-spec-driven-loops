@@ -56,7 +56,8 @@
       ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md",
       "scratch/exit-readers.md",
       "scratch/human-output.txt",
-      ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md"
+      ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md",
+      "review/review.md"
     ],
     "entities": [
       {
@@ -150,6 +151,12 @@
         "source": "derived"
       },
       {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -196,17 +203,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern Uniform",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`usageExit` (bots.cjs line 411) writes prose plus the usage even under `--json`: `bots inbox --json --bogus` prints the short help and exits 2, which breaks the stated contract that a refusal under `--json` is one object",
     "created_at": "2026-12-12T19:15:58Z",
-    "last_save_at": "2026-12-13T05:20:59.598Z",
+    "last_save_at": "2026-12-13T05:59:42.595Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:bafb380fd9a72ec6fa96cc95a21d54eca903c5b5c10b75ba90d276f4aec01967",
+    "source_fingerprint": "sha256:e9f5f73d6f7b30c5c1f1ca8abad3aee271544cbe7bb56e9cd9f108bf53ebfdb5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b130f7211ecef7997c218dbd8634129c0e76574c06abe1279f3a3e1b7afb28fd",
       "plan.md": "5baca2f4ff19fe5a4fd33bca7c3ac5cef79f49c1e499e533c3eb8e4231099d20",
-      "tasks.md": "185738d20bab7df8230f88cf5c968f82be1e78a7ef89e64897eef173c677051d",
-      "implementation-summary.md": "b1cbef50cd35da8a2234329ac6d8469533a52f53fb1e366979fe567b6c00f0b6"
+      "tasks.md": "0a23bcb755a12411f120606391e1d1a75f1e36027a2b8f36a95b934cff7080e2",
+      "implementation-summary.md": "5e76ea482bc1d64ffb7cbf5864feb1992a4954e4ba65e042db43dc7f6a043b1a"
     },
     "last_active_at": null
   }

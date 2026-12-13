@@ -164,7 +164,7 @@ describe('a usage error under --json', () => {
   it('prints one usage refusal object on stdout and exits 2', () => {
     const run = bare(['inbox', '--json', '--bogus']);
     expect(run.status).toBe(2);
-    expect(usageObject(run, 'inbox --json --bogus')).toEqual({ version: 1, ok: false, refusal: 'usage', detail: 'unknown option: --bogus' });
+    expect(usageObject(run, 'inbox --json --bogus')).toEqual({ version: 1, ok: false, refusal: 'usage', detail: 'unknown option: <value>' });
   });
 
   it('keeps the prose and the short help without --json', () => {
@@ -184,23 +184,43 @@ describe('a usage error under --json', () => {
   it('reports the first unknown option when every option is wrong, and a parse refusal after the verb', () => {
     const many = bare(['inbox', '--nope', '--json', '--worse', '--worst']);
     expect(many.status).toBe(2);
-    expect(usageObject(many, 'every option wrong').detail).toBe('unknown option: --nope');
-    const late = bare(['run', 'one', 'two', '--json']);
+    expect(usageObject(many, 'every option wrong').detail).toBe('unknown option: <value>');
+    const late = bare(['run', 'one', 'zzq-stray', '--json']);
     expect(late.status).toBe(2);
-    expect(usageObject(late, 'run one two').detail).toBe('unexpected argument: two');
+    expect(usageObject(late, 'run one zzq-stray').detail).toBe('unexpected argument: <value>');
   });
 
-  it('never echoes a token passed as an option or a stray argument', () => {
-    const token = 'FAKE_s3cret_VALUE_0000';
-    for (const argv of [['inbox', '--json', `--token=${token}`], ['inbox', '--json', `--${token}`], ['run', 'one', token, '--json'], [token, '--json']]) {
-      const run = bare(argv);
-      expect(run.status, argv.join(' ')).toBe(2);
-      const object = usageObject(run, argv.join(' '));
-      expect(object.refusal).toBe('usage');
-      expect(JSON.stringify(object), argv.join(' ')).not.toContain('FAKE');
+  it('never echoes a typed value, only words the help names', () => {
+    // A value with a digit, a word shaped like an option and a dash-joined passphrase each stand in
+    // for a secret pasted into the wrong place.
+    for (const secret of ['FAKE_s3cret_VALUE_0000', 'hunter-two', 'correct-horse-battery-staple']) {
+      const cases = [
+        ['inbox', '--json', `--token=${secret}`],
+        ['inbox', '--json', `--${secret}`],
+        ['run', 'one', secret, '--json'],
+        [secret, '--json'],
+        ['inbox', '--json', '--with', secret],
+        ['inbox', '--json', '--with', `status,${secret}`],
+        ['channel', secret, '--json'],
+        ['help', secret, '--json'],
+      ];
+      for (const argv of cases) {
+        const run = bare(argv);
+        expect(run.status, argv.join(' ')).toBe(2);
+        const object = usageObject(run, argv.join(' '));
+        expect(object.refusal, argv.join(' ')).toBe('usage');
+        expect(JSON.stringify(object), argv.join(' ')).not.toContain(secret);
+      }
     }
-    expect(usageObject(bare(['inbox', '--json', `--token=${token}`]), 'named').detail).toBe('unknown option: --token');
-  });
+    const world = botWorld();
+    const unregister = runCli(world, ['status', '--unregister', 'hunter-two', '--json']);
+    expect(unregister.status).toBe(2);
+    expect(usageObject(unregister, 'status --unregister').detail).toBe('--unregister takes owner/name: <value>');
+    expect(usageObject(bare(['inbox', '--json', '--token=hunter-two']), 'named').detail).toBe('unknown option: --token=<value>');
+    // A word the help itself uses is echoed, so a mistake stays readable.
+    expect(usageObject(bare(['schedule', 'install', 'x', '--json']), 'help words').detail).toBe('schedule install takes no --json');
+    expect(usageObject(bare(['inbox', '--json', '--with', 'status,runs']), 'help words').detail).toBe('--with names status, activity or routines: runs');
+  }, 120_000);
 });
 
 describe('an internal error', () => {
@@ -214,6 +234,16 @@ describe('an internal error', () => {
     expect(crashed.status).not.toBe(EXIT_CODES.runFailure);
     expect(crashed.stderr.trimEnd().split('\n')).toHaveLength(1);
     expect(crashed.stderr).toMatch(/^bots: ENOTDIR/);
+  }, 60_000);
+
+  it('exits 70 with one stderr line for a throw in a callback and for a rejection nobody awaits', () => {
+    for (const [fixture, line] of [['throw-in-timer.cjs', 'bots: thrown in a timer'], ['reject-in-timer.cjs', 'bots: rejected in a timer']]) {
+      // The fixture is preloaded, so it fails from a timer once main is running and outside its promise.
+      const preload = join(import.meta.dirname, 'fixtures', fixture);
+      const run = spawnSync(process.execPath, [BOTS_CLI, 'help'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, NODE_OPTIONS: `--require ${preload}` } });
+      expect(run.status, fixture).toBe(70);
+      expect(run.stderr.trimEnd().split('\n'), fixture).toEqual([line]);
+    }
   }, 60_000);
 
   it('is named in the exit table help all prints', () => {
