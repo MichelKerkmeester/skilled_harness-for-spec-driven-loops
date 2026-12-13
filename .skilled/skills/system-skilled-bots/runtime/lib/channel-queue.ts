@@ -564,7 +564,11 @@ export interface DrainReport {
  */
 export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable', CHANNEL_OFFLINE];
 
-/** The states one state may move to. A terminal state has no row, so it never moves again. */
+/**
+ * The states one state may move to. A terminal state has no row, so it never moves again. The one
+ * move outside this table is the approval index ending a queued escalated prompt as failed when its
+ * item was answered before it went out, which never races a send because the holder write refuses it.
+ */
 const FORWARD_STATES: Readonly<Record<QueueState, readonly QueueState[]>> = {
   queued: ['sending'],
   sending: ['delivered', 'failed', 'unknown', 'queued'],

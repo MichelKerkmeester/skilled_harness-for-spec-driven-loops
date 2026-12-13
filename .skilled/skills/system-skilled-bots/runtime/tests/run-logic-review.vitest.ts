@@ -70,7 +70,9 @@ describe('the stall watchdog', () => {
   it('does not end a run whose child works quietly and reports on stderr', async () => {
     const world = botWorld();
     stallBot(world);
-    const outcome = await runBot(world.input('stall-bot', { buildCommand: quietWorker, controlPollMs: 50, minuteMs: 200 }));
+    // The silence bound also covers the child's own node startup, which outlasts 400 ms on a loaded
+    // machine, so this case gives the bound 2 s; the child still writes every 100 ms, far inside it.
+    const outcome = await runBot(world.input('stall-bot', { buildCommand: quietWorker, controlPollMs: 50, minuteMs: 1000 }));
     // The outcome is the message, so a failure names its reason and detail instead of the kind alone.
     expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed' });
   }, 60_000);
