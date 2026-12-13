@@ -37,11 +37,13 @@ import {
   replyText,
   resetCommand,
   searchConversations,
+  storeChannelMessage,
   TRANSCRIPT_MAX_CHARS,
   TRANSCRIPT_MAX_MESSAGES,
   unansweredIds,
   validateMessage,
 } from '../lib/conversation.js';
+import { verbRefusedReply } from '../lib/channel.js';
 import { buildBotPrompt } from '../lib/dispatch.js';
 import { buildRequest, validateRequest } from '../lib/request-record.js';
 import { identityStatePaths, isSafeSegment } from '../lib/state-root.js';
@@ -928,5 +930,49 @@ describe('an append that must not create the file', () => {
     if (!first.ok) throw new Error(first.reason);
     expect(appendMessage(file.value, reply, { create: false }).ok).toBe(true);
     expect(readConversation(file.value).messages).toHaveLength(2);
+  });
+});
+
+describe('the chat verb on a network chat message', () => {
+  /** Store one addressed line from a linked chat on the given channel and tier. */
+  function store(stateRoot: string, channel: string, tier?: 'a' | 'c' | 'e') {
+    return storeChannelMessage({
+      checkoutRoot: REAL_CHECKOUT,
+      stateRoot,
+      identity: 'acme/widgets',
+      env: {},
+      channel,
+      chatId: '81234567',
+      threadId: null,
+      platformMessageId: 'update:1',
+      text: '@no-such-bot hello',
+      by: 'ada',
+      ...(tier !== undefined ? { tier } : {}),
+    });
+  }
+
+  it('refuses a chat line from a channel whose tier lacks the chat verb, and writes no conversation', () => {
+    const stateRoot = tempDir();
+    for (const tier of ['c', 'e'] as const) {
+      expect(store(stateRoot, 'telegram', tier), tier).toEqual({
+        ok: true,
+        value: { kind: 'refused', reason: 'channel-verb-refused', reply: verbRefusedReply({ channel: 'telegram', verb: 'chat' }) },
+      });
+    }
+    const id = channelConversationId('telegram', '81234567');
+    if (!id.ok) throw new Error(id.reason);
+    const file = conversationFile(stateRoot, 'acme/widgets', id.value);
+    if (!file.ok) throw new Error(file.reason);
+    expect(existsSync(file.value)).toBe(false);
+  });
+
+  it('passes a tier a line on to the address check, and refuses a channel with no descriptor', () => {
+    const stateRoot = tempDir();
+    // An address no bot answers to is the next refusal, so the verb check let the line through.
+    expect(store(stateRoot, 'telegram')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'bot-unknown' } });
+    expect(store(stateRoot, 'whatsapp')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'bot-unknown' } });
+    expect(store(stateRoot, 'pager')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'channel-verb-refused' } });
+    // A passed tier only narrows, so tier a cannot lift a channel with no descriptor out of the weakest tier.
+    expect(store(stateRoot, 'pager', 'a')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'channel-verb-refused' } });
   });
 });

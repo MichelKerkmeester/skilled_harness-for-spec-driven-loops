@@ -36,7 +36,7 @@ import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { ApprovalPrompt, ChannelAnswerFn, ChatAnswerOutcome } from '../lib/channel-approval.js';
-import type { ChannelConversation, ChannelName } from '../lib/channel.js';
+import type { ChannelConversation, ChannelName, ChannelTier } from '../lib/channel.js';
 import type { NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
 import type { BotWorld } from './runner-support.js';
 
@@ -115,6 +115,7 @@ interface AskFields {
   text?: string;
   actionId?: string | null;
   delivered?: (itemId: string) => boolean;
+  tier?: ChannelTier;
   now?: Date;
 }
 
@@ -862,4 +863,18 @@ describe('retention keeps the queue entry of a prompt that is still open', () =>
     // Once the item is answered, the same old entry is no longer held back.
     expect(sweepChannelState({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'signal', now }).entries).toBe(1);
   });
+});
+
+describe('the answer verb on a weakly proven channel', () => {
+  it('lets a linked tier c and tier e chat answer a typed reply, and the roster still decides inside the answer call', () => {
+    for (const tier of ['c', 'e'] as const) {
+      const made = world();
+      const open = item(made, null);
+      prompt(made, open.id, 'signal', '+15550001');
+      const seam = answerer(made);
+      const outcome = ask(made, { channel: 'signal', conversation: { id: '+15550001', isGroup: false }, answer: seam.fn, text: '1', tier });
+      expect(outcome, tier).toEqual({ kind: 'reply', text: REPLIES.M07({ choice: 'YES', itemId: open.id, actor: 'ada' }), itemId: open.id, reason: null });
+      expect(seam.calls.count, tier).toBe(1);
+    }
+  }, 120_000);
 });

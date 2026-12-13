@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -88,6 +88,18 @@ bots: telegram link code 731406, valid for 5 minutes
 ```
 
 Then grace sends `731406` from her own chat, and `links.json` records `actor: "grace"` with her sender id. A member who cannot reach the host's state root cannot link until the shared-host packet lands the 0770 mode, and the roster row is what makes their chat an approver once they can. The same row is what lets the chat start a run, so a linked actor the roster no longer names queues nothing and is answered `M24`, or `M17` when the host has no roster. The terminal is not gated this way, because its actor is the OS user. An answer from a linked chat stores its surface as `channel:<name>`, and `bots answer` on the host and the screen store `terminal`.
+
+What a chat may do also depends on how well its channel proves who sent a message. Every channel declares a trust tier on its descriptor in `runtime/lib/channel.ts`, and one table there, `TIER_VERBS`, gives each tier its verbs: `answer` a prompt, `start` a run, and `chat` in a conversation.
+
+| Tier | How the channel proves the sender | Channels | Verbs |
+|------|-----------------------------------|----------|-------|
+| a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal | answer, start, chat |
+| b | A signed webhook | WhatsApp | answer, start, chat |
+| c | Mail authentication results | none yet | answer only |
+| d | A shared secret in a request from the phone | none yet | answer only |
+| e | A handle that can be spoofed or recycled, such as a phone number | none yet | answer only after a link, never start |
+
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every channel shipped today is tier a or b, so none of them lost a verb. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
