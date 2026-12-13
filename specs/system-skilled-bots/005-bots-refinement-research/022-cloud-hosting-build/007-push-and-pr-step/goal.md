@@ -74,7 +74,7 @@ and findings belong here.
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
 | Baseline | Done | Baseline before any edit, targeted files only per the builder brief: `definition`, `delivery`, `runner`, `isolation`, `github-app`, `run-record`, `bot-check` and `approval` vitest files 297 passed (297) |
-| Build | Done | Built in worktree `706-r022-007`; `tests/pull-request.vitest.ts` 12 passed (12) |
+| Build | Done | Built in worktree `706-r022-007`; `tests/pull-request.vitest.ts` 20 passed (20) after the review fixes |
 
 ### Deviations and findings
 
@@ -84,4 +84,5 @@ and findings belong here.
 | run-record.ts | Changed beside the six named files: the record shape owns the new `evidence.pullRequest` field and its one-line form |
 | Test support | The fake GitHub API gained a pull request list and a refused create, and the codex stub gained `STUB:commit` |
 | Update | Updating an open pull request means finding it and letting the push move it. No PATCH call is made |
+| Review | Three P0s (submodule recursion, signature program in the title read, followed tags), one P1 (denylist) and four P2s, all fixed with a test each; see `implementation-summary.md` |
 <!-- /ANCHOR:log -->

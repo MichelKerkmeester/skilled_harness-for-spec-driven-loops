@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.88.0
+version: 1.2.89.0
 ---
 
 # Skilled Bots User Guide
@@ -2775,16 +2775,27 @@ deliver: pull-request
 base: main
 ```
 
-`deliver` takes one value, `pull-request`. `base` names the branch the pull request targets and is required. The run pushes its own worktree branch, so the bot needs `isolation: worktree`, and `bots/config.json` needs the `github` block from section 9.4. The approval digest covers the whole BOT.md, so adding or changing either key needs a fresh `bots enable` before an unattended run uses it.
+`deliver` takes one value, `pull-request`. `base` names the branch the pull request targets and is required. The run pushes its own worktree branch, so the bot needs `isolation: worktree`, and `bots/config.json` needs the `github` block from section 9.4. The checker fails a bot that opts in without that block as `deliver-github-unconfigured`. The approval digest covers the whole BOT.md, so adding or changing either key needs a fresh `bots enable` before an unattended run uses it.
 
 After a completed run, bots checks whether the run's branch moved past the commit its tree started at:
 
 - No new commit: nothing is pushed and the record says `pr: none (no commits)`.
-- New commits: bots mints the token, pushes the branch to `https://github.com/<owner>/<name>.git` and asks GitHub for an open pull request from that branch. It opens one when there is none and records `pr: opened #<number> <url>`. When one is already open, the push has updated it and the record says `pr: updated #<number> <url>`.
+- New commits: bots mints the token, pushes the branch to `https://github.com/<owner>/<name>.git` and asks GitHub for an open pull request from that branch into `base`. It opens one when there is none and records `pr: opened #<number> <url>`. When one is already open, the push has updated it and the record says `pr: updated #<number> <url>`. A pull request from the same branch into another base is left alone.
 
 The record keeps the number and URL under `evidence.pullRequest`, and the run's message carries the same line, so a chat-linked bot sends you the link. A failed run, or one that parked a question, pushes nothing and records `pr: none (run not completed)`.
 
-The push trusts nothing the bot could have changed in its checkout. Git reads no system or global config. The helper list is cleared before the bots helper is named, the proxy and TLS settings are fixed on the command line, and hooks are off. The bot's markers are kept out of git's environment. The URL comes from the run's identity, never from a remote, and the remote config is never written. Before it mints anything, bots also refuses a checkout whose own config holds an `http.*`, `url.*` or `credential.*` key, or a remote named after the push URL. Anything left running in the child's process group is ended before the token exists. A process that left that group, or any other process of your user, can still read the token file while the push runs, so give this opt-in only to a bot whose work you would run as yourself.
+The push trusts nothing the bot could have changed in its checkout. Before it mints anything, bots reads the checkout's own git config, its worktree config and anything they include, and refuses the step unless every key is on a short inert list:
+
+- `core.repositoryformatversion`, `core.filemode`, `core.bare`, `core.logallrefupdates`, `core.ignorecase`, `core.precomposeunicode` and `core.symlinks`, which `git init` writes.
+- `extensions.worktreeconfig` and `extensions.objectformat`.
+- `user.name`, `user.email`, and `branch.<name>.remote` and `branch.<name>.merge`.
+- `remote.origin.url` when it names the run's own repository on GitHub, and `remote.origin.fetch` in the form a clone writes.
+
+Any other key fails the step as `pr-refused: push-config-refused: <key>`, an `include.path` among them. Keep your own settings, such as a hooks path or fsmonitor, in your global config, which the push never reads.
+
+Every git command the step runs also fixes the risky keys on its command line, which outranks the checkout. Git reads no system or global config, hooks and fsmonitor are off, no ssh, askpass or signature program runs, and only the https transport is allowed. The push names one refspec, the bot's branch, and passes `--no-recurse-submodules`, `--no-follow-tags` and `--no-signed`, so no submodule, tag or signature rides along. The commit subject that becomes the pull request title is read with `git cat-file` before the token exists. The helper list is cleared before the bots helper is named, and the bot's markers are kept out of git's environment. The URL comes from the run's identity, never from a remote, and the remote config is never written.
+
+Before the token exists, bots also ends what the run left running: the child's process group and the postcheck's, each only when its start time was read, so a reused group number is never signalled. On Linux it also ends every process whose environment still carries the run's marker, which finds one that left the group with `setsid`. On macOS no process's environment can be read without a tool that prints it, so such a process is out of reach there. Any other process of your user can still read the token file while the push runs, so give this opt-in only to a bot whose work you would run as yourself.
 
 A refused or failed step never changes the run's own outcome, and the commits stay on the local branch:
 
@@ -2797,6 +2808,7 @@ A refused or failed step never changes the run's own outcome, and the commits st
 | `pr-failed: pr-api-failed: HTTP <status>: <message>` | The branch is pushed but GitHub refused the pull request call | Open the pull request from the pushed branch, or fix the App's access |
 | `pr-failed: github-unconfigured` | `bots/config.json` has no `github` block | Add the block from section 9.4 |
 | `pr-failed: github-app-key-missing` and the other mint causes | No token could be minted | See the mint causes in section 9.4 |
+| `pr-failed: pr-step-threw: <message>` | The step itself broke, such as a token file that could not be written | Read the message. The run's own outcome stands |
 
 ---
 

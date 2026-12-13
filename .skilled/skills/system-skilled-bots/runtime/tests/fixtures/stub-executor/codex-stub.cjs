@@ -71,6 +71,15 @@ if (grandchild !== null) {
   child.unref();
 }
 
+// STUB:detached=<seconds> starts a sleeper in a session of its own (setsid), out of the stub's
+// process group, and writes its pid to $HOME/stub-detached.pid, the way a daemonized helper escapes.
+const detached = directive('detached');
+if (detached !== null) {
+  const child = require('node:child_process').spawn('sleep', [String(Number(detached))], { stdio: 'ignore', detached: true });
+  fs.writeFileSync(path.join(home, 'stub-detached.pid'), `${child.pid}\n`);
+  child.unref();
+}
+
 const sleep = directive('sleep');
 if (sleep !== null) sleepSeconds(Number(sleep), false);
 const sleepUnlessFlag = directive('sleep-unless-flag');

@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { ensureRunToken, runTokenFile } from '../lib/github-app.js';
-import { deliverPullRequest, transportArgs, transportEnv } from '../lib/pull-request.js';
+import { commitSubject, deliverPullRequest, gitPins, pushArgs, transportArgs, transportEnv } from '../lib/pull-request.js';
 import { DEFAULT_GITHUB_KEY_SECRET_NAME } from '../lib/repo-config.js';
 import { pullRequestLine, readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
@@ -235,6 +235,46 @@ describe('pull request step through the runner', () => {
     expect(alive).toBe(false);
   }, 60_000);
 
+  it('ends a process the child started in a session of its own, and what the postcheck left', async () => {
+    const api = await fake();
+    const world = prWorld(api);
+    const postPid = join(world.home, 'postcheck.pid');
+    writeBot(world, 'escapes', prBot('escapes', 'STUB:detached=60\nSTUB:commit=fix.txt\n', `postcheck: "sleep 60 >/dev/null 2>&1 & echo $! > '${postPid}'"\n`));
+    const outcome = await runBot(world.input('escapes', { senders: {}, pushUrl: bareRemote() }));
+    expect(recordOf(world, outcome.runId as string).evidence.pullRequest?.state).toBe('opened');
+    const left: number[] = [];
+    // A process that left the child's session is found by the run marker in its environment, which
+    // only Linux lets the runner read without a tool that prints it. Elsewhere it is ended here.
+    const expected = process.platform === 'linux' ? [join(world.home, 'stub-detached.pid'), postPid] : [postPid];
+    try {
+      process.kill(Number(readFileSync(join(world.home, 'stub-detached.pid'), 'utf8')), 'SIGKILL');
+    } catch {
+      // Already gone.
+    }
+    for (const file of expected) {
+      const pid = Number(readFileSync(file, 'utf8'));
+      try {
+        process.kill(pid, 0);
+        left.push(pid);
+        process.kill(pid, 'SIGKILL');
+      } catch {
+        // Gone, as it should be.
+      }
+    }
+    expect(left).toEqual([]);
+  }, 60_000);
+
+  it('records a step that throws as pr-step-threw and keeps the run completed', async () => {
+    const api = await fake();
+    const world = prWorld(api);
+    // A file where the token folder belongs makes the token write throw inside the step.
+    writeFileSync(join(identityStatePaths(world.stateRoot, IDENTITY).base, 'git-tokens'), 'in the way\n');
+    writeBot(world, 'thrower', prBot('thrower', 'STUB:commit=fix.txt\n'));
+    const outcome = await runBot(world.input('thrower', { senders: {}, pushUrl: bareRemote() }));
+    expect(outcome.kind).toBe('completed');
+    expect(recordOf(world, outcome.runId as string).evidence.pullRequest).toMatchObject({ state: 'failed', reason: 'pr-step-threw', pushed: false });
+  }, 60_000);
+
   it('keeps the record of a bot that does not opt in free of any pull request field', async () => {
     const api = await fake();
     const world = prWorld(api);
@@ -305,6 +345,10 @@ describe('pull request step', () => {
       ['url.https://evil.example/.insteadOf', 'https://github.com/'],
       ['credential.helper', 'store'],
       [`remote.${'/tmp/stand-in'}.url`, 'https://evil.example/x.git'],
+      ['remote.origin.receivepack', 'touch /tmp/never; git-receive-pack'],
+      ['include.path', '/tmp/elsewhere.gitconfig'],
+      ['core.sshCommand', 'touch /tmp/never'],
+      ['diff.external', 'touch /tmp/never'],
     ] as const) {
       const { repo, baseCommit } = botBranch();
       git(repo, ['config', key, value]);
@@ -312,7 +356,32 @@ describe('pull request step', () => {
       const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
       expect(pull, key).toMatchObject({ state: 'refused', reason: 'push-config-refused', pushed: false });
     }
+    const elsewhere = botBranch();
+    git(elsewhere.repo, ['remote', 'set-url', 'origin', 'https://github.com/acme/other.git']);
+    expect(await deliverPullRequest(stepInput(elsewhere.repo, elsewhere.baseCommit, api, bareRemote()))).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'remote.origin.url' });
     expect(api.requests).toEqual([]);
+  }, 60_000);
+
+  it('opens a pull request into the configured base even when one into another base is open', async () => {
+    const api = await fake();
+    const remote = bareRemote();
+    const { repo, baseCommit } = botBranch();
+    const input = stepInput(repo, baseCommit, api, remote);
+    expect(await deliverPullRequest({ ...input, base: 'release' })).toMatchObject({ state: 'opened', number: 1 });
+    commit(repo, 'more.txt');
+    expect(await deliverPullRequest({ ...input, runId: 'run-20261213-pr2' })).toMatchObject({ state: 'opened', number: 2, base: 'main' });
+    expect(api.pulls.map((pull) => pull.base)).toEqual(['release', 'main']);
+  }, 60_000);
+
+  it('skips the step without minting when the process is stopping', async () => {
+    const api = await fake();
+    const remote = bareRemote();
+    const { repo, baseCommit } = botBranch();
+    const pull = await deliverPullRequest({ ...stepInput(repo, baseCommit, api, remote), stopping: () => true });
+    expect(pull).toMatchObject({ state: 'skipped', reason: 'stopping', pushed: false });
+    expect(pullRequestLine(pull)).toBe('pr-skipped: stopping: the process is ending, so no token was minted');
+    expect(api.requests).toEqual([]);
+    expect(remoteHeads(remote)).toEqual({});
   }, 60_000);
 
   it('runs git with only the bots helper, pinned transport and no bot-run marker in its environment', async () => {
@@ -342,5 +411,101 @@ describe('pull request step', () => {
     expect(fill.stdout).not.toContain('leaked');
     expect(git(repo, ['config', '--get', 'remote.origin.url'])).toBe(ORIGIN);
     expect(existsSync(runTokenFile(input.stateRoot, IDENTITY, input.runId))).toBe(true);
+  }, 60_000);
+});
+
+describe('a checkout the bot controlled', () => {
+  /** A script git may be told to run, which leaves a marker file when it does. */
+  function markerScript(): { script: string; marker: string } {
+    const dir = tempDir('bots-pr-probe-');
+    const marker = join(dir, 'RAN');
+    const script = join(dir, 'probe.sh');
+    writeFileSync(script, `#!/bin/sh\ntouch '${marker}'\nexit 1\n`, { mode: 0o755 });
+    return { script, marker };
+  }
+
+  /** Give the branch tip a forged signature header, so a checkout that shows signatures runs its program. */
+  function forgeSignature(repo: string, branch: string): void {
+    const raw = git(repo, ['cat-file', 'commit', branch]);
+    const [headers, ...message] = raw.split('\n\n');
+    const signed = `${headers}\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n forged\n -----END PGP SIGNATURE-----\n\n${message.join('\n\n')}\n`;
+    const forged = execFileSync('git', ['-C', repo, 'hash-object', '-t', 'commit', '-w', '--stdin'], { input: signed, encoding: 'utf8', env: isolatedEnv() }).trim();
+    git(repo, ['update-ref', `refs/heads/${branch}`, forged]);
+  }
+
+  it('never runs a submodule\'s own config while the token exists', async () => {
+    const api = await fake();
+    const remote = bareRemote();
+    const { repo, baseCommit } = botBranch();
+    const source = tempRepo();
+    commit(source, 'lib.txt');
+    git(repo, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', source, 'sub']);
+    git(repo, ['commit', '-q', '--no-verify', '-m', 'add sub']);
+    const sub = join(repo, 'sub');
+    commit(sub, 'unpushed.txt');
+    git(repo, ['add', 'sub']);
+    git(repo, ['commit', '-q', '--no-verify', '-m', 'move sub']);
+    const { marker } = markerScript();
+    git(repo, ['config', 'submodule.recurse', 'true']);
+    git(sub, ['config', 'remote.origin.receivepack', `touch '${marker}'; git-receive-pack`]);
+    const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
+    expect(existsSync(marker)).toBe(false);
+    expect(pull.state).not.toBe('opened');
+  }, 60_000);
+
+  it('never runs a signature program the checkout names while reading the commit', async () => {
+    const api = await fake();
+    const remote = bareRemote();
+    const { repo, baseCommit } = botBranch();
+    forgeSignature(repo, 'bots/fix');
+    const { script, marker } = markerScript();
+    git(repo, ['config', 'log.showSignature', 'true']);
+    git(repo, ['config', 'gpg.program', script]);
+    const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
+    expect(existsSync(marker)).toBe(false);
+    expect(pull.state).not.toBe('opened');
+  }, 60_000);
+
+  it('keeps the pinned push free of submodules and tags, and the subject read free of signature programs, past the preflight', async () => {
+    // The preflight refuses these checkouts first, so each command line is run here on its own,
+    // to show the pins hold by themselves.
+    const env = transportEnv(isolatedEnv(), tempDir('bots-pr-state-'), IDENTITY);
+    const { repo } = botBranch();
+    const source = tempRepo();
+    commit(source, 'lib.txt');
+    git(repo, ['-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', source, 'sub']);
+    git(repo, ['commit', '-q', '--no-verify', '-m', 'add sub']);
+    commit(join(repo, 'sub'), 'unpushed.txt');
+    git(repo, ['add', 'sub']);
+    git(repo, ['commit', '-q', '--no-verify', '-m', 'move sub']);
+    forgeSignature(repo, 'bots/fix');
+    git(repo, ['tag', '-a', 'v9.9.9', '-m', 'release']);
+    const { script, marker } = markerScript();
+    git(repo, ['config', 'submodule.recurse', 'true']);
+    git(repo, ['config', 'push.recurseSubmodules', 'on-demand']);
+    git(repo, ['config', 'push.followTags', 'true']);
+    git(repo, ['config', 'log.showSignature', 'true']);
+    git(repo, ['config', 'gpg.program', script]);
+    git(join(repo, 'sub'), ['config', 'remote.origin.receivepack', `touch '${marker}'; git-receive-pack`]);
+    const remote = bareRemote();
+    const pushed = spawnSync('git', ['-C', repo, ...pushArgs('run-20261213-pr', remote, 'bots/fix', true)], { env, encoding: 'utf8', timeout: 60_000 });
+    expect(pushed.status, pushed.stderr).toBe(0);
+    expect(git(remote, ['for-each-ref', '--format=%(refname)'])).toBe('refs/heads/bots/fix');
+    expect(commitSubject(repo, 'bots/fix', env)).toBe('move sub');
+    expect(existsSync(marker)).toBe(false);
+    // Without the file transport allowed, the same push cannot reach a local path at all.
+    const refused = spawnSync('git', ['-C', repo, ...pushArgs('run-20261213-pr', bareRemote(), 'bots/fix')], { env, encoding: 'utf8', timeout: 60_000 });
+    expect(refused.status).not.toBe(0);
+    expect(gitPins()).toContain('protocol.file.allow=never');
+  }, 60_000);
+
+  it('pushes the bot branch and nothing else, even when the checkout asks to follow tags', async () => {
+    const api = await fake();
+    const remote = bareRemote();
+    const { repo, baseCommit } = botBranch();
+    git(repo, ['tag', '-a', 'v9.9.9', '-m', 'release']);
+    git(repo, ['config', 'push.followTags', 'true']);
+    await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
+    expect(git(remote, ['for-each-ref', '--format=%(refname)', 'refs/tags'])).toBe('');
   }, 60_000);
 });

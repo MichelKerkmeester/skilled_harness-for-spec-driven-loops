@@ -9,14 +9,18 @@
 // push the base branch or a default branch.
 //
 // The push is the only moment the App token exists, and the checkout it runs
-// from was just in a bot's hands. A bot can edit the checkout's git config,
-// so the push trusts none of it for the transport: no system or global config
-// is read, the helper list is cleared before the bots helper is named, the
-// proxy and TLS settings are pinned on the command line, hooks are off, and a
-// checkout whose own config still names an http, url or credential key is
-// refused before any token is minted. The URL is built from the run's
-// identity, never read from a remote the bot could have rewritten, and the
-// remote config is never written, so no token can land in it.
+// from was just in a bot's hands, so every config key, ref and file in it is
+// the bot's choice. Git has many keys that start a program or widen a push,
+// and a new release can add more, so the checkout's own config is checked
+// against a short list of inert keys before any token is minted, and anything
+// else, an include among them, refuses the step. A second layer pins the
+// risky keys on every git command line, which outranks the checkout. No
+// system or global config is read, the helper list is cleared before the bots
+// helper is named, hooks, submodule recursion, tag following and signing are
+// off, and only the https transport is allowed. Everything read from the
+// commit is read with plumbing before the mint. The URL is built from the
+// run's identity, never read from a remote the bot could have rewritten, and
+// the remote config is never written, so no token can land in it.
 //
 // Git runs the helper as a child of this process, with an environment built
 // from a short list rather than inherited, so it never carries the bot run's
@@ -65,6 +69,8 @@ export interface PullRequestStepInput extends Pick<SecretStoreOptions, 'platform
   pushUrl?: string;
   /** Replaces the bots CLI git runs as its credential helper; only tests point it elsewhere. */
   botsCli?: string;
+  /** Asked once before the mint; true skips the step, so a process that is ending never mints. */
+  stopping?: () => boolean;
 }
 
 /** The bots CLI the credential helper runs, beside the runtime that runs this step. */
@@ -77,11 +83,29 @@ export const ALWAYS_PROTECTED_BRANCHES: readonly string[] = ['main', 'master'];
 const ENV_PASSTHROUGH = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TMPDIR', 'USER', 'LOGNAME'];
 
 /**
- * Checkout config keys that could carry the token somewhere else or hand it to another program:
- * any http setting (a proxy, an extra header, a CA or TLS switch, each also by URL), a URL
- * rewrite, a credential setting, and the programs git starts for a prompt or a proxy.
+ * The checkout config keys a push may meet, each inert for the commands this step runs: the
+ * repository format and file system flags `git init` writes, the worktree extension, the author
+ * name and mail, and a branch's upstream names, which a push to an explicit URL never reads.
  */
-const REFUSED_CONFIG_KEY = /^(?:http\.|url\.|credential\.|core\.askpass$|core\.gitproxy$|core\.sshcommand$)/;
+const ALLOWED_CONFIG_KEYS: ReadonlySet<string> = new Set([
+  'core.repositoryformatversion',
+  'core.filemode',
+  'core.bare',
+  'core.logallrefupdates',
+  'core.ignorecase',
+  'core.precomposeunicode',
+  'core.symlinks',
+  'extensions.worktreeconfig',
+  'extensions.objectformat',
+  'user.name',
+  'user.email',
+]);
+
+/** A branch's upstream remote and ref, read by pull and status, never by a push to a URL. */
+const BRANCH_UPSTREAM_KEY = /^branch\..+\.(?:remote|merge)$/;
+
+/** The one fetch refspec a clone or `git remote add` writes for origin. */
+const ORIGIN_FETCH = '+refs/heads/*:refs/remotes/origin/*';
 
 const GIT_TIMEOUT_MS = 30_000;
 const PUSH_TIMEOUT_MS = 120_000;
@@ -141,14 +165,60 @@ export function transportArgs(runId: string, botsCli: string = BOTS_CLI): string
     '-c', 'http.sslVerify=true',
     '-c', 'http.proxy=',
     '-c', 'https.proxy=',
-    '-c', 'core.askPass=',
-    '-c', 'core.hooksPath=/dev/null',
-    '-c', 'core.fsmonitor=false',
   ];
 }
 
-function git(cwd: string, args: string[], env: NodeJS.ProcessEnv, timeout = GIT_TIMEOUT_MS): SpawnSyncReturns<string> {
-  return spawnSync('git', ['-C', cwd, ...args], { env, encoding: 'utf8', timeout });
+/**
+ * The config every git command of this step runs with, outranking the checkout's own: no hooks,
+ * no fsmonitor, ssh, askpass or signature program, no submodule recursion, tag following or push
+ * signing, and the https transport only. The file transport is allowed only for a push a test
+ * points at a local bare repository.
+ */
+export function gitPins(allowFileTransport = false): string[] {
+  return [
+    '-c', 'core.hooksPath=/dev/null',
+    '-c', 'core.fsmonitor=',
+    '-c', 'core.sshCommand=',
+    '-c', 'core.askPass=',
+    '-c', 'protocol.allow=never',
+    '-c', 'protocol.https.allow=always',
+    '-c', 'protocol.ext.allow=never',
+    '-c', `protocol.file.allow=${allowFileTransport ? 'always' : 'never'}`,
+    '-c', 'gpg.program=false',
+    '-c', 'gpg.openpgp.program=false',
+    '-c', 'gpg.x509.program=false',
+    '-c', 'gpg.ssh.program=false',
+    '-c', 'log.showSignature=false',
+    '-c', 'submodule.recurse=false',
+    '-c', 'push.recurseSubmodules=no',
+    '-c', 'push.followTags=false',
+    '-c', 'push.gpgSign=false',
+  ];
+}
+
+/**
+ * The whole push command after `git -C <tree>`: the pins, the helper, and one explicit refspec
+ * with no plus sign, so git refuses a non-fast-forward rather than overwrite, and no submodule,
+ * tag or signature rides along.
+ */
+export function pushArgs(runId: string, url: string, branch: string, allowFileTransport = false, botsCli: string = BOTS_CLI): string[] {
+  return [
+    ...gitPins(allowFileTransport),
+    ...transportArgs(runId, botsCli),
+    'push', '--porcelain', '--no-recurse-submodules', '--no-follow-tags', '--no-signed',
+    url, `refs/heads/${branch}:refs/heads/${branch}`,
+  ];
+}
+
+// Every command carries the pins; a push passes its own full argument list, pins included.
+function git(cwd: string, args: string[], env: NodeJS.ProcessEnv, timeout = GIT_TIMEOUT_MS, pinned = true): SpawnSyncReturns<string> {
+  return spawnSync('git', ['-C', cwd, ...(pinned ? gitPins() : []), ...args], { env, encoding: 'utf8', timeout });
+}
+
+// The forms a clone of the run's own repository writes for origin.
+function isOwnOrigin(value: string, identity: string): boolean {
+  const id = identity.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^(?:https://github\\.com/|git@github\\.com:|ssh://git@github\\.com/)${id}(?:\\.git)?/?$`).test(value.toLowerCase());
 }
 
 /** The branches this push must never target: the base, the remote's default if the checkout knows it, main and master. */
@@ -161,22 +231,44 @@ export function protectedBranches(workDir: string, base: string, env: NodeJS.Pro
 }
 
 /**
- * The first checkout config key that could reroute the push or keep its credential, read with no
- * system or global config, as the push itself reads it. A remote named after the push URL counts
- * too, because git takes a configured remote by that name over the URL itself.
+ * The first checkout config key outside the inert list, read as the push reads it, with no system
+ * or global config, so the repository and worktree files and anything they include. An include
+ * is refused like any other key. Origin's URL passes only when it names the run's own repository,
+ * and its fetch refspec only in the form a clone writes.
  *
- * @returns The offending key, null when there is none, or a refusal line when the config cannot be read.
+ * @returns The offending key, null when every key is inert, or a refusal line when the config cannot be read.
  */
-export function transportConfigProblem(workDir: string, url: string, env: NodeJS.ProcessEnv): string | null {
-  const listed = git(workDir, ['config', '--list', '-z'], env);
+export function checkoutConfigProblem(workDir: string, identity: string, env: NodeJS.ProcessEnv): string | null {
+  // Read without the pins, which would list as config of their own. Reading config runs nothing.
+  const listed = git(workDir, ['config', '--list', '-z'], env, GIT_TIMEOUT_MS, false);
   if (listed.status !== 0) return `the checkout config cannot be read: ${gitFailure(listed)}`;
   for (const entry of String(listed.stdout).split('\0')) {
-    const key = entry.split('\n', 1)[0] ?? '';
-    if (key === '') continue;
-    if (REFUSED_CONFIG_KEY.test(key.toLowerCase())) return key;
-    if (key.startsWith(`remote.${url}.`)) return key;
+    if (entry === '') continue;
+    const at = entry.indexOf('\n');
+    const key = at === -1 ? entry : entry.slice(0, at);
+    const value = at === -1 ? '' : entry.slice(at + 1);
+    const lower = key.toLowerCase();
+    if (ALLOWED_CONFIG_KEYS.has(lower) || BRANCH_UPSTREAM_KEY.test(lower)) continue;
+    if (lower === 'remote.origin.url' && isOwnOrigin(value, identity)) continue;
+    if (lower === 'remote.origin.fetch' && value === ORIGIN_FETCH) continue;
+    return key;
   }
   return null;
+}
+
+/**
+ * The first line of a commit's message, read with plumbing, which never checks a signature or
+ * starts a pager, and parsed here rather than formatted by git.
+ *
+ * @returns The subject, or an empty string when the commit cannot be read or has none.
+ */
+export function commitSubject(workDir: string, commit: string, env: NodeJS.ProcessEnv): string {
+  const read = git(workDir, ['cat-file', 'commit', commit], env);
+  if (read.status !== 0) return '';
+  const text = String(read.stdout);
+  const body = text.indexOf('\n\n');
+  if (body === -1) return '';
+  return text.slice(body + 2).split('\n').find((line) => line.trim() !== '')?.trim() ?? '';
 }
 
 interface ApiAnswer {
@@ -237,8 +329,9 @@ function apiFailure(answer: ApiAnswer | { error: string }): string {
  * Never throws for a git or API failure, and never changes the run's own outcome: every end is
  * written into the returned evidence, and a failure leaves the commits on the local branch.
  *
- * @returns `opened` or `updated` with the number and URL; `none` with `no-commits`; `refused` with
- *   `push-protected-branch`, `push-branch-invalid` or `push-config-refused`; or `failed` with
+ * @returns `opened` or `updated` with the number and URL; `none` with `no-commits`; `skipped` with
+ *   `stopping`; `refused` with `push-protected-branch`, `push-branch-invalid` or
+ *   `push-config-refused`; or `failed` with
  *   `push-branch-missing`, `push-commits-unknown`, `github-unconfigured`, a token mint refusal,
  *   `push-failed` or `pr-api-failed`.
  */
@@ -273,8 +366,10 @@ export async function deliverPullRequest(input: PullRequestStepInput): Promise<P
   if (input.github === undefined) return end('failed', 'github-unconfigured', 'bots/config.json names no github block');
   if (!IDENTITY_PATTERN.test(input.identity)) return end('failed', 'push-identity-invalid', input.identity);
   const url = input.pushUrl ?? `https://github.com/${input.identity}.git`;
-  const problem = transportConfigProblem(input.workDir, url, env);
+  const problem = checkoutConfigProblem(input.workDir, input.identity, env);
   if (problem !== null) return end('refused', 'push-config-refused', problem);
+  const title = clip(commitSubject(input.workDir, tipCommit, env), TITLE_MAX) || `${input.botId}: run ${input.runId}`;
+  if (input.stopping?.() === true) return end('skipped', 'stopping', 'the process is ending, so no token was minted');
 
   const github = input.github;
   const [owner, name] = input.identity.split('/') as [string, string];
@@ -292,26 +387,22 @@ export async function deliverPullRequest(input: PullRequestStepInput): Promise<P
     // The helper serves no token inside its re-mint margin, so the token is renewed before the push.
     const fresh = await ensureRunToken(tokenInput);
     if (!fresh.ok) return end('failed', fresh.reason, fresh.detail ?? null);
-    // An explicit refspec without a plus sign: git refuses a non-fast-forward rather than overwrite.
-    const pushed = git(
-      input.workDir,
-      [...transportArgs(input.runId, input.botsCli), 'push', '--porcelain', url, `refs/heads/${input.branch}:refs/heads/${input.branch}`],
-      env,
-      PUSH_TIMEOUT_MS,
-    );
+    const pushed = git(input.workDir, pushArgs(input.runId, url, input.branch, input.pushUrl !== undefined, input.botsCli), env, PUSH_TIMEOUT_MS, false);
     if (pushed.status !== 0) return end('failed', 'push-failed', gitFailure(pushed));
     evidence.pushed = true;
 
     const current = await ensureRunToken(tokenInput);
     if (!current.ok) return end('failed', current.reason, current.detail ?? null);
-    const head = encodeURIComponent(`${owner}:${input.branch}`);
-    const listed = await callApi(github, current.value.token, 'GET', `/repos/${owner}/${name}/pulls?state=open&head=${head}`);
+    // Only a pull request into the configured base counts, so one a person opened elsewhere is left alone.
+    const query = `state=open&head=${encodeURIComponent(`${owner}:${input.branch}`)}&base=${encodeURIComponent(input.base)}`;
+    const listed = await callApi(github, current.value.token, 'GET', `/repos/${owner}/${name}/pulls?${query}`);
     if ('error' in listed || listed.status !== 200 || !Array.isArray(listed.body)) return end('failed', 'pr-api-failed', apiFailure(listed));
-    const open = listed.body.map(pullOf).find((pull) => pull !== null) ?? null;
-    if (open !== null) return { ...evidence, state: 'updated', number: open.number, url: open.url };
+    const found = listed.body.map(pullOf);
+    // An entry that does not read as a pull request may be the open one, so a create could duplicate it.
+    if (found.some((pull) => pull === null)) return end('failed', 'pr-api-failed', 'the open pull request list holds an entry without a number and page');
+    const open = found[0] ?? null;
+    if (open !== null && open !== undefined) return { ...evidence, state: 'updated', number: open.number, url: open.url };
 
-    const subject = git(input.workDir, ['log', '-1', '--format=%s', tipCommit], env);
-    const title = clip(subject.status === 0 ? String(subject.stdout) : '', TITLE_MAX) || `${input.botId}: run ${input.runId}`;
     const created = await callApi(github, current.value.token, 'POST', `/repos/${owner}/${name}/pulls`, {
       title,
       head: input.branch,

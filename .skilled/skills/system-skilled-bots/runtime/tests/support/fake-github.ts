@@ -204,10 +204,13 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         if (request.method === 'POST' && rest === 'pulls' && options.refuseCreate !== undefined) {
           return send(response, options.refuseCreate, { message: 'Validation Failed' });
         }
-        // Every pull the fake opened stays open, and a head filter names it as `owner:branch`.
+        // Every pull the fake opened stays open, a head filter names it as `owner:branch`, and a base filter by its base.
         if (request.method === 'GET' && rest === 'pulls') {
           const head = query.get('head');
-          const open = pulls.filter((pull) => pull.repository === `${owner}/${name}` && (head === null || `${owner}:${pull.head}` === head));
+          const base = query.get('base');
+          const open = pulls.filter((pull) => pull.repository === `${owner}/${name}`
+            && (head === null || `${owner}:${pull.head}` === head)
+            && (base === null || pull.base === base));
           return send(response, 200, open.map((pull) => ({ number: pull.number, state: 'open', head: { ref: pull.head }, base: { ref: pull.base }, html_url: `https://github.com/${owner}/${name}/pull/${pull.number}` })));
         }
         if (request.method === 'POST' && rest === 'pulls') {

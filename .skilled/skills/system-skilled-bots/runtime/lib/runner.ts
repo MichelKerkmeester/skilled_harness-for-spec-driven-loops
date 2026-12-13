@@ -72,6 +72,7 @@ import {
   parseNoUpdateMarker,
   parseRememberMarker,
   READ_ONLY_UNCONFINED,
+  RUN_MARKER_ENV,
   runsOutsideCheckout,
   sessionIdFor,
   VIBE_METERED_KEY,
@@ -714,15 +715,46 @@ function signalGroup(pid: number, signal: NodeJS.Signals): void {
 }
 
 /**
+ * End what a run's own processes left running before a push token exists: the child's group and
+ * the postcheck's, each only when its start token was read, so a group number reused by another
+ * process is never signalled. On Linux, also every process whose environment still carries this
+ * run's marker, which finds one that left the group with setsid. Elsewhere no process's
+ * environment can be read without a tool that prints it, so such a process is out of reach.
+ */
+function endRunLeftovers(runId: string, groups: Array<RunChild | null>): void {
+  for (const group of groups) {
+    if (group !== null && group.startToken !== null && childGroupAlive(group)) signalGroup(group.pgid, 'SIGKILL');
+  }
+  if (process.platform !== 'linux') return;
+  const marker = Buffer.from(`\0${RUN_MARKER_ENV}=${runId}\0`);
+  let names: string[] = [];
+  try {
+    names = readdirSync('/proc');
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (!/^\d+$/.test(name) || Number(name) === process.pid) continue;
+    try {
+      const environ = Buffer.concat([Buffer.from('\0'), readFileSync(`/proc/${name}/environ`), Buffer.from('\0')]);
+      if (environ.includes(marker)) process.kill(Number(name), 'SIGKILL');
+    } catch {
+      // A process that ended meanwhile, or one of another user, is not this run's.
+    }
+  }
+}
+
+/**
  * Run the precheck in a process group of its own. A timeout signals only the
  * direct child when the group is shared, so anything the shell left in the
  * background would outlive the check and keep working in the checkout while
  * the run goes on. On timeout the whole group gets SIGTERM, then SIGKILL after
  * a short grace, and the check ends only once its output closes.
  */
-function runPrecheck(command: string, cwd: string, env: NodeJS.ProcessEnv, timeoutMs: number): Promise<PrecheckSkip | null> {
+function runPrecheck(command: string, cwd: string, env: NodeJS.ProcessEnv, timeoutMs: number, onSpawn?: (pid: number) => void): Promise<PrecheckSkip | null> {
   return new Promise((settle) => {
     const child = spawn('/bin/sh', ['-c', command], { cwd, env: commonEnv(env), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    if (child.pid !== undefined) onSpawn?.(child.pid);
     let stdout = '';
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk: string) => {
@@ -1897,6 +1929,7 @@ async function runSeeded(
     controlTimer.unref();
     let outcome: DispatchOutcome;
     let runChild: RunChild | null = null;
+    let postcheckChild: RunChild | null = null;
     try {
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
@@ -2108,7 +2141,9 @@ async function runSeeded(
       // the precheck's environment and bound. Only the exit code counts. A failed check is the bot's failure
       // and counts toward the streak; the work it did stays on disk, so its request is never run again.
       if (definition.postcheck !== null) {
-        const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS);
+        const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (pid) => {
+          postcheckChild = { pid, pgid: pid, startToken: processStartToken(pid), deadline: new Date().toISOString() };
+        });
         const passed = checked === null || checked.cause === 'precheck-silent';
         if (!passed) {
           exit = { reason: POSTCHECK_FAILED, class: 'author', needsYouItemId: null, refusal: null, detail: checked.detail };
@@ -2231,23 +2266,32 @@ async function runSeeded(
       } else if (tree === null) {
         pull = { state: 'refused', reason: 'deliver-needs-worktree', detail: 'the run had no tree of its own to push from', branch: null, base, pushed: false, number: null, url: null };
       } else {
-        // The token file exists only from here on, so nothing left in the child's group may outlive
-        // it. The start token keeps a group whose number was reused by another process alive.
-        const child = runChild as RunChild | null;
-        if (child !== null && childGroupAlive(child)) signalGroup(child.pgid, 'SIGKILL');
+        // The token file exists only from here on, so nothing the run left running may outlive it.
+        endRunLeftovers(runId, [runChild as RunChild | null, postcheckChild as RunChild | null]);
+        const steppedTree = tree;
         pull = await deliverPullRequest({
           stateRoot: context.stateRoot,
           identity: context.identity,
           runId,
           botId: input.botId,
-          workDir: tree.path,
-          branch: tree.branch,
-          baseCommit: tree.baseCommit,
+          workDir: steppedTree.path,
+          branch: steppedTree.branch,
+          baseCommit: steppedTree.baseCommit,
           base,
           github: context.config.github,
           env,
           ...(input.pushUrl !== undefined ? { pushUrl: input.pushUrl } : {}),
-        });
+        }).catch((error: unknown): PullRequestEvidence => ({
+          // A throw inside the step, such as a token file that cannot be written, is the step's failure, never the run's.
+          state: 'failed',
+          reason: 'pr-step-threw',
+          detail: (error instanceof Error ? error.message : String(error)).slice(0, 300),
+          branch: steppedTree.branch,
+          base,
+          pushed: false,
+          number: null,
+          url: null,
+        }));
       }
       seed.evidence = { ...seed.evidence, pullRequest: pull };
       observe(seed, 'pull-request', pull.state, { reason: pull.reason, number: pull.number });

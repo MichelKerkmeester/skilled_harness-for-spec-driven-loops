@@ -46,6 +46,9 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/fixtures/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts",
@@ -54,8 +57,7 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/support/fake-github.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      ".skilled/bin/bots.cjs",
-      "scratch/.gitkeep"
+      "review/review.md"
     ],
     "entities": [
       {
@@ -107,6 +109,24 @@
         "source": "derived"
       },
       {
+        "name": "bot-check.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/scripts/fixtures/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "bot-check.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "definition.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
@@ -155,15 +175,9 @@
         "source": "derived"
       },
       {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": ".gitkeep",
-        "kind": "file",
-        "path": "scratch/.gitkeep",
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -189,23 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A bot run ends with commits on its sk-git branch in its worktree, and the runtime has no push or pull-request step at all",
     "created_at": "2026-12-12T19:16:27Z",
-    "last_save_at": "2026-12-13T01:22:43.515Z",
+    "last_save_at": "2026-12-13T01:57:10.766Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:482da6641437d9e2badbba1a753ad0b1e8461aeaaaf73844a1dc1ce5bac1b5a2",
+    "source_fingerprint": "sha256:59bde3f8d2482cf8ce2fdba56af0b378c8d90f262b4b8394f646280d27ecf570",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ca386d1ef37716374c974fb2f39e1a54e85460933b92b29ff8f6b53c3651eec4",
       "plan.md": "8f2365a377485f017d442150cfab0931ae23125f96a4753878609ce85a92382e",
-      "tasks.md": "1420e5844d23d0a460b4ae5fe7ca5eb0569f5ad928eb768463725d87c73145ba",
-      "implementation-summary.md": "4d04981453e28cea6a25e298682e4f676bafc676443d7c3bf0909fd7cc074b9c"
+      "tasks.md": "0ecf670b89237763981913b771e8041d3634f7d029ed189f94429e542afe4db1",
+      "implementation-summary.md": "4adb4236c5d63363eae81c9a7420d12af522ba593a7c3acb1729e94985fb1e9a"
     },
     "last_active_at": null
   }

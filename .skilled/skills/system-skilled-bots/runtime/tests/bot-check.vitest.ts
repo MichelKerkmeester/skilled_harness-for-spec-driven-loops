@@ -44,6 +44,7 @@ const DEFECTS: Record<string, string> = {
   'no-identity': 'identity-missing',
   'identity-invalid': 'config.identity-invalid',
   'isolation-undeclared': 'isolation-undeclared',
+  'deliver-github-unconfigured': 'deliver-github-unconfigured',
   'isolation-invalid': 'definition.isolation-invalid',
   'worktree-shared-paths-unresolved': 'worktree-shared-paths-unresolved',
   'delivery-channel-unknown': 'delivery-channel-unknown',

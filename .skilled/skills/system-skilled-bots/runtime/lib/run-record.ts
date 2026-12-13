@@ -237,19 +237,19 @@ export interface EvidenceLocations {
 }
 
 /** The ends a pull request step can reach. */
-export const PULL_REQUEST_STATES = ['opened', 'updated', 'none', 'refused', 'failed'] as const;
+export const PULL_REQUEST_STATES = ['opened', 'updated', 'none', 'skipped', 'refused', 'failed'] as const;
 
 /** One of the ends a pull request step can reach. */
 export type PullRequestState = (typeof PULL_REQUEST_STATES)[number];
 
 /**
  * What the pull request step did for one run: opened one, found the open one its push updated,
- * had nothing to push, refused to push, or failed. A failure never changes the run's own exit,
- * and the commits stay on the local branch.
+ * had nothing to push, was skipped by a process that is ending, refused to push, or failed. A
+ * failure never changes the run's own exit, and the commits stay on the local branch.
  */
 export interface PullRequestEvidence {
   state: PullRequestState;
-  /** The named cause of a none, refused or failed end; null when a pull request was opened or updated. */
+  /** The named cause of a none, skipped, refused or failed end; null when a pull request was opened or updated. */
   reason: string | null;
   detail: string | null;
   branch: string | null;
