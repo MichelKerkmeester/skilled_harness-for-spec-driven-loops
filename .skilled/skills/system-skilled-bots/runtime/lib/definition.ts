@@ -18,11 +18,12 @@ import { EXECUTOR_KINDS, executorConfigSchema } from '../../../system-deep-loop/
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
 import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
-import { parseSkillList } from './skills.js';
+import { parseSkillEntries } from './skills.js';
 
 import type { Isolation, RepoConfig, Result } from './repo-config.js';
 import type { EventField } from './request-record.js';
 import type { Routine } from './routine.js';
+import type { SkillEntries } from './skills.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -113,6 +114,8 @@ export interface BotDefinition {
   retryTimeout: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
   skills: string[];
+  /** The `{ref: ...}` entries of the skills list: skills or hub modes the child reads by path, digest-pinned by the approval and never inlined. */
+  skillReferences: string[];
   delivery: Delivery;
   posture: Posture;
   /** Command whose non-zero exit or `[SILENT]` output skips the run. */
@@ -464,7 +467,7 @@ export interface DefinitionCheck {
  * parse runs, so the two can never name a different first defect.
  *
  * @param text - The whole file.
- * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron` or `empty-body`, or one the routine block names itself.
+ * @returns The definition, or a refusal such as `missing-id`, `missing-trigger`, `routine-trigger-conflict`, `skills-name-invalid`, `skills-ref-invalid`, `skills-ref-outside`, `skills-duplicate`, `cursor-invalid`, `cursor-needs-cron` or `empty-body`, or one the routine block names itself.
  */
 export function parseDefinition(text: string): Result<BotDefinition> {
   const checked = collectDefinition(text);
@@ -589,7 +592,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   }
 
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
-  const skills = take(parseSkillList(raw.skills));
+  const skills = take(parseSkillEntries(raw.skills));
 
   const pullRequest = take(parsePullRequestDelivery(raw));
 
@@ -610,7 +613,8 @@ export function collectDefinition(text: string): DefinitionCheck {
       recovery: raw.recovery === true,
       metered: raw.metered === true,
       retryTimeout: raw.retry_timeout === true,
-      skills: skills as string[],
+      skills: (skills as SkillEntries).names,
+      skillReferences: (skills as SkillEntries).references,
       delivery: resolvedDelivery as Delivery,
       posture: {
         isolation: (raw.isolation as Isolation | undefined) ?? null,
