@@ -48,6 +48,9 @@ contextType: "general"
 - [ ] T006 Inject the token and base URL at dispatch and drop the key variables (`$L/dispatch.ts`). Verify: the env case prints 0 failed.
 - [ ] T007 Add the `gateway` job and its golden units (`$L/installer.ts`, `$L/systemd-render.ts`, `$T/fixtures/systemd/`). Verify: `(cd $R && npx vitest run tests/systemd-backend.vitest.ts)` prints 0 failed.
 - [ ] T008 Document the gateway, the fail-closed rule and the Remote Control trade-off (`$S/INSTALL-GUIDE.md`). Verify: the CHK-123 command prints the section.
+- [ ] T013 Put `cost-capped` in the drain's never-retry set and give it a routing row (`$L/request-drain.ts`, `$T/request-queue.vitest.ts`). Verify: `(cd $R && npx vitest run --no-coverage tests/request-queue.vitest.ts)` prints 0 failed, and the `cost-capped` row fails when the set entry is removed.
+- [ ] T014 Key the spend ledger by request id, a resume by the request of the run it resumes and a run with no request by its run id, and refuse a run whose ledger is at its cap before any child starts (`$L/gateway.ts`, `$L/runner.ts`). Verify: the ledger cases in `tests/gateway.vitest.ts` print 0 failed.
+- [ ] T015 Refuse a capped run whose model has no price entry before it starts, through the one price lookup in `run-cost.ts`, and report the same refusal in the checker (`$L/run-cost.ts`, `$L/gateway.ts`, `$S/scripts/bot-check.cjs`). Verify: the unpriced cases in `tests/gateway.vitest.ts` and `tests/bot-check.vitest.ts` print 0 failed.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -127,7 +130,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [ ] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`.
 - [ ] CHK-021 [P0] The suites this phase touches pass. Verify: `(cd $R && npx vitest run --no-coverage)` and `(cd $D && npx vitest run --no-coverage)` each reports 0 failed.
-- [ ] CHK-022 [P1] The three edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed.
+- [ ] CHK-022 [P1] The six edge cases in spec.md each have a test. Verify: the new vitest files hold one case per edge case and print 0 failed.
 - [ ] CHK-023 [P1] No real account, network service or spend is used by any test. Verify: `rg -n -e 'api.github.com' -e 'api.anthropic.com' -e 'api.openai.com' $T` finds no URL a test calls without a fake base URL.
 <!-- /ANCHOR:testing -->
 

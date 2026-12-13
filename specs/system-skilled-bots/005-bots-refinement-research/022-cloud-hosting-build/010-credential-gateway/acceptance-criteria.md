@@ -58,6 +58,9 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-005 | REQ-005 | Given a non-loopback bind setting, When the gateway starts, Then it exits with a named error | The bind case prints 0 failed | Unmet | - |
 | AC-006 | REQ-006 | Given the seams, When the job installs, Then the units equal the goldens | `(cd $R && npx vitest run tests/systemd-backend.vitest.ts)` prints 0 failed with the gateway golden | Unmet | - |
 | AC-007 | REQ-007 | Given a vault holding a subscription token, When the gateway loads keys, Then it ignores it | The subscription case prints 0 failed | Unmet | - |
+| AC-008 | REQ-008 | Given a queued run that ended `cost-capped`, When the drain routes it, Then it is quarantined under `cost-capped` and never retried | `(cd $R && npx vitest run tests/request-queue.vitest.ts)` prints 0 failed with the `cost-capped` row; on the code before this phase that row routes to `retry` and fails | Unmet | - |
+| AC-009 | REQ-009 | Given a request whose first run spent its 0.01 cap, When a retry, a resume and a recovery run of that request dispatch, Then each is refused `cost-capped` before any child starts, while a direct run with no request id keeps a ledger of its own | The ledger cases in `tests/gateway.vitest.ts` print 0 failed; on the code before this phase there is no ledger and they fail | Unmet | - |
+| AC-010 | REQ-010 | Given `maxCostUsd` set and a model with no price entry, When the run dispatches and when the checker reads the bot, Then the run ends `cost-capped` with `unpriced:<model>` before any child starts and the checker reports the same refusal; with no cap the same model runs | The unpriced cases in `tests/gateway.vitest.ts` and `tests/bot-check.vitest.ts` print 0 failed; on the code before this phase the capped run dispatches and they fail | Unmet | - |
 
 ### Status values
 
@@ -84,5 +87,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there.
+Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there. AC-008 to AC-010 were added by the coordinator on 2026-12-13 from the verified Omega research, sections 2.1 and 2.2.
 <!-- /ANCHOR:closure -->

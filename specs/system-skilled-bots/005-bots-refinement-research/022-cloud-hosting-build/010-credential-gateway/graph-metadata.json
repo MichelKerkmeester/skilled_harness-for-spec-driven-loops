@@ -42,6 +42,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/research.md",
       ".skilled/bin/bots.cjs"
     ],
     "entities": [
@@ -192,7 +193,7 @@
     ],
     "causal_summary": "When an executor runs on an API key, that key sits in the child's environment, where any tool the agent runs can read and send it",
     "created_at": "2026-12-12T19:16:33Z",
-    "last_save_at": "2026-12-12T19:37:48.939Z",
+    "last_save_at": "2026-12-13T08:43:50.719Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,12 +203,12 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:dad815e7c0769f99c335b5858e5e3a3e0fcafc885ca330cb35f5524bb8ea351b",
+    "source_fingerprint": "sha256:1698f560d4ce7acd33fc68fb7f65e6e1fbc667224481f78f41581b055a440dcb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cf45c0c6cbaefa30cfe14050bd58ae9a4872a232541f8dfa628de8019f497ef2",
+      "spec.md": "b68c3364184deebe881033cee216be019185331697c1f8f4e8c5cc5b135439db",
       "plan.md": "d8423f885c70e51fcac51e42b28bc35193518674a24db8c0b9372d101333d53c",
-      "tasks.md": "d94971582b2392f5d0cc487826fb93c40973fc652c9978b9e020723c4e629002"
+      "tasks.md": "2c39822adaa335319e91b038aed381bc5d0cca65b1b4f295a0b815dabba9bb89"
     },
     "last_active_at": null
   }
