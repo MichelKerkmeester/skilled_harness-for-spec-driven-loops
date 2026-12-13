@@ -28,6 +28,7 @@ import {
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 
 import { ANSWER_SOURCE } from './request-record.js';
+import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { PROVIDER_UNAVAILABLE } from './run-record.js';
 import { createSecretMatcher } from './secret-matcher.js';
 import { knownSecretValues, resolveSecret } from './secrets.js';
@@ -134,6 +135,8 @@ export interface BuiltCommand {
   cwd?: string;
   /** Keys the kind's builder sets for the child, merged after the environment allowlist. */
   env?: Record<string, string>;
+  /** What the builder resolved for the child; the model names the price a token count is billed at. */
+  effectiveConfig?: { model?: string | null };
 }
 
 /** Builds the command line for one kind; the default is the deep-loop lineage builder. */
@@ -162,6 +165,8 @@ export interface DispatchOutcome {
   stderr: string;
   elapsedMs: number;
   dispatched: boolean;
+  /** The model the builder resolved, the pinned one or the kind's default; absent when no command was built. */
+  model?: string | null;
 }
 
 /** Holds everything one headless dispatch needs: the executor, the prompt, the working folder, the run identity, the bound and the paths it writes. */
@@ -882,6 +887,8 @@ export const lineageCommandBuilder: CommandBuilder = ({ executor, prompt, env, c
     ...(built.input !== undefined ? { input: built.input } : {}),
     ...(built.cwd !== undefined ? { cwd: built.cwd } : {}),
     ...(built.env !== undefined ? { env: built.env } : {}),
+    // The fan-out builder fills in the kind's default model for an unpinned bot, and the run's cost is priced at it.
+    ...(built.effectiveConfig !== undefined ? { effectiveConfig: { model: built.effectiveConfig.model ?? null } } : {}),
   };
 };
 
@@ -982,7 +989,7 @@ function keepVibeExport(lineageDir: string, receiptDir: string): void {
   const exported = join(lineageDir, 'vibe-output', 'export.json');
   if (!existsSync(exported)) return;
   try {
-    copyFileSync(exported, join(receiptDir, 'vibe-export.json'));
+    copyFileSync(exported, join(receiptDir, VIBE_EXPORT_FILE));
   } catch {
     // The export is evidence only; a run is judged without it.
   }
@@ -1069,11 +1076,13 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
   });
   const elapsedMs = Date.now() - started;
+  // The output is kept with the model it was produced by, so the runner can price a kind that prints token counts only.
+  const model = built.effectiveConfig?.model ?? null;
 
   const failures = readFailureRows(input.stateLogPath);
   const last = failures.at(-1);
   if (runnerExit !== 0) {
-    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, dispatched: false };
+    return { clean: false, reason: last?.reason ?? 'recursion-guard', detail: null, class: 'hub', runnerExit, stdout, stderr, elapsedMs, model, dispatched: false };
   }
   if (last === undefined) {
     // Vibe can exit 0 from a run its export record says did not finish, so a clean
@@ -1081,22 +1090,22 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     if (input.executor.kind === 'cli-mistral-vibe' && lineageDir !== null) {
       const unfinished = fanoutModule().validateVibeCompletion(0, lineageDir);
       if (unfinished !== null) {
-        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, dispatched: true };
+        return { clean: false, reason: VIBE_RUN_UNFINISHED, detail: unfinished, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
       }
     }
-    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, dispatched: true };
+    return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
   if (last.reason !== 'timeout' && last.matchedMarker !== null) {
-    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, dispatched: true };
+    return { clean: false, reason: PROVIDER_UNAVAILABLE, detail: last.matchedMarker, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
   }
   if (last.reason === 'timeout') {
     return input.boundIsBudget
-      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, dispatched: true }
-      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, dispatched: true };
+      ? { clean: false, reason: 'maxDurationReached', detail: null, class: 'budget', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true }
+      : { clean: false, reason: 'timeout', detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
   }
-  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, dispatched: true };
+  return { clean: false, reason: last.reason, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
 }
 
 // ───────────────────────────────────────────────────────────────────

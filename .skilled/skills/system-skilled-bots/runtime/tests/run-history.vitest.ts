@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { formatRunLine, listRunHistory } from '../lib/run-history.js';
+import { formatRunDetail, formatRunLine, listRunHistory, runDetail } from '../lib/run-history.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { botWorld, IDENTITY, runCli } from './runner-support.js';
@@ -23,6 +23,7 @@ import { statusWorld, writeRecord } from './status-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { RunHistoryEntry } from '../lib/run-history.js';
+import type { RunRecord } from '../lib/run-record.js';
 
 afterEach(cleanupTemp);
 
@@ -72,10 +73,11 @@ describe('IO-15 run records are listed newest first', () => {
   it('carries the bot, exit and measures of the record', () => {
     const world = statusWorld();
     const record = writeRecord(world.stateRoot, { identity: IDENTITY, botId: 'a', runId: 'r1', dispatchedAt: '2026-11-20T09:00:00.000Z', repositoryPath: '/checkouts/acme-tool' });
-    const rewritten = writeRunRecord(world.stateRoot, {
+    const measuredRecord: RunRecord = {
       ...record,
-      budget: { ...record.budget, measured: { iterations: 1, elapsedMinutes: 12.25, costUsd: 0.4567891, costSource: 'executor' } },
-    });
+      budget: { ...record.budget, measured: { iterations: 1, elapsedMinutes: 12.25, costUsd: 0.4567891, costSource: 'executor@subscription' } },
+    };
+    const rewritten = writeRunRecord(world.stateRoot, measuredRecord);
     expect(rewritten.ok).toBe(true);
 
     const entries = listRunHistory(world.stateRoot).entries;
@@ -85,6 +87,12 @@ describe('IO-15 run records are listed newest first', () => {
     expect(entry.exitReason).toBe('converged');
     expect(entry.exitClass).toBeNull();
     expect(formatRunLine(entry)).toBe('2026-11-20T09:00:00.000Z\tacme/tool\ta\tr1\tconverged\tduration 12.3m\tcost $0.4568');
+    // The plain line keeps its old form whatever source the record names; only the JSON read carries the source.
+    expect(entry.costSource).toBe('executor@subscription');
+    const detail = runDetail(measuredRecord, null, null);
+    expect(detail.costSource).toBe('executor@subscription');
+    expect(formatRunDetail(detail)).toEqual(formatRunDetail({ ...detail, costSource: null }));
+    expect(formatRunDetail(detail)).toContain('duration 12.3m cost $0.4568');
 
     const unmeasured: RunHistoryEntry = {
       identity: IDENTITY,
@@ -95,8 +103,10 @@ describe('IO-15 run records are listed newest first', () => {
       exitClass: null,
       durationMinutes: null,
       costUsd: null,
+      costSource: null,
     };
     expect(formatRunLine(unmeasured).endsWith('\tduration -\tcost -')).toBe(true);
+    expect(formatRunLine({ ...unmeasured, costSource: 'unpriced:deepseek-flash' })).toBe(formatRunLine(unmeasured));
   });
 
   it('names a record that does not parse and still lists the rest', () => {

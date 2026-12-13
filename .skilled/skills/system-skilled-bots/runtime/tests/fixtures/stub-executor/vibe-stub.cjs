@@ -42,6 +42,10 @@ if (outputDir !== null) {
       exit_code: Number(directive('export-exit') ?? 0),
       outcome: directive('export-exit') === null ? 'finished' : 'failed',
       config: { enabled_tools: enabledTools, disabled_tools: [] },
+      // STUB:export-cost=<usd> records a run cost and its usage, as a priced model's record does.
+      ...(directive('export-cost') !== null
+        ? { cost_usd: Number(directive('export-cost')), usage: { input_tokens: 900, cached_input_tokens: 0, output_tokens: 40, total_tokens: 940 } }
+        : {}),
     })}\n`,
   );
 }

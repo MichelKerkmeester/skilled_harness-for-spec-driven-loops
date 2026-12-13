@@ -41,6 +41,11 @@ export interface RunHistoryEntry {
   durationMinutes: number | null;
   /** Measured cost in US dollars, null when the cost is unknown. */
   costUsd: number | null;
+  /**
+   * Where the cost came from and who pays, or why it is unknown; null on a record that names none.
+   * Only the JSON read carries it: the plain line keeps its old form.
+   */
+  costSource: string | null;
 }
 
 /** What one history read returns: the entries newest first and the record files that did not read. */
@@ -64,6 +69,7 @@ function entryOf(record: RunRecord): RunHistoryEntry {
     exitClass: record.exit.class,
     durationMinutes: record.budget.measured.elapsedMinutes,
     costUsd: record.budget.measured.costUsd,
+    costSource: record.budget.measured.costSource ?? null,
   };
 }
 
@@ -124,6 +130,7 @@ export interface RunDetail {
   exit: { reason: string; class: string | null; detail: string | null; refusal: string | null };
   durationMinutes: number | null;
   costUsd: number | null;
+  costSource: string | null;
   noUpdate: boolean;
   delivery: DeliveryEntry[];
   runFolder: string;
@@ -162,6 +169,7 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
     exit: { reason: record.exit.reason, class: record.exit.class, detail: record.exit.detail ?? null, refusal: record.exit.refusal?.cause ?? null },
     durationMinutes: record.budget.measured.elapsedMinutes,
     costUsd: record.budget.measured.costUsd,
+    costSource: record.budget.measured.costSource ?? null,
     noUpdate: record.noUpdate === true,
     delivery: record.delivery,
     runFolder: record.evidence.runFolder,

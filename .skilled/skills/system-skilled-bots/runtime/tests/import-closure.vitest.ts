@@ -187,6 +187,7 @@ describe('PF-03 light verbs load no runner', () => {
           exitClass: null,
           durationMinutes: 0.1,
           costUsd: null,
+          costSource: null,
         },
       ],
       skipped: [],
