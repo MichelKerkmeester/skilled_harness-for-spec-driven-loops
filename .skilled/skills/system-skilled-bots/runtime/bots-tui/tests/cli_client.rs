@@ -311,23 +311,22 @@ fn ui_28_no_color_and_a_dumb_term_draw_mono() {
 
 #[test]
 fn frame_loader_reads_frame_1() {
-    let frame = load_frame("Shell, Activity tab, rows", "80x24");
+    let frame = load_frame("Page, the first frame", "80x24");
     assert_eq!(frame.len(), 24);
     // The bots panel stacked above the page names itself on the row under the rule beneath the
-    // header line, and the pane's title under the panel's rule counts the runs.
+    // header line, and the page's title under the panel's rule names the shown bot and its state.
     assert_eq!(frame[2].trim(), "Bots 4", "{frame:#?}");
     assert!(
         frame
             .iter()
-            .any(|row| row
-                .starts_with("   Activity \u{b7} 2 need you \u{b7} 1 working \u{b7} 1 failed")),
+            .any(|row| row.starts_with("   archive  Done \u{b7} ran 1h ago")),
         "{frame:#?}"
     );
     for line in &frame {
         assert_eq!(line.width(), 80, "{line:?}");
     }
 
-    let tall = load_frame("Shell, Activity tab, rows", "120x40");
+    let tall = load_frame("Page, the first frame", "120x40");
     assert_eq!(tall.len(), 40);
 }
 

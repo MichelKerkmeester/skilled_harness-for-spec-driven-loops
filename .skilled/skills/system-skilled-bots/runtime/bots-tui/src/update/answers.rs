@@ -295,7 +295,7 @@ mod verb_tests {
         );
     }
 
-    /// A landed verb clears its pending entry, drops an old verb line and reads the tabs again.
+    /// A landed verb clears its pending entry, drops an old verb line and reads the screen again.
     #[test]
     fn io_12_landed_verb_clears_pending_and_reads_again() {
         let mut state = State {

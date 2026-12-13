@@ -60,33 +60,27 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 163 states.
-const STATES: [(&str, usize); 37] = [
-    ("activity_row", 12),
-    ("chat_status", 3),
+/// number of gallery entries it holds. The counts add up to the library's 118 states.
+const STATES: [(&str, usize); 31] = [
+    ("activity_row", 0),
     ("composer", 7),
-    ("detail_block", 6),
-    ("empty_state", 8),
-    ("error_body", 2),
+    ("detail_block", 2),
+    ("empty_state", 3),
     ("first_run", 2),
     ("footer_keys", 9),
     ("group_heading", 5),
-    ("header", 6),
+    ("header", 7),
     ("health_page", 2),
     ("help_panel", 2),
     ("highlight", 2),
-    ("inbox_row", 5),
-    ("loading", 1),
     ("markdown", 3),
-    ("overlay_panel", 10),
     ("palette_confirm", 2),
     ("palette_panel", 5),
     ("panel", 4),
-    ("pane_frame", 4),
-    ("pane_title", 3),
+    ("pane_frame", 3),
+    ("pane_title", 1),
     ("picker_row", 4),
-    ("question_card", 2),
-    ("routine_row", 2),
+    ("question_card", 3),
     ("rule", 3),
     ("schedule_line", 3),
     ("scroll_marker", 6),
@@ -339,7 +333,7 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 59] {
+fn every_role() -> [Line<Role, Roles>; 55] {
     let Roles {
         app_title,
         flag_failed,
@@ -352,7 +346,6 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         divider,
         group_heading,
         row,
-        row_closed,
         row_meta,
         tile,
         row_selected,
@@ -363,7 +356,6 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         mark_working,
         mark_scheduled,
         mark_done,
-        mark_done_unseen,
         mark_stopped,
         mark_failed,
         mark_recurring,
@@ -382,8 +374,6 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         footer,
         panel,
         panel_rule,
-        panel_sending,
-        panel_refused,
         md_bold,
         md_italic,
         md_code,
@@ -401,7 +391,7 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         panel_dash,
         working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 59] = [
+    let lines: [Line<Role, Roles>; 55] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -419,7 +409,6 @@ fn every_role() -> [Line<Role, Roles>; 59] {
             &mut roles.group_heading
         }),
         ("row", row, |roles| &mut roles.row),
-        ("row_closed", row_closed, |roles| &mut roles.row_closed),
         ("row_meta", row_meta, |roles| &mut roles.row_meta),
         ("tile", tile, |roles| &mut roles.tile),
         ("row_selected", row_selected, |roles| {
@@ -438,9 +427,6 @@ fn every_role() -> [Line<Role, Roles>; 59] {
             &mut roles.mark_scheduled
         }),
         ("mark_done", mark_done, |roles| &mut roles.mark_done),
-        ("mark_done_unseen", mark_done_unseen, |roles| {
-            &mut roles.mark_done_unseen
-        }),
         ("mark_stopped", mark_stopped, |roles| {
             &mut roles.mark_stopped
         }),
@@ -473,12 +459,6 @@ fn every_role() -> [Line<Role, Roles>; 59] {
         ("footer", footer, |roles| &mut roles.footer),
         ("panel", panel, |roles| &mut roles.panel),
         ("panel_rule", panel_rule, |roles| &mut roles.panel_rule),
-        ("panel_sending", panel_sending, |roles| {
-            &mut roles.panel_sending
-        }),
-        ("panel_refused", panel_refused, |roles| {
-            &mut roles.panel_refused
-        }),
         ("md_bold", md_bold, |roles| &mut roles.md_bold),
         ("md_italic", md_italic, |roles| &mut roles.md_italic),
         ("md_code", md_code, |roles| &mut roles.md_code),
@@ -913,33 +893,6 @@ fn gallery_shows_every_component() {
         std::fs::write(&ansi_path, body(&ansi)).expect("the gallery ansi file writes");
         let plain_path = folder.join(format!("{stem}.txt"));
         std::fs::write(&plain_path, body(&plain)).expect("the gallery text file writes");
-    }
-}
-
-/// The value `1` makes the shown look draw a Nerd Font icon, a private-use code point, in some
-/// state, so a picture taken that way shows the icons. An unset variable or any other value draws
-/// none, so a plain run prints the frames it always did.
-#[test]
-fn shown_look_draws_the_icons_only_for_the_value_one() {
-    let icon = |symbol: char| ('\u{e000}'..='\u{f8ff}').contains(&symbol) || symbol >= '\u{f0000}';
-    let draws_an_icon = |value: Option<&str>| {
-        let look = shown_look(value);
-        all().iter().any(|entry| {
-            draw_entry(entry, &look)
-                .content
-                .iter()
-                .any(|cell| cell.symbol().chars().any(icon))
-        })
-    };
-    assert!(
-        draws_an_icon(Some("1")),
-        "no gallery state draws a Nerd Font icon"
-    );
-    for value in [None, Some("0"), Some("true")] {
-        assert!(
-            !draws_an_icon(value),
-            "the value {value:?} draws a Nerd Font icon"
-        );
     }
 }
 

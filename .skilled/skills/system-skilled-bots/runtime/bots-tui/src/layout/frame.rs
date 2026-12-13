@@ -28,7 +28,7 @@ pub const PANE_GAP: u16 = 1;
 /// The three bands the shell splits the frame into.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Bands {
-    /// The tab strip: the brand, the tabs and the warning or the read age at its right edge.
+    /// The header line: the brand, the counts and the warning or the read age at its right edge.
     pub top: Rect,
     /// The rows the panes draw into.
     pub body: Rect,
@@ -60,7 +60,7 @@ pub fn bands(area: Rect) -> Bands {
     bands_titled(area, false)
 }
 
-/// The three bands of a frame, with one more chrome row under the tab strip when `titled`: the
+/// The three bands of a frame, with one more chrome row under the header line when `titled`: the
 /// rule the panes' titles then stand under rather than on.
 pub fn bands_titled(area: Rect, titled: bool) -> Bands {
     let h = area.height;
@@ -242,7 +242,7 @@ mod tests {
         assert_eq!(split.main, Rect::new(32, 1, 99, 35));
     }
 
-    /// The ruled frame keeps a rule row of its own under the tab strip from the titled height, so
+    /// The ruled frame keeps a rule row of its own under the header line from the titled height, so
     /// its body starts a row lower, and its bots column grows with the width between its bounds
     /// from 100 columns. Under that the panel stacks above the page across the whole width.
     #[test]

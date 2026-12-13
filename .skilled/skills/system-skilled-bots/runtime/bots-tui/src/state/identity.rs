@@ -20,7 +20,7 @@ use super::State;
 // 2. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/// The rename prompt the Chat tab draws in place of its composer: the conversation it renames and
+/// The rename prompt the page draws in place of its composer: the conversation it renames and
 /// the title typed so far.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RenamePrompt {
@@ -138,7 +138,7 @@ pub fn conversation_title(state: &State, bot: &BotId, conversation: &str) -> Opt
         .and_then(crate::text::title_line)
 }
 
-/// The title of the conversation the Chat tab shows, absent when it has none.
+/// The title of the conversation the page shows, absent when it has none.
 pub fn shown_title(state: &State) -> Option<String> {
     let bot = state.chat_view.bot.as_ref()?;
     let conversation = state.chat_view.conversation.as_deref().unwrap_or(&bot.0);

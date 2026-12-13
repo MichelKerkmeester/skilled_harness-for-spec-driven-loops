@@ -45,7 +45,8 @@
 // so `EDITOR` is read after it; the editor's stdin is the real terminal the
 // crate's input interposer saved, rather than the screen's own stdin; and the
 // tests use a static mutex, `assert_eq!` and a scratch folder in place of
-// `serial_test`, `pretty_assertions` and `tempfile`.
+// `serial_test`, `pretty_assertions` and `tempfile`; and `edit_file` was added,
+// which runs the same command on a file of the checkout the operator chose.
 
 //! Opens the chat draft in the operator's own editor: the draft goes to an owner-only temporary
 //! file, `VISUAL` or else `EDITOR` runs on it with the terminal handed over, and the file comes
@@ -237,6 +238,39 @@ pub fn run_editor(seed: &str, editor_cmd: &[String]) -> Result<String, EditorErr
     }
     fs::read_to_string(&draft.path)
         .map_err(|error| EditorError::Io(format!("the draft file did not read: {error}")))
+}
+
+/// Runs the editor command on one file the operator chose and waits for it to exit. The screen
+/// neither reads nor writes the file; the editor does.
+///
+/// # Errors
+///
+/// Returns `EmptyCommand` for an empty command, `Io` when the file is missing or the editor does
+/// not start, and `Exited` when the editor exits without success.
+pub fn edit_file(path: &Path, editor_cmd: &[String]) -> Result<(), EditorError> {
+    let Some((program, args)) = editor_cmd.split_first() else {
+        return Err(EditorError::EmptyCommand);
+    };
+    // An editor would make a missing file, and a bot is made by its own command, not here.
+    if !path.is_file() {
+        return Err(EditorError::Io(format!("{} is not a file", path.display())));
+    }
+    let status = Command::new(program)
+        .args(args)
+        .arg(path)
+        .stdin(crate::input::terminal_stdin())
+        .stdout(Stdio::inherit())
+        .stderr(Stdio::inherit())
+        .status()
+        .map_err(|error| EditorError::Io(format!("{program} did not start: {error}")))?;
+    if !status.success() {
+        let status = match status.code() {
+            Some(code) => format!("status {code}"),
+            None => "a signal".to_string(),
+        };
+        return Err(EditorError::Exited(status));
+    }
+    Ok(())
 }
 
 /// Removes every draft file in `dir` whose screen is no longer running, so a screen that crashed

@@ -62,6 +62,7 @@ describe('worked shapes', () => {
       metered: false,
       retryTimeout: false,
       skills: [],
+      skillReferences: [],
       delivery: { mode: 'targets', targets: [], onFailure: null },
       posture: { isolation: null, sandbox: null, secrets: null, apps: null },
       precheck: null,
@@ -479,6 +480,14 @@ describe('parseDefinition', () => {
     });
     expect(parseDefinition(bot('skills: [sk-code, sk-code]'))).toMatchObject({ ok: false, reason: 'skills-duplicate' });
     expect(parseDefinition(bot('skills: [Sk-Code]'))).toMatchObject({ ok: false, reason: 'skills-name-invalid' });
+  });
+
+  it('keeps reference entries apart from the inline names, and refuses one outside .skilled/skills', () => {
+    const mixed = parseDefinition(bot('skills: [sk-doc, {ref: sk-code/sk-code-review}]'));
+    if (!mixed.ok) throw new Error(mixed.reason);
+    expect(mixed.value.skills).toEqual(['sk-doc']);
+    expect(mixed.value.skillReferences).toEqual(['sk-code/sk-code-review']);
+    expect(parseDefinition(bot('skills: [{ref: ../outside}]'))).toMatchObject({ ok: false, reason: 'skills-ref-outside', detail: '../outside' });
   });
 });
 

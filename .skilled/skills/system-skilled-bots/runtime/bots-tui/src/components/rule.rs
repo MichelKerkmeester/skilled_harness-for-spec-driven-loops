@@ -102,7 +102,7 @@ pub fn draw(frame: &mut Frame, area: Rect, title: &Line<'static>, focused: bool,
     frame
         .buffer_mut()
         .set_line(area.x, bottom, &line, area.width);
-    // A titled frame keeps its one rule under the tab strip, so the pane's top row is its title
+    // A titled frame keeps its one rule under the header line, so the pane's top row is its title
     // alone: bold text for the pane that holds the keys and secondary for every other pane.
     if look.titles_rows() {
         let caption = caption_line(

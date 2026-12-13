@@ -13,7 +13,7 @@ use ratatui::style::{Color, Modifier};
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::ids::{BotId, Tab};
+use bots_tui::ids::BotId;
 use bots_tui::layout::frame::{bands, body_rect};
 use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{ChatMode, Payload, State};
@@ -146,7 +146,7 @@ fn shell(state: &State, options: &Options) -> Drawn {
 fn chat_state(cols: u16, rows: u16, input: Input) -> State {
     // A conversation on a narrow terminal is read with its bot opened, the page expanded under
     // the stacked panel's strip.
-    let mut state = opened(base(cols, rows, Tab::Chat));
+    let mut state = opened(base(cols, rows));
     let mut transcript = chat_fixture();
     // The block draws only over a conversation that holds no turn, so the fixture's own turns are
     // cleared before it lands.
@@ -431,7 +431,7 @@ fn dl_15_composer_stands_on_the_raised_pair() {
     assert_page_above(size, Input::Focused, body, &drawn.cells, taken);
 
     // The bot picker holds no composer, so no row of its body stands on the sheet at all.
-    let mut picker = base(80, 24, Tab::Chat);
+    let mut picker = base(80, 24);
     picker.chat_view.mode = ChatMode::Picking;
     picker.chat_view.bot = None;
     picker.chat_view.picker_selected = Some(BotId("digest".to_string()));
