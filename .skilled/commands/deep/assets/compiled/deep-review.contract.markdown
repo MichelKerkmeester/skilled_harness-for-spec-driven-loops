@@ -57,7 +57,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md",
-      "sha256": "1f93c0c9c6d60db1a463941a33ea8939c8166132a5f16d1d98b3b19a793f3f02",
+      "sha256": "014761fc0ad44f3e37b687917ac14065c4725a48dbc96e2c196a007eacd37d89",
       "section": "full"
     },
     {

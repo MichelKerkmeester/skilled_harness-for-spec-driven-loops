@@ -53,7 +53,7 @@ deep-loop/
 | `permissions-gate.ts` | Matches permission scopes at the runtime gate. |
 | `pivot-candidates.ts` | Builds and evaluates divergent-pivot candidates. |
 | `post-dispatch-validate.ts` | Validates iteration markdown, JSONL and delta outputs. |
-| `prompt-pack.ts` | Renders prompts and checks required variables. |
+| `prompt-pack.ts` | Renders prompts and checks required variables. `applyPromptBudget` applies an optional byte budget to one named section: it drops whole lines from the end of each variable in the caller's cut order, never a line that starts with a must-keep marker, until the section with its report line fits or nothing cuttable is left, then ends the section with one `[prompt budget]` report line naming the bytes before and after and the line count and variables it cut. |
 | `receipt-crypto.ts` | Derives, signs and verifies receipt keys and signatures. |
 | `runtime-capabilities.cjs` | Resolves the parameterized runtime capability matrix. |
 | `sleep.ts` | Provides `abortableSleep`, an async sleep that waits in 200 ms chunks and rejects with the abort reason once a signal fires, plus `composeAbortSignals`. |

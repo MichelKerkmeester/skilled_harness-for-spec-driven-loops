@@ -531,7 +531,14 @@ function closeOut(args) {
     // A synthesis that names no supported claims or non-claims hides what the
     // evidence does and does not show, so it cannot close as complete.
     if (hasFile(args.output)) {
-      const synthesis = readFileSync(args.output, 'utf8');
+      let synthesis = '';
+      try {
+        synthesis = readFileSync(args.output, 'utf8');
+      } catch {
+        // A synthesis that vanished or cannot be read cannot show its claim
+        // sections, so it fails the same invariant as the empty text would
+        // instead of aborting before the incomplete event is staged.
+      }
       if (!/^## Supported Claims\s*$/m.test(synthesis) || !/^## Non-Claims\s*$/m.test(synthesis)) {
         invariantFailures.push('missing_claim_sections');
       }

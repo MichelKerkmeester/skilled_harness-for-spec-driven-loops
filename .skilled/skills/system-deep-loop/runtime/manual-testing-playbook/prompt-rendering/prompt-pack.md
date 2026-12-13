@@ -1,7 +1,7 @@
 ---
 title: "DLR-004 -- Prompt pack"
 description: "Manual validation scenario for Prompt pack in the runtime/ skill."
-version: 1.4.0.4
+version: 1.4.1.0
 ---
 
 # DLR-004 -- Prompt pack
@@ -47,8 +47,9 @@ This feature is a shared runtime primitive. If it drifts, both deep-review and d
 1. Inspect `lib/deep-loop/prompt-pack.ts` for the implementation contract.
 2. Inspect `tests/unit/prompt-pack.vitest.ts` for the primary regression coverage.
 3. Run or inspect the matching test assertions for this feature.
-4. Capture the source lines, command output, or test assertions that prove the expected signals.
-5. Record PASS or FAIL with rationale; record SKIP only when a named sandbox blocker — an unavailable native module, a missing runtime dependency, or an unavailable external CLI credential — prevents the command from running.
+4. Inspect the `prompt budget` cases in `tests/unit/prompt-pack.vitest.ts` and `applyPromptBudget` in `lib/deep-loop/prompt-pack.ts`: a render under its section budget stays byte-identical to a render with no budget, while an over-budget render keeps every must-keep line, cuts only the variables in `cutOrder`, and emits exactly one `[prompt budget]` line.
+5. Capture the source lines, command output, or test assertions that prove the expected signals.
+6. Record PASS or FAIL with rationale; record SKIP only when a named sandbox blocker — an unavailable native module, a missing runtime dependency, or an unavailable external CLI credential — prevents the command from running.
 
 ### Expected Outcome
 
@@ -76,7 +77,7 @@ Prompt pack matches the documented current reality, the source anchors are accur
 
 | File | Role |
 |---|---|
-| `lib/deep-loop/prompt-pack.ts` | Template token extraction, strict variable names, missing-token failures, and render output. |
+| `lib/deep-loop/prompt-pack.ts` | Template token extraction, strict variable names, missing-token failures, render output, and the optional section byte budget that keeps must-keep lines and reports every cut. |
 
 ### Validation
 

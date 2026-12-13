@@ -32,6 +32,7 @@ function createCloseoutFixture(
   registry: Record<string, unknown>,
   config?: Record<string, unknown>,
   outputContent?: string,
+  outputMode?: number,
 ): { artifactDir: string; eventDir: string; result: ReturnType<typeof spawnSync> } {
   const artifactDir = join(root, 'artifacts');
   const eventDir = join(root, 'events');
@@ -45,6 +46,7 @@ function createCloseoutFixture(
   fs.writeFileSync(stateLog, `${stateRecords.map((record) => JSON.stringify(record)).join('\n')}\n`);
   fs.writeFileSync(registryPath, JSON.stringify(registry));
   fs.writeFileSync(outputPath, outputContent ?? (mode === 'research' ? RESEARCH_OUTPUT : '# Output\n'));
+  if (outputMode !== undefined) fs.chmodSync(outputPath, outputMode);
   fs.writeFileSync(dashboardPath, '# Dashboard\n');
   if (config) fs.writeFileSync(join(artifactDir, `deep-${mode}-config.json`), JSON.stringify(config));
 
@@ -357,6 +359,28 @@ describe('synthesis-closeout run identity', () => {
         keyFindings: [],
         metrics: { sourceFindings: 0, reconstructionGaps: 0 },
       }, undefined, '# Output\n\n## Supported Claims\n');
+
+      expect(fixture.result.status, `${fixture.result.stdout}\n${fixture.result.stderr}`).toBe(2);
+      const event = readSynthesisEvent(fixture.eventDir);
+      expect(event.eventName).toBe('synthesis_incomplete');
+      expect((event.data as Record<string, unknown>).invariantFailures)
+        .toContain('missing_claim_sections');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a research synthesis it cannot read', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synthesis-closeout-research-unreadable-'));
+    try {
+      const fixture = createCloseoutFixture(root, 'research', [
+        { type: 'iteration', iteration: 1, findingsCount: 0 },
+      ], {
+        keyFindings: [],
+        metrics: { sourceFindings: 0, reconstructionGaps: 0 },
+      }, undefined, '# Output\n', 0o000);
+      // The close already ran, so restore read access before cleanup.
+      fs.chmodSync(path.join(fixture.artifactDir, 'research.md'), 0o600);
 
       expect(fixture.result.status, `${fixture.result.stdout}\n${fixture.result.stderr}`).toBe(2);
       const event = readSynthesisEvent(fixture.eventDir);

@@ -1575,7 +1575,7 @@ workflow:
                 - last_3_summaries
                 - carried_forward_open_questions
                 - state_summary
-              options_argument: "Pass this block to renderPromptPack as options.budget with the keys maxSectionBytes, maxPromptBytes, mustKeep and cutOrder; when it cuts, the renderer writes one '[prompt budget]' line into the prompt file."
+              options_argument: "Pass this block whole to renderPromptPack as options.budget, with section kept under that name and the snake_case keys renamed maxSectionBytes, maxPromptBytes, mustKeep and cutOrder: the renderer measures the section it is given, so a call that omits section returns the render untouched with no report line. When it cuts, the renderer writes one '[prompt budget]' line into the prompt file."
             output_path: "{state_paths.prompt_dir}/iteration-{current_iteration}.md"
             dry_run_output: "Render in memory and print to terminal preview; do not write output_path."
             bind_before_render:

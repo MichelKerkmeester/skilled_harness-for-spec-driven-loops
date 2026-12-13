@@ -1222,6 +1222,18 @@ describe('verifier independence telemetry', () => {
     stateLogRows,
   });
 
+  const reviewFiles = (stateLogRows: Array<Record<string, unknown>>) => ({
+    config: {
+      maxIterations: 7,
+      minIterations: 0,
+      convergenceThreshold: 0.1,
+      stopPolicy: 'convergence',
+      stuckThreshold: 2,
+    },
+    registry: {},
+    stateLogRows,
+  });
+
   function withoutVerifierFacts(input: StopDecisionInput): StopDecisionInput {
     const stripped = {
       ...input,
@@ -1327,6 +1339,27 @@ describe('verifier independence telemetry', () => {
       perKey: { correctness: 2, security: 1 },
       multiIdentityShare: 0.5,
       singleIdentityKeys: ['security'],
+    });
+  });
+
+  it('derives the dimension verifiers from the state log executors', () => {
+    const input = buildStopDecisionInput({}, 'review', reviewFiles([
+      { type: 'iteration_start', iteration: 1, executor: { kind: 'Claude', model: 'Opus' } },
+      { type: 'iteration_start', iteration: 2, executor: { kind: 'Codex', model: 'GPT-5' } },
+      { type: 'iteration', iteration: 1, status: 'complete', dimensions: ['correctness'] },
+      { type: 'iteration', iteration: 2, status: 'complete', dimensions: ['correctness'] },
+    ]), { nodes: [], edges: [] });
+
+    const decision = expectDecisionUnchanged(input);
+
+    expect(input.review?.dimensionVerifiers).toEqual({
+      correctness: ['claude:opus', 'codex:gpt-5'],
+    });
+    expect(decision.telemetry.verifierIndependence).toEqual({
+      status: 'evaluated',
+      perKey: { correctness: 2 },
+      multiIdentityShare: 1,
+      singleIdentityKeys: [],
     });
   });
 });

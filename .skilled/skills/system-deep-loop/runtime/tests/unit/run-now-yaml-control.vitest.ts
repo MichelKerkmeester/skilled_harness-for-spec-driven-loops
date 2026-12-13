@@ -14,6 +14,10 @@ const RESEARCH_YAML_PATH = resolve(runtimeRoot, '..', '..', '..', 'commands', 'd
 const REVIEW_YAML_PATH = resolve(runtimeRoot, '..', '..', '..', 'commands', 'deep', 'assets', 'deep-review.yaml');
 const YAML_PATH = RESEARCH_YAML_PATH;
 const REPO_ROOT = resolve(runtimeRoot, '..', '..', '..', '..');
+// A research synthesis closes only when it states what the evidence does and
+// does not show, so every research fixture that expects a complete close
+// carries both headings.
+const RESEARCH_CLAIM_SECTIONS = '# Research\n\n## Supported Claims\n\n## Non-Claims\n';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -277,12 +281,12 @@ describe('deep workflow synthesis-completion invariant YAML control', () => {
     }
   });
 
-  it('logs synthesis_complete for legitimate zero-finding runs when empty artifacts exist', () => {
+  it('logs synthesis_complete for legitimate zero-finding runs when the artifacts exist', () => {
     for (const mode of ['research', 'review'] as const) {
       const fixture = createSynthesisFixture(mode, 'synthesis-zero', 0);
       try {
         writeFileSync(fixture.registryPath, JSON.stringify(mode === 'research' ? { keyFindings: [] } : { openFindings: [], resolvedFindings: [] }), 'utf8');
-        writeFileSync(fixture.outputPath, '', 'utf8');
+        writeFileSync(fixture.outputPath, mode === 'research' ? RESEARCH_CLAIM_SECTIONS : '', 'utf8');
         writeFileSync(fixture.dashboardPath, '', 'utf8');
 
         runRenderedCommand(renderSynthesisCommand(mode, fixture), fixture.env);
@@ -306,7 +310,7 @@ describe('deep workflow synthesis-completion invariant YAML control', () => {
         'utf8',
       );
       writeFileSync(fixture.registryPath, JSON.stringify({ keyFindings: [{ id: 'finding from state' }] }), 'utf8');
-      writeFileSync(fixture.outputPath, 'research synthesis\n', 'utf8');
+      writeFileSync(fixture.outputPath, RESEARCH_CLAIM_SECTIONS, 'utf8');
 
       runRenderedCommand(renderSynthesisCommand('research', fixture), fixture.env);
 

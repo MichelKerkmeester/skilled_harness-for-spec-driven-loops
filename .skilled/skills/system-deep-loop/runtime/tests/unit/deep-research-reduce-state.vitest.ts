@@ -2906,6 +2906,15 @@ describe('source read index', () => {
     expect(index).toEqual([{ source: 'src/shared.ts', iterations: [1, 2, 3] }]);
   });
 
+  it('strips a comma-separated locator list so the file keeps one entry', () => {
+    const index = buildSourceReadIndex(
+      [{ run: 1, sources: ['`src/locators.ts:10, :20-24, 30`'] }],
+      [{ iteration: 1, sourcesQueried: ['src/locators.ts'] }],
+    );
+
+    expect(index).toEqual([{ source: 'src/locators.ts', iterations: [1] }]);
+  });
+
   it('lists an iteration once when its file and record both name the same source', () => {
     const index = buildSourceReadIndex(
       [{ run: 1, sources: ['src/repeated.ts:4'] }],
