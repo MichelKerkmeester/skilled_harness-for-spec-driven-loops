@@ -98,6 +98,12 @@ A second run from the release build of `06e9ac92acc` (sha256 `c69b216e…6987`) 
 - `desktop/124-panel-filter-needs.png` (new): the panel narrowed to `is:needs`, `2 hidden` on its title, `Esc clear filter` in the bar.
 - `desktop/125-ask-refusal.png` (new): `ask @zz x` refused in red under the kept line.
 
+A third run after the UI review, from the release build of `b37f3dd5421` (sha256 `8dee31ac…79c5`, clean tree), retook 27, 115 and 118 to 125, whose title, schedule keys and composer rule now end on one column, and added one. Each was read by eye.
+
+- `desktop/118-card-armed.png`: the armed card lists every reply, because it fits.
+- `desktop/121-stacked-page.png`: taken with `show=file:show-hello.json`, so hello's question card draws on the stacked page; the fixture item has expired, so it says `expired` and offers no answer key.
+- `desktop/126-stacked-page-ask.png` (new): the stacked page with no timeline read, the folded ask row naming the question at 80 columns.
+
 `assets/screenshots/terminal-screen/index.md` and `contact-sheet.html` carry the new rows. Every other published picture still shows the tabbed screen; the full retake is the docs-and-pictures phase's scope.
 <!-- /ANCHOR:how-delivered -->
 
