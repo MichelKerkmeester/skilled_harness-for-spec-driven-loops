@@ -166,6 +166,7 @@ This is a phase parent. For the program map and reading order see [context-index
 | [005-noaa-paper-and-blog-theory](005-noaa-paper-and-blog-theory/spec.md) | Loop / harness layer (NOOA + blog theory) | Loop | Complete |
 | [006-cross-study-integration](006-cross-study-integration/spec.md) | Integration capstone (S1–S5 → one design) | Capstone | Complete |
 | [009-omega-study](009-omega-study/spec.md) | omega repo study: improvements for the deep-loop hub and its three modes | Loop | Complete |
+| [010-omega-recs-build](010-omega-recs-build/spec.md) | omega recs build: the 51 remaining study recommendations for the deep-loop hub and its three modes | Loop | Draft |
 <!-- /ANCHOR:phase-map -->
 
 ---

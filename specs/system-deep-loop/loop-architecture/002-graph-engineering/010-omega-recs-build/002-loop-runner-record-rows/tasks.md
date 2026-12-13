@@ -1,0 +1,234 @@
+---
+title: "Tasks: Phase 2: loop-runner-record-rows"
+description: "Ordered tasks for the five record-row rules and their docs. Every task names one file and a command whose output proves the change."
+trigger_phrases:
+  - "loop runner record rows tasks"
+  - "started row rollback row tasks"
+importance_tier: "normal"
+contextType: "implementation"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Phase 2: loop-runner-record-rows
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
+
+Two shell variables shorten the commands below. `SUITE` is `.skilled/skills/system-deep-loop/deep-loop/scripts/tests`. `RUNNER` is `.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs`. Write each one out in full when running a task.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [ ] T001 Confirm phase 001 landed its shared helper (`RUNNER`). Verify: `rg -n 'function isWorkRow' RUNNER` prints one line.
+- [ ] T002 Record the suite count before the first edit (`SUITE/`). Verify: `node --test SUITE/` prints `ℹ fail 0` and a `ℹ tests` count at or above 113, written into the build notes.
+- [ ] T003 Confirm the five study rows resolve (`specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md`). Verify: `rg -c '^\| R(11|12|13|32|34) ' specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md` prints 5.
+- [ ] T004 Read the functions the rules change (`RUNNER`). Verify: `rg -n 'function readState|function runVerify|function getStatus|function runRunner|function parseRunnerArgs|function collectPipeBlocks' RUNNER` prints six lines.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+### REQ-001: Row identity and superseded rows
+
+- [ ] T005 Keep each row's 1-based line number in `readState` on a module symbol, without changing the JSON written (`RUNNER`). Verify: `node --test SUITE/` prints `ℹ fail 0` with the count from T002.
+- [ ] T006 Compute the superseded line set from `rollback` rows in `readState` and add the not-superseded check inside `isWorkRow` (`RUNNER`). Verify: `rg -c 'isWorkRow' RUNNER` prints at least 7 and `node --test SUITE/` prints `ℹ fail 0`.
+- [ ] T007 Prove that a log with no rollback row prints the same status as before (`SUITE/loop.test.cjs`). Verify: `node --test SUITE/loop.test.cjs` prints `ℹ fail 0` and the new `a log without rollback rows keeps its status` test passes.
+
+### REQ-005: Run-row provenance and scoped staleness
+
+- [ ] T008 Time `runVerify` and store `verify.duration_ms` on run, baseline and final rows (`RUNNER`). Verify: `rg -n 'duration_ms' RUNNER` prints the timer and the row fields.
+- [ ] T009 Add `producer` with the item's `executor` cell and `model` null, and `verify.source` with `from` and the approving rebind line, to the record row (`RUNNER`). Verify: `node --test SUITE/loop.test.cjs` prints `ℹ fail 0` and the new `a run row carries duration, producer and verify source` test passes.
+- [ ] T010 Parse `scope: <id> <path>, <path>`, refusing an unknown id, a repeated id, an absolute path and a pipe (`RUNNER`). Verify: the new `check rejects a scope line for an unknown item` test passes.
+- [ ] T011 Add `treeFingerprint` and store `tree` with `head` and `scope_sha256` on run rows (`RUNNER`). Verify: `rg -n 'function treeFingerprint' RUNNER` prints one line.
+- [ ] T012 Return `stale` from `getStatus` for verified items whose scope content changed (`RUNNER`). Verify: the new `editing a scoped file marks its item stale` test passes and an unrelated edit leaves `stale` empty.
+
+### REQ-002: Failure signature
+
+- [ ] T013 Add `failureSignature(tail, timedOut)` that lowercases, replaces hex and integers, collapses whitespace and keeps a 16-character sha256 prefix (`RUNNER`). Verify: `rg -n 'function failureSignature' RUNNER` prints one line.
+- [ ] T014 Store `verify.failure_signature` on failed `record --run` rows only (`RUNNER`). Verify: the new `a failed run row stores its failure signature` test passes.
+- [ ] T015 Return `stalls` from `getStatus` for units whose last two failed rows share a signature, leaving stop and reason unchanged (`RUNNER`). Verify: the new `the same failure twice is a stall and stays blocked` test passes, and the different-failure and no-tail cases report no stall.
+
+### REQ-003: Started row
+
+- [ ] T016 Add the `start` flag set and route `start` in `parseRunnerArgs` and `main`, with the usage text naming it (`RUNNER`). Verify: `node RUNNER start` prints a usage error and exits 2.
+- [ ] T017 Append a `kind: "started"` row with `owner`, `lease_ms` and `takes_over` after the same item, area and readiness checks `record` runs (`RUNNER`). Verify: the new `start appends a started row for a ready unit` test passes and `start on a unit that is not ready is refused` leaves the state file unchanged.
+- [ ] T018 Return `in_flight` from `getStatus` and `next`, with `owner`, `started_at` and `lease_expired` (`RUNNER`). Verify: the new `a started unit is in flight until it is recorded` test passes.
+- [ ] T019 Call `start` in `step_dispatch_ready` and report `in_flight` entries as started, not recorded in `step_resume_check` (`.skilled/commands/deep/assets/deep-loop.yaml`). Verify: `rg -n 'loop.cjs start|in_flight' .skilled/commands/deep/assets/deep-loop.yaml` prints both.
+
+### REQ-006: Rollback row
+
+- [ ] T020 Add the `rollback` flag set (`--line`, `--reason`) and route it in `main` (`RUNNER`). Verify: `node RUNNER rollback --packet /tmp` without `--line` exits 2.
+- [ ] T021 Append a `kind: "rollback"` row with `supersedes_line`, `supersedes_sha256`, `item`, `area` and `reason` for a verified work row or a passed final row, at any stop (`RUNNER`). Verify: the new `rolling back the last verified row reopens a done list loop` test passes.
+- [ ] T022 Refuse a rollback of a failed, repaired, baseline, rebind, started, rollback or already superseded line and a line past the end (`RUNNER`). Verify: the new `rollback refuses rows it may not supersede` test passes with the state file unchanged.
+- [ ] T023 Refuse every runner command when a superseded line no longer hashes to its `supersedes_sha256`, naming the line (`RUNNER`). Verify: the new `a hand-edited superseded line is refused` test passes.
+
+### REQ-004: Final verify
+
+- [ ] T024 Parse `final verify: <command>`, refusing a repeat, an empty command and an always-true command, and exempt the line from `collectPipeBlocks` (`RUNNER`). Verify: the new `check accepts a final verify with a pipe and refuses an always-true one` test passes and the new `a rotation loop with a final verify reaches done only after it passes` test passes.
+- [ ] T025 Add the final-verify gate to getStatus, applied only where a done branch fires today: every item verified in a list or graph loop, plus the clean-round branch in a rotation loop. The gate returns continue when no non-superseded final row follows the latest non-superseded work row, blocked when the latest such final row failed, and no_progress when non-superseded failed final rows reach the failure cap. The final reader skips superseded final rows (`RUNNER`). Verify: the new `a failing final verify blocks and then caps` test passes and the new `after a failed final, rolling back an item returns continue and next offers the item` test passes.
+- [ ] T026 Run the final command from `next` and append a `kind: "final"` row when the final verify is the only open gate (`RUNNER`). Verify: the new `next runs the final verify and status reaches done` test passes and a loop without the line reaches `done` as before.
+
+### REQ-008: Docs and command flow
+
+- [ ] T027 Document the row kinds, the new fields, `final verify:`, `scope:`, `start`, `rollback`, the stop order and the refusals (`.skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md`). Verify: `rg -c 'started|final verify|rollback|scope:|failure_signature' .skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md` prints 5 or more.
+- [ ] T028 [P] Name `start`, the final verify and `rollback` in the run steps and quick start (`.skilled/skills/system-deep-loop/deep-loop/SKILL.md` and `README.md`). Verify: `rg -c 'rollback|final verify' .skilled/skills/system-deep-loop/deep-loop/SKILL.md .skilled/skills/system-deep-loop/deep-loop/README.md` prints a non-zero count for both.
+- [ ] T029 [P] Add the stall line, the In Flight display and the Final Verify Failed display, and read `stalls` and the final reason in `step_report` (`.skilled/commands/deep/assets/deep-loop-presentation.txt` and `deep-loop.yaml`). Verify: `rg -n 'stalls|Final Verify Failed|In Flight' .skilled/commands/deep/assets/deep-loop.yaml .skilled/commands/deep/assets/deep-loop-presentation.txt` prints a line in each file, and `node --test SUITE/loop.test.cjs` prints `ℹ fail 0` with a new workflow test that reads `step_report` for `stalls`.
+- [ ] T030 [P] Create `start-command.md` and `rollback-command.md` and update the status, next, record and stop-value entries and the catalog table (`.skilled/skills/system-deep-loop/deep-loop/feature-catalog/`). Verify: `rg -c 'start-command|rollback-command' .skilled/skills/system-deep-loop/deep-loop/feature-catalog/feature-catalog.md` prints 2 or more.
+- [ ] T031 [P] Add scenarios for a stall, a started unit on resume, a final verify, a rollback and a stale item and register them (`.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/`). Verify: `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/validate-playbook-package.cjs --package .skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook` prints `violations=0`.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [ ] T032 Run the whole deep-loop node suite (`SUITE/`). Verify: `node --test SUITE/` prints `ℹ fail 0` and a `ℹ tests` count above the count from T002.
+- [ ] T033 Check the runner syntax and the contract drift (`RUNNER`). Verify: `node --check RUNNER` exits 0 and `check-contract-drift.cjs` prints `OK`.
+- [ ] T034 Confirm no row-kind comparison remains outside the allowed readers (`RUNNER`). Verify: `rg -n "kind ===|kind !==" RUNNER` prints only `isWorkRow`, `baselineFor`, the two rebind boundaries in `findVerifySwap` and `readState`, phase 001's `latestPassingReview` and the new started, final and rollback readers.
+- [ ] T035 Close the packet with a strict validation run (`002-loop-runner-record-rows`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/002-loop-runner-record-rows --strict` prints `RESULT: PASSED`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [ ] Each of the five rules holds a happy path and an edge case in the node suite
+- [ ] `node --test SUITE/` prints `ℹ fail 0` and strict validation prints `RESULT: PASSED`
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+- **Acceptance criteria**: See `acceptance-criteria.md`
+- **Decision record**: See `decision-record.md`
+- **Research**: See `../../009-omega-study/research/research.md` section 11 rows R11, R12, R13, R32 and R34
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+
+A blocked task keeps its `[B]` marker and the command that refused it. The packet does not close while one remains.
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [ ] CHK-001 [P0] Phase 001's helper exists: `rg -n 'function isWorkRow' RUNNER` prints one line.
+- [ ] CHK-002 [P0] The technical approach is decided: `rg -c '^## ADR-00[1-6]' decision-record.md` prints 6.
+- [ ] CHK-003 [P1] The suite is green before the first edit: `node --test SUITE/` prints `ℹ fail 0`.
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-010 [P0] The runner parses: `node --check RUNNER` exits 0.
+- [ ] CHK-011 [P0] Every append site carries the binding and contract: `rg -n 'appendFileSync' RUNNER` lists only sites whose row holds `packet_path`, `worktree` and `contract`, apart from the newline append in `ensureTrailingNewline` and phase 001's `verify_review` append, which must carry `reviewed` and no `contract`.
+- [ ] CHK-012 [P1] A refusal leaves the state file unchanged: the `start`, `rollback` and `check` refusal tests compare the file before and after.
+- [ ] CHK-013 [P1] Code comments carry no task ids, finding ids or spec paths: `rg -n 'REQ-|T0[0-9][0-9]|ADR-|specs/' RUNNER` prints nothing.
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-020 [P0] AC-001 and AC-007 hold: `node --test SUITE/` prints `ℹ fail 0` with a count above the count from T002.
+- [ ] CHK-021 [P0] AC-002 to AC-006 hold: `node --test SUITE/loop.test.cjs` prints each new test from T007 to T026 as passing.
+- [ ] CHK-022 [P1] A stall does not change the stop: the stall test asserts `stop` is `blocked`.
+- [ ] CHK-023 [P1] A loop without `final verify:` reaches `done` as before: the regression case in T026 passes.
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:fix-completeness -->
+## FIX ADDENDUM: FIX COMPLETENESS
+
+- [ ] CHK-FIX-001 [P0] Each recommendation names its class: `rg -n 'R11|R12|R13|R32|R34' spec.md` prints each with its REQ.
+- [ ] CHK-FIX-002 [P0] Every reader of work rows goes through `isWorkRow`: T034's search prints no other kind comparison.
+- [ ] CHK-FIX-003 [P0] Every consumer of the status object still reads it: `rg -o --no-line-number 'open_items|items_done' .skilled/commands/deep/assets | sort | uniq -c` shows each file's count at or above its count before the build (at HEAD: `deep-loop.yaml` 3 `open_items` and 1 `items_done`, `deep-loop-presentation.txt` 3 `open_items` and 1 `items_done`).
+- [ ] CHK-FIX-004 [P0] Rollback targets are tabled: the refusal test covers failed, repaired, baseline, rebind, started, rollback, superseded and out-of-range lines.
+- [ ] CHK-FIX-005 [P1] The matrix axes are listed in `plan.md`: `rg -n 'Matrix axes' plan.md` prints one line.
+- [ ] CHK-FIX-006 [P1] The timeout path still fails and hashes apart: `node --test SUITE/loop.test.cjs` includes `marks a timed out verify as failed without an exit code` as passing.
+- [ ] CHK-FIX-007 [P2] Evidence is pinned to the closing commit: `git log -1 --format=%H` prints the commit the handoff names.
+<!-- /ANCHOR:fix-completeness -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-030 [P0] No new path writes a verified work row: `rg -n "[^=!]= 'verified'|\? 'verified'|status: 'verified'" RUNNER` prints only the `recordedStatus` assignment in the `record --run` path, and the final row stores status `passed` or `failed`.
+- [ ] CHK-031 [P0] A hand-edited superseded line is refused: T023's test passes.
+- [ ] CHK-032 [P1] Scope paths resolve from the project root and an absolute path is refused: T010's test passes.
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-040 [P1] The contract doc names every new rule: T027's count prints 5 or more.
+- [ ] CHK-041 [P1] The workflow calls `start` and reads `in_flight`: T019's search prints both.
+- [ ] CHK-042 [P2] The catalog links the two new commands: T030's count prints 2 or more.
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-050 [P1] Test packets live in temp directories the tests remove: `rg -n 'mkdtempSync' SUITE/loop.test.cjs` prints the helper and no new fixture lands in the repository.
+- [ ] CHK-051 [P1] scratch/ is cleaned before completion: `ls scratch` in this packet lists nothing the build created.
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|----------|-------|----------|
+| P0 Items | 12 | [ ]/12 |
+| P1 Items | 12 | [ ]/12 |
+| P2 Items | 2 | [ ]/2 |
+
+**Verification Date**: 2026-12-13
+<!-- /ANCHOR:summary -->
