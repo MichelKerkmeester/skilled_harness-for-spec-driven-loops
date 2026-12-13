@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.109.0
+version: 1.0.110.0
 ---
 
 # Architecture: system-skilled-bots
@@ -313,7 +313,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 - `first-run-setup.ts` also reaches `scripts/bot-check.cjs` through the installer's checker seam and `assets/recipes/` through the recipe script (`runtime/lib/first-run-setup.ts:727`, `runtime/lib/first-run-setup.ts:147`) `[built: first-run-setup]`.
 - `request-drain.ts` calls `chain.ts` after a completed outcome and queues each ready step itself `[built: declared-chain]`.
 - `needs-you.ts` reads the live grant for a question's bot and kind through `state-root.ts` and hands it to `decideApproval` in `approval-ladder.ts`, so a live grant answers before an item asks (`runtime/lib/needs-you.ts:599-600`, `runtime/lib/approval-ladder.ts:77`) `[built: grants-and-skills]`. `answer.ts` writes the grant through `state-root.ts` (`runtime/lib/answer.ts:463-470`) `[built: grants-and-skills]`.
-- `answer.ts` calls `skill-proposal.ts` to install a confirmed draft into the bots-owned skill folder, which checks the draft with `skills.ts` and where `skills.ts` loads it (`runtime/lib/answer.ts:245`, `runtime/lib/skill-proposal.ts:26`, `runtime/lib/skill-proposal.ts:767`) `[built: grants-and-skills]`.
+- `answer.ts` calls `skill-proposal.ts` to install a confirmed draft into the bots-owned skill folder, which checks the draft with `skills.ts` and where `skills.ts` loads it (`runtime/lib/answer.ts:245`, `runtime/lib/skill-proposal.ts:26`, `runtime/lib/skill-proposal.ts:815`) `[built: grants-and-skills]`.
 - `event-intake.ts` verifies a signature with the row `event-adapters.ts` supplies, builds the event key through `request-record.ts` and queues through `request-queue.ts` `[built: event-intake]`.
 - `routine.ts` lists every cron start a definition schedules, `cron-translator.ts` merges them into one calendar, `installer.ts` writes that calendar into the bot's one job and `slot-accounting.ts` reads a fire against the merged slots (`runtime/lib/routine.ts:208`, `runtime/lib/cron-translator.ts:386`, `runtime/lib/installer.ts:821`, `runtime/lib/runner.ts:1281`). `definition.ts` reads a `cursor` flag (`runtime/lib/definition.ts:408`) `[built: trigger-extensions]`.
 - `event-poll-clickup.ts` runs a ClickUp poll pass inside the intake job on each slot of the poll starts `event-intake.ts` lists, and hands what it found to the poll leg in `event-intake.ts`, which enqueues through `request-queue.ts` under the key the webhook leg also claims (`runtime/lib/event-poll-clickup.ts:464`, `runtime/lib/event-intake.ts:695`, `.skilled/bin/bots.cjs:2743`) `[built: trigger-extensions]`.
@@ -654,7 +654,7 @@ A standing answer. `bots answer --scope always --expires <hours>` writes a grant
 
 - **Memory.** Two bounded files feed the prompt: one shared by every bot and one per bot. Each holds at most 60 entries, 3,600 bytes and 400 characters per entry (`runtime/lib/memory.ts:25`, `runtime/lib/memory.ts:199`). `bots remember` appends or forgets an entry (`.skilled/bin/bots.cjs:1499`). A bot cannot write memory. It can only propose a fact on a marker line, and the proposal becomes a review item an operator confirms (`runtime/lib/dispatch.ts:58`).
 - **Skills.** A definition names skills by folder name. `loadSkills` reads each `SKILL.md` from the Skilled tree, limits one body to 16 KiB and all of them to 20 KiB, and refuses a body whose digest differs from the one pinned at install (`runtime/lib/skills.ts:132`, `runtime/lib/skills.ts:29`, `runtime/lib/skills.ts:246`).
-- **Skill proposals.** `bots skill propose <run-id>` writes a draft and a proposal file into the state root and raises one review item (`runtime/lib/skill-proposal.ts:403`). Confirming it records the answer and installs the draft as `.skilled/bot-skills/<name>/SKILL.md` under the Skilled tree, a folder the bots loader reads and the advisor never scans, once its placeholder description is rewritten (`runtime/lib/skill-proposal.ts:767`) `[built: grants-and-skills]`.
+- **Skill proposals.** `bots skill propose <run-id>` writes a draft and a proposal file into the state root and raises one review item (`runtime/lib/skill-proposal.ts:403`). Confirming it records the answer and installs the draft as `.skilled/bot-skills/<name>/SKILL.md` under the Skilled tree, a folder the bots loader reads and the advisor never scans, once its placeholder description is rewritten (`runtime/lib/skill-proposal.ts:815`) `[built: grants-and-skills]`.
 - **The vault.** `secrets.ts` is the only module that reads or writes a stored value. A secret lives in the host keychain or in a 0600 file, and an index beside them holds names and never values (`runtime/lib/secrets.ts:811`, `runtime/lib/secrets.ts:62`). A run receives a secret as an environment variable with the prefix `SKILLED_BOT_SECRET_` (`runtime/lib/secrets.ts:56`).
 - **Leak checks.** Known secret values are searched in the bot's body before dispatch and in an answer before it is stored (`runtime/lib/runner.ts:1414`, `runtime/lib/answer.ts:451`).
 

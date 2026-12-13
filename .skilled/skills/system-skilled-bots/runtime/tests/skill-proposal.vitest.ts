@@ -595,6 +595,25 @@ describe('the placeholder description', () => {
     expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
   });
 
+  it('finds the placeholder behind a byte order mark, blank lines, CRLF line ends or a dropped opener', () => {
+    const known = new Map<string, string>();
+    const refusal = { ok: false, reason: 'proposal-placeholder', detail: 'report' };
+    // A byte order mark is a character a terminal does not show, so that check refuses it first.
+    const edits: Array<[string, (text: string) => string, object]> = [
+      ['leading blank lines', (text) => `\n\n${text}`, refusal],
+      ['byte order mark', (text) => `\uFEFF${text}`, { ok: false, reason: 'proposal-hidden-character', detail: 'U+FEFF at line 1' }],
+      ['CRLF line ends', (text) => text.replace(/\n/g, '\r\n'), refusal],
+      ['no frontmatter opener', (text) => text.replace(/^---\n/, ''), refusal],
+    ];
+    for (const [label, edit, expected] of edits) {
+      const world = setup();
+      const written = writeProposal(proposalInput(world, { name: 'report' }));
+      if (!written.ok) throw new Error(written.reason);
+      writeFileSync(written.value.draftPath, edit(readFileSync(written.value.draftPath, 'utf8')));
+      expect(checkProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known, skilledTree: world.skilledTree, item: itemOf(world) }), label).toEqual(expected);
+    }
+  });
+
   it('accepts a rewritten description even when the sentence is quoted in the body', () => {
     const world = setup();
     const written = writeProposal(proposalInput(world, { name: 'report' }));
@@ -618,14 +637,64 @@ describe('the run reference', () => {
     expect(withSteps).toContain('1. started (running)');
     expect(withoutSteps).toContain('The run recorded no steps.');
     for (const draft of [withSteps, withoutSteps]) {
-      expect(draft).toContain(`bots runs show ${RUN_ID}`);
+      expect(draft).toContain(`The operator can find run ${RUN_ID} in \`bots show ${BOT_ID}\`.`);
+      expect(draft).toContain(`- Run: ${RUN_ID}, listed by \`bots show ${BOT_ID}\``);
+      expect(draft).not.toContain('bots runs show');
       expect(draft).not.toContain(world.runFolder);
       expect(draft).not.toMatch(/(^|[\s`(:])\/[^\s/]/m);
     }
   });
 });
 
+describe('a draft from before the run reference', () => {
+  it('refuses a confirm while the draft still names the run folder, the run reference that replaced it being absent', () => {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    rewriteDescription(written.value.draftPath);
+    const known = new Map<string, string>();
+    const check = () => checkProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known, skilledTree: world.skilledTree, item: itemOf(world) });
+    expect(check()).toEqual({ ok: true, value: 'fits' });
+
+    // The draft an older version wrote named the run's absolute folder.
+    writeFileSync(written.value.draftPath, `${readFileSync(written.value.draftPath, 'utf8')}\n- Run folder: ${world.runFolder}\n`);
+    expect(check()).toEqual({ ok: false, reason: 'proposal-run-folder', detail: 'report' });
+    expect(installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known, skilledTree: world.skilledTree, item: { ...itemOf(world), answer: CONFIRMED } })).toEqual({
+      ok: false,
+      reason: 'proposal-run-folder',
+      detail: 'report',
+    });
+    expect(existsSync(join(world.skilledTree, '.skilled', 'bot-skills'))).toBe(false);
+  });
+});
+
 describe('the install location', () => {
+  it('reads a repeated confirm of a skill installed in the skills tree before installs moved as unchanged', () => {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    // Installs once landed in the skills tree, with the draft as it was.
+    const record = JSON.parse(readFileSync(written.value.proposalPath, 'utf8')) as Record<string, unknown>;
+    writeFileSync(written.value.proposalPath, JSON.stringify({ ...record, targetPath: '.skilled/skills/report/SKILL.md' }));
+    const legacy = join(world.skilledTree, '.skilled', 'skills', 'report', 'SKILL.md');
+    mkdirSync(dirname(legacy), { recursive: true });
+    writeFileSync(legacy, readFileSync(written.value.draftPath));
+
+    const item: NeedsYouItem = { ...itemOf(world), answer: CONFIRMED };
+    const again = installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item });
+    expect(again).toMatchObject({ ok: true, value: { status: 'unchanged', name: 'report', path: legacy } });
+    expect(existsSync(join(world.skilledTree, '.skilled', 'bot-skills'))).toBe(false);
+
+    // A body there that differs is another skill, so the name stays refused.
+    writeFileSync(legacy, '---\nname: report\n---\n');
+    rewriteDescription(written.value.draftPath);
+    expect(installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item })).toEqual({
+      ok: false,
+      reason: 'skill-exists',
+      detail: 'report',
+    });
+  });
+
   it('installs a confirmed proposal in the bots-owned folder, where the loader reads it and the skills tree never holds it', () => {
     const world = setup();
     const written = writeProposal(proposalInput(world, { name: 'report' }));

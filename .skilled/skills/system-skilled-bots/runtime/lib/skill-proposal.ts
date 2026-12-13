@@ -23,7 +23,7 @@ import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { SKILL_PROPOSALS_BOT_ID } from './label.js';
 import { itemKind, needsYouExpiry, normalizeAnswer, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { readRunRecord } from './run-record.js';
-import { BOT_SKILLS_FOLDER, checkSkillSize, loadSkills, SKILL_NAME_PATTERN, skillFile } from './skills.js';
+import { BOT_SKILLS_FOLDER, botSkillFile, checkSkillSize, loadSkills, SKILL_NAME_PATTERN, skillFile } from './skills.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
 
 import type { KnownSecrets } from './dispatch.js';
@@ -127,9 +127,10 @@ export function targetPathFor(name: string): string {
  * recorded. The four frontmatter keys and the five section headings are the
  * skill validator's requirement, so the template is fixed text and every slot
  * is filled from the record. An absent steps list reads as a run that recorded
- * none, never as a missing section. The run is named by the command that shows
- * it, never by its folder, because the folder is an absolute path under one
- * person's home and the draft may be committed.
+ * none, never as a missing section. The run is named by its id and the command
+ * that lists it, never by its folder, because the folder is an absolute path
+ * under one person's home and the draft may be committed. The command is for
+ * the operator who rewrites the draft, since a bot run may not read run history.
  */
 export function buildDraft(input: {
   name: string;
@@ -139,12 +140,13 @@ export function buildDraft(input: {
   steps?: readonly string[];
 }): string {
   const steps = input.steps ?? [];
-  const show = `\`bots runs show ${input.runId}\``;
+  const show = `\`bots show ${input.botId}\``;
+  const runLine = `The operator can find run ${input.runId} in ${show}.`;
   const howItWorks =
     steps.length === 0
-      ? [`See what the run did with ${show}. The run recorded no steps.`]
+      ? [`${runLine} The run recorded no steps.`]
       : [
-          `See what the run did with ${show}. The run recorded these steps, in order:`,
+          `${runLine} The run recorded these steps, in order:`,
           '',
           ...steps.map((step, index) => `${index + 1}. ${step}`),
         ];
@@ -178,7 +180,7 @@ export function buildDraft(input: {
     '',
     '## REFERENCES',
     '',
-    `- Run: ${show}`,
+    `- Run: ${input.runId}, listed by ${show}`,
   ];
   return `${lines.join('\n')}\n`;
 }
@@ -569,12 +571,10 @@ export function settleProposalAnswer(input: {
   return { ok: true, value: 'recorded' };
 }
 
-/** Where one install writes: the bots-owned folder, the skill folder inside it and its SKILL.md, and which of the two folders exist yet. */
+/** Where one install writes: the bots-owned folder, the skill folder inside it and its SKILL.md. */
 interface InstallPlace {
   root: string;
-  rootExists: boolean;
   folder: string;
-  folderExists: boolean;
   target: string;
 }
 
@@ -620,10 +620,10 @@ function skillFolderCheck(skilledTree: string, name: string): Result<InstallPlac
   const rootState = realFolderOrAbsent(root, name);
   if (!rootState.ok) return rootState;
   // A folder the install has yet to make holds nothing, so there is nothing below it to check.
-  if (!rootState.value) return { ok: true, value: { root, rootExists: false, folder, folderExists: false, target } };
+  if (!rootState.value) return { ok: true, value: { root, folder, target } };
   const folderState = realFolderOrAbsent(folder, name);
   if (!folderState.ok) return folderState;
-  if (!folderState.value) return { ok: true, value: { root, rootExists: true, folder, folderExists: false, target } };
+  if (!folderState.value) return { ok: true, value: { root, folder, target } };
 
   try {
     const targetStat = lstatSync(target);
@@ -634,7 +634,7 @@ function skillFolderCheck(skilledTree: string, name: string): Result<InstallPlac
     const code = (error as NodeJS.ErrnoException | null)?.code;
     if (code !== 'ENOENT') return { ok: false, reason: 'skill-target-unsafe', detail: `${name} (${code ?? 'unknown error'})` };
   }
-  return { ok: true, value: { root, rootExists: true, folder, folderExists: true, target } };
+  return { ok: true, value: { root, folder, target } };
 }
 
 /**
@@ -656,19 +656,61 @@ function skilledSkillHolds(skilledTree: string, name: string): Result<boolean> {
 }
 
 /**
- * True while the draft's frontmatter still holds the placeholder sentence.
- * Only the frontmatter is read, where the description lives, so the sentence
- * quoted in the body does not count.
+ * True while the draft's head still holds the placeholder sentence. The head is
+ * the frontmatter when the text opens with `---`, after any byte order mark and
+ * blank lines, and otherwise everything above the first heading, so an edit
+ * that drops the opener or adds a blank line cannot hide the description. The
+ * sentence quoted in the body does not count.
  */
 function holdsPlaceholder(text: string): boolean {
-  const lines = text.split('\n');
-  if (lines[0]?.trim() !== '---') return false;
-  for (let index = 1; index < lines.length; index += 1) {
-    if (lines[index].trim() === '---') return false;
-    if (lines[index].includes(PROPOSAL_PLACEHOLDER)) return true;
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  let index = 0;
+  while (index < lines.length && lines[index].trim() === '') index += 1;
+  const fenced = lines[index]?.trim() === '---';
+  if (fenced) index += 1;
+  for (; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (fenced ? line.trim() === '---' : /^#{1,6}\s/.test(line)) return false;
+    if (line.includes(PROPOSAL_PLACEHOLDER)) return true;
   }
   return false;
 }
+
+/**
+ * The absolute run folder a draft still names, read from the proposing run's
+ * record. A draft written before drafts named the run by id carries that folder,
+ * a path under one person's home, so a confirm refuses it until it is edited
+ * out. A run whose record no longer reads has no folder to look for.
+ */
+function heldRunFolder(stateRoot: string, identity: string, runId: string, text: string): string | null {
+  const read = readRunRecord(stateRoot, identity, runId);
+  if (!read.ok) return null;
+  const folder = read.value.record.evidence.runFolder;
+  return typeof folder === 'string' && folder !== '' && text.includes(folder) ? folder : null;
+}
+
+/**
+ * An earlier install of these exact bytes, in the skills tree, where installs
+ * once landed, or in the bots-owned folder, so a repeated confirm reads as
+ * unchanged rather than as a name another skill holds.
+ *
+ * @returns The path that holds the same bytes, or null.
+ */
+function identicalInstall(skilledTree: string, name: string, bytes: Buffer): string | null {
+  for (const path of [skillFile(skilledTree, name), botSkillFile(skilledTree, name)]) {
+    try {
+      if (readFileSync(path).equals(bytes)) return path;
+    } catch {
+      // A missing or unreadable body is no earlier install, and the checks below judge it.
+    }
+  }
+  return null;
+}
+
+/** One draft read for an install: already installed at a path, or new, with the place it would land. */
+type DraftRead =
+  | { proposal: ProposalRecord; name: string; bytes: Buffer; installedAt: string }
+  | ({ proposal: ProposalRecord; name: string; bytes: Buffer; installedAt: null } & InstallPlace);
 
 /**
  * Read one proposal and its draft bytes in one place, shared by the check that
@@ -683,7 +725,7 @@ function readDraft(input: {
   known: KnownSecrets;
   skilledTree: string;
   item: NeedsYouItem;
-}): Result<({ proposal: ProposalRecord; name: string; bytes: Buffer } & InstallPlace) | null> {
+}): Result<DraftRead | null> {
   if (itemKind(input.item) !== 'skill-proposal') return { ok: true, value: null };
   // A damaged proposal reads as no proposal, the way the answer seam reads it.
   const read = readProposal(input.stateRoot, input.identity, input.item.runId);
@@ -702,6 +744,9 @@ function readDraft(input: {
   if (!fits.ok) return fits;
   // A proposal that read an existing body would replace that skill, and its question never says so, so it refuses.
   if (proposal.revisionRead !== null) return { ok: false, reason: 'skill-exists', detail: name };
+  // The same bytes already installed, by this confirm before or by one from before installs moved, need no write and no check.
+  const installedAt = identicalInstall(input.skilledTree, name, bytes);
+  if (installedAt !== null) return { ok: true, value: { proposal, name, bytes, installedAt } };
   // A Skilled skill of the same name is what the loader would read, so the installed body would never be used.
   const held = skilledSkillHolds(input.skilledTree, name);
   if (!held.ok) return held;
@@ -713,9 +758,12 @@ function readDraft(input: {
   const secret = findSecretLiteral(text, input.known);
   if (secret !== null) return { ok: false, reason: 'proposal-secret', detail: secret.name };
   if (holdsPlaceholder(text)) return { ok: false, reason: 'proposal-placeholder', detail: name };
+  if (heldRunFolder(input.stateRoot, input.identity, input.item.runId, text) !== null) {
+    return { ok: false, reason: 'proposal-run-folder', detail: name };
+  }
   const place = skillFolderCheck(input.skilledTree, name);
   if (!place.ok) return place;
-  return { ok: true, value: { proposal, name, bytes, ...place.value } };
+  return { ok: true, value: { proposal, name, bytes, installedAt: null, ...place.value } };
 }
 
 /**
@@ -774,8 +822,14 @@ export function installProposalDraft(input: {
   const read = readDraft(input);
   if (!read.ok) return read;
   if (read.value === null) return { ok: true, value: null };
-  const { name, bytes, root, rootExists, folder, folderExists, target } = read.value;
   if (input.item.answer === null) return { ok: false, reason: 'item-unanswered', detail: input.item.id };
+  const draft = read.value;
+  if (draft.installedAt !== null) {
+    const loaded = loadSkills({ skilledTree: input.skilledTree, names: [draft.name], pins: null });
+    if (!loaded.ok) return loaded;
+    return { ok: true, value: { status: 'unchanged', name: draft.name, path: draft.installedAt, bytes: draft.bytes.length } };
+  }
+  const { name, bytes, root, folder, target } = draft;
 
   let current: Buffer | null = null;
   try {
@@ -789,8 +843,12 @@ export function installProposalDraft(input: {
   if (current === null) {
     const temp = `${target}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
     try {
-      if (!rootExists) mkdirSync(root, { mode: 0o755 });
-      if (!folderExists) mkdirSync(folder, { mode: 0o755 });
+      // Two first installs can race to make the bots-owned folder, so an existing one is fine, and both folders are checked again before the write.
+      mkdirSync(folder, { recursive: true, mode: 0o755 });
+      for (const made of [root, folder]) {
+        const real = realFolderOrAbsent(made, name);
+        if (!real.ok || !real.value) return real.ok ? { ok: false, reason: 'skill-target-unsafe', detail: name } : real;
+      }
       writeFileSync(temp, bytes, { flag: 'wx', mode: 0o644 });
       renameSync(temp, target);
     } catch (error: unknown) {
