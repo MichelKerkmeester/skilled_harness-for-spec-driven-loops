@@ -1,0 +1,153 @@
+---
+title: "Implementation Summary: Phase 13: matrix-adapter"
+description: "Matrix is now a two-way chat channel at tier a for rooms without end-to-end encryption. A /sync long poll resumes from its saved next_batch, every part is sent under a transaction id derived from the queue key and the part index so an uncertain send is retried and posts once, and an encrypted room gets one refusal line and nothing else."
+trigger_phrases:
+  - "matrix adapter implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter"
+    last_updated_at: "2026-12-13T07:30:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Built the Matrix transport for unencrypted rooms"
+    next_safe_action: "Review, then merge into the integration branch"
+    blockers: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/lib/channel-matrix.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/channel-setup.ts"
+      - ".skilled/bin/bots.cjs"
+      - ".skilled/skills/system-skilled-bots/runtime/tests/channel-matrix.vitest.ts"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "build-021-013"
+      parent_session_id: null
+    completion_pct: 95
+    open_questions:
+      - "Do common Matrix clients turn encryption on for a new direct chat by default? Still UNKNOWN; the operator's answer under OA-4 decides whether encryption becomes its own phase."
+    answered_questions:
+      - "Where does the homeserver address live? In the vault as <secret>-homeserver, as ntfy's server address does, because the channel config holds a secret name and a switch only."
+      - "Is a Matrix room a group? The transport cannot tell from the API it reads, so it declares groupKnown false and links every room to the one sender who sent the code."
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 013-matrix-adapter |
+| **Completed** | 2026-12-13 |
+| **Level** | 2 |
+| **Base commit** | `8a897d1341d` |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+`matrix` joins the one channel-name list at tier a, with its capability row (send text, receive text, numbered reply, edit; no buttons, no group flag, no reactions, no files) and its descriptor (a 16,384-byte UTF-8 cut, seen records kept a week, no pacing interval of its own). The config, the listener label, the delivery targets, the first-run offer and the CLI lists take it from that list with no second one.
+
+The new `lib/channel-matrix.ts` talks to the homeserver over the client-server API with `fetch` alone. The access token (`<secret>`) and the homeserver address (`<secret>-homeserver`) are read from the vault inside each call. The token rides `Authorization: Bearer` only, plain http is taken only to `127.0.0.1` or `[::1]`, no call follows a redirect, and every detail passes through `redactToken`.
+
+- **Sync.** A `/sync` long poll with a room-only filter and a timeline limit of 100. The `next_batch` token is saved in `channels/matrix/sync.json` only after every event of the batch was taken, so a restart resumes after the last finished batch, and an event handed over again is dropped by its seen record. The first sync of an identity learns the position and skips the history before it. A 429 waits at least the `Retry-After` or `retry_after_ms` the homeserver named, a 401 ends the loop with one needs-you credential notice, and any other failure backs off on `listener-backoff.ts`. An invite is joined.
+- **Inbound.** The same pipeline the other chat transports run: seen record, link, pairing by code, the answer path with its roster check and per-item lock, then `mayStartFromChat(..., CHANNEL_DESCRIPTORS[CHANNEL], 'start')` before the one `enqueueFromCheckout`. A typed number answers a prompt, and a reply that quotes the prompt through the client's reply feature is read without the quote. The bot's own messages, `m.notice` messages from other bots, edits and every non-message event are passed over, a file is answered once per linked room, and an event of an unexpected shape is logged and skipped.
+- **Send.** Each part is a `PUT /rooms/{room}/send/m.room.message/{txnId}` whose id is `matrixTxnId(entry key, part index)`, after the per-chat pacing wait and under the 30 second send timeout. A pre-connect cause code before any part landed is `channel-offline`. A timeout, a dropped socket, a 5xx or an unreadable 200 is reported `retryable: true, sentBeforeError: false`, because the retry carries the same id and the homeserver answers it with the event it already posted. A 429 carries its wait. Any other refusal is final. The per-part cursor is honoured, so a resumed send posts only the parts that did not land, each under its own id. An answered prompt is rewritten with an `m.replace` edit of its last event.
+- **Encryption.** A room is known to be encrypted from its `m.room.encryption` state in a sync, from an encrypted event, or from the room state a send reads before its first post, and a marker file keeps it known. A send into such a room posts nothing, ends `failed` with `room-encrypted` and queues the room's one refusal line, claimed by an exclusive marker so the listener, a drain and a redelivery together tell a room once. The refusal line is the only text the transport ever posts into an encrypted room.
+- **Setup and CLI.** `bots channel setup matrix` stores the token and the homeserver address, writes the config, probes `/account/whoami`, adds the roster owner, installs `listen:matrix` and links the room, printing the bot's user id with the code. `bots channel listen matrix` runs the transport. The installer needed no change: the listener label is derived from the one name list.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `runtime/lib/channel-matrix.ts` | Created | The transport: sync loop, inbound pipeline, idempotent send, edit, encryption refusal, probe |
+| `runtime/lib/channel.ts` | Modified | `matrix` in the name list, its capability row and its descriptor with `tier`, `minIntervalMs` and `groupMinIntervalMs` |
+| `runtime/lib/delivery.ts` | Modified | `matrix` acknowledges, so its notice can read `delivered` |
+| `runtime/lib/channel-setup.ts` | Modified | The Matrix step table, its probe, its rejected-token line, the user-id line at the link step and its removal line |
+| `.skilled/bin/bots.cjs` | Modified | The `listen` transport row and the two usage lines that name channels |
+| `runtime/lib/README.md` | Modified | A module row for `channel-matrix.ts` and the setup edges |
+| `assets/channels/matrix.md`, `assets/channels/README.md` | Created, Modified | The sheet setup prints and its row |
+| `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 9 for Matrix with the retry and encryption rules, and the lists, tier table, secret names and failure rows that name channels |
+| `INSTALL-GUIDE.md`, `feature-catalog/operator-loop/messaging-channels.md`, `feature-catalog/scheduling/launchd-installer.md` | Modified | The first-run rows and check output gain `channel:matrix`, and the listener channel lists name matrix |
+| `runtime/tests/channel-matrix.vitest.ts` | Created | Fake homeserver cases: probe, txnId, resume, 429, 401, encrypted, answer, not linked, malformed, volume |
+| `runtime/tests/channel-support.ts`, `channel-conformance.vitest.ts` | Modified | Matrix in the conformance matrix and the fake platform, plus Matrix in the chat-transport checks IO-02, IO-14, IO-19, IO-20 and IO-38 |
+| `runtime/tests/cli-channel-setup.vitest.ts`, `installer.vitest.ts` | Modified | Setup's plan, probe and rejected token on a fake homeserver, and the `listen:matrix` job |
+| `runtime/tests/channel.vitest.ts`, `channel-setup.vitest.ts`, `import-closure.vitest.ts`, `first-run-setup.vitest.ts`, `cli-setup.vitest.ts` | Modified | The one list, the edit and interval rows, the tier map, the sheet check, the listener closure, a sixth channel offer and `channel:matrix` in the check document |
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+The worktree was fast-forwarded to the integration head `8a897d1341d` first, and the baseline ran there on the 18 test files this change touches or that import what it changes, before any edit. The name list and descriptor came first, then the transport and its own fake-homeserver tests, then the shared conformance support, setup and the CLI row, then the docs. The gates ran from the final state. No real homeserver, account, token or message was used: every case runs against a fake homeserver on a loopback port or the conformance suite's in-process fake.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| An uncertain send is `retryable: true, sentBeforeError: false` on Matrix alone | The transaction id makes a repeat return the first event, which is the research's reason for building Matrix, and the transport alone knows its provider dedupes. The queue needed no change |
+| The transaction id is `skilled-<first 32 hex of sha256(entry key)>-<part index>` | It depends on nothing a retry or a restart could change, it is URL-safe, and the key's own characters never reach a path |
+| `groupKnown` is false and every room is linked like a direct chat | The client-server calls this transport makes carry no reliable group flag. The link binds a room to the one sender who sent the code, so anyone else in a shared room is dropped |
+| The first sync skips history | A token-less sync hands over messages from before the listener existed, and answering them could start runs nobody asked for now |
+| Encryption is known from three sources and kept by a marker | A sync can miss a room's state, a drain started by hand never syncs, and Matrix never turns encryption off, so a marker never goes stale |
+| The refusal goes through the queue, claimed once per room | The drain stays the only sender, so the line is paced, durable and retried like any reply, and the claim stops a listener and a drain both sending it |
+| `m.text`, never `m.notice`, for what the bot posts | Clients ship a default push rule that silences notices, so a prompt sent as a notice would not reach the operator's phone |
+| `m.notice` from others is passed over | A notice is how bots talk to bots, and answering one could start two bots talking to each other forever |
+| The 16,384-byte cut | A homeserver caps an event at 65,536 bytes of JSON and an edit carries its text twice, so a quarter leaves room for both copies and JSON escaping |
+| The UTF-8 cut and edit fit are imported from `channel-telegram.ts` | Both are already exported and tested there, and a copy would be a second cut to keep in step |
+| The install guide, two feature-catalog pages, `lib/README.md` and five shared tests changed beyond the spec's file list | Adding a name to the one list adds a first-run offer, a listener channel and a conformance row, so those pages and tests describe output this change alters |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Check | Result |
+|-------|--------|
+| Baseline on `8a897d1341d`, the 18 affected files, before any edit | 18 files, 773 passed of 773, exit 0 |
+| `npx vitest run --no-coverage tests/channel-matrix.vitest.ts` | 19 passed, exit 0, from the final state |
+| Filters: `-t fake`, `-t txnId`, `-t resume`, `-t encrypted`, `-t answer`, `-t malformed`, `-t "not linked"` | `fake` 2, `txnId` 5, `resume` 5, `encrypted` 2, `answer` 7, `malformed` 1, `not linked` 2 passed, each exit 0 |
+| `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` | Passed whole inside the 19-file gate run: 35 driver cases (5 of them Matrix) and Matrix in IO-02, IO-14, IO-19, IO-20 and IO-38. Its first run after the change, with `channel.vitest.ts`, was 80 passed and 3 failed in `channel.vitest.ts` only, the three list rows this change had to extend |
+| `tests/channel.vitest.ts -t "one list"`, `tests/installer.vitest.ts -t matrix`, `tests/cli-channel-setup.vitest.ts -t matrix` | 3 passed, 1 passed, 3 passed, each exit 0 |
+| The 18 affected files plus the new one, from the final state | 19 files, 806 passed of 806, exit 0. Delta +33 tests, 0 failed: 19 in the new file, and conformance +9, cli-channel-setup +3, installer +1 and import-closure +1 (its per-listener case for `channel-matrix.ts`) |
+| `npm run typecheck` | exit 0 |
+| Whole suite | Not run here: the builder brief forbids it in a build worktree, and the coordinator runs it once on the integration branch at merge |
+| Comment hygiene on `git diff -U0 8a897d1341d -- .skilled` | no match, rg exit 1 |
+| Secret pattern on `git diff 8a897d1341d -- .skilled` | Two hits, both fake fixture values for the loopback fake homeserver: `TOKEN` in `channel-matrix.vitest.ts` and `MATRIX_TOKEN` in `cli-channel-setup.vitest.ts`, the same shape as the ntfy suite's `NTFY_TOKEN`. No real credential exists anywhere in the change |
+| sk-doc `validate_document.py` on the changed docs | `messaging-channels.md`, `INSTALL-GUIDE.md`, `assets/channels/README.md` and `lib/README.md` valid with 0 issues. `matrix.md` reports the same missing-overview error the shipped `ntfy.md` sheet reports, because a sheet keeps the heading set setup reads |
+| `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED |
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. **No live check (OA-4).** Every case runs against a fake homeserver. The live room check waits for the operator's bot account and token.
+2. **Encrypted rooms are refused, not served.** End-to-end encryption needs a crypto store and a library, an operator approval under OA-4. Whether common clients turn encryption on for a new direct chat by default is still UNKNOWN, and if they do the operator must turn it off when creating the chat.
+3. **How long a homeserver remembers a transaction id is the homeserver's choice.** The queue's five tries span about 13 minutes of back-off. A retry after the homeserver forgot an id, or under a new access token, could post a part again.
+4. **An entry still uncertain after its fifth try ends `failed`.** The queue fails a retryable entry once its attempts run out, even when the error kind says a part may have landed. On Matrix that reads `failed` for a send the homeserver may hold. The reference says to check the room by hand; changing the queue's last-attempt rule belongs to the queue's owner.
+5. **A drain that dies mid-send still ends the entry `unknown`.** That is the queue's own rule for a part marked `sending` at the next start, and it applies to every transport. Matrix could resume it safely, which would need a per-transport flag on the queue.
+6. **Reactions are not answers.** Numbered replies cover answers; reaction support was UNKNOWN in the research and is out of scope.
+7. **The 100-event sync time.** About 0.32 s on a quiet machine (one standalone run of 100 linked-room events through the whole pipeline), and 2.7 s inside the test runner while sibling builders loaded the disk. The in-suite bound is therefore 10 s, wide enough for a loaded machine and still tight enough to catch a pass that grows with the queue.
+
+### Seams for the merge
+
+- **Sibling 007 (Discord)** edits the same lists. Expected conflicts, each a one-line union: the name list in `channel.ts` (both append), the capability and descriptor rows, `CHANNEL_ACKNOWLEDGES` in `delivery.ts`, `LISTEN_TRANSPORTS` and the two usage lines in `bots.cjs`, `createProbe`, `channelSteps`, `probeFailureLine` and `removalLines` in `channel-setup.ts`, the conformance counts (35 cases, 23 undeclared, 12 declared here; each sibling adds its own), `CONFORMANCE_*` tables and the fake platform in `channel-support.ts`, the chat-transport lists in `channel-conformance.vitest.ts`, the one-list string, tier map and interval list in `channel.vitest.ts`, the channel-offer count in `first-run-setup.vitest.ts` (six `no` replies here, seven with both), the `channel:` rows in `cli-setup.vitest.ts` and `INSTALL-GUIDE.md`, `LISTENER_ENTRIES` in `import-closure.vitest.ts`, and the section numbers of `messaging-channels.md` (Matrix is section 9 here and the failure table section 10).
+- **The degradation ladder** may add a Markdown dialect and a thread model to the descriptor. Matrix would take `matrix-html` and `native-thread` (`m.thread`); this build sends plain text and threads nothing.
+- **The reconcile hook** could use Matrix's idempotent send to resolve an `unknown` entry by sending it again; nothing here depends on it.
+<!-- /ANCHOR:limitations -->

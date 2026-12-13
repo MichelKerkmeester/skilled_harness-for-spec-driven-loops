@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
+import { createMatrixTransport } from '../lib/channel-matrix.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
@@ -283,6 +284,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    matrix: Object.freeze({ sendText: true, buttons: false, edit: true, react: false, file: false }),
   });
 }
 
@@ -315,6 +317,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   signal: '+15550101',
   whatsapp: '15550102',
   ntfy: 'skilled-conformance',
+  matrix: '!conform:conformance.test',
 });
 
 /** Every transport is pointed at a dead loopback port, so a call the fake does not catch fails on the host instead of leaving it. */
@@ -333,6 +336,8 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['ntfy', 'test-ntfy-token-conformance-1'],
   ['ntfy-server', UNREACHABLE_BASE],
   ['ntfy-link', 'https://bots.example.com/conformance'],
+  ['matrix', 'test-matrix-token-conformance-1'],
+  ['matrix-homeserver', UNREACHABLE_BASE],
 ] as const);
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
@@ -375,6 +380,8 @@ export interface FakePlatform {
   readonly output: { write(text: string): boolean };
   /** What each later getUpdates call answers, one array per call, then an empty list. */
   readonly telegramUpdates: unknown[][];
+  /** What each later Matrix sync answers, one body per call, then a body with no rooms. */
+  readonly matrixSyncs: unknown[];
   /** No transport puts the key on the wire, so the fake tags every message call made while one send runs with that send's key. */
   withKey<T>(key: string, run: () => Promise<T>): Promise<T>;
 }
@@ -384,6 +391,9 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
   const observations: WireObservation[] = [];
   const requests: WireRequest[] = [];
   const telegramUpdates: unknown[][] = [];
+  const matrixSyncs: unknown[] = [];
+  // A Matrix send repeated under one transaction id answers the first event, the way a homeserver does.
+  const matrixEvents = new Map<string, string>();
   let activeKey: string | null = null;
   let sent = 0;
 
@@ -466,6 +476,25 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'matrix') {
+      if (path === '/_matrix/client/v3/account/whoami') return json(200, { user_id: '@skilled:conformance.test' });
+      if (path === '/_matrix/client/v3/sync') return json(200, matrixSyncs.shift() ?? { next_batch: `s-conformance-${requests.length}` });
+      if (path.endsWith('/state/m.room.encryption')) return json(404, { errcode: 'M_NOT_FOUND', error: 'Event not found.' });
+      const posted = /^\/_matrix\/client\/v3\/rooms\/([^/]+)\/send\/m\.room\.message\/([^/]+)$/.exec(path);
+      if (posted !== null && init?.method === 'PUT') {
+        const room = decodeURIComponent(posted[1] ?? '');
+        const txn = decodeURIComponent(posted[2] ?? '');
+        const replaces = (payload['m.relates_to'] as { rel_type?: unknown } | undefined)?.rel_type === 'm.replace';
+        observe(replaces ? 'edit' : 'sendText', room);
+        const known = matrixEvents.get(txn);
+        if (known !== undefined) return json(200, { event_id: known });
+        sent += 1;
+        const eventId = `$conformance${sent}`;
+        matrixEvents.set(txn, eventId);
+        return json(200, { event_id: eventId });
+      }
+      return json(404, { errcode: 'M_UNRECOGNIZED', error: 'Unrecognized request' });
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -482,6 +511,7 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       },
     },
     telegramUpdates,
+    matrixSyncs,
     withKey: async <T>(key: string, run: () => Promise<T>): Promise<T> => {
       activeKey = key;
       try {
@@ -564,6 +594,9 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
     case 'ntfy':
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
+    case 'matrix':
+      // The homeserver address is a stored value here too, so the dead port is in the conformance secrets.
+      return createMatrixTransport({ ...shared, secretName: 'matrix', fetch: platform.fetch, sleep: async () => {}, log: () => {} });
   }
 }
 
@@ -587,6 +620,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   signal: '1764104700001',
   whatsapp: 'wamid.conformance-1',
   ntfy: 'ntfyconformance1',
+  matrix: '$conformance1',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */
