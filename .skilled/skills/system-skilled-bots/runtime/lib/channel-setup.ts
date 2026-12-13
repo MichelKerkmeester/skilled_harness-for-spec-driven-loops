@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
+import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { channelSecretMax, readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
@@ -386,7 +387,7 @@ function probeStep(options: ChannelSetupOptions, base: string, probed: ProbedNam
       const probe = createProbe(options, base);
       const result = await probe();
       // Only a public handle is worth naming, so an account number never reaches a line or the link step.
-      const publicName = options.channel === 'telegram' || options.channel === 'slack';
+      const publicName = options.channel === 'telegram' || options.channel === 'slack' || options.channel === 'discord';
       if (result.ok) {
         if (publicName) probed.name = result.name;
         return { state: 'done', detail: publicName ? `ready as ${result.name}` : 'probe passed' };
@@ -845,6 +846,25 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'discord') {
+    // The probe reads the bot's own user over REST and never opens the Gateway, so a setup run spends no identify.
+    const transport = createDiscordTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    });
+    return async () => {
+      const result = await transport.probe();
+      // A setup run whose probe passes is the operator's word that the bot is fixed, so a listener's Gateway flag no longer holds it back.
+      if (result.ok) clearDiscordHealth(options.stateRoot, options.identity);
+      return result;
+    };
+  }
   if (options.channel === 'sms') {
     return createSmsTransport({
       stateRoot: options.stateRoot,
@@ -887,6 +907,9 @@ function probeFailureLine(channel: ConfiguredChannel, base: string, result: Prob
     }
     if (channel === 'slack') {
       return `bots: slack rejected a token: check secrets ${base} (xapp-) and ${base}${SLACK_BOT_SUFFIX} (xoxb-)`;
+    }
+    if (channel === 'discord') {
+      return `bots: discord rejected the bot token in secret ${base}: set a new one with bots secret set ${base}`;
     }
     if (channel === 'ntfy') {
       return `bots: ntfy rejected the access token in secret ${base}: set a new one with bots secret set ${base}`;
@@ -939,7 +962,9 @@ export function channelScope(channel: ConfiguredChannel): string {
  * from the record, so a rerun and a check walk the tunnel the first run
  * installed. ntfy is send-only, so it stores its three values, probes the
  * server before it writes the config and installs the listener that drains
- * its queue, and has no roster step and no link step. SMS stores its four
+ * its queue, and has no roster step and no link step. Discord walks the
+ * Telegram order with its own listener job, because it too stores one bot
+ * token and links a chat by a code sent back. SMS stores its four
  * values, the auth token first because the other names derive from its base,
  * then walks the chat order; the operator's ingress forwards the webhook, so
  * setup installs no tunnel.
@@ -955,6 +980,7 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'signal' &&
     options.channel !== 'whatsapp' &&
     options.channel !== 'ntfy' &&
+    options.channel !== 'discord' &&
     options.channel !== 'sms'
   ) {
     return [];
@@ -1035,7 +1061,7 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     configStep(filled, base),
     probeStep(filled, base, probed),
     rosterStep(filled),
-    jobStep(filled, 'listen:telegram'),
+    jobStep(filled, filled.channel === 'discord' ? 'listen:discord' : 'listen:telegram'),
     linkStep(filled, base, probed),
   ];
 }
@@ -1275,6 +1301,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'signal') return ['bots: remove the linked device skilled-bots in Signal under Settings, Linked devices'];
   if (channel === 'telegram') return ['bots: delete the bot with /deletebot in BotFather if you no longer need it'];
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
+  if (channel === 'discord') return ['bots: delete the application at https://discord.com/developers/applications if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
   if (channel === 'sms') return ['bots: release the Twilio number and clear its webhook in the Twilio console if you no longer need them, and remove the ingress route to the SMS listener'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];

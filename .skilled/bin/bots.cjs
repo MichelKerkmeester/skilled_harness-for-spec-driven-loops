@@ -104,7 +104,7 @@ const USAGE = [
   '                 write a draft SKILL.md and a proposal.json from one finished run',
   '                 into the state root and raise one review item to answer with',
   '                 confirm or reject; --name defaults to the run\'s bot id, and a',
-  '                 confirm installs the draft as .skilled/skills/<name>/SKILL.md',
+  '                 confirm installs the draft as .skilled/bot-skills/<name>/SKILL.md',
   '  chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]',
   '                 talk to a bot: each message is one run, and its reply is the next',
   '                 line of the conversation file. With neither option it opens a loop',
@@ -133,8 +133,8 @@ const USAGE = [
   '  channel link <channel> [--secret <name>] [--as <name>]',
   '                 print a one-time code that a chat sends back to link itself to',
   '                 you, or with --as to a roster member, which needs a tty unless',
-  '                 it is you; the channel is telegram, slack, signal, whatsapp or sms',
-  '                 and --secret names the vault secret it reads, the channel name by default',
+  '                 it is you; the channel is telegram, slack, signal, whatsapp, discord or',
+  '                 sms and --secret names the vault secret it reads, the channel name by default',
   '  channel unlink <channel>',
   '                 switch a channel off and remove its linked chats',
   '  channel roster add <name> [--role owner|member]',
@@ -152,7 +152,7 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, sms',
+  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord, sms',
   '                 or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
@@ -1895,6 +1895,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   signal: Object.freeze({ module: 'channel-signal', create: 'createSignalTransport', private: true }),
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
   ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
+  discord: Object.freeze({ module: 'channel-discord', create: 'createDiscordTransport' }),
   sms: Object.freeze({ module: 'channel-sms', create: 'createSmsTransport', announces: true }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
@@ -2345,15 +2346,33 @@ async function listenVerb(rt, ctx, io) {
       timer.unref();
     }
 
-    const stop = () => { void transport.stop(); };
+    let stopAsked = false;
+    const stop = () => {
+      if (stopAsked) return;
+      stopAsked = true;
+      void transport.stop();
+    };
     if (io.signal !== undefined) {
       io.signal.addEventListener('abort', stop, { once: true });
       listeners.push(() => io.signal.removeEventListener('abort', stop));
       if (io.signal.aborted) stop();
     } else {
-      process.once('SIGINT', stop);
-      process.once('SIGTERM', stop);
-      listeners.push(() => process.removeListener('SIGINT', stop), () => process.removeListener('SIGTERM', stop));
+      // Kept on until the listener ends, not once: Node removes a once listener before it runs, so
+      // a bot run the listener drains would read the signal as nobody's and end itself. Held here,
+      // the first signal stops the listener and the run in flight finishes. A second one is a forced
+      // quit, as a second Ctrl-C is anywhere: both listeners come off and the signal is raised again,
+      // so a run in flight hears it as its own and the process ends by the signal.
+      const onSignal = (signal) => {
+        if (!stopAsked) {
+          stop();
+          return;
+        }
+        removeListeners();
+        process.kill(process.pid, signal);
+      };
+      process.on('SIGINT', onSignal);
+      process.on('SIGTERM', onSignal);
+      listeners.push(() => process.removeListener('SIGINT', onSignal), () => process.removeListener('SIGTERM', onSignal));
     }
 
     const sink = { push: () => { if (name !== 'terminal') void drainOwn(); } };
@@ -2362,6 +2381,10 @@ async function listenVerb(rt, ctx, io) {
     await draining;
     const rejection = typeof transport.rejection === 'function' ? transport.rejection() : null;
     if (rejection !== null) return rejectionExit(name, secretName, rejection, io);
+    // A transport that stopped itself short of a provider penalty, the Discord identify stop line among them,
+    // stops deliberately, so it exits 0 with one line the job's log keeps.
+    const halt = typeof transport.halted === 'function' ? transport.halted() : null;
+    if (halt !== null) io.stderr.write(`bots: ${name} stopped: ${halt}\n`);
     return 0;
   } catch (error) {
     io.stderr.write(`bots: ${error instanceof Error ? error.message : String(error)}\n`);

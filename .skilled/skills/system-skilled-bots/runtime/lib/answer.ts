@@ -15,8 +15,9 @@
 // have had and queues nothing. A review item asks about a fact or a proposed
 // skill rather than the bot's work, so its answer settles it in place and
 // queues no run. A confirmed skill proposal also installs its reviewed draft
-// into its skill folder, and a draft over the budget refuses before the answer
-// is written, so an over-budget draft leaves the item open and writes nothing.
+// into the bots-owned skill folder, and a draft over the budget or still
+// holding its placeholder description refuses before the answer is written,
+// so such a draft leaves the item open and writes nothing.
 //
 // The answer carries the name of whoever gave it and a scope of once or deny,
 // and the parked run's record is stamped with that same name so a reader of
@@ -77,7 +78,7 @@ export const STANDING_SCOPE = 'always';
 /** The arguments one answer takes. */
 export interface AnswerInput {
   checkoutRoot: string;
-  /** The Skilled tree whose `.skilled/skills` holds a skill proposal's target, the root the loader reads. Absent means the tree this runtime ships in. */
+  /** The Skilled tree whose `.skilled/bot-skills` holds a skill proposal's target, the root the loader reads. Absent means the tree this runtime ships in. */
   skilledTree?: string;
   itemId: string;
   text: string;
@@ -215,8 +216,9 @@ const MEMORY_PROPOSAL_REVIEW: ReviewKind = {
  * is checked before the answer is written, so a target that changed since the proposal read it
  * refuses with the item still open. A proposal that does not read is no proposal, so the answer
  * still lands and settles nothing rather than refusing every answer on the item. A confirmed
- * proposal installs its reviewed draft into its skill folder, and a draft over the budget refuses
- * before the answer is written, so the item stays open and nothing is written.
+ * proposal installs its reviewed draft into the bots-owned skill folder, and a draft over the
+ * budget or still holding its placeholder description refuses before the answer is written, so
+ * the item stays open and nothing is written. A reject needs no rewrite, so it is never refused.
  */
 const SKILL_PROPOSAL_REVIEW: ReviewKind = {
   kind: 'skill-proposal',
@@ -229,7 +231,7 @@ const SKILL_PROPOSAL_REVIEW: ReviewKind = {
   precheck(context, item, verdict) {
     const claimed = claimProposalAnswer({ stateRoot: context.stateRoot, identity: context.identity, skilledTree: context.skilledTree, item });
     if (!claimed.ok) return claimed;
-    // A confirmed draft is size checked before the answer is written, so a refusal leaves the item open.
+    // A confirmed draft is checked before the answer is written, its size and its description among the rest, so a refusal leaves the item open.
     if (verdict === 'confirm') {
       const checked = checkProposalDraft({ stateRoot: context.stateRoot, identity: context.identity, known: context.known, skilledTree: context.skilledTree, item });
       if (!checked.ok) return checked;
@@ -323,7 +325,7 @@ function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: s
  *   `item-answered-differently`, `answer-secret` (named by key, never by
  *   value), `review-answer-invalid`, `memory-full`, `memory-secret`,
  *   `proposal-stale`, `proposal-draft-missing`, `proposal-hidden-character`,
- *   `proposal-secret`, `skill-target-unsafe`, `skill-exists`,
+ *   `proposal-secret`, `proposal-placeholder`, `skill-target-unsafe`, `skill-exists`,
  *   `skill-too-large`, `skill-unwritten` or a queue refusal. The scope
  *   always adds `grant-expiry-required`, `grant-expiry-over-cap`,
  *   `grant-answer-is-no`, `grant-item-unsupported`, `grant-kind-too-wide` and

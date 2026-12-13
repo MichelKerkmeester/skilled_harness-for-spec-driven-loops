@@ -25,7 +25,7 @@ import {
   writePromptEntry,
 } from '../lib/channel-approval.js';
 import { rosterAdd } from '../lib/channel-link.js';
-import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
+import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
 import { promptOpenElsewhereReply, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
@@ -406,6 +406,32 @@ describe('bots channel approval', () => {
     expect(eighth.value.grants?.scope).toBe('deny');
     expect(eighth.value.grants?.grantedBy).toBe('ada');
     expect(eighth.value.grants?.grantedAt).toBe(eighth.value.answer?.answeredAt);
+  });
+
+  it('sends a Discord prompt of 26 choices as text and lets a typed reply answer it, while 25 still draw buttons', () => {
+    const made = world();
+    const a = answerer(made);
+    const discordChat = { id: '1090000000000000001', isGroup: false };
+    const many = Array.from({ length: 26 }, (_, at) => `option ${at + 1}`);
+
+    // Discord refuses a sixth row of five buttons, so the 26th choice turns the whole prompt to text.
+    expect(promptForm('discord', many)).toBe('text');
+    expect(promptForm('discord', many.slice(0, 25))).toBe('buttons');
+
+    const wide = item(made, many);
+    prompt(made, wide.id, 'discord', discordChat.id);
+    expect(ask(made, { channel: 'discord', conversation: discordChat, answer: a.fn, text: '26' })).toMatchObject({
+      kind: 'reply',
+      text: REPLIES.M07({ choice: '26', itemId: wide.id, actor: 'ada' }),
+    });
+    const answered = readNeedsYouItem(made.stateRoot, IDENTITY, wide.id);
+    if (!answered.ok) throw new Error(answered.reason);
+    expect(answered.value.answer?.text).toBe('option 26');
+
+    // A prompt that went out as buttons takes a press, not a typed number.
+    const narrow = item(made, many.slice(0, 25));
+    prompt(made, narrow.id, 'discord', discordChat.id);
+    expect(ask(made, { channel: 'discord', conversation: discordChat, answer: a.fn, text: '2' })).toEqual({ kind: 'chat' });
   });
 
   it('answers only a delivered prompt', async () => {

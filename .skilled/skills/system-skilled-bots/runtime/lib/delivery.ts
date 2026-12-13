@@ -94,6 +94,7 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   signal: true,
   whatsapp: true,
   ntfy: true,
+  discord: true,
   sms: true,
 });
 
