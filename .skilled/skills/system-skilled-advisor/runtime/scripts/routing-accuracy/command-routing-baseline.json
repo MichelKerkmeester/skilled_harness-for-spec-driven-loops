@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "4507185e285",
+  "capturedAtSha": "d3de9437a4e",
   "corpusSha256": "sha256:114c5a8512e5dc121d011eb899a45aac4fe78c226e271caa7e4e64de810a5e1a",
   "bridgeCounts": {
     "commandMetadata": 32,
