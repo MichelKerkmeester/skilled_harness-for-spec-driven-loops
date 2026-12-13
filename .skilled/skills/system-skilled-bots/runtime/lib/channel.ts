@@ -429,6 +429,14 @@ export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey
   text: 'sendText', buttons: 'buttons', edit: 'edit', react: 'react', file: 'file',
 });
 
+/**
+ * The channels whose typed reply answers only by its number, so a yes or no
+ * prompt names the numbers instead of asking for a word. An iMessage prompt
+ * lands in a person's ordinary thread with the operator, where a casual yes
+ * or no must never approve anything. A channel with no row takes a word too.
+ */
+export const NUMBERED_ANSWERS_ONLY: Readonly<Partial<Record<ChannelName, true>>> = Object.freeze({ imessage: true });
+
 /** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75. */
 export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75 });
 
@@ -1154,7 +1162,7 @@ export const REPLIES = Object.freeze({
   M17: () => 'The host has no roster, so answers from a chat are refused. The operator runs bots channel roster add <name> --role owner.',
   M18: (f: { itemId: string; instant: string }) => `Item ${f.itemId} was already answered at ${f.instant} from another surface. Your answer was not recorded.`,
   M19: (f: { itemId: string }) => `Item ${f.itemId} is being answered elsewhere right now. Send your answer again in a few seconds.`,
-  M20: (f: { highest: number }) => `Reply with a number from 1 to ${f.highest}, or NO.`,
+  M20: (f: { highest: number; numbersOnly?: boolean }) => (f.numbersOnly === true ? `Reply with a number from 1 to ${f.highest}, or answer on the host.` : `Reply with a number from 1 to ${f.highest}, or NO.`),
   M24: (f: { actor: string }) => `${f.actor} is not an owner or member of this host's roster, so no run was started.`,
 });
 

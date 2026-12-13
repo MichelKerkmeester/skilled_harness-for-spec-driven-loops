@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -307,10 +307,11 @@ A refusal names both conditions, for example `bots: imessage-gate-refused: iMess
 |------|--------|
 | Credentials | None. Messages holds the account. The config entry's secret name is kept for the shape of the file and is never read |
 | Full Disk Access | The listener reads `~/Library/Messages/chat.db`, so the node binary that runs it needs Full Disk Access in System Settings, Privacy & Security. Without it `listen imessage` exits 4 with `bots: imessage-database-unreadable: cannot read ... grant Full Disk Access to <node path>`, and a listener that loses access stops with the same line. Posting also asks macOS once to let the job control Messages |
-| What it answers | A linked handle's typed number for a prompt it was sent, through the same roster check and per-item lock as every channel. A line starting with `@` or `/reset` is refused with `This imessage chat lacks the start verb, so no run was started.` Any other line from the linked handle is that person's own chat and gets no answer |
-| Who hears from it | Only linked handles. Anyone else who texts you is read and dropped in silence, with no reply and no record. The one exception is a six-digit code sent while a link code is pending |
-| What it skips | Your own posts, the bot's among them, every group chat and any row with no text. A first poll starts after the newest row, so nothing already in the database answers a prompt. The last row taken is kept in `channels/imessage/cursor.json`, so a locked database is read again on the next poll and nothing is lost |
-| Message text | Never logged. A post reaches `osascript` only as an argument to a fixed script, never as part of the script, so quotes or AppleScript in a message cannot run |
+| What it answers | Only a linked handle's bare choice number, such as `1`, for a prompt it was sent, through the same roster check and per-item lock as every channel. The prompt lands in that person's ordinary thread with you, so a word answers nothing: `yes`, `no`, `1st`, `1.5` and `1 sec` are that person's own chat. A yes or no prompt therefore reads `Reply 1 for YES or 2 for NO.` A number written before the prompt went out, as Messages in iCloud can backfill late, answers nothing either. A line starting with `@` or `/reset` is refused with `This imessage chat lacks the start verb, so no run was started.` Any other line gets no answer |
+| Who hears from it | Only linked handles. Anyone else who texts you is read and dropped in silence, with no reply and no record. The one exception is the exact link code while that code is pending, compared in constant time; any other six-digit number gets silence too and spends no attempt |
+| What it skips | Your own posts, the bot's among them, every group chat, every row whose service is not iMessage (a forwarded text message from the same number is cheap to spoof), and any row with no text. A row from another handle whose text cannot be read is counted in a log line that holds no text. A first poll starts after the newest row, so nothing already in the database answers a prompt. The last row taken is kept in `channels/imessage/cursor.json`, so a locked database is read again on the next poll, a restart replays nothing, and nothing is lost |
+| Message text | Never logged. A post reaches `osascript` only as an argument to a fixed script, after `--`, never as part of the script, so quotes, AppleScript or a leading hyphen in a message cannot run |
+| Schema | A database that opens but lacks a column the poll reads, as a macOS update could cause, stops the listener with `bots: imessage-database-schema: ...`, which says access is not the problem |
 | Pacing | Apple names no rate, so posts to one handle keep one a second. A long message is cut at 4,000 characters per post. A post that runs past 30 seconds ends `unknown`, because Messages may have taken it |
 | Public URL | None. Nothing leaves the Mac except through Messages |
 
@@ -326,7 +327,8 @@ Send `731406` from the phone or account you want to link, a handle other than th
 |-------|-----|------|
 | Preflight | `bots channel setup imessage --check` | `platform done` and `terms done` |
 | Health | `bots channel listen imessage` | The first stderr line reads `bots: imessage ready` |
-| Live check | On your Mac, after the terms review: link a second handle, park a bot on a question, answer `1` from that handle | The item resolves and the handle receives the answered line. This check is yours to run; no test reaches Messages |
+| First post | After linking, `bots channel send imessage <handle> <text>` from a terminal | macOS asks once whether the listener may control Messages; answer it while you are there, because an unanswered prompt makes every later post end `unknown` after 30 seconds |
+| Live check | On your Mac, after the terms review: link a second handle, park a bot on a question, answer `1` from that handle, and send a post whose text is `-e beep` | The item resolves, the handle receives the answered line, and `-e beep` arrives as that literal text. This check is yours to run; no test reaches Messages |
 
 ---
 

@@ -1887,14 +1887,15 @@ const CHANNEL_TRANSPORTS = Object.freeze({});
 // factory it exports. Each later transport adds one row. A row marked announces prints its own ready
 // line once it has bound its port, so listen prints none for it. A row marked private prints its ready
 // line without the probed name, because that name is the account's phone number and the job writes
-// this line to its log.
+// this line to its log. A row marked messagesIo is handed the Messages database and the osascript
+// sender here, explicitly, because its transport has no default for either.
 const LISTEN_TRANSPORTS = Object.freeze({
   telegram: Object.freeze({ module: 'channel-telegram', create: 'createTelegramTransport' }),
   slack: Object.freeze({ module: 'channel-slack', create: 'createSlackTransport' }),
   signal: Object.freeze({ module: 'channel-signal', create: 'createSignalTransport', private: true }),
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
   ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
-  imessage: Object.freeze({ module: 'channel-imessage', create: 'createIMessageTransport', private: true }),
+  imessage: Object.freeze({ module: 'channel-imessage', create: 'createIMessageTransport', private: true, messagesIo: true }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -2115,6 +2116,17 @@ function drainHooks(approval, stateRoot, identity) {
 
 // The send table the real CLI drains through: one transport per configured channel that has a
 // listen row, built with that channel's own secret name, so drain and send reach the provider.
+// The real Messages database and osascript sender, named only here, unless the caller injected fakes. Both
+// real calls throw under a test runner, so a test that forgets its fakes fails before it reaches Messages.
+function messagesIo(row, mod, io) {
+  if (row.messagesIo !== true) return {};
+  return {
+    databasePath: io.imessageDatabase ?? mod.realIMessageDatabasePath(),
+    sender: io.imessageSender ?? mod.realOsascriptSender(),
+    ...whenGiven('platform', io.imessagePlatform),
+  };
+}
+
 async function sendTransports(channel, stateRoot, identity, checkoutRoot, resolveEnv, io) {
   const config = channel.readChannelConfig(stateRoot, identity);
   if (!config.ok) return config;
@@ -2132,6 +2144,7 @@ async function sendTransports(channel, stateRoot, identity, checkoutRoot, resolv
       env: io.env,
       resolveEnv,
       log: (line) => io.stderr.write(`${line}\n`),
+      ...messagesIo(row, mod, io),
     });
   }
   return { ok: true, value: table };
@@ -2273,6 +2286,7 @@ async function listenVerb(rt, ctx, io) {
         ...whenGiven('daemonUrl', io.daemonUrl),
         ...whenGiven('listenPort', io.listenPort),
         log: (line) => io.stderr.write(`${line}\n`),
+        ...messagesIo(row, mod, io),
       };
     }
     const transport = mod[row.create](context);
@@ -2733,6 +2747,9 @@ async function runChannelVerb(argv, transports, io = {}) {
       signal: io.signal,
       daemonUrl: io.daemonUrl,
       listenPort: io.listenPort,
+      imessageSender: io.imessageSender,
+      imessageDatabase: io.imessageDatabase,
+      imessagePlatform: io.imessagePlatform,
     });
   } catch (error) {
     stderr.write(`bots: ${error instanceof Error ? error.message : String(error)}\n`);

@@ -76,6 +76,7 @@ and findings belong here.
 | Measured behavior | Done | measured: re-run 2026-12-13 on `BASE`, no drift. Every `imessage` or `chat.db` search exits 1, and `better-sqlite3` is at package.json line 15 |
 | Build | Done | The gated transport, the poller, the answer path, the osascript sender, setup with platform and terms steps, the launchd-only job |
 | Final gates | Done | The 15 targeted files on the final state: 665 passed (639 plus 26 new), exit 0. `npm run typecheck` exit 0. The comment hygiene and secrets greps over the code diff print nothing |
+| Review fixes | Done | R1 to R11 closed. The 15 targeted files: 669 passed, exit 0. `npm run typecheck` exit 0. `channel-imessage.vitest.ts`: 23 passed |
 
 ### Deviations and findings
 

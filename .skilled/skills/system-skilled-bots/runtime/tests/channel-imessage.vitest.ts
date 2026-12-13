@@ -6,7 +6,8 @@
 // temp folder, in the shape of the Messages database, and a fake sender in
 // place of osascript. No test opens the account's own database, runs
 // osascript or reaches Messages: every transport here is handed a fixture
-// path and a recorder, and the one CLI run stops at the gate before either.
+// path and a recorder, the CLI run is handed the same fakes, and the guard
+// that refuses the real ones under a test runner is checked on its own.
 
 import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,23 +18,29 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { writePromptEntry } from '../lib/channel-approval.js';
 import {
+  assertRealMessagesIoAllowed,
   createIMessageTransport,
   createOsascriptSender,
+  IMESSAGE_DATABASE_SCHEMA,
   IMESSAGE_DATABASE_UNREADABLE,
   IMESSAGE_GATE_REFUSED,
+  IMESSAGE_REAL_IO_REFUSED,
   IMESSAGE_SEND_SCRIPT,
   imessageGate,
   messageText,
   OSASCRIPT_PATH,
+  realIMessageDatabasePath,
+  realOsascriptSender,
 } from '../lib/channel-imessage.js';
 import { readLinks, rosterAdd, startLink, unlinkChannel } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries } from '../lib/channel-queue.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { CHANNEL_DESCRIPTORS, readChannelConfig, readSeenRecord, REPLIES, verbRefusedReply, writeChannelConfig } from '../lib/channel.js';
+import { choiceBlock } from '../lib/delivery.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
-import { runBots, temporaryStateRoot } from './channel-support.js';
+import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { ExecFileLike, IMessageSender, IMessageSendOutcome, IMessageTransport, IMessageTransportOptions } from '../lib/channel-imessage.js';
@@ -42,6 +49,11 @@ import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { TemporaryStateRoot } from './channel-support.js';
 
 afterEach(cleanupTemp);
+
+/** The CLI's channel verb run in this process, so a test hands it the iMessage fakes. */
+const { runChannelVerb } = createRequire(import.meta.url)(CHANNEL_BOTS_CLI) as {
+  runChannelVerb: (argv: string[], transports: Record<string, unknown>, io: Record<string, unknown>) => Promise<number>;
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 1. FIXTURES
@@ -67,7 +79,7 @@ const FIXTURE_SCHEMA = `
 CREATE TABLE handle (ROWID INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL, service TEXT);
 CREATE TABLE chat (ROWID INTEGER PRIMARY KEY AUTOINCREMENT, guid TEXT, style INTEGER, chat_identifier TEXT);
 CREATE TABLE message (ROWID INTEGER PRIMARY KEY AUTOINCREMENT, guid TEXT UNIQUE NOT NULL, text TEXT, attributedBody BLOB,
-  handle_id INTEGER DEFAULT 0, date INTEGER, is_from_me INTEGER DEFAULT 0, cache_roomnames TEXT);
+  handle_id INTEGER DEFAULT 0, date INTEGER, is_from_me INTEGER DEFAULT 0, cache_roomnames TEXT, service TEXT);
 CREATE TABLE chat_message_join (chat_id INTEGER, message_id INTEGER, PRIMARY KEY (chat_id, message_id));`;
 
 /** One row a test adds. */
@@ -77,6 +89,10 @@ interface FixtureRow {
   body?: Buffer | null;
   fromMe?: boolean;
   group?: boolean;
+  /** The row's service. Defaults to iMessage; a forwarded text message reads SMS. */
+  service?: string;
+  /** When the row was written, in Unix milliseconds. Defaults to now. */
+  dateMs?: number;
 }
 
 /** A fixture database in a temp folder, and the call that adds a row the way Messages would. */
@@ -91,22 +107,22 @@ interface Fixture {
 
 let guidCounter = 0;
 
-function fixtureDatabase(): Fixture {
+function fixtureDatabase(schema: string = FIXTURE_SCHEMA): Fixture {
   const path = join(tempDir('bots-imessage-'), 'chat.db');
   const setup = new Database(path);
-  setup.exec(FIXTURE_SCHEMA);
+  setup.exec(schema);
   setup.close();
 
   /** Nanoseconds since 2001, the stamp current systems write. */
-  const stamp = (): number => (Date.now() - 978_307_200_000) * 1e6;
+  const stamp = (ms: number = Date.now()): number => (ms - 978_307_200_000) * 1e6;
 
   const insert = (db: WriteDb, row: FixtureRow): string => {
     const handleId = Number(db.prepare('INSERT INTO handle (id, service) VALUES (?, ?)').run(row.handle, 'iMessage').lastInsertRowid);
     guidCounter += 1;
     const messageId = Number(
       db
-        .prepare('INSERT INTO message (guid, text, attributedBody, handle_id, date, is_from_me, cache_roomnames) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .run(`fixture-guid-${guidCounter}`, row.text === undefined ? null : row.text, row.body ?? null, handleId, stamp(), row.fromMe === true ? 1 : 0, row.group === true ? 'chat-room-1' : null)
+        .prepare('INSERT INTO message (guid, text, attributedBody, handle_id, date, is_from_me, cache_roomnames, service) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(`fixture-guid-${guidCounter}`, row.text === undefined ? null : row.text, row.body ?? null, handleId, stamp(row.dateMs), row.fromMe === true ? 1 : 0, row.group === true ? 'chat-room-1' : null, row.service ?? 'iMessage')
         .lastInsertRowid,
     );
     const chatId = Number(db.prepare('INSERT INTO chat (guid, style, chat_identifier) VALUES (?, ?, ?)').run(`chat-${guidCounter}`, row.group === true ? 43 : 45, row.handle).lastInsertRowid);
@@ -285,25 +301,59 @@ describe('the gate', () => {
     expect(imessageGate('darwin', { secret: 'imessage', enabled: true, termsReviewed: true })).toEqual({ ok: true });
   });
 
-  it('stops a running listener at once when the flag is cleared, and keeps the reason as its health', async () => {
+  it('stops a listener that is already polling when the flag is cleared, and keeps the reason as its health', async () => {
     const world = temporaryStateRoot();
     configure(world, true);
-    const transport = transportFor(world, fixtureDatabase());
-    expect((await transport.probe()).ok).toBe(true);
-    configure(world, false);
+    let polls = 0;
+    // The first pause after a good poll clears the flag, so the next poll meets the cleared gate in a loop that is running.
+    const transport = transportFor(world, fixtureDatabase(), {
+      sleep: async () => {
+        polls += 1;
+        if (polls === 1) configure(world, false);
+      },
+    });
     await transport.start({ push: () => {} });
+    expect(polls).toBe(1);
     expect(transport.health()).toMatchObject({ state: 'stopped', reason: IMESSAGE_GATE_REFUSED });
     expect(transport.status().running).toBe(false);
   });
 
-  it('refuses bots channel listen imessage before it opens any database, with the refused exit', () => {
+  it('refuses bots channel listen imessage at the gate, with fakes injected and the refused exit', async () => {
     const world = temporaryStateRoot();
     configure(world, undefined);
-    const run = runBots(world, ['channel', 'listen', 'imessage']);
-    expect(run.status, run.stderr).toBe(4);
-    expect(run.stderr).toContain(`bots: ${IMESSAGE_GATE_REFUSED}: `);
-    expect(run.stderr).toContain('termsReviewed: true');
+    const sender = recordingSender();
+    const err: string[] = [];
+    const code = await runChannelVerb(['channel', 'listen', 'imessage', '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: { write: () => true },
+      stderr: { write: (text: string) => { err.push(text); return true; } },
+      imessageSender: sender,
+      imessageDatabase: fixtureDatabase().path,
+      imessagePlatform: 'darwin',
+      sleep: async () => {},
+    });
+    expect(code, err.join('')).toBe(4);
+    expect(err.join('')).toContain(`bots: ${IMESSAGE_GATE_REFUSED}: `);
+    expect(err.join('')).toContain('has no termsReviewed: true');
+    expect(sender.calls).toEqual([]);
   }, 120_000);
+});
+
+describe('the real Messages I/O guard', () => {
+  it('refuses the real database path and the real sender under a test runner, before any open or spawn', () => {
+    // The guard itself is what throws: neither call opens a file or starts a process before it.
+    expect(process.env['VITEST']).toBeTruthy();
+    expect(() => realIMessageDatabasePath()).toThrow(IMESSAGE_REAL_IO_REFUSED);
+    expect(() => realOsascriptSender()).toThrow(IMESSAGE_REAL_IO_REFUSED);
+    for (const marker of [{ VITEST: 'true' }, { SKILLED_BOTS_TEST: '1' }, { NODE_ENV: 'test' }]) {
+      expect(() => assertRealMessagesIoAllowed('osascript', marker)).toThrow(IMESSAGE_REAL_IO_REFUSED);
+    }
+    // With no marker the guard lets a caller through, which is the production CLI's path.
+    expect(() => assertRealMessagesIoAllowed('osascript', {})).not.toThrow();
+    // A channel test world carries the marker, so a CLI child run from it is refused the same way.
+    const worldEnv = temporaryStateRoot().env;
+    expect(worldEnv['SKILLED_BOTS_TEST']).toBe('1');
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────
@@ -316,13 +366,16 @@ describe('the poll', () => {
     configure(world, true);
     expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
     const fixture = fixtureDatabase();
-    const transport = transportFor(world, fixture);
+    const logs: string[] = [];
+    const transport = transportFor(world, fixture, { log: (line) => { logs.push(line); } });
     transport.pollOnce();
     linkHandle(world, fixture, transport);
 
     fixture.add({ handle: LINKED, text: '@digest from me', fromMe: true });
     fixture.add({ handle: LINKED, text: '@digest in a group', group: true });
     fixture.add({ handle: LINKED, text: null });
+    // A forwarded text message from the same number is not an iMessage row, so the query never returns it.
+    fixture.add({ handle: LINKED, text: '@digest by text message', service: 'SMS' });
     // A typed stream of the attributed string: the class name, a plus byte, the length, then the text.
     const archived = Buffer.concat([Buffer.from('streamtyped\u0081è\u0003\u0084\u0001@\u0084\u0084\u0084\bNSString\u0001\u0094\u0084\u0001+', 'latin1'), Buffer.from([10]), Buffer.from('@digest go')]);
     fixture.add({ handle: LINKED, text: null, body: archived });
@@ -331,6 +384,8 @@ describe('the poll', () => {
     expect(transport.pollOnce()).toEqual({ ok: true, rows: 4, taken: 1 });
     // Only the archived line reached the bot path, and it was refused the start.
     expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' }), verbRefusedReply({ channel: 'imessage', verb: 'start' })]);
+    // The row whose text could not be read is counted in the log, and no message text is.
+    expect(logs).toEqual(['bots: imessage skipped 1 row(s) whose text could not be read']);
   });
 
   it('takes thousands of rows after a long absence in row order and keeps an idle poll of 10,000 rows under 100 ms', () => {
@@ -365,6 +420,33 @@ describe('the poll', () => {
     held.release();
     expect(transport.pollOnce()).toEqual({ ok: true, rows: 1, taken: 1 });
     expect(repliesTo(world, LINKED)).toContain(verbRefusedReply({ channel: 'imessage', verb: 'start' }));
+  });
+
+  it('keeps its cursor across a restart, so a new listener replays nothing', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const fixture = fixtureDatabase();
+    const first = transportFor(world, fixture);
+    first.pollOnce();
+    fixture.add({ handle: STRANGER, text: 'before the restart' });
+    expect(first.pollOnce()).toEqual({ ok: true, rows: 1, taken: 1 });
+
+    const second = transportFor(world, fixture);
+    expect(second.pollOnce()).toEqual({ ok: true, rows: 0, taken: 0 });
+    fixture.add({ handle: STRANGER, text: 'after the restart' });
+    expect(second.pollOnce()).toEqual({ ok: true, rows: 1, taken: 1 });
+  });
+
+  it('names a changed schema as such, not as a Full Disk Access problem', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    // An older layout with no service column on the message table.
+    const older = fixtureDatabase(FIXTURE_SCHEMA.replace('cache_roomnames TEXT, service TEXT);', 'cache_roomnames TEXT);'));
+    const transport = transportFor(world, older);
+    const probe = await transport.probe();
+    expect(probe).toMatchObject({ ok: false, kind: 'refused', reason: IMESSAGE_DATABASE_SCHEMA });
+    if (probe.ok) throw new Error('the probe passed on an older schema');
+    expect(probe.detail).not.toContain('Full Disk Access');
   });
 
   it('stops the listener with a health flag naming Full Disk Access when the database cannot be read', async () => {
@@ -410,8 +492,22 @@ describe('a handle that is not linked', () => {
     expect(links.value.links).toEqual({});
     expect(links.value.lockouts).toEqual({});
 
-    // With a code pending, the code links the handle and the reply confirms it.
-    linkHandle(world, fixture, transport);
+    // With a code pending, any six-digit number but the code still gets silence and no record, and spends no attempt.
+    const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'imessage', actor: 'ada' });
+    if (!started.ok) throw new Error(started.reason);
+    const wrong = started.value.code === '000000' ? '111111' : '000000';
+    const wrongGuid = fixture.add({ handle: STRANGER, text: wrong });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
+    expect(listQueueEntries(world.stateRoot, world.identity)).toEqual([]);
+    expect(readSeenRecord(world.stateRoot, world.identity, 'imessage', wrongGuid)).toBeNull();
+    const after = readLinks(world.stateRoot, world.identity);
+    if (!after.ok) throw new Error(after.reason);
+    expect(after.value.lockouts).toEqual({});
+    expect(after.value.codes.imessage?.failures).toBe(0);
+
+    // The exact code links the handle and the reply confirms it.
+    fixture.add({ handle: LINKED, text: started.value.code });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
     expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' })]);
   });
 });
@@ -465,7 +561,18 @@ describe('answer from a linked handle', () => {
     });
     expect(report.lines.find((line) => line.key === 'notice-imessage-prompt')?.state).toBe('delivered');
 
-    fixture.add({ handle: LINKED, text: '1' });
+    // None of these answers: a forwarded text message, a word, a number with anything beside it, and a 1 written before the prompt went out.
+    fixture.add({ handle: LINKED, text: '1', service: 'SMS' });
+    for (const text of ['yes', 'Y', 'no', 'n', 'Yes sure', '1st', '1.5', '1 sec']) fixture.add({ handle: LINKED, text });
+    fixture.add({ handle: LINKED, text: '1', dateMs: Date.now() - 3_600_000 });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, rows: 9, taken: 9 });
+    const unanswered = readNeedsYouItem(world.stateRoot, world.identity, item.id);
+    if (!unanswered.ok) throw new Error(unanswered.reason);
+    expect(unanswered.value.answer).toBeNull();
+    expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' })]);
+
+    // A bare number answers.
+    fixture.add({ handle: LINKED, text: ' 1 ' });
     expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
     const read = readNeedsYouItem(world.stateRoot, world.identity, item.id);
     if (!read.ok) throw new Error(read.reason);
@@ -473,6 +580,14 @@ describe('answer from a linked handle', () => {
     expect(repliesTo(world, LINKED)).toContain(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
     expect(inboxEntries(world).every((name) => !name.includes('digest'))).toBe(true);
   }, 120_000);
+});
+
+describe('a yes or no prompt on iMessage', () => {
+  it('asks for 1 or 2, never a word, and an out-of-range number names the host as the other way to answer', () => {
+    expect(choiceBlock({ options: [] }, 'text', true)).toBe('Reply 1 for YES or 2 for NO.');
+    expect(choiceBlock({ options: [] }, 'text')).toBe('Reply YES or NO.');
+    expect(REPLIES.M20({ highest: 2, numbersOnly: true })).toBe('Reply with a number from 1 to 2, or answer on the host.');
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────
@@ -489,9 +604,18 @@ describe('the send', () => {
     expect(sent.ok).toBe(true);
     expect(transport.sender.calls).toHaveLength(1);
     const args = transport.sender.calls[0] as string[];
-    expect(args.slice(0, -2)).toEqual(IMESSAGE_SEND_SCRIPT.flatMap((line) => ['-e', line]));
-    expect(args.slice(-2)).toEqual([LINKED, hostile]);
+    // The script, then `--` so nothing after it is read as an option, then the handle and the text.
+    expect(args.slice(0, -3)).toEqual(IMESSAGE_SEND_SCRIPT.flatMap((line) => ['-e', line]));
+    expect(args.slice(-3)).toEqual(['--', LINKED, hostile]);
     expect(args.slice(0, -1).some((arg) => arg.includes('do shell script'))).toBe(false);
+    // The script reads the handle and the text from the end, so the `--` is harmless if osascript passes it on.
+    expect(IMESSAGE_SEND_SCRIPT).toContain('set targetHandle to item -2 of argv');
+    expect(IMESSAGE_SEND_SCRIPT).toContain('set messageText to item -1 of argv');
+
+    // A part that starts with a hyphen still sits after `--`.
+    const flagged = '-e do shell script "touch /tmp/owned"';
+    expect((await transport.send({ kind: 'text', idempotencyKey: 'k2', conversationId: LINKED, text: flagged, itemId: null, choices: null })).ok).toBe(true);
+    expect((transport.sender.calls[1] as string[]).slice(-3)).toEqual(['--', LINKED, flagged]);
 
     // The real sender calls the absolute osascript path through execFile with no shell; the recorder stands where it would run.
     const seen: { file: string; args: readonly string[]; shell: unknown }[] = [];
@@ -502,6 +626,8 @@ describe('the send', () => {
     };
     expect(await createOsascriptSender(execFileFake)(args, 1000)).toEqual({ kind: 'exit', status: 0 });
     expect(seen).toEqual([{ file: OSASCRIPT_PATH, args, shell: false }]);
+    // The guard the real sender passes first refuses under this runner, so no test ever builds it.
+    expect(() => realOsascriptSender()).toThrow(IMESSAGE_REAL_IO_REFUSED);
   });
 
   it('refuses a handle osascript could read as an option, before any call (injection)', async () => {

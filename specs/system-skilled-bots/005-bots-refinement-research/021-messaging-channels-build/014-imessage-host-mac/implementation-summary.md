@@ -127,21 +127,34 @@ Built in worktree `715-r021-014` on branch `worktrees/715-r021-014`, fast-forwar
 | Check | Result |
 |-------|--------|
 | Baseline on `c236a8f2da6` | 14 files, 639 tests. The first run overlapped the first edit (3 failures naming `imessage`); a clean copy of `BASE` reran those two files at 40 passed, exit 0 |
-| `tests/channel-imessage.vitest.ts` | PASS, 19 passed |
+| `tests/channel-imessage.vitest.ts` | PASS, 23 passed after the review fixes (19 before) |
 | `tests/channel-imessage.vitest.ts -t gate` | PASS, 4 passed |
 | `tests/channel-imessage.vitest.ts -t "no start"` | PASS, 1 passed |
-| `tests/channel-imessage.vitest.ts -t answer` | PASS, 2 passed |
+| `tests/channel-imessage.vitest.ts -t answer` | PASS, 3 passed |
 | `tests/channel-imessage.vitest.ts -t injection` | PASS, 2 passed |
 | `tests/channel-imessage.vitest.ts -t "not linked"` | PASS, 1 passed |
-| `tests/channel-imessage.vitest.ts -t poll` | PASS, 5 passed |
+| `tests/channel-imessage.vitest.ts -t poll` | PASS, 8 passed |
+| `tests/channel-imessage.vitest.ts -t "I/O guard"` | PASS, 1 passed |
+| Each fix for R2, R3, R4, R5, R6 reverted in turn | The file fails 1, 1, 3, 1 and 1 tests, so each new case catches its defect |
 | `tests/channel-imessage.vitest.ts -t fixture` | PASS, 1 passed |
 | `tests/channel.vitest.ts -t "one list"` | PASS, 3 passed |
 | `tests/installer.vitest.ts -t imessage` | PASS, 1 passed |
-| The 15 targeted files, final state | PASS, 665 passed (baseline 639 plus 26 new), exit 0 |
+| The 15 targeted files, final state | PASS, 669 passed (baseline 639 plus 30 new), exit 0 |
 | `npm run typecheck` | PASS, exit 0 |
 | `rg -n "Library/Messages" .skilled/skills/system-skilled-bots/runtime/tests` | Prints nothing, exit 1 |
 | Comment hygiene and secrets greps on the code diff | Both print nothing |
 | `validate.sh --strict` on this folder | RESULT: PASSED |
+
+### Review fixes
+
+The review in `review/review.md` found four P1 and seven P2 items, all closed in this pass:
+
+- **No silent real I/O.** The transport takes no default database and no default sender. Only `bots.cjs` names the real ones, through `realIMessageDatabasePath` and `realOsascriptSender`, and both throw `imessage-real-io-refused-under-test` when `VITEST`, `SKILLED_BOTS_TEST` or `NODE_ENV=test` is set. The opener checks the account's path again at open. Every channel test world sets `SKILLED_BOTS_TEST`, so a CLI child is refused too.
+- **`--` before the arguments.** The script reads the handle and text from the end, so the separator is harmless either way.
+- **A bare number only.** `NUMBERED_ANSWERS_ONLY` holds `imessage`, so a yes or no prompt asks for 1 or 2 and the out-of-range hint names the host. `yes`, `1st`, `1.5` and `1 sec` are chat. A number dated before the prompt it would answer is chat too.
+- **iMessage rows only.** The poll reads `m.service = 'iMessage'`, so a forwarded SMS row never reaches a prompt.
+- **The exact code only.** A stranger's line is compared to the pending code in constant time; any other six digits get silence, no record and no spent attempt. A handle that fails the handle pattern is never linked.
+- **Clearer logs.** A wedged row is logged once, rows whose text cannot be read are counted, and `SQLITE_ERROR` reads as a schema change, not missing access. Setup asks for one terminal post first, so the macOS automation prompt is answered while the operator is there.
 <!-- /ANCHOR:verification -->
 
 ---

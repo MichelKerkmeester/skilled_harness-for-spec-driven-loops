@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
-import { createIMessageTransport } from './channel-imessage.js';
+import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
@@ -88,6 +88,7 @@ const IMESSAGE_TERMS_LINES: readonly string[] = Object.freeze([
   "bots: whether Apple's terms allow automating Messages is unknown; read the Apple Media Services and macOS terms and decide for yourself",
   'bots: every post goes out as your own Apple ID, and a handle can be spoofed or recycled, so iMessage may only answer a prompt and never starts a run',
   'bots: the listener reads ~/Library/Messages/chat.db, so the node binary needs Full Disk Access in System Settings, Privacy & Security',
+  'bots: macOS asks once whether the listener may control Messages; after linking, send one test from a terminal with bots channel send imessage <handle> <text> so that prompt appears while you are there',
 ]);
 
 /** Everything a step asks of the terminal, so a test drives setup with no tty and no prompt. */
@@ -927,7 +928,10 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       env: options.host.env,
       resolveEnv: options.host.env,
       ...(options.platform === undefined ? {} : { platform: options.platform }),
-      ...(options.imessageDatabase === undefined ? {} : { databasePath: options.imessageDatabase }),
+      // The probe only opens the database, and the real one is named here, at the CLI's own setup, and refused under a test runner.
+      databasePath: options.imessageDatabase ?? realIMessageDatabasePath(),
+      // A probe posts nothing, so its sender refuses every call.
+      sender: async () => ({ kind: 'spawn-failed', code: 'probe-posts-nothing' }),
     }).probe;
   }
   throw new Error(`probe not wired yet for ${options.channel}`);

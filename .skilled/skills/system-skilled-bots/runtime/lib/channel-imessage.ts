@@ -21,20 +21,25 @@
 //
 // No message text is logged, and every error the module reports names a
 // handle, a path or a status, never the text. The text of a post reaches
-// `osascript` only as an argument to a fixed script, so quotes or AppleScript
-// in a message are data and never code. The database, the sender, the clock
-// and the platform are all injected, so a test runs against a fixture
-// database it built and a fake sender, and never reaches Messages.
+// `osascript` only as an argument to a fixed script, after `--`, so quotes,
+// AppleScript or a leading hyphen in a message are data and never code.
+//
+// The transport has no default database and no default sender: its caller
+// names both. Only the CLI passes the account's own database and the real
+// osascript sender, through the two `real...` calls below, and each of those
+// throws when a test runner's marker is in the environment, so a test that
+// forgets a fixture fails loudly instead of reading Messages or posting as
+// the operator.
 
 import { execFile } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { answerItem } from './answer.js';
-import { answerFromChat } from './channel-approval.js';
+import { answerFromChat, readApprovalIndex } from './channel-approval.js';
 import { errorCodeOf, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, readLinks, resolveLink } from './channel-link.js';
 import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
@@ -86,6 +91,15 @@ export const IMESSAGE_GATE_REFUSED = 'imessage-gate-refused';
 /** The refusal reason a database the process cannot open gives. Full Disk Access is the usual cause. */
 export const IMESSAGE_DATABASE_UNREADABLE = 'imessage-database-unreadable';
 
+/** The refusal reason a database that opens but lacks a column the poll reads gives, as a macOS update could cause. */
+export const IMESSAGE_DATABASE_SCHEMA = 'imessage-database-schema';
+
+/** The error a real database path or the real sender raises under a test runner, so a test never reaches Messages. */
+export const IMESSAGE_REAL_IO_REFUSED = 'imessage-real-io-refused-under-test';
+
+/** The environment markers that say a test runner owns this process. Any one of them refuses real Messages I/O. */
+export const TEST_RUNNER_MARKERS: readonly string[] = Object.freeze(['VITEST', 'SKILLED_BOTS_TEST']);
+
 /** The most code points one post carries. Apple publishes no limit, so a long text is cut well below any a client draws. */
 export const IMESSAGE_CHUNK_CHARS = 4000;
 
@@ -110,13 +124,14 @@ export const IMESSAGE_HANDLE_PATTERN = /^(?:\+[0-9]{6,15}|[^\s@-][^\s@]*@[^\s@]+
 
 /**
  * The one script every post runs. The handle and the text arrive as the
- * script's two arguments and are read as values inside it, so nothing a
- * message holds is ever parsed as AppleScript.
+ * script's last two arguments and are read as values inside it, so nothing a
+ * message holds is ever parsed as AppleScript. They are read from the end, so
+ * the `--` before them is harmless whether osascript consumes it or passes it on.
  */
 export const IMESSAGE_SEND_SCRIPT: readonly string[] = Object.freeze([
   'on run argv',
-  'set targetHandle to item 1 of argv',
-  'set messageText to item 2 of argv',
+  'set targetHandle to item -2 of argv',
+  'set messageText to item -1 of argv',
   'tell application "Messages"',
   'set targetAccount to 1st account whose service type = iMessage',
   'send messageText to participant targetHandle of targetAccount',
@@ -133,6 +148,16 @@ const NANOSECOND_DATE_FLOOR = 1e14;
 /** The chat style Messages gives a group chat. */
 const GROUP_CHAT_STYLE = 43;
 
+/**
+ * A typed line that answers: one bare choice number of one to three digits and
+ * nothing else. A word, `1st`, `1.5` or `1 sec` is the person's own chat, because
+ * the prompt arrives in their ordinary thread with the operator.
+ */
+const BARE_CHOICE = /^\s*[1-9][0-9]{0,2}\s*$/;
+
+/** The service Messages names on an iMessage row. A forwarded SMS row carries another, and its sender is cheap to spoof. */
+const IMESSAGE_SERVICE = 'iMessage';
+
 /** The rows one poll reads: every message after the cursor, the sender's handle and whether its chat is a group. */
 const ROWS_SQL = `
 SELECT m.ROWID AS rowId, m.guid AS guid, m.text AS text, m.attributedBody AS body, m.date AS date,
@@ -140,7 +165,7 @@ SELECT m.ROWID AS rowId, m.guid AS guid, m.text AS text, m.attributedBody AS bod
        (SELECT c.style FROM chat_message_join j JOIN chat c ON c.ROWID = j.chat_id WHERE j.message_id = m.ROWID LIMIT 1) AS chatStyle
 FROM message m
 LEFT JOIN handle h ON h.ROWID = m.handle_id
-WHERE m.ROWID > ?
+WHERE m.ROWID > ? AND m.service = '${IMESSAGE_SERVICE}'
 ORDER BY m.ROWID
 LIMIT ?`;
 
@@ -218,11 +243,12 @@ export interface IMessageTransportOptions {
   skilledTree?: string;
   /** Defaults to process.platform. A test passes another to prove the gate. */
   platform?: NodeJS.Platform;
-  /** Defaults to the Messages database in the account's home. A test passes a fixture it built. */
-  databasePath?: string;
+  /** The Messages database to read. The CLI passes realIMessageDatabasePath(); a test passes a fixture it built. */
+  databasePath: string;
   openDatabase?: IMessageDatabaseOpener;
   busyTimeoutMs?: number;
-  sender?: IMessageSender;
+  /** Runs one post. The CLI passes realOsascriptSender(); a test passes a recorder. */
+  sender: IMessageSender;
   /** How long one post may run before it is ended. Defaults to SEND_TIMEOUT_MS. */
   sendTimeoutMs?: number;
   pollMs?: number;
@@ -342,22 +368,23 @@ function splitCodePoints(text: string, limit: number): string[] {
 
 /**
  * The arguments one post hands osascript: the fixed script, one line per
- * `-e`, then the handle and the text as the script's two arguments.
+ * `-e`, then `--`, then the handle and the text as the script's last two arguments.
  *
  * @param handle - The recipient, already checked against IMESSAGE_HANDLE_PATTERN.
  * @param text - The post's text, passed as it is.
  */
 export function osascriptArgs(handle: string, text: string): string[] {
-  return [...IMESSAGE_SEND_SCRIPT.flatMap((line) => ['-e', line]), handle, text];
+  // `--` ends osascript's options, so a part that begins with a hyphen is never read as `-e` or any other flag.
+  return [...IMESSAGE_SEND_SCRIPT.flatMap((line) => ['-e', line]), '--', handle, text];
 }
 
 /**
- * The sender that runs the real osascript, through execFile and never a
+ * The sender that runs osascript through the given execFile and never a
  * shell, so no argument is ever split or expanded.
  *
- * @param execFileImpl - Defaults to node's execFile. A test passes a recorder.
+ * @param execFileImpl - node's execFile from realOsascriptSender, or a recorder in a test.
  */
-export function createOsascriptSender(execFileImpl: ExecFileLike = execFile as unknown as ExecFileLike): IMessageSender {
+export function createOsascriptSender(execFileImpl: ExecFileLike): IMessageSender {
   return (args, timeoutMs) =>
     new Promise<IMessageSendOutcome>((resolve) => {
       execFileImpl(OSASCRIPT_PATH, args, { timeout: timeoutMs, killSignal: 'SIGKILL', shell: false, windowsHide: true }, (error) => {
@@ -379,10 +406,41 @@ export function createOsascriptSender(execFileImpl: ExecFileLike = execFile as u
     });
 }
 
+/**
+ * Refuse real Messages I/O under a test runner.
+ *
+ * @param what - What the caller was about to reach, named in the error.
+ * @param env - The environment to read the markers from. Defaults to the process's own.
+ * @throws When any test runner marker is set, or NODE_ENV is `test`.
+ */
+export function assertRealMessagesIoAllowed(what: string, env: NodeJS.ProcessEnv = process.env): void {
+  const marker = TEST_RUNNER_MARKERS.find((name) => (env[name] ?? '') !== '') ?? (env.NODE_ENV === 'test' ? 'NODE_ENV=test' : null);
+  if (marker !== null) throw new Error(`${IMESSAGE_REAL_IO_REFUSED}: ${what} is never reached under a test runner (${marker} is set); inject a fixture`);
+}
+
+/** The account's own Messages database path, the one the CLI hands the transport. Refused under a test runner. */
+export function realIMessageDatabasePath(env: NodeJS.ProcessEnv = process.env): string {
+  assertRealMessagesIoAllowed('the Messages database', env);
+  return accountMessagesDatabase();
+}
+
+/** The real osascript sender, the one the CLI hands the transport. Refused under a test runner. */
+export function realOsascriptSender(env: NodeJS.ProcessEnv = process.env): IMessageSender {
+  assertRealMessagesIoAllowed(OSASCRIPT_PATH, env);
+  return createOsascriptSender(execFile as unknown as ExecFileLike);
+}
+
+/** Where Messages keeps its database in the account's home. Naming the path reads nothing. */
+function accountMessagesDatabase(): string {
+  return join(homedir(), 'Library', 'Messages', 'chat.db');
+}
+
 /** The opener that loads the SQLite binding only when a poll first needs it, so a host that never polls never loads it. */
 function defaultOpener(): IMessageDatabaseOpener {
   const requireCjs = createRequire(import.meta.url);
   return (path, busyTimeoutMs) => {
+    // A second check at the open itself, so a path that reached the transport another way is still refused under a test runner.
+    if (path === accountMessagesDatabase()) assertRealMessagesIoAllowed('the Messages database');
     const Database = requireCjs('better-sqlite3') as new (file: string, options: { readonly: boolean; fileMustExist: boolean; timeout: number }) => IMessageDatabase;
     return new Database(path, { readonly: true, fileMustExist: true, timeout: busyTimeoutMs });
   };
@@ -411,10 +469,10 @@ function messageOf(error: unknown): string {
  */
 export function createIMessageTransport(options: IMessageTransportOptions): IMessageTransport {
   const platform = options.platform ?? process.platform;
-  const databasePath = options.databasePath ?? join(homedir(), 'Library', 'Messages', 'chat.db');
+  const databasePath = options.databasePath;
   const openDatabase = options.openDatabase ?? defaultOpener();
   const busyTimeoutMs = options.busyTimeoutMs ?? IMESSAGE_BUSY_TIMEOUT_MS;
-  const sender = options.sender ?? createOsascriptSender();
+  const sender = options.sender;
   const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
   const pollMs = options.pollMs ?? IMESSAGE_POLL_MS;
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
@@ -427,6 +485,8 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
   let running = false;
   let startedAt: string | null = null;
   let health: IMessageHealth = { state: 'ok' };
+  // The row a failing pipeline last stopped on, so a wedged row is logged once and not every poll.
+  let lastFailedRow: number | null = null;
   let sink: ChannelSink = { push: () => {} };
   // Only a stop sets this, and it is never cleared, so a transport instance runs one loop and no second one.
   let stopped = false;
@@ -503,12 +563,33 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
       : { ok: false, reason: result.reason, ...(result.detail !== undefined ? { detail: result.detail } : {}) };
   };
 
-  /** Whether a link code for this channel is waiting, the only time an unlinked handle is answered at all. */
-  const codePending = (): boolean => {
+  /**
+   * Whether a line is exactly the link code that is pending now, compared in
+   * constant time. Only that line is ever answered from a handle with no link.
+   */
+  const codeMatches = (line: string): boolean => {
+    const attempt = line.trim();
+    if (!/^[0-9]{6}$/.test(attempt)) return false;
     const links = readLinks(options.stateRoot, options.identity);
     if (!links.ok) throw new Error(`${links.reason}: ${links.detail ?? ''}`);
     const pending = links.value.codes.imessage;
-    return pending !== undefined && Date.parse(pending.expiresAt) > now().getTime();
+    if (pending === undefined || Date.parse(pending.expiresAt) <= now().getTime()) return false;
+    const expected = Buffer.from(pending.code);
+    const given = Buffer.from(attempt);
+    return expected.length === given.length && timingSafeEqual(expected, given);
+  };
+
+  /**
+   * Whether a prompt this handle holds went out at or before the row, so a
+   * reply written earlier, such as one Messages in iCloud backfills late with
+   * a new row id, never answers a prompt sent after it.
+   */
+  const promptSentBefore = (row: MessageRow): boolean => {
+    const index = readApprovalIndex(options.stateRoot, options.identity, now());
+    if (!index.ok) throw new Error(`${index.reason}: ${index.detail ?? ''}`);
+    return Object.values(index.value.index.prompts).some(
+      (prompt) => prompt.channel === CHANNEL && prompt.conversation === row.handle && Date.parse(prompt.sentAt) <= row.timestampUnixMs,
+    );
   };
 
   /**
@@ -525,8 +606,9 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
       // A damaged links file must not drop a message, so the row is taken again on the next poll.
       if (link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
 
-      // Anyone may text the operator, so a handle with no link hears nothing unless it sends the code a pending link waits for.
-      if (!/^[0-9]{6}$/.test(row.text.trim()) || !codePending()) return;
+      // Anyone may text the operator, so a handle with no link hears nothing and leaves no record unless it sends the exact code a pending link waits for.
+      // A handle a reply could never be sent to is never linked either.
+      if (!IMESSAGE_HANDLE_PATTERN.test(row.handle) || !codeMatches(row.text)) return;
       const pair = pairChat({
         stateRoot: options.stateRoot,
         identity: options.identity,
@@ -549,18 +631,21 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
 
     const actor = link.value.actor;
     const conversation = { id: row.handle, isGroup: false };
-    const outcome = answerFromChat({
-      stateRoot: options.stateRoot,
-      identity: options.identity,
-      channel: CHANNEL,
-      conversation,
-      actor,
-      actionId: null,
-      text: row.text,
-      delivered: deliveredOn(row.handle),
-      answer: answerAs(actor),
-      now: now(),
-    });
+    // Only a bare choice number reaches the answer path, and only for a prompt sent before it; every other line is the person's own chat.
+    const outcome = BARE_CHOICE.test(row.text) && promptSentBefore(row)
+      ? answerFromChat({
+          stateRoot: options.stateRoot,
+          identity: options.identity,
+          channel: CHANNEL,
+          conversation,
+          actor,
+          actionId: null,
+          text: row.text,
+          delivered: deliveredOn(row.handle),
+          answer: answerAs(actor),
+          now: now(),
+        })
+      : ({ ok: true, value: { kind: 'chat' } } as const);
     if (!outcome.ok) throw new Error(`${outcome.reason}: ${outcome.detail ?? ''}`);
 
     let replyText: string | null = null;
@@ -597,6 +682,14 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
   /** The refusal one open or read error is, by whether the next poll can outlast it. */
   const databaseFailure = (error: unknown): IMessageDatabaseFailure => {
     if (isLockError(error)) return { ok: false, kind: 'locked', detail: `${databasePath} is locked; the next poll tries again` };
+    if (errorCodeOf(error) === 'SQLITE_ERROR') {
+      return {
+        ok: false,
+        kind: 'refused',
+        reason: IMESSAGE_DATABASE_SCHEMA,
+        detail: `${databasePath} opened but lacks a column this transport reads (SQLITE_ERROR), so macOS may have changed its schema; access is not the problem`,
+      };
+    }
     return {
       ok: false,
       kind: 'refused',
@@ -620,6 +713,8 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
     const startedFrom = last;
     let rows = 0;
     let taken = 0;
+    let textless = 0;
+    let current: number | null = null;
     try {
       if (last === null) {
         // A first poll starts after the newest row, so a message already in the database never answers a prompt.
@@ -637,24 +732,32 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
           const handle = fields.handle;
           const text = messageText(fields.text, fields.body);
           const group = (typeof fields.roomNames === 'string' && fields.roomNames !== '') || wholeNumber(fields.chatStyle) === GROUP_CHAT_STYLE;
-          // The operator's own posts, the bot's among them, a row with no text or no handle, and every group are never read further.
-          if (wholeNumber(fields.fromMe) !== 1 && !group && text !== null && typeof handle === 'string' && handle !== '' && typeof fields.guid === 'string') {
-            takeRow({ rowId, guid: fields.guid, text, timestampUnixMs: rowTimestamp(fields.date), handle });
+          // The operator's own posts, the bot's among them, a row with no handle, and every group are never read further.
+          const fromOther = wholeNumber(fields.fromMe) !== 1 && !group && typeof handle === 'string' && handle !== '' && typeof fields.guid === 'string';
+          // A row from another handle whose text cannot be read is counted, so a wrong archive layout shows in the log instead of passing in silence.
+          if (fromOther && text === null) textless += 1;
+          if (fromOther && text !== null) {
+            current = rowId;
+            takeRow({ rowId, guid: fields.guid as string, text, timestampUnixMs: rowTimestamp(fields.date), handle: handle as string });
+            current = null;
             taken += 1;
           }
           last = rowId;
         }
         if (page.length < IMESSAGE_PAGE_ROWS) break;
       }
+      lastFailedRow = null;
       return { ok: true, rows, taken };
     } catch (error: unknown) {
       if (error instanceof Error && errorCodeOf(error)?.startsWith('SQLITE_') !== true) {
-        // A row the pipeline could not take stays after the cursor, so the next poll takes it again.
-        log(`bots: imessage row not taken: ${messageOf(error)}`);
+        // A row the pipeline could not take stays after the cursor, so the next poll takes it again. It is logged once, not every poll.
+        if (current !== lastFailedRow) log(`bots: imessage row ${current ?? 'unknown'} not taken: ${messageOf(error)}`);
+        lastFailedRow = current;
         return { ok: false, kind: 'retry', detail: 'a row was not taken; the next poll tries again' };
       }
       return databaseFailure(error);
     } finally {
+      if (textless > 0) log(`bots: imessage skipped ${textless} row(s) whose text could not be read`);
       try {
         db.close();
       } catch {
@@ -676,6 +779,8 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
     }
     try {
       db.prepare(NEWEST_SQL).get();
+      // Preparing the row query proves every column the poll reads is there, so a changed schema is named before the loop starts.
+      db.prepare(ROWS_SQL);
       return { ok: true, name: 'this Mac' };
     } catch (error: unknown) {
       const failure = databaseFailure(error);

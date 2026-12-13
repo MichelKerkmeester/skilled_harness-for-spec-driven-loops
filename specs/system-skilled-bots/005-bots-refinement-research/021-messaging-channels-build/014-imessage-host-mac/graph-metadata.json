@@ -45,6 +45,7 @@
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
       "runtime/lib/README.md",
+      "review/review.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
       "scratch/.gitkeep"
     ],
@@ -95,6 +96,12 @@
         "name": "README.md",
         "kind": "doc",
         "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -186,17 +193,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "There is no iMessage channel and no public API for one",
     "created_at": "2026-12-12T19:17:02Z",
-    "last_save_at": "2026-12-13T03:11:52.520Z",
+    "last_save_at": "2026-12-13T03:33:40.673Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,13 +208,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b810f5cd1b16a87f71d1fedabd6c725b16844e2af05c58429a0cfe8c55b2b6ca",
+    "source_fingerprint": "sha256:52576b5720d4978ae46e2e9885c4e9f27e72961bc1ad21cd697814a0a2c8304b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "501c50aad1a743bfd36a742fbfa98f9321e678c8a0e8527720450a491f21f385",
       "plan.md": "5476f79753c0de67495a294909fb7c701069b5e6780f06e858bd966542c8c1bd",
-      "tasks.md": "489691197d684cce394a2f899462a30820a841a2e917e85565be14df52a63f39",
-      "implementation-summary.md": "a90dc8724d54b2479f169dce4c3faf6b2498434c9bb6b7f9c3a8bc290e33f9cb"
+      "tasks.md": "2d60ef57d7a16ca8914afee1202d751fe8c9fb2eff75bda96fbbcb709be4a92e",
+      "implementation-summary.md": "76a333bbc9ca942220133daf4fc3d2274ad0ff6cd8d905c2d8794a1eae116fa9"
     },
     "last_active_at": null
   }
