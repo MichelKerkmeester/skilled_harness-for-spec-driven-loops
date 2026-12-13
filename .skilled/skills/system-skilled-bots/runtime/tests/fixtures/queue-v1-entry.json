@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "idempotencyKey": "send-0123456789abcdef0123456789abcdef",
+  "channel": "telegram",
+  "conversationId": "81234567",
+  "text": "A message queued before entries held parts.",
+  "itemId": null,
+  "runId": null,
+  "threadRunId": null,
+  "editMessageId": null,
+  "editSuffix": null,
+  "editForm": null,
+  "platformMessageIds": [],
+  "state": "queued",
+  "attempts": 0,
+  "nextAttemptAt": "2026-12-12T09:00:00.000Z",
+  "enqueuedAt": "2026-12-12T09:00:00.000Z",
+  "updatedAt": "2026-12-12T09:00:00.000Z",
+  "error": null
+}

@@ -49,7 +49,7 @@ D001 to D006 are the operator's binding answers, which reached this packet throu
 <!-- ANCHOR:planning-decisions -->
 ## Planning Decisions
 
-P001 to P006 are the planner's choices where the research left room. Each can be changed by the operator; changing one is an amendment of the phase that carries it.
+P001 to P007 are the planner's choices where the research left room. Each can be changed by the operator; changing one is an amendment of the phase that carries it.
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
@@ -59,6 +59,7 @@ P001 to P006 are the planner's choices where the research left room. Each can be
 | P004 | Rank 5 step one, rank 13 and rank 14 join rank 7 and rank 8 in one phase, and rank 1 and rank 6 share one phase. | All are size S with no dependency; the research's wave 1 lists them together as quick wins. Splitting further would add merge points with no review benefit. | None | specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/001-offline-send-classification/spec.md, specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/spec.md |
 | P005 | A new npm dependency is an operator approval, never a loop step. Email and Matrix encryption sit behind interfaces with fakes until approved; Discord, Matrix and web push use Node built-ins and `node:crypto`. | An install needs the operator's yes. | None | specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel/spec.md, specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/013-matrix-adapter/spec.md, specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa/spec.md |
 | P006 | One prompt may be held by several chats, but only by opt-in escalation, never broadcast. The single-holder index stays the default, and its existing fallback (the second chat's buttons work once the first chat's entry is gone) is documented. | The research asks a build packet to record the change to the single-holder choice as a new decision. The roster check and the per-item lock stay the security gate. | The single-holder approval index as the only shape | specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation/spec.md |
+| P007 | A drain that dies part way through a long message ends the part it was posting, and the entry, `unknown`. It never resumes that message, while the parts recorded as landed stay on record. | The landed callback writes the next part as `sending` before it is posted, and a dead drain cannot say whether that post went out. Resuming there could post it twice, which breaks the queue's at-most-once rule. Only an offline code, a rate limit or a definite refusal leave a long message resumable. | The phase spec's first reliability line, which said the next drain resumes | specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor/spec.md |
 <!-- /ANCHOR:planning-decisions -->
 
 ---
