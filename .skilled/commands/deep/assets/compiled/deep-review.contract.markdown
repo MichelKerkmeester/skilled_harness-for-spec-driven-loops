@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "c493df38bf17915b57175254c893a5d645d94262445c151c09bd69ed5e69ffd1",
+      "sha256": "c1543bb8fa2dfd6a012534e69f0ccc92d022427f28867186e520a072ab6c6f8a",
       "section": "full"
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md",
-      "sha256": "f2ddb8b00027abd8234467b1ae2b811a2b1a03f38642a748c3cea96d3965b254",
+      "sha256": "1f93c0c9c6d60db1a463941a33ea8939c8166132a5f16d1d98b3b19a793f3f02",
       "section": "full"
     },
     {

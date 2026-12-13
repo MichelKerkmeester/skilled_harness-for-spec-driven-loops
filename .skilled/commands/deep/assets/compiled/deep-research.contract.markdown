@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "be142e2f9adda551a1ed2a77ebe86ffc7d89834300e090e145fd9f082f953c68",
+      "sha256": "6e6e7a73a532291849b7b26c2ba97805fb6e51e534f55e0f18de0effed03cccf",
       "section": "full"
     },
     {
@@ -42,7 +42,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
-      "sha256": "ef1d0cf0530358704d23c202fc5a8dcabe0865582447930b16154877968b051e",
+      "sha256": "acdd6491cd33f6f5ce66a961fbf378569505941d2f0209faaacc778315c1352c",
       "section": "full"
     },
     {
@@ -72,7 +72,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl",
-      "sha256": "b791ec370cbe18ad14547e8351d273bbcc8f0b67c8b050f3cb1b4080717de17e",
+      "sha256": "7f488aefb16255d6e765fcbf0b021c013ad557f3018e56d575275089e5de5a00",
       "section": "full"
     },
     {

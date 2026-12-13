@@ -11,7 +11,7 @@ trigger_phrases:
   - "convergence threshold tuning"
 importance_tier: normal
 contextType: implementation
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # Convergence Signals Reference
@@ -179,6 +179,28 @@ Signals:
 Legal-stop gates: pass|blocked
 Graph gates: pass|blocked|not_applicable
 ```
+
+### Verifier Independence Telemetry
+
+`telemetry.verifierIndependence` is the tenth `stop_decision` field, after `inputs`, and it reports how many distinct verifiers stand behind each answer without naming which ones:
+
+```json
+{
+  "status": "evaluated",
+  "perKey": { "Q-001": 2, "Q-002": 1 },
+  "multiIdentityShare": 0.5,
+  "singleIdentityKeys": ["Q-002"]
+}
+```
+
+- `status` is `evaluated` when the answering facts were read, and `notEvaluated` when the graph failed or a FINDING node carries no `iteration`, so no verifier can be tied to an answer.
+- `perKey` maps each answered question id to the count of distinct identities behind the FINDING nodes that answer it.
+- `multiIdentityShare` is the share of keys with two or more identities, and `0` when there are no keys.
+- `singleIdentityKeys` lists the sorted keys with exactly one identity.
+
+An identity is the iteration's executor kind and model written `<kind>:<model>` in lower case, and `native` when the iteration has no executor row or the state log does not map it. A native run therefore reads one identity on every answer.
+
+The block is telemetry only. No guard, gate, `blockedBy` entry or decision reads it, so an input with the block and the same input without it produce the same `decision`, `stopReason` and `blockedBy`.
 
 Dashboard and registry fields derived from these signals are documented in `../state/state-reducer-registry.md`.
 

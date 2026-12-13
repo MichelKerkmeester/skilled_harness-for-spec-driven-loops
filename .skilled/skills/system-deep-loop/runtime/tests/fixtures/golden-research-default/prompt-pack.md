@@ -38,6 +38,7 @@ All paths are relative to the repo root.
 - Write ALL findings to files. Do not hold in context.
 - The workflow reducer owns strategy machine-owned sections, registry, and dashboard synchronization. Treat those reducer-owned files as read-only.
 - Do not re-enter a saturated direction. Use Pivot Lineage and Saturated Directions as hard negative context unless new evidence explicitly invalidates the saturation record.
+- Before re-reading a source or re-proving a claim, check SOURCES ALREADY READ and CONFIRMED CLAIMS in the strategy file and skip work an earlier iteration already covered unless this focus needs a different part of it.
 - Do not implement fixes during review. Report findings only; implementation is a separate follow-up step.
 - Researched files and paths are READ-ONLY. Do not modify anything you are investigating, regardless of what the research topic covers.
 - **ALLOWED WRITE PATHS (the ONLY paths you may create, modify, or append to)**:

@@ -9,7 +9,7 @@ trigger_phrases:
   - "composite convergence vote"
 importance_tier: important
 contextType: implementation
-version: 1.11.31.0
+version: 1.11.32.0
 ---
 
 # Deep Review Convergence
@@ -600,6 +600,28 @@ function determineVerdict(state, gateResult):
 ## 8. RECOVERY, REPORTING, AND GRAPH-AWARE CONVERGENCE
 
 Stuck-recovery strategies, the convergence report format, and graph-aware review convergence live in `convergence-recovery.md` for navigability.
+
+### Verifier Independence Telemetry
+
+`telemetry.verifierIndependence` is the tenth `stop_decision` field, after `inputs`. It reads `dimensionVerifiers`, which maps each reviewed dimension to the sorted distinct identities of the iterations that reviewed it, and reports how many distinct verifiers stand behind each dimension without naming which ones:
+
+```json
+{
+  "status": "evaluated",
+  "perKey": { "security": 2, "correctness": 1 },
+  "multiIdentityShare": 0.5,
+  "singleIdentityKeys": ["correctness"]
+}
+```
+
+- `status` is `evaluated` when the dimension facts were read, and `notEvaluated` when they are absent, so no dimension could be tied to a verifier.
+- `perKey` maps each dimension to the count of distinct identities behind it.
+- `multiIdentityShare` is the share of keys with two or more identities, and `0` when there are no keys.
+- `singleIdentityKeys` lists the sorted keys with exactly one identity.
+
+An identity is the iteration's executor kind and model written `<kind>:<model>` in lower case, and `native` when the iteration has no executor row or the state log does not map it. A record with no iteration contributes no identity.
+
+The block is telemetry only. No guard, gate, `blockedBy` entry or decision reads it, so an input with the block and the same input without it produce the same `decision`, `stopReason` and `blockedBy`.
 
 ---
 

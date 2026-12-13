@@ -1284,7 +1284,7 @@ workflow:
         on_missing_counters: "If loop_counters_json is missing from the output, halt with stop reason error. Never bind a default counter. Run step_release_lock before the halt returns control."
         outputs:
           - graph_decision: "CONTINUE | STOP_ALLOWED | STOP_BLOCKED"
-          - stop_decision: "Tool stop_decision object: decision, stopReason, reasonDetail, weightedStopScore, signals, gates, blockedBy, graphDecision, inputs"
+          - stop_decision: "Tool stop_decision object: decision, stopReason, reasonDetail, weightedStopScore, signals, gates, blockedBy, graphDecision, inputs, telemetry"
           - loop_counters_json: "Tool loop_counters_json object: stuckCount and consecutiveFailureCount, both rebuilt from the state log on this pass; under expansive depth stuckCount counts only the active frontier node's own iterations"
           - stuck_count: "loop_counters_json.stuckCount"
           - consecutive_failure_count: "loop_counters_json.consecutiveFailureCount"

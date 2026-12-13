@@ -2061,6 +2061,64 @@ function buildCoverageBySources(iterationFiles, iterationRecords) {
   return Object.fromEntries(Object.entries(counter).sort(([left], [right]) => left.localeCompare(right)));
 }
 
+function normalizeReadSource(rawSource) {
+  const text = normalizeText(String(rawSource ?? ''));
+  // The citation wrapper and backticks belong to the prose a leaf copied the
+  // source from, so they are not part of the source identity.
+  const unwrapped = text.replace(/^\[SOURCE:\s*([\s\S]*?)\]\s*$/i, '$1');
+  const withoutBackticks = unwrapped.replace(/`/g, '').trim();
+  if (/^https?:\/\//i.test(withoutBackticks)) {
+    return withoutBackticks;
+  }
+  // A later reader re-reads the file rather than one line of it, so a trailing
+  // line or range locator is dropped; a URL keeps its port because the host is
+  // still the identity.
+  return withoutBackticks.replace(/:\d+(?:-\d+)?$/, '');
+}
+
+/**
+ * Build one index entry per normalized source, listing the iterations that read it.
+ *
+ * @param {Array<Object>} iterationFiles - Parsed iteration files
+ * @param {Array<Object>} iterationRecords - Iteration state records
+ * @returns {Array<{source: string, iterations: number[]}>} Index sorted by source
+ */
+function buildSourceReadIndex(iterationFiles, iterationRecords) {
+  const bySource = new Map();
+
+  const addSource = (rawSource, iteration) => {
+    const source = normalizeReadSource(rawSource);
+    if (!source || !isFiniteNumber(iteration)) {
+      return;
+    }
+    const iterations = bySource.get(source) || new Set();
+    iterations.add(iteration);
+    bySource.set(source, iterations);
+  };
+
+  for (const iteration of iterationFiles) {
+    for (const source of iteration.sources || []) {
+      addSource(source, iteration.run);
+    }
+  }
+
+  for (const record of iterationRecords) {
+    if (!Array.isArray(record.sourcesQueried)) {
+      continue;
+    }
+    for (const source of record.sourcesQueried) {
+      addSource(source, readIterationNumber(record));
+    }
+  }
+
+  return Array.from(bySource.entries())
+    .map(([source, iterations]) => ({
+      source,
+      iterations: Array.from(iterations).sort((left, right) => left - right),
+    }))
+    .sort((left, right) => compareCodeUnit(left.source, right.source));
+}
+
 function uniqueById(items) {
   const seen = new Set();
   const result = [];
@@ -2879,9 +2937,9 @@ function recheckCitation(artifactDir, repoRoot, citation) {
 // reads the sidecars below the iteration it accepts. A citation lists once: as the
 // unresolved quote it already was, or as drift, never both.
 function buildEvidenceIntegrity(artifactDir) {
-  if (!isNonEmptyString(artifactDir)) return null;
+  if (!isNonEmptyString(artifactDir)) return { evidenceIntegrity: null, sidecars: [] };
   const { sidecars, malformed } = readEvidenceSidecars(artifactDir);
-  if (sidecars.length === 0) return null;
+  if (sidecars.length === 0) return { evidenceIntegrity: null, sidecars: [] };
   const repoRoot = findCitationRoot(artifactDir);
   const citations = [];
   const findings = [];
@@ -2932,11 +2990,85 @@ function buildEvidenceIntegrity(artifactDir) {
   contaminatedIterations.sort((left, right) => left.iteration - right.iteration);
 
   return {
-    citations,
-    findings,
-    contaminatedIterations,
-    ...(malformed.length ? { malformed } : {}),
+    evidenceIntegrity: {
+      citations,
+      findings,
+      contaminatedIterations,
+      ...(malformed.length ? { malformed } : {}),
+    },
+    sidecars,
   };
+}
+
+function citationIdentity(findingId, ref) {
+  return `${String(findingId ?? '').trim()}\u0000${String(ref ?? '').trim()}`;
+}
+
+/**
+ * Build the confirmed-claim stream from the evidence sidecars the integrity pass already reads.
+ *
+ * A claim is confirmed only when every citation that names it is bound, none of those
+ * citations drifted, and the iteration that produced it is not flagged as contaminated.
+ * A finding with no citation in any sidecar never appears here.
+ *
+ * @param {Array<{iteration: number, sidecar: Object}>} evidenceSidecars - Parsed evidence sidecars
+ * @param {Object|null} evidenceIntegrity - Registry evidence block, or null when absent
+ * @returns {Array<{findingId: string, iteration: number, refs: string[], trustTier: string}>}
+ */
+function buildConfirmedClaims(evidenceSidecars, evidenceIntegrity) {
+  const driftedCitations = new Set(
+    (Array.isArray(evidenceIntegrity?.citations) ? evidenceIntegrity.citations : [])
+      .filter((citation) => citation && typeof citation === 'object')
+      .map((citation) => citationIdentity(citation.findingId, citation.ref)),
+  );
+  const contaminatedIterations = new Set(
+    (Array.isArray(evidenceIntegrity?.contaminatedIterations) ? evidenceIntegrity.contaminatedIterations : [])
+      .filter((entry) => entry && typeof entry === 'object')
+      .map((entry) => entry.iteration),
+  );
+  const trustTiers = new Map();
+  for (const finding of Array.isArray(evidenceIntegrity?.findings) ? evidenceIntegrity.findings : []) {
+    if (!finding || typeof finding !== 'object' || !isNonEmptyString(finding.findingId)) continue;
+    const findingId = finding.findingId.trim();
+    if (!trustTiers.has(findingId)) trustTiers.set(findingId, finding.trustTier);
+  }
+
+  const byFinding = new Map();
+
+  for (const { iteration, sidecar } of Array.isArray(evidenceSidecars) ? evidenceSidecars : []) {
+    if (!sidecar || typeof sidecar !== 'object' || !Array.isArray(sidecar.citations)) continue;
+    for (const citation of sidecar.citations) {
+      if (!citation || typeof citation !== 'object' || !isNonEmptyString(citation.findingId)) continue;
+      const findingId = citation.findingId.trim();
+      const entry = byFinding.get(findingId) || {
+        findingId,
+        // A finding id is minted for one iteration, so the sidecar that cites it
+        // first names the iteration it belongs to.
+        iteration,
+        refs: new Set(),
+        confirmed: true,
+      };
+      if (citation.status !== 'bound'
+        || driftedCitations.has(citationIdentity(findingId, citation.ref))) {
+        entry.confirmed = false;
+      } else if (isNonEmptyString(citation.ref)) {
+        entry.refs.add(citation.ref.trim());
+      }
+      byFinding.set(findingId, entry);
+    }
+  }
+
+  return Array.from(byFinding.values())
+    .filter((entry) => entry.confirmed && !contaminatedIterations.has(entry.iteration))
+    .map((entry) => ({
+      findingId: entry.findingId,
+      iteration: entry.iteration,
+      refs: Array.from(entry.refs).sort(compareCodeUnit),
+      trustTier: readFindingTrustTier(trustTiers.get(entry.findingId)),
+    }))
+    .sort((left, right) =>
+      TRUST_TIER_RANK.get(left.trustTier) - TRUST_TIER_RANK.get(right.trustTier)
+      || compareCodeUnit(left.findingId, right.findingId));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3052,6 +3184,7 @@ function buildRegistry(strategyQuestions, iterationFiles, iterationRecords, even
   const ruledOutDirections = uniqueRuledOutByContent(ruledOutDirectionCandidates);
 
   const coverageBySources = buildCoverageBySources(iterationFiles, iterationRecords);
+  const sourceReadIndex = buildSourceReadIndex(iterationFiles, iterationRecords);
   const latestIteration = distinctIterationRecords(iterationRecords).at(-1);
   const convergenceScore =
     latestIteration?.convergenceSignals?.compositeStop
@@ -3105,7 +3238,8 @@ function buildRegistry(strategyQuestions, iterationFiles, iterationRecords, even
     rejectedIndex: rejectedPatternIndex,
   });
   const uncoveredQuestions = keyedQuestions.filter((question) => !question.resolved).map((question) => question.text);
-  const evidenceIntegrity = buildEvidenceIntegrity(reducerState.artifactDir);
+  const { evidenceIntegrity, sidecars: evidenceSidecars } = buildEvidenceIntegrity(reducerState.artifactDir);
+  const confirmedClaims = buildConfirmedClaims(evidenceSidecars, evidenceIntegrity);
 
   return {
     sessionId: lineage.sessionId || '',
@@ -3126,6 +3260,8 @@ function buildRegistry(strategyQuestions, iterationFiles, iterationRecords, even
     uncoveredQuestions,
     keyFindings,
     ruledOutDirections,
+    sourceReadIndex,
+    confirmedClaims,
     rejectedPatterns,
     rejectedPatternIndex: {
       maxEntries: rejectedPatternIndex.maxEntries,
@@ -3307,6 +3443,24 @@ function updateStrategyContent(strategyContent, registry, iterationFiles, iterat
     'divergence-frontier',
     '10A. SATURATED DIRECTIONS AND DIVERGENCE FRONTIER',
     divergenceLines.join('\n'),
+    'carried-forward-open-questions',
+  );
+  updated = upsertAnchorSectionBefore(
+    updated,
+    'sources-already-read',
+    '10B. SOURCES ALREADY READ',
+    blockFromBulletList(registry.sourceReadIndex.map(
+      (entry) => `${entry.source} (iterations ${entry.iterations.join(', ')})`,
+    )),
+    'carried-forward-open-questions',
+  );
+  updated = upsertAnchorSectionBefore(
+    updated,
+    'confirmed-claims',
+    '10C. CONFIRMED CLAIMS',
+    blockFromBulletList(registry.confirmedClaims.map(
+      (entry) => `${entry.findingId} (iteration ${entry.iteration}, ${entry.trustTier}): ${entry.refs.join(', ')}`,
+    )),
     'carried-forward-open-questions',
   );
   updated = upsertAnchorSectionBefore(
@@ -3957,9 +4111,11 @@ if (require.main === module) {
 
 module.exports = {
   applyFrontierBudget,
+  buildConfirmedClaims,
   buildFrontierProjection,
   buildGraphConvergenceRollup,
   buildLineageState,
+  buildSourceReadIndex,
   buildTerminalStopState,
   buildTrendFlatlineAdvisories,
   computeGraphConvergenceScore,
