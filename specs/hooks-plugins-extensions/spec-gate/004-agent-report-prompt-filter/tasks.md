@@ -61,7 +61,7 @@ contextType: "implementation"
 
 - [x] T007 Run the core suite (`spec-gate-core.test.mjs`). Verify: 159 tests, 156 pass, 0 fail, 3 skipped. [EVIDENCE: worktree run]
 - [x] T008 Replay the real notification against the fixed core (`spec-gate-core.mjs`). Verify: fresh session `closed` with no state, open gate stays `open`, bound session keeps `specs/track/001-bound`. [EVIDENCE: temp-repo replay]
-- [ ] T009 Rerun the core suite on main after the merge (`spec-gate-core.test.mjs`). Verify: the same counts, exit 0.
+- [x] T009 Rerun the core suite on main after the merge (`spec-gate-core.test.mjs`). Verify: the same counts as the last worktree run, exit 0. [EVIDENCE: main at merge `09bf1c78696`: 166 tests, 163 pass, 0 fail, 3 skipped; the other spec-gate tests 102 of 102]
 - [x] T012 Rerun the core suite after the review fixes (`spec-gate-core.test.mjs`). Verify: 162 tests, 159 pass, 0 fail, 3 skipped. [EVIDENCE: worktree run, exit 0]
 - [x] T015 Rerun every spec-gate suite after the round 2 fixes. Verify: core 166 tests, 163 pass, 0 fail, 3 skipped; the other runtimes' spec-gate tests 88 of 88; the OpenCode plugin 14 of 14. [EVIDENCE: worktree run, exit 0]
 <!-- /ANCHOR:phase-3 -->
@@ -72,7 +72,7 @@ contextType: "implementation"
 ## Completion Criteria
 <!-- FILL: Keep the three completion lines and add the one artifact that proves the phase is done. GOOD: `--keep 3` leaves 3 archives and the suite passes. WEAK: Work is complete. -->
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
 - [x] The core suite passes in the worktree
 <!-- /ANCHOR:completion -->
