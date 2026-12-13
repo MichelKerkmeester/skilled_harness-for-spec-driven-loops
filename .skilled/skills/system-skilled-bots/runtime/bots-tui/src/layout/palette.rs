@@ -371,7 +371,7 @@ pub fn confirm_text(verb: Verb, bot: &BotId, name: &str, labelled: bool) -> Stri
 /// grant's bot as the screen names it.
 pub fn revoke_text(grant: &StandingGrant, name: &str, labelled: bool) -> String {
     let line = crate::text::printable(&format!(
-        "Revoke grant {}, so {name} asks again before it {}? Nothing is revoked before Enter or y.",
+        "Revoke grant {}, which lets {name} {} without asking? Nothing is revoked before Enter or y.",
         grant.grant_id, grant.kind
     ));
     if labelled {

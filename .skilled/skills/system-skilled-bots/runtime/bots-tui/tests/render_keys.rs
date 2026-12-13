@@ -4345,6 +4345,13 @@ fn revoke_a_grant_waits_on_its_confirm_line_then_reads_again() {
     assert!(effects.is_empty(), "one Enter sent {effects:?}");
     let palette = state.palette.as_ref().expect("the menu stays open");
     assert_eq!(palette.revoke, Some(standing_grant()));
+    assert_eq!(
+        bots_tui::layout::palette::confirm_line(&state, false).as_deref(),
+        Some(
+            "Revoke grant g-7f3a, which lets digest send without asking? Nothing is revoked \
+             before Enter or y."
+        )
+    );
     for (cols, rows) in [(80, 24), (70, 16), (60, 14)] {
         let frame = draw(&state, cols, rows).join("\n");
         for text in ["Revoke grant g-7f3a", "before Enter or y.", "Enter confirm"] {

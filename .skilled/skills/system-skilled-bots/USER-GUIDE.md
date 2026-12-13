@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.102.0
+version: 1.2.103.0
 ---
 
 # Skilled Bots User Guide
@@ -1219,7 +1219,7 @@ The notification and the bell wait for you to look away. The screen asks its ter
 
 Three more commands in the menu (`Ctrl+P`, or `/` from the panel or the page) act on grants, runs and old questions without a second terminal:
 
-- `revoke` lists each live standing grant, as `<bot>: <kind> without asking until <time>`. The menu reads `bots grants list --json` each time it opens. `Enter` on an entry opens a confirm line, `Revoke grant <grant-id>, so <bot> asks again before it <kind>? Nothing is revoked before Enter or y.`, and only a second `Enter` or `y` runs `bots grants revoke <grant-id>`. `Esc` steps back to the list and revokes nothing. A revoke that lands says `Revoked grant <grant-id>; <bot> asks again` on the status row and reads the grants again, and a refusal such as `bots: grant-unknown: <id>` takes the status row.
+- `revoke` lists each live standing grant, as `<bot>: <kind> without asking until <time>`. The menu reads `bots grants list --json` each time it opens. `Enter` on an entry opens a confirm line, `Revoke grant <grant-id>, which lets <bot> <kind> without asking? Nothing is revoked before Enter or y.`, and only a second `Enter` or `y` runs `bots grants revoke <grant-id>`. `Esc` steps back to the list and revokes nothing. A revoke that lands says `Revoked grant <grant-id>; <bot> asks again` on the status row and reads the grants again, and a refusal such as `bots: grant-unknown: <id>` takes the status row.
 - `run detail` lists the shown bot's newest ten runs, as `<state> (<reason>) <age>: <run-id>`. `Enter` opens the run on the health page's sheet, titled `Run <run-id>`, from `bots runs show <run-id> --json`. The sheet names the bot and why the run ended, when it started with how long it ran and what it cost, its steps (where it started from, each delivery, a tree it kept and how it ended), its answer and the folder its evidence is in. `Up`, `Down`, `PgUp` and `PgDn` scroll it and `Esc` closes it.
 - `expired` opens or folds the page's expired questions. A question that can no longer be answered, because the read says it expired or its time ran out, draws on the page as part of one line, `▸ 30 expired questions · Ctrl+P expired shows them`, rather than as a card of its own. The `needs you:` turn that asked it folds into the line too. Opened, the line reads `▾` and the questions follow it as cards; the same command folds them again. A card you opened with `Alt+N` stays on the page as its own card while you are on it.
 

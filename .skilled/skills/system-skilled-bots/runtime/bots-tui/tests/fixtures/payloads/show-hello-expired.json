@@ -436,6 +436,18 @@
       "expiresAt": "2026-11-25T21:10:29.000Z",
       "answer": null,
       "grants": null
+    },
+    {
+      "kind": "item",
+      "id": "20261125T211204Z-7c1e9a40",
+      "at": "2026-11-25T21:12:04.000Z",
+      "itemKind": null,
+      "question": "Ship the release?",
+      "state": "open",
+      "options": null,
+      "expiresAt": "2026-11-26T21:12:04.000Z",
+      "answer": null,
+      "grants": null
     }
   ]
 }

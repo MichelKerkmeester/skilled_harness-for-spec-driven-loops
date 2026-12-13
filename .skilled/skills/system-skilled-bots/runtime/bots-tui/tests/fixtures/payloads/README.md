@@ -38,7 +38,7 @@ The folder is flat and holds no code. Every reader opens a file by name, so noth
 | `inbox.json` | `bots inbox --json` | crate job `cargo test`, copy diff, runtime job `payload-contract.vitest.ts` | `tests/panes/support.rs` `inbox_fixture`, `tests/chat/support.rs` `inbox_items`, `src/model.rs` `sample_payloads_parse`, the fake CLI `inbox` |
 | `run-show.json` | `bots runs show <run-id> --json`: a failed run with a delivery, a kept tree and an answer | crate job `cargo test` | the fake CLI `runs show`, under the run id it is asked for, and `tests/cli_client.rs` |
 | `routines.json` | `bots routines --json` | crate job `cargo test`, copy diff | `tests/panes/support.rs` `routines_fixture`, `src/model.rs` `sample_payloads_parse`, the fake CLI `routines` |
-| `show-hello-expired.json` | `bots show hello --json` with the hello timeline's runs and thirty expired questions | crate job `cargo test` | `tests/panes/timeline.rs`, the capture harness's `show=file:show-hello-expired.json` |
+| `show-hello-expired.json` | `bots show hello --json` with the hello timeline's runs, its open question and thirty expired questions | crate job `cargo test` | `tests/panes/timeline.rs`, the capture harness's `show=file:show-hello-expired.json` |
 | `status.json` | `bots status --json` | crate job `cargo test`, copy diff | `tests/panes/support.rs` `status_fixture`, `tests/chat/support.rs` `status_fixture`, `src/model.rs` `sample_payloads_parse`, the fake CLI `status` |
 
 ---
