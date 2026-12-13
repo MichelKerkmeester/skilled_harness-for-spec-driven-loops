@@ -39,7 +39,8 @@ fixtures/
 ├── missing-trigger.md
 ├── queued-event.md
 ├── scheduled-deep-review.md
-└── unknown-key.md
+├── unknown-key.md
+└── approval-index-v1.json    # An approvals.json from before prompts had several holders
 ```
 
 ---
@@ -59,6 +60,12 @@ fixtures/
 | `unknown-key.md` | A misspelled frontmatter key that must not pass silently. |
 
 `definition.vitest.ts` is the suite that reads these files.
+
+### State Files
+
+| File | Responsibility |
+|---|---|
+| `approval-index-v1.json` | An `approvals.json` written before a prompt could have several holders: one prompt naming one chat and no holder list. `channel-approval.vitest.ts` copies it into a temp state root to prove it reads as one holder and stays unchanged until a write. |
 
 ### Runner Scenarios
 

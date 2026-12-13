@@ -11,9 +11,10 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
+import { escalatePrompts, readApprovalIndex } from '../lib/channel-approval.js';
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
-import { createDesktopSender, deliverRecord, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
+import { createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
 import { holdForBot, listNeedsYouItems } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { failureNoticeQuestion, readRoutineState } from '../lib/routine-state.js';
@@ -415,6 +416,52 @@ describe('delivery through the runner', () => {
     const chat = readQueueEntry(world.stateRoot, IDENTITY, noticeKey(outcome.runId as string, 'telegram'));
     expect(chat).toMatchObject({ ok: true, value: { itemId } });
     expect(chat.ok && chat.value.text).toContain('Merge the fix branch or open a PR?');
+  });
+
+  it('escalation: a bot that opts in queues its question to the first chat that can hold it and hands every later target to the approval index', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'escalate',
+      bot('escalate', '{targets: [ntfy:skilled-alerts, telegram:81234567, slack:C1], escalateAfter: 10m}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'),
+    );
+    const outcome = await runBot(world.input('escalate'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const runId = outcome.runId as string;
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+
+    // The notice before the first chat goes at once, and the first chat that can hold the prompt gets it now.
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'ntfy'))).toMatchObject({ ok: true, value: { itemId: null } });
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'telegram'))).toMatchObject({ ok: true, value: { itemId } });
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'slack'))).toMatchObject({ ok: false });
+    expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'slack')).toMatchObject({ state: 'not-attempted', evidence: ESCALATION_WAITING, itemId });
+
+    const index = readApprovalIndex(world.stateRoot, IDENTITY);
+    if (!index.ok) throw new Error(index.reason);
+    expect(index.value.index.escalations[itemId]).toMatchObject({ runId, afterMs: 600_000, waiting: [{ channel: 'slack', conversation: 'C1', notifyOnly: false }] });
+    expect(index.value.index.escalations[itemId].waiting[0].text).toContain('Merge the fix branch or open a PR?');
+
+    // Once the time passes with no answer, the waiting chat gets the prompt delivery built for it.
+    const later = new Date(Date.parse(index.value.index.escalations[itemId].nextAt) + 1000);
+    expect(escalatePrompts({ stateRoot: world.stateRoot, identity: IDENTITY, now: later })).toEqual({ ok: true, value: 1 });
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'slack'))).toMatchObject({ ok: true, value: { itemId, conversationId: 'C1', runId } });
+  });
+
+  it('escalation: a bot that does not opt in still queues its question to every chat target at once', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'no-escalate',
+      bot('no-escalate', '{targets: [telegram:81234567, slack:C1]}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'),
+    );
+    const outcome = await runBot(world.input('no-escalate'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const runId = outcome.runId as string;
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'telegram'))).toMatchObject({ ok: true });
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'slack'))).toMatchObject({ ok: true });
+    const index = readApprovalIndex(world.stateRoot, IDENTITY);
+    if (!index.ok) throw new Error(index.reason);
+    expect(index.value.index.escalations).toEqual({});
   });
 
   it('tells only the chat that asked, never the declared targets of the bot', async () => {

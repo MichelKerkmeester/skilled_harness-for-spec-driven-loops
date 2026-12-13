@@ -1,0 +1,172 @@
+---
+title: "Implementation Summary: Phase 6: prompt-escalation"
+description: "One prompt can now be held by several chats. A bot that sets escalateAfter reaches its later targets one at a time after the prompt goes unanswered, the first answer wins under the existing roster check and lock, every other holder is told how it was answered, and a failed send drops only its own chat."
+trigger_phrases:
+  - "prompt escalation implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation"
+    last_updated_at: "2026-12-13T02:45:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Built prompt holders, opt-in escalation and the answered fan-out"
+    next_safe_action: "Review, then merge into the integration branch"
+    blockers: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts"
+      - ".skilled/bin/bots.cjs"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "build-021-006"
+      parent_session_id: null
+    completion_pct: 95
+    open_questions: []
+    answered_questions:
+      - "Where does the escalation clock live? In approvals.json beside the prompts, as one escalation entry per item, so a restart keeps it."
+      - "Which listener escalates? Every listener's drain pass, before it reads the queue, so the target is sent in that pass by whichever listener owns its channel."
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core + level2-verify | v2.4 -->
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 006-prompt-escalation |
+| **Completed** | 2026-12-13 |
+| **Level** | 2 |
+| **Base commit** | `bf660fbff54` |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+An approval index entry now carries `holders[]`, every chat that holds the prompt in the order each was reached. The old `channel`, `conversation` and `sentAt` fields stay and repeat the first holder, so a reader that knows one chat per prompt, including the code before this change, reads the chat that holds it first. An entry on disk with no holder list reads as one holder, and a read never writes, so the file keeps its old shape until something changes it.
+
+A bot opts in with `delivery.escalateAfter`, a whole number of minutes or hours from `1m` to `24h`, parsed to `escalateAfterMs`. With it set, delivery queues a parked question to the first chat target that can hold a prompt, and to any notify-only target listed before it, and hands every later chat target to the index as one escalation entry: the run id, the time, the item's expiry, when the next target is due and each waiting target with the exact text delivery built and checked. Those targets read `not-attempted` with evidence `escalation-waiting` in the run record until their own send records its outcome. Every listener's drain pass calls `escalatePrompts` before it reads the queue. A due escalation reaches one target per step: a chat that may hold the prompt is queued the prompt under the run's notice key and recorded as reached, an ntfy target is queued its one-line notice and never holds, and a chat whose channel cannot answer is skipped so the next target goes in the same step. The next step is due `escalateAfter` later. An answered, unreadable or expired item ends its escalation. A reached chat joins the holders when its own send goes out, through the same `writePromptEntry` the drain always called, and a chat that may not hold a prompt is never written.
+
+The answer path is unchanged up to the lock. The answer that settles the item reads the holders again, queues one `Prompt <item> was answered via <channel>: Answered <choice> by <actor>.` note to every other holder whose prompt the edit pass cannot rewrite, then removes the entry. A Slack or Telegram holder keeps its existing in-place rewrite and gets no second message. An answer given on the host stops escalation and tells every holder through the same fan-out, naming `the terminal`. A press from a chat that is not a holder still gets the open-elsewhere reply. A failed send drops only its own chat's hold, and once no chat holds the prompt the next escalation target is due at once. `bots channel list` counts a prompt once in each chat that holds it.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `runtime/lib/channel-approval.ts` | Modified | Holders with the read-time migration, the escalation entry, `writeEscalation`, `escalatePrompts`, `mayHoldPrompt`, the answered fan-out and the holder checks in the typed and press paths |
+| `runtime/lib/definition.ts` | Modified | The optional `delivery.escalateAfter` field and its refusal `delivery.escalateAfter-invalid` |
+| `runtime/lib/delivery.ts` | Modified | Defers later chat targets of an opted-in parked question and records the escalation |
+| `runtime/lib/runner.ts` | Modified | Passes the bot's escalation time to delivery |
+| `.skilled/bin/bots.cjs` | Modified | The drain's pass hook escalates after the rewrite sweep, and `channel list` counts each holder |
+| `runtime/tests/channel-approval.vitest.ts` | Modified | Migration, escalation timing and order, the verb rule, failure, the answered fan-out, the race and the roster |
+| `runtime/tests/definition.vitest.ts`, `delivery.vitest.ts`, `cli-channel.vitest.ts` | Modified | The field's parse, the delivery deferral through a real run, and the CLI drain's per-holder failure and held count |
+| `runtime/tests/fixtures/approval-index-v1.json`, `fixtures/README.md` | Created, Modified | A single-holder index file and its row |
+| `skilled-bot-execution/references/messaging-channels.md` | Modified | The holder rule and a new "Escalation to More Chats" subsection with `escalateAfter` |
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+The worktree was fast-forwarded to the integration head `bf660fbff54`, and the 13 targeted test files and the type check ran there before the first edit. The index changes came first, then the definition field, delivery's deferral and the runner hand-off, then the CLI hook, each followed by the type check. The tests were written against the drain hooks the CLI really uses, and every case runs against fake transports in temp state roots. No real channel, token or message was used.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| The escalation entry lives in `approvals.json` beside the prompts, not in the run record | The approvals lock already orders every holder write, so a reached chat and its holder admission can never interleave, and a restart keeps the clock (NFR-R01) |
+| The waiting targets store the text delivery built | Delivery's secret check ran over that text, so a later send carries only checked text and the approval module needs no message builder |
+| The first-holder fields stay and repeat `holders[0]`, and the schema version stays 1 | A rollback reads a multi-holder file as its first holder, as the plan's rollback asks, and every existing reader keeps working |
+| A holder joins only when escalation reached it | Without the opt-in a second target's send still never shares the buttons, so the single-holder behaviour is exact (REQ-003) |
+| An escalated send takes the run's notice key for its channel | A run tells each channel once today. A second chat on a channel already told is skipped, the same rule a second same-channel target meets without escalation |
+| The edit keeps its `from <channel>` wording, and the follow-up says `answered via` | Changing the edit line would change output the existing cases pin. The follow-up is new text, so it carries the research's wording |
+| The fan-out runs only for a prompt with two or more holders | A single-holder prompt answered on the host tells its chat through its rewrite, as before, so no Signal or WhatsApp chat gets a new message without the opt-in |
+| `runner.ts` changed though the spec does not list it | Delivery has no definition in hand, so the runner passes the escalation time the same way it passes the senders |
+| A notify-only target in the list is reached in turn, and one listed before the first holder goes at once | The operator orders the list, so "ping my phone if nobody answers in Slack" is a target after the chat, and a phone listed first is notified first |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Check | Result |
+|-------|--------|
+| Baseline, 13 targeted files on `bf660fbff54` before any edit (`channel-approval`, `definition`, `cli-channel`, `delivery`, `channel-queue`, `channel-conformance`, `channel-transports`, `channel-ntfy`, `no-update`, `routine`, `run-logic-review`, `runner`, `answer`) | 13 files, 492 passed, exit 0 |
+| Baseline `npm run typecheck` | exit 0 |
+| Same 13 files from the final state | 13 files, 511 passed, 0 failed, exit 0: +19 tests (channel-approval +12, cli-channel +3, definition +2, delivery +2) |
+| `npm run typecheck` from the final state | exit 0 |
+| `-t escalation` in `channel-approval.vitest.ts` | 6 passed, exit 0 |
+| `-t "answered via"` | 3 passed, exit 0 |
+| `-t race` / `-t migration` / `-t "no answer verb"` / `-t roster` / `-t "open in"` | 1, 1, 1, 2 and 2 passed, each exit 0 |
+| `cli-channel.vitest.ts` whole file, then `-t holder` | 29 passed; 3 passed, each exit 0 |
+| `definition.vitest.ts -t escalateAfter` / `delivery.vitest.ts -t escalation` | 2 passed / 2 passed, each exit 0 |
+| `quality-gate.cjs --files` on the 10 changed code and fixture files | gate `NO_BLOCKER_FOUND`, 0 findings, exit 0 |
+| Comment hygiene on the diff from the base, the new fixture included | no match, exit 1 |
+| Secret scan on the diff from the base | no match, exit 1 |
+| Whole runtime suite | Not run here, by the coordinator's rule: builders gate on the affected files and the whole suite runs once on the integration branch at merge |
+
+### Test Coverage Summary
+
+| Surface | Happy path | Edge case |
+|---------|------------|-----------|
+| Index read | A single-holder file reads as one holder | The file is byte-identical until a write, and the first write adds `holders` and no `escalations` key |
+| `escalateAfter` | `10m`, `2h` and `24h` parse | A bare number, `0m`, seconds, `25h`, `1441m`, text and a list are refused |
+| Delivery | The first chat gets the question now and the later target waits in the index | A bot without the field still queues every chat target at once |
+| Escalation | The second chat gets it only after 10 minutes and then holds it | One target per step in list order, a notice-only ntfy step, a skipped chat that cannot hold, a host answer that ends it |
+| Fan-out | A Signal holder gets the "answered via telegram" note | A Telegram holder gets its rewrite and no note, a host answer tells every holder once over two passes |
+| Failure | A failed escalated send leaves the first holder | Every holder failing leaves none, the item stays open, and the next target is due at once |
+| Race and roster | The second holder's answer lands while the first records its own, the item resolves once | An escalated holder off the roster is refused `answer-not-approver` |
+<!-- /ANCHOR:verification -->
+
+---
+
+## NFR Verification
+
+| NFR ID | Target | Actual | Status |
+|--------|--------|--------|--------|
+| NFR-P01 | The fan-out to every holder is queued in one drain pass | One `queueAnsweredNotes` call queues every note before the entry is removed, so the next pass sends them all, each under its chat's pacing. Measured with two holders; five holders were not built as a test, because a run tells each channel once and four answering channels exist | Pass, with the five-holder case argued rather than run |
+| NFR-S01 | Escalation never widens who may approve | Every holder answer goes through the same `answer()` call with its roster check; the roster test refuses an escalated holder off the roster | Pass |
+| NFR-R01 | A restart between escalation and answer keeps the holders | Holders and the escalation entry are in `approvals.json`, and every test reads them back from disk | Pass |
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. **The race test is an interleaving, not two processes.** The second answer lands inside the first one's answer call, between its index read and its own record, and the item resolves once. The concurrent two-process case is the answer module's own lock test, which this change does not touch.
+2. **A second chat on a channel the run already told is skipped.** The run's notice key names one chat per channel, so a bot listing two Slack channels reaches only the first, with or without escalation.
+3. **A target reached late shows `not-attempted` forever when the item is answered first.** Its evidence stays `escalation-waiting`, which reads as "never needed" rather than as a failure.
+4. **The edit text did not change.** A Slack or Telegram holder reads `Answered <choice> by <actor> from <channel>.` in place, not the words "answered via".
+5. **`USER-GUIDE.md` and the bot-definition feature catalog page do not name `escalateAfter` yet.** They sit outside this phase's file list; the channel reference documents it.
+
+### Seams for the merge
+
+- **ntfy answers** will give ntfy buttons and a reply topic. `mayHoldPrompt` reads `receiveText`, so an ntfy chat becomes a holder once that capability is declared, and `isNotifyOnly` in delivery stops treating it as a notice target.
+- **Email and the weak-tier channels** reach holder admission through `chatMayHoldPrompt`, which reads the link file only for a tier that grants `answer` after a link.
+- Files likely to conflict with siblings: `channel-approval.ts` (the press path and the index reader), `delivery.ts` (the chat branch of `deliverRecord`), `bots.cjs` (`drainHooks` and the `channel list` held lines), `definition.ts` (`parseDelivery`), the `version` line and section 1 of `messaging-channels.md`, and the end of `channel-approval.vitest.ts`.
+<!-- /ANCHOR:limitations -->
+
+---
+
+## Deviations from Plan
+
+| Planned | Actual | Reason |
+|---------|--------|--------|
+| T011 and CHK-021 run the whole runtime suite | 13 targeted files and the type check | The coordinator's builder brief forbids whole-suite runs in builder worktrees; the coordinator runs it at merge |
+| Files to Change lists five files | Also `runner.ts`, `delivery.ts`, `delivery.vitest.ts` and the fixtures README | The opt-in must travel from the definition to the send, and the new fixture needs its row |
+| The fixture item id | Uses `T19` in its timestamp | The phase's hygiene check pattern `T0[0-9]{2}` matched a `T09` timestamp in the test, a false positive |

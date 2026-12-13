@@ -679,7 +679,7 @@ function activeTreeEvidence(tree: BotWorktree, postureSource: WorktreeEvidence['
  * Send a terminal record's queued notices. A delivery failure is the
  * delivery's own outcome, recorded on its entry, and never the run's.
  */
-function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string, runId: string | null): void {
+function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string, runId: string | null, escalateAfterMs: number | null = null): void {
   if (runId === null || !existsSync(recordFile(stateRoot, identity, runId))) return;
   try {
     deliverRecord({
@@ -688,6 +688,7 @@ function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string
       runId,
       env: input.env ?? process.env,
       checkoutRoot: input.checkoutRoot,
+      escalateAfterMs,
       ...(input.senders !== undefined ? { senders: input.senders } : {}),
     });
   } catch {
@@ -1316,7 +1317,7 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
     }
   }
   // The terminal record is on disk before the first send starts.
-  deliverTerminal(input, context.stateRoot, context.identity, outcome.runId);
+  deliverTerminal(input, context.stateRoot, context.identity, outcome.runId, definition?.delivery.mode === 'targets' ? definition.delivery.escalateAfterMs ?? null : null);
   return outcome;
 }
 

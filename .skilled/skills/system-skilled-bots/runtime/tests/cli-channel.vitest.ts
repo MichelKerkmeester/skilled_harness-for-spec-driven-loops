@@ -13,9 +13,9 @@ import { dirname } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { answeredPromptLine, listenLeaseFile, readChannelConfig, recordLastInbound, writeChannelConfig } from '../lib/channel.js';
-import { countNotApprover, writePromptEntry } from '../lib/channel-approval.js';
+import { countNotApprover, readApprovalIndex, writeEscalation, writePromptEntry } from '../lib/channel-approval.js';
 import { pairChat, readLinks, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
-import { enqueueChannel, listQueueEntries, readQueueEntry, sendKey } from '../lib/channel-queue.js';
+import { enqueueChannel, listQueueEntries, noticeKey, readQueueEntry, sendKey } from '../lib/channel-queue.js';
 import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { setSecret } from '../lib/secrets.js';
 import { newRunId } from '../lib/runner.js';
@@ -743,6 +743,82 @@ describe('IO-10 channel list counts the prompts a chat holds', () => {
     const quietText = await verb(quiet, ['list']);
     expect(quietText.code).toBe(0);
     expect(quietText.stdout.split('\n').filter((line) => line.startsWith('held '))).toEqual([]);
+  }, 120_000);
+});
+
+describe('a failed send drops only its own holder', () => {
+  /** An item prompted in telegram whose escalation to a signal chat is already due. */
+  function escalatedPrompt(world: TemporaryStateRoot): NeedsYouItem {
+    const item = writeOpenItem(world);
+    const queued = enqueueChannel({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      key: noticeKey(item.runId, 'telegram'),
+      channel: 'telegram',
+      conversationId: '81234567',
+      text: 'Merge or open a PR?',
+      itemId: item.id,
+      runId: item.runId,
+    });
+    if (!queued.ok) throw new Error(queued.reason);
+    const recorded = writeEscalation({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      itemId: item.id,
+      runId: item.runId,
+      afterMs: 10 * 60_000,
+      targets: [{ channel: 'signal', conversation: '+15550001', chatThreadId: null, text: 'Merge or open a PR?\n\nReply with a number:\n1  merge\n2  open a PR', notifyOnly: false }],
+      now: new Date(Date.now() - 11 * 60_000),
+    });
+    if (!recorded.ok) throw new Error(recorded.reason);
+    return item;
+  }
+
+  const refusal = { ok: false as const, error: { kind: 'bad-request', message: 'unknown recipient', unsupported: false, retryable: false, sentBeforeError: false } };
+
+  function holders(world: TemporaryStateRoot, itemId: string): string[] {
+    const read = readApprovalIndex(world.stateRoot, world.identity);
+    if (!read.ok) throw new Error(read.reason);
+    return (read.value.index.prompts[itemId]?.holders ?? []).map((holder) => `${holder.channel}:${holder.conversation}`);
+  }
+
+  it('keeps the first holder when the escalated chat\'s send fails', async () => {
+    const world = temporaryStateRoot();
+    const item = escalatedPrompt(world);
+
+    const run = await verb(world, ['drain'], { telegram: fakeTransport(), signal: fakeTransport({ name: 'signal', sends: [refusal] }) });
+    expect(run.stdout).toContain(`bots: channel telegram: ${noticeKey(item.runId, 'telegram')} delivered`);
+    expect(run.stdout).toContain(`bots: channel signal: ${noticeKey(item.runId, 'signal')} failed`);
+    expect(holders(world, item.id)).toEqual(['telegram:81234567']);
+  }, 120_000);
+
+  it('counts a prompt once in each holder\'s held line of channel list', async () => {
+    const world = temporaryStateRoot();
+    const item = escalatedPrompt(world);
+    await verb(world, ['drain'], { telegram: fakeTransport(), signal: fakeTransport({ name: 'signal' }) });
+    expect(holders(world, item.id)).toEqual(['telegram:81234567', 'signal:+15550001']);
+    writeChannelConfig(world.stateRoot, world.identity, {
+      schemaVersion: 1,
+      channels: { signal: { secret: 'signal', enabled: true }, telegram: { secret: 'telegram', enabled: true } },
+    });
+
+    const text = await verb(world, ['list']);
+    expect(text.code).toBe(0);
+    expect(text.stdout.split('\n').filter((line) => line.startsWith('held '))).toEqual(['held signal +15550001 1', 'held telegram 81234567 1']);
+    const json = await verb(world, ['list', '--json']);
+    expect(JSON.parse(json.stdout).channels.map((row: { name: string; held: number }) => [row.name, row.held])).toEqual([['signal', 1], ['telegram', 1]]);
+  }, 120_000);
+
+  it('leaves no holder when every holder\'s send fails, and the item stays open to answer on the host', async () => {
+    const world = temporaryStateRoot();
+    const item = escalatedPrompt(world);
+
+    const run = await verb(world, ['drain'], { telegram: fakeTransport({ sends: [refusal] }), signal: fakeTransport({ name: 'signal', sends: [refusal] }) });
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain(`bots: channel telegram: ${noticeKey(item.runId, 'telegram')} failed`);
+    expect(run.stdout).toContain(`bots: channel signal: ${noticeKey(item.runId, 'signal')} failed`);
+    expect(holders(world, item.id)).toEqual([]);
+    expect(listNeedsYouItems(world.stateRoot, world.identity).items.find((listing) => listing.item.id === item.id)).toMatchObject({ state: 'open' });
   }, 120_000);
 });
 
