@@ -29,7 +29,7 @@ import {
 
 import { ANSWER_SOURCE } from './request-record.js';
 import { PROVIDER_UNAVAILABLE } from './run-record.js';
-import { createSecretMatcher, encodedSecretForms } from './secret-matcher.js';
+import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { knownSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
 import type {
@@ -432,10 +432,12 @@ export function findSecretLiteral(text: string, known: KnownSecrets): SecretMatc
     forms.push([key, value]);
     if (key.startsWith(VAULT_KEY_PREFIX)) for (const form of encodedSecretForms(value)) forms.push([key, form]);
   }
+  // Wrapped encoder output is read with its line breaks taken out. Only breaks go, so every match in the text is still one.
+  const view = forms.length > 0 ? unwrapEncodedRuns(text).text : text;
   // One pass over the text decides whether any form occurs, and only then are the forms walked to name the first one, so many stored values cost one pass.
-  if (forms.length > 0 && createSecretMatcher(forms.map(([, form]) => form)).test(text)) {
+  if (forms.length > 0 && createSecretMatcher(forms.map(([, form]) => form)).test(view)) {
     for (const [key, form] of forms) {
-      if (text.includes(form)) return { kind: 'key', name: key };
+      if (view.includes(form)) return { kind: 'key', name: key };
     }
   }
   for (const { name, pattern } of SECRET_PREFIXES) {

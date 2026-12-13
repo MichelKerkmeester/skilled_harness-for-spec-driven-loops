@@ -414,8 +414,9 @@ export function grantFile(stateRoot: string, identity: string, grantId: string):
  * @returns The grant written. `grant-expiry-required` when the hours are
  *   missing, below 1 or not a whole number, `grant-expiry-over-cap` when they
  *   pass `GRANT_MAX_HOURS`, `grant-kind-too-wide` for the kind `other`,
- *   `bot-id-invalid` on an unsafe bot id and `grant-unwritten` when the file
- *   could not be written. A refusal writes nothing.
+ *   `bot-id-invalid` on an unsafe bot id, `grant-unwritten` when the file
+ *   could not be written and `grants-busy` when another grant change holds
+ *   the lock past the wait. A refusal writes nothing.
  */
 export function writeStandingGrant(
   stateRoot: string,
@@ -443,8 +444,13 @@ export function writeStandingGrant(
     expiresAt: new Date(now.getTime() + hours * 3_600_000).toISOString(),
     ...(target !== null ? { target } : {}),
   };
+  return withGrantsLock(stateRoot, identity, 'grant-unwritten', () => writeGrantLocked(stateRoot, identity, grant, target, now));
+}
+
+/** The read of the grant it replaces, the write and the history line, all under the grants lock. */
+function writeGrantLocked(stateRoot: string, identity: string, grant: StandingGrant, target: GrantTarget | null, now: Date): Result<StandingGrant> {
   // A live grant of the same id is about to be overwritten, and the history says so.
-  const replaced = readLiveGrant(stateRoot, identity, input.botId, input.kind, now) !== null;
+  const replaced = readLiveGrant(stateRoot, identity, grant.botId, grant.kind, now) !== null;
   try {
     writeStateFile(grantFile(stateRoot, identity, grant.grantId), grant);
   } catch (error) {
@@ -547,8 +553,9 @@ export function listLiveGrants(stateRoot: string, identity: string, now: Date = 
  * question. A grant that has already ended is removed the same way.
  *
  * @returns The revoked grant id. `grant-id-invalid` when the id is not one a
- *   grant is written under, `grant-unknown` when no grant has that id and
- *   `grant-unrevoked` when the file could not be removed.
+ *   grant is written under, `grant-unknown` when no grant has that id,
+ *   `grant-unrevoked` when the file could not be removed and `grants-busy`
+ *   when another grant change holds the lock past the wait.
  */
 export function revokeStandingGrant(
   stateRoot: string,
@@ -558,6 +565,18 @@ export function revokeStandingGrant(
 ): Result<string> {
   const parts = grantIdParts(grantId);
   if (parts === null) return { ok: false, reason: 'grant-id-invalid', detail: grantId };
+  // The target read, the removal and the history line share the lock a grant write takes, so the trail names what was removed.
+  return withGrantsLock(stateRoot, identity, 'grant-unrevoked', () => revokeGrantLocked(stateRoot, identity, grantId, parts, options));
+}
+
+/** Everything a revoke does after the id is checked, under the grants lock. */
+function revokeGrantLocked(
+  stateRoot: string,
+  identity: string,
+  grantId: string,
+  parts: { botId: string; kind: ActionKind },
+  options: { by?: string | null; now?: Date },
+): Result<string> {
   // The target is read before the file goes, so the revoke line names what was revoked.
   const target = grantFileTarget(stateRoot, identity, grantId);
   try {
@@ -578,6 +597,108 @@ export function revokeStandingGrant(
     expiresAt: null,
   });
   return { ok: true, value: grantId };
+}
+
+/** A grant write or revoke holds the lock for milliseconds, so a lock older than this has no live owner. */
+const GRANTS_LOCK_STALE_MS = 60_000;
+
+/** How long a grant change waits for another to finish before it is refused. */
+const GRANTS_LOCK_WAIT_MS = 10_000;
+
+/** The lock every grant write and revoke takes, beside the grants folder. */
+function grantsLockFile(stateRoot: string, identity: string): string {
+  return join(identityStatePaths(stateRoot, identity).base, 'grants.lock');
+}
+
+/**
+ * Run one grant change while holding the grants lock, so the read of the grant
+ * it replaces or removes, the file change and the history line are one step
+ * against any other grant change. A lock whose owner is gone or that is older
+ * than GRANTS_LOCK_STALE_MS is taken over; a live one is waited on, and past
+ * GRANTS_LOCK_WAIT_MS the change is refused `grants-busy` and changes nothing.
+ */
+function withGrantsLock<T>(
+  stateRoot: string,
+  identity: string,
+  failureReason: 'grant-unwritten' | 'grant-unrevoked',
+  fn: () => Result<T>,
+): Result<T> {
+  const path = grantsLockFile(stateRoot, identity);
+  const nonce = randomBytes(8).toString('hex');
+  const deadline = Date.now() + GRANTS_LOCK_WAIT_MS;
+  const detail = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+  try {
+    mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
+  } catch (error: unknown) {
+    return { ok: false, reason: failureReason, detail: detail(error) };
+  }
+  for (;;) {
+    let fd: number | null = null;
+    try {
+      fd = openSync(path, 'wx', STATE_FILE_MODE);
+    } catch (error: unknown) {
+      if ((error as NodeJS.ErrnoException | null)?.code !== 'EEXIST') {
+        return { ok: false, reason: failureReason, detail: detail(error) };
+      }
+    }
+    if (fd !== null) {
+      try {
+        try {
+          writeSync(fd, JSON.stringify({ pid: process.pid, nonce, createdAt: new Date().toISOString() }));
+        } finally {
+          closeSync(fd);
+        }
+      } catch (error: unknown) {
+        // A lock whose own record never landed is removed, so it does not read as a live holder.
+        try {
+          rmSync(path, { force: true });
+        } catch {
+          // The failure already being reported is the one the caller can act on.
+        }
+        return { ok: false, reason: failureReason, detail: detail(error) };
+      }
+      try {
+        return fn();
+      } finally {
+        try {
+          if ((JSON.parse(readFileSync(path, 'utf8')) as { nonce?: unknown }).nonce === nonce) unlinkSync(path);
+        } catch {
+          // A lock already taken over or removed is not this holder's to remove.
+        }
+      }
+    }
+    let stale = false;
+    try {
+      const held = JSON.parse(readFileSync(path, 'utf8')) as { pid?: unknown; createdAt?: unknown };
+      const born = typeof held.createdAt === 'string' ? Date.parse(held.createdAt) : Number.NaN;
+      stale = typeof held.pid !== 'number' || !processAlive(held.pid) || !Number.isFinite(born) || Date.now() - born > GRANTS_LOCK_STALE_MS;
+    } catch (error: unknown) {
+      if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') continue;
+      // A lock that does not parse was torn by a writer that stopped, and only its age can say it is stale.
+      try {
+        stale = Date.now() - lstatSync(path).mtimeMs > GRANTS_LOCK_STALE_MS;
+      } catch {
+        continue;
+      }
+    }
+    if (stale) {
+      rmSync(path, { force: true });
+      continue;
+    }
+    if (Date.now() >= deadline) return { ok: false, reason: 'grants-busy', detail: `another grant change holds ${path}` };
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+  }
+}
+
+/** Whether a process is still running; the probe sends no signal, and one this user may not signal still exists. */
+function processAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid < 1) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error: unknown) {
+    return (error as NodeJS.ErrnoException | null)?.code === 'EPERM';
+  }
 }
 
 /** The target a grant file names, or null when it names none or cannot be read, so a revoke line never waits on a damaged file. */
@@ -653,30 +774,126 @@ export function formatGrantTarget(target: GrantTarget): string {
 /** One place a question names: a person with the domain of their address, a channel, or the host of a URL. */
 type Destination = { type: 'recipient'; value: string; domain: string | null } | { type: 'channel'; value: string } | { type: 'domain'; value: string };
 
+/** What a parked question names: the places the reader read, and whether anything else in it looks like a place. */
+interface QuestionPlaces {
+  places: Destination[];
+  /** True when the text left after the read places still holds something place-like, so no target can be said to cover it. */
+  unreadable: boolean;
+}
+
+/** Stands in for a place the reader took out, so the text around it can still be checked. A private-use character no question holds. */
+const PLACE_MARK = '\uE000';
+
+/** An `@` or `#` in any width or form, left after every readable handle, channel and address was taken out. */
+const STRAY_SIGIL = /[@#＠＃﹫﹟]/u;
+
+/** A phone number: a `+` before a digit, a run of ten or more digits, or a grouped 3-3-4 number. */
+const PHONE = /\+\s?\d|\d{10,}|\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
+
+/** One character a host label holds. */
+const LABEL_CHAR = /[\p{L}\p{N}-]/u;
+
+/** One character a host's last label holds. */
+const LETTER_CHAR = /\p{L}/u;
+
 /**
- * Every place a parked question names. URLs are read and taken out first, so a
- * path or fragment in one never reads as a handle or a channel, then addresses,
- * then handles and channels. A bare host with no scheme is not read.
+ * Whether a host with no scheme is written here: a dot with a label before it
+ * and a label of two or more letters after it, in any script. Read a dot at a
+ * time rather than with one pattern, so the cost grows with the text and not
+ * with what a pattern backtracks over.
  */
-function questionDestinations(question: string): Destination[] {
-  const found: Destination[] = [];
+function writesBareHost(text: string): boolean {
+  for (let dot = text.indexOf('.'); dot !== -1; dot = text.indexOf('.', dot + 1)) {
+    let end = dot + 1;
+    while (end < text.length && LETTER_CHAR.test(text[end] as string)) end += 1;
+    // A last label of one letter is the end of a sentence or a version, not a top-level domain.
+    if (end - dot - 1 < 2) continue;
+    // The label before the dot has to be there, so `.md` on its own and a spaced ellipsis read as no host.
+    if (dot === 0 || !LABEL_CHAR.test(text[dot - 1] as string)) continue;
+    return true;
+  }
+  return false;
+}
+
+/** The letters a chat platform starts an id with. */
+const CHAT_ID_STARTS = 'UWCGDT';
+
+/**
+ * Whether a chat platform id is written here, such as a Slack user or channel
+ * id: eight or more capitals and digits, starting with a letter these
+ * platforms use and holding a digit. Read a run at a time for the same reason.
+ */
+function writesChatId(text: string): boolean {
+  for (const run of text.split(/[^A-Z0-9]+/u)) {
+    if (run.length < 9 || !CHAT_ID_STARTS.includes(run[0] as string)) continue;
+    if (!/[0-9]/.test(run)) continue;
+    return true;
+  }
+  return false;
+}
+
+/** A word that joins a list, so a place listed beside something the reader did not read is a list with an unread member. */
+const LIST_WORD = String.raw`(?:,|;|&|\+|\/|\band\b|\bor\b|\bplus\b|\balso\b|\bcc\b|\bbcc\b|\bas well as\b)`;
+
+/** A read place listed with something that is not a read place, on either side. */
+const LISTED_BESIDE = new RegExp(String.raw`${PLACE_MARK}\s*(?:${LIST_WORD}\s*)+(?!${PLACE_MARK})[\p{L}\p{N}]|[\p{L}\p{N}][^\S\n]*(?:${LIST_WORD}\s*)+${PLACE_MARK}`, 'iu');
+
+/** A read place glued to a letter, digit or underscore, which means the reader read only part of a longer token. */
+const CUT_PLACE = new RegExp(String.raw`${PLACE_MARK}[\p{L}\p{N}_]|[\p{L}\p{N}_]${PLACE_MARK}`, 'u');
+
+/** The host a URL names, read the way the WHATWG URL parser reads it, or null when it does not parse. */
+function urlHost(url: string): string | null {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/\.+$/, '');
+    return host === '' ? null : host;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Every place a parked question names, and whether it names anything else
+ * that looks like a place. URLs are read first with the WHATWG URL parser, so
+ * a backslash or an `@` in one reads as Node reads it and a path or fragment
+ * never reads as a handle or a channel. Then addresses, handles and channels.
+ * Each read place is replaced by a mark, and what is left is searched for
+ * anything place-like the reader did not read: a stray `@` or `#` in any width,
+ * another URL scheme, a phone number, a bare host in any script, a chat platform
+ * id, a read place glued to more letters, and a read place listed beside
+ * something that is not one.
+ */
+function questionPlaces(question: string): QuestionPlaces {
+  const places: Destination[] = [];
+  let unreadable = false;
   let rest = question.replace(URL_PATTERN, (url) => {
-    const authority = url.replace(/^https?:\/\//i, '').split(/[/?#]/)[0] ?? '';
-    const host = (authority.slice(authority.lastIndexOf('@') + 1).split(':')[0] ?? '').toLowerCase().replace(/\.+$/, '');
-    // A URL whose host does not read is still a place the action goes, so it is one no target covers.
-    found.push({ type: 'domain', value: host === '' ? url : host });
-    return ' ';
+    const host = urlHost(url);
+    if (host === null) unreadable = true;
+    else places.push({ type: 'domain', value: host });
+    return PLACE_MARK;
   });
   rest = rest.replace(EMAIL_PATTERN, (address) => {
     const value = address.toLowerCase().replace(/\.+$/, '');
-    found.push({ type: 'recipient', value, domain: value.slice(value.indexOf('@') + 1) });
-    return ' ';
+    places.push({ type: 'recipient', value, domain: value.slice(value.indexOf('@') + 1) });
+    return PLACE_MARK;
   });
-  for (const match of rest.matchAll(HANDLE_PATTERN)) {
-    found.push({ type: 'recipient', value: `@${(match[1] ?? '').toLowerCase().replace(/[.-]+$/, '')}`, domain: null });
-  }
-  for (const match of rest.matchAll(CHANNEL_PATTERN)) found.push({ type: 'channel', value: `#${(match[1] ?? '').toLowerCase()}` });
-  return found;
+  rest = rest.replace(HANDLE_PATTERN, (_whole, name: string) => {
+    places.push({ type: 'recipient', value: `@${name.toLowerCase().replace(/[.-]+$/, '')}`, domain: null });
+    return PLACE_MARK;
+  });
+  rest = rest.replace(CHANNEL_PATTERN, (_whole, name: string) => {
+    places.push({ type: 'channel', value: `#${name.toLowerCase()}` });
+    return PLACE_MARK;
+  });
+  const leftover =
+    STRAY_SIGIL.test(rest) ||
+    // Every URL the reader reads is taken out, so a scheme left here is one it does not read.
+    rest.includes('://') ||
+    PHONE.test(rest) ||
+    writesBareHost(rest) ||
+    writesChatId(rest) ||
+    CUT_PLACE.test(rest) ||
+    LISTED_BESIDE.test(rest);
+  return { places, unreadable: unreadable || leftover };
 }
 
 /** Whether a host is the target domain or a subdomain of it. */
@@ -689,7 +906,8 @@ function onDomain(host: string, domain: string): boolean {
  * answers as it always did. A targeted grant answers only a question that names
  * at least one place and whose every named place the target covers: a recipient
  * the same address or handle, a channel the same channel, a domain an address or
- * URL on that host or below it. A question that names no place it can read asks,
+ * URL on that host or below it. A question that names no place it can read,
+ * or anything place-like the reader cannot read beside the places it did, asks,
  * so the check fails closed.
  *
  * @returns True when the grant may answer the question.
@@ -697,8 +915,8 @@ function onDomain(host: string, domain: string): boolean {
 export function grantCoversQuestion(grant: Pick<StandingGrant, 'target'>, question: string): boolean {
   const target = grant.target;
   if (target === undefined) return true;
-  const places = questionDestinations(question);
-  if (places.length === 0) return false;
+  const { places, unreadable } = questionPlaces(question);
+  if (unreadable || places.length === 0) return false;
   return places.every((place) => {
     if (target.type === 'recipient') return place.type === 'recipient' && place.value === target.value;
     if (target.type === 'channel') return place.type === 'channel' && place.value === target.value;
@@ -740,9 +958,29 @@ function appendGrantHistory(stateRoot: string, identity: string, line: GrantHist
   const path = grantHistoryFile(stateRoot, identity);
   try {
     mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
-    appendFileSync(path, `${JSON.stringify(line)}\n`, { mode: STATE_FILE_MODE });
+    // A last line a stopped write left without its newline is ended first, so the torn line never swallows this one.
+    appendFileSync(path, `${endsTorn(path) ? '\n' : ''}${JSON.stringify(line)}\n`, { mode: STATE_FILE_MODE });
   } catch (error: unknown) {
     process.stderr.write(`bots: grant history not written for ${line.event} of ${line.grantId}: ${error instanceof Error ? error.message : String(error)}\n`);
+  }
+}
+
+/** Whether a file is there and does not end with a newline, so the next append must start a line of its own. */
+function endsTorn(path: string): boolean {
+  let fd: number;
+  try {
+    fd = openSync(path, 'r');
+  } catch {
+    return false;
+  }
+  try {
+    const size = fstatSync(fd).size;
+    if (size === 0) return false;
+    const last = Buffer.alloc(1);
+    readSync(fd, last, 0, 1, size - 1);
+    return last[0] !== 0x0a;
+  } finally {
+    closeSync(fd);
   }
 }
 

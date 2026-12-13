@@ -127,7 +127,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: every row of acceptance-criteria.md reads Met.
-- [x] CHK-021 [P0] The whole suites pass. Verify: `npx vitest run --no-coverage` prints 0 failed. Evidence: the whole suite is the coordinator's merge gate; the 15 affected files printed 498 passed, 0 failed, and 15 more channel and CLI files printed 561 passed, 0 failed.
+- [x] CHK-021 [P0] The whole suites pass. Verify: `npx vitest run --no-coverage` prints 0 failed. Evidence: the whole suite is the coordinator's merge gate; after the review round the 15 affected files printed 519 passed, 1 skipped, 0 failed and the 8 adapter files printed 351 passed, 0 failed.
 - [x] CHK-022 [P1] The encoded matcher has a false-positive case. Verify: a test with a short value that is not a secret passes unflagged. Evidence: `encoded: a short value and an environment value earn no encoded forms` passes: the hex of a 10-byte value in text is not flagged.
 <!-- /ANCHOR:testing -->
 
@@ -145,7 +145,7 @@ This phase fixes the research's ranks 19, 20 and 27. The class for rank 20 is "a
 ## Security
 
 - [x] CHK-030 [P0] No hardcoded secrets. Verify: `git diff $(git merge-base HEAD worktrees/679-bots-claude-code-dark-match) -- .skilled | rg -n -i '^\+.*(token|secret|password)'` shows no added literal value on review. Evidence: the added lines hold no credential; the values in tests are plain words such as `history-check-value-5c1d`.
-- [x] CHK-031 [P0] A target check fails closed. Verify: a test with an action whose target cannot be read asks. Evidence: `target: a question that names no place it can read asks` passes, and the table's `Send the weekly notes?` row reads not covered.
+- [x] CHK-031 [P0] A target check fails closed. Verify: a test with an action whose target cannot be read asks. Evidence: `target: a question that names no place it can read asks` passes, the table's `Send the weekly notes?` row reads not covered, and ten rows pass where a question holds a place the reader cannot read beside a place it can.
 - [x] CHK-032 [P1] The history file holds no secret. Verify: a test greps the history file for each stored value and finds none. Evidence: `history: no stored value reaches the file` greps the history file for the stored value and finds none.
 <!-- /ANCHOR:security -->
 

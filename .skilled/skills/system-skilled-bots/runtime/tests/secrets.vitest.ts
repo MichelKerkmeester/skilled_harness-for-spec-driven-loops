@@ -8,8 +8,8 @@
 // two fake programs placed first on PATH and names a scratch keychain,
 // because under a test runner the store reaches no keychain program without
 // one, and a case that reached the operator's login keychain would either
-// prompt or write a real item. The scratch keychain case makes its own
-// keychain file and deletes it again.
+// prompt or write a real item. The one case that runs the real macOS program
+// against a scratch keychain file is off unless SKILLED_BOTS_RUN_SCRATCH_KEYCHAIN_TEST=1.
 
 import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -252,6 +252,22 @@ describe('test marker keeps the store off the login keychain', () => {
     }
   });
 
+  it('test marker: a forget of a keychain-held name says the item stayed rather than reporting success', () => {
+    const k = fakeKeychain();
+    const v = vault();
+    valueOf(setSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', value: VALUE, setBy: null, ...mac(k) }));
+    const forgotten = forgetSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', ...bare(k, 'darwin') });
+    const result = valueOf(forgotten);
+    expect(result.held).toBe(true);
+    expect(result.leftover?.backend).toBe('keychain');
+    expect(result.leftover?.reason).toMatch(/^no keychain program under (VITEST|SKILLED_BOTS_TEST)$/);
+    expect(readdirSync(join(k.dir, 'items'))).toHaveLength(1);
+    expect(valueOf(readSecretsIndex(v.folder)).entries.demo).toBeUndefined();
+    // With the keychain reachable again, the forget tries both stores and removes the item.
+    expect(valueOf(forgetSecret({ stateRoot: v.root, identity: v.identity, name: 'demo', ...mac(k) }))).toEqual({ held: false, leftover: null });
+    expect(readdirSync(join(k.dir, 'items'))).toEqual([]);
+  });
+
   it('test marker: either marker alone is enough, and no marker reaches the program', () => {
     const k = fakeKeychain();
     // The worker's own VITEST is blanked so each case reads only the environment it names.
@@ -283,8 +299,12 @@ describe('test marker keeps the store off the login keychain', () => {
     expect(marked.stderr).toBe('');
     expect(marked.stdout).toBe('bots: secret demo stored (file)\n');
     expect(k.log()).toEqual([]);
+    // The control below expects the macOS default store; on Linux the default also needs a session bus address.
+    if (process.platform !== 'darwin') return;
     // The same command with no marker reaches the program first on PATH, which here is the fake, so the case above is a real guard.
     const { SKILLED_BOTS_TEST: _marker, VITEST: _vitest, ...unmarked } = world.env;
+    // Before any unmarked spawn, the program the child will find is shown to be the fake one and not the login keychain's.
+    expect(hostKeychainProgram({ env: { ...unmarked, PATH: `${k.bin}:${unmarked.PATH}` }, platform: 'darwin', keychainPath: k.keychain })?.path).toBe(join(k.bin, 'security'));
     const reached = run(unmarked, 'demo-two');
     expect(reached.stdout).toBe('bots: secret demo-two stored (keychain)\n');
     expect(k.log().length).toBeGreaterThan(0);
@@ -675,7 +695,7 @@ describe('known-secret map', () => {
 });
 
 describe('scratch keychain', () => {
-  it.runIf(process.platform === 'darwin')(
+  it.runIf(process.platform === 'darwin' && process.env.SKILLED_BOTS_RUN_SCRATCH_KEYCHAIN_TEST === '1')(
     'round trips through a scratch keychain',
     () => {
       const v = vault();
@@ -885,6 +905,35 @@ describe('post-run scan', () => {
       const killed = "const v = process.env.SKILLED_BOT_SECRET_DEMO; process.stdout.write(v + '\\n'); process.kill(process.pid, 'SIGKILL');";
       const third = await runBot(world.input('pb-killed', { buildCommand: child(killed) }));
       check(third.runId as string, 'demo', VALUE);
+    },
+    90_000,
+  );
+
+  it(
+    'encoded: redacts wrapped base64, xxd -p hex and HTTP Basic forms across lines',
+    async () => {
+      const world = vaultWorld();
+      const long = 'sk-skilled-test-89-byte-key-0123456789abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUVWX';
+      valueOf(setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'demo-long', value: long, store: 'file', setBy: 'ada' }));
+      writeBot(world, 'pb-wrapped', vaultBot('pb-wrapped', 'demo-long'));
+      const script = [
+        'const v = process.env.SKILLED_BOT_SECRET_DEMO_LONG;',
+        'const wrap = (t, w, e) => t.match(new RegExp(`.{1,${w}}`, "g")).join(e) + e;',
+        'const b = Buffer.from(v);',
+        'process.stdout.write("gnu:\\n" + wrap(b.toString("base64"), 76, "\\n"));',
+        'process.stdout.write("xxd:\\r\\n" + wrap(b.toString("hex"), 60, "\\r\\n"));',
+        'process.stdout.write("basic: " + Buffer.from("user:" + v).toString("base64") + "\\n");',
+      ].join(' ');
+      const outcome = await runBot(world.input('pb-wrapped', { buildCommand: child(script) }));
+      const record = recordOf(world, outcome.runId as string);
+      const stdout = readFileSync(join(record.evidence.runFolder, 'stdout.log'), 'utf8');
+      const b64 = Buffer.from(long).toString('base64');
+      const hex = Buffer.from(long).toString('hex');
+      for (const chunk of [b64.slice(0, 76), b64.slice(76), hex.slice(0, 60), hex.slice(60, 120), hex.slice(120)]) expect(stdout).not.toContain(chunk);
+      expect(stdout).not.toContain(Buffer.from(`user:${long}`).toString('base64').slice(8, 60));
+      expect(stdout).toContain('gnu:');
+      expect(stdout).toContain('[redacted: demo-long]');
+      expect(record.postRunCauses?.[0]).toMatchObject({ cause: 'secret-in-output', names: ['demo-long'] });
     },
     90_000,
   );
@@ -1119,6 +1168,11 @@ function secretCli(
   env.PATH = `${k.bin}:${process.env.PATH}`;
   env.FAKE_KEYCHAIN_DIR = k.dir;
   Object.assign(env, extraEnv);
+  // A call with both markers blanked would reach a real keychain program if the fake were missing, so it must resolve to the fake first.
+  if ((env.VITEST ?? '') === '' && (env.SKILLED_BOTS_TEST ?? '') === '') {
+    const program = hostKeychainProgram({ env, platform: process.platform, keychainPath: k.keychain });
+    if (program === null || !program.path.startsWith(`${k.bin}/`)) throw new Error(`an unmarked CLI call would reach ${program?.path ?? 'no keychain program'}`);
+  }
   const run = spawnSync(process.execPath, [BOTS_CLI, 'secret', ...args, '--repo', fixture.root], {
     cwd: fixture.root,
     encoding: 'utf8',
@@ -1385,6 +1439,14 @@ describe('secret verb', () => {
       const set = secretCli(fixture, ['set', 'demo'], `${VALUE}\n`, unmarked);
       expect(set.status).toBe(0);
       expect(set.stdout).toBe('bots: secret demo stored (keychain)\n');
+      expect(readdirSync(join(k.dir, 'items'))).toHaveLength(1);
+      expect(k.log().length).toBeGreaterThan(0);
+
+      // Under a marker the keychain is unreachable, so the forget says the item stayed and leaves it for an unmarked one.
+      const marked = secretCli(fixture, ['forget', 'demo']);
+      expect(marked.status).toBe(1);
+      expect(marked.stderr).toContain('its keychain value was not removed (no keychain program under ');
+      expect(marked.stdout).toBe('');
       expect(readdirSync(join(k.dir, 'items'))).toHaveLength(1);
 
       const forgotten = secretCli(fixture, ['forget', 'demo'], '', unmarked);

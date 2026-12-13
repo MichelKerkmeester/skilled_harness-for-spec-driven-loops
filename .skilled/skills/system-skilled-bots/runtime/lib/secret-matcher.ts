@@ -244,12 +244,33 @@ function scanningMatcher(values: readonly string[]): SecretMatcher {
 export const ENCODED_FORM_MIN_BYTES = 12;
 
 /**
+ * The base64 text that encodes a value wherever it sits in the encoder's input.
+ *
+ * Base64 works on 3-byte groups, so a value behind a prefix such as `user:` or
+ * `KEY=` encodes to different text at each of the three byte offsets. For each
+ * offset the value is encoded behind that many zero bytes, and the characters
+ * that also carry bits of the bytes around it are cut from both ends, so what
+ * is left is the text any input with the value at that offset holds.
+ *
+ * @returns The core text for offsets 0, 1 and 2.
+ */
+function offsetBase64(bytes: Buffer): string[] {
+  const cores: string[] = [];
+  for (let offset = 0; offset < 3; offset += 1) {
+    const text = Buffer.concat([Buffer.alloc(offset), bytes]).toString('base64');
+    cores.push(text.slice(Math.ceil((offset * 8) / 6), Math.floor(((offset + bytes.length) * 8) / 6)));
+  }
+  return cores;
+}
+
+/**
  * The encoded forms a child is likely to print instead of a stored value:
- * lowercase and uppercase hex, base64 and base64url without padding (the
- * unpadded text starts the padded one, so one form matches both), and the
- * percent-encoded form when it differs from the value. Each form encodes the
- * whole value, so a value cut or embedded inside a longer encoded run is not
- * one of them.
+ * lowercase and uppercase hex, the base64 and base64url core at each of the
+ * three byte offsets (the offset 0 core starts the padded and the unpadded
+ * text alike), so the value encoded on its own or behind a prefix such as
+ * `user:` (HTTP Basic) or `KEY=` is caught, and the
+ * percent-encoded form when it differs from the value. An encoder that wraps
+ * its output is read through `unwrapEncodedRuns`.
  *
  * @param value - One stored value.
  * @returns The distinct forms other than the value itself, none when the value
@@ -259,11 +280,76 @@ export function encodedSecretForms(value: string): string[] {
   const bytes = Buffer.from(value, 'utf8');
   if (bytes.length < ENCODED_FORM_MIN_BYTES) return [];
   const hex = bytes.toString('hex');
-  const forms = [hex, hex.toUpperCase(), bytes.toString('base64').replace(/=+$/, ''), bytes.toString('base64url')];
+  const forms = [hex, hex.toUpperCase()];
+  // The offset 0 core is the unpadded base64 less at most its last character, so it stands for the whole-value forms too.
+  for (const core of offsetBase64(bytes)) forms.push(core, core.replace(/\+/g, '-').replace(/\//g, '_'));
   try {
     forms.push(encodeURIComponent(value));
   } catch {
     // A lone surrogate has no percent-encoded form, so there is none to match.
   }
   return [...new Set(forms)].filter((form) => form !== value);
+}
+
+/** A run of base64, base64url or hex characters at least this long, ended by a line break, is read as wrapped. */
+const WRAPPED_RUN_MIN = 16;
+
+/** One line break, found on its own so no pattern has to look back over a run to reach it. */
+const LINE_BREAK = /\r?\n/g;
+
+/** One character base64, base64url and hex all draw from. */
+const ENCODING_CHAR = /[A-Za-z0-9+/=_-]/;
+
+/** Whether a character can sit inside base64, base64url or hex text. */
+function isEncodingChar(char: string | undefined): boolean {
+  return char !== undefined && ENCODING_CHAR.test(char);
+}
+
+/** Whether a line break sits between two runs of encoding characters, so an encoder wrapped there. */
+function wrappedAt(text: string, breakStart: number, breakEnd: number): boolean {
+  if (!isEncodingChar(text[breakEnd])) return false;
+  let back = breakStart - 1;
+  while (back >= breakStart - WRAPPED_RUN_MIN && isEncodingChar(text[back])) back -= 1;
+  return breakStart - 1 - back >= WRAPPED_RUN_MIN;
+}
+
+/** A text with the line breaks inside wrapped encoded runs taken out, and where each of its characters came from. */
+export interface UnwrappedText {
+  text: string;
+  /** The offset in the original text of each character, one longer than the text, or null when nothing was taken out. */
+  offsets: Int32Array | null;
+}
+
+/**
+ * Join the lines of wrapped encoder output, so a matcher reads it as one run.
+ *
+ * GNU base64 wraps at 76 characters, PEM and openssl at 64 and `xxd -p` at 60,
+ * with `\n` or `\r\n`. A line break is taken out when the line ends in a run of
+ * at least WRAPPED_RUN_MIN encoding characters and the next line starts with
+ * one. Only line breaks are taken out, so every match in the original text is
+ * still a match here, and `offsets` maps a stretch found here back to the text.
+ *
+ * @param text - The text to read.
+ * @returns The joined text, and the offsets when it differs from the text.
+ */
+export function unwrapEncodedRuns(text: string): UnwrappedText {
+  if (!text.includes('\n')) return { text, offsets: null };
+  const cuts: Array<[number, number]> = [];
+  for (const match of text.matchAll(LINE_BREAK)) {
+    const start = match.index as number;
+    const end = start + match[0].length;
+    if (wrappedAt(text, start, end)) cuts.push([start, end]);
+  }
+  if (cuts.length === 0) return { text, offsets: null };
+  let joined = '';
+  const offsets = new Int32Array(text.length + 1);
+  let at = 0;
+  let written = 0;
+  for (const [start, end] of [...cuts, [text.length, text.length] as [number, number]]) {
+    joined += text.slice(at, start);
+    for (let index = at; index < start; index += 1) offsets[written++] = index;
+    at = end;
+  }
+  offsets[written] = text.length;
+  return { text: joined, offsets: offsets.slice(0, written + 1) };
 }

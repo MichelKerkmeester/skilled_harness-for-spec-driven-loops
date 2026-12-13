@@ -48,6 +48,7 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
+      "review/review.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/secret-matcher.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
@@ -100,6 +101,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -197,17 +204,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A grant covers one bot and one kind, so a send grant approves every send for 24 hours, and issuing or revoking one leaves no history (no history in state-root.ts)",
     "created_at": "2026-12-12T19:16:03Z",
-    "last_save_at": "2026-12-13T08:44:51.650Z",
+    "last_save_at": "2026-12-13T10:53:13.807Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +220,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:da3c8d31ac88276826ed04d2ce0a1c9b97af225f8b7a85840ee95a0dc9906318",
+    "source_fingerprint": "sha256:4739482dadb5bf7598f24e6ecd68a77c37b1e83486aeae61eac783dbd87930d3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0bd985f47acc49be95cbf602724c3eca6f1f2c2c3e4f0fb60303c8ec14558810",
       "plan.md": "c68f65dbdabc9e171c0a26df1b7f91794f0aee6ab4941f9d574c1077bf8107ed",
-      "tasks.md": "003d1bd0cff206c5148abfd2ffa1aaeefe03bd32fe310b676ef943e55ca48760",
-      "decision-record.md": "5f251a2b4330476d3f71fa744fac2e636213368c03b00ac44e37dd58593670e4",
-      "implementation-summary.md": "d5ddb10b43645836639d5e2645359b55f71bd32abe0555e7b1d360da124141a5"
+      "tasks.md": "989d96f5f94643129e8d29eaf6a910cb2e6c8bc3212ce37999ad50c2a6af5bf9",
+      "decision-record.md": "fb5cfb3836ddd93dc75e5d929fa6c2c5639914ee06aa025f9d2e0151c7f5f6b8",
+      "implementation-summary.md": "dac2a56b31513d80b66152386acf57accca258afdbf550a0c7f7c2221a901e13"
     },
     "last_active_at": null
   }

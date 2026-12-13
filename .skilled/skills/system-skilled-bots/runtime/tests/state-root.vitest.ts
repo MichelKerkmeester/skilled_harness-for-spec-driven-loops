@@ -290,7 +290,35 @@ describe('grant history', () => {
     writeFileSync(grantHistoryFile(root, IDENT), `${text}{"schemaVersion":1,"at":`);
     const read = readGrantHistory(root, IDENT);
     expect(read.ok && read.value.length).toBe(2);
+    // The next event after a torn line starts a line of its own, so the torn line never swallows it.
+    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'post', grantedBy: 'ada', hours: 1 }).ok).toBe(true);
+    const after = readGrantHistory(root, IDENT);
+    if (!after.ok) throw new Error(after.reason);
+    expect(after.value.map((line) => [line.event, line.grantId])).toEqual([
+      ['issue', 'notes.send'],
+      ['revoke', 'notes.send'],
+      ['issue', 'notes.post'],
+    ]);
   });
+
+  it('history: a revoke waits for the grants lock a live holder keeps, and is refused grants-busy past the wait', () => {
+    const root = tempDir('bots-grant-history-');
+    ensureIdentityState(root, IDENT);
+    expect(writeStandingGrant(root, IDENT, { botId: 'notes', kind: 'send', grantedBy: 'ada', hours: 1 }).ok).toBe(true);
+    const lock = join(identityStatePaths(root, IDENT).base, 'grants.lock');
+    // This process is alive and the lock is fresh, so the revoke cannot take it over.
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, nonce: 'held', createdAt: new Date().toISOString() }));
+    expect(revokeStandingGrant(root, IDENT, 'notes.send')).toMatchObject({ ok: false, reason: 'grants-busy' });
+    expect(readLiveGrant(root, IDENT, 'notes', 'send')).not.toBeNull();
+    const history = readGrantHistory(root, IDENT);
+    expect(history.ok && history.value.map((line) => line.event)).toEqual(['issue']);
+    // A lock its owner left long ago is taken over, and the revoke and its line land.
+    writeFileSync(lock, JSON.stringify({ pid: 999_999, nonce: 'gone', createdAt: '2026-01-01T00:00:00.000Z' }));
+    expect(revokeStandingGrant(root, IDENT, 'notes.send')).toEqual({ ok: true, value: 'notes.send' });
+    expect(existsSync(lock)).toBe(false);
+    const after = readGrantHistory(root, IDENT);
+    expect(after.ok && after.value.map((line) => line.event)).toEqual(['issue', 'revoke']);
+  }, 30_000);
 
   it('history: a history that cannot be written prints one line and the grant still stands', () => {
     const root = tempDir('bots-grant-history-');

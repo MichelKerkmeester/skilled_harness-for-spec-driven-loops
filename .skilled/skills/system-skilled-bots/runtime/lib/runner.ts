@@ -103,7 +103,7 @@ import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, read
 import { cronExpressions } from './routine.js';
 import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
-import { createSecretMatcher, encodedSecretForms } from './secret-matcher.js';
+import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
 import { HELD_SLOT_REASON, recordScheduledFire } from './slot-accounting.js';
@@ -881,14 +881,20 @@ function scanForms(known: KnownSecrets): ScanForm[] {
 /**
  * Replace every stretch a known value covers with the name it is filed under.
  *
+ * The text is read with the line breaks inside wrapped encoder output taken
+ * out, so base64 or hex an encoder wrapped over several lines is one stretch,
+ * and a stretch that ran over line breaks is replaced with them.
+ *
  * @param text - The text to redact.
  * @param forms - The values to look for.
  * @param matcher - The one-pass matcher over those values.
  * @returns The redacted text, the names used and how many stretches were replaced.
  */
 function redactText(text: string, forms: ScanForm[], matcher: ReturnType<typeof createSecretMatcher>): { text: string; names: string[]; stretches: number } {
-  const ranges = matcher.ranges(text);
+  const view = unwrapEncodedRuns(text);
+  const ranges = matcher.ranges(view.text);
   if (ranges.length === 0) return { text, names: [], stretches: 0 };
+  const origin = (offset: number): number => (view.offsets === null ? offset : (view.offsets[offset] as number));
   const names: string[] = [];
   let out = '';
   let at = 0;
@@ -897,14 +903,16 @@ function redactText(text: string, forms: ScanForm[], matcher: ReturnType<typeof 
     // begins the stretch wins over one buried inside it.
     let longest: ScanForm | null = null;
     for (const form of forms) {
-      if (!text.startsWith(form.value, start)) continue;
+      if (!view.text.startsWith(form.value, start)) continue;
       if (longest === null || form.value.length > longest.value.length) longest = form;
     }
-    const inside = text.slice(start, end);
+    const inside = view.text.slice(start, end);
     const name = longest?.name ?? forms.filter((form) => inside.includes(form.value)).map((form) => form.name).sort()[0] ?? 'secret';
     names.push(name);
-    out += `${text.slice(at, start)}[redacted: ${name}]`;
-    at = end;
+    const from = origin(start);
+    out += `${text.slice(at, from)}[redacted: ${name}]`;
+    // The last character of the stretch maps back one to one, so the end is the character after it.
+    at = origin(end - 1) + 1;
   }
   return { text: out + text.slice(at), names, stretches: ranges.length };
 }
@@ -925,19 +933,13 @@ function redactFile(path: string, forms: ScanForm[], matcher: ReturnType<typeof 
   } catch {
     return { names: [], stretches: 0, rewritten: false };
   }
-  const names: string[] = [];
-  let stretches = 0;
-  // No value holds a newline, so a line at a time keeps every stretch inside one line.
-  const lines = text.split('\n').map((line) => {
-    const redacted = redactText(line, forms, matcher);
-    names.push(...redacted.names);
-    stretches += redacted.stretches;
-    return redacted.text;
-  });
+  // The whole file is read at once, so an encoder's output wrapped over several lines is still one stretch.
+  const redacted = redactText(text, forms, matcher);
+  const { names, stretches } = redacted;
   if (stretches === 0) return { names, stretches, rewritten: false };
   const temp = `${path}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
   try {
-    writeFileSync(temp, lines.join('\n'), { flag: 'wx', mode: statSync(path).mode & 0o777 });
+    writeFileSync(temp, redacted.text, { flag: 'wx', mode: statSync(path).mode & 0o777 });
     renameSync(temp, path);
     return { names, stretches, rewritten: true };
   } catch {

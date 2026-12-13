@@ -334,8 +334,8 @@ function answeredGrant(item: NeedsYouItem, scope: AnswerScope, by: string, at: s
  *   `proposal-secret`, `proposal-placeholder`, `skill-target-unsafe`, `skill-exists`,
  *   `skill-too-large`, `skill-unwritten` or a queue refusal. The scope
  *   always adds `grant-expiry-required`, `grant-expiry-over-cap`,
- *   `grant-answer-is-no`, `grant-item-unsupported`, `grant-kind-too-wide` and
- *   `grant-unwritten`.
+ *   `grant-answer-is-no`, `grant-item-unsupported`, `grant-kind-too-wide`,
+ *   `grant-unwritten` and `grants-busy`.
  */
 export function answerItem(input: AnswerInput): Result<AnswerResult> {
   const env = input.env ?? process.env;

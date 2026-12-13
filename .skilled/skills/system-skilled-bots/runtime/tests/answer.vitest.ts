@@ -1701,6 +1701,36 @@ describe('a standing grant narrowed to one target', () => {
     expect(grantCoversQuestion({}, 'Send the weekly notes?')).toBe(true);
   });
 
+  it.each([
+    ['a bare host', 'domain:example.com', 'Send to https://api.example.com/hook and also evil.net?'],
+    ['a phone number', 'domain:example.com', 'Send to bob@example.com and to +15551234567?'],
+    ['a URL host with a backslash', 'domain:example.com', 'Send it to https://evil.net\\.example.com/x?'],
+    ['a fullwidth channel sigil', 'channel:#ops', 'Post it in #ops and \uFF03general?'],
+    ['a chat user id', 'channel:#ops', 'Post it in #ops and DM U012ABCDE?'],
+    ['a Cyrillic look-alike handle', 'recipient:@alice', 'Send it to @alice and @\u0430lice?'],
+    ['a fullwidth handle sigil', 'recipient:@alice', 'Send it to @alice and \uFF20mallory?'],
+    ['a plain handle', 'recipient:@alice', 'Send it to @alice and mallory?'],
+    ['a non-ASCII letter glued to a read handle', 'recipient:@alice', 'Send it to @alice\u0432?'],
+    ['another URL scheme', 'domain:example.com', 'Send it to ftp://evil.net/x and https://example.com/y?'],
+  ])('target: %s beside a covered place asks the operator', (_label, given, question) => {
+    const parsed = parseGrantTarget(given);
+    if (!parsed.ok) throw new Error(parsed.reason);
+    expect(grantCoversQuestion({ target: parsed.value }, question)).toBe(false);
+  });
+
+  it('target: the URL parser reads a backslash as Node does, and readable places alone stay covered', () => {
+    const target = (text: string) => {
+      const parsed = parseGrantTarget(text);
+      if (!parsed.ok) throw new Error(parsed.reason);
+      return { target: parsed.value };
+    };
+    // The host is evil.net here, not a subdomain of example.com.
+    expect(new URL('https://evil.net\\.example.com/x').hostname).toBe('evil.net');
+    expect(grantCoversQuestion(target('domain:example.com'), 'Send to https://api.example.com/hook?')).toBe(true);
+    expect(grantCoversQuestion(target('channel:#ops'), 'Post it in #ops?')).toBe(true);
+    expect(grantCoversQuestion(target('recipient:@alice'), 'Send it to @alice?')).toBe(true);
+  });
+
   it('target: a malformed target or one beside another scope is a usage refusal at exit 2, and writes nothing', () => {
     const world = botWorld();
     const item = questionItem(world);

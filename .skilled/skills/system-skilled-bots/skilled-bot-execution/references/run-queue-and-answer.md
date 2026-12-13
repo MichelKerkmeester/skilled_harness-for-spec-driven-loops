@@ -7,7 +7,7 @@ trigger_phrases:
   - "answer the bot"
 importance_tier: normal
 contextType: reference
-version: 1.0.27.0
+version: 1.0.28.0
 ---
 
 # Bot Runs: Run, Queue, Drain and Answer
@@ -102,7 +102,7 @@ A run dispatches a real executor, which may call a model and, under shared isola
 
 ### Secrets: one OS user, separation by detection
 
-Every bot child runs as the same OS user as the operator, so any child can read any stored value, whether it sits in the 0600 file store or in the keychain. Bots are not kept apart by access control. They are kept apart by detection: the runtime checks text against every stored value, not only the ones a bot declares, before a delivery, an answer, a prompt and a memory fact, and the post-run scan redacts a run's output. A stored value of at least 12 bytes is also matched as lowercase and uppercase hex, base64 and base64url without padding, and percent-encoding. A value cut into pieces, or encoded inside a longer run of text, is not caught.
+Every bot child runs as the same OS user as the operator, so any child can read any stored value, whether it sits in the 0600 file store or in the keychain. Bots are not kept apart by access control. They are kept apart by detection: the runtime checks text against every stored value, not only the ones a bot declares, before a delivery, an answer, a prompt and a memory fact, and the post-run scan redacts a run's output. A stored value of at least 12 bytes is also matched as lowercase and uppercase hex, base64 and base64url at each of the three byte offsets, so base64 of `user:<value>` (HTTP Basic) or `KEY=<value>` is caught, and percent-encoding. Encoder output wrapped over several lines, such as GNU `base64` at 76 characters, PEM at 64 and `xxd -p` at 60, with `\n` or `\r\n`, is read as one run. A value cut into pieces some other way, or hex with a separator between bytes, is not caught.
 
 `bots secret set <name>` with no `--store` puts a new name in the keychain when the host has one, and leaves a name already stored in the store that holds it. `--store keychain` or `--store file` moves it. Under a test runner (`VITEST` or `SKILLED_BOTS_TEST` set) the store reaches no keychain at all, so a test's values land in the file store.
 

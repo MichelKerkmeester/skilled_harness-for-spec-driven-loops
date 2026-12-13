@@ -280,6 +280,13 @@ function underTestRunner(env: NodeJS.ProcessEnv): boolean {
   return KEYCHAIN_TEST_MARKERS.some((name) => (env[name] ?? '') !== '');
 }
 
+/** Why no keychain program runs here, naming the test runner marker when one is the reason. */
+function keychainUnreachable(options: SecretStoreOptions): string {
+  const env = options.env ?? process.env;
+  const marker = KEYCHAIN_TEST_MARKERS.find((name) => (process.env[name] ?? '') !== '' || (env[name] ?? '') !== '');
+  return marker === undefined ? 'no keychain program on this host' : `no keychain program under ${marker}`;
+}
+
 /** The first PATH folder holding an executable of that name, or null when none does. */
 function resolveProgram(folders: readonly string[], name: string): string | null {
   for (const folder of folders) {
@@ -965,7 +972,12 @@ export function forgetSecret(input: ForgetSecretInput): Result<ForgetSecretResul
     let leftover: { backend: SecretBackend; reason: string } | null = null;
     for (const kind of kinds) {
       const io = backendFor(kind, folder, options);
-      if (io === null) continue;
+      if (io === null) {
+        // The name's own value sits in a keychain this process cannot reach, so the forget says it stayed rather than
+        // reporting a clean removal. The row is gone, so a forget where the keychain is reachable tries both stores.
+        if (existing !== undefined && kind === existing.backend && leftover === null) leftover = { backend: kind, reason: keychainUnreachable(options) };
+        continue;
+      }
       const removed = io.remove(name);
       if (removed.kind === 'error' && leftover === null) leftover = { backend: kind, reason: removed.reason };
     }

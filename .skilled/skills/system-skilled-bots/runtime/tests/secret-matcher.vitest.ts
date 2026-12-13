@@ -163,3 +163,35 @@ describe('encoded stored values', () => {
     expect(forms.some((form) => form.includes('%'))).toBe(false);
   });
 });
+
+describe('encoded stored values in the shapes common tools print', () => {
+  /** An 89-byte key, long enough that GNU base64, PEM and xxd -p all wrap it. */
+  const LONG = 'sk-skilled-test-89-byte-key-0123456789abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUVWX';
+  const known = new Map([['vault:long', LONG]]);
+  /** Cut a text into lines of a width and join them with a line ending, as an encoder wraps. */
+  const wrap = (text: string, width: number, eol: string) => (text.match(new RegExp(`.{1,${width}}`, 'g')) ?? []).join(eol) + eol;
+  const b64 = Buffer.from(LONG).toString('base64');
+  const hex = Buffer.from(LONG).toString('hex');
+
+  it.each([
+    ['base64 wrapped at 76 characters with LF', wrap(b64, 76, '\n'), '\n'],
+    ['base64 wrapped at 76 characters with CRLF', wrap(b64, 76, '\r\n'), '\r\n'],
+    ['base64 wrapped at 64 characters with LF', wrap(b64, 64, '\n'), '\n'],
+    ['base64 wrapped at 64 characters with CRLF', wrap(b64, 64, '\r\n'), '\r\n'],
+    ['xxd -p hex wrapped at 60 characters with LF', wrap(hex, 60, '\n'), '\n'],
+    ['xxd -p hex wrapped at 60 characters with CRLF', wrap(hex, 60, '\r\n'), '\r\n'],
+  ])('encoded: %s is caught', (_label, text, eol) => {
+    expect(Buffer.byteLength(LONG)).toBe(89);
+    expect(text.split(eol).length).toBeGreaterThan(2);
+    expect(findSecretLiteral(`output:${eol}${text}done${eol}`, known)).toEqual({ kind: 'key', name: 'vault:long' });
+  });
+
+  it.each([
+    ['user:<value>', 'user:'],
+    ['KEY=<value>', 'KEY='],
+  ])('encoded: base64 of %s is caught', (_label, prefix) => {
+    const encoded = Buffer.from(`${prefix}${LONG}`).toString('base64');
+    expect(findSecretLiteral(`Authorization: Basic ${encoded}`, known)).toEqual({ kind: 'key', name: 'vault:long' });
+    expect(findSecretLiteral(wrap(encoded, 76, '\n'), known)).toEqual({ kind: 'key', name: 'vault:long' });
+  });
+});
