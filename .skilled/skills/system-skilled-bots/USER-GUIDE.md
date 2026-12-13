@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.85.0
+version: 1.2.86.0
 ---
 
 # Skilled Bots User Guide
@@ -858,14 +858,14 @@ bots runs
 <time>	<identity>	<bot-id>	<run-id>	<exit-reason>	duration <n>m	cost -
 ```
 
-The seven fields are the dispatch instant, the repository, the bot, the run, the exit reason, the duration and the cost. A duration that was not measured prints `duration -` and a cost that was not measured prints `cost -`, never `0`. A measured cost prints `cost $<n>`. A record that names where its cost came from prints that source after it, such as `cost $0.0421 executor@subscription` or `cost - unreported`. A record written before costs were captured names none and prints `cost -` alone.
+The seven fields are the dispatch instant, the repository, the bot, the run, the exit reason, the duration and the cost. A duration that was not measured prints `duration -` and a cost that was not measured prints `cost -`, never `0`. A measured cost prints `cost $<n>`. The plain line never names where the cost came from. `bots runs --json` and `bots runs show --json` carry that as `costSource`.
 
-The run record keeps where its cost came from in `budget.measured.costSource`. Every figure is what the run's tokens cost at API list prices. It is a charge only when the source ends in `@metered`.
+The run record keeps where its cost came from in `budget.measured.costSource`, and the `--json` reads print it. Every figure is what the run's tokens cost at API list prices. It is a charge only when the source ends in `@metered`.
 
 - **`executor@<basis>`** is a dollar figure the executor printed: Claude Code's `total_cost_usd`, the summed step costs of OpenCode, or the `cost_usd` of the outcome record a Vibe run leaves.
 - **`tokens@<date>@<basis>`** is priced from the token counts a Codex or DeepSeek Harness JSON stream printed, or an OpenCode or Vibe run that printed a zero cost beside real tokens. The prices are list prices read on that date.
-- **The basis** says who pays. `subscription` is a Claude Code or Codex run with no API key in its environment, so the figure is an equivalent and not a charge. `metered` is a run that bills per token: Claude Code or Codex with `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `OPENAI_API_KEY` or `CODEX_API_KEY` set, or Vibe off macOS. `unknown` is every other case, where the provider decides.
-- **A null cost names why.** `unreported` is output with no usage figure, such as the plain text of Cursor, Devin, pi or a Codex run without its JSON stream, or a Claude Code zero beside real tokens. `unpriced:<model>` is token counts for a model the price table does not list. An executor that prints `0` beside real tokens has no price for its model, so that zero is never recorded as a free run. `parse-error` is a stream with a line inside it that did not read. A torn last line, which a killed run leaves, ends the stream instead.
+- **The basis** says who pays. `subscription` is a Claude Code or Codex run with no API key in its environment, so the figure is an equivalent and not a charge. `metered` is a run that bills per token: Claude Code with `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `ANTHROPIC_BEDROCK_BASE_URL` or `ANTHROPIC_VERTEX_PROJECT_ID` set, Codex with `OPENAI_API_KEY`, `CODEX_API_KEY`, `AZURE_OPENAI_API_KEY` or `OPENAI_BASE_URL` set, or Vibe off macOS. Only whether a variable is set and non-blank is read, never its value. `unknown` is every other case, where the provider decides.
+- **A null cost names why.** `unreported` is output with no usage figure, such as the plain text of Cursor, Devin, pi or a Codex run without its JSON stream, or a Claude Code zero beside real tokens. `unpriced:<model>` is token counts for a model the price table does not list. An executor that prints `0` beside real tokens, or with no token counts at all, has no price for its model, so that zero is never recorded as a free run; a zero is kept only beside token counts that are all zero. A summed stream, from OpenCode, Codex or DeepSeek Harness, longer than the 20 MB the runner reads back is `unreported` rather than a smaller sum. `parse-error` is a stream with a line inside it that did not read. A torn last line, which a killed run leaves, ends the stream instead.
 
 A run that never started a child keeps both fields null. No cost caps a run yet.
 

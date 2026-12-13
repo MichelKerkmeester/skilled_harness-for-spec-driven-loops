@@ -195,7 +195,9 @@ function claudeUsage(output: string): Usage {
   if (usd === 'bad') return { kind: 'parse-error' };
   if (usd === null) return { kind: 'none' };
   if (usd > 0) return { kind: 'usd', usd };
-  const usage = isObject(last.usage) ? amounts(last.usage, ['input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']) : [];
+  // A zero is a known cost only beside a usage record whose every count is zero; with no usage record it says nothing.
+  if (!isObject(last.usage)) return { kind: 'none' };
+  const usage = amounts(last.usage, ['input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']);
   if (usage === 'bad') return { kind: 'parse-error' };
   return usage.some((count) => count > 0) ? { kind: 'none' } : { kind: 'usd', usd: 0 };
 }
@@ -214,6 +216,7 @@ function opencodeUsage(output: string): Usage {
   let usd = 0;
   let steps = 0;
   let unpriced = false;
+  let unknown = false;
   const tokens: TokenUsage = { input: 0, cachedInput: 0, output: 0 };
   for (const event of events) {
     if (event.type !== 'step_finish' || !isObject(event.part)) continue;
@@ -221,7 +224,8 @@ function opencodeUsage(output: string): Usage {
     if (cost === 'bad') return { kind: 'parse-error' };
     const counted = event.part.tokens;
     let step: TokenUsage = { input: 0, cachedInput: 0, output: 0 };
-    if (counted !== undefined && counted !== null) {
+    const hasTokens = counted !== undefined && counted !== null;
+    if (hasTokens) {
       if (!isObject(counted)) return { kind: 'parse-error' };
       const main = amounts(counted, ['input', 'output', 'reasoning']);
       const cache = isObject(counted.cache) ? amounts(counted.cache, ['read', 'write']) : [0, 0];
@@ -231,6 +235,8 @@ function opencodeUsage(output: string): Usage {
       step = { input: input + write, cachedInput: read, output: out + reasoning };
     }
     if (cost === null && tokenTotal(step) === 0) continue;
+    // A zero with no token record cannot be told from an unpriced step, so the run's cost is not known.
+    if (cost === 0 && !hasTokens) unknown = true;
     steps += 1;
     tokens.input += step.input;
     tokens.cachedInput += step.cachedInput;
@@ -238,7 +244,7 @@ function opencodeUsage(output: string): Usage {
     if (cost === null || (cost === 0 && tokenTotal(step) > 0)) unpriced = true;
     else usd += cost;
   }
-  if (steps === 0) return { kind: 'none' };
+  if (steps === 0 || unknown) return { kind: 'none' };
   return unpriced ? { kind: 'tokens', tokens } : { kind: 'usd', usd };
 }
 
@@ -325,7 +331,8 @@ function vibeUsage(exportText: string): Usage {
     const named = isObject(record.config) && typeof record.config.active_model === 'string' ? record.config.active_model : null;
     return { kind: 'tokens', tokens, model: named };
   }
-  return usd === null ? { kind: 'none' } : { kind: 'usd', usd: 0 };
+  // A zero is a known cost only beside a usage record; with none it says nothing.
+  return usd === null || record.usage === undefined || record.usage === null ? { kind: 'none' } : { kind: 'usd', usd: 0 };
 }
 
 /**
@@ -398,11 +405,32 @@ export function costFor(kind: ExecutorKind, output: string, model: string | null
   }
 }
 
-/** The keys whose presence moves a kind off its subscription onto per-token billing. */
+/**
+ * The keys whose presence moves a kind off its subscription onto per-token
+ * billing: an API key, or a switch or endpoint for a cloud that bills the
+ * tokens itself (Bedrock, Vertex, Azure OpenAI or another OpenAI base URL).
+ * Only presence is read; a value is never read past a non-blank check.
+ */
 const METERED_KEYS: Partial<Record<ExecutorKind, readonly string[]>> = {
-  'cli-claude-code': ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'],
-  'cli-codex': ['OPENAI_API_KEY', 'CODEX_API_KEY'],
+  'cli-claude-code': [
+    'ANTHROPIC_API_KEY',
+    'ANTHROPIC_AUTH_TOKEN',
+    'CLAUDE_CODE_USE_BEDROCK',
+    'CLAUDE_CODE_USE_VERTEX',
+    'ANTHROPIC_BEDROCK_BASE_URL',
+    'ANTHROPIC_VERTEX_PROJECT_ID',
+  ],
+  'cli-codex': ['OPENAI_API_KEY', 'CODEX_API_KEY', 'AZURE_OPENAI_API_KEY', 'OPENAI_BASE_URL'],
 };
+
+/**
+ * The most of the stdout file the audited runner hands back, kept from its end.
+ * A kind whose cost is a sum over the whole stream cannot be summed from that
+ * tail, so a longer stream reads as unreported rather than as a smaller sum. A
+ * kind whose last event carries the run's total reads it from the tail.
+ */
+export const STDOUT_READ_BYTES = 20 * 1024 * 1024;
+const SUMMED_KINDS: ReadonlySet<ExecutorKind> = new Set(['cli-opencode', 'cli-codex', 'cli-deepseek-harness']);
 
 /**
  * Who pays for one kind's tokens. Claude Code and Codex sign in to a
@@ -427,7 +455,7 @@ export function billingBasis(kind: ExecutorKind, env: NodeJS.ProcessEnv, platfor
  * The cost of one finished run: its stdout for every kind but Vibe, whose
  * outcome record the dispatch copied into the receipt folder.
  *
- * @param input - The kind, the captured stdout, the model, the receipt folder and the environment.
+ * @param input - The kind, the captured stdout and its whole size, the model, the receipt folder and the environment.
  * @returns The run's cost and source.
  */
 export function readRunCost(input: {
@@ -437,7 +465,10 @@ export function readRunCost(input: {
   receiptDir: string | null;
   env: NodeJS.ProcessEnv;
   platform?: NodeJS.Platform;
+  /** The size of the whole stdout file; null when unknown. */
+  stdoutBytes?: number | null;
 }): RunCost {
+  if (SUMMED_KINDS.has(input.kind) && (input.stdoutBytes ?? 0) > STDOUT_READ_BYTES) return { costUsd: null, costSource: 'unreported' };
   let output = input.stdout;
   if (input.kind === 'cli-mistral-vibe') {
     if (input.receiptDir === null) return { costUsd: null, costSource: 'unreported' };

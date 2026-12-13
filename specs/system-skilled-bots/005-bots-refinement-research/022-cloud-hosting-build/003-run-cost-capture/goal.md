@@ -116,5 +116,5 @@ Cache reads are priced at the cached rate. Cache writes are priced as fresh inpu
 | Codex live output | The deep-loop codex builder prints text, not `--json`, so live codex runs read `unreported` until that builder changes. Open item for the parent, outside this child's files |
 | dispatch.ts | Carries the resolved model from the real lineage builder, and the Vibe record's file name |
 | Billing basis | Added to the source string rather than a new record field, so old records and the record validator stay unchanged |
-| `bots runs` display | Now prints the source after the cost. The review asked for it, against the spec's out-of-scope line on display changes. Records with no source print as before |
+| `bots runs` display | The plain text stays byte-identical to the base, per the re-check ruling and the old-verb output rule. The source is only in the `--json` reads |
 <!-- /ANCHOR:log -->

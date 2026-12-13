@@ -2151,7 +2151,7 @@ async function runSeeded(
         until,
         postRunCauses,
         cost: outcome.dispatched
-          ? readRunCost({ kind, stdout: outcome.stdout, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
+          ? readRunCost({ kind, stdout: outcome.stdout, stdoutBytes: statSync(stdoutLog, { throwIfNoEntry: false })?.size ?? null, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
           : null,
       }),
     );

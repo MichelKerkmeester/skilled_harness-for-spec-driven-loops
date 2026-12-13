@@ -63,7 +63,7 @@ A run record's `budget.measured.costUsd` and `costSource` are now filled from wh
 
 A dollar figure the executor reported reads `executor@<basis>`. A figure priced from tokens at the dated table reads `tokens@2026-12-12@<basis>`. The basis is `subscription`, `metered` or `unknown`. A null cost names why: `unreported`, `unpriced:<model>` or `parse-error`.
 
-An executor's zero printed beside real tokens is never a known cost. CLIs print 0 for a model they hold no price for, and a recorded 57-step OpenCode run did exactly that. Such a zero is priced from tokens when the table holds the model, and otherwise reads `unpriced:<model>`. A Claude Code zero of that kind reads `unreported`. A genuine 0 is kept only when no token was used.
+An executor's zero printed beside real tokens, or with no token record at all, is never a known cost. CLIs print 0 for a model they hold no price for, and a recorded 57-step OpenCode run did exactly that. Such a zero is priced from tokens when the table holds the model, and otherwise reads `unpriced:<model>`. A Claude Code zero of that kind reads `unreported`. A genuine 0 is kept only beside a token record whose counts are all zero. Claude Code and Codex read `metered` when an API key, a Bedrock or Vertex switch or endpoint, an Azure OpenAI key or an OpenAI base URL is set; only presence is checked. A summed stream (OpenCode, Codex, DeepSeek Harness) longer than the 20 MB the audited runner hands back reads `unreported`, never a smaller sum.
 
 Some stream rules:
 
@@ -78,7 +78,7 @@ The table lists eight GPT models at standard short-context rates. It names its s
 - **The model:** `lineageCommandBuilder` now forwards the model the fan-out builder resolved (`effectiveConfig.model`), so an unpinned bot is priced at its kind's default. The real-builder runner case shows this.
 - **The record:** the runner calls `readRunCost` for any run that started a child, reading Vibe's kept outcome record from the receipt folder.
 - **The basis:** read from the run's environment. Claude Code and Codex are `subscription` unless their API key variable is set. Vibe off macOS is `metered`.
-- **The display:** `bots runs` and `bots runs show` print the source after the cost, and `bots runs --json` carries `costSource`. A record with no source prints as before.
+- **The display:** the plain `bots runs` and `bots runs show` text is unchanged from the base. The re-check ruled that an old verb keeps its own output and that display changes are out of scope. `bots runs --json` and `bots runs show --json` carry `costSource`.
 
 ### Files Changed
 
@@ -87,12 +87,12 @@ The table lists eight GPT models at standard short-context rates. It names its s
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-cost.ts` | Created | Parsers, the zero guard, the dated price table, billing basis, `costFor` and `readRunCost` |
 | `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Modified | `BuiltCommand.effectiveConfig`; the lineage builder forwards the resolved model; `DispatchOutcome.model`; the Vibe record's file name from `run-cost.ts` |
 | `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Modified | `buildRecord` takes a cost and the terminal path reads it |
-| `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | Modified | `costSource` on the entry, the detail and the printed cost |
+| `.skilled/skills/system-skilled-bots/runtime/lib/run-history.ts` | Modified | `costSource` on the entry and the detail, read only by the JSON output |
 | `.skilled/skills/system-skilled-bots/runtime/tests/run-cost.vitest.ts` | Created | 21 cases |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/run-cost/` | Created | Usage-only streams, three trimmed from recorded runs (DeepSeek Harness, OpenCode with `cost: 0`, Vibe record) |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/vibe-stub.cjs` | Modified | `STUB:export-cost` writes a cost and usage into the record |
 | `.skilled/skills/system-skilled-bots/runtime/tests/runner.vitest.ts` | Modified | 5 cases: claude subscription figure in `bots runs`, unpinned codex priced through the real builder, Vibe from its kept record, unreported, old record |
-| `.skilled/skills/system-skilled-bots/runtime/tests/run-history.vitest.ts`, `tests/import-closure.vitest.ts` | Modified | The source in the line and the `runs --json` document |
+| `.skilled/skills/system-skilled-bots/runtime/tests/run-history.vitest.ts`, `tests/import-closure.vitest.ts` | Modified | The plain line and detail unchanged whatever the source; `costSource` in the `runs --json` document |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | Every source and basis, and that a figure is a charge only on `@metered` |
 <!-- /ANCHOR:what-built -->
 
@@ -142,6 +142,7 @@ Under the coordinator's later rule, the whole suite was not rerun after the fixe
 | `rg -c -i -e prompt -e content tests/fixtures/run-cost` | no output |
 | Ephemeral-label and bypass-flag greps over `git diff -U0 -- .skilled` | no output |
 | Whole suite after the review fixes | Not run, per the coordinator's rule; the coordinator runs it on the integration branch |
+| Re-check fixes | `run-cost`, `run-history`, `runner`, `dispatch`, `import-closure`, `cli-logic`, `cli-verb-aliases`: 195 passed, 0 failed, exit 0. Typecheck exit 0. `git diff d9d0b2f1724 -- lib/run-history.ts` adds only the `costSource` fields, so the plain text is unchanged |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -154,8 +155,9 @@ Under the coordinator's later rule, the whole suite was not rerun after the fixe
 3. **Vibe on its usual models reads `unpriced:<model>`.** The recorded runs print `cost_usd: 0.0` for `deepseek-flash`, and the table holds no price for the aliases Vibe allows. Spend on a Linux host needs a confirmed price or the gateway phase's measurement.
 4. **Prices drift and were not invoice-checked.** The table is dated, and each priced record names that date. A fast service tier or a long context bills more and reads `unpriced`.
 5. **The basis is read from the environment, not from the CLI.** A Claude Code or Codex login switched to an API key by a config file rather than a variable still reads `subscription`. Vibe on macOS reads `unknown`, because the keychain decides.
-6. **The runner sees at most the last 20 MB of stdout,** so a summed stream longer than that undercounts while still naming its source.
+6. **A summed stream over 20 MB loses its figure.** The runner sees only the last 20 MB, so such a run reads `unreported`. Parsing the whole stdout file would keep the figure.
 7. **The deep-loop salvage reader** sums the same Claude and OpenCode fields with looser rules. The `run-cost.ts` header names that twin. The salvage reader is outside this child's files, so its header does not name this one yet.
+8. **Follow-up: `cost $0` for a tiny figure.** `bots runs` prints `cost $0` for a known cost under $0.00005, because it rounds to four places. Fixing it changes how `bots runs` prints cost, which the spec puts out of scope, so it stays open.
 
 ### Seams for the merge
 

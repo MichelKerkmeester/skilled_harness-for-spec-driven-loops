@@ -339,7 +339,12 @@ describe('run cost on the record', () => {
     expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: 0.0421, costSource: 'executor@subscription' });
     const runs = runCli(world, ['runs']);
     expect(runs.status).toBe(0);
-    expect(runs.stdout).toContain('cost $0.0421 executor@subscription');
+    // The plain line keeps its old form; the payer rides only in the JSON read.
+    expect(runs.stdout).toContain('\tcost $0.0421\n');
+    const json = JSON.parse(runCli(world, ['runs', '--json']).stdout) as { runs: Array<{ costUsd: number | null; costSource: string | null }> };
+    expect(json.runs[0]).toMatchObject({ costUsd: 0.0421, costSource: 'executor@subscription' });
+    const shown = JSON.parse(runCli(world, ['runs', 'show', outcome.runId as string, '--json']).stdout) as { run: { costSource: string | null } };
+    expect(shown.run.costSource).toBe('executor@subscription');
   });
 
   it('prices an unpinned codex run at the default model the real builder resolved', async () => {
@@ -367,7 +372,7 @@ describe('run cost on the record', () => {
     const world = botWorld();
     const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('All tidy.\n') }));
     expect(record(world, outcome).budget.measured).toMatchObject({ costUsd: null, costSource: 'unreported' });
-    expect(runCli(world, ['runs']).stdout).toContain('cost - unreported');
+    expect(runCli(world, ['runs']).stdout.trim().endsWith('\tcost -')).toBe(true);
   });
 
   it('still reads a record written before costs were captured, and prints cost - for it', () => {

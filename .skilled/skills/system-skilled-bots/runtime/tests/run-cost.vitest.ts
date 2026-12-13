@@ -18,7 +18,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { billingBasis, costFor, PRICE_TABLE, readRunCost, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
+import { billingBasis, costFor, PRICE_TABLE, readRunCost, STDOUT_READ_BYTES, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
@@ -129,11 +129,36 @@ describe('a cost that is not known', () => {
   });
 });
 
+describe('a zero with no usage record', () => {
+  it('is unreported, never a known zero, for each kind that prints one', () => {
+    expect(costFor('cli-opencode', '{"type":"step_finish","part":{"type":"step-finish","cost":0}}\n', null)).toEqual({ costUsd: null, costSource: 'unreported' });
+    expect(costFor('cli-claude-code', '{"type":"result","total_cost_usd":0}\n', null)).toEqual({ costUsd: null, costSource: 'unreported' });
+    expect(costFor('cli-mistral-vibe', '{"cost_usd":0}', null)).toEqual({ costUsd: null, costSource: 'unreported' });
+    expect(costFor('cli-mistral-vibe', '{"cost_usd":0,"usage":{"input_tokens":0,"output_tokens":0}}', null).costUsd).toBe(0);
+  });
+});
+
+describe('a stream longer than the runner reads', () => {
+  it('is unreported for a summed kind rather than a smaller sum, and read from its tail for a total', () => {
+    const over = STDOUT_READ_BYTES + 1;
+    const steps = fixture('opencode-steps.jsonl');
+    expect(readRunCost({ kind: 'cli-opencode', stdout: steps, stdoutBytes: over, model: null, receiptDir: null, env: {} })).toEqual({ costUsd: null, costSource: 'unreported' });
+    expect(readRunCost({ kind: 'cli-opencode', stdout: steps, stdoutBytes: steps.length, model: null, receiptDir: null, env: {} }).costUsd).toBe(0.0156);
+    expect(readRunCost({ kind: 'cli-claude-code', stdout: fixture('claude-stream.jsonl'), stdoutBytes: over, model: null, receiptDir: null, env: {} }).costUsd).toBe(0.0421);
+  });
+});
+
 describe('billing basis and the vibe record', () => {
   it('reads a subscription unless the kind finds its API key', () => {
     expect(billingBasis('cli-claude-code', {})).toBe('subscription');
     expect(billingBasis('cli-claude-code', { ANTHROPIC_API_KEY: 'x' })).toBe('metered');
     expect(billingBasis('cli-codex', { OPENAI_API_KEY: 'x' })).toBe('metered');
+    expect(billingBasis('cli-claude-code', { ANTHROPIC_API_KEY: '  ' })).toBe('subscription');
+    for (const key of ['CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_USE_VERTEX', 'ANTHROPIC_BEDROCK_BASE_URL', 'ANTHROPIC_VERTEX_PROJECT_ID']) {
+      expect(billingBasis('cli-claude-code', { [key]: '1' })).toBe('metered');
+    }
+    expect(billingBasis('cli-codex', { AZURE_OPENAI_API_KEY: 'x' })).toBe('metered');
+    expect(billingBasis('cli-codex', { OPENAI_BASE_URL: 'x' })).toBe('metered');
     expect(billingBasis('cli-mistral-vibe', {}, 'linux')).toBe('metered');
     expect(billingBasis('cli-mistral-vibe', {}, 'darwin')).toBe('unknown');
     expect(billingBasis('cli-opencode', {})).toBe('unknown');
