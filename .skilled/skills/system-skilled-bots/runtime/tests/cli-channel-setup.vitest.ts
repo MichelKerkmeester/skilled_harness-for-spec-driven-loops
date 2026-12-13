@@ -693,6 +693,14 @@ describe('web push setup and link', () => {
     const links = readLinks(world.stateRoot, world.identity);
     expect(links.ok && links.value.codes.webpush?.actor).toBe(operator);
     expect(links.ok && links.value.codes.webpush?.code).toBe(printed?.[1]);
+    // A rerun with no usable origin is refused before it mints, so the link printed above stays the pending one.
+    expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'webpush-origin', value: 'http://push.example.com', store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    const refusedLink = await channelRun(world, ['channel', 'link', 'webpush']);
+    expect(refusedLink.code).toBe(4);
+    expect(refusedLink.stdout).toBe('');
+    expect(refusedLink.stderr).toBe('bots: webpush-origin-invalid: set the page origin with bots secret set webpush-origin, then link again\n');
+    const kept = readLinks(world.stateRoot, world.identity);
+    expect(kept.ok && kept.value.codes.webpush?.code).toBe(printed?.[1]);
     expect((await channelRun(world, ['channel', 'link', 'ntfy'])).code).toBe(4);
     // A send names a group while a link names a device, so the test send is still refused, with the reason.
     const sent = await channelRun(world, ['channel', 'send', 'webpush', 'phone', 'hello']);

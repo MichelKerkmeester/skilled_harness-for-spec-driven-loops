@@ -1,8 +1,9 @@
 // The page: it shows the choices of the prompt its link names and posts an
 // answer with that choice's single-use token, or it subscribes this device
 // with the link the host printed. The link code rides in the fragment, which
-// a browser never sends, and the page clears it from the address bar once it
-// is read.
+// a browser never sends in a request line or a Referer, and the page clears
+// it from the address bar once it is read; it leaves the page only in the
+// subscribe body.
 'use strict';
 
 const status = (text) => { document.getElementById('status').textContent = text; };

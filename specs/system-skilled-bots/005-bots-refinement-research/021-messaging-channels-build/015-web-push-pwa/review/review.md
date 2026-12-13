@@ -74,4 +74,49 @@ The merge's `answer.ts` diff (`27f1b103a2d..68ba52ca962`) changes comments and o
 - Probes ran with a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME`, a throwaway bots world and two throwaway self-signed certificates in the scratchpad; all removed afterwards. No network was reached: the pinned send was redirected to a local TLS server inside the probe.
 - Comment hygiene: added `.ts` and `.js` lines since `60a3ba3df0b` carry no spec paths, finding ids, REQ, AC, ADR or phase numbers.
 
-COUNTS p0=0 p1=1
+## Re-check 2
+
+Scope: fix commit `82234d7a141` and the second integration merge `29c3a67a2c4` (HEAD). Read the fix diff in full (`channel-webpush.ts`, `channel-link.ts`, `channel-setup.ts`, `bots.cjs`, `app.js`, `index.html`, the test changes) and the files the merge touched on both sides.
+
+### Status
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F10 | Fixed | `startLink` mints `randomBytes(16)` base64url (22 characters) for web push only and keeps six digits for the chat channels (`channel-link.ts:457-463`); `readLinks` keeps a pending code only in its own channel's shape (`:356-361`). `subscribe` refuses any code that is not 22 base64url characters with 400 `webpush-code-invalid` before the links file is read, compares the code first in constant time, and meets the wrong-code budget (120 a minute) only on a mismatch (`channel-webpush.ts` subscribe). Probe: the minted code is 22 characters, a Telegram code stays six digits, `123456` answers 400, 130 wrong 22-character codes answer 403 x120 then 429 x10, and the operator's correct code then answers 200 with the clock unchanged; the code is spent, `lockouts` stays empty, and neither log line holds the code. The test `links a correct code at once after the limit trips` asserts the same, and the commit reports it fails with the throttle moved back in front of the comparison. |
+| F11 | Fixed | The store lock is now held only for the token check (with the in-flight mark) and, after a recorded answer, for the burn; `answerFromChat` runs outside it, so a slow answer cannot make a prompt push wait past the 2 s lock deadline. See F13 on the in-flight set. |
+
+### The iPhone paste deviation
+
+Accepted. A home-screen web app launches at the manifest `start_url` with its own storage, separate from Safari's, so a code read from the fragment in a Safari tab cannot reach the home-screen app that has to make the push subscription; pasting the link into the page is the working path. Checked in `app.js`: `codeFrom` keeps only what follows `#link=` (or the pasted text as is when there is no marker); the code is sent only as the `code` field of the `/api/subscribe` JSON body (the only `post` that carries it; `/api/key` and the service worker registration do not), and CSP `connect-src 'self'` limits that call to the page's own origin; there is no `console` call and `status()` shows only the server's reply or error text, never the code; the field is `type="password"` with autocomplete and spellcheck off. A link opened in a browser tab has its fragment read into memory and removed from the address bar with `history.replaceState(null, '', location.pathname)`, and its field is hidden.
+
+### Where the code can and cannot land
+
+- Server and tunnel logs: the fragment is never sent in a request line, and the code travels only in a POST body; the page's own log lines name the device id, never the code (probe).
+- Referer: browsers strip the fragment from Referer by specification, and every response carries `referrer-policy: no-referrer` plus the meta tag; the page loads only its own resources. Confirmed by reading, not by a browser run.
+- Browser history: `replaceState` clears the address bar and the session history entry. Whether a browser's global history database keeps the first visit's full URL is browser-specific and UNKNOWN here (no browser was run). Bounded either way: the code is single-use, deleted on its first match, and dead after five minutes. See F14.
+- Host output: the link verb and setup print the link to the operator's terminal only; neither writes setup output to a file (checked `channel-setup.ts`, `setup-steps.ts`, `first-run-setup.ts`, `bots.cjs`).
+
+### Merge check (`29c3a67a2c4`)
+
+Nineteen files changed on both sides since the merge base; the coordinator's 17 are among them. Checked the resolution of each concern named:
+
+- Order: `CHANNEL_NAMES` ends `'ntfy', 'discord', 'webpush'`; the capability matrix, the descriptors (webpush stays tier d), `CHANNEL_ACKNOWLEDGES` in `delivery.ts`, `LISTEN_TRANSPORTS` in `bots.cjs` and the setup branches in `channel-setup.ts` all carry Discord, then web push.
+- Conformance: `channel-conformance.vitest.ts:105-107` expects 40 cases, 25 undeclared and 15 declared, and passes.
+- First run: the first-run tests that answer every channel now give seven replies, one per configurable channel other than terminal (telegram, slack, signal, whatsapp, ntfy, discord, webpush), and pass.
+- Section numbers: `skilled-bot-execution/references/messaging-channels.md` runs 1 to 11 with no gap or repeat (9 Discord, 10 Web push, 11 When something fails); its in-page references (sections 1, 2, 3) still point at the right headings. Service ports keep 8080, 8787, 8788 (SMS) and 8789 (web push).
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| F12 | P2 | `.skilled/bin/bots.cjs:2079-2091`, `runtime/lib/channel-setup.ts:780-789` | Both the link verb and setup call `startLink` first and read the origin second. With no usable origin the command refuses, but a fresh web push code is already stored, replacing any earlier pending one. | A link printed a minute earlier stops working after a refused rerun; the stored code is never shown, so it is not a leak. | Read the origin before `startLink` in both places. |
+| F13 | P2 | `runtime/lib/channel-webpush.ts` (`answering` set in `takeAnswer`) | `takeAnswer` runs synchronously from the check to the burn, so in one process no second request can run while a token is in flight, and the set can never be seen holding a token. No test exercises it. Single answering is in fact guaranteed by the listen lease (one process takes answers) and by `answerItem`'s per-item lock and its `item-answered-differently` refusal. | The claim "a second post of the same token during an answer gets 409" is true but untested, and the set would mislead a later change that makes the answer path async into trusting it without a test. | Either drop the set and state the synchronous guarantee in the comment, or keep it and add a test that drives the answer path through an injected slow `answer` seam. |
+| F14 | P2 | `skilled-bot-execution/references/messaging-channels.md` section 10, Devices row | The row says the code "never lands in a request line or a log". Accurate for the host, but a pasted link passes through the phone's clipboard, and a browser's global history may keep the first visit's URL. | Small, because the code is single-use and lasts five minutes, but the sentence overstates it. | Add: "It is single-use and lasts five minutes, so a copy left in the clipboard or browser history is dead once used." |
+
+### Re-check 2 verification
+
+- Tests at HEAD `29c3a67a2c4`, in `runtime/` with a throwaway `SKILLED_BOTS_STATE_ROOT`: `answer`, `channel-approval`, `channel-conformance`, `channel-discord`, `channel-link`, `channel-ntfy`, `channel-queue`, `channel-setup`, `channel-transports`, `channel-webpush`, `channel`, `cli-channel-setup`, `cli-channel`, `cli-setup`, `first-run-setup`: `Test Files 15 passed (15)`, `Tests 624 passed (624)`, exit 0. `npm run typecheck`: exit 0.
+- Probe: a tsx script against a throwaway `SKILLED_BOTS_STATE_ROOT`, `HOME` and bots world, all removed afterwards; no network.
+- Comment hygiene: added `.ts`, `.js`, `.cjs` and `.html` lines in `68ba52ca962..29c3a67a2c4` carry no spec paths, finding ids, REQ, AC, ADR or phase numbers.
+
+COUNTS p0=0 p1=0

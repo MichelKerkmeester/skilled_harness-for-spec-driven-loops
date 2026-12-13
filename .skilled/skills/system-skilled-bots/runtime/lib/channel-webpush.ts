@@ -26,7 +26,11 @@
 // per-item lock. A device subscribes only with a link code minted on the
 // host, which records the roster actor its answers are made as. The code is
 // 128 random bits carried in the fragment of the link the host prints, so it
-// is never typed, never guessed and never reaches a request line. A matching
+// is never typed and cannot be guessed. A browser sends no fragment, so the
+// code is in no request line and no Referer, and the tunnel and the page
+// server see it only in the subscribe body. A pasted link does sit in the
+// clipboard, and a browser may keep the link in its history, so the code
+// works once and lapses after five minutes. A matching
 // code always links. A wrong code writes nothing: it counts against one
 // in-memory budget for the whole page that bounds load only, so callers on
 // the internet cannot grow the shared links file, spend the operator's
@@ -385,8 +389,8 @@ export function webpushOrigin(raw: string): { ok: true; value: string } | { ok: 
 
 /**
  * The link the host prints for one web push link code. The code rides in the
- * fragment, which a browser never sends to the page server, so it stays out
- * of request lines and access logs.
+ * fragment, which a browser never sends in a request line or a Referer, so
+ * it reaches the page server only in the subscribe body.
  */
 export function webpushLinkUrl(origin: string, code: string): string {
   return `${origin}/#link=${code}`;
@@ -800,18 +804,17 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     };
   };
 
-  // Tokens whose answer is being recorded right now, so a second post of one token cannot reach the answer path while the first is still in it.
-  const answering = new Set<string>();
-
   /**
    * Take one answer: check the HMAC, then, holding the store lock only for
-   * the check, refuse a used, expired or in-flight token and find the
-   * device's linked actor. The press goes to the chat answer path outside the
-   * store lock, so a slow answer never holds up a prompt push, and the token
-   * is marked in flight meanwhile, so two posts of one token can never both
-   * reach that path. The token burns, under the lock again, only when the
-   * path recorded the answer, so a refusal or a failure leaves every token as
-   * it was.
+   * the check, refuse a used or expired token and find the device's linked
+   * actor. The press goes to the chat answer path outside the store lock, so
+   * a slow answer never holds up a prompt push. Two posts of one token cannot
+   * both record an answer: the answer path runs to its end without yielding
+   * and only the single listen process serves the page, so a second post is
+   * checked after the first burned its token, and the per-item lock inside
+   * the answer path settles the item once even across processes. The token
+   * burns, under the lock again, only when the path recorded the answer, so a
+   * refusal or a failure leaves every token as it was.
    */
   const takeAnswer = (body: Record<string, unknown>): Reply => {
     const { itemId, choice, token } = body;
@@ -834,12 +837,11 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
       const found = Object.values(store.refs).find((record) => record.tokens[nonce] !== undefined);
       if (found === undefined) return { ok: false, reply: { status: 410, body: { error: 'webpush-token-expired' } } };
       if (found.itemId !== itemId || found.tokens[nonce] !== choice) return { ok: false, reply: { status: 403, body: { error: 'webpush-token-forged' } } };
-      if (found.used.includes(nonce) || answering.has(nonce)) return { ok: false, reply: { status: 409, body: { error: 'webpush-token-replayed' } } };
+      if (found.used.includes(nonce)) return { ok: false, reply: { status: 409, body: { error: 'webpush-token-replayed' } } };
       if (Date.parse(found.expiresAt) <= now().getTime()) return { ok: false, reply: { status: 410, body: { error: 'webpush-token-expired' } } };
       const links = readLinks(options.stateRoot, options.identity);
       const link = links.ok ? links.value.links[linkKey('webpush', found.deviceId)] : undefined;
       if (link === undefined) return { ok: false, reply: { status: 403, body: { error: 'channel-unlinked' } } };
-      answering.add(nonce);
       return { ok: true, conversation: found.conversation, actor: link.actor };
     });
 
@@ -848,53 +850,49 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
       reply = checked.reply;
     } else {
       const { conversation, actor } = checked;
-      try {
-        const outcome = answerFromChat({
-          stateRoot: options.stateRoot,
-          identity: options.identity,
-          channel: 'webpush',
-          conversation: { id: conversation, isGroup: false },
-          actor,
-          actionId: actionIdFor(itemId, choice),
-          text: '',
-          delivered: () => true,
-          answer: ({ itemId: answeredId, text }) => {
-            const result = answerItem({
-              checkoutRoot: options.checkoutRoot,
-              skilledTree: options.skilledTree,
-              itemId: answeredId,
-              text,
-              env: options.env,
-              resolveEnv: options.resolveEnv,
-              actor,
-              surface: 'channel:webpush',
-              now: now(),
-            });
-            return result.ok
-              ? { ok: true, value: { status: result.value.status, itemId: result.value.itemId } }
-              : { ok: false, reason: result.reason, ...(result.detail !== undefined ? { detail: result.detail } : {}) };
-          },
-          now: now(),
-        });
-        if (!outcome.ok) {
-          reply = { status: 500, body: { error: outcome.reason } };
-        } else if (outcome.value.kind !== 'reply') {
-          reply = { status: 400, body: { error: 'webpush-answer-malformed' } };
-        } else {
-          // Only a recorded answer, new or the same one again, spends the token that carried it.
-          if (outcome.value.reason === null && outcome.value.text !== null) {
-            withStateLock(storeLock(options.stateRoot, options.identity), () => {
-              const store = readRefs(options.stateRoot, options.identity);
-              const entry = Object.entries(store.refs).find(([, record]) => record.tokens[nonce] !== undefined);
-              if (entry === undefined || entry[1].used.includes(nonce)) return;
-              const [ref, found] = entry;
-              writeStateFile(refsFile(options.stateRoot, options.identity), { schemaVersion: 1, refs: { ...store.refs, [ref]: { ...found, used: [...found.used, nonce] } } });
-            });
-          }
-          reply = { status: 200, body: { reply: outcome.value.text, reason: outcome.value.reason } };
+      const outcome = answerFromChat({
+        stateRoot: options.stateRoot,
+        identity: options.identity,
+        channel: 'webpush',
+        conversation: { id: conversation, isGroup: false },
+        actor,
+        actionId: actionIdFor(itemId, choice),
+        text: '',
+        delivered: () => true,
+        answer: ({ itemId: answeredId, text }) => {
+          const result = answerItem({
+            checkoutRoot: options.checkoutRoot,
+            skilledTree: options.skilledTree,
+            itemId: answeredId,
+            text,
+            env: options.env,
+            resolveEnv: options.resolveEnv,
+            actor,
+            surface: 'channel:webpush',
+            now: now(),
+          });
+          return result.ok
+            ? { ok: true, value: { status: result.value.status, itemId: result.value.itemId } }
+            : { ok: false, reason: result.reason, ...(result.detail !== undefined ? { detail: result.detail } : {}) };
+        },
+        now: now(),
+      });
+      if (!outcome.ok) {
+        reply = { status: 500, body: { error: outcome.reason } };
+      } else if (outcome.value.kind !== 'reply') {
+        reply = { status: 400, body: { error: 'webpush-answer-malformed' } };
+      } else {
+        // Only a recorded answer, new or the same one again, spends the token that carried it.
+        if (outcome.value.reason === null && outcome.value.text !== null) {
+          withStateLock(storeLock(options.stateRoot, options.identity), () => {
+            const store = readRefs(options.stateRoot, options.identity);
+            const entry = Object.entries(store.refs).find(([, record]) => record.tokens[nonce] !== undefined);
+            if (entry === undefined || entry[1].used.includes(nonce)) return;
+            const [ref, found] = entry;
+            writeStateFile(refsFile(options.stateRoot, options.identity), { schemaVersion: 1, refs: { ...store.refs, [ref]: { ...found, used: [...found.used, nonce] } } });
+          });
         }
-      } finally {
-        answering.delete(nonce);
+        reply = { status: 200, body: { reply: outcome.value.text, reason: outcome.value.reason } };
       }
     }
     if (reply.status !== 200) log(`bots: webpush answer refused: ${String(reply.body.error)}`);

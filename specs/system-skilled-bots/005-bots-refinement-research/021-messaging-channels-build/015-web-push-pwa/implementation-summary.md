@@ -165,7 +165,7 @@ The targeted baseline ran on the clean base before the first change to an existi
 3. **A plain run notice says only the bot's name.** A chat notice's first line is `Skilled bot <id>`, and only a prompt gets the decision suffix, so a completed run's push reads `Skilled bot <id>`. Delivery could queue an outcome line for this channel later.
 4. **A retried prompt pushes again to devices that already got it.** Each push issues fresh references. The first answer burns them all.
 5. **Untested refusals.** A damaged store file (`webpush-store-invalid`) and an invalid stored key on send are refused by name but have no case of their own.
-6. **The iPhone link is pasted.** A page opened from the home screen starts at its own address, so it cannot see the fragment of a link opened in the browser. On an iPhone the operator pastes the printed link into the page's link field. It is still never typed and never sent in a URL.
+6. **The iPhone link is pasted.** A page opened from the home screen starts at its own address, so it cannot see the fragment of a link opened in the browser. On an iPhone the operator pastes the printed link into the page's link field. It is still never typed and never sent in a URL, but a pasted link stays in the clipboard and the browser may keep the link in its history, so the code's single use and five-minute life are what bound that exposure.
 7. **No case drives a slow answer against a prompt push.** The answer call runs synchronously in the listen process, so a test cannot hold it open; the change is covered by the replay and roster cases still passing with the lock released around the call.
 
 ### Review fixes
@@ -185,7 +185,13 @@ The review found four P1 and five P2 findings. Each is fixed below, apart from F
 The re-check found one more P1 and one P2, both fixed.
 
 - **F10, linking denied by wrong codes.** For web push the host mints 128 random bits (22 base64url characters) instead of six digits and prints them as `https://<origin>/#link=<code>`, from both `bots channel link webpush` and setup. The page reads the code from the fragment, clears it from the address bar and never sends it in a URL; on an iPhone home screen the link is pasted into the page. Subscribe compares the code first, in constant time, so a match always links. The in-memory budget is raised to 120 wrong codes a minute, bounds load only and applies only to codes that do not match. A code of any other shape, a six-digit one included, is refused `webpush-code-invalid` before the links file is read, and the links reader keeps only that shape for web push. Tests: a correct code links straight after the limit trips with the clock unmoved, and a six-digit code is refused 400. With the throttle moved back in front of the comparison, the first test fails.
-- **F11, the store lock across the answer.** The store lock is now held only to check a token and to burn it. The answer call runs outside it, and an in-memory in-flight set refuses a second post of the same token while the first is being recorded (409), so two posts still cannot both reach the answer path. The listen process is the only one that takes answers, so the set covers every caller.
+- **F11, the store lock across the answer.** The store lock is now held only to check a token and to burn it. The answer call runs outside it. Two posts of one token still cannot both record an answer, because the answer path runs to its end without yielding in the single listen process, so the second post is checked after the first burned its token, and the per-item lock settles the item once.
+
+The second re-check found three P2 findings, all fixed.
+
+- **F12, a refused rerun replacing a printed link.** The link verb and setup now read the stored origin before they mint a code, so a rerun refused for a missing or invalid origin leaves the link printed earlier pending. Test: after a printed link, an `http` origin makes the rerun exit 4 with `webpush-origin-invalid`, print nothing, and keep the first code. With a mint moved back ahead of the check, the test fails.
+- **F13, dead in-flight set.** The set could never trigger, because the answer path does not yield, so it is removed and the comment on `takeAnswer` says what prevents a double answer.
+- **F14, exposure wording.** The docs and comments now say the code is in no request line, Referer or access log and reaches the tunnel and the page server only in the subscribe body, while a pasted link stays in the clipboard and possibly the browser's history, which the single use and five-minute life bound.
 
 ### Seams for the merge
 

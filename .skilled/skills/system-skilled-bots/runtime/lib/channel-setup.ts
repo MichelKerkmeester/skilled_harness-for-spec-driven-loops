@@ -769,6 +769,10 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
         : { state: 'missing', detail: null };
     },
     apply: async () => {
+      // A web push code is useless without the origin its link names, so the origin is read before a code is
+      // minted, and a refused run leaves any link printed earlier still pending.
+      const origin = options.channel === 'webpush' ? readWebPushOrigin(options.stateRoot, options.identity, base, options.secretOptions) : null;
+      if (origin !== null && !origin.ok) return { state: 'failed', detail: origin.reason };
       const started = startLink({
         stateRoot: options.stateRoot,
         identity: options.identity,
@@ -780,10 +784,8 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (!started.ok) return { state: 'failed', detail: started.reason };
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
-      if (options.channel === 'webpush') {
+      if (origin !== null && origin.ok) {
         // The page takes its code only from this link, so the code is never typed and a six-digit one never exists.
-        const origin = readWebPushOrigin(options.stateRoot, options.identity, base, options.secretOptions);
-        if (!origin.ok) return { state: 'failed', detail: origin.reason };
         options.io.out('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
         options.io.out(`bots: ${webpushLinkUrl(origin.value, started.value.code)}`);
       } else {

@@ -2081,18 +2081,24 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       io.stderr.write(`${describeRefusal(actor)}\n`);
       return 2;
     }
-    result = link.startLink({ stateRoot, identity, channel: first, actor: actor.value, secret: parsed.options.secret ?? null });
-    if (result.ok && first === 'webpush') {
-      // The page takes a web push code only from the link it rides in, so the host prints the link and never a code to type.
+    // The page takes a web push code only from the link it rides in, so the origin is checked before a code
+    // is minted: a refused run then leaves any link printed earlier still pending.
+    let webpushOrigin = null;
+    let webpush = null;
+    if (first === 'webpush') {
       const config = channel.readChannelConfig(stateRoot, identity);
-      const secretName = config.ok ? config.value.channels.webpush?.secret ?? 'webpush' : 'webpush';
-      const webpush = await runtimeModule('channel-webpush');
+      const secretName = parsed.options.secret?.trim() || (config.ok ? config.value.channels.webpush?.secret : undefined) || 'webpush';
+      webpush = await runtimeModule('channel-webpush');
       const origin = webpush.readWebPushOrigin(stateRoot, identity, secretName);
       if (!origin.ok) {
         io.stderr.write(`bots: ${origin.reason}: set the page origin with bots secret set ${secretName}${webpush.WEBPUSH_ORIGIN_SUFFIX}, then link again\n`);
         return refused;
       }
-      io.stdout.write(`bots: webpush link, valid for 5 minutes: ${webpush.webpushLinkUrl(origin.value, result.value.code)}\n`);
+      webpushOrigin = origin.value;
+    }
+    result = link.startLink({ stateRoot, identity, channel: first, actor: actor.value, secret: parsed.options.secret ?? null });
+    if (result.ok && webpushOrigin !== null) {
+      io.stdout.write(`bots: webpush link, valid for 5 minutes: ${webpush.webpushLinkUrl(webpushOrigin, result.value.code)}\n`);
     } else if (result.ok) io.stdout.write(`${channel.REPLIES.M09({ channel: first, code: result.value.code })}\n`);
   } else if (sub === 'unlink') {
     result = link.unlinkChannel(stateRoot, identity, first);
