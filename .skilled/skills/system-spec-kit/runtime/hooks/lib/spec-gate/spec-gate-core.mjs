@@ -927,27 +927,43 @@ export function sanitizePromptForClassify(text) {
   return prompt;
 }
 
-// Claude hands a background agent's or command's completion to the prompt
-// hooks as a user turn wrapped in <task-notification>. That text is a report
-// written by an agent, not the operator's words, so a path or a menu letter
-// quoted in it must never open, answer, bind or skip the gate. Claude writes
-// each tag on a line of its own, so a block counts only where its tag opens a
-// line and ends only at a closing tag that stands alone on its line: the
-// operator can name the tag in prose, and a report can quote the closing tag
-// mid-sentence. An unclosed block runs to the end of the text.
-const AGENT_REPORT_BLOCK_REGEX = /(^|\n)<task-notification>[\s\S]*?(?:\n<\/task-notification>[ \t]*(?=\n|$)|$)/g;
+/**
+ * Build the block pattern for the report wrapper names a runtime hands in.
+ * The name of a report wrapper belongs to the runtime that sends it, so the
+ * core knows none of its own and strips exactly what it is told. Each block
+ * keeps the same line-anchored rules: it starts where its opening tag opens
+ * a line and ends only at a closing tag that stands alone on its line, and
+ * an unclosed block runs to the end of the text. An operator can name a tag
+ * in prose, and a report can quote a closing tag mid-sentence.
+ *
+ * @param {string[]} reportWrappers
+ * @returns {RegExp}
+ */
+function reportBlockPattern(reportWrappers) {
+  const blocks = reportWrappers.map((name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return `<${escaped}>[\\s\\S]*?(?:\\n</${escaped}>[ \\t]*(?=\\n|$)|$)`;
+  });
+  return new RegExp(`(^|\\n)(?:${blocks.join('|')})`, 'g');
+}
 
 /**
- * Remove agent-report blocks from a prompt, leaving only what the operator
- * typed. A prompt without such a block comes back unchanged.
+ * Remove the report blocks a runtime names from a prompt, leaving only what
+ * the operator typed. A prompt without one of those blocks comes back
+ * unchanged, and so does a prompt when no wrapper names are passed.
  *
  * @param {unknown} text
+ * @param {string[]} [reportWrappers]
  * @returns {string}
  */
-export function operatorTextOf(text) {
+export function operatorTextOf(text, reportWrappers = []) {
   const prompt = typeof text === 'string' ? text : '';
-  if (!prompt.includes('<task-notification>')) return prompt;
-  return prompt.replace(AGENT_REPORT_BLOCK_REGEX, '$1').trim();
+  const names = (Array.isArray(reportWrappers) ? reportWrappers : [])
+    .filter((name) => typeof name === 'string' && name.trim())
+    .map((name) => name.trim());
+  if (names.length === 0) return prompt;
+  if (!names.some((name) => prompt.includes(`<${name}>`))) return prompt;
+  return prompt.replace(reportBlockPattern(names), '$1').trim();
 }
 
 /**
@@ -2218,7 +2234,7 @@ function existingMutationTargetPath(filePath, projectDir) {
  * writes gate state and never surfaces the question, because it has no user
  * turn to answer Gate 3 (see isChildSession).
  *
- * @param {{ prompt?: string, sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv, classificationOptions?: { executionMode?: string, boundSpecFolder?: object|null, commandContract?: object|null } }} request
+ * @param {{ prompt?: string, reportWrappers?: string[], sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv, classificationOptions?: { executionMode?: string, boundSpecFolder?: object|null, commandContract?: object|null } }} request
  * @returns {{ status: 'open'|'satisfied'|'skipped'|'closed', question: string|null }}
  */
 export function classifyIntent(request) {
@@ -2243,7 +2259,7 @@ export function classifyIntent(request) {
     if (isChildSession(environment)) return { status: 'closed', question: null };
 
     const { projectDir, classificationOptions } = safeRequest;
-    const prompt = operatorTextOf(safeRequest.prompt);
+    const prompt = operatorTextOf(safeRequest.prompt, safeRequest.reportWrappers);
     sessionID = safeRequest.sessionID;
     const dir = projectDir || process.cwd();
     ({ stateDir } = resolveGuardPaths(dir));
@@ -2642,13 +2658,13 @@ export function evaluateMutation(request) {
  * observer. The adapter writes its envelope first and calls `observe()` after,
  * so delivery is recorded only once the runtime has the text.
  *
- * @param {{prompt: string, sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeLabel: string}} request
+ * @param {{prompt: string, reportWrappers?: string[], sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeLabel: string}} request
  * @returns {{question: string|null, observe: () => void}}
  */
 export function runClassifyGate(request = {}) {
   const env = request.env ?? process.env;
-  const { prompt, sessionID, projectDir, runtimeLabel } = request;
-  const result = classifyIntent({ prompt, sessionID, projectDir, env });
+  const { prompt, sessionID, projectDir, runtimeLabel, reportWrappers } = request;
+  const result = classifyIntent({ prompt, sessionID, projectDir, env, reportWrappers });
   if (!result || !result.question) return { question: null, observe: () => {} };
   const { stateDir } = resolveGuardPaths(projectDir);
   const lifecycleEpoch = currentGate3LifecycleEpoch(sessionID);

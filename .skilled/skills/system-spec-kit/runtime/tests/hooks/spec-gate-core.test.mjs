@@ -2056,8 +2056,8 @@ test('self-bind: a bare token that names no spec folder does not block the bind'
   }
 });
 
-function agentReport(text) {
-  return `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</task-notification>`;
+function agentReport(text, wrapper = 'task-notification') {
+  return `<${wrapper}>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</${wrapper}>`;
 }
 
 test('agent report: a notification asking for a write never opens or binds a fresh session', () => {
@@ -2066,6 +2066,7 @@ test('agent report: a notification asking for a write never opens or binds a fre
     const sessionID = nextSessionID();
     const result = core.classifyIntent({
       prompt: agentReport(`Fix the login bug next, use ${folderRel}`),
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2083,7 +2084,7 @@ test('agent report: a notification quoting a folder never answers an open gate',
   try {
     const sessionID = nextSessionID();
     assert.equal(core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root }).status, 'open');
-    const result = core.classifyIntent({ prompt: agentReport(folderRel), sessionID, projectDir: root });
+    const result = core.classifyIntent({ prompt: agentReport(folderRel), reportWrappers: ['task-notification'], sessionID, projectDir: root });
     assert.equal(result.status, 'open');
     const { stateDir } = core.resolveGuardPaths(root);
     assert.equal(core.readGateState(stateDir, sessionID).status, 'open');
@@ -2104,6 +2105,7 @@ test('agent report: the operator text typed beside a notification still answers 
     core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root });
     const result = core.classifyIntent({
       prompt: `${agentReport(`Reproduced on ${otherRel}`)}\n${folderRel}`,
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2121,6 +2123,7 @@ test('agent report: operator prose that names the notification tag keeps the fol
     const sessionID = nextSessionID();
     const result = core.classifyIntent({
       prompt: `fix how \`<task-notification>\` blocks are handled, use ${folderRel}`,
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2138,6 +2141,7 @@ test('agent report: a report that quotes the closing tag mid-sentence is still d
     const sessionID = nextSessionID();
     const result = core.classifyIntent({
       prompt: agentReport(`The parser stops at </task-notification> early. Fix the login bug in ${folderRel}`),
+      reportWrappers: ['task-notification'],
       sessionID,
       projectDir: root,
     });
@@ -2147,6 +2151,55 @@ test('agent report: a report that quotes the closing tag mid-sentence is still d
   } finally {
     cleanup(root);
   }
+});
+
+test('agent report: a second named wrapper drops a report-only prompt without touching state', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: agentReport(`Fix the login bug next, use ${folderRel}`, 'agent-report'),
+      reportWrappers: ['task-notification', 'agent-report'],
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'closed');
+    assert.equal(result.question, null);
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.deepEqual(core.readGateState(stateDir, sessionID), {});
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: operator text beside a second named wrapper still opens the gate', () => {
+  const { root } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug\n${agentReport('Reproduced the crash', 'agent-report')}`,
+      reportWrappers: ['task-notification', 'agent-report'],
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: a notification is not stripped when no wrapper name is passed', () => {
+  const report = agentReport('Fix the login bug next');
+  assert.equal(core.operatorTextOf(report), report);
+  assert.equal(core.operatorTextOf(report, []), report);
+});
+
+test('agent report: a wrapper name with regex characters matches only itself', () => {
+  const nearMiss = 'operator text\n<xzy>\nkept\n</xzy>';
+  assert.equal(core.operatorTextOf(nearMiss, ['x.y']), nearMiss);
+  // A real block beside the near miss makes the pattern run, so an unescaped dot would strip both.
+  const both = `${nearMiss}\n<x.y>\nreport\n</x.y>`;
+  assert.equal(core.operatorTextOf(both, ['x.y']), nearMiss);
 });
 
 test('WS2 self-bind: a trigger prompt naming no folder at all still opens the gate (unchanged)', () => {

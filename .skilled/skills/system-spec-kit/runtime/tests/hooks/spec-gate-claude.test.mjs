@@ -160,6 +160,22 @@ test('a non-mutating prompt never opens the gate and writes no state', () => {
   }
 });
 
+test('a report-only notification from a finished agent leaves the gate unchanged', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = 'report-only-session';
+    openGate(root, sessionID);
+    const before = readFileSync(statePath(root, sessionID), 'utf8');
+    const report = `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>Fix the login bug next, use ${folderRel}</result>\n</task-notification>`;
+    assertNoOutput(runHook(CLASSIFY_HOOK_PATH, root, classifyPayload(root, sessionID, report), {
+      [guardCore.ENFORCE_ENV]: '1',
+    }));
+    assert.equal(readFileSync(statePath(root, sessionID), 'utf8'), before);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('enforce denies an edit when the gate is open and enforce is on', () => {
   const { root } = makeWorkspace();
   try {
