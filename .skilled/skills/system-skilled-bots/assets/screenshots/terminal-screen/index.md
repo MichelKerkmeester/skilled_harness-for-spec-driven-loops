@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.6.2.0
+version: 1.6.3.0
 ---
 
 # Terminal screen captures
@@ -34,6 +34,8 @@ font: JetBrainsMono Nerd Font 15, line height 1.33, the fallbacks Menlo, Apple S
 window: skipped
 
 A later headless run retook shots 27, 118, 119, 120 and 121 and added shot 122, all with `capture.sh --no-window` on 2026-12-13 from the release build of `7582690e1c7` (shots 119 and 122 from that build plus the folded-ask fix committed after it), for the screen without tabs: one status bar with `Tab bots` in place of the page's own hint line, a page title of the bot, its state word and when that state began with `Alt+N next waiting` at its right, the schedule line under it, and a page that holds only the shown bot's own turns. Shot 122 shows `digest`'s page while the fixture CLI answers every transcript read with `hello`'s conversation: the page refuses the other bot's turns and says why, rather than drawing them. Shots 118 and 119 start from the scenario `inbox=fresh-expiry`, which moves the fixture's expiry past the real clock so the card can arm and send. Every other picture still shows the tabbed screen until the full retake.
+
+A third headless run retook shots 27, 115, 118, 119, 120, 121 and 122 and added shots 123, 124 and 125, all with `capture.sh --no-window` on 2026-12-13 from the release build of `06e9ac92acc` (bots-ui 0.1.0 contract 2, sha256 c69b216e5db70df270863b690dbd5d328d8ac1e769c1dd1515951da5445f6987). Every page now ends its schedule line on `e edit · p pause`, which open the bot's `BOT.md` in the editor and the pause confirm line. Shot 115 lists the two waiting questions ahead of the panel filters whose words also open with `answer`. Shot 123 opens the settings sheet from the menu, the flags the screen started with and the flag that changes each. Shot 124 narrows the bots panel to `is:needs`, named on the panel title with the count it hides, and the bar offers `Esc clear filter`. Shot 125 types `ask @zz x` into the menu, and the menu keeps the line and says in red that no bot is named `@zz`, so nothing was sent. The fixture checkout is not a git repository, so no shot draws the header's branch.
 
 This set retakes every frame for the one-screen layout: the grouped bots panel down the left, with its Needs you, Failed and folded Done groups, beside the shown surface or the bot page, and a header line in place of the tab strip. The bot page draws its schedule line under the title and a waiting question as a card in its timeline. Every picture is a headless capture with `--no-window`; none is a photograph of a real window. All 129 pictures kept from the last set, 113 desktop and 16 phone, changed, the two new ones are 118 and 119, and shot 21, the tab strip, is gone with its picture because the screen no longer draws a tab strip. The set is dark only: the light theme is removed, so the light shots 92 and 104 stay out of the shot list. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark is a plain white `●`, which every face of the renderer holds, so it draws in the cell's own ink as a terminal draws it.
 
@@ -179,6 +181,9 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 120 | stacked-list | - | - | `wait Message archive ; key Escape ; wait Enter to type` | 80x24 | settled | desktop/120-stacked-list.png | - |
 | 121 | stacked-page | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday?` | 80x24 | settled | desktop/121-stacked-page.png | - |
 | 122 | bot-page-digest | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Enter ; wait digest  Needs you` | 140x40 | settled | desktop/122-bot-page-digest.png | - |
+| 123 | settings-sheet | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key / ; wait Commands ; type s ; wait /s ; type e ; wait /se ; type t ; wait /set ; key Enter ; wait Settings` | 140x40 | settled | desktop/123-settings-sheet.png | - |
+| 124 | panel-filter-needs | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key / ; wait Commands ; type i ; wait /i ; type s ; wait /is ; type : ; wait /is: ; type n ; wait /is:n ; key Enter ; wait is:needs` | 140x40 | settled | desktop/124-panel-filter-needs.png | - |
+| 125 | ask-refusal | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key / ; wait Commands ; type a ; wait /a ; type s ; wait /as ; type k ; wait /ask ; key Space ; type @ ; wait /ask @ ; type z ; wait /ask @z ; type z ; wait /ask @zz ; key Space ; type x ; wait /ask @zz x ; key Enter ; wait no bot named` | 140x40 | settled | desktop/125-ask-refusal.png | - |
 
 Phone shots were taken in the same run from the same binary. They sit at 46x36 in portrait and 92x12 in landscape.
 
