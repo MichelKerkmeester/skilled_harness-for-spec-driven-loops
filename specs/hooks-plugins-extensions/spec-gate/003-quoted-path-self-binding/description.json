@@ -14,17 +14,18 @@
     "alone",
     "exists"
   ],
-  "lastUpdated": "2026-12-13T07:57:02.494Z",
+  "lastUpdated": "2026-12-13T08:29:10.829Z",
   "specId": "003",
   "folderSlug": "quoted-path-self-binding",
   "parentChain": [
     "hooks-plugins-extensions",
     "spec-gate"
   ],
-  "memorySequence": 3,
+  "memorySequence": 4,
   "memoryNameHistory": [
     "12-12-26_22-15__it-recommended.md",
     "12-12-26_22-28__it-recommended.md",
-    "13-12-26_08-56__the-operator-answer-that-chose-this-fix-fix-it.md"
+    "13-12-26_08-56__the-operator-answer-that-chose-this-fix-fix-it.md",
+    "13-12-26_09-29__the-same-turn-self-bind-now-counts-distinct.md"
   ]
 }

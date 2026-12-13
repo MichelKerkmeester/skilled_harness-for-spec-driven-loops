@@ -1938,6 +1938,43 @@ test('self-bind: a prompt naming two existing spec folders opens the gate instea
   }
 });
 
+test('self-bind: a prompt naming two existing folders by bare name opens the gate instead of binding the first', () => {
+  const { root } = makeWorkspace();
+  const otherRel = '.opencode/specs/998-other-folder';
+  mkdirSync(join(root, otherRel), { recursive: true });
+  writeFileSync(join(root, otherRel, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+  writeFileSync(join(root, otherRel, 'description.json'), '{}\n');
+  writeFileSync(join(root, otherRel, 'graph-metadata.json'), '{}\n');
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: 'fix the login bug the way 999-test-folder fixed it in 998-other-folder',
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a folder and a file inside it name one folder, so the turn binds', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug in ${folderRel}, the steps are in ${folderRel}/spec.md`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
 function agentReport(text) {
   return `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</task-notification>`;
 }

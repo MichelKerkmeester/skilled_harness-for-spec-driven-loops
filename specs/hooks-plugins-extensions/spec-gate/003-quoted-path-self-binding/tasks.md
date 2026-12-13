@@ -45,8 +45,10 @@ contextType: "implementation"
 <!-- FILL: Write one implementation task per file change. Add a `Verify:` line with the command and its expected output. GOOD: T002 Add the `--keep <n>` branch. Verify: `--keep 3` leaves 3 archives. WEAK: T002 Implement the feature. -->
 
 - [x] T004 Add the two self-bind tests (`spec-gate-core.test.mjs`). Verify: on the old code both print `✖` with `actual: 'satisfied'`. [EVIDENCE: both failed before the fix]
-- [x] T005 Guard the self-binding branch (`spec-gate-core.mjs`). Verify: `rg -n 'quotedPaths.size <= 1' <file>` prints one line. [EVIDENCE: git diff]
+- [x] T005 Guard the self-binding branch (`spec-gate-core.mjs`). Verify: `rg -n 'quotedPaths.size <= 1' <file>` prints one line. T011 later replaced that count. [EVIDENCE: git diff]
 - [x] T006 Describe the rule (`hooks/lib/spec-gate/README.md`). Verify: `validate_document.py` prints `VALID` with 0 issues. [EVIDENCE: VALID, 0 issues]
+- [x] T010 Add the bare-name and folder-plus-file tests for the round 1 review finding (`spec-gate-core.test.mjs`). Verify: on the code that counted only spec paths, the bare-name test prints `actual: 'satisfied'` and the folder-plus-file test prints `actual: 'open'`. [EVIDENCE: both failed with the committed core swapped back in]
+- [x] T011 Count distinct folder references through `countFolderReferences()` (`spec-gate-core.mjs`, README). Verify: `rg -n 'countFolderReferences' <file>` prints the definition and the call. [EVIDENCE: git diff]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -58,6 +60,7 @@ contextType: "implementation"
 - [x] T007 Run the core suite (`spec-gate-core.test.mjs`). Verify: 156 tests, 153 pass, 0 fail, 3 skipped, exit 0. [EVIDENCE: worktree run, exit 0]
 - [x] T008 Replay the real notification against the fixed core (`spec-gate-core.mjs`). Verify: a fresh session prints `open`, and `fix the login bug, use specs/track/001-bound` prints `satisfied`. [EVIDENCE: temp-repo replay, this session]
 - [ ] T009 Rerun the core suite on main after the merge (`spec-gate-core.test.mjs`). Verify: the same counts, exit 0.
+- [x] T012 Rerun the core suite after the review fixes (`spec-gate-core.test.mjs`). Verify: 162 tests, 159 pass, 0 fail, 3 skipped. [EVIDENCE: worktree run, exit 0]
 <!-- /ANCHOR:phase-3 -->
 
 ---

@@ -1518,6 +1518,34 @@ export function extractSpecFolderCandidate(promptText) {
   return null;
 }
 
+const BARE_FOLDER_TOKEN_GLOBAL_REGEX = new RegExp(BARE_FOLDER_TOKEN_REGEX.source, 'gi');
+// Spec folder names carry no dot, so a last segment with one is a file inside
+// the folder the rest of the path names.
+const FILE_SEGMENT_REGEX = /\/[^/]*\.[^/]*$/;
+
+/**
+ * Count the distinct spec folders a prompt names. A folder path, the same
+ * path under `.opencode/`, with a trailing slash or with a file inside it all
+ * name one folder. A bare `NNN-name` token counts as another folder unless it
+ * is the last segment of a quoted path.
+ *
+ * @param {string} promptText
+ * @returns {number}
+ */
+function countFolderReferences(promptText) {
+  const text = typeof promptText === 'string' ? promptText : '';
+  const paths = new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || []).map((match) => match
+    .replace(TRAILING_PUNCTUATION_REGEX, '')
+    .replace(/^\.opencode\//, '')
+    .replace(/\/+$/, '')
+    .replace(FILE_SEGMENT_REGEX, '')));
+  const lastSegments = new Set([...paths].map((path) => path.slice(path.lastIndexOf('/') + 1).toLowerCase()));
+  const bareTokens = new Set((text.replace(SPEC_PATH_GLOBAL_REGEX, ' ').match(BARE_FOLDER_TOKEN_GLOBAL_REGEX) || [])
+    .map((token) => token.toLowerCase())
+    .filter((token) => !lastSegments.has(token)));
+  return paths.size + bareTokens.size;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 6. LOCAL MIRRORS OF GATE-3-CLASSIFIER'S POST-TRIO CHECKS
 // ───────────────────────────────────────────────────────────────────
@@ -2246,9 +2274,7 @@ export function classifyIntent(request) {
       // notification can quote paths that say nothing about where this work
       // lives, and a new folder is chosen by answering the question.
       const candidatePath = extractSpecFolderCandidate(prompt);
-      const quotedPaths = new Set((String(prompt).match(SPEC_PATH_GLOBAL_REGEX) || [])
-        .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')));
-      if (candidatePath && quotedPaths.size <= 1) {
+      if (candidatePath && countFolderReferences(prompt) <= 1) {
         const accepted = acceptPriorAnswerBinding(candidatePath, dir);
         if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) {
           const answeredAtMs = Date.now();

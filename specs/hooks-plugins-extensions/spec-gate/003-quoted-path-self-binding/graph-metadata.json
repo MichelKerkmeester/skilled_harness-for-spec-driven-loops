@@ -194,7 +194,7 @@
     ],
     "causal_summary": "When a turn opens the gate, `classifyIntent()` binds the session on that same turn to the first spec path the prompt contains, and the binding check accepts a well-formed path to a folder that does not exist yet as a planned packet",
     "created_at": "2026-12-12T21:03:40Z",
-    "last_save_at": "2026-12-13T07:57:02.494Z",
+    "last_save_at": "2026-12-13T08:29:10.829Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,14 +204,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:09d18f51e597fe29d7c4e89119ecfb34d5d1574bf925b4657ce3d1866aabc78a",
+    "source_fingerprint": "sha256:28719500cb1ae054f80ec86557fd53d4314b2ab473b0b81dece5c242ae268175",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5a92c7967c1b095bade6b198f2a14da47ece6f372c0b2de27391af257ad7c156",
+      "spec.md": "05f8087969a27d92f787e5da5a159ab594203784410940591b7f09ebcaebf148",
       "plan.md": "b112a1bdb16c8adc9bf08aff4ff900953c39c4e0698f0ecf1a98f5f908f45e96",
-      "tasks.md": "9cc55693c3c5212ac04385a99d538624977a0c018fa9910823fd20d368c69ec4",
+      "tasks.md": "4a9f15e859f786da0135b39a0b53f0bfe10454c6330da714bcb97b705ec016c4",
       "decision-record.md": "1ede5e6ad30e9f0d8cbe4a5222cfb9788e23b102532279eccc9009a9976f60b9",
-      "implementation-summary.md": "9b8d36de0c72458202aaab1fc7de234cb92595c66e2627223be5c0fda1df6660"
+      "implementation-summary.md": "83b05985404d4aaefb0449dbd09d04383f114a6b0f3556f12e442f1ffb18493b"
     },
     "last_active_at": null
   }
