@@ -143,4 +143,44 @@ I judge it the right trade. Before this fix, a wrong guess cost nothing, so gues
   - `git status --short` was clean before this edit. I did not run the whole suite.
 - **Static only.** N6 and N7 are from reading the code. I created no path or symlink toward the real database and ran no race probe.
 
+## Third check
+
+This check covers the catch-up performance fix, commit `d841f367e6a`, which sits on `14e1815945d`. I read the code diff in full, along with `resolveLink` and `readLinks` in `lib/channel-link.ts`.
+
+### What I verified
+
+- **The fast path drops nothing the full path would take.**
+  - The snapshot (`lib/channel-imessage.ts:670-676`) is read at `:915`, right after each page's `statement.all`. Every row on a page therefore already existed before its snapshot was read. A code minted later cannot be typed into a row that was already on the page, so a correct code row always meets `codeWaiting: true`.
+  - A link made while a page is being taken refreshes the snapshot at `:813`, so the rest of that page sees it.
+  - An unlink or an expiry after the snapshot can only send a row down the full path, which reads the current state again (`resolveLink`, `spendPendingCode`).
+  - The drop test at `:780` uses the same `trim()` and `^[0-9]{6}$` as `spendPendingCode`, so the two agree on what counts as a code.
+- **Handle normalisation is unchanged.** `resolveLink` matches the exact key `imessage:<chatId>`, and the snapshot matches the exact `chatId`. So differences in case, a `+` country code, or `tel:` and `mailto:` forms behave exactly as before the commit: they match only if `handle.id` is the same string the link was made from. Pairing stores that same `handle.id`, so that string is what later rows carry.
+- **The cursor is unchanged.** `last = rowId` (`:945`) still runs once per row, for every row, kept or dropped. Pages still start after `last`, and the cursor is still written in `finally`.
+- **The style query** (`STYLES_SQL`, `:187`) reads every join for message ids between the page's first and last row. Nothing in the query depends on the order of rows within a page.
+  - A row with no chat join is not in `inGroup`, so it is not a group: the same as before, when the subquery returned null.
+  - A row in several chats counts as a group if any of them has style 43. Before the commit it took the style of an arbitrary first join.
+  - Message ids inside the range that are not on the page (other services, gaps) only add entries that nobody looks up.
+- **The stricter group rule** can drop a linked one-to-one answer only if Messages joins that row to a style-43 chat. A single message joined to a group chat as well as a direct chat is not something Messages normally writes. If it ever did, the effect fails closed: no answer, no reply. It never answers from a group. A row joined to two direct chats (style 45 twice) is still taken.
+- **Probe I ran.** I wrote a temporary test, `tests/zz-review-probe-imessage.vitest.ts`, which used only a fixture database in the temp folder and a recording sender. I deleted it after the run, and `git status` was clean. It passed 3 of 3:
+  - A handle that links mid-page has its next row in the same poll taken: M10 plus the start refusal.
+  - After 499 strangers' rows, linked rows at positions 500 and 501, either side of the page boundary, are both taken, and a second poll returns `rows: 0` with no new replies.
+  - Rows with no join and with two direct chats are taken, and a row in a direct chat plus a group chat is dropped.
+  - Reasoning from the code (not run): without the refresh at `:813`, the first case would drop the run line and move the cursor past it.
+
+### New findings
+
+| id | severity | file:line | what is wrong | why it matters | suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| T1 | P2 | `tests/channel-imessage.vitest.ts` | No suite test covers the three cases the performance fix depends on: a link made mid-page (which needs the refresh at `:813`), a linked row past a page boundary, and a row joined to several chats. My probe showed all three hold today, but nothing in the suite would catch a regression. Without the refresh, a newly linked handle's next row in the same page is dropped and the cursor moves past it, so that message is lost for good. | That data loss would go unnoticed until a live run. | Add the three probe cases to `channel-imessage.vitest.ts`. The first should assert two replies to the newly linked handle within one poll. |
+| T2 | P2 | `lib/channel-imessage.ts:673` | The snapshot builds its set from each record's `chatId` and `channel`, but `resolveLink` looks a record up by its key, `imessage:<chatId>`, and checks only `senderId`. `readLinks` does not check that a key matches its record (`lib/channel-link.ts:338-351`). | It only matters for a hand-edited or damaged `links.json`. Then the fast path could drop a row the full path would have accepted. No writer produces such a file. | Build the set from the keys: every key starting with `imessage:`, with that prefix removed. Then the two checks cannot disagree. |
+
+### Third check verification
+
+- **Injection check, read before any run.** The commit changes the test file only in the fixture builder (a `roomName` flag) and one skip case. Every transport is still built through `transportFor` with a fixture in the temp folder and a recorder. The conformance and link files construct nothing new.
+- **Tests I ran,** under a throwaway `SKILLED_BOTS_STATE_ROOT` that I deleted afterwards:
+  - `vitest run --no-coverage tests/channel-imessage.vitest.ts tests/channel-conformance.vitest.ts tests/channel-link.vitest.ts`: 3 files, 124 passed, exit 0.
+  - `tests/channel-imessage.vitest.ts` alone: 29 passed, exit 0, in 4.0 s in total, with the catch-up case among them.
+  - `npm run typecheck`: exit 0.
+  - I did not run the whole suite.
+
 COUNTS p0=0 p1=0
