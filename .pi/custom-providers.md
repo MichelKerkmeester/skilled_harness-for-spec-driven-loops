@@ -87,6 +87,16 @@ The stored credential wins over the config value, and it is the more fragile of 
 
 Until a key is present the provider reports as unattached at stream time. It does not break pi startup, `/login` or the other models.
 
+### On A Linux Host
+
+A Linux host has no Keychain, so the `!security` command fails there and the provider reports no key. On such a host, such as the always-on VM a bots install runs on, use the `${VAR}` form on that host only:
+
+- In the host's checkout, set the block's `apiKey` to `"${LLMGATEWAY_API_KEY}"`. Keep that edit local to the host and never commit it, because the laptop keeps the Keychain form
+- Set `LLMGATEWAY_API_KEY` in the environment the bots jobs start with, such as a 0600 file under `~/.config/environment.d/`, which the systemd user manager hands to every user unit
+- A bots `cli-pi` run passes the variable through to pi, because the dispatch allowlist admits the `LLMGATEWAY_` prefix for that kind
+
+DevPass bills per token, so this key moves pi runs onto metered credits the same way it does on the laptop. `pi auth check` still proves nothing here (section 4): the bots setup walk proves the key with one real prompt instead.
+
 ### The Placeholder Syntax Is pi's, Not Opencode's
 
 pi resolves config values with `$ENV_VAR`, `${ENV_VAR}`, `!command`, `$$` and `$!`, documented under "config value syntax" in pi's own `docs/custom-provider.md`. It has **no** `{env:VAR}` form; that is opencode's syntax, and opencode's provider blocks are where it is easy to copy from.

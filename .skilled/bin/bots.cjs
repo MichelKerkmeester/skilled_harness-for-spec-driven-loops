@@ -67,7 +67,7 @@ const USAGE = [
   '  drain [--scheduled]',
   '                 claim every queued request once, run it, and route the outcome;',
   '                 --scheduled backs off after a setup fault (the drain job uses it)',
-  '  schedule install <id> [--full-access] [--port <n>] [--team <id>]',
+  '  schedule install <id> [--full-access] [--metered] [--port <n>] [--team <id>]',
   '                 install a cron bot\'s schedule, held disabled until bots enable;',
   '                 the id drain installs this repository\'s queue-drain job',
   '                 the id listen:<channel> a kept-alive listener for that channel',
@@ -77,6 +77,11 @@ const USAGE = [
   '                 --team names the ClickUp team intake:clickup polls on a bot\'s poll start, kept on reinstall',
   '                 --full-access lets a definition\'s danger-full-access sandbox run',
   '                 and needs a tty',
+  '                 --metered lets the job start with ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN,',
+  '                 AZURE_OPENAI_API_KEY, CODEX_API_KEY, MISTRAL_API_KEY or OPENAI_API_KEY in its',
+  '                 environment, which bills an API budget; without it such an install is refused',
+  '                 metered-key-in-unit, and one whose scheduler environment cannot be read',
+  '                 is refused scheduler-env-unreadable',
   '  schedule uninstall <id>',
   '                 remove a schedule and sweep this repository\'s orphaned ones',
   '  schedule preview <id>',
@@ -147,7 +152,7 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp or terminal',
+  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -276,7 +281,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The themes the terminal screen's --theme takes, mirroring ThemeName::parse in the crate.
 const UI_THEMES = ['system', 'dark', 'mono'];
@@ -367,7 +372,7 @@ const VERB_SPECS = {
   secret: { ids: 0, options: ['store'] },
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
-  schedule: { ids: 2, options: ['full-access', 'port', 'team'] },
+  schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: [] },
@@ -803,6 +808,7 @@ function parseArgs(argv) {
     if (!ids[1]) return { error: `schedule ${ids[0]} needs a bot id, or drain` };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
     if (ids[0] === 'preview' && options['full-access'] === true) return { error: 'schedule preview takes no --full-access' };
+    if (ids[0] !== 'install' && options.metered === true) return { error: `schedule ${ids[0]} takes no --metered` };
     if (options.port !== undefined && (ids[0] !== 'install' || !ids[1].startsWith('intake:'))) return { error: 'intake-port-invalid: --port is taken only by schedule install intake:<provider>' };
     if (options.port !== undefined && (!/^[1-9]\d{3,4}$/.test(options.port) || Number(options.port) < INTAKE_PORT_MIN || Number(options.port) > 65535)) return { error: 'intake-port-invalid: --port takes a whole number from 1024 to 65535' };
     if (options.team !== undefined && (ids[0] !== 'install' || ids[1] !== 'intake:clickup')) return { error: 'intake-poll-team-invalid: --team is taken only by schedule install intake:clickup' };
@@ -1887,6 +1893,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   slack: Object.freeze({ module: 'channel-slack', create: 'createSlackTransport' }),
   signal: Object.freeze({ module: 'channel-signal', create: 'createSignalTransport', private: true }),
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
+  ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -1999,6 +2006,11 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
   }
   if (sub === 'send') {
     const [name, conversation, text] = parsed.args.slice(1);
+    // A send-only channel can hold no link, so the unlinked refusal below would name a command that is refused too.
+    if (channel.CAPABILITY_MATRIX[name]?.receiveText !== true) {
+      io.stderr.write(`bots: channel-send-only: ${name} takes no link, so bots channel send cannot reach it; a bot's delivery target does\n`);
+      return refused;
+    }
     const links = link.readLinks(stateRoot, identity);
     if (!links.ok) {
       io.stderr.write(`${describeRefusal(links)}\n`);
@@ -2046,6 +2058,11 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     return listenVerb(rt, { stateRoot, identity, checkoutRoot, resolveEnv, name: first, channel, queue, approval }, io);
   }
   if (sub === 'link') {
+    // A send-only channel never carries a code back, so a link on it would wait forever.
+    if (channel.CAPABILITY_MATRIX[first]?.receiveText !== true) {
+      io.stderr.write(`bots: channel-send-only: ${first} takes no link, because nothing comes back on it\n`);
+      return refused;
+    }
     const actor = rt.actor.resolveActor({
       as: parsed.options.as === undefined ? null : parsed.options.as.trim(),
       env: io.env,
@@ -2737,7 +2754,7 @@ async function runChannelVerb(argv, transports, io = {}) {
  * process with fake seams.
  *
  * @param {string[]} argv - The arguments after the script name, the setup verb first
- * @param {Object} [io] - Optional env, streams, tty and reader, plus the host, jobs, jobsFor, runInteractive, checker, channel and bootstrap seams a test fakes
+ * @param {Object} [io] - Optional env, streams, tty and reader, plus the host, jobs, jobsFor, runInteractive, checker, channel, scheduler-environment and bootstrap seams a test fakes
  * @returns {Promise<number>} The exit code
  */
 async function runSetupVerb(argv, io = {}) {
@@ -2823,6 +2840,8 @@ async function runSetupVerb(argv, io = {}) {
       checker: io.checker ?? rt.installer.defaultSeams().checker,
     };
     if (io.channels !== undefined) options.channels = io.channels;
+    // A test hands the scheduler environment in, so the probe never reads the host scheduler's.
+    if (io.schedulerEnv !== undefined) options.schedulerEnv = io.schedulerEnv;
 
     // A check reads only local state, so it asks nothing, starts nothing and needs no tty.
     if (mode === 'check') {
@@ -3208,6 +3227,7 @@ function scheduleVerb(rt, parsed, checkoutRoot, skilledTree) {
   const result = rt.installer.installSchedule({
     ...input,
     fullAccess: parsed.options['full-access'] === true,
+    metered: parsed.options.metered === true,
     ...(parsed.options.port === undefined ? {} : { port: Number(parsed.options.port) }),
     ...(parsed.options.team === undefined ? {} : { team: parsed.options.team }),
   });
@@ -4527,4 +4547,4 @@ if (require.main === module) {
 // 14. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { parseArgs, channelLists, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };
+module.exports = { parseArgs, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };

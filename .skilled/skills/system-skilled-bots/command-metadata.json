@@ -103,7 +103,7 @@
     "command": "/bots:schedule",
     "ownerMode": "skilled-bot-scheduling",
     "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
-    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--port <n>] [--team <id>] [:auto|:confirm]",
+    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "a launchd agent under ~/Library/LaunchAgents and control state under the user-level state root",
     "ask_first": [
