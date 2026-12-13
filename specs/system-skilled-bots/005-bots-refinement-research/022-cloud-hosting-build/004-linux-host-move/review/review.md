@@ -44,3 +44,55 @@ Verdict: the six acceptance criteria hold and the harness that carries them is s
 - Anything live: no VM, no systemd, no loginctl and no real host was touched. Every read in every case is a fake, and the CLI refused a write verb from this session child, which is why F-01 rests on a code read of `bots.cjs:3651-3654` rather than on a run.
 
 COUNTS p0=0 p1=1
+
+## Re-check of the fix
+
+Re-checked `78ced791e15` against the one open P1 and the P2s its message and `implementation-summary.md` claim. I read `git show` for the commit and every changed file in full, ran the touched test files plus the typecheck, and ran the post-fix test files against a `git archive` of `78ced791e15^` so each new case had to fail on the pre-fix code before I counted it. Verdict: F-01 is fixed on both paths it named. F-03, F-04, F-05 and F-06 are fixed. F-02 and F-07 are partly fixed. No regression. Two new minors are recorded, both outside the set the commit set out to close.
+
+### Finding status
+
+| ID | Was | Now | Evidence |
+|----|-----|-----|----------|
+| F-01 | P1 | Fixed | `bots.cjs:3654-3668` resolves through `rt.installer.resolveIntakePort` and prints `port.value`. `installer.ts:985-1000` owns the order (typed, own record, intake record for `tunnel:intake` only, default), the 1024 to 65535 check and the `RESERVED_INTAKE_PORTS` refusal, and `installer.ts:1351-1354` calls the same helper from `installSchedule`, so the two paths share one answer. On the pre-fix tree the new cases fail exactly as the finding described: `tests/installer.vitest.ts:2209` printed `47800` while the `intake:github` record held 48123, and `tests/installer.vitest.ts:2223` exited 0 after printing `8787` as the forwarding address. Both pass now. |
+| F-02 | P2 | Partly fixed | The two lines the finding named are fixed. `setup-steps.ts:805` passes `command = null` for `host:state-root`, so the row adds no plan line, and `setup-steps.ts:836-838` keeps `host:unit-env` to the `systemctl --user unset-environment` command with the `environment.d` advice in the detail. The same defect survives on three other fail paths through the default at `setup-steps.ts:688`: `:818` (`run this check on a Linux host with /proc mounted`), `:824` (`bind port N to 127.0.0.1, or stop the process that holds it ...`) and `:830` (`turn linger on, then check ...`). `planFirstRun` (`first-run-setup.ts:1409-1421`) collects every pending row's commands and `bots.cjs:3292-3296` prints each of them as a command under `bots setup` without a tty, so `host:loopback`, the row most likely to fail on a real host, still hands prose to the copy surface. |
+| F-03 | P2 | Fixed | `setup-steps.ts:783-790` holds the name to `USER_NAME_PATTERN`, quotes it, and falls back to `"$USER"`. Four cases assert the quoted form (`tests/host-check.vitest.ts:92-93`, `:144`, `:149`, `:240`). The `"$USER"` fallback has no case of its own. |
+| F-04 | P2 | Fixed | `tests/host-check.vitest.ts:245-274` leaves `ports` out of the faked probes, so the row reads the real `botsPorts` (`first-run-setup.ts:626-632`), and asserts `8080, 8787, 8788, 8789, 8790, 47800` and then a recorded `intake:github` on 48123 in place of 47800. It passes on the pre-fix tree too, which is right for a missing-coverage finding: it locks behaviour that was already correct. |
+| F-05 | P2 | Fixed | `installer.ts:1338-1342` reads the name once and refuses `TUNNEL_NAME` for `tunnel:intake`, with the constant moved to `plist-render.ts:80-87` and `channel-setup.ts:36` importing it from there. The case at `tests/installer.vitest.ts:2235-2249` passes and checks that no tunnel job file and no record were written. On the pre-fix tree that case fails only because `TUNNEL_NAME` is not exported there yet (`undefined is the WhatsApp tunnel`), so the evidence that the refusal is load-bearing is the code read: pre-fix `named` tested `TUNNEL_NAME_PATTERN` alone. |
+| F-06 | P2 | Fixed | `setup-steps.ts:739-750` decodes each word in the given order, `:760` defaults the order to `endianness()` and `:816` calls it without an order. The big-endian case at `tests/host-check.vitest.ts:181-191` fails on the pre-fix tree. |
+| F-07 | P2 | Partly fixed | The runbook step exists (`INSTALL-GUIDE.md:506`) and its glob matches real labels (`tests/fixtures/systemd/tunnel-intake.service:1` names `com.skilled.bots.acme-tool.tunnel-intake`). The argument vector is unchanged and no cloudflared version is recorded beside it (`host-tools.ts:38` names a formula page only), so a rejected flag still restarts the job every minute with one log line. What the fix adds is the way to see that after the first start. |
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| F-08 | P2 | `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts:964-970` | `installedIntakePort` returns the port of the first provider in `INTAKE_PROVIDERS` order (`lib/event-adapters.ts:23` is clickup, github, linear). Any two intakes on one host are necessarily on different ports, because `intakePortHolder` (`installer.ts:1020-1049`) refuses a shared one, so a host with ClickUp and GitHub resolves the tunnel to the ClickUp listener and every GitHub delivery lands there, where the ClickUp adapter rejects the signature. | The tunnel keeps running against a live listener, so nothing crashes and no line names the provider it chose. The guides assume one intake per host, which is why I keep this a P2 and not a second P1, but the code cannot tell the operator which provider it published. | Refuse, or ask for `--port`, when more than one installed intake holds a port, and name the chosen provider in the installed line. |
+| F-09 | P2 | `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts:987-989` | The `tunnel:intake` record outranks the installed intake's port. After `bots schedule install intake:github --port 48123` on a host whose tunnel record holds 47800, a plain `bots schedule install tunnel:intake` keeps 47800, which is the F-01 symptom reached through the named path. `checkInstalls` has no port reason (`installer.ts:2042-2056`), so nothing reports it. | The order is the one the first review prescribed, so this is not a regression. It is still a stale copy of a port the runtime now knows how to read. | Prefer the installed intake's port over the tunnel record's copy for `tunnel:intake`, or add a reinstall reason when the two disagree. |
+
+### Does a test fail on the pre-fix code
+
+Yes, for the cases that fix a defect. Against `78ced791e15^` with the post-fix test files in place, `tests/host-check.vitest.ts` reported 5 failed and 7 passed, and `tests/installer.vitest.ts` filtered to the three new cases reported 3 failed with 132 skipped. The failures are the quoting and detail cases (F-02, F-03), the big-endian case (F-06) and both own-tunnel cases (F-01). The F-04 port-list case passes on both trees, as a missing-coverage case should. The F-05 case fails pre-fix on its import rather than on its assertion, so F-05 rests on the code read named above.
+
+### What I ran
+
+| Command | Result |
+|---------|--------|
+| `vitest run --no-coverage tests/host-check.vitest.ts` | 12 passed, 0 failed, exit 0 |
+| `vitest run --no-coverage tests/installer.vitest.ts` | 135 passed, 0 failed, exit 0, 230s |
+| `vitest run --no-coverage tests/cli-golden-output.vitest.ts tests/command-assets.vitest.ts tests/setup-steps.vitest.ts tests/systemd-backend.vitest.ts tests/cli-setup.vitest.ts` | 69 passed over 5 files, 0 failed, exit 0 |
+| `vitest run --no-coverage tests/delivery.vitest.ts tests/host-check.vitest.ts tests/systemd-backend.vitest.ts` (the completion criterion's own command) | 65 passed over 3 files, 0 failed, exit 0 |
+| `npm run typecheck` | exit 0, no output |
+| Pre-fix tree: `vitest run tests/host-check.vitest.ts` | 5 failed, 7 passed, exit 1 |
+| Pre-fix tree: `vitest run tests/installer.vitest.ts -t 'the port the installed intake records\|service port for --tunnel own\|WhatsApp tunnel'` | 3 failed, 132 skipped, exit 1 |
+
+Every run used a fresh `HOME` and `SKILLED_BOTS_STATE_ROOT` under `$TMPDIR`, and both were empty after each run. The pre-fix tree was a `git archive` of `78ced791e15^` in a temp folder with the post-fix test files overlaid, so nothing in this worktree was checked out or stashed. The worktree status is clean after the runs. The comment hygiene search over the added lines of `git diff -U0 78ced791e15^..78ced791e15 -- .skilled` found no packet label, phase number or finding id.
+
+### What I did not verify
+
+- The whole-suite criterion (fourth box in `goal.md`) is unchecked and stays the coordinator's gate. I did not run it.
+- F-07's flag form: no cloudflared and no network here, and the commit records no version to hold it to.
+- The `"$USER"` fallback in F-03 and the F-09 order have no case.
+- One behaviour change with no case: the own path now needs a readable config and a resolvable identity, where it used to print a port unconditionally, so a checkout with neither a config identity nor a git identity answers `identity-unknown` instead. I do not call it a regression, because the intake install that precedes it needs the same identity, and the change makes the printed address follow the same resolution as the install.
+
+Open findings after this re-check: 0 P0, 0 P1, 4 P2 (F-02, F-07, F-08, F-09).
+
+COUNTS p0=0 p1=0
