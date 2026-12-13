@@ -1398,6 +1398,54 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration retry ceili
     expect(facts.attempt).toBe(3);
     expect(facts).not.toHaveProperty('focusDigest');
   });
+
+  // An older packet's config carries neither key, so the workflow renders the literal "null",
+  // and a shell may hand over an empty value for the same missing key. Both have to read as
+  // unbound and keep the default, or such a packet cannot dispatch at all.
+  it('reads an absent, empty or rendered-null ceiling value as the documented default', () => {
+    const base = {
+      executor: 'cli-devin',
+      loopType: 'research',
+      repoRoot: '.',
+      promptFile: 'prompt.md',
+      stateLog: 'state.jsonl',
+      packetDir: 'packet',
+      artifactDir: 'packet',
+      iteration: '1',
+      generation: '1',
+      sessionId: 's',
+      model: 'null',
+      reasoningEffort: 'null',
+      serviceTier: 'null',
+      sandboxMode: 'null',
+      timeoutSeconds: '60',
+    };
+
+    for (const ceiling of [undefined, '', 'null']) {
+      const bound = ceiling === undefined ? {} : { maxDispatchAttempts: ceiling, maxRetriesPerFocus: ceiling };
+      const context = dispatcher.buildContext({ ...base, ...bound });
+
+      expect(
+        [context.maxDispatchAttempts, context.maxRetriesPerFocus],
+        `ceiling rendered as ${JSON.stringify(ceiling)}`,
+      ).toEqual([2, 2]);
+    }
+  });
+
+  it('dispatches and still enforces the default ceiling when the values render as null', () => {
+    const fixture = createCeilingFixture();
+    const focus = 'the rendered ceiling';
+    const flags = ['--max-dispatch-attempts', 'null', '--max-retries-per-focus', ''];
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    expect(dispatch(fixture, { iteration: 1, focus, flags }).status).toBe(0);
+    const before = receiptNames(fixture);
+
+    const refused = dispatch(fixture, { iteration: 1, focus, flags });
+
+    expect(refused.status).toBe(75);
+    expect(refused.stderr).toContain('already used 2 of 2 dispatch attempts');
+    expect(receiptNames(fixture)).toEqual(before);
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────

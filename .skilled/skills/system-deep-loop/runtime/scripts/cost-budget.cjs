@@ -15,7 +15,9 @@
 // `settle` counts every attempt's log, because a redispatch spends money too, and
 // it settles a null or exactly 0 total as unknown: a provider that spent nothing
 // and one that reported nothing cannot be told apart, so reading 0 as free spend
-// would let the run cross its cap.
+// would let the run cross its cap. The read is the library's own per-iteration
+// reader, so the run and the fan-out salvage share one log rule rather than two
+// copies that could drift apart.
 
 'use strict';
 
@@ -23,13 +25,12 @@
 // 1. IMPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const { readFileSync, readdirSync } = require('node:fs');
-const path = require('node:path');
-
 require('tsx/cjs');
 
-const { openRunBudget } = require('../lib/deep-loop/run-cost-budget.ts');
-const { sumProviderCostFromLog } = require('./fanout-salvage.cjs');
+const {
+  openRunBudget,
+  readIterationProviderCostUsd,
+} = require('../lib/deep-loop/run-cost-budget.ts');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -37,10 +38,6 @@ const { sumProviderCostFromLog } = require('./fanout-salvage.cjs');
 
 const EXIT_LEDGER = 1;
 const EXIT_USAGE = 2;
-
-const ITERATION_DIR = 'iterations';
-const COST_SCALE = 6;
-const COST_PRECISION = 10 ** COST_SCALE;
 
 const INTEGER_PATTERN = /^\d+$/;
 const USD_PATTERN = /^\d+(?:\.\d+)?$/;
@@ -147,57 +144,7 @@ function parsePositiveInteger(value, flag) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4. CORE LOGIC
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * @param {number} iteration - Iteration number.
- * @returns {RegExp} The names of its own logs: the live attempt and every rotated one.
- */
-function iterationLogPattern(iteration) {
-  return new RegExp(`^iteration-${String(iteration).padStart(3, '0')}(\\.\\d+)?\\.out$`);
-}
-
-/**
- * USD cost of one iteration across every attempt's log, so a retried dispatch is
- * counted too. One attempt that reports no cost makes the whole iteration
- * unknown, the same rule the fan-out reads apply, because that attempt's spend
- * cannot be told from zero. An unreadable or absent log directory reads as
- * unknown rather than as an error, so a failed iteration still settles.
- *
- * @param {string} artifactDir - The run's artifact directory.
- * @param {number} iteration - Iteration number.
- * @returns {number|null} USD total, or null when no attempt reports a cost.
- */
-function readIterationCostUsd(artifactDir, iteration) {
-  const logDir = path.join(artifactDir, ITERATION_DIR);
-  let names;
-  try {
-    names = readdirSync(logDir);
-  } catch {
-    return null;
-  }
-  const pattern = iterationLogPattern(iteration);
-  let total = 0;
-  let counted = 0;
-  for (const name of names.filter((entry) => pattern.test(entry)).sort()) {
-    let text;
-    try {
-      text = readFileSync(path.join(logDir, name), 'utf8');
-    } catch {
-      return null;
-    }
-    if (text.trim() === '') continue;
-    const cost = sumProviderCostFromLog(text);
-    if (cost === null) return null;
-    total += cost;
-    counted += 1;
-  }
-  return counted > 0 ? Math.round(total * COST_PRECISION) / COST_PRECISION : null;
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// 5. CLI ENTRY
+// 4. CLI ENTRY
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -234,7 +181,7 @@ async function main(argv) {
   const budget = await openRunBudget(args.artifactDir, maxCostUsd);
 
   if (subcommand === 'settle') {
-    const reportedCostUsd = readIterationCostUsd(args.artifactDir, iteration);
+    const reportedCostUsd = readIterationProviderCostUsd(args.artifactDir, iteration);
     const settlement = await budget.settleIteration(
       iteration,
       reportedCostUsd === 0 ? null : reportedCostUsd,
@@ -276,7 +223,7 @@ if (require.main === module) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. EXPORTS
+// 5. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = {
@@ -285,5 +232,4 @@ module.exports = {
   assertArgs,
   parseUsdAmount,
   parsePositiveInteger,
-  readIterationCostUsd,
 };

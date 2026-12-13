@@ -370,7 +370,7 @@ Run an iterative loop for deep research: Initialize state under `{artifact_dir}`
 **Success:**
 ```
 Deep research complete.
-Iterations: [N] | Stop reason: [a STOP_REASONS value: converged, maxIterationsReached, maxDurationReached, blockedStop, stuckRecovery, error, manualStop or userPaused]
+Iterations: [N] | Stop reason: [a STOP_REASONS value: converged, maxIterationsReached, maxDurationReached, maxCostReached, blockedStop, stuckRecovery, error, manualStop or userPaused]
 Artifacts: research/research.md, research/resource-map.md (unless `--no-resource-map`), [N] iteration files, continuity update in canonical spec docs refreshed
 Ready for: /speckit:plan [feature-description]
 STATUS=OK PATH=[spec-folder-path]
@@ -475,6 +475,7 @@ For code review, see `deep-review` skill (`.skilled/skills/system-deep-loop/deep
 | Need more investigation | `/deep:research [new-topic]` | Another deep research session |
 | Need code/spec audit | `/deep:review [target]` | Iterative code review |
 | Stopped on `maxIterationsReached` or `maxDurationReached` with questions open | `/deep:research:auto "[same topic]" --spec-folder=[path] --extend=N` | Adds N iterations to this run in place |
+| Stopped on `maxCostReached` with questions open | `/deep:research:auto "[same topic]" --spec-folder=[path] --restart`, with `maxCostUsd` set in its `research/deep-research-config.json` when the new run needs a cap | The ledger keeps the cap it opened with, so `--extend` reopens that cap and the next admit stops the run again. Restart archives the spent packet, ledger included, so the new run opens a fresh budget |
 | A run never converges, or its coverage graph looks empty or stale | `/doctor:deep-loop --scope=research` | Read-only graph and convergence check |
 | Want to refresh search support | `/speckit:save [spec-folder]` | Refresh the packet's generated metadata while canonical continuity stays in spec docs |
 

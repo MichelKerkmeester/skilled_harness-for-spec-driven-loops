@@ -8,7 +8,7 @@ trigger_phrases:
   - "iterative research"
   - "autonomous research"
   - "/deep:research"
-version: 1.14.32.0
+version: 1.14.33.0
 ---
 
 # deep-research
@@ -188,6 +188,7 @@ The workflow persists one `stopReason` value when the loop ends or pauses. Synth
 | `manualStop` | The operator asked the run to stop |
 | `userPaused` | A pause sentinel halted the run |
 | `maxDurationReached` | The wall-clock limit was hit |
+| `maxCostReached` | The `maxCostUsd` cap was reached and the run still synthesizes |
 
 ### Fresh Context Per Iteration
 

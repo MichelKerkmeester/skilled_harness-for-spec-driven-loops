@@ -737,20 +737,6 @@ workflow:
           nextRunAt: null
           remainingDelayMs: null
         output: "{state_paths.config}"
-        sub_steps:
-          step_reject_native_max_cost:
-            description: "Refuse a cost cap the native executor cannot report"
-            skip_when: "config.maxCostUsd is null or config.executor.kind != 'native'"
-            instructions: |
-              A native dispatch runs the iteration in this session and writes no
-              provider cost for it, so every settle reads null and the run would stop
-              with costUnknown one iteration after it started instead of at its cap.
-              Refuse the pair as soon as the config exists rather than let a cap the
-              run cannot measure look like a spend it made.
-            halt: true
-            release_lock: step_release_lock
-            status: "FAIL"
-            message: "Config error (maxCostUsd-with-native-executor): maxCostUsd needs an executor that reports its provider cost, and the native executor reports none. Remove maxCostUsd from deep-research-config.json or select a cli-* executor with --executor, then re-run."
 
       step_frontier_seed:
         description: "Seed the depth-1 frontier so iteration 1 already has open nodes"
@@ -1088,6 +1074,22 @@ workflow:
         if_not_reached:
           action: "Continue with the iteration"
 
+      step_reject_native_max_cost:
+        description: "Refuse a cost cap the native executor cannot report, before the first admit opens a ledger"
+        skip_when: "config.maxCostUsd is null or config.executor.kind != 'native'"
+        instructions: |
+          A native dispatch runs the iteration in this session and writes no
+          provider cost for it, so every settle reads null and the run would stop
+          with costUnknown one iteration after it started instead of at its cap.
+          The executor a run uses reaches the config after the template write, so the
+          pair is judged at this first loop boundary, before the admit can open a
+          ledger the run could never settle: a cap the run cannot measure must not
+          look like a spend it made.
+        halt: true
+        release_lock: step_release_lock
+        status: "FAIL"
+        message: "Config error (maxCostUsd-with-native-executor): maxCostUsd needs an executor that reports its provider cost, and the native executor reports none. Remove maxCostUsd from deep-research-config.json or select a cli-* executor with --executor, then re-run."
+
       step_check_max_cost:
         action: "Stop the loop when the run has spent its cost cap, and still synthesize"
         skip_when: "config.maxCostUsd is null"
@@ -1101,6 +1103,8 @@ workflow:
           - cost_unknown: "costUnknown from the JSON output"
           - remaining_cost_usd: "remainingCostUsd from the JSON output"
         note: "The admit reserves the whole remaining cost, so the ledger holds one open reservation for this iteration until the settle step closes it. An admit of an iteration an earlier pass left reserved settles that reservation from the iteration's .out logs first, so a resumed run is never denied by its own stale reservation."
+        on_failure: "A non-zero admit binds no cost_allowed, so the result is unknown and is never read as not denied. Exit 1 means the ledger could not be applied, which is what a maxCostUsd changed after the first admit gets instead of a silent re-cap, and exit 2 is a usage error. Halt with status FAIL and stop reason error, naming maxCostUsd and the command's stderr line: a run that cannot read its cap must not dispatch uncapped. Run step_release_lock before the halt returns control."
+        on_missing_cost_allowed: "If cost_allowed is missing from the output while the command exited 0, halt with stop reason error and status FAIL naming maxCostUsd. An unbound admit is not an admit. Run step_release_lock before the halt returns control."
         if_denied:
           when: "cost_allowed == false"
           set: { decision: "STOP", reason: "maxCostReached", stopReason: "maxCostReached" }
@@ -1109,6 +1113,7 @@ workflow:
           skip_to: phase_synthesis
           note: "The stop row is printed, not appended: the gateway refuses an event it has no ledger stem for. The reason reaches the synthesis report through the bound reason."
         if_not_denied:
+          when: "cost_allowed == true"
           action: "Continue with the iteration"
 
       step_run_now_check:
@@ -1661,6 +1666,7 @@ workflow:
             sessionId: "{config.lineage.sessionId}"
         branch_on: "config.executor.kind"
         cli_dispatch_args: '--loop-type research --repo-root "{repo_root}" --prompt-file "{state_paths.prompt_dir}/iteration-{current_iteration}.md" --state-log "{state_paths.state_log}" --packet-dir "{state_paths.packet_dir}" --artifact-dir "{artifact_dir}" --iteration "{current_iteration}" --generation "{config.lineage.generation}" --session-id "{config.lineage.sessionId}" --model "{config.executor.model}" --reasoning-effort "{config.executor.reasoningEffort}" --service-tier "{config.executor.serviceTier}" --sandbox-mode "{config.executor.sandboxMode}" --timeout-seconds "{config.executor.timeoutSeconds}" --focus-file "{artifact_dir}/dispatch-focus.txt" --max-dispatch-attempts "{config.maxDispatchAttempts}" --max-retries-per-focus "{config.maxRetriesPerFocus}"'
+        note: "Both retry ceilings are always passed from the config, so a dispatch never loses one to a conditional flag. A packet written before the two keys existed renders them as null, and dispatch-iteration.cjs reads null or an empty value as unbound and applies its own default of 2, so an older packet still dispatches. Any other value that is not a positive integer is refused as a usage error, so a ceiling is never silently off."
         if_native:
           dispatch:
             agent: deep-research

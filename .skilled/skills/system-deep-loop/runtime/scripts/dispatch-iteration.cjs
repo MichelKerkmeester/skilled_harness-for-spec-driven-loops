@@ -273,9 +273,12 @@ function usageExit(reason) {
   return 64;
 }
 
-/** Reads a count flag, defaulting when it is absent. A value that is not a positive integer is a usage error, so a ceiling is never silently off. */
+// The workflow renders a config key the packet does not carry as "null", and a caller may hand
+// over an empty value for the same missing key. Both mean the ceiling was never bound, so they
+// take the default: a packet written before the key existed must still dispatch.
+/** Reads a count flag, defaulting when it is absent, empty or the literal `null`. A value that is not a positive integer is a usage error, so a ceiling is never silently off. */
 function positiveIntegerFlag(value, flag, fallback) {
-  if (value === undefined) return fallback;
+  if (value === undefined || value === '' || value === 'null') return fallback;
   const count = Number(value);
   if (!Number.isInteger(count) || count < 1) {
     throw new UsageError(`flag '--${flag}' must be a positive integer, got '${value}'`);

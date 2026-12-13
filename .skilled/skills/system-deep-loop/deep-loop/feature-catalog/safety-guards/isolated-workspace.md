@@ -6,7 +6,7 @@ trigger_phrases:
   - "isolate line"
   - "throwaway loop workspace"
   - "loop diff apply"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Isolated workspace guard
@@ -23,7 +23,7 @@ A mutating executor writes the files it owns. Without isolation a failed item le
 
 ### The Isolate Line
 
-An optional `isolate: <id>, <id>` line names the mutating items that run in a copy. Every id must exist, appear once and mutate files. `check` refuses a wrong form with `loop.md isolate line must use "isolate: <id>, <id>"`, an unknown id with `loop.md isolate line names unknown item id "<id>"`, a repeated id with `loop.md isolate line names item id "<id>" more than once`, a read-only item with `loop.md isolate line names a read-only item "<id>"`, and a second line with `loop.md may contain only one isolate line`.
+An optional `isolate: <id>, <id>` line names the mutating items that run in a copy, and one id is enough. Every id must exist, appear once and mutate files. `check` refuses an empty id list with `loop.md isolate line must use "isolate: <id>, <id>" with at least one item id`, an unknown id with `loop.md isolate line names unknown item id "<id>"`, a repeated id with `loop.md isolate line names item id "<id>" more than once`, a read-only item with `loop.md isolate line names read-only item "<id>"`, and a second line with `loop.md may contain only one isolate line`.
 
 ### The Copy At Start
 

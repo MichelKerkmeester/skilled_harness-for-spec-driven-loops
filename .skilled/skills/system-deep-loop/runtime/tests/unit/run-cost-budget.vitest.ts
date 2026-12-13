@@ -72,6 +72,14 @@ function writeRotatedAttemptLog(artifactDir: string, iteration: number, costUsd:
   return logPath;
 }
 
+function writeAttemptLogText(artifactDir: string, logName: string, text: string): string {
+  const logDir = join(artifactDir, 'iterations');
+  mkdirSync(logDir, { recursive: true });
+  const logPath = join(logDir, logName);
+  writeFileSync(logPath, text, 'utf8');
+  return logPath;
+}
+
 afterEach(() => {
   while (temporaryRoots.length > 0) {
     const root = temporaryRoots.pop();
@@ -268,6 +276,61 @@ describe('cost budget CLI', () => {
     expect(output.costUsd).toBeCloseTo(0.6, 6);
     expect(output.remainingCostUsd).toBeCloseTo(0.4, 6);
     expect(output.costUnknown).toBe(false);
+  }, 60_000);
+
+  it('settles the cumulative result total of a claude stream log', () => {
+    const artifactDir = temporaryRoot();
+    writeAttemptLogText(
+      artifactDir,
+      'iteration-001.out',
+      `${JSON.stringify({ type: 'result', total_cost_usd: 0.35 })}\n`,
+    );
+
+    const admitted = runCli(
+      'admit',
+      '--artifact-dir', artifactDir,
+      '--max-cost-usd', '1',
+      '--iteration', '1',
+    );
+    expect(admitted.status).toBe(0);
+
+    const settled = runCli(
+      'settle',
+      '--artifact-dir', artifactDir,
+      '--max-cost-usd', '1',
+      '--iteration', '1',
+    );
+    expect(settled.status).toBe(0);
+    const output = cliOutput(settled);
+    // A claude stream reports one running total, so the last result event is the
+    // attempt's whole spend and is never added on top of it.
+    expect(output.costUsd).toBeCloseTo(0.35, 6);
+    expect(output.costUnknown).toBe(false);
+  }, 60_000);
+
+  it('settles a log with no cost record as unknown', () => {
+    const artifactDir = temporaryRoot();
+    writeAttemptLogText(artifactDir, 'iteration-001.out', `${JSON.stringify({ type: 'step_start' })}\n`);
+
+    const admitted = runCli(
+      'admit',
+      '--artifact-dir', artifactDir,
+      '--max-cost-usd', '1',
+      '--iteration', '1',
+    );
+    expect(admitted.status).toBe(0);
+
+    const settled = runCli(
+      'settle',
+      '--artifact-dir', artifactDir,
+      '--max-cost-usd', '1',
+      '--iteration', '1',
+    );
+    expect(settled.status).toBe(0);
+    const output = cliOutput(settled);
+    expect(output.status).toBe('unknown_usage');
+    expect(output.costUsd).toBeNull();
+    expect(output.costUnknown).toBe(true);
   }, 60_000);
 
   it('refuses an unknown flag and a non-numeric cap with exit two', () => {
