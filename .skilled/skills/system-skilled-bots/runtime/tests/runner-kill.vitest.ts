@@ -8,6 +8,7 @@
 // is sent SIGTERM or SIGHUP ends its child's group itself, records itself as
 // runner-killed and frees its lease before the signal ends the process.
 
+import { spawn } from 'node:child_process';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -21,7 +22,7 @@ import { failureStreak } from '../lib/routine-state.js';
 import { readRunRecord, RUNNER_KILLED } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { cleanupTemp } from './support.js';
-import { approveBots, botWorld, commitAll, IDENTITY, startCli, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
+import { approveBots, BOTS_CLI, botWorld, commitAll, IDENTITY, startCli, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 
 import type { ChildProcess } from 'node:child_process';
 
@@ -243,5 +244,65 @@ describe('a run whose process is signalled', () => {
     } finally {
       process.removeListener('SIGTERM', own);
     }
+  }, 60_000);
+});
+
+/** Start `bots channel listen terminal` with its stdin open, so a test can type a line into it. */
+function startTerminalListener(world: BotWorld): ChildProcess {
+  return spawn(process.execPath, [BOTS_CLI, 'channel', 'listen', 'terminal', '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+    cwd: world.checkoutRoot,
+    env: world.env,
+    stdio: ['pipe', 'ignore', 'ignore'],
+  });
+}
+
+/** How a process ended, or `alive` when it has not within the given time. */
+async function exitWithin(exited: Promise<{ code: number | null; signal: NodeJS.Signals | null }>, ms: number): Promise<{ code: number | null; signal: NodeJS.Signals | null } | 'alive'> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<'alive'>((done) => {
+    timer = setTimeout(() => done('alive'), ms);
+  });
+  try {
+    return await Promise.race([exited, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+describe('a channel listener that drains a run in-process', () => {
+  it('keeps a first SIGTERM for itself: the listener stops, the run in flight finishes and the process exits 0', async () => {
+    const world = botWorld();
+    approveBots(world);
+    const listener = startTerminalListener(world);
+    const exited = exitOf(listener);
+    listener.stdin?.write('@slow hello there\n');
+    const runId = await firstStubRun(world);
+    const stubPid = stubReceipt(world, runId)?.pid;
+    if (stubPid !== undefined) orphans.push(stubPid);
+
+    listener.kill('SIGTERM');
+    // The run is not ended by the signal: the process waits for it.
+    expect(await exitWithin(exited, 1_500)).toBe('alive');
+    writeFileSync(join(world.home, 'fast-flag'), '');
+    expect(await exited).toEqual({ code: 0, signal: null });
+    const record = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!record.ok) throw new Error(record.reason);
+    expect(record.value.record.exit.reason).toBe('converged');
+  }, 60_000);
+
+  it('ends by a second SIGINT while a run is in flight, the way a second Ctrl-C force-quits', async () => {
+    const world = botWorld();
+    approveBots(world);
+    const listener = startTerminalListener(world);
+    const exited = exitOf(listener);
+    listener.stdin?.write('@slow hello there\n');
+    const runId = await firstStubRun(world);
+    const stubPid = stubReceipt(world, runId)?.pid;
+    if (stubPid !== undefined) orphans.push(stubPid);
+
+    listener.kill('SIGINT');
+    expect(await exitWithin(exited, 1_000)).toBe('alive');
+    listener.kill('SIGINT');
+    expect(await exitWithin(exited, 10_000)).toEqual({ code: null, signal: 'SIGINT' });
   }, 60_000);
 });

@@ -207,7 +207,7 @@
     ],
     "causal_summary": "No handler exists in `runtime/lib`: the only `process.on('SIG...')` calls are the CLI's chat and channel handlers (bots.cjs lines 1564 and 4188)",
     "created_at": "2026-12-12T19:15:46Z",
-    "last_save_at": "2026-12-13T02:18:30.816Z",
+    "last_save_at": "2026-12-13T02:49:11.628Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b567560337f188ed328735079b29218f532086f2715d8b9c0256bf5e1c79d101",
+    "source_fingerprint": "sha256:b6dd1d03c62f3eb91f1ad34f94b4e82b458e17391388aee47f7e4ccc59ed6235",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "f5ad202d33e1b92fefb1b3fb7665691bf231b0e4e3e4c5886da43c63c63ac797",
       "plan.md": "c6f4a997cc0a21719a472bbc5da4dc5eb4bad48e6c29128e5e8d3dd752e09851",
-      "tasks.md": "71688921dd1ca3e16c0646d0499d32412ff86e4612f043eb8515108a7e8e053e",
-      "implementation-summary.md": "c27b0f1e0322649c9d2064fcccdd24df86d3e97cc8c66316c3e5d091ebb02069"
+      "tasks.md": "9233f4ca1d7e376047c201f8b270def237e1c00eefef178435468044da93c93d",
+      "implementation-summary.md": "9bf35aedf2b1d3cec749ef14f3259d066c2890c723a8586b6e8d0dda2506b43a"
     },
     "last_active_at": null
   }

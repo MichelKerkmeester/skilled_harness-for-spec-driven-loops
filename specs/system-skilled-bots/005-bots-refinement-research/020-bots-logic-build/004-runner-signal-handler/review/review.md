@@ -98,4 +98,37 @@ Reviewed `git diff 5ba2c627a8a..48a60da4d4c`, which adds `lib/process-stop.ts` a
 - Stray processes: no `codex-stub.cjs` from this worktree was alive afterwards. A bare `pgrep -f codex-stub.cjs` did match one process, but its command path was in worktree `706-r022-007`, from that sibling's own tests.
 - The R-01 and R-09 runs were scratch vitests kept outside the worktree and deleted afterwards. The whole suite was not run, per the brief.
 
-COUNTS p0=0 p1=1
+## Second re-check of daa4136be59 and the merge f5b7e9162a0
+
+Reviewed `git diff 48a60da4d4c..daa4136be59`, which touches `installer.ts`, `request-drain.ts`, `bots.cjs` and the tests. I also reviewed the merge of integration head `8a897d1341d` as `f5b7e9162a0`, which git made without a conflict. Every probe ran from a scratch folder outside the worktree, with a throwaway `SKILLED_BOTS_STATE_ROOT`: one for the vitest process, and a fresh one passed to each test world, so every world's state root was inside the scratch folder. The scratch folder was deleted afterwards.
+
+### Status of the re-check findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| R-09 | Fixed | When `processStopping()` is set, `scheduledDrain` returns `refused` with `backoffUntil: null` and writes nothing. Probes on the merged head: `bots drain --scheduled` with SIGTERM during the first run wrote no back-off file. A fault back-off planted beforehand (failures 2, past `until`) was byte-identical afterwards (`backoffUntil` check: true). The drain case in `runner-kill.vitest.ts` now runs plain and `--scheduled` and asserts `readDrainBackoff` is null. |
+| R-10 | Fixed | `channel listen` holds SIGINT and SIGTERM with `process.on`, guards against a second stop, and removes both listeners at the end. Probe: `bots channel listen terminal` with piped stdin and the line `@slow hello there`, then SIGTERM during the run. The process stayed alive, the run finished `converged`, and the process exited with code 0. As before this phase, the listener kept SIGTERM and the run in flight finished. There is no test of this in the suite (see R-13). |
+| R-11 | Fixed | In the `stop` route, a `process-stopping` refusal releases the claim even for a chat request. The new `routeOutcome` case puts a chat request back, and the quarantine stays empty. |
+
+### Merged head checks
+
+- **R-01 reproduction, rerun on `f5b7e9162a0`.** Plain, `--scheduled`, and `--scheduled` with a fault back-off already present all gave the same result. The process exited by SIGTERM (`code:null, signal:"SIGTERM"`) about 1.2 s after the signal. There was 1 stub run, the records were `runner-killed:SIGTERM` only, inbox 2, claimed 0, quarantine 1 (the killed request), done 0. No request was lost or run twice.
+- **The headless-login and metered-key work kept beside the signal watch.** In `runSeeded`, the dispatch passes `parentEnv: withLoginToken(...)` and `metered: definition.metered`. `onSpawn` still calls `watch.child(...)` before the side-file write. The `VIBE_METERED_KEY` and `METERED_KEY_IN_RUN` refusals follow the `READ_ONLY_UNCONFINED` refusal after the dispatch's `finally`. `executor-login.vitest.ts` passed in the targeted run.
+- **The intake listener (`bin/bots.cjs:2960`, `process.once('SIGINT'/'SIGTERM')`).** No finding: it does not have R-10's effect. `runIntakeVerb` only starts `event-intake` and the ClickUp poller. Neither module imports `runner`, `request-drain` or `github-app`; they only enqueue. So no run watch and no token hold ever exist in that process, and no run handler can misread the signal. Keeping `once` there is the better choice, because it keeps the second-signal force quit that R-12 shows the listen fix lost. Changing it to `process.on` would bring that regression into intake.
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| R-12 | P2 | `bin/bots.cjs:2360` | The R-10 fix holds SIGINT and SIGTERM for the listener's whole life, and the stop guard makes a second signal a no-op. Before, the `once` listener was gone after the first signal, so a second Ctrl-C ended the process. Probe: terminal listen, a run in flight, SIGINT twice 1.5 s apart. The process was still alive after the second SIGINT and exited 0 only once the run finished. | An operator in a terminal can no longer force-quit a listener that is waiting on a long bot run; only SIGKILL or closing the terminal works. Services are unaffected, because launchd and systemd escalate to SIGKILL. | On a second signal, remove both listeners and raise the signal again. A run in flight then hears it as nobody else's and ends as `runner-killed`, which is the right result for a forced quit. |
+| R-13 | P2 | `tests/cli-channel.vitest.ts` | Nothing in the suite pins R-10. The channel tests stop the listener through `io.signal`, never a process signal, so a return to `process.once` would pass every test. | A regression of the documented behavior would go unnoticed. | Add a spawn test like the probe above: terminal listen, `@slow` line, SIGTERM during the run, then expect exit code 0 and a `converged` record. |
+
+### Second re-check verification
+
+- From the runtime folder: `npx vitest run --no-coverage tests/runner-kill.vitest.ts tests/request-queue.vitest.ts tests/installer.vitest.ts tests/github-app.vitest.ts tests/executor-login.vitest.ts tests/drain-lanes.vitest.ts tests/queued-run.vitest.ts tests/quarantine.vitest.ts tests/queue-property.vitest.ts tests/orphan-recovery.vitest.ts tests/orphan-race.vitest.ts tests/orphan-live-child.vitest.ts tests/orphan-triage.vitest.ts` exited 0, printing `Test Files 13 passed (13)` and `Tests 280 passed (280)`.
+- `npm run typecheck` exit 0.
+- Stray processes: no process whose command line holds this worktree's `codex-stub.cjs` was alive after the runs (grep exit 1).
+- The suite files ran with `SKILLED_BOTS_STATE_ROOT` unset in the shell, and the suite's own `botWorld` isolates state in temp folders. The probes used the throwaway roots described above.
+- The whole suite was not run, per the brief.
+
+COUNTS p0=0 p1=0

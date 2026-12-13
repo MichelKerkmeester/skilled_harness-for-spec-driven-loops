@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/004-runner-signal-handler"
     last_updated_at: "2026-12-13T02:40:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed the re-check findings R-09 to R-11 and reran the targeted gates"
+    recent_action: "Fixed the second re-check findings R-12 and R-13 and reran the targeted gates"
     next_safe_action: "Review and merge into the integration branch"
     blockers: []
     key_files:
@@ -74,7 +74,7 @@ The token-file handler in `github-app.ts` (`withRunToken`) keeps working beside 
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | Modified | `endChildGroup` exported for the handler |
 | `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | Modified | `runner-killed` joins `NO_RETRY_FAILURES`; a stopping process ends the pass before its next claim; `process-stopping` joins the put-back causes, a chat request included |
 | `.skilled/skills/system-skilled-bots/runtime/lib/installer.ts` | Modified | `scheduledDrain` writes no back-off for a pass a signal stopped |
-| `.skilled/bin/bots.cjs` | Modified | The channel listener holds SIGINT and SIGTERM with `process.on` and explicit removal |
+| `.skilled/bin/bots.cjs` | Modified | The channel listener holds SIGINT and SIGTERM with `process.on` and explicit removal; a second signal removes both and raises it again |
 | `.skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts` (second change) | Modified | A chat request refused `process-stopping` goes back to the inbox |
 | `.skilled/skills/system-skilled-bots/runtime/lib/github-app.ts` | Modified | Token-hold listeners marked, `isRunTokenListener` exported, a hold refused once the process is stopping |
 | `.skilled/skills/system-skilled-bots/runtime/tests/runner-kill.vitest.ts` | Modified | Spawn-and-signal cases for SIGTERM and SIGHUP (with the streak check), the drain case, a SIGTERM-ignoring child with a second signal, the own-listener and handler-removed case |
@@ -92,7 +92,7 @@ The token-file handler in `github-app.ts` (`withRunToken`) keeps working beside 
 
 The worktree `704-r020-004` was already at `f8cef094476`, the integration head; the fast-forward merge reported "Already up to date". I read the stop path first, then wrote the code and the tests. To prove the tests catch the defect, I put back the base versions of the five library files for one run. `tests/runner-kill.vitest.ts tests/request-queue.vitest.ts` then printed 5 failed | 55 passed (60): the routing row and all four new runner-kill cases. Then I restored the fixed files and ran the gates below from the final state.
 
-The review (`review/review.md`) found one P0, one P1 and six P2s; all eight are fixed here. Its re-check found R-09 (P1) and R-10 and R-11 (P2), fixed in a third commit. With `installer.ts` put back, the `--scheduled` drain case failed on its back-off assertion. With `request-drain.ts` put back, the chat put-back case failed. The two new tests fail on the first commit `5ba2c627a8a`: with its five library files put back, `-t "drain at the signal|told to end"` printed 2 failed. The drain case timed out at 60 s because the drain went on to the next request. The hold case minted a token after the signal.
+The review (`review/review.md`) found one P0, one P1 and six P2s; all eight are fixed here. Its re-check found R-09 (P1) and R-10 and R-11 (P2), fixed in a third commit. With `installer.ts` put back, the `--scheduled` drain case failed on its back-off assertion. With `request-drain.ts` put back, the chat put-back case failed. The second re-check found R-12 and R-13 (P2), fixed in a fourth commit. With the `process.once` listener of `48a60da4d4c` put back, the first-SIGTERM listener case failed. With the R-10 listener that has no forced quit, the two-SIGINT case failed. The two new tests fail on the first commit `5ba2c627a8a`: with its five library files put back, `-t "drain at the signal|told to end"` printed 2 failed. The drain case timed out at 60 s because the drain went on to the next request. The hold case minted a token after the signal.
 
 <!-- /ANCHOR:how-delivered -->
 ---
@@ -124,7 +124,7 @@ The review (`review/review.md`) found one P0, one P1 and six P2s; all eight are 
 | Runner kill | Pass | `npx vitest run --no-coverage tests/runner-kill.vitest.ts`: 6 passed (6), 0 failed, in the targeted run |
 | Review fixes before the fix | Fails as expected | With the five library files of `5ba2c627a8a` put back: the drain case and the late-hold case, 2 failed |
 | Per criterion | Pass | `-t SIGHUP` 1 passed, `-t group` 3 passed, `-t lease` 3 passed, `-t 'handler removed'` 1 passed, `request-queue.vitest.ts -t routeOutcome` 35 passed, 0 failed each |
-| Targeted set | Pass | First build: 55 files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape. They printed 1126 passed (1126), 0 failed, against a base of 1120 passed (1120). After the review fixes the set adds `repo-config` and `routine-state`, which import run-context or routine-state: 57 passed (57), 1168 passed (1168), 0 failed, exit 0. That is 1126 plus the 2 new tests plus the 40 tests of the two added files. After the re-check fixes, the set adds the files that drive `scheduledDrain` or the channel listener (`installer`, `cli-run`, `cli-intake`, `cli-verb-aliases`, `event-intake`, `channel-transports`, `status`): 61 passed (61), 1285 passed (1285), 0 failed, exit 0 |
+| Targeted set | Pass | First build: 55 files that import runner.ts, run-control.ts, request-drain.ts or github-app.ts, plus cli-chat, cli-channel, run-record, orphan-recovery, import-closure and suite-shape. They printed 1126 passed (1126), 0 failed, against a base of 1120 passed (1120). After the review fixes the set adds `repo-config` and `routine-state`, which import run-context or routine-state: 57 passed (57), 1168 passed (1168), 0 failed, exit 0. That is 1126 plus the 2 new tests plus the 40 tests of the two added files. After the re-check fixes, the set adds the files that drive `scheduledDrain` or the channel listener (`installer`, `cli-run`, `cli-intake`, `cli-verb-aliases`, `event-intake`, `channel-transports`, `status`): 61 passed (61), 1285 passed (1285), 0 failed, exit 0. After the merge of 679 the 62-file set printed 1334 passed (1334). After R-12 and R-13: `runner-kill`, `cli-channel`, `cli-chat`, `channel-transports`, `cli-intake`, `cli-run`, `cli-verb-aliases`, `request-queue`, `installer`, `github-app`, `import-closure` and `suite-shape` printed 12 passed (12), 483 passed (483), 0 failed, exit 0 |
 | Typecheck | Pass | `npm run typecheck` exit 0, before and after |
 | Stray processes | Pass | `pgrep -f codex-stub.cjs` after the runs: no process, exit 1 |
 
@@ -141,6 +141,7 @@ The whole runtime suite was not run in this worktree. The builder brief reserves
 | Token marker | A hold's listener is marked | A plain listener is not |
 | Drain | SIGTERM during the first of three queued runs, plain and `--scheduled`: exit by SIGTERM, one stub run, `runner-killed` | The other two requests stay in the inbox, and no drain back-off is written |
 | Chat put-back | A chat request whose run is refused `process-stopping` goes back to the inbox | Nothing is quarantined |
+| Channel listener | `channel listen terminal` keeps a first SIGTERM: the run finishes `converged` and the process exits 0 | Two SIGINTs during the run end the process by SIGINT |
 | Late hold | A hold asked for after the signal is refused `process-stopping` | No mint, no listener added, the process dies by the signal |
 | Streak | The killed run leaves the bot's failure streak at 0 | - |
 
@@ -161,7 +162,7 @@ The whole runtime suite was not run in this worktree. The builder brief reserves
 ## Known Limitations
 
 1. **SIGKILL.** It cannot be caught, so a run ended that way is still closed as `unknown` by the next run, as before.
-2. **Channel listener jobs.** `bots channel listen` keeps its own SIGINT and SIGTERM listeners on (`process.on`, removed when the listener ends) rather than `process.once`, which Node removes before calling it. A run it drains in-process therefore leaves SIGTERM to the listener: the listener stops and the run in flight finishes, as before this phase. SIGHUP there is handled by the run. The listener change has no test of its own; `cli-channel.vitest.ts` drives the listener through an abort signal, not process signals.
+2. **Channel listener jobs.** `bots channel listen` keeps its own SIGINT and SIGTERM listeners on (`process.on`, removed when the listener ends) rather than `process.once`, which Node removes before calling it. A run it drains in-process therefore leaves SIGTERM to the listener: the listener stops and the run in flight finishes, as before this phase. SIGHUP there is handled by the run. A second SIGINT or SIGTERM is a forced quit: both listeners come off and the signal is raised again. A second SIGTERM then reaches the run's handler, which records `runner-killed` and ends the child group. A second SIGINT ends the process by SIGINT at once, because runs do not watch SIGINT. The executor child of a run in flight is then left working until its deadline, as a second Ctrl-C left it before this phase. Two spawn tests in `runner-kill.vitest.ts` pin both cases: first SIGTERM keeps the run and exits 0, two SIGINTs end the process by SIGINT. The intake listener keeps `process.once`: it runs no bot in-process, and `once` keeps its second-signal force quit.
 3. **Synchronous steps.** A run blocked in a synchronous call, such as a worktree create, handles the signal only once that call returns.
 4. **Live checks.** A systemd stop on the Linux VM and a launchd bootout mid-run on macOS were not run live; both are operator checks in the parent spec. The spawn-and-signal tests stand in for them.
 5. **Dropped notices.** A signalled run's delivery notices are dropped, because nothing sends a record's notices after its run. The record and the run list still show the `runner-killed` run.
