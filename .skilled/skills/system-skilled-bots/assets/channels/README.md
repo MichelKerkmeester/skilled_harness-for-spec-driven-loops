@@ -17,6 +17,7 @@ These files are what `bots channel setup <channel>` prints and uses. The step sh
 | `slack.md` | The manual steps, what setup does, the vault names and how remove undoes it for Slack |
 | `signal.md` | The manual steps, what setup does, the vault names and how remove undoes it for Signal |
 | `whatsapp.md` | The manual steps, what setup does, the vault names and how remove undoes it for WhatsApp |
+| `ntfy.md` | The manual steps, what setup does, the vault names and how remove undoes it for ntfy |
 
 ---
 

@@ -17,10 +17,12 @@
 // `attempted` and never `delivered`. A message carries the bot id, run id,
 // outcome, evidence pointers, a kept worktree and a needs-you question:
 // never a command line or an environment value, and a body that holds a
-// known secret literal is withheld rather than sent. The four chat channels
-// never send from here. A chat target becomes one entry on the durable send
-// queue that its drain sends, and a chat prompt is checked with its choice
-// block before it is queued.
+// known secret literal is withheld rather than sent. The chat channels never
+// send from here. A chat target becomes one entry on the durable send queue
+// that its drain sends, and a chat prompt is checked with its choice block
+// before it is queued. A notify-only channel is queued one title line and no
+// item, so the prompt's text never leaves the host on it and the prompt stays
+// with a chat that can answer it.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -30,7 +32,7 @@ import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
-import { NETWORK_CHANNEL_NAMES } from './channel.js';
+import { CAPABILITY_MATRIX, NETWORK_CHANNEL_NAMES } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
@@ -63,6 +65,12 @@ function isChatChannel(channel: string): channel is ChatChannel {
   return (CHAT_CHANNELS as readonly string[]).includes(channel);
 }
 
+/** Whether a chat channel only notifies: nothing comes back on it, so it can neither hold nor answer a prompt. */
+function isNotifyOnly(channel: ChatChannel): boolean {
+  const capabilities = CAPABILITY_MATRIX[channel];
+  return !capabilities.receiveText && !capabilities.buttons;
+}
+
 /** Whether a channel's sender can learn that its notice arrived. Only such a channel may record `delivered`. */
 const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.freeze({
   desktop: false,
@@ -70,6 +78,7 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   slack: true,
   signal: true,
   whatsapp: true,
+  ntfy: true,
 });
 
 /** The one entry of a run that sends nothing: local-only, no target, or a refusal that is not a failure. */
@@ -407,7 +416,11 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
           entry.evidence = 'channel-conversation-missing';
         } else {
           const form = item !== null ? promptForm(entry.channel, choicesOf(item)) : 'text';
-          const text = item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form)}` : `${message.title}\n${message.body}`;
+          const notifyOnly = isNotifyOnly(entry.channel);
+          // A notify-only channel gets the title and the outcome on one line, never the body or the question.
+          const text = notifyOnly
+            ? `${message.title}: ${outcomeWord(record)}`
+            : item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form)}` : `${message.title}\n${message.body}`;
           const key = noticeKey(input.runId, entry.channel);
           const queued = enqueueChannel({
             stateRoot: input.stateRoot,
@@ -416,7 +429,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             channel: entry.channel,
             conversationId: conversation,
             text,
-            itemId: entry.itemId ?? null,
+            itemId: notifyOnly ? null : entry.itemId ?? null,
             runId: input.runId,
             chatThreadId: threadId,
           });
