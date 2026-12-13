@@ -15,6 +15,7 @@ import { createServer } from 'node:http';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { answerItem } from '../lib/answer.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { mayStartFromChat, pairChat, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, listQueueEntries } from '../lib/channel-queue.js';
@@ -572,6 +573,39 @@ describe('the sms webhook', () => {
     expect(answerOf(world, itemId)).toBe('chat');
     expect(replies(world)).toHaveLength(SMS_REFUSAL_REPLIES_MAX + 2);
     expect(replies(world)).toContain(REPLIES.M07({ choice: '2', itemId, actor: 'ada' }));
+
+    await transport.stop();
+    await done;
+    await twilio.close();
+  }, 120_000);
+
+  it('answer: slips that use up the cap never silence the notice that a real answer was not recorded', async () => {
+    const world = botWorld();
+    storeSmsSecrets(world);
+    const twilio = await fakeTwilio();
+    linkPhone(world);
+    const itemId = await parked(world, 'ask-sms', `{targets: [sms:${PHONE}]}`);
+    await deliverPrompts(world, twilio.base);
+    const transport = smsTransport(world, { now: () => new Date('2026-12-13T10:00:00Z') });
+    const { base, done } = await listening(transport);
+
+    for (let at = 0; at < SMS_REFUSAL_REPLIES_MAX; at += 1) {
+      expect((await postText(base, inboundForm(`SMslip${String(at).padStart(26, '0')}`, PHONE, '3'))).status).toBe(200);
+    }
+    expect(replies(world)).toHaveLength(SMS_REFUSAL_REPLIES_MAX);
+
+    // The host answers first, so the phone's answer lands on an item already answered another way.
+    const host = answerItem({ checkoutRoot: world.checkoutRoot, itemId, text: 'email', env: world.env, surface: 'terminal', actor: 'ada' });
+    if (!host.ok) throw new Error(host.reason);
+    const answered = readNeedsYouItem(world.stateRoot, IDENTITY, itemId);
+    if (!answered.ok || answered.value.answer === null) throw new Error('expected the host answer');
+
+    expect((await postText(base, inboundForm('SMslip1000000000000000000000000001', PHONE, '2'))).status).toBe(200);
+    expect(answerOf(world, itemId)).toBe('email');
+    const notice = replies(world).at(-1) ?? '';
+    expect(replies(world)).toHaveLength(SMS_REFUSAL_REPLIES_MAX + 1);
+    expect(notice).toContain(`Item ${itemId} was already answered at `);
+    expect(notice).toContain('Your answer was not recorded.');
 
     await transport.stop();
     await done;

@@ -437,7 +437,9 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
 
   /**
    * Claim one refusal reply to one phone, so a phone is told at most
-   * SMS_REFUSAL_REPLIES_MAX times an hour and silent after. Every reply costs a
+   * SMS_REFUSAL_REPLIES_MAX times an hour and silent after. Only a reply no
+   * answer attempt produced counts: the start refusal, the out-of-range hint and
+   * the two-prompts-open reply. Every reply costs a
    * fee and a spoofed sender could otherwise make the host text the operator
    * once per message it sends. The phone is hashed, so no number reaches a path.
    *
@@ -505,8 +507,9 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
     const actor = link.value.actor;
     const choice = smsChoiceNumber(inbound.body);
     let replyText: string | null = null;
-    // Only the line that confirms a recorded answer is never capped, because it follows a real answer and a prompt is answered once.
-    let confirmsAnswer = false;
+    // A reply that follows a real answer attempt is never capped: it confirms the answer, or it is the one line that says the
+    // answer was not recorded or must be sent again, and a sender who can reach the answer call answers the prompt anyway.
+    let answerAttempted = false;
 
     if (choice === null) {
       // A text addressed to a bot asks to start a run, which this channel's tier never grants, so the number is told why.
@@ -536,6 +539,7 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
               entry.state === 'delivered',
           ),
         answer: ({ itemId, text }) => {
+          answerAttempted = true;
           const result = answerItem({
             checkoutRoot: options.checkoutRoot,
             skilledTree: options.skilledTree,
@@ -555,16 +559,12 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
       });
       if (!outcome.ok) throw new Error(`${outcome.reason}: ${outcome.detail ?? ''}`);
       // A number with no prompt open answers nothing, and the chat path it would take is one this channel lacks, so it gets no reply.
-      if (outcome.value.kind === 'reply') {
-        replyText = outcome.value.text;
-        const itemId = outcome.value.itemId;
-        confirmsAnswer = itemId !== null && [String(choice), 'YES', 'NO'].some((label) => replyText === REPLIES.M07({ choice: label, itemId, actor }));
-      }
+      if (outcome.value.kind === 'reply') replyText = outcome.value.text;
     }
 
     // S5. The seen record is written before Twilio is told the text was taken.
     markSeen(inbound.messageId);
-    if (replyText !== null && (confirmsAnswer || claimRefusalReply(inbound.from))) queueReply(replyText, inbound);
+    if (replyText !== null && (answerAttempted || claimRefusalReply(inbound.from))) queueReply(replyText, inbound);
 
     const event: ChannelInbound = {
       channel: CHANNEL,

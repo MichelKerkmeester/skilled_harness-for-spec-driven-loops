@@ -44,4 +44,41 @@ Reviewed `git diff 8a897d1341d..HEAD` (one commit, `d6c9f6da70b`) in worktree `7
   - Two tsx probes against the worktree's modules: the choice parser compared with `parseReply` (F-001), signature sorting and port variants (F-009), and the seen-record prune (F-002).
 - **Not run.** The whole suite (left to the integration branch, as the brief says), and no live Twilio call.
 
-COUNTS p0=0 p1=1
+## Re-check
+
+Re-read `git diff d6c9f6da70b d5ef7985e66` (the fixes) and `git show --cc 53e61c4e1b9` (the merge of the integration branch with Discord). Probes used a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME` under the scratchpad, deleted afterwards.
+
+### Finding status
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F-001 | Fixed | `smsChoiceNumber` now needs the whole text to be one number from 1 to 999 with only whitespace around it. Re-ran the probe: `1st thing tomorrow`, `2nd`, `1 sec`, `1.5`, `1, wait no`, `1-800 call me`, `2nd thoughts: no` and `1` then a newline then `STOP` all give null. Arabic-Indic (U+0661, U+0662), extended Arabic-Indic (U+06F1), Devanagari (U+0967), full-width (U+FF11, U+FF12) and mathematical bold digits all give null, because the class is ASCII `[0-9]`. `01`, `001`, `0`, `00`, `+1`, `-1`, `1e0`, `0x1`, `1 2`, `1000` and a zero-width space beside the digit give null. Whitespace padding (space, tab, NBSP, em space, leading or trailing newline, CRLF) still reads the bare number, and a leading BOM reads as 1 because JS `\s` includes U+FEFF; both are still one bare number, so that is accepted. The keyword case lists the glued texts as no answer. |
+| F-002 | Fixed | `redeliveryWindowMs: null` for sms, so `pruneSeenRecords` returns 0 for it (a test prunes at now plus 8 days and expects 0). Growth: a forged request fails at the 403 before `takeText` runs, and the 405, 413 and 400 paths come earlier still, so unsigned traffic writes no seen record and no reply-cap file. A record is written only for a Twilio-signed text, one per real inbound message, which its sender and the operator both pay for. That growth is bounded by paid traffic, not by forged traffic. Accepted as residual. |
+| F-003 | Fixed | M20 takes `numbersOnly`, and `answerFromChat` passes it from `NUMBERED_ANSWERS_ONLY` on all four M20 paths. SMS reads `Reply with a number from 1 to N, or answer on the host.` Other channels keep `or NO.`. |
+| F-004 | Fixed | `SMS_SECRET_MAX = 52` through `channelSecretMax`, applied in `startLink` and in a new `startRefusal` that setup, check and plan run before any step, so nothing is stored. `cli-channel-setup -t sms`: 4 passed. |
+| F-005 | Fixed | The event-intake case now lists `[8788, 'the SMS listener']` (1 passed). USER-GUIDE, schedule-lifecycle and launchd-installer name 8788 and sms. |
+| F-006 | Fixed | `pacer.wait(from, false)`: the wait is now keyed by the sending number. The reference's Pacing row names the per-number and per-segment limit and Twilio's queueing. |
+| F-007 | Fixed, with F-010 below | `claimRefusalReply` allows at most 3 replies per linked phone per hour, kept in `channels/sms-replies/<sha256 of phone>.json`. It is reached only after the link check, so only linked phones get a file. |
+| F-008 | Fixed | Delivery marks a tier e target that no link names `not-attempted` with `channel-not-linked` (a links file that does not read refuses too). The transport refuses `sms-not-linked` before reading any secret or making a call. The tier is checked by value, and Discord is tier a, so only sms is affected. Test: the delivery row and a direct send both refuse. |
+| F-009 | Fixed | `signedUrlForms` adds or removes `:443` only for an `https` URL with a plain host. A probe shows `:8443`, a userinfo URL and another host stay single-form, and a signature over `https://evil.example/sms` is refused against every form. |
+
+### New finding
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| F-010 | P2 | `.skilled/skills/system-skilled-bots/runtime/lib/channel-sms.ts:567` | The cap exempts only M07. Every other reply to a real numbered answer counts against it: M19 (`being answered elsewhere right now. Send your answer again`), M18 (`Your answer was not recorded`), M15 (expired), M08, M14 and the two-prompts-open reply. Three `@` texts, or three out-of-range numbers, from a sender spoofing the linked phone (or the operator's own three slips) use up the hour's budget. The operator's next real `1` that hits M19 or M18 then gets silence. | A real answer confirmation cannot be silenced, so the coordinator's question is answered no. But the notice that an answer was *not* recorded can be, and M19 is the one line that asks for a resend. The item stays open and the host shows it, so nothing is approved wrongly. | Count only replies that no answer call produced (the `@` refusal, M20 and the ambiguous reply). Exempt every outcome that `settle` returns after `answerItem` ran, since one of those follows each real answer attempt. A spoofer sending the right number would answer the prompt anyway, so this adds no amplification. |
+
+### Merge check (19 conflicted files)
+
+Read every `--cc` hunk under `runtime/lib`, `runtime/tests` and `.skilled/bin/bots.cjs`. Both sides are kept whole. `CHANNEL_NAMES` ends `discord, sms`. The capability matrix and descriptors hold both rows, with Discord at tier a and sms at tier e with no prune window. `BUTTON_LABEL_MAX` and `BUTTON_COUNT_MAX` keep Discord's rows, and `NUMBERED_ANSWERS_ONLY` keeps `sms` only. `channel-approval.ts` imports both `BUTTON_COUNT_MAX` and `NUMBERED_ANSWERS_ONLY`. `channel-setup.ts` keeps Discord's probe, its health clear and its removal line beside sms's. `LISTEN_TRANSPORTS` and both usage lines name both. `delivery.ts` acknowledges both. Conformance expects 40 cases (26 undeclared, 14 declared) with both sets of rows. The first-run case now answers 7 `no` replies for 7 channel offers.
+
+### Runs (final state, worktree HEAD `53e61c4e1b9`)
+
+- `npx vitest run --no-coverage` on `channel-sms`, `channel-conformance`, `channel`, `delivery` and `first-run-setup`: 5 files, 229 passed, exit 0.
+- `npm run typecheck`: exit 0.
+- `npx vitest run --no-coverage tests/cli-channel-setup.vitest.ts -t sms`: 4 passed, exit 0.
+- `npx vitest run --no-coverage tests/event-intake.vitest.ts -t "refuses the ports"`: 1 passed, exit 0.
+- Comment hygiene over `git diff -U0 d6c9f6da70b d5ef7985e66 -- runtime`: no match, exit 1.
+- Not run: the whole suite (integration branch only) and any live Twilio call.
+
+COUNTS p0=0 p1=0
