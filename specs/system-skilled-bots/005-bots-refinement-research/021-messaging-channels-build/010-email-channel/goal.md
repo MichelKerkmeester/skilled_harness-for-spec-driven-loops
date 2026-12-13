@@ -78,6 +78,7 @@ and findings belong here.
 | Final gates | Done | Batch A, the 11 baseline files: 435 passed (+9), exit 0. `channel-email.vitest.ts`: 12 passed, exit 0. Batch B, 15 files that import the changed modules: 624 passed, exit 0. `npm run typecheck` exit 0 |
 | Review fixes | Done | `review/review.md` P1 F-001 and F-002, the Microsoft 365 shape, F-003 and the P2s F-004 to F-012. Baseline on `8b7e386f4f5`, 7 files: 234 passed. After: the same 7 files 237 passed (+3), exit 0; `channel-email.vitest.ts` 15 passed; the 4 other files that reach `pairChat` 180 passed, exit 0; `npm run typecheck` exit 0 |
 | Re-check fixes | Done | `review/review.md` re-check: F-013 drops the DMARC path, F-014 keys references by a generated reference key, F-015 warns on `none`, and `X-Autoreply` and `Precedence: auto_reply` read as automatic. Baseline on `536c1807446`, the 12 re-check files: 454 passed. After: see `implementation-summary.md` Verification |
+| Second re-check fixes | Done | F-016: the CLI email setup case stores the reference key in the file store, because the CLI walk names no store and had filed the generated key in the login keychain. F-017: the `none` warning moved into the probe that setup and the listener run. 13 files 488 passed, exit 0 |
 
 ### Deviations and findings
 

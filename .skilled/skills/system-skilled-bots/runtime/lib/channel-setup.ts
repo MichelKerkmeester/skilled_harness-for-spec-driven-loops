@@ -18,7 +18,7 @@ import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, 
 import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
-import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_NONE, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_REFERENCE_KEY_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
+import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_REFERENCE_KEY_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
@@ -345,29 +345,6 @@ function generatedSecretStep(options: ChannelSetupOptions, name: string, make: (
     apply: async () => {
       const stored = storeSecret(options, name, make());
       if (!stored.ok) return { state: 'failed', detail: stored.reason };
-      return { state: 'done', detail: null, undo: { kind: 'secret', name } };
-    },
-  };
-}
-
-/** The warning setup prints when the email authserv-id is stored as `none`. */
-export const EMAIL_AUTHSERV_NONE_WARNING = 'bots: warning: an authserv-id of none trusts a topmost Authentication-Results header that names no server. Use it only for a cloud-only Exchange Online mailbox that receives mail straight from the internet, with no inbound connectors or hybrid routing: on any path that leaves a mail unstamped, only the prompt reference protects an answer.';
-
-/**
- * The email authserv-id, asked like any stored value. Storing `none` pins a
- * server that names itself nowhere, which is safe only where that server
- * stamps every mail, so setup says so the moment the value is stored.
- */
-function emailAuthservStep(options: ChannelSetupOptions, name: string): SetupStep {
-  const asked = secretStep(options, name);
-  return {
-    ...asked,
-    apply: async () => {
-      const value = await options.io.promptSecret(name);
-      if (value === null || value === '') return { state: 'waiting', detail: `no value entered for ${name}` };
-      const stored = storeSecret(options, name, value);
-      if (!stored.ok) return { state: 'failed', detail: stored.reason };
-      if (value.trim().toLowerCase() === EMAIL_AUTHSERV_NONE) options.io.out(EMAIL_AUTHSERV_NONE_WARNING);
       return { state: 'done', detail: null, undo: { kind: 'secret', name } };
     },
   };
@@ -1016,6 +993,7 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
   }
   if (options.channel === 'email') {
     // No mail library is bound yet, so this probe checks the six stored values and then names the missing client.
+    // Its log reaches the operator, so the warning a stored `none` authserv-id earns prints here, however it was stored.
     return createEmailTransport({
       stateRoot: options.stateRoot,
       identity: options.identity,
@@ -1023,6 +1001,7 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       secretName: base,
       env: options.host.env,
       resolveEnv: options.host.env,
+      log: (line) => options.io.out(line),
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
@@ -1218,7 +1197,7 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     return [
       secretStep(filled, base),
       secretStep(filled, `${base}${EMAIL_ADDRESS_SUFFIX}`),
-      emailAuthservStep(filled, `${base}${EMAIL_AUTHSERV_SUFFIX}`),
+      secretStep(filled, `${base}${EMAIL_AUTHSERV_SUFFIX}`),
       secretStep(filled, `${base}${EMAIL_IMAP_SUFFIX}`),
       secretStep(filled, `${base}${EMAIL_SMTP_SUFFIX}`),
       generatedSecretStep(filled, `${base}${EMAIL_REFERENCE_KEY_SUFFIX}`, () => filled.host.randomHex(32)),

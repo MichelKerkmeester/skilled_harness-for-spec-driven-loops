@@ -14,9 +14,10 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
+import { EMAIL_AUTHSERV_NONE_WARNING } from '../lib/channel-email.js';
 import { LINK_CODE_TTL_MS, linksFile, pairChat, readLinks } from '../lib/channel-link.js';
 import { acquireListenLease, readChannelConfig } from '../lib/channel.js';
-import { channelScope, checkChannel, EMAIL_AUTHSERV_NONE_WARNING, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
+import { channelScope, checkChannel, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
 import { buildTunnelLabel } from '../lib/label.js';
 import { readSecretsIndex, resolveSecret, setSecret } from '../lib/secrets.js';
 import { outcomeExit, readSetupRecord, SETUP_EXIT } from '../lib/setup-steps.js';
@@ -416,21 +417,32 @@ describe('CS-05 secrets walked through the vault', () => {
     chmodSync(path, 0o755);
   }
 
-  it('email: makes the reference key itself, and warns only when the authserv-id is stored as none', async () => {
-    for (const [authserv, warned] of [['none', true], ['mx.example.net', false]] as const) {
+  it('email: makes the reference key itself, and warns whenever the stored authserv-id is none, however it was stored', async () => {
+    const cases = [
+      { label: 'stored by setup', authserv: 'none', beforehand: false, warned: true },
+      { label: 'set beforehand with bots secret set', authserv: 'None', beforehand: true, warned: true },
+      { label: 'a named server', authserv: 'mx.example.net', beforehand: false, warned: false },
+    ];
+    for (const { label, authserv, beforehand, warned } of cases) {
       const world = setupWorld('email');
-      world.answers.secrets = ['test-setup-email-credential-4d2e', 'bots@example.net', authserv, 'imap.example.net', 'smtp.example.net'];
+      if (beforehand) {
+        expect(setSecret({ stateRoot: world.stateRoot, identity: world.options.identity, name: 'email-authserv-id', value: authserv, store: 'file', setBy: null, env: { PATH: world.binDir } }).ok).toBe(true);
+      }
+      world.answers.secrets = beforehand
+        ? ['test-setup-email-credential-4d2e', 'bots@example.net', 'imap.example.net', 'smtp.example.net']
+        : ['test-setup-email-credential-4d2e', 'bots@example.net', authserv, 'imap.example.net', 'smtp.example.net'];
 
       const outcome = await setupChannel(world.options);
 
       // No mail library is bound, so the run stops at the probe once every value is stored.
-      expect(outcome).toMatchObject({ step: 'probe' });
-      expect(world.prompts).toEqual(['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-smtp']);
-      expect(storedNames(world)).toEqual(['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-reference-key', 'email-smtp']);
+      expect(outcome, label).toMatchObject({ step: 'probe' });
+      expect(world.prompts, label).toEqual(beforehand ? ['email', 'email-address', 'email-imap', 'email-smtp'] : ['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-smtp']);
+      expect(storedNames(world), label).toEqual(['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-reference-key', 'email-smtp']);
       const key = resolveSecret(world.stateRoot, world.options.identity, 'email-reference-key', world.options.secretOptions);
-      expect(key.ok && key.value).toMatch(/^[0-9a-f]{64}$/);
-      expect(world.out.join('\n')).not.toContain(key.ok ? key.value : 'unreachable');
-      expect(world.out.includes(EMAIL_AUTHSERV_NONE_WARNING), authserv).toBe(warned);
+      expect(key.ok && key.value, label).toMatch(/^[0-9a-f]{64}$/);
+      expect(world.out.join('\n'), label).not.toContain(key.ok ? key.value : 'unreachable');
+      // The probe prints the warning, so a value set before setup earns it exactly as one setup stored.
+      expect(world.out.filter((line) => line === EMAIL_AUTHSERV_NONE_WARNING), label).toHaveLength(warned ? 1 : 0);
     }
     expect(EMAIL_AUTHSERV_NONE_WARNING).toContain('cloud-only Exchange Online mailbox');
     expect(EMAIL_AUTHSERV_NONE_WARNING).toContain('no inbound connectors or hybrid routing');

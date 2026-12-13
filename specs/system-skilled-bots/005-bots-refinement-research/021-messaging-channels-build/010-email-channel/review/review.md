@@ -24,7 +24,7 @@ Reviewed `git diff 4507185e285..HEAD` (commit `8b7e386f4f5`) in worktree `720-r0
 | F-008 | P2 | `runtime/lib/channel-email.ts:947`, `:972` | A resumed prompt send mints a new `noticeId`. The reference record keeps the first send's id, and that id was never posted, because the last part had not landed. | For a resumed multi-part prompt, a reply's `In-Reply-To` matches no record, so the "another prompt's reference on a reply to this mail" check is lost for that prompt. The reference is still required. | On resume, reuse the record's `messageId` for the last part, looked up by the recovered reference's digest. |
 | F-009 | P2 | `runtime/lib/channel-email.ts:958` | When `tokens.json` does not parse, the `SyntaxError` message becomes the queue entry's error message. Node's JSON errors quote a fragment of the input, and that file holds addresses. | Code comments say a queue error "reaches the job's log", so a damaged store could put an address into a log line. Only reachable with a damaged file. | Map the failure to a fixed message, such as `email-store-invalid: tokens.json does not parse`. |
 | F-010 | P2 | `runtime/lib/channel-email.ts:1172-1173` | An HTML-only reply from a linked, authenticated address is dropped as `email-body-empty` with no reply. | The operator answered and hears nothing. The address is already authenticated and linked, so telling it is safe. | Queue one line saying a plain-text reply is needed. |
-| F-011 | P2 | `runtime/lib/channel-email.ts:648` | The BOM in `/^﻿/` is a raw invisible U+FEFF character in the source. | Easy to lose in an edit, and unreadable in review. | Write `/^﻿/`. |
+| F-011 | P2 | `runtime/lib/channel-email.ts:648` | The BOM in the `firstLine` regex is a raw invisible U+FEFF character in the source (this cell no longer embeds it). | Easy to lose in an edit, and unreadable in review. | Write `/^\uFEFF/`. |
 | F-012 | P2 | `runtime/tests/channel-email.vitest.ts` | Several tricky inputs have no case: display-name, comment and encoded-word From tricks, a Unicode digit (fullwidth `２`, Arabic-Indic `٢`), `List-*` or `MAILER-DAEMON`, and the re-issue gap. My probes show the current code handles the From and digit cases correctly, as listed under Verified below. | Without these cases, a later parser change could regress them unnoticed. | Add a table-driven `fromAddress` case and a digit case to `strict answer`. |
 
 ## Link-code spam by a DKIM-valid stranger (builder's open item 4)
@@ -75,7 +75,7 @@ Re-checked `git diff 8b7e386f4f5..2c2169ee9b6` (the fixes) and the merge `536c18
 | F-008 | Fixed | The resume probe above shows the reused notice id. |
 | F-009 | Fixed | A damaged or unreadable store now produces a fixed message that quotes none of the file. |
 | F-010 | Fixed | A linked address that sends an HTML-only mail now gets `EMAIL_PLAIN_TEXT_REPLY`. |
-| F-011 | Fixed | The source now writes `/^﻿/`. |
+| F-011 | Fixed | The source now writes `/^\uFEFF/`. |
 | F-012 | Fixed | New cases `from`, `link spam` and `providers` were added, and `strict answer` now includes fullwidth and Arabic-Indic digits. |
 
 ### New findings
@@ -99,5 +99,35 @@ Only if the DMARC path stays. AC-001 now records the widening "as the coordinato
 - A run of 12 files in a throwaway root passed 454 tests, exit 0. It covered `channel-email`, the seven builder files (`channel-link`, `channel-conformance`, `channel-webpush`, `cli-channel-setup`, `channel-setup`, `channel-approval`), the other tests that call `pairChat` (`channel-discord`, `channel-teams`, `channel-transports`, `cli-channel`) and `channel-imessage`.
 - `npm run typecheck`: exit 0.
 - A comment-hygiene grep on the added lines of `channel-email.ts`, `channel-link.ts` and `channel-email.vitest.ts` found no match (exit 1).
+
+## Second re-check
+
+Re-checked `git diff 536c1807446..9d5f54f1cb3` (the fixes) and the merge `43363e20082` (ntfy answer buttons and the bot author loop) in worktree 720. Probes used fakes only, in a scratchpad world with `SKILLED_BOTS_STATE_ROOT` and `HOME` pointed at a fresh folder. The F-011 rows above used to hold raw U+FEFF characters that I wrote. They now read `\uFEFF`, and the file holds no raw U+FEFF.
+
+### Status
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F-013 | Fixed | The DMARC path is gone (`channel-email.ts:747-748`). REQ-001 holds as written and needs no amendment. Each of these was refused `email-dkim-unaligned` in a probe: my F-013 probe (topmost `dkim=fail`, `spf=pass` for a bounce subdomain, `dmarc=pass`), a DMARC-only pass, and a sibling `header.d=mail.example.com` signer with `dmarc=pass`. The `header.i` fallback still needs an aligned `dkim=pass` in the topmost trusted header. It was refused for `dkim=fail` or `temperror` with an aligned `header.i`, for an aligned `header.i` only in a lower forged header, for a subdomain `header.i`, for another domain's `header.i`, for `header.d=evil.test` with an aligned `header.i`, for a `header.i` on an `spf` result, and under a wrong authserv-id. A genuine `header.i` stamp passes. |
+| F-014 | Fixed | Setup now generates `<secret>-reference-key` (`randomHex(32)`, so 64 hex digits and 256 bits) through `generatedSecretStep`. `settings` refuses a malformed key: a probe got `email-reference-key-invalid`. A probe also confirmed the reference handling. No file under the state root holds a sent reference. `tokens.json` with the right app password does not verify. Only the vault's reference key rebuilds a digest, so `tokens.json` alone allows no offline guess. A resumed send reproduces the same reference and notice id. After the key rotates, an open prompt's delivered reference is refused `email-token-key-rotated`: nothing is answered or burnt, and the linked address gets the "did not match an open prompt" reply. A send resumed after rotation mints a new reference, and that reference answers. With the vault's file store, the key is a 0600 file under the state root. The reference says "nothing on disk outside the vault", which is accurate. |
+| F-015 | Fixed | The `none` warning text is in setup (`EMAIL_AUTHSERV_NONE_WARNING`, printed by `emailAuthservStep` when `none` is stored), in sheet step 3 (`assets/channels/email.md:23`) and in reference section 13 (row "A server with no authserv-id"). The wording names a cloud-only Exchange Online mailbox, no inbound connectors, no hybrid routing, and the reference as the only factor on an unstamped path. See F-017 for one gap. |
+| F-005 residual | Fixed | In a probe, `X-Autoreply: yes`, `Precedence: auto_reply` and `Precedence: AUTO_REPLY` all read as automatic, and a plain human mail does not. |
+
+### The merge
+
+`43363e20082` kept both link seeders in `channel-support.ts` (`seedNtfyReplyLink` and `seedEmailLink`) and both conformance cases. The conformance test expects 55 cases (`channel-conformance.vitest.ts:105`). The reference tier table keeps email on tier c and ntfy, which answers through its reply topic, on tier d, and ntfy's descriptor is still `tier: 'd'`.
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| F-016 | P1 | `runtime/tests/cli-channel-setup.vitest.ts:804-822` with `runtime/lib/channel-setup.ts:1224` | The email setup test fails at HEAD, and it fails every time. In my batch and again when run alone, `email: checks the stored values with no network and names the missing mail client, never the password` failed with `expected ... to contain 'bots: email probe failed: email-client-missing...'`. Its stdout holds only the sheet. The test stores five values. Setup now has a sixth step, the generated reference key, before `config`, so the walk no longer reaches the probe. The harness passes its own explicit env (`channel-support.ts:101-110`), so my throwaway env did not cause this. Neither `9d5f54f1cb3` nor the merge touched this email case. | A test in the child's own changed set is red. The commit message reports 456 passed for a 12-file run that includes this file, and the failure shows that number does not match this HEAD. The integration branch's whole-suite gate would fail on it. | Update the case for the sixth value: store `email-reference-key`, or assert that the walk generates it before the probe. Then rerun `cli-channel-setup` alone and record the real count. |
+| F-017 | P2 | `runtime/lib/channel-setup.ts:361-374` | The `none` warning prints only when setup's own step stores the value. When `email-authserv-id` was set beforehand through `bots secret set`, which reference section 13 shows as a manual path, the step reads as done and the warning never prints. | An operator who follows the manual path never sees the warning at setup. The sheet and the reference still carry it, so this is minor. | Have the step's `check` print the warning whenever the stored value is `none`, or print it in the probe step. |
+
+### Checks on the second re-check
+
+- A run of 13 files in a throwaway root (the 12 re-check files plus `channel-ntfy`): 12 files passed, 1 failed, 487 passed and 1 failed, exit 1. The only failure is F-016, and it reproduces when `cli-channel-setup -t email` runs alone (1 failed, 1 passed, exit 1).
+- `npm run typecheck`: exit 0.
+- A comment-hygiene grep on the added lines of `channel-email.ts`, `channel-setup.ts`, `channel-link.ts`, `channel-email.vitest.ts` and `channel-setup.vitest.ts` found no match (exit 1). `channel-email.ts` holds no raw U+FEFF.
 
 COUNTS p0=0 p1=1

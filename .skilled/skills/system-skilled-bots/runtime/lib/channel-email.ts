@@ -718,6 +718,13 @@ function isAutomatic(headers: ReadonlyArray<[string, string]>): boolean {
 export const EMAIL_AUTHSERV_NONE = 'none';
 
 /**
+ * The warning a stored `none` authserv-id earns. The probe prints it, and
+ * both setup and the listener start run the probe, so it shows however the
+ * value was stored, by setup or by `bots secret set`.
+ */
+export const EMAIL_AUTHSERV_NONE_WARNING = 'bots: warning: an authserv-id of none trusts a topmost Authentication-Results header that names no server. Use it only for a cloud-only Exchange Online mailbox that receives mail straight from the internet, with no inbound connectors or hybrid routing: on any path that leaves a mail unstamped, only the prompt reference protects an answer.';
+
+/**
  * Whether a mail is trusted, and from which address.
  *
  * Only the topmost Authentication-Results header is read. It must carry the
@@ -963,6 +970,7 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       if (read.kind === 'invalid') return { ok: false, kind: 'failed', detail: `${read.reason}: ${read.detail}` };
       return read.detail === undefined ? { ok: false, kind: 'secret', reason: read.reason } : { ok: false, kind: 'secret', reason: read.reason, detail: read.detail };
     }
+    if (read.value.authservId.toLowerCase() === EMAIL_AUTHSERV_NONE) log(EMAIL_AUTHSERV_NONE_WARNING);
     if (options.client === undefined) {
       return { ok: false, kind: 'failed', detail: 'email-client-missing: no mail library is approved for this runtime yet, so the email channel cannot reach a mail server' };
     }

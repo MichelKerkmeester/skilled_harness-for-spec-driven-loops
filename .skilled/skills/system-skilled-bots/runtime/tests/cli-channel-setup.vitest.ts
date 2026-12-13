@@ -783,7 +783,7 @@ describe('web push setup and link', () => {
 // 10. EMAIL: THE VALUES ARE STORED, THE PROBE NAMES THE MISSING CLIENT
 // ───────────────────────────────────────────────────────────────────
 
-describe('email setup stores its five values and stops at the probe until a mail library is approved', () => {
+describe('email setup stores its five values, makes a reference key and stops at the probe until a mail library is approved', () => {
   /** The app password the email case stores, distinct so a leak into any printed line is found by a plain search. */
   const EMAIL_APP_CREDENTIAL = 'test-clisetup-email-password-91af';
 
@@ -798,12 +798,18 @@ describe('email setup stores its five values and stops at the probe until a mail
     for (const name of ['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-smtp']) expect(printed).toContain(`  bots secret set ${name}`);
     expect(printed).toContain('  bots schedule install listen:email');
     expect(printed).toContain('  bots channel link email');
+    // The walk makes the reference key itself, so the plan asks the operator to type nothing for it, and a check names its step.
+    expect(printed.some((line) => line.includes('email-reference-key'))).toBe(false);
+    const checked = await channelRun(world, ['channel', 'setup', 'email', '--check']);
+    expect(lines(checked.stdout)).toContain('secret:email-reference-key missing');
     expect(snapshot(world.root)).toEqual(before);
   }, 120_000);
 
   it('email: checks the stored values with no network and names the missing mail client, never the password', async () => {
     const world = temporaryStateRoot();
-    for (const [name, value] of [['email', EMAIL_APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:587']]) {
+    // The reference key is stored here too, in the file store: the CLI names no store, so a key the walk made would go to
+    // this host's keychain, which a test must never touch. The library suite proves the walk makes and stores it.
+    for (const [name, value] of [['email', EMAIL_APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:587'], ['email-reference-key', '3c'.repeat(32)]]) {
       const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
       expect(stored.ok).toBe(true);
     }
