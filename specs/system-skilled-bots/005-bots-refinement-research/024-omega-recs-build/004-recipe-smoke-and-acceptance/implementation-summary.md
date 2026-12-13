@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/004-recipe-smoke-and-acceptance"
-    last_updated_at: "2026-12-13T11:05:00Z"
+    last_updated_at: "2026-12-13T13:57:00Z"
     last_updated_by: "implementer"
-    recent_action: "Ran the verification phase and closed every acceptance row"
-    next_safe_action: "Commit the worktree and let 012-regression-fixture-candidates start"
+    recent_action: "Fixed both P1s and all three P2s from the review"
+    next_safe_action: "Commit the review fixes"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/tests/recipe-smoke.vitest.ts"
@@ -71,8 +71,8 @@ An acceptance stub states what one run should produce. Reading it and judging a 
 | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` | Modified | Loads `acceptance`, prints `PASS: acceptance` or `FAIL: acceptance-invalid` and runs nothing |
 | `.skilled/skills/system-skilled-bots/scripts/fixtures/acceptance-invalid/` | Created | One defect fixture: a stub with an unknown key, plus the bot and repo config that carry it |
 | `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts` | Modified | Registers the new defect fixture |
-| `.skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md` | Modified | The `acceptance.json` shape and who runs it |
-| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | The acceptance run, its cost line and the paths that never run a stub |
+| `.skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md` | Modified | The `acceptance.json` shape, who runs it, and the one outcome `answerContains` can be held to |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | Modified | The acceptance run, its cost line, the one outcome `answerContains` can be held to and the paths that never run a stub |
 | `.skilled/skills/system-skilled-bots/runtime/tests/README.md` | Modified | Rows for the two new test files |
 | `acceptance-criteria.md` | Modified | Every row `Met`, and AC-009's verification search rewritten as two `-e` patterns because the pipe it held broke the table's column count |
 | `tasks.md` | Modified | The verification phase, the checklist and the completion criteria closed with their results |
@@ -114,12 +114,12 @@ Read from the worktree root and from `$R`, which is `.skilled/skills/system-skil
 
 | Check | Result |
 |-------|--------|
-| `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts)` | 10 passed, 0 failed, exit 0, `network-off: sandbox-exec`, 72.96 s |
-| `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts -t 'runs every recipe')` | 7 passed, 3 skipped, 0 failed, exit 0, one case per recipe folder |
-| `(cd $R && npx vitest run tests/acceptance.vitest.ts tests/bot-check.vitest.ts tests/cli-golden-output.vitest.ts)` | 3 files passed, 111 passed, 0 failed, exit 0 |
-| `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts tests/acceptance.vitest.ts tests/bot-check.vitest.ts tests/cli-golden-output.vitest.ts tests/recipe-gate.vitest.ts)` | 5 files passed, 156 passed, 0 failed, exit 0 |
-| `(cd $R && npx vitest run tests/acceptance.vitest.ts -t 'preview')` | 1 passed, 19 skipped, 0 failed, exit 0 |
-| Ten consecutive smoke runs | 10 passed and 0 failed each, exit 0 each, durations 33.14 s to 99.62 s, every one under 120 s |
+| `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts)` | 12 passed, 0 failed, exit 0, `network-off: sandbox-exec`, 56.77 s on the final tree, against 99.96 s and 97.79 s on busier runs |
+| `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts -t 'runs every recipe')` | 7 passed, 5 skipped (12), 0 failed, exit 0, one case per recipe folder, 84.84 s |
+| `(cd $R && npx vitest run tests/acceptance.vitest.ts tests/bot-check.vitest.ts tests/cli-golden-output.vitest.ts)` | 3 files passed, 113 passed, 0 failed, exit 0, 222.74 s |
+| `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts tests/acceptance.vitest.ts tests/bot-check.vitest.ts tests/cli-golden-output.vitest.ts tests/recipe-gate.vitest.ts)` | 5 files passed, 156 passed, 0 failed, exit 0, read before the review fixes and not re-run after them |
+| `(cd $R && npx vitest run tests/acceptance.vitest.ts -t 'preview')` | 1 passed, 21 skipped (22), 0 failed, exit 0 |
+| Ten consecutive smoke runs | 10 passed and 0 failed each, exit 0 each, durations 33.14 s to 99.62 s, every one under 120 s, read before the review fixes |
 | `npm --prefix $R run typecheck` | exit 0, no diagnostics |
 | Base commit, both files absent | `tests/recipe-smoke.vitest.ts` exit 1 and `tests/acceptance.vitest.ts` exit 1, each with no test file to run |
 | Base commit, both files copied in | `tests/acceptance.vitest.ts` 7 failed and 13 passed, exit 1, the failures being the CLI cases whose `--acceptance` the unmodified `bots.cjs` refuses as an unknown option |
@@ -129,7 +129,26 @@ Read from the worktree root and from `$R`, which is `.skilled/skills/system-skil
 | The seven new source files under the ephemeral-label, bypass and secret patterns | nothing |
 | `git diff` under the bypass and secret patterns | nothing |
 | `find scratch -type f` | `.gitkeep`, `deny-net-guard.cjs`, `network-off-probe.mjs` and `network-off-probe.txt`, which are the probe the goal log names |
+| `(cd $R && npx vitest run tests/recipe-smoke.vitest.ts -t 'Node guard')` with the wrapper restored to the HEAD shape | 3 failed, exit 1: the shape case saw the extra program, the connect printed `error (Node.js v26.13.0)`, and the recipe run ended `the run child printed no outcome` |
+| `(cd $R && npx vitest run tests/acceptance.vitest.ts -t 'answerContains')` before the parser fix | 1 failed, exit 1, `Error: the read accepted the stub` |
+| `(cd $R && npx vitest run tests/acceptance.vitest.ts -t 'malformed stub')` before the parser fix | 1 failed, exit 1, exit 1 where 2 was expected: the stub ran and failed its verdict instead of being refused |
 <!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:review-response -->
+## Review Response
+
+`review/review.md` raised two P1s and three P2s. Each fix carries a case that fails without it, and the before-change result is the row above that names the failure it printed.
+
+| Id | Was | Fix | Case that pins it |
+|----|-----|-----|-------------------|
+| R-01 | Both places that wrapped a child built `[...mode.args, process.execPath, ...]`, which is right for the two OS sandboxes and wrong for the Node guard, whose command is already the interpreter. Under the fallback the line read `node --require deny-net.cjs /path/to/node -e ...`, so Node parsed the binary as a script. | `NetworkMode` gains `wrapsProgram`, false for the guard and true for the two sandboxes, and one `wrapped()` helper builds every wrapped command line for both the probe and the run child. | `wraps a program only for a mode that is told which program to exec`, `refuses a remote connect and still reaches loopback, so the fallback really runs` and `runs a recipe to completion under the guard, so the fallback path is not only shaped` |
+| R-02 | `answerContains` was accepted on `awaiting-decision` and `refused`, where the judge is handed no answer, so the stub could never pass and failed with a cause that read as the bot's fault. Both docs described the shape as legal. | `readAcceptance` refuses it as `acceptance-invalid` with the cause `expect.answerContains needs expect.outcome completed`. An empty list still passes, because it pins nothing. Both docs state the rule and that a parked run is pinned by its `outcome` alone. | `refuses answerContains on an outcome that carries no answer to hold`, and the same stub through the CLI in `refuses every malformed stub before the cost line, starting nothing` |
+| R-03 | The deep-loop case and the fake-secret case each called `smoke()` again for a recipe the per-recipe case had already run, so two recipes ran twice and bought no new assertion. | Both conditions became claims selected from the recipe's own filled definition inside the single per-recipe case, and a `claimsOf` comparison refuses a fill that changed which conditions apply. Two extra full runs became one fallback run, so the file carries three more cases than it did while taking 99.96 s against the 99.03 s its ten cases took. | `runs every recipe once as a manual run with the network off: <recipe>` and `ships a recipe that starts a deep-loop workflow and one that declares a secret` |
+| R-04 | AC-007's Given named five refusal inputs, and only two of them ran through `--acceptance --yes`. | The three parser-level inputs run through the CLI as well, each asserting exit 2, an empty stdout and no stub receipt. The row keeps the Given it had. | `refuses every malformed stub before the cost line, starting nothing` |
+| R-05 | AC-009 quoted four `bot-definition.md` lines for a search that prints three. | The row quotes the command's own output: three lines at `:42`, `:72` and `:85`, and one at `USER-GUIDE.md:632`. | the `rg -n 'acceptance.json'` row in `acceptance-criteria.md` |
+<!-- /ANCHOR:review-response -->
 
 ---
 
@@ -137,7 +156,7 @@ Read from the worktree root and from `$R`, which is `.skilled/skills/system-skil
 ## Known Limitations
 
 1. **A stub compares text, not intent.** A stub that names only an outcome passes a run whose answer is unrelated. Add `answerContains` lines when the answer's content matters.
-2. **The fallback guard reaches Node children only.** On a host with neither `sandbox-exec` nor `unshare -rn`, a non-Node executor's own subprocesses keep their network. The label the smoke prints says so, so a run is never claimed to be more contained than it was.
+2. **The fallback guard reaches Node children only.** On a host with neither `sandbox-exec` nor `unshare -rn`, a non-Node executor's own subprocesses keep their network. The label the smoke prints says so, so a run is never claimed to be more contained than it was. The fallback itself is now executed on every run of the file rather than only on a host that needs it: one case runs a recipe to completion under the guard.
 3. **The smoke proves admission and completion.** A recipe that runs and ends `completed` with its posture and receipt in place is not proven to have done anything useful, and the `/deep:*` recipe is not compared with any recording.
 4. **One spec edge case has no counterpart.** The spec expects a recipe whose trigger kind refuses a manual run to be driven as a queued request. Every shipped recipe runs as a manual run and none is refused by its trigger kind, so no such case exists here.
 <!-- /ANCHOR:limitations -->

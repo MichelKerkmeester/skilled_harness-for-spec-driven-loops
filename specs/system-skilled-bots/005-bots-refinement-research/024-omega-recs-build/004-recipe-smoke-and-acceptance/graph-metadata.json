@@ -56,8 +56,8 @@
       ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/runtime/tests/README.md",
-      "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/scratch/network-denied.txt",
-      "runtime/tests/README.md"
+      "review/review.md",
+      "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/scratch/network-denied.txt"
     ],
     "entities": [
       {
@@ -169,6 +169,12 @@
         "source": "derived"
       },
       {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
         "name": "network-denied.txt",
         "kind": "file",
         "path": "specs/system-skilled-bots/001-headless-bots-first-build/006-launchd-installer/scratch/network-denied.txt",
@@ -197,17 +203,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The recipe gate fills every shipped recipe with its samples and runs the definition checker on the result, and it never runs a recipe (`runtime/tests/recipe-gate.vitest.ts:4-7`, `:86`)",
     "created_at": "2026-12-13T08:27:22Z",
-    "last_save_at": "2026-12-13T11:02:49.173Z",
+    "last_save_at": "2026-12-13T14:07:10.779Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +218,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6980b157cad36c3dd6b0766352d4f71bdcfeb81d22bf427c6b0192181b791fc3",
+    "source_fingerprint": "sha256:4b8159a2b4ea95ff0051fa7455b88a508e4afdcac6246b2136fa004fccad4ce6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "186cbabbdeab5cddcb8e680ed3df3397a7122c0d2bc496cd24e91472711d3fe6",
       "plan.md": "1aaa3f6e7984c41e1501c6e726cd46d0f73ff178e697eece095f17cd0500324d",
-      "tasks.md": "4fbc198a02c17e233f4f8b97ad321231e84d9732d59eca1c2da401f599553bd4",
-      "implementation-summary.md": "1c5b493b9a3156b27de11f9ec8c4f0cd109663f0b0a4852a3f3bbc430a22886b"
+      "tasks.md": "7434e361872ee5588b58c785cd1e0e0c9634f4842aff838e7657fe2e5bfae1da",
+      "implementation-summary.md": "7318dc3844510cddc1487b80937feec66fc9bee1dd0716b6d325f4bdd175eb88"
     },
     "last_active_at": null
   }

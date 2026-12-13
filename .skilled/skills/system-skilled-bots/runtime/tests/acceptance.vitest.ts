@@ -53,13 +53,28 @@ describe('readAcceptance', () => {
   it('reads a stub that names a prompt and the lines the answer must hold', () => {
     const read = readAcceptance(botWith(JSON.stringify({
       prompt: 'Review the last commit.',
-      expect: { outcome: 'awaiting-decision', answerContains: ['[NEEDS-DECISION]', 'merge'] },
+      expect: { outcome: 'completed', answerContains: ['[NEEDS-DECISION]', 'merge'] },
     })));
     expect(read.ok).toBe(true);
     if (!read.ok) return;
     expect(read.value.prompt).toBe('Review the last commit.');
-    expect(read.value.expect.outcome).toBe('awaiting-decision');
+    expect(read.value.expect.outcome).toBe('completed');
     expect(read.value.expect.answerContains).toEqual(['[NEEDS-DECISION]', 'merge']);
+  });
+
+  it('refuses answerContains on an outcome that carries no answer to hold', () => {
+    // Only a completed run hands the judge an answer, so a stub pinning text on
+    // a parked or refused run could never pass. It is refused here, where the
+    // author sees the shape that is wrong, instead of failing the run later
+    // with a cause that reads as the bot's fault.
+    for (const outcome of ['awaiting-decision', 'refused']) {
+      expect(refused(botWith(JSON.stringify({ expect: { outcome, answerContains: ['[NEEDS-DECISION]'] } })))).toEqual({
+        reason: 'acceptance-invalid',
+        detail: 'expect.answerContains needs expect.outcome completed',
+      });
+    }
+    // An empty list pins nothing, so it stays legal on every outcome.
+    expect(readAcceptance(botWith(JSON.stringify({ expect: { outcome: 'refused', answerContains: [] } }))).ok).toBe(true);
   });
 
   it('refuses a bot that carries no stub, naming the file it looked for', () => {
@@ -179,11 +194,16 @@ describe('a manual run that carries a request prompt', () => {
   }, 120_000);
 });
 
+/** A world whose manual-ok bot carries the stub text verbatim, whether or not it is JSON. */
+function rawStubWorld(text: string, extraEnv: NodeJS.ProcessEnv = {}): ReturnType<typeof botWorld> {
+  const world = botWorld(extraEnv);
+  writeFileSync(join(world.checkoutRoot, 'bots', 'manual-ok', ACCEPTANCE_FILE), text);
+  return world;
+}
+
 /** A world whose manual-ok bot carries the stub text, as an author would leave it. */
 function stubWorld(stub: unknown, extraEnv: NodeJS.ProcessEnv = {}): ReturnType<typeof botWorld> {
-  const world = botWorld(extraEnv);
-  writeFileSync(join(world.checkoutRoot, 'bots', 'manual-ok', ACCEPTANCE_FILE), JSON.stringify(stub));
-  return world;
+  return rawStubWorld(JSON.stringify(stub), extraEnv);
 }
 
 // The basis is read from this machine's environment, so the line is matched for
@@ -256,6 +276,28 @@ describe('bots run --acceptance', () => {
     expect(fromFire.status).toBe(EXIT_CODES.usage);
     expect(fromFire.stderr).toContain('a scheduled fire never runs a stub');
     expect(stubRunCount(fired)).toBe(0);
+  }, 120_000);
+
+  it('refuses every malformed stub before the cost line, starting nothing', () => {
+    // The read is one code path, so the shapes are listed here rather than
+    // proven one at a time through a run that could bill.
+    const stubs: ReadonlyArray<readonly [string, string, string]> = [
+      ['a stub that is not JSON', '{ not json', 'not JSON'],
+      ['an outcome no run ends on', JSON.stringify({ expect: { outcome: 'succeeded' } }), 'expect.outcome must be completed, awaiting-decision or refused'],
+      ['an answer list on a run with no answer', JSON.stringify({ expect: { outcome: 'awaiting-decision', answerContains: ['[NEEDS-DECISION]'] } }), 'expect.answerContains needs expect.outcome completed'],
+      ['a prompt past the byte ceiling', JSON.stringify({ prompt: 'x'.repeat(ACCEPTANCE_PROMPT_MAX_BYTES + 1), expect: { outcome: 'completed' } }), 'prompt over 4096 bytes'],
+    ];
+
+    for (const [label, text, detail] of stubs) {
+      const world = rawStubWorld(text);
+      const run = runCli(world, ['run', 'manual-ok', '--acceptance', '--yes']);
+      expect(run.status, label).toBe(EXIT_CODES.usage);
+      // A refusal names the cause before the cost line, so nothing was priced
+      // and nothing could have been dispatched.
+      expect(run.stderr, label).toContain(`REFUSED: acceptance-invalid: ${detail}`);
+      expect(run.stdout, label).toBe('');
+      expect(stubRunCount(world), label).toBe(0);
+    }
   }, 120_000);
 });
 

@@ -126,6 +126,13 @@ export function readAcceptance(botDir: string): Result<AcceptanceStub> {
     if (!Array.isArray(listed) || listed.some((entry) => typeof entry !== 'string')) {
       return invalid('expect.answerContains must be a list of strings');
     }
+    // Only a completed run hands the judge an answer, so text pinned on any
+    // other kind could never be found. Refusing it here names the shape that is
+    // wrong, where the author is looking, rather than failing the run later
+    // with a cause that reads as the bot's fault.
+    if (outcome !== 'completed' && listed.length > 0) {
+      return invalid('expect.answerContains needs expect.outcome completed');
+    }
     answerContains.push(...(listed as string[]));
   }
 

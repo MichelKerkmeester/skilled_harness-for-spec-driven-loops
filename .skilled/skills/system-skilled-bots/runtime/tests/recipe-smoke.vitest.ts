@@ -118,13 +118,33 @@ interface NetworkMode {
   args: string[];
   /** Whether the mode covers every process the child starts, or Node children alone. */
   wholeTree: boolean;
+  /**
+   * Whether the arguments come before the program to exec. The two OS sandboxes
+   * are told which program to start, so they need it named. The Node guard's
+   * command is already the interpreter, so a program repeated after its flags
+   * would be read as a script to parse.
+   */
+  wrapsProgram: boolean;
 }
 
-const MODES: readonly NetworkMode[] = Object.freeze([
-  { name: 'sandbox-exec', label: 'sandbox-exec', command: 'sandbox-exec', args: ['-p', SANDBOX_PROFILE], wholeTree: true },
-  { name: 'unshare', label: 'unshare -rn', command: 'unshare', args: ['-rn'], wholeTree: true },
-  { name: 'node-guard', label: 'node-guard (node children only)', command: process.execPath, args: ['--require', DENY_NET], wholeTree: false },
-]);
+const SANDBOX_EXEC: NetworkMode = {
+  name: 'sandbox-exec',
+  label: 'sandbox-exec',
+  command: 'sandbox-exec',
+  args: ['-p', SANDBOX_PROFILE],
+  wholeTree: true,
+  wrapsProgram: true,
+};
+const UNSHARE: NetworkMode = { name: 'unshare', label: 'unshare -rn', command: 'unshare', args: ['-rn'], wholeTree: true, wrapsProgram: true };
+const NODE_GUARD: NetworkMode = {
+  name: 'node-guard',
+  label: 'node-guard (node children only)',
+  command: process.execPath,
+  args: ['--require', DENY_NET],
+  wholeTree: false,
+  wrapsProgram: false,
+};
+const MODES: readonly NetworkMode[] = Object.freeze([SANDBOX_EXEC, UNSHARE, NODE_GUARD]);
 
 /** What one mode did to the two probe connects. */
 interface Measured {
@@ -169,12 +189,20 @@ function lastLine(command: string, args: string[], env: NodeJS.ProcessEnv, timeo
   return `error (${stderr ?? `exit ${run.status}`})`;
 }
 
+/**
+ * The command line one mode runs for a Node program, so no caller has to know
+ * which shapes need the program named and which already are it.
+ */
+function wrapped(mode: NetworkMode, argv: string[]): string[] {
+  return mode.wrapsProgram ? [...mode.args, process.execPath, ...argv] : [...mode.args, ...argv];
+}
+
 /** A connect to one address, under one mode or under none at all. */
 function connectUnder(mode: NetworkMode | null, host: string, port: number, env: NodeJS.ProcessEnv): string {
   const probeEnv = { ...env, PROBE_HOST: host, PROBE_PORT: String(port), PROBE_TIMEOUT_MS: '1500' };
   // The control runs the bare command, so the only difference from a measured
   // mode is the wrapper: nothing else can explain a refused connect.
-  const args = mode === null ? ['-e', CONNECT] : [...mode.args, process.execPath, '-e', CONNECT];
+  const args = mode === null ? ['-e', CONNECT] : wrapped(mode, ['-e', CONNECT]);
   return lastLine(mode === null ? process.execPath : mode.command, args, probeEnv, PROBE_TIMEOUT_MS);
 }
 
@@ -223,8 +251,7 @@ async function networkOff(): Promise<NetworkOff> {
         });
       }
       const strong = results.find((entry) => entry.mode.wholeTree && entry.loopback.startsWith('refused') && entry.remote.startsWith('refused'));
-      const chosen = strong?.mode ?? (results.find((entry) => entry.mode.name === 'node-guard') as Measured).mode;
-      return { control, measured: results, chosen };
+      return { control, measured: results, chosen: strong?.mode ?? NODE_GUARD };
     } finally {
       listener.stop();
     }
@@ -315,10 +342,14 @@ interface SmokeRun {
 
 /**
  * Fill one recipe into a temp world and run it once through the stub executor,
- * inside a child whose network is denied.
+ * inside a child whose network is denied. A caller may name the mode, which is
+ * how the fallback is proven on a host whose first choice already works.
  */
-async function smoke(name: string): Promise<SmokeRun> {
-  const mode = await chosenMode();
+async function smoke(name: string, forced?: NetworkMode): Promise<SmokeRun> {
+  // The chosen mode is read even when one is forced, so every run reports which
+  // mode this host offers before it reports which mode this run used.
+  const chosen = await chosenMode();
+  const mode = forced ?? chosen;
   const samples = samplesOf(name);
   const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
   // A recipe that binds a spec folder is filled by a helper that checks the
@@ -346,7 +377,7 @@ async function smoke(name: string): Promise<SmokeRun> {
   prepareWorld(world, definition);
 
   const input = { checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, botId, env: world.env };
-  const argv = [...mode.args, process.execPath, '--import', 'tsx', CHILD, JSON.stringify(input)];
+  const argv = wrapped(mode, ['--import', 'tsx', CHILD, JSON.stringify(input)]);
   const run = spawnSync(mode.command, argv, {
     cwd: RUNTIME,
     env: world.env,
@@ -421,6 +452,90 @@ describe('network-off probe', () => {
   }, 120_000);
 });
 
+/**
+ * The admission-only claim a deep-loop recipe carries. It is selected from the
+ * recipe's own filled definition, so the recipe runs once however many
+ * conditions it carries.
+ */
+function admissionClaim(run: SmokeRun): void {
+  const receipt = stubReceipt(run.world, run.outcome.runId as string);
+  if (receipt === null) throw new Error(`${run.name}: the stub left no receipt`);
+  const line = WORKFLOW_TOKEN.exec(run.definition)?.[0];
+  if (line === undefined) throw new Error(`${run.name}: the filled definition lost its workflow line`);
+
+  // Admission is the claim: the record was written, the posture was admitted,
+  // and the child was handed the workflow line. The answer is deliberately not
+  // compared with anything, because a deep-loop run is not reproducible and its
+  // output is no pass condition.
+  expect(existsSync(run.outcome.recordPath as string), run.name).toBe(true);
+  expect(run.record.posture.executorKind, run.name).toBe('cli-codex');
+  expect(run.record.posture.sandbox, run.name).toBeTruthy();
+  expect(receipt.prompt, run.name).toContain(line);
+}
+
+/** The conditions one definition text carries, named so two texts can be compared. */
+function claimsOf(definition: string): string[] {
+  const found: string[] = [];
+  if (DEEP_LOOP_WORKFLOW.test(definition)) found.push('deep-loop');
+  if (DECLARED_SECRET.test(definition)) found.push('secret');
+  return found;
+}
+
+/** The scan a recipe that declares a secret must survive. */
+function noLeakClaim(run: SmokeRun): void {
+  const secret = DECLARED_SECRET.exec(run.definition)?.[1] as string;
+  // The run was really handed the value, so the scan below can pass only
+  // because nothing wrote it, never because nothing read it.
+  expect(run.record.posture.secretsUsed, run.name).toEqual([secret]);
+
+  // The vault is where the value belongs, so it is the one folder the scan
+  // leaves out. Everything else the run leaves behind is checked.
+  const allowed = [identityStatePaths(run.world.stateRoot, IDENTITY).secrets];
+  const leaks = [
+    ...filesHolding(run.record.evidence.runFolder, FAKE_SECRET_VALUE),
+    ...filesHolding(run.world.stateRoot, FAKE_SECRET_VALUE, allowed),
+  ];
+  expect(leaks, run.name).toEqual([]);
+  expect(JSON.stringify(run.record), run.name).not.toContain(FAKE_SECRET_VALUE);
+  expect(`${run.stdout}${run.stderr}`, run.name).not.toContain(FAKE_SECRET_VALUE);
+}
+
+describe('the Node guard, which is the mode a host without an OS sandbox falls back to', () => {
+  it('wraps a program only for a mode that is told which program to exec', () => {
+    const program = ['-e', 'noop'];
+    // An OS sandbox is told which program to start; the guard's command is
+    // already the interpreter, so naming it again makes node parse a binary.
+    expect(wrapped(SANDBOX_EXEC, program)).toEqual([...SANDBOX_EXEC.args, process.execPath, ...program]);
+    expect(wrapped(NODE_GUARD, program)).toEqual([...NODE_GUARD.args, ...program]);
+  });
+
+  it('refuses a remote connect and still reaches loopback, so the fallback really runs', async () => {
+    const env = isolatedEnv();
+    const listener = await startListener(env);
+    try {
+      const remote = connectUnder(NODE_GUARD, NOWHERE, NOWHERE_PORT, env);
+      const loopback = connectUnder(NODE_GUARD, LOOPBACK, listener.port, env);
+      // A guard that could not start reports a syntax error here, which is what
+      // a repeated program in the argv turns into, and neither assertion below
+      // would hold.
+      expect(remote.startsWith('refused'), remote).toBe(true);
+      expect(loopback).toBe('connected');
+    } finally {
+      listener.stop();
+    }
+  }, 120_000);
+
+  it('runs a recipe to completion under the guard, so the fallback path is not only shaped', async () => {
+    const first = RECIPE_NAMES[0] as string;
+    const run = await smoke(first, NODE_GUARD);
+
+    expect(run.outcome.kind).toBe('completed');
+    expect(existsSync(run.outcome.recordPath as string)).toBe(true);
+    expect(run.record.posture.executorKind).toBe('cli-codex');
+    expect(stubReceipt(run.world, run.outcome.runId as string)).not.toBeNull();
+  }, 120_000);
+});
+
 describe('every shipped recipe survives one run through the stub', () => {
   it.each(RECIPE_NAMES)('runs every recipe once as a manual run with the network off: %s', async (name) => {
     const run = await smoke(name);
@@ -429,58 +544,23 @@ describe('every shipped recipe survives one run through the stub', () => {
     expect(existsSync(run.outcome.recordPath as string), `${name}: ${run.outcome.recordPath}`).toBe(true);
     expect(run.record.posture.executorKind, name).toBe('cli-codex');
     expect(stubReceipt(run.world, run.outcome.runId as string), name).not.toBeNull();
+
+    // A recipe is held to every condition its own body carries, in the one run
+    // it was given, so a recipe matching two conditions still runs once.
+    const claims = claimsOf(run.definition);
+    // The fill must not change which conditions apply. One that silently
+    // stopped matching would leave its claim unasserted and read as a pass.
+    expect(claims, name).toEqual(claimsOf(readFileSync(join(RECIPES, name, RECIPE_DEFINITION), 'utf8')));
+    if (claims.includes('deep-loop')) admissionClaim(run);
+    if (claims.includes('secret')) noLeakClaim(run);
   }, 120_000);
 });
 
-describe('a recipe that starts a deep-loop workflow', () => {
-  it('deep-loop recipe is admission-only: record, posture and workflow line, no answer claim', async () => {
-    const names = recipesMatching(DEEP_LOOP_WORKFLOW);
-    // The gallery ships such a recipe, and a rule that matched none would read
-    // as a pass. The rule is the gate's own, applied to the shipped body, so a
-    // recipe renamed or added later is covered without an edit here.
-    expect(names.length).toBeGreaterThan(0);
-
-    for (const name of names) {
-      const run = await smoke(name);
-      const receipt = stubReceipt(run.world, run.outcome.runId as string);
-      if (receipt === null) throw new Error(`${name}: the stub left no receipt`);
-      const line = WORKFLOW_TOKEN.exec(run.definition)?.[0];
-      if (line === undefined) throw new Error(`${name}: the filled definition lost its workflow line`);
-
-      // Admission is the claim: the record was written, the posture was
-      // admitted, and the child was handed the workflow line. The answer is
-      // deliberately not compared with anything, because a deep-loop run is not
-      // reproducible and its output is no pass condition.
-      expect(existsSync(run.outcome.recordPath as string), name).toBe(true);
-      expect(run.record.posture.executorKind, name).toBe('cli-codex');
-      expect(run.record.posture.sandbox, name).toBeTruthy();
-      expect(receipt.prompt, name).toContain(line);
-    }
-  }, 120_000);
-});
-
-describe('a recipe that declares a secret', () => {
-  it('fake secret leaks nowhere: not in a run record, a run folder or a printed line', async () => {
-    const names = recipesMatching(DECLARED_SECRET);
-    expect(names.length).toBeGreaterThan(0);
-
-    for (const name of names) {
-      const run = await smoke(name);
-      const secret = DECLARED_SECRET.exec(run.definition)?.[1] as string;
-      // The run was really handed the value, so the scan below can pass only
-      // because nothing wrote it, never because nothing read it.
-      expect(run.record.posture.secretsUsed, name).toEqual([secret]);
-
-      // The vault is where the value belongs, so it is the one folder the scan
-      // leaves out. Everything else the run leaves behind is checked.
-      const allowed = [identityStatePaths(run.world.stateRoot, IDENTITY).secrets];
-      const leaks = [
-        ...filesHolding(run.record.evidence.runFolder, FAKE_SECRET_VALUE),
-        ...filesHolding(run.world.stateRoot, FAKE_SECRET_VALUE, allowed),
-      ];
-      expect(leaks, name).toEqual([]);
-      expect(JSON.stringify(run.record), name).not.toContain(FAKE_SECRET_VALUE);
-      expect(`${run.stdout}${run.stderr}`, name).not.toContain(FAKE_SECRET_VALUE);
-    }
-  }, 120_000);
+describe('the gallery still ships the recipes those rules select', () => {
+  it('ships a recipe that starts a deep-loop workflow and one that declares a secret', () => {
+    // A rule that matched no recipe would leave its claim unasserted and read
+    // as a pass, so the selection is pinned here without running anything.
+    expect(recipesMatching(DEEP_LOOP_WORKFLOW).length).toBeGreaterThan(0);
+    expect(recipesMatching(DECLARED_SECRET).length).toBeGreaterThan(0);
+  });
 });
