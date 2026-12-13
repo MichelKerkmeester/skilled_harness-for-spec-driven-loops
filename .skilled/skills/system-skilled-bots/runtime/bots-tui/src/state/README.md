@@ -14,7 +14,7 @@ version: 1.0.1.0
 
 ## 1. OVERVIEW
 
-`state/` owns the screen state and every question the rest of the binary asks of it. `mod.rs` holds `State` with the fields the loop hands in and the view draws: the tick clock and the reader's zone, the terminal size, the active tab, one remote payload per surface, one pane view per list, the chat view, the open overlay, the palette, the help panel, the filters, the status line and the selection. The other files group the types and the read-only questions by area, so a caller reaches `state::chat_bots` or `state::list_rows` without knowing which file holds it.
+`state/` owns the screen state and every question the rest of the binary asks of it. `mod.rs` holds `State` with the fields the loop hands in and the view draws: the tick clock and the reader's zone, the terminal size, one remote payload per surface, the chat view, the open overlay, the palette, the help panel, the status line and the selection. The other files group the types and the read-only questions by area, so a caller reaches `state::chat_bots` or `state::list_rows` without knowing which file holds it.
 
 Nothing in the folder draws a cell, starts a child process or changes a terminal mode. A function here takes the state or a payload and returns a value, a key or a line list. `update/` changes the state, `layout/` measures with it and `components/` and `screens/` draw it. The one exception is `history_preview`, which writes the match a reverse search shows into the draft and is crate-visible only.
 
@@ -36,7 +36,6 @@ state/
 ├── messages.rs # the messages, the effects and the replies
 ├── overlay.rs  # the answer panel's data, rows and grant expiry
 ├── palette.rs  # the command menu and its entries
-├── rows.rs     # the list filters, activity keys and the filtered view
 ├── status.rs   # the status line, outcome marks, toasts and counts
 └── README.md
 ```
@@ -47,7 +46,7 @@ state/
 
 | File | Key items |
 |---|---|
-| `mod.rs` | `PaneState`, `Remote`, `Size`, `PaneView`, `DrillOrigin`, `RowFilters`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `PaneView::default`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::page_rows`, `State::detail_column`, `State::wide`, `State::sidebar` |
+| `mod.rs` | `PaneState`, `Remote`, `Size`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::page_rows`, `State::detail_column`, `State::wide`, `State::sidebar` |
 | `attention.rs` | `waiting_items`, `next_needs_you`, `bot_working`, `working_row`, `quiet_for`, `QUIET_MS`, `run_failed`, `unseen`, `unseen_count`, `shown_bot`, `baseline_seen`, `note_seen`, `bots_by_attention`, `step_bot`, `step_order`, `failed_runs`, `failed_draft` |
 | `chat.rs` | `ChatSending`, `ChatQueued`, `FileList`, `ChatView`, `ChatMode`, `PickerRow`, `HistorySearch`, `TranscriptSearch`, `HELD_REASONS`, `FILE_LIST_MAX`, `NoticeKey`, `print_text`, `chat_bots`, `picker_rows`, `picker_highlighted_row`, `history_matches`, `chat_queued_line`, `file_list_filter`, `file_list_matches`, `file_list_passes`, `refusal_of`, `refusal_words`, `chat_held`, `chat_held_step_words`, `notice_key_label`, `chat_unanswered`, `ChatView::sending_to_chosen` |
 | `context.rs` | `ExitHint`, `EXIT_HINT_MS`, `exit_hint_text`, `context_stack`, `cond`, `chat_fields_open` |
@@ -57,7 +56,6 @@ state/
 | `messages.rs` | `Msg`, `Read`, `Payload`, `AnswerOk`, `ReadError`, `AnswerError`, `ChatOk`, `ChatError`, `FailKind`, `Effect`, `Scope`, `Verb`, `Verb::word` |
 | `overlay.rs` | `GRANT_HOURS`, `Overlay`, `OverlayView`, `Phase`, `grant_expiry`, `ListRow`, `list_rows`, `row_label` |
 | `palette.rs` | `Palette`, `Command`, `MenuEntry`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `initials_at` |
-| `rows.rs` | `ActivityKey`, `tab_filter`, `filtered_view`, `activity_key` |
 | `status.rs` | `FINISHED_MS`, `Finished`, `Announced`, `Toast`, `TOAST_MS`, `StatusLine`, `Source`, `Outcome`, `AnsweredRow`, `is_notice`, `read_failure_text`, `open_count`, `bot_count`, `working_count`, `finished_run`, `spinner_moving`, `first_run` |
 
 `mod.rs` declares the eleven modules and re-exports what the rest of the crate names. `status` is a public module, so the reducer names `state::status::Toast`, and the other ten are private and reached through their re-exports. The helpers another folder calls stay `pub(crate)`: `utc`, `history_preview`, `detail_open`, `selected_row`, `palette_keys`, `activity_keys`, `inbox_keys` and `routine_keys`. The helpers only this folder calls are `pub(super)`, among them `stack_of`, `stack_with`, `help_stack`, `cond_with`, `help_labels`, `palette_needle`, `entry_at_word_start` and `entry_inside_word`, and `mod.rs` re-exports `stack_of`, `help_stack` and `cond_with` privately.
@@ -66,13 +64,13 @@ state/
 
 `State` separates what came back from what is on screen. A `Remote<T>` holds the payload of the last good read, the tick time it landed, the composed line of the last failure, whether a fetch is out and the generation of the newest fetch. `Remote::pane_state` derives `Loading`, `Error`, `Stale`, `Empty` or `Rows` from those fields, so a pane never stores the state it draws. `RowCount` gives a payload the row count that tells `Empty` from `Rows`, and it is implemented for `Vec<T>`, `StatusPayload` and `Transcript`.
 
-A `PaneView<K>` holds a selected row key, its index and the first visible display line. `Size` holds the terminal's columns and rows, and `Selection` holds the cell a drag began on, the cell it reached and the body it stays inside. `RowFilters` holds one filter per list tab, and `DrillOrigin` holds the tab a drill left and the row selected there, so `Esc` can go back.
+`Size` holds the terminal's columns and rows, and `Selection` holds the cell a drag began on, the cell it reached and the body it stays inside.
 
-`State::default` reads no clock, holds no payload and reads UTC, so a test starts from a known screen. `start_state(checkout)` opens on the Chat tab and sets `start_on_chat`, so the first status read chooses a bot and focuses the composer. The questions on `State` read the size and the payload: `identity_pending` reports a named checkout with no status read yet, `too_small` compares the size with `MIN_COLS` and `MIN_ROWS`, `body_rows` takes `CHROME_ROWS` off the terminal, `page_rows` keeps at least one row, `detail_column` asks for the sidebar or `DETAIL_FROM` columns, `wide` compares with `WIDE` and `sidebar` asks for `SIDEBAR_FROM` columns and a bot row.
+`State::default` reads no clock, holds no payload and reads UTC, so a test starts from a known screen. `start_state(checkout)` opens on the page and sets `start_on_chat`, so the first status read chooses a bot and focuses the composer. The questions on `State` read the size and the payload: `identity_pending` reports a named checkout with no status read yet, `too_small` compares the size with `MIN_COLS` and `MIN_ROWS`, `body_rows` takes `CHROME_ROWS` off the terminal, `page_rows` keeps at least one row, `detail_column` asks for the sidebar or `DETAIL_FROM` columns, `wide` compares with `WIDE` and `sidebar` asks for `SIDEBAR_FROM` columns and a bot row.
 
 ### The chat view
 
-`ChatView` keeps the chat pane across tab switches: the chosen bot and conversation, the mode, the draft and its caret, the saved draft, the killed text, the stash, the paste chips, the sent history, the transcript scroll, the send in flight, the queued line, the picker highlight, the listed conversations, whether a listing is out and whether highlighting is off. `ChatMode` is `Main`, `Typing` or `Picking`, and `PickerRow` is a bot's own row or one named conversation under its bot.
+`ChatView` keeps the page's chat across bot changes: the chosen bot and conversation, the mode, the draft and its caret, the saved draft, the killed text, the stash, the paste chips, the sent history, the transcript scroll, the send in flight, the queued line, the picker highlight, the listed conversations, whether a listing is out and whether highlighting is off. `ChatMode` is `Main`, `Typing` or `Picking`, and `PickerRow` is a bot's own row or one named conversation under its bot.
 
 The questions read that view. `chat_bots` lists the bots the checkout defines, or every bot row of the status read, sorted and without repeats. `picker_rows` puts each listed bot's named conversations under its row. `history_matches` walks the sent lines newest first, `file_list_filter` reads the text between the `@` and the caret and `file_list_matches` narrows the listing to `FILE_LIST_MAX` rows. `print_text` renders the transcript as plain text when the menu's print command ran, with every control character masked except a tab.
 
@@ -80,9 +78,9 @@ A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON
 
 ### The key questions and the exit hint
 
-`context_stack` returns the contexts the key table resolves against, front first. `stack_of` orders them: the too-small screen alone, then the overlay, the palette, the help panel, the health page, the detail page and finally the active tab's contexts. The Inbox tab adds `Inbox` and `List`. Activity and Routines add `Main` and `List`. Chat adds `Main` at rest or `Chat` while typing or picking.
+`context_stack` returns the contexts the key table resolves against, front first. `stack_of` orders them: the too-small screen alone, then the overlay, the palette, the help panel, the health page, the detail page and finally the zone's contexts: an open card stands as `Card` over `Overlay`, typing or picking stands in `Composer`, and at rest the panel adds `Panel` and the page `Page`, each over `Main`.
 
-`cond` returns the `Cond` facts a row reads. It covers the tab, the prompt's phase and the chat draft, and it gates the chat facts on no overlay and no palette holding the keys. `detail_open` counts the Chat fields panel as the open detail, `selected_row` reads the active list's selection and `chat_fields_open` asks for the Chat tab's docked fields.
+`cond` returns the `Cond` facts a row reads. It covers the focused zone, the card and the prompt's phase and the chat draft, and it gates the chat facts on no overlay and no palette holding the keys. `detail_open` counts the conversation's fields panel as the open detail, and `chat_fields_open` asks for that docked fields panel.
 
 `exit_hint_text` draws the hint at a row width. A queued line is named first because the quit abandons it, then an unsent draft or stash and the short form stands when the long one does not fit the width.
 
@@ -96,7 +94,6 @@ A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON
 
 `Palette` keeps the filter, the selected entry, the scroll, the confirm the menu waits on and whether a move armed the first row. `palette_listed` builds the entries where the menu opened, ranks word-start matches above matches inside a word and leaves out the keys that open the menu or exit. `palette_armed` reports whether `Enter` runs a row. `Help` holds the panel's scroll, `help_groups` builds the groups its opening context and its modes draw, and `help_lines` wraps each key with its description.
 
-`rows.rs` owns the filters and the selection keys. `filtered_view` clones the state with every list payload narrowed to rows whose bot id contains that tab's filter, and `activity_key` builds a run key or a slot key so the selection follows a run as it moves between groups.
 
 `identity.rs` owns the names the screen draws. `trusted_aliases` reads each bot's alias from its status row, else the checkout's alias map, and keeps only an alias of 1 to 32 lowercase letters, digits and dashes that is no listed bot's id and that no other listed bot carries, so other runtime text never draws as a name and a drawn name always leads to its bot. `rebuild_aliases` stores that map on `State::aliases` after every read once the status rows are final, and `bot_alias` is one lookup in it. `bot_name` is the alias or the id, `bot_name_with_id` is `<alias> (<id>)` or the id, `conversation_title` reads a conversation's title from the last list read of its bot through `text::title_line`, and `shown_title` is the title of the conversation the Chat tab shows. `RenamePrompt` is the open rename prompt: the bot, the named conversation or none, and the title typed so far. `chat.rs` offers each bot's alias and id as `@<name>` rows ahead of the files once a letter follows the at-sign.
 

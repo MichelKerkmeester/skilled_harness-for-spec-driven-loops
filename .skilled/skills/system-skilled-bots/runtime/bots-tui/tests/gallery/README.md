@@ -4,7 +4,7 @@ description: "The gallery target's entry modules: the components each one draws,
 trigger_phrases:
   - "bots-tui gallery entry modules"
   - "component gallery states"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # bots-tui tests/gallery: the gallery entry modules
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This folder holds the entry modules of the `gallery` integration test target. The target root, `tests/gallery.rs`, is a crate root, so it names each module by its file under this folder through a `#[path = "gallery/<name>.rs"]` line. Each module returns the entries of the components it owns from one public function, `pub fn entries() -> Vec<Entry>`, and `all()` in the target root chains the five lists in the order below.
+This folder holds the entry modules of the `gallery` integration test target. The target root, `tests/gallery.rs`, is a crate root, so it names each module by its file under this folder through a `#[path = "gallery/<name>.rs"]` line. Each module returns the entries of the components it owns from one public function, `pub fn entries() -> Vec<Entry>`, and `all()` in the target root chains the six lists in the order below.
 
 An `Entry` names the component's file without `.rs`, the state it draws, the columns and rows the component draws in and a `draw` closure. The closure paints one state into a `ratatui` frame from a fixture and a fixed clock, so the folder needs no terminal and no live state root. The fixtures come from the support modules the pane and chat targets own, `pane_support` and `chat_support`, which the target root loads through its own `#[path]` lines.
 
@@ -26,6 +26,7 @@ tests/gallery.rs
   mod lists   -> tests/gallery/lists.rs
   mod panels  -> tests/gallery/panels.rs
   mod states  -> tests/gallery/states.rs
+  mod timeline -> tests/gallery/timeline.rs
 ```
 
 ---
@@ -34,13 +35,14 @@ tests/gallery.rs
 
 | File | Components it draws | Entries |
 |---|---|---|
-| `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `pane_title`, `status_line`, `footer_keys` | 38 |
-| `lists.rs` | `group_heading`, `status_mark`, `activity_row`, `inbox_row`, `routine_row`, `detail_block` | 38 |
-| `chat.rs` | `welcome`, `picker_row`, `turn`, `markdown`, `highlight`, `scroll_marker`, `working_line`, `composer`, `chat_status` | 39 |
-| `states.rs` | `loading`, `error_body`, `empty_state`, `first_run` | 13 |
-| `panels.rs` | `panel`, `overlay_panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page` | 25 |
+| `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `pane_title`, `status_line`, `footer_keys` | 36 |
+| `lists.rs` | `group_heading`, `status_mark`, `detail_block` | 15 |
+| `chat.rs` | `welcome`, `picker_row`, `turn`, `markdown`, `highlight`, `scroll_marker`, `working_line`, `composer` | 36 |
+| `states.rs` | `empty_state`, `first_run` | 5 |
+| `panels.rs` | `panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page` | 15 |
+| `timeline.rs` | `question_card`, `schedule_line`, `timeline_event` | 11 |
 
-The five counts add up to the 153 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 34 component files under `src/components`, and every component named in this folder's entries has a row there.
+The six counts add up to the 118 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 31 component files under `src/components`, `activity_row` among them with no state of its own, and every component named in this folder's entries has a row there.
 
 ---
 

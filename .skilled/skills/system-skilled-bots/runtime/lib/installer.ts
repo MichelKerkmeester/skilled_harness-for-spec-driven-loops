@@ -62,13 +62,14 @@ import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
 import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, TUNNEL_NAME_PATTERN, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { validatePosture } from './posture.js';
+import { processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
 import { listClaimed, listInbox, queueFolders } from './request-queue.js';
 import { checkStartsFloor, cronExpressions } from './routine.js';
 import { resolveBotContext } from './run-context.js';
-import { loadSkills } from './skills.js';
+import { loadSkillReferences, loadSkills } from './skills.js';
 import { schedulePeriodSeconds } from './slot-accounting.js';
 import {
   agentLogFile,
@@ -90,7 +91,7 @@ import {
 } from './state-root.js';
 import { readSwitch } from './switches.js';
 import { parsePlistXml } from './systemd-render.js';
-import { runSystemctl, systemdSeams } from './systemd-seams.js';
+import { runSystemctl, SYSTEMD_DOMAIN, systemdSeams } from './systemd-seams.js';
 
 import type { Translation } from './cron-translator.js';
 import type { BotDefinition } from './definition.js';
@@ -128,10 +129,16 @@ export const INTAKE_PORT_MAX = 65535;
  * The ports the hub's own service jobs bind, each with the job that holds it.
  * An intake job on one of them would leave whichever starts second restarting every minute.
  */
-const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map([
+export const SERVICE_PORTS: ReadonlyArray<readonly [number, string]> = Object.freeze([
   [Number(SIGNAL_DAEMON_ADDRESS.slice(SIGNAL_DAEMON_ADDRESS.lastIndexOf(':') + 1)), 'the Signal daemon'],
   [WHATSAPP_LISTEN_PORT, 'the WhatsApp listener'],
-]);
+  [SMS_LISTEN_PORT, 'the SMS listener'],
+  [WEBPUSH_LISTEN_PORT, 'the web push page server'],
+  [TEAMS_LISTEN_PORT, 'the Teams listener'],
+] as const);
+
+/** The same ports as a lookup. A list feeds it, so a duplicate port stays visible to a test instead of being folded into one key. */
+const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map(SERVICE_PORTS);
 
 /** The channel a `listen:<channel>` id names, or null for any other id. The listener label refuses a channel no listener job runs. */
 export function listenChannel(botId: string): string | null {
@@ -274,7 +281,7 @@ export type SkilledKind = (typeof SKILLED_KINDS)[number];
 export type Hold = 'first-install' | 'definition' | 'operator';
 
 /** The reasons the read-only check gives for a schedule that needs a reinstall. */
-export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing'] as const;
+export const REINSTALL_REASONS = ['runner-missing', 'runner-retargeted', 'kind-changed', 'pin-changed', 'record-missing', 'identity-changed', 'state-root-changed', 'executor-missing', 'restart-rule-changed'] as const;
 
 /** One of the reasons the read-only check gives for a schedule that needs a reinstall. */
 export type ReinstallReason = (typeof REINSTALL_REASONS)[number];
@@ -806,6 +813,10 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   if (agent === 'listen') {
     const label = buildListenLabel(identity.value.identity, listenChannel(input.botId) ?? '');
     if (!label.ok) return label;
+    // Messages exists only on a Mac, so an iMessage listener is a launchd job and never a systemd unit.
+    if (listenChannel(input.botId) === 'imessage' && seams.domain === SYSTEMD_DOMAIN) {
+      return { ok: false, reason: 'listen-platform-refused', detail: 'listen:imessage runs only under launchd on a Mac signed in to Messages, never on a Linux host. Nothing changed' };
+    }
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
   if (agent === 'intake') {
@@ -880,6 +891,9 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   // The digests come from the same tree a scheduled run reads, so the pin and the loaded bytes name one file.
   const skills = loadSkills({ skilledTree, names: definition.value.skills, pins: null });
   if (!skills.ok) return { ok: false, reason: skills.reason, detail: skills.detail };
+  // A reference is pinned by the approval this install writes, so one that names no file is refused before it.
+  const references = loadSkillReferences({ skilledTree, references: definition.value.skillReferences });
+  if (!references.ok) return { ok: false, reason: references.reason, detail: references.detail };
 
   return { ok: true, value: { ...base, definition: definition.value, definitionDigest, skillDigests: Object.fromEntries(skills.value.map(({ name, digest }) => [name, digest])), translation, label: label.value } };
 }
@@ -1136,15 +1150,18 @@ export function jobEnv(input: { checkoutRoot: string; botId?: string; env?: Node
 /**
  * Why a job of this checkout no longer matches the identity and state root
  * resolved now: its label names another identity, or its log or watched
- * folder sits under another state root. Null when it matches.
+ * folder sits under another state root. A listener job still kept alive after
+ * any exit predates the restart rule that leaves a rejected credential's exit
+ * 0 stopped, so it is told to reinstall too. Null when it matches.
  */
-function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | null {
+function jobDrift(job: CheckoutJob, identity: string, stateRoot: string): 'identity-changed' | 'state-root-changed' | 'restart-rule-changed' | null {
   if (identityKey(job.parsed.identity) !== identityKey(identity)) return 'identity-changed';
   if (job.job.StandardOutPath !== agentLogFile(stateRoot, identity, job.label)) return 'state-root-changed';
   if (job.parsed.kind === 'drain') {
     const watched = Array.isArray(job.job.QueueDirectories) ? (job.job.QueueDirectories as unknown[]) : [];
     if (watched.length !== 1 || watched[0] !== identityStatePaths(stateRoot, identity).requests.inbox) return 'state-root-changed';
   }
+  if (job.parsed.kind === 'listen' && job.job.KeepAlive === true) return 'restart-rule-changed';
   return null;
 }
 
@@ -1321,7 +1338,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     };
     writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
     if (pre.definitionDigest !== null) {
-      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now });
+      approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
     }
     return {
       ok: true,
@@ -1587,7 +1604,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   };
   writeStateAtomic(installFile(pre.stateRoot, pre.identity, recordKey(input.botId)), record);
   if (pre.definitionDigest !== null) {
-    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now });
+    approveDefinition({ stateRoot: pre.stateRoot, identity: pre.identity, checkoutRoot: pre.checkoutRoot, skilledTree: pre.skilledTree, botId: input.botId, definitionDigest: pre.definitionDigest, by: 'install', now, skillReferences: pre.definition?.skillReferences ?? [] });
   }
   mkdirSync(dirname(logPath), { recursive: true, mode: STATE_DIR_MODE });
 
@@ -1657,7 +1674,24 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
       } catch {
         bytes = null;
       }
-      if (bytes !== null) approveDefinition({ ...approvalTarget, definitionDigest: digestOf(bytes), by: 'enable', ...(input.now !== undefined ? { now: input.now } : {}) });
+      if (bytes !== null) {
+        // The references come from the same bytes the digest names, so the approval never pins a list it did
+        // not read. A definition that does not parse is refused rather than approved with no references, since
+        // the approval could not say which files it pins.
+        const parsed = parseDefinition(bytes.toString('utf8'));
+        if (!parsed.ok) {
+          return { ok: false, reason: 'definition-malformed', detail: `bots/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
+        }
+        // A bot with no schedule runs from the queue, so its references are pinned in the tree the drain job reads.
+        const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, DRAIN_ID)?.skilledTree ?? input.skilledTree;
+        let skilledTree: string;
+        try {
+          skilledTree = realpathSync(drainTree);
+        } catch {
+          return { ok: false, reason: 'skilled-tree-refused', detail: `skilled-tree-missing: ${drainTree}; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` };
+        }
+        approveDefinition({ ...approvalTarget, skilledTree, definitionDigest: digestOf(bytes), by: 'enable', skillReferences: parsed.value.skillReferences, ...(input.now !== undefined ? { now: input.now } : {}) });
+      }
     }
     return { ok: true, value: { installed: false, labels: [], steps: [] } };
   }
@@ -1669,7 +1703,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
     return { ok: false, reason: 'definition-disabled', detail: `${input.botId}'s BOT.md says enabled: false` };
   }
   if (checked.value.definitionDigest !== null) {
-    approveDefinition({ ...approvalTarget, definitionDigest: checked.value.definitionDigest, by: 'enable', ...(input.now !== undefined ? { now: input.now } : {}) });
+    approveDefinition({ ...approvalTarget, skilledTree: checked.value.skilledTree, definitionDigest: checked.value.definitionDigest, by: 'enable', skillReferences: checked.value.definition?.skillReferences ?? [], ...(input.now !== undefined ? { now: input.now } : {}) });
   }
 
   const steps: StepRecord[] = [];
@@ -1989,8 +2023,9 @@ export function checkInstalls(input: { stateRoot: string; identity: string; agen
 /**
  * The check for one checkout, resolving its identity and state root first.
  * It adds what only the checkout can show: a job of this checkout, found by
- * its `--repo`, whose label names another identity (`identity-changed`) or
- * whose log or watched folder sits under another state root (`state-root-changed`).
+ * its `--repo`, whose label names another identity (`identity-changed`),
+ * whose log or watched folder sits under another state root (`state-root-changed`),
+ * or a listener job on the old always-restart rule (`restart-rule-changed`).
  */
 export function checkInstallsFor(input: { checkoutRoot: string; env?: NodeJS.ProcessEnv; seams?: Partial<InstallerSeams> }): Result<InstallCheck[]> {
   const seams = seamsFor(input);
@@ -2097,6 +2132,9 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
     rmSync(path, { force: true });
     return { kind: 'drained', report: result.value };
   }
+  // A pass a signal stopped found no fault: the process was told to end, by a reinstall, a bootout
+  // or a service stop. The next start drains at once, and any window a real fault opened stands as it was.
+  if (processStopping() !== null) return { kind: 'refused', reason: result.reason, detail: result.detail ?? null, backoffUntil: null };
   const failures = (readDrainBackoff(context.value.stateRoot, context.value.identity)?.failures ?? 0) + 1;
   const until = new Date(now.getTime() + drainBackoffSeconds(failures) * 1000).toISOString();
   const reason = `${result.reason}${result.detail !== undefined ? `: ${result.detail}` : ''}`;

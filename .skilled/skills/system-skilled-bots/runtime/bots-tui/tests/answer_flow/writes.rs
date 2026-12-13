@@ -45,22 +45,26 @@ fn argv_is_exactly_answer_id_text_scope() {
     );
 }
 
-/// A digit picks an option only inside the overlay, so the inbox list keeps its own keys.
+/// A digit picks an option only on a card, where it arms the reply for the `Enter` that sends it;
+/// on the page at rest a digit binds nothing.
 #[test]
 fn digit_picks_option_inside_overlay_only() {
     flow(
         "af-digit-picks-option-inside-overlay-only",
         "ok",
         |app, fx| {
-            select(app, DIGEST);
             assert_eq!(press(app, Key::Char('2')), None, "the digit sends no quit");
-            assert_eq!(phase(app), None, "a digit opens no overlay");
+            assert_eq!(phase(app), None, "a digit opens no card");
             assert!(app.settle(SETTLE), "the digit sends nothing");
             assert!(answers(fx).is_empty(), "{:?}", answers(fx));
             assert_reads_logged(fx);
 
-            press(app, Key::Enter);
-            let overlay = app.state.overlay.as_ref().expect("the overlay opens");
+            open(app, DIGEST);
+            let overlay = app
+                .state
+                .overlay
+                .as_ref()
+                .expect("the card holds the prompt");
             assert_eq!(overlay.item_id, ItemId(DIGEST.to_string()));
             assert_frame("Choice overlay, numbered options", &draw(app), &[]);
             assert_frame_at(
@@ -72,13 +76,17 @@ fn digit_picks_option_inside_overlay_only() {
             );
 
             assert_eq!(press(app, Key::Char('2')), None, "the pick sends no quit");
+            assert!(app.settle(SETTLE), "the pick arms and writes nothing");
+            assert!(answers(fx).is_empty(), "{:?}", answers(fx));
+            assert_eq!(press(app, Key::Enter), None, "the send sends no quit");
             assert!(app.settle(SETTLE), "the pick lands");
             assert_eq!(answers(fx), vec![answer_line(fx, "once", DIGEST, "chat")]);
         },
     );
 }
 
-/// A typed line is sent as the answer text with the once scope.
+/// A typed line is armed by the first `Enter` and sent as the answer text with the once scope by
+/// the second.
 #[test]
 fn free_text_answer_writes_typed_line() {
     flow("af-free-text-answer-writes-typed-line", "ok", |app, fx| {
@@ -89,6 +97,9 @@ fn free_text_answer_writes_typed_line() {
             "the type key sends no quit"
         );
         type_text(app, "hold");
+        assert_eq!(press(app, Key::Enter), None, "the arming key sends no quit");
+        assert!(app.settle(SETTLE), "the arming key writes nothing");
+        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
         assert_eq!(press(app, Key::Enter), None, "the send key sends no quit");
         assert!(app.settle(SETTLE), "the typed line lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "hold")]);
@@ -102,7 +113,7 @@ fn text_mode_accepts_a_leading_y() {
         open(app, HELLO);
         press(app, Key::Char('t'));
         type_text(app, "yes, after the freeze");
-        press(app, Key::Enter);
+        arm_and_send(app);
         assert!(app.settle(SETTLE), "the typed line lands");
         assert_eq!(
             answers(fx),
@@ -121,7 +132,7 @@ fn dash_led_text_follows_the_terminator() {
             open(app, HELLO);
             press(app, Key::Char('t'));
             type_text(app, "-1");
-            press(app, Key::Enter);
+            arm_and_send(app);
             assert!(app.settle(SETTLE), "the typed line lands");
             assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "-1")]);
         },
@@ -137,8 +148,13 @@ fn review_reject_records_deny() {
         inject_inbox(app, rows);
         open(app, REVIEW);
         assert_eq!(press(app, Key::Char('2')), None, "the pick sends no quit");
+        assert_eq!(press(app, Key::Enter), None, "the send sends no quit");
         assert!(app.settle(SETTLE), "the reject lands");
         assert_eq!(answers(fx), vec![answer_line(fx, "once", REVIEW, "reject")]);
-        assert_eq!(phase(app), None, "the overlay closes on the reply");
+        assert_eq!(
+            phase(app),
+            None,
+            "the card lets go of the prompt on the reply"
+        );
     });
 }

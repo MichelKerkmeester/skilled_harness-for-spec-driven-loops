@@ -8,7 +8,8 @@
 // it, and a press or a typed line is answered the way a chat answers it, so
 // the file on disk is the only thing a restart carries.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -17,25 +18,36 @@ import {
   actionIdFor,
   answerFromChat,
   approvalsFile,
+  countNotApprover,
+  chatOnlyNotifies,
+  escalatePrompts,
+  issueAnswerToken,
+  mayHoldPrompt,
   queueAnsweredPromptEdits,
   queuePromptEdit,
   readApprovalIndex,
   removePromptEntry,
   replyAmbiguous,
+  replyPathState,
+  verifyAnswerToken,
+  writeEscalation,
   writePromptEntry,
 } from '../lib/channel-approval.js';
 import { rosterAdd } from '../lib/channel-link.js';
-import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
-import { promptOpenElsewhereReply, REPLIES } from '../lib/channel.js';
+import { linkNtfyReplyTopic } from '../lib/channel-ntfy.js';
+import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
+import { promptOpenElsewhereReply, REPLIES, writeChannelConfig } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
-import { needsYouFile, writeStateFile } from '../lib/state-root.js';
+import { forgetSecret } from '../lib/secrets.js';
+import { ensureChannelState, needsYouFile, writeStateFile } from '../lib/state-root.js';
 import { fakeTransport } from './channel-support.js';
 import { entries, queueOf } from './queue-support.js';
 import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
-import type { ApprovalPrompt, ChannelAnswerFn, ChatAnswerOutcome } from '../lib/channel-approval.js';
+import type { ApprovalPrompt, ChannelAnswerFn, ChatAnswerOutcome, EscalationTarget } from '../lib/channel-approval.js';
+import type { DrainHooks } from '../lib/channel-queue.js';
 import type { ChannelConversation, ChannelName, ChannelTier } from '../lib/channel.js';
 import type { NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
 import type { BotWorld } from './runner-support.js';
@@ -406,6 +418,32 @@ describe('bots channel approval', () => {
     expect(eighth.value.grants?.scope).toBe('deny');
     expect(eighth.value.grants?.grantedBy).toBe('ada');
     expect(eighth.value.grants?.grantedAt).toBe(eighth.value.answer?.answeredAt);
+  });
+
+  it('sends a Discord prompt of 26 choices as text and lets a typed reply answer it, while 25 still draw buttons', () => {
+    const made = world();
+    const a = answerer(made);
+    const discordChat = { id: '1090000000000000001', isGroup: false };
+    const many = Array.from({ length: 26 }, (_, at) => `option ${at + 1}`);
+
+    // Discord refuses a sixth row of five buttons, so the 26th choice turns the whole prompt to text.
+    expect(promptForm('discord', many)).toBe('text');
+    expect(promptForm('discord', many.slice(0, 25))).toBe('buttons');
+
+    const wide = item(made, many);
+    prompt(made, wide.id, 'discord', discordChat.id);
+    expect(ask(made, { channel: 'discord', conversation: discordChat, answer: a.fn, text: '26' })).toMatchObject({
+      kind: 'reply',
+      text: REPLIES.M07({ choice: '26', itemId: wide.id, actor: 'ada' }),
+    });
+    const answered = readNeedsYouItem(made.stateRoot, IDENTITY, wide.id);
+    if (!answered.ok) throw new Error(answered.reason);
+    expect(answered.value.answer?.text).toBe('option 26');
+
+    // A prompt that went out as buttons takes a press, not a typed number.
+    const narrow = item(made, many.slice(0, 25));
+    prompt(made, narrow.id, 'discord', discordChat.id);
+    expect(ask(made, { channel: 'discord', conversation: discordChat, answer: a.fn, text: '2' })).toEqual({ kind: 'chat' });
   });
 
   it('answers only a delivered prompt', async () => {
@@ -880,4 +918,563 @@ describe('the answer verb on a weakly proven channel', () => {
       expect(seam.calls.count, tier).toBe(1);
     }
   }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 3. HOLDERS AND ESCALATION
+// ───────────────────────────────────────────────────────────────────
+
+/** An instant some whole minutes after another. */
+function minutesAfter(start: Date, minutes: number): Date {
+  return new Date(start.getTime() + minutes * 60_000);
+}
+
+/** One escalation target, with the text a drain would send it. */
+function target(channel: ChannelName, conversation: string, notifyOnly = false): EscalationTarget {
+  return { channel, conversation, chatThreadId: null, text: notifyOnly ? 'Skilled bot ops: needs your decision' : 'Which channel?\n\nReply with a number:\n1  merge\n2  open a PR', notifyOnly };
+}
+
+/** The hooks the CLI's drain runs, so a pass here writes and drops holders and escalates exactly as a listener's pass does. */
+function cliHooks(made: BotWorld): DrainHooks {
+  return {
+    beforeSend: (e) => {
+      const w = writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: e.itemId as string, channel: e.channel, conversation: e.conversationId });
+      return w.ok ? { ok: true, value: { choices: w.value.choices } } : w;
+    },
+    afterFailed: (e) => {
+      removePromptEntry(made.stateRoot, IDENTITY, e.itemId as string, { channel: e.channel, conversation: e.conversationId });
+    },
+    beforePass: (now) => {
+      queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY, now });
+      escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now });
+    },
+  };
+}
+
+/** Queue an item's prompt to its first chat and record the targets it reaches only if it goes unanswered. */
+function escalating(made: BotWorld, asked: NeedsYouItem, first: { channel: ChannelName; conversation: string }, targets: EscalationTarget[], start: Date, afterMinutes = 10): void {
+  const queued = enqueueChannel({
+    stateRoot: made.stateRoot,
+    identity: IDENTITY,
+    key: noticeKey(asked.runId, first.channel),
+    channel: first.channel,
+    conversationId: first.conversation,
+    text: 'Which channel?',
+    itemId: asked.id,
+    runId: asked.runId,
+    // Queued at the start instant, so a pass run at that instant finds it due.
+    now: start,
+  });
+  if (!queued.ok) throw new Error(queued.reason);
+  const recorded = writeEscalation({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: asked.id, runId: asked.runId, afterMs: afterMinutes * 60_000, targets, first, now: start });
+  if (!recorded.ok) throw new Error(recorded.reason);
+}
+
+/** The chats that hold one item's prompt, in the order they were reached. */
+function holdersOf(made: BotWorld, itemId: string): string[] {
+  const read = readApprovalIndex(made.stateRoot, IDENTITY);
+  if (!read.ok) throw new Error(read.reason);
+  return (read.value.index.prompts[itemId]?.holders ?? []).map((holder) => `${holder.channel}:${holder.conversation}`);
+}
+
+/** The answer seam of one chat, recording the answer as given on that chat's channel. */
+function answererVia(made: BotWorld, channel: ChannelName, actor = 'ada'): ChannelAnswerFn {
+  return (a) => answerItem({ checkoutRoot: made.checkoutRoot, itemId: a.itemId, text: a.text, env: made.env, surface: `channel:${channel}`, actor });
+}
+
+/** Deliver a prompt to signal first and escalate it to telegram, so both chats hold it. */
+async function twoHolders(made: BotWorld, asked: NeedsYouItem): Promise<void> {
+  const start = new Date();
+  escalating(made, asked, { channel: 'signal', conversation: '99887766' }, [target('telegram', '81234567')], start);
+  const transports = { signal: fakeTransport({ name: 'signal' }), telegram: fakeTransport() };
+  await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
+  await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+  expect(holdersOf(made, asked.id)).toEqual(['signal:99887766', 'telegram:81234567']);
+}
+
+describe('prompt holders', () => {
+  it('migration: reads an index file written before holders as one holder and leaves the file as it was until a write changes it', () => {
+    const made = world();
+    ensureChannelState(made.stateRoot, IDENTITY);
+    const fixture = readFileSync(join(import.meta.dirname, 'fixtures', 'approval-index-v1.json'), 'utf8');
+    const file = approvalsFile(made.stateRoot, IDENTITY);
+    writeFileSync(file, fixture);
+
+    const read = readApprovalIndex(made.stateRoot, IDENTITY);
+    if (!read.ok) throw new Error(read.reason);
+    const held = read.value.index.prompts['20261212T190000Z-a1b2c3d4'];
+    expect(held.holders).toEqual([{ channel: 'telegram', conversation: '81234567', sentAt: '2026-12-12T19:00:05.000Z' }]);
+    expect(held).toMatchObject({ channel: 'telegram', conversation: '81234567' });
+    // A read and a removal that names a chat which holds nothing both leave the bytes alone.
+    expect(removePromptEntry(made.stateRoot, IDENTITY, '20261212T190000Z-a1b2c3d4', { channel: 'signal', conversation: '99887766' })).toEqual({ ok: true, value: false });
+    expect(readFileSync(file, 'utf8')).toBe(fixture);
+
+    // The first write that changes the file writes the holder list beside the one chat it always named, and no escalations key.
+    expect(countNotApprover(made.stateRoot, IDENTITY, 'mallory').ok).toBe(true);
+    const written = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown> & { prompts: Record<string, unknown> };
+    expect(written.prompts['20261212T190000Z-a1b2c3d4']).toEqual({
+      channel: 'telegram',
+      conversation: '81234567',
+      choices: ['merge', 'open a PR'],
+      expiresAt: '2099-12-31T00:00:00.000Z',
+      sentAt: '2026-12-12T19:00:05.000Z',
+      holders: [{ channel: 'telegram', conversation: '81234567', sentAt: '2026-12-12T19:00:05.000Z' }],
+    });
+    expect(Object.keys(written)).toEqual(['schemaVersion', 'prompts', 'notApprover']);
+  });
+
+  it('without escalation a second target never joins the holders, and its press is told where the prompt is open in', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    prompt(made, i.id, 'telegram', '81234567');
+    prompt(made, i.id, 'slack', 'C1');
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567']);
+    const a = answerer(made);
+    const fromSlack = ask(made, { channel: 'slack', conversation: { id: 'C1', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: a.fn });
+    expect(fromSlack).toMatchObject({ kind: 'reply', text: promptOpenElsewhereReply({ channel: 'telegram', sameChannel: false }), reason: 'item-open-elsewhere' });
+    expect(a.calls.count).toBe(0);
+  });
+
+  it('no answer verb: a chat whose channel lacks the answer verb is never a holder, and escalation skips it', () => {
+    // The tier table decides first: a tier that grants answer only after a link admits a linked chat alone, and a notify-only channel never answers.
+    expect(mayHoldPrompt('signal', false, 'e')).toBe(false);
+    expect(mayHoldPrompt('signal', true, 'e')).toBe(true);
+    expect(mayHoldPrompt('ntfy', false)).toBe(false);
+    expect(mayHoldPrompt('telegram', false)).toBe(true);
+
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    prompt(made, i.id, 'telegram', '81234567', start);
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('ntfy', 'skilled-alerts'), target('slack', 'C1')], start);
+
+    // A write for the ntfy chat holds nothing, so its buttons could never look live.
+    prompt(made, i.id, 'ntfy', 'skilled-alerts');
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567']);
+
+    // The step skips the target that cannot hold the prompt and reaches the next one at once.
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 10) })).toEqual({ ok: true, value: 1 });
+    const queued = listQueueEntries(made.stateRoot, IDENTITY);
+    expect(queued.filter((entry) => entry.channel === 'ntfy')).toEqual([]);
+    expect(queued.filter((entry) => entry.channel === 'slack')).toMatchObject([{ conversationId: 'C1', itemId: i.id }]);
+  });
+});
+
+describe('prompt escalation', () => {
+  it('escalation: a second chat receives the prompt only after escalateAfter passes with no answer', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    const telegram = fakeTransport();
+    const signal = fakeTransport({ name: 'signal' });
+    const transports = { telegram, signal };
+
+    // Nine minutes in, only the first chat was sent the prompt and holds it.
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 9) });
+    expect(telegram.calls.filter((call) => call.op === 'send')).toHaveLength(1);
+    expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(0);
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567']);
+
+    // Eleven minutes in with no answer, the second chat gets it in the same pass and holds it too.
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    const signalSends = signal.calls.filter((call) => call.op === 'send');
+    expect(signalSends).toHaveLength(1);
+    expect(signalSends[0].intent).toMatchObject({ conversationId: '99887766', kind: 'text' });
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567', 'signal:99887766']);
+    expect(readQueueEntry(made.stateRoot, IDENTITY, noticeKey(i.runId, 'signal'))).toMatchObject({ ok: true, value: { state: 'delivered', itemId: i.id } });
+
+    // The second holder's typed reply answers the item.
+    const delivered = (itemId: string): boolean => listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '2', answer: answererVia(made, 'signal'), delivered });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }) });
+  });
+
+  it('escalation reaches one target per step in the order the bot names them, and a notify-only target gets a notice it never holds', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    prompt(made, i.id, 'telegram', '81234567', start);
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('slack', 'C1'), target('ntfy', 'skilled-alerts', true), target('whatsapp', '15550001')], start);
+    const reached = (): string[] => listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.channel !== 'telegram').map((entry) => `${entry.channel}:${entry.itemId ?? 'notice'}`);
+
+    const step = (minutes: number): number => {
+      const result = escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, minutes) });
+      if (!result.ok) throw new Error(result.reason);
+      return result.value;
+    };
+    expect(step(10)).toBe(1);
+    expect(reached()).toEqual([`slack:${i.id}`]);
+    // The next target waits a full escalation time after the last one, never a moment less.
+    expect(step(15)).toBe(0);
+    expect(step(20)).toBe(1);
+    expect(reached()).toEqual([`slack:${i.id}`, 'ntfy:notice']);
+    expect(step(30)).toBe(1);
+    expect(reached()).toEqual([`slack:${i.id}`, 'ntfy:notice', `whatsapp:${i.id}`]);
+    expect(step(40)).toBe(0);
+  });
+
+  it('escalation stops once the item is answered on the host', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    prompt(made, i.id, 'telegram', '81234567', start);
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('slack', 'C1')], start);
+    const settled = answerItem({ checkoutRoot: made.checkoutRoot, itemId: i.id, text: 'merge', env: made.env, surface: 'terminal', actor: 'ada' });
+    expect(settled.ok).toBe(true);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 11) })).toEqual({ ok: true, value: 0 });
+    expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.channel === 'slack')).toEqual([]);
+  });
+
+  it('a holder whose send fails is dropped alone, and once no chat holds the prompt the next target is due at once', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('slack', 'C1'), target('signal', '99887766')], start);
+    const refusal = { ok: false as const, error: { kind: 'bad-request', message: 'channel_not_found', unsupported: false, retryable: false, sentBeforeError: false } };
+    const transports = { telegram: fakeTransport(), slack: fakeTransport({ name: 'slack', sends: [refusal] }), signal: fakeTransport({ name: 'signal' }) };
+
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    // Slack's send failed for good, so only Slack's hold went and the first chat keeps its buttons.
+    expect(readQueueEntry(made.stateRoot, IDENTITY, noticeKey(i.runId, 'slack'))).toMatchObject({ ok: true, value: { state: 'failed' } });
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567']);
+
+    // The first chat's hold goes too, so no chat is left to wait on and the last target is reached on the next pass.
+    removePromptEntry(made.stateRoot, IDENTITY, i.id, { channel: 'telegram', conversation: '81234567' });
+    expect(holdersOf(made, i.id)).toEqual([]);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 12) })).toEqual({ ok: true, value: 1 });
+    expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.channel === 'signal')).toMatchObject([{ conversationId: '99887766', itemId: i.id }]);
+  });
+});
+
+describe('the answered fan-out', () => {
+  it('answered via: the item resolves once and the other holder is told which channel answered it', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    await twoHolders(made, i);
+
+    // Chat 2 presses first, so its answer wins and chat 1, which cannot be rewritten in place, gets a note.
+    const won = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: answererVia(made, 'telegram') });
+    expect(won).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }), reason: null });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ channel: 'signal', conversationId: '99887766', itemId: null, runId: null, threadRunId: i.runId });
+    expect(notes[0].text).toBe(`Prompt ${i.id} was answered via telegram: Answered open a PR by ada.`);
+    // The answering chat's own prompt is rewritten in place, as it always was.
+    expect(readQueueEntry(made.stateRoot, IDENTITY, promptEditKey('telegram', '81234567', i.id))).toMatchObject({ ok: true });
+
+    // Chat 1 answers after, and the item keeps the one answer it has.
+    const lost = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: answererVia(made, 'signal') });
+    expect(lost).toMatchObject({ kind: 'reply', reason: 'item-answered-differently' });
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: { text: 'open a PR' } } });
+    expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'))).toHaveLength(1);
+  });
+
+  it('answered via: a holder whose prompt can be rewritten reads the answer in place and gets no second message', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    await twoHolders(made, i);
+    const delivered = (itemId: string): boolean => listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: answererVia(made, 'signal'), delivered });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }) });
+    expect(readQueueEntry(made.stateRoot, IDENTITY, promptEditKey('telegram', '81234567', i.id))).toMatchObject({ ok: true, value: { editSuffix: 'Answered merge by ada from signal.' } });
+    expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'))).toEqual([]);
+  });
+
+  it('answered via the terminal: every holder the rewrite cannot reach is told once, over any number of passes', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    await twoHolders(made, i);
+    const settled = answerItem({ checkoutRoot: made.checkoutRoot, itemId: i.id, text: 'merge', env: made.env, surface: 'terminal', actor: 'ada' });
+    expect(settled.ok).toBe(true);
+    queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY });
+    queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes.map((note) => [note.channel, note.text])).toEqual([['signal', `Prompt ${i.id} was answered via the terminal: Answered merge by ada.`]]);
+  });
+
+  it('race: a second holder answers while the first is recording its answer, and the item resolves once', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    await twoHolders(made, i);
+
+    // Chat 1 has read its prompt and is about to record its answer when chat 2's press lands, so chat 2's answer is recorded first.
+    let inner: ChatAnswerOutcome | null = null;
+    let recorded = 0;
+    const slow: ChannelAnswerFn = (a) => {
+      inner = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: (b) => { recorded += 1; return answererVia(made, 'telegram')(b); } });
+      recorded += 1;
+      return answererVia(made, 'signal')(a);
+    };
+    const delivered = (itemId: string): boolean => listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+    const outer = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: slow, delivered });
+
+    expect(recorded).toBe(2);
+    expect(inner).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }), reason: null });
+    // The item takes one answer: the loser is refused and told when the item was answered.
+    expect(outer).toMatchObject({ kind: 'reply', reason: 'item-answered-differently' });
+    const stored = readNeedsYouItem(made.stateRoot, IDENTITY, i.id);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value.answer).toMatchObject({ text: 'open a PR', surface: 'channel:telegram' });
+    // No chat holds a live prompt any more, and the loser was told how the item was answered.
+    expect(holdersOf(made, i.id)).toEqual([]);
+    expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-')).map((entry) => entry.channel)).toEqual(['signal']);
+  });
+
+  it('an escalated holder whose actor is not on the roster cannot approve', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    await twoHolders(made, i);
+    const refused = answerFromChat({
+      stateRoot: made.stateRoot,
+      identity: IDENTITY,
+      channel: 'telegram',
+      conversation: { id: '81234567', isGroup: false },
+      actor: 'mallory',
+      actionId: actionIdFor(i.id, 1),
+      text: '',
+      delivered: () => true,
+      answer: answererVia(made, 'telegram', 'mallory'),
+    });
+    expect(refused).toMatchObject({ ok: true, value: { kind: 'reply', text: REPLIES.M14({ actor: 'mallory' }), reason: 'answer-not-approver' } });
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: null } });
+    expect(holdersOf(made, i.id)).toEqual(['signal:99887766', 'telegram:81234567']);
+  });
+});
+
+describe('review fixes for escalation', () => {
+  /** The answered notes on the queue, as channel and text. */
+  function notesOf(made: BotWorld): Array<[string, string]> {
+    return listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-')).map((entry) => [entry.channel, entry.text]);
+  }
+
+  it('answered via: a chat escalation queued but did not send yet is told instead of sent the prompt', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    prompt(made, i.id, 'telegram', '81234567', start);
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 10) })).toEqual({ ok: true, value: 1 });
+
+    // The answer lands after the signal prompt was queued and before signal's drain sends it.
+    const answered = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: answererVia(made, 'telegram') });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }) });
+    expect(notesOf(made)).toEqual([['signal', `Prompt ${i.id} was answered via telegram: Answered merge by ada.`]]);
+    expect(readQueueEntry(made.stateRoot, IDENTITY, noticeKey(i.runId, 'signal'))).toMatchObject({ ok: true, value: { state: 'failed', error: { kind: 'item-answered' } } });
+
+    // Signal's drain sends the note and never the stale prompt, and no chat comes to hold the answered item.
+    const signal = fakeTransport({ name: 'signal' });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    const sends = signal.calls.filter((call) => call.op === 'send').map((call) => call.intent?.text);
+    expect(sends).toEqual([`Prompt ${i.id} was answered via telegram: Answered merge by ada.`]);
+    expect(holdersOf(made, i.id)).toEqual([]);
+    // A drain that meets the queued prompt before the answer's fan-out ended it is refused at the holder write.
+    expect(writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: i.id, channel: 'signal', conversation: '99887766' })).toMatchObject({ ok: false, reason: 'item-answered' });
+  });
+
+  it('answered via the terminal: a chat escalation queued but did not send yet is told on the next pass', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    prompt(made, i.id, 'telegram', '81234567', start);
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 10) })).toEqual({ ok: true, value: 1 });
+    expect(answerItem({ checkoutRoot: made.checkoutRoot, itemId: i.id, text: 'merge', env: made.env, surface: 'terminal', actor: 'ada' }).ok).toBe(true);
+
+    const signal = fakeTransport({ name: 'signal' });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    expect(signal.calls.filter((call) => call.op === 'send').map((call) => call.intent?.text)).toEqual([`Prompt ${i.id} was answered via the terminal: Answered merge by ada.`]);
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567']);
+  });
+
+  it('race: a losing answer that removes the entry before the winner tells anyone still tells the third holder', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'signal', conversation: '99887766' }, [target('telegram', '81234567'), target('whatsapp', '15550001')], start);
+    const transports = { signal: fakeTransport({ name: 'signal' }), telegram: fakeTransport(), whatsapp: fakeTransport({ name: 'whatsapp' }) };
+    for (const minutes of [0, 11, 22]) await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, minutes) });
+    expect(holdersOf(made, i.id)).toEqual(['signal:99887766', 'telegram:81234567', 'whatsapp:15550001']);
+
+    // Telegram's answer is recorded first, and signal's losing answer settles completely before telegram's own settle runs.
+    let loser: ChatAnswerOutcome | null = null;
+    const winnerThenLoser: ChannelAnswerFn = (a) => {
+      const won = answererVia(made, 'telegram')(a);
+      const delivered = (itemId: string): boolean => listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+      loser = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: answererVia(made, 'signal'), delivered });
+      return won;
+    };
+    const winner = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: winnerThenLoser });
+
+    expect(winner).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }) });
+    expect(loser).toMatchObject({ kind: 'reply', reason: 'item-answered-differently' });
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: { text: 'open a PR' } } });
+    expect(notesOf(made)).toEqual([['whatsapp', `Prompt ${i.id} was answered via telegram: Answered open a PR by ada.`]]);
+  });
+
+  it('answered via the terminal: a chat is told once even after retention clears the queue entries', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    await twoHolders(made, i);
+    expect(answerItem({ checkoutRoot: made.checkoutRoot, itemId: i.id, text: 'merge', env: made.env, surface: 'terminal', actor: 'ada' }).ok).toBe(true);
+    queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY });
+    expect(notesOf(made)).toHaveLength(1);
+
+    // Retention deletes every final entry of an answered item: the prompts, the rewrite and the note.
+    for (const entry of listQueueEntries(made.stateRoot, IDENTITY)) rmSync(queueEntryFile(made.stateRoot, IDENTITY, entry.idempotencyKey));
+    queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY });
+    expect(notesOf(made)).toEqual([]);
+  });
+
+  it('escalation: a first chat that is never sent holds no one back past the delivery deadline', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+
+    // The first chat has no transport, so its prompt never goes out, and the second chat is reached on the deadline alone.
+    const signal = fakeTransport({ name: 'signal' });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 9) });
+    expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(0);
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports: { signal }, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    expect(signal.calls.filter((call) => call.op === 'send')).toHaveLength(1);
+    expect(holdersOf(made, i.id)).toEqual(['signal:99887766']);
+
+    // When the first chat's prompt does go out later, it joins the holders and does not restart the clock.
+    const late = writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: i.id, channel: 'telegram', conversation: '81234567', now: minutesAfter(start, 15) });
+    expect(late.ok).toBe(true);
+    expect(holdersOf(made, i.id)).toEqual(['signal:99887766', 'telegram:81234567']);
+    const read = readApprovalIndex(made.stateRoot, IDENTITY);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.index.escalations[i.id]).toMatchObject({ started: true, nextAt: minutesAfter(start, 21).toISOString() });
+  });
+
+  it('escalation: a first chat sent before the deadline restarts the clock from its send', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('signal', '99887766')], start);
+    // The first chat is sent five minutes after delivery, so the second is due ten minutes after that send.
+    expect(writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: i.id, channel: 'telegram', conversation: '81234567', now: minutesAfter(start, 5) }).ok).toBe(true);
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 11) })).toEqual({ ok: true, value: 0 });
+    expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 16) })).toEqual({ ok: true, value: 1 });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 4. NTFY: ANSWER TOKENS AND A HOLDER BESIDE A CHAT
+// ───────────────────────────────────────────────────────────────────
+
+/** A token key long enough for any channel, distinct so a leak anywhere is found by a plain search. */
+const TOKEN_KEY = 'test-ntfy-answer-key-approval-0123456789';
+
+describe('ntfy token', () => {
+  it('ntfy token: answers only the item and choice it was issued for, under its own key and purpose', () => {
+    const issued = issueAnswerToken(TOKEN_KEY, 'ntfy-answer', 'ny-item-1', 2);
+    expect(issued.token.startsWith(`${issued.nonce}.`)).toBe(true);
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', issued.token, 'ny-item-1', 2)).toBe(issued.nonce);
+    // Another item, another choice, another channel's purpose or another key: the HMAC does not verify.
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', issued.token, 'ny-item-2', 2)).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', issued.token, 'ny-item-1', 1)).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'webpush-answer', issued.token, 'ny-item-1', 2)).toBeNull();
+    expect(verifyAnswerToken(`${TOKEN_KEY}-other`, 'ntfy-answer', issued.token, 'ny-item-1', 2)).toBeNull();
+    // A forged MAC of the right shape, and a token of the wrong shape, are refused alike.
+    const [nonce, mac] = issued.token.split('.');
+    const flipped = `${nonce}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}`;
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', flipped, 'ny-item-1', 2)).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', `${issued.token}x`, 'ny-item-1', 2)).toBeNull();
+    // Every token is new: two issues for the same pair never share a nonce.
+    expect(issueAnswerToken(TOKEN_KEY, 'ntfy-answer', 'ny-item-1', 2).nonce).not.toBe(issued.nonce);
+  });
+
+  it('ntfy token: a token bound to an actor verifies only for that actor', () => {
+    const bound = issueAnswerToken(TOKEN_KEY, 'ntfy-answer', 'ny-item-1', 1, 'ada');
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', bound.token, 'ny-item-1', 1, 'ada')).toBe(bound.nonce);
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', bound.token, 'ny-item-1', 1, 'bob')).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', bound.token, 'ny-item-1', 1)).toBeNull();
+    // A token issued with no actor keeps its old HMAC input, which is how web push tokens stay byte for byte the same.
+    const unbound = issueAnswerToken(TOKEN_KEY, 'webpush-answer', 'ny-item-1', 1);
+    expect(verifyAnswerToken(TOKEN_KEY, 'webpush-answer', unbound.token, 'ny-item-1', 1)).toBe(unbound.nonce);
+    expect(verifyAnswerToken(TOKEN_KEY, 'webpush-answer', unbound.token, 'ny-item-1', 1, 'ada')).toBeNull();
+  });
+});
+
+/** Set ntfy up and link its reply topic to ada, storing the made values in the file store only. */
+function linkNtfy(made: BotWorld): string {
+  writeChannelConfig(made.stateRoot, IDENTITY, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: true } } });
+  const linked = linkNtfyReplyTopic({ stateRoot: made.stateRoot, identity: IDENTITY, actor: 'ada', store: 'file', secretOptions: { env: { PATH: '' } } });
+  if (!linked.ok) throw new Error(linked.reason);
+  return linked.value.replyTopic;
+}
+
+/** Deliver a prompt to signal first and escalate it to the ntfy topic, so both hold it once the reply topic is linked. */
+async function signalThenNtfy(made: BotWorld, asked: NeedsYouItem): Promise<void> {
+  const start = new Date();
+  escalating(made, asked, { channel: 'signal', conversation: '99887766' }, [target('ntfy', 'skilled-alerts')], start);
+  const transports = { signal: fakeTransport({ name: 'signal' }), ntfy: fakeTransport({ name: 'ntfy' }) };
+  await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
+  await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+  // The ntfy prompt goes out as a prompt, with its item, so its buttons can answer it.
+  expect(transports.ntfy.calls.filter((call) => call.op === 'send').map((call) => call.intent?.kind)).toEqual(['buttons']);
+}
+
+describe('ntfy as a prompt holder', () => {
+  it('ntfy: holds a prompt beside a chat only once its reply topic is linked', async () => {
+    const made = world();
+    expect(mayHoldPrompt('ntfy', true)).toBe(true);
+    const before = item(made, ['merge', 'open a PR']);
+    prompt(made, before.id, 'signal', '99887766');
+    // Unlinked, an ntfy write holds nothing.
+    prompt(made, before.id, 'ntfy', 'skilled-alerts');
+    expect(holdersOf(made, before.id)).toEqual(['signal:99887766']);
+
+    linkNtfy(made);
+    const after = item(made, ['merge', 'open a PR']);
+    await signalThenNtfy(made, after);
+    expect(holdersOf(made, after.id)).toEqual(['signal:99887766', 'ntfy:skilled-alerts']);
+  });
+
+  it('ntfy: a link whose answer key is gone is reported, holds nothing and is sent notices only', () => {
+    const made = world();
+    linkNtfy(made);
+    expect(replyPathState(made.stateRoot, IDENTITY, 'ntfy')).toEqual({ linked: true, ready: true, reason: null });
+    expect(forgetSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name: 'ntfy-answer-key', env: { PATH: '' } }).ok).toBe(true);
+
+    expect(replyPathState(made.stateRoot, IDENTITY, 'ntfy')).toEqual({ linked: true, ready: false, reason: 'ntfy-answer-key-unset' });
+    expect(chatOnlyNotifies(made.stateRoot, IDENTITY, { channel: 'ntfy', conversation: 'skilled-alerts' })).toBe(true);
+    const asked = item(made, ['merge', 'open a PR']);
+    prompt(made, asked.id, 'signal', '99887766');
+    prompt(made, asked.id, 'ntfy', 'skilled-alerts');
+    expect(holdersOf(made, asked.id)).toEqual(['signal:99887766']);
+  });
+
+  it('ntfy: an answer in the chat sends the ntfy topic the answered-via note', async () => {
+    const made = world();
+    linkNtfy(made);
+    const i = item(made, ['merge', 'open a PR']);
+    await signalThenNtfy(made, i);
+
+    const delivered = (itemId: string): boolean => listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: answererVia(made, 'signal'), delivered });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }), reason: null });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes.map((note) => [note.channel, note.conversationId, note.itemId, note.text])).toEqual([
+      ['ntfy', 'skilled-alerts', null, `Prompt ${i.id} was answered via signal: Answered merge by ada.`],
+    ]);
+  });
+
+  it('ntfy: an answer from the ntfy topic sends the chat the answered-via note', async () => {
+    const made = world();
+    linkNtfy(made);
+    const i = item(made, ['merge', 'open a PR']);
+    await signalThenNtfy(made, i);
+
+    const answered = ask(made, { channel: 'ntfy', conversation: { id: 'skilled-alerts', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: answererVia(made, 'ntfy') });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }), reason: null });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes.map((note) => [note.channel, note.conversationId, note.text])).toEqual([
+      ['signal', '99887766', `Prompt ${i.id} was answered via ntfy: Answered open a PR by ada.`],
+    ]);
+  });
 });

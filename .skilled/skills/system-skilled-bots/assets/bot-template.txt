@@ -51,6 +51,8 @@ secrets: null
 # Connector servers this bot may reach, by name from .utcp_config.json. Default: none.
 apps: null
 # Skills whose SKILL.md this bot's prompt carries whole, by folder name under the Skilled tree. Each is at most 16384 bytes and the list at most 20480, or the run is refused. Default: none.
+# An entry may instead be a reference, {ref: sk-git} or {ref: sk-code/sk-code-review} for a hub mode: one or two folder names under .skilled/skills,
+# never inlined and under no cap. The prompt names the file for the child to read, and an approval pins its bytes, so a changed file refuses unattended runs as drifted until you approve it again.
 skills: []
 # Command run first. A non-zero exit or [SILENT] output skips the run. Default: none.
 # A workflow step in bots/<workflow-id>.workflow.yaml that names this bot names this same precheck, or the checker fails the step.

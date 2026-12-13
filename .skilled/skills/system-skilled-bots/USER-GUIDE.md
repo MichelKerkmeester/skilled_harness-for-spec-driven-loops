@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.87.0
+version: 1.2.101.0
 ---
 
 # Skilled Bots User Guide
@@ -428,7 +428,7 @@ A `shared` bot that declares no `apps` still reaches every server, so `apps` onl
 FAIL: definition.memory-invalid: bots/digest/BOT.md: memory-invalid (expected true or false)
 ```
 
-`skills` names skill folders under `.skilled/skills/` of the Skilled tree. Each one's `SKILL.md` reaches the prompt whole, inside its own labelled block. One body over 16,384 bytes refuses the run `skill-too-large`, and a list whose bodies pass 20,480 bytes refuses it `skills-over-budget`, so in practice a bot carries one skill. A repeated name is refused:
+`skills` names skill folders under `.skilled/skills/` of the Skilled tree, or a confirmed skill proposal under `.skilled/bot-skills/` when no Skilled skill holds the name. Each one's `SKILL.md` reaches the prompt whole, inside its own labelled block. One body over 16,384 bytes refuses the run `skill-too-large`, and a list whose bodies pass 20,480 bytes refuses it `skills-over-budget`, so in practice a bot carries one skill. A repeated name is refused:
 
 ```text
 FAIL: definition.skills-duplicate: bots/digest/BOT.md: skills-duplicate (sk-doc)
@@ -451,6 +451,8 @@ bots: digest refused before dispatch (secret-unknown): github-token is not store
 ### 3.5 Choose who hears about it
 
 `delivery` takes `local-only`, which sends nothing, or an object with `targets` and `onFailure`. A target is `<channel>` or `<channel>:<address>`, and the channels are `desktop`, `telegram`, `slack`, `signal` and `whatsapp`. A failed run goes to `onFailure` when you declare one. A refusal that is not a failure, such as a disabled bot or a skipped precheck, tells nobody.
+
+`escalateAfter` is optional and sits beside `targets`: a whole number of minutes or hours from `1m` to `24h`, such as `escalateAfter: 10m`. With it, a question the bot parks goes first to the first chat target that can answer it, and each later target is reached one at a time once the question has gone that long unanswered since the last one. Any other value is refused `delivery.escalateAfter-invalid`. Without it every chat target gets the question at once, as before. [Messaging Channels](skilled-bot-execution/references/messaging-channels.md#escalation-to-more-chats) covers the holders and the answered note.
 
 A failed run tells its declared targets only when it is the first failure in a row. A second failure in a row sends nothing to them, and the fatigue stop raises its own item instead. section 5.7 covers the streak.
 
@@ -572,7 +574,7 @@ FAIL: definition.cursor-invalid: bots/digest/BOT.md: cursor-invalid (expected tr
 
 ### 3.9 Start from a recipe
 
-Six recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
+Seven recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
 
 | Recipe | Starts | What it is for |
 |---|---|---|
@@ -582,8 +584,9 @@ Six recipes ship with the runtime, each a complete bot definition in `bot.txt` w
 | `commit-reviewer` | cron `0 * * * *` | writes one review file per new commit on a branch |
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
+| `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
 
-Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default.
+Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default, apart from `scheduled-deep-review`'s `spec_folder`: the review keeps its state in a spec folder you already have, so the copy refuses `parameter-missing` without one.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses its defaults.
 
@@ -595,12 +598,16 @@ node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs nightly-
 
 ```text
 WROTE: <path>
+PASS: config: bots/config.json reads cleanly
+PASS: identity: <owner/name> (from config)
+PASS: definition: bots/nightly-report/BOT.md parses as nightly-report
+...
 COMMAND: bots schedule install nightly-report
 COMMAND: bots enable nightly-report
 COMMAND: bots status
 ```
 
-The script refuses a bot that already exists and a value outside letters, digits, space and `. _ / * , @ + -`. The gate form `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` fills every recipe in a temp checkout and checks each copy, printing one `PASS: <recipe>` line per recipe.
+After it writes the file, the script runs `bot-check.cjs --bot <id>` on it and prints those lines between `WROTE` and the commands. When that check fails, it prints every `FAIL` line, then `INFO: kept: <path> was written and kept`, with how to fix the file or remove its folder, prints no `COMMAND` lines and exits 1. A second fill of the same id is refused as `bot-exists` with the same advice. The script refuses a bot that already exists and a value outside letters, digits, space and `. _ / * , @ + -`. The gate form `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` fills every recipe in a temp checkout and checks each copy, printing one `PASS: <recipe>` line per recipe.
 
 The copy keeps the recipe's origin comment, so a later change to the recipe never reaches a bot already made from it.
 
@@ -618,7 +625,7 @@ A word that starts with `-` is read as an option, so a bare `--` ends the option
 
 Add `--as <name>` to record who started the run. The name lands in the run record's `actor`, and `bots activity` prints it as `actor <name>`. Without the flag the run records your OS user. A name is letters, digits, dot, dash and underscore, at most 64 characters, starting with a letter or digit. A name outside that grammar is refused `bots: --as takes a name`, and outside a tty a name that is not your OS user is refused `bots: --as needs a tty`.
 
-A run ends with one of seven exit codes:
+A run ends with one of seven exit codes, and an eighth marks a crash:
 
 | Exit | Meaning |
 |---|---|
@@ -629,6 +636,7 @@ A run ends with one of seven exit codes:
 | 4 | refused before dispatch |
 | 5 | awaiting decision |
 | 6 | a chat message saved and waiting for a free bot |
+| 70 | internal error: a crash, not a failed run |
 
 Exit 4 is also what a refused `bots answer` or `bots grants` returns, and those are not runs.
 
@@ -814,7 +822,7 @@ The rest of the verb:
 - `--search <text>` prints every stored message that holds the text in any of the bot's conversations, that is every conversation holding one of its messages, newest first. A shared chat's lines from other people and other bots match too, one `<conversationId> [<title>]  <at>  <role>  <text>` line each, the bracket left out for a conversation with no title. The match is literal and ignores case, so `.*` finds only the two characters. `--search <text> --json` prints `{version: 1, botId, query, hits: [{conversationId, title, message}]}`. It is a read, so it stays open inside a bot run, and it takes no `--conversation`.
 - `--rename <title>` gives the bot's own conversation, or the one `--conversation` names, the title its list and search show, and prints `renamed <id>: <title>`. The title is joined to one line, may start with `-` (`--rename "-draft notes"` sets it as typed, while a `--rename` followed by another of this CLI's flags or by nothing exits 2), and may hold 80 characters and 320 UTF-16 code units, so a character carrying a long run of combining marks cannot stretch it. An empty title exits 2, and a title over either limit, one that holds a stored secret value or a token (checked before and after invisible characters are dropped), or a conversation that does not exist is refused `title-too-long`, `title-secret` or `conversation-missing` with exit 4. The title lives in `<id>.title.json` beside the conversation file, which is never changed. It is checked again each time it is shown, and a title that holds a value stored since the rename is shown as none. A rename is a write, so it is refused inside a bot run like a reset. A Telegram, Slack, Signal or WhatsApp conversation is named by its first message the same way and renamed from here with `--conversation <id from --list>`.
 - `--reset` removes one conversation, the bot's own or the one `--conversation` names, and prints `removed <id>`. A title you gave goes with it, so the next first message names the conversation again. The bot's memory is a different file and stays as it was. The block each finished or quarantined request of that conversation kept is cleared too. Run records, a request still waiting or running, and the chat platform's own copy of the messages stay. `--delete --conversation <name>` does the same for a named conversation. A conversation that is not there prints `bots: no conversation <id>, nothing removed` and still exits 0.
-- `--prune --older-than <days>` removes every conversation of the bot whose newest message is older than that many days, one `removed <id>` line each. The count is a whole number from 1; a missing or bad count is refused with exit 2 before anything is removed. Nothing expires on its own, so this is the one way to age history out. Run it by hand or from your own cron entry, never from a bot: reset, delete and prune are each refused inside a bot run with `bots: child-write-refused: chat runs no write inside a bot run` and exit 2.
+- `--prune --older-than <days>` removes every conversation of the bot whose newest message is older than that many days, one `removed <id>` line each. The count is a whole number from 1; a missing or bad count is refused with exit 2 before anything is removed. A running channel listener, at most every 5 minutes, and `bots status --rebuild` also remove every conversation whose newest message is older than `channels.conversationDays` in `bots/config.json`, 30 days unless the file says otherwise, and `0` keeps every one. That covers every conversation of the repository, your `bots chat` shell conversations as well as channel chats. Run a prune by hand or from your own cron entry, never from a bot: reset, delete and prune are each refused inside a bot run with `bots: child-write-refused: chat runs no write inside a bot run` and exit 2.
 
 ```bash
 bots chat digest --search "release date"
@@ -1553,7 +1561,7 @@ owner <name>
 member <name>
 ```
 
-`--role` takes `owner` or `member` and defaults to `member`. An owner add replaces the owner and keeps the members exactly as they were. The previous owner leaves the roster, so add them again as a member if they should still answer. `bots channel roster remove <name>` removes a member and leaves the owner alone. Those three verbs are the only way the roster is written.
+`--role` takes `owner` or `member` and defaults to `member`. An owner add replaces the owner and keeps the members exactly as they were. The previous owner leaves the roster, so add them again as a member if they should still answer. `bots channel roster remove <name>` removes a member and leaves the owner alone. It also drops that member's links and pending link codes on every channel, so a chat or phone linked to them no longer speaks for anyone. Those three verbs are the only way the roster is written.
 
 The rest of the group:
 
@@ -2005,7 +2013,7 @@ Three answers, each on one line: a signed post, a bad signature and a health che
 
 A duplicate, a filtered event, an event no bot takes and a paused or disabled bot all answer 200, so a provider never retries them. A bad signature answers 401 so it may.
 
-**Keep it running** `bots schedule install intake:clickup` installs the listener as a kept-alive job. The job runs `bots intake listen clickup --port <n> --repo <checkout> --skilled-tree <tree>`, and `--port` there is a whole number from 1024 to 65535. Without `--port` the job keeps the port its last install recorded, else 47800. A port another installed intake holds is refused `intake-port-taken: port <n> is held by <holder>; pick another with --port; nothing changed`. The Signal daemon's 8080 and the WhatsApp listener's 8787 are reserved. A first install is held disabled and prints `bots: held disabled (first-install); nothing fires until: bots enable intake:clickup`.
+**Keep it running** `bots schedule install intake:clickup` installs the listener as a kept-alive job. The job runs `bots intake listen clickup --port <n> --repo <checkout> --skilled-tree <tree>`, and `--port` there is a whole number from 1024 to 65535. Without `--port` the job keeps the port its last install recorded, else 47800. A port another installed intake holds is refused `intake-port-taken: port <n> is held by <holder>; pick another with --port; nothing changed`. The Signal daemon's 8080, the WhatsApp listener's 8787 and the SMS listener's 8788 are reserved. A first install is held disabled and prints `bots: held disabled (first-install); nothing fires until: bots enable intake:clickup`.
 
 **The poll leg** `--team` adds a status poll beside the webhook, and only `intake:clickup` takes it. The job runs `bots intake listen clickup --port <n> --team <id>`, and the poll reads the ClickUp API with the `clickup-api` token from the vault. It runs one pass on each slot of the cron starts a bot holds beside its ClickUp event start, so a bot opts in by declaring both. A bot whose cron starts break the 15-minute floor is left out, and the listener names it once: `bots: intake clickup poll leaves out <bot-id>: <reason>`. A pass logs `bots: intake clickup poll found <n> and queued <n>`. `bots schedule install intake:clickup` refuses without `--team` when a bot holds a poll start: `bots: intake-poll-team-invalid: a bot holds a cron start beside its clickup event start, so the intake needs --team <id> to poll; nothing changed`. Documented, not run here.
 
@@ -2401,7 +2409,7 @@ The bare line is for `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `re
 
 **Uses:** The shipped recipe `clickup-code-review`, an event start on ClickUp, the secret `clickup-webhook`, the intake listener with its health check and the drain job.
 
-The recipe writes one file, `bots/clickup-code-review/BOT.md`. Each completed run writes one review to `reviews/clickup-<task-id>.md` and changes nothing outside `reviews/`.
+The recipe writes one file, `bots/clickup-code-review/BOT.md`. Each completed run works in a numbered worktree of its own, because the event text is not yours, writes one review to `reviews/clickup-<task-id>.md` in that tree and changes nothing outside `reviews/`.
 
 **The BOT.md:**
 
@@ -2412,7 +2420,7 @@ id: clickup-code-review
 trigger: {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}
 runtime: {kind: cli-codex}
 budget: {maxIterations: 6, timeoutSeconds: 900}
-isolation: shared
+isolation: worktree
 delivery: local-only
 version: 1.0.0.0
 ---
@@ -2432,6 +2440,8 @@ node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 
 ```text
 WROTE: <path>
+PASS: definition: bots/clickup-code-review/BOT.md parses as clickup-code-review
+...
 COMMAND: bots secret set clickup-webhook
 COMMAND: bots enable clickup-code-review
 COMMAND: bots schedule install intake:clickup
@@ -2443,7 +2453,7 @@ PASS: config: bots/config.json reads cleanly
 PASS: identity: local/bots-guide (from config)
 PASS: definition: bots/clickup-code-review/BOT.md parses as clickup-code-review
 PASS: executor-bounds: bots/clickup-code-review/BOT.md: runtime cli-codex within the executor's bounds
-PASS: isolation: bots/clickup-code-review/BOT.md: shared
+PASS: isolation: bots/clickup-code-review/BOT.md: worktree
 PASS: posture: bots/clickup-code-review/BOT.md: cli-codex honors sandbox workspace-write
 ```
 
@@ -2656,7 +2666,7 @@ The rest of the group:
 
 ### 9.3 Skills
 
-`skills:` names skill folders under `.skilled/skills/` of the Skilled tree. Each named `SKILL.md` reaches the prompt whole, inside its own labelled block, and the block names the skill's folder so a relative path in the body resolves against it.
+`skills:` names skill folders under `.skilled/skills/` of the Skilled tree, or a confirmed skill proposal under `.skilled/bot-skills/` when no Skilled skill holds the name. Each named `SKILL.md` reaches the prompt whole, inside its own labelled block, and the block names the skill's folder so a relative path in the body resolves against it.
 
 Two byte caps refuse a body by name rather than cut it:
 
@@ -2666,6 +2676,8 @@ Two byte caps refuse a body by name rather than cut it:
 | every body of one list | 20,480 bytes |
 
 A body over the first cap refuses the run `skill-too-large`, and a list that passes the second refuses it `skills-over-budget`, so in practice a bot carries one skill. A name with no `SKILL.md` refuses the run `skill-unknown`, and a repeated name is refused by the checker as `FAIL: definition.skills-duplicate: <detail>`.
+
+For a skill too large to inline, such as `sk-git` or a hub mode, write a reference instead of a name: `skills: [{ref: sk-code/sk-code-review}]`. A reference resolves only to that `SKILL.md` under `.skilled/skills/`, never to a proposal under `.skilled/bot-skills/`. The prompt names the file for the child to read and carries none of its text, so no cap applies. Every approval pins the file's digest, so after the file changes an unattended run refuses `definition-drifted` until `bots enable <id>` or a hand-typed `bots run <id>` approves it again. A symbolic link below `.skilled/skills/` refuses the run `skill-ref-escapes`, so a reference always reads the real file in that folder.
 
 `bots skill propose <run-id> [--name <skill-name>]` turns one finished run into a draft `SKILL.md` and raises one review item. `--name` defaults to the run's bot id.
 
@@ -2682,9 +2694,9 @@ bots: skill <name> installed at <path>
 
 The draft and the record of what it read land in the state root's proposals folder, never in a checkout, because unreviewed content must not land in the repository. The item asks `Propose skill <name>?` and offers `confirm` and `reject`.
 
-A confirm installs the draft at `.skilled/skills/<name>/SKILL.md`. The file is written at `0644` in a folder made at `0755`, and the body is read back through the loader, so a body the loader would refuse never lands. The line reads `bots: skill <name> installed at <path>`, or `bots: skill <name> unchanged at <path>` when the bytes already match.
+A confirm installs the draft at `.skilled/bot-skills/<name>/SKILL.md`. That folder belongs to bots: the bots loader reads it and the advisor never scans it, so a draft written from one run never routes another session's prompt. The file is written at `0644` in a folder made at `0755`, and the body is read back through the loader, so a body the loader would refuse never lands. The line reads `bots: skill <name> installed at <path>`, or `bots: skill <name> unchanged at <path>` when the bytes already match, in `.skilled/bot-skills/` or, for a skill installed before installs moved, in `.skilled/skills/`.
 
-The draft is a starting point, not a finished skill. Its frontmatter carries `name`, `description`, `allowed-tools: ["Read"]` and `version: 1.0.0.0`. Its `description` reads `Proposed from run <run-id> of bot <bot-id>. Rewrite this line before the skill goes live.` Its body holds `## WHEN TO USE`, `## SMART ROUTING`, `## HOW IT WORKS`, `## RULES` and `## REFERENCES`. Rewrite the description and the tools before you use it.
+The draft is a starting point, not a finished skill. Its frontmatter carries `name`, `description`, `allowed-tools: ["Read"]` and `version: 1.0.0.0`. Its `description` reads `Proposed from run <run-id> of bot <bot-id>. Rewrite this line before the skill goes live.` A confirm refuses while that sentence is still in the description, so edit the draft in the proposals folder first. Its body holds `## WHEN TO USE`, `## SMART ROUTING`, `## HOW IT WORKS`, `## RULES` and `## REFERENCES`, and it names the run by id with `bots show <bot-id>` as the place the operator finds it, never by the run's absolute folder. A draft written before that change still names the folder, and a confirm refuses it until you edit the folder out. Rewrite the description and the tools before you use it.
 
 The refusals on this path:
 
@@ -2700,7 +2712,9 @@ The refusals on this path:
 - `bots: proposal-hidden-character: <code> at line <n>` when the draft holds a character a terminal does not show.
 - `bots: proposal-stale: <name>` when you answer an item whose target changed since the proposal read it. The item stays open.
 - `bots: proposal-draft-missing: <name>` when the draft file is gone.
-- `bots: skill-exists: <name>` when the target existed when the proposal was written.
+- `bots: proposal-placeholder: <name>` when the draft's description still holds the placeholder sentence. The item stays open, and a reject still closes it.
+- `bots: proposal-run-folder: <name>` when a draft written before drafts named the run by id still holds the run's absolute folder. The item stays open.
+- `bots: skill-exists: <name>` when the target existed when the proposal was written, or a skill under `.skilled/skills/` holds the name.
 - `bots: skill-target-unsafe: <name> (<detail>)` when a link would carry the write out of the tree.
 - `bots: skill-unwritten: <detail>` when the write failed.
 - `bots: item-unanswered: <item-id>` when the item holds no answer.
@@ -2710,7 +2724,7 @@ The refusals on this path:
 
 A bot reaches GitHub as a GitHub App you install, never with your own token. The runtime signs a short JWT with the App's private key and trades it for an installation token. That token reaches one repository, the run's own, and expires after an hour. Git reads it through `bots git-credential`, so it never lands in the clone's `.git/config`, a remote URL, the environment, a run record or run output.
 
-This release mints the token and serves it to git. No run step pushes with it yet.
+A bot that declares `deliver: pull-request` pushes with this token at the end of a completed run, as section 9.5 describes. The wiring example at the end of this section is for a push you make by hand.
 
 Name the App in `bots/config.json`:
 
@@ -2763,6 +2777,59 @@ The helper reads the state root and the identity only from `SKILLED_BOTS_STATE_R
 
 The helper never mints. It refuses a token in its last five minutes with `run-token-expiring`, and a spent one with `run-token-expired`. A push that may start late asks for a fresh token just before it runs.
 
+### 9.5 Deliver a run as a pull request
+
+A bot that edits code can end each completed run with one pull request, opened by the GitHub App from section 9.4. You review it and merge it, in GitHub or GitHub Mobile. The bot never merges, never force-pushes and never pushes the branch you merge into.
+
+Opt in with two keys in BOT.md:
+
+```yaml
+isolation: worktree
+deliver: pull-request
+base: main
+```
+
+`deliver` takes one value, `pull-request`. `base` names the branch the pull request targets and is required. The run pushes its own worktree branch, so the bot needs `isolation: worktree`, and `bots/config.json` needs the `github` block from section 9.4. The checker fails a bot that opts in without that block as `deliver-github-unconfigured`. The approval digest covers the whole BOT.md, so adding or changing either key needs a fresh `bots enable` before an unattended run uses it.
+
+After a completed run, bots checks whether the run's branch moved past the commit its tree started at:
+
+- No new commit: nothing is pushed and the record says `pr: none (no commits)`.
+- New commits: bots mints the token, pushes the branch to `https://github.com/<owner>/<name>.git` and asks GitHub for an open pull request from that branch into `base`. It opens one when there is none and records `pr: opened #<number> <url>`. When one is already open, the push has updated it and the record says `pr: updated #<number> <url>`. A pull request from the same branch into another base is left alone.
+
+The record keeps the number and URL under `evidence.pullRequest`, and the run's message carries the same line, so a chat-linked bot sends you the link. A failed run, or one that parked a question, pushes nothing and records `pr: none (run not completed)`.
+
+The push trusts nothing the bot could have changed in its checkout. A bot tree is a linked worktree, so it shares your checkout's git config. When bots makes the tree, before the bot runs, it takes a baseline of that config and of the tree's own worktree config. It keeps the baseline in the run's state, outside the tree. Keys you had before the run, such as `speckit.worktreeBase` or `core.fsmonitor`, are yours and pass.
+
+After the run, bots compares your repository's shared config with that baseline. When a key there was added or changed during the run, bots raises one inbox item that names the keys and the run. It does not undo the change, so look at your `.git/config` and remove what you did not set. Keys are shown as section and name, with any part the bot chose replaced by `*`, such as `http.*.proxy`. The upstream a bot set for the run's own branch is left out: its `branch.<branch>.merge` key, and its `branch.<branch>.remote` key when it names a remote your config already had, such as `origin`. A remote given as a URL, a `pushRemote`, a `rebase` setting or any other key of that branch is told, and so is a key of another branch, such as `branch.main.pushRemote`. The item's id is the run id followed by `.config-changed`, so a local-only bot's first-failure notice for the same run still appears beside it. A run that parked a question is told when its resume ends, against the same baseline. Only a bot that opts in takes a baseline and is compared; a bot without `deliver: pull-request` runs as it did before. Whether the push may still go is the check below, not this comparison.
+
+A baseline only says what the shared config held when the tree was made, and an earlier run may have written it. So it never vouches for a key that steers where the push and its credential go: any `http.*` key, scoped by URL or not, `url.*`, `credential.*`, `protocol.*`, `remote.*`, `core.sshCommand`, `core.gitProxy` and `core.askPass`. On every run, the only such keys that pass are `remote.origin.url` naming the run's own repository on GitHub and `remote.origin.fetch` in the form a clone writes. Any other one refuses the step, even one you set yourself, so keep settings such as `http.postBuffer` or a second remote out of a checkout whose bots open pull requests.
+
+Before it mints anything, bots reads the config again and checks every key the run added or changed. A key added to the worktree config is refused. Any other added or changed key must be on a short inert list:
+
+- `core.repositoryformatversion`, `core.filemode`, `core.bare`, `core.logallrefupdates`, `core.ignorecase`, `core.precomposeunicode` and `core.symlinks`, which `git init` writes.
+- `extensions.worktreeconfig` and `extensions.objectformat`.
+- `user.name`, `user.email`, and `branch.<name>.remote` and `branch.<name>.merge`.
+
+Any other added or changed key fails the step as `pr-refused: push-config-refused: <key>`. An `include.path` or `includeIf` key fails it even when it was there before the run, because the file it names can change after the baseline. A resumed run uses the baseline its first run kept. Where none was kept, every key must be on the inert list.
+
+Every git command the step runs also fixes the risky keys on its command line, which outranks the checkout. Git reads no system or global config, hooks and fsmonitor are off, no ssh, askpass or signature program runs, and only the https transport is allowed. The push names one refspec, the bot's branch, and passes `--no-recurse-submodules`, `--no-follow-tags` and `--no-signed`, so no submodule, tag or signature rides along. The commit subject that becomes the pull request title is read with `git cat-file` before the token exists. The helper list is cleared before the bots helper is named, and the bot's markers are kept out of git's environment. The URL comes from the run's identity, never from a remote, and the remote config is never written.
+
+Before the token exists, bots also ends what the run left running: the child's process group and the postcheck's, each only when its start time was read, so a reused group number is never signalled. On Linux it also ends every process whose environment still carries the run's marker, which finds one that left the group with `setsid`. On macOS no process's environment can be read without a tool that prints it, so such a process is out of reach there. Any other process of your user can still read the token file while the push runs, so give this opt-in only to a bot whose work you would run as yourself.
+
+A refused or failed step never changes the run's own outcome, and the commits stay on the local branch:
+
+| Record line | What happened | What to do |
+|-------------|---------------|------------|
+| `pr-refused: push-protected-branch` | The run's branch is the base, `main`, `master` or the remote's default branch | Point the bot at work that lands on its own branch |
+| `pr-refused: push-config-refused: <key>` | The checkout's git config holds a key that could reroute the push | Remove the key from the checkout's config, then push by hand or rerun |
+| `pr-refused: deliver-needs-worktree` | The run had no tree of its own | Declare `isolation: worktree` |
+| `pr-skipped: stopping: the process is ending, so no token was minted` | The process was told to end by SIGTERM or SIGHUP before the step began, so nothing was minted or pushed | Push the branch by hand, or rerun the bot |
+| `pr-failed: push-failed: <git's reason>` | Git refused the push, such as a branch that moved on the remote | Merge or rebase the branch yourself, then push. Bots never forces it |
+| `pr-failed: pr-api-failed: HTTP <status>: <message>` | The branch is pushed but GitHub refused the pull request call | Open the pull request from the pushed branch, or fix the App's access |
+| `pr-failed: github-unconfigured` | `bots/config.json` has no `github` block | Add the block from section 9.4 |
+| `pr-failed: github-app-key-missing` and the other mint causes | No token could be minted | See the mint causes in section 9.4 |
+| `pr-failed: pr-step-threw: <message>` | The step itself broke, such as a token file that could not be written | Read the message. The run's own outcome stands |
+
 ---
 
 ## 10. TROUBLESHOOTING
@@ -2796,7 +2863,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (paused)` | `bots pause <id>` was run | `bots resume <id>` |
 | `bots: <id> refused before dispatch (precheck-failed)` | the precheck exited non-zero, was killed or ran past 60 seconds, and the detail reads `exit <n>`, `killed by <signal>` or `timed out after 60000 ms; its process group was ended` | run the `precheck` command by hand in the checkout |
 | `bots: <id> refused before dispatch (precheck-silent)` | the precheck printed `[SILENT]`, so the run was skipped on purpose | nothing, the skip is the outcome you asked for |
-| `bots: <id> refused before dispatch (posture-refused)` | the declared posture cannot be honored, and the detail reads `<reason>: <detail>`. The reason is one of `isolation-undeclared`, `executor-kind-unknown`, `executor-kind-native`, `executor-kind-not-allowed`, `sandbox-invalid`, `posture-unhonorable`, `decision-marker-unreadable` or `executor-config-invalid` | change `isolation`, `sandbox` or `runtime` in the `BOT.md` |
+| `bots: <id> refused before dispatch (posture-refused)` | the declared posture cannot be honored, and the detail reads `<reason>: <detail>`. The reason is one of `isolation-undeclared`, `executor-kind-unknown`, `executor-kind-native`, `runtime-undeclared` (the `BOT.md` has no runtime block), `executor-kind-not-allowed`, `sandbox-invalid`, `posture-unhonorable`, `decision-marker-unreadable` or `executor-config-invalid` | change `isolation`, `sandbox` or `runtime` in the `BOT.md` |
 | `bots: <id> refused before dispatch (apps-unenforceable)` | `apps` is declared and `isolation` is `shared`, so a filtered config has no tree to narrow | set `isolation: worktree` |
 | `bots: <id> refused before dispatch (apps-refused)` | the connector config did not read or write, and the detail names the reason | check `.utcp_config.json` |
 | `bots: <id> refused before dispatch (body-secret)` | the body, a memory block, the question, the answer or the request prompt holds a stored secret, and the detail names the block and the secret | remove the literal from that file |
@@ -2916,7 +2983,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the runtime up, builds the terminal screen and checks the install.
 - [README.md](./README.md) is the folder's front door and names the four modes.
 - [assets/bot-template.txt](./assets/bot-template.txt) is the `BOT.md` template with every key and its default.
-- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery: six recipes, each with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
+- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery: seven recipes, each with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
 - [skilled-bot-creation/references/bot-definition.md](./skilled-bot-creation/references/bot-definition.md) is every field a `BOT.md` may carry and what the runtime does with it.
 - [skilled-bot-creation/SKILL.md](./skilled-bot-creation/SKILL.md) writes or edits a `BOT.md` from that template.
 - [skilled-bot-execution/SKILL.md](./skilled-bot-execution/SKILL.md) starts a run, queues or drains a request and answers a needs-you item.

@@ -6,9 +6,11 @@
 // stop` ends a live run, `bots activity --explain` says why each of a bot's
 // rows is where it is, `bots runs show` prints what one run did, `bots status
 // --json` counts the items waiting in other repositories, and a chat message
-// sent to a busy bot says it waits instead of ending with no reply.
+// sent to a busy bot says it waits instead of ending with no reply. `bots help
+// <verb>` and `bots <verb> --help` print that verb's lines of the full help.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -160,4 +162,38 @@ describe('a chat message to a busy bot', () => {
     expect(chat.stderr).toMatch(/manual-ok is busy with another run; your message waits and runs when it is free/);
     expect(messagesOf(world, 'manual-ok').filter((message) => message.role === 'human').map((message) => message.text)).toEqual(['Are you there?']);
   }, 60_000);
+});
+
+describe('bots verb help', () => {
+  const { USAGE, VERB_SPECS } = createRequire(import.meta.url)(BOTS_CLI) as { USAGE: string; VERB_SPECS: Record<string, unknown> };
+  const bare = (args: string[]) => spawnSync(process.execPath, [BOTS_CLI, ...args], { encoding: 'utf8', timeout: 60_000 });
+
+  it('prints run\'s lines of the full help for help run and run --help, and nothing of another verb', () => {
+    const help = bare(['help', 'run']);
+    expect(help.status).toBe(0);
+    expect(help.stdout.split('\n')[0]).toMatch(/^ {2}run <id> /);
+    expect(help.stdout).not.toMatch(/^ {2}(disable|stop|list) /m);
+    expect(USAGE).toContain(help.stdout.trimEnd());
+    const flag = bare(['run', '--help']);
+    expect(flag.status).toBe(0);
+    expect(flag.stdout).toBe(help.stdout);
+  });
+
+  it('prints every entry of a verb with several forms, and lines for every verb in the table', () => {
+    const grants = bare(['help', 'grants']).stdout;
+    expect(grants).toMatch(/^ {2}grants list /m);
+    expect(grants).toMatch(/^ {2}grants revoke /m);
+    for (const verb of Object.keys(VERB_SPECS)) {
+      const run = bare(['help', verb]);
+      expect(run.status, verb).toBe(0);
+      expect(run.stdout, verb).toMatch(new RegExp(`^ {2}${verb}\\b`));
+    }
+  }, 120_000);
+
+  it('refuses help for a word that is not a verb with exit 2', () => {
+    const typo = bare(['help', 'teleport']);
+    expect(typo.status).toBe(2);
+    expect(typo.stderr.split('\n')[0]).toBe('bots: unknown verb: teleport');
+    expect(bare(['help', 'run', 'stop']).status).toBe(2);
+  });
 });

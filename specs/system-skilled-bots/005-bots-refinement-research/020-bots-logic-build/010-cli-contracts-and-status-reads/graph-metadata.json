@@ -18,7 +18,11 @@
       "cli contracts and status reads plan",
       "cli contracts and status reads tasks",
       "cli contracts and status reads acceptance criteria",
-      "cli contracts and status reads goal"
+      "cli contracts and status reads goal",
+      "cli contracts and status reads summary",
+      "bots usage refusal object",
+      "bots internal error exit 70",
+      "bots status pure reads allowlist"
     ],
     "key_topics": [
       "cli",
@@ -35,16 +39,25 @@
       "plan"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/commands/bots/status.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md"
+      ".skilled/skills/system-skilled-bots/mode-registry.json",
+      ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-skilled-bots/manifest.json",
+      ".skilled/commands/bots/status.md",
+      ".skilled/commands/bots/assets/bots-run-auto.yaml",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md",
+      "scratch/exit-readers.md",
+      "scratch/human-output.txt",
+      ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md",
+      "review/review.md"
     ],
     "entities": [
       {
@@ -78,15 +91,69 @@
         "source": "derived"
       },
       {
-        "name": "status.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": ".skilled/commands/bots/status.md",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "mode-registry.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-skilled-bots/mode-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "manifest.json",
+        "kind": "config",
+        "path": ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-skilled-bots/manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "status.md",
+        "kind": "doc",
+        "path": ".skilled/commands/bots/status.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots-run-auto.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/bots/assets/bots-run-auto.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "run-queue-and-answer.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "exit-readers.md",
+        "kind": "doc",
+        "path": "scratch/exit-readers.md",
+        "source": "derived"
+      },
+      {
+        "name": "human-output.txt",
+        "kind": "file",
+        "path": "scratch/human-output.txt",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -136,65 +203,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern Uniform",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`usageExit` (bots.cjs line 411) writes prose plus the usage even under `--json`: `bots inbox --json --bogus` prints the short help and exits 2, which breaks the stated contract that a refusal under `--json` is one object",
     "created_at": "2026-12-12T19:15:58Z",
-    "last_save_at": "2026-12-12T19:36:59.460Z",
+    "last_save_at": "2026-12-13T05:59:42.595Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +215,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:de95f8edf0d1ca3fdd4dff039163c4885bc58a4c77100b560c6c690d0ced6017",
+    "source_fingerprint": "sha256:e9f5f73d6f7b30c5c1f1ca8abad3aee271544cbe7bb56e9cd9f108bf53ebfdb5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f1ff16be9cbdf73467846999d8c2c5d273679988e27c28ef9f8733de54e62ff9",
+      "spec.md": "b130f7211ecef7997c218dbd8634129c0e76574c06abe1279f3a3e1b7afb28fd",
       "plan.md": "5baca2f4ff19fe5a4fd33bca7c3ac5cef79f49c1e499e533c3eb8e4231099d20",
-      "tasks.md": "f5b98f13ca9b0b32481a1fc1d9535ecdf1f3c11d63da91b46b555052a3a827df"
+      "tasks.md": "0a23bcb755a12411f120606391e1d1a75f1e36027a2b8f36a95b934cff7080e2",
+      "implementation-summary.md": "5e76ea482bc1d64ffb7cbf5864feb1992a4954e4ba65e042db43dc7f6a043b1a"
     },
     "last_active_at": null
   }

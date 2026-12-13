@@ -9,7 +9,7 @@
 
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -52,6 +52,7 @@ import {
 } from '../lib/installer.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
 import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
+import { parsePlistXml, renderSystemdUnits } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { lineageCommandBuilder } from '../lib/dispatch.js';
 import { drainQueue } from '../lib/request-drain.js';
@@ -59,7 +60,7 @@ import { resolveBotContext } from '../lib/runner.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { defaultRepoConfig } from '../lib/repo-config.js';
-import { checkRunFolder, drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, runRoot, userStateRoot, writeStateFile } from '../lib/state-root.js';
+import { approvalFile, checkRunFolder, drainBackoffFile, identityStatePaths, installFile, PINNED_STATE_ROOT_ENV, runRoot, userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { entries, queueOf } from './queue-support.js';
 import { approveBots, botWorld, BOTS_CLI, filesUnder } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
@@ -1566,6 +1567,27 @@ describe('a job installed before the checkout\'s identity changed', () => {
   }, 60_000);
 });
 
+describe('a listener job on the old restart rule', () => {
+  it('reports needs-reinstall with restart-rule-changed for a listener still kept alive after any exit, and nothing once reinstalled', () => {
+    const world = installWorld();
+    const report = mustInstall(world, 'listen:telegram');
+    const plistPath = report.plistPaths[0] as string;
+    const fresh = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const freshRow = fresh.ok ? fresh.value.find((row) => row.botId === 'listen:telegram') : undefined;
+    expect(freshRow?.reasons ?? []).not.toContain('restart-rule-changed');
+
+    // The job file an install before the rule wrote: KeepAlive true.
+    const text = readFileSync(plistPath, 'utf8');
+    const old = text.replace(/<key>KeepAlive<\/key>\s*<dict>[\s\S]*?<\/dict>/, '<key>KeepAlive</key>\n\t<true/>');
+    expect(old).not.toBe(text);
+    writeFileSync(plistPath, old);
+    const checked = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const row = checked.ok ? checked.value.find((candidate) => candidate.botId === 'listen:telegram') : undefined;
+    expect(row).toMatchObject({ status: 'needs-reinstall' });
+    expect(row?.reasons).toContain('restart-rule-changed');
+  });
+});
+
 describe('a job installed for another state root', () => {
   it('refuses a reinstall after the config adds a stateRoot, because the drain job watches the old inbox, and the check says so', () => {
     const world = installWorld();
@@ -1821,7 +1843,7 @@ describe('IO-05 skilled tree resolution', () => {
 });
 
 describe('IO-13 a channel listener installs as a kept-alive job', () => {
-  it('renders a held job that runs channel listen and is kept alive, records it under its own key, and uninstall removes it', () => {
+  it('renders a held job that runs channel listen and is kept alive after a failed exit only, records it under its own key, and uninstall removes it', () => {
     const world = installWorld();
     const label = buildListenLabel(IDENTITY, 'telegram');
     if (!label.ok) throw new Error(label.reason);
@@ -1833,7 +1855,8 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
 
     const job = plistJson(report.plistPaths[0] as string);
     expect(job.Label).toBe(label.value);
-    expect(job.KeepAlive).toBe(true);
+    // A listener that exits 0 stopped on purpose, a rejected credential among others, so only a failed exit restarts it.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
     expect(job.RunAtLoad).toBe(true);
     expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
     expect(LISTEN_THROTTLE_SECONDS).toBe(60);
@@ -1853,6 +1876,49 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(removed.value.removed).toEqual([label.value]);
     expect(existsSync(report.plistPaths[0] as string)).toBe(false);
     expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:telegram')).toBeNull();
+  });
+
+  it('installs listen:discord as a kept-alive job relaunched at most once a minute, under launchd and under systemd', () => {
+    // The Discord identify guard counts on this: a listener relaunched at most once a minute starts at most 1,440 times a day.
+    const label = buildListenLabel(IDENTITY, 'discord');
+    if (!label.ok) throw new Error(label.reason);
+
+    const report = mustInstall(installWorld(), 'listen:discord');
+    const job = plistJson(report.plistPaths[0] as string);
+    expect(job.Label).toBe(label.value);
+    // Every listener job restarts after a failed exit only, so a deliberate exit 0 stays stopped.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
+    expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
+    expect((job.ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'discord']);
+
+    // The systemd backend renders its unit from the same job document, so the Linux host keeps the same floor.
+    const parsed = parsePlistXml(readFileSync(report.plistPaths[0] as string, 'utf8'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const units = renderSystemdUnits(parsed.value);
+    if (!units.ok) throw new Error(units.reason);
+    expect(units.value.service).toContain('Restart=on-failure');
+    expect(units.value.service).toContain(`RestartSec=${LISTEN_THROTTLE_SECONDS}`);
+    expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "discord" /m);
+  });
+
+  it('installs listen:ntfy as a kept-alive job that runs the reply-topic reader, under launchd and under systemd', () => {
+    // The ntfy listener holds the reply stream open, so it must come back after a failed exit and stay stopped after a clean one.
+    const label = buildListenLabel(IDENTITY, 'ntfy');
+    if (!label.ok) throw new Error(label.reason);
+
+    const report = mustInstall(installWorld(), 'listen:ntfy');
+    const job = plistJson(report.plistPaths[0] as string);
+    expect(job.Label).toBe(label.value);
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
+    expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
+    expect((job.ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'ntfy']);
+
+    const parsed = parsePlistXml(readFileSync(report.plistPaths[0] as string, 'utf8'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const units = renderSystemdUnits(parsed.value);
+    if (!units.ok) throw new Error(units.reason);
+    expect(units.value.service).toContain('Restart=on-failure');
+    expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "ntfy" /m);
   });
 
   it('names its check row by its id, and its job pins only the state home, state root, identity and operator', () => {
@@ -1921,6 +1987,24 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     const refused = installSchedule(world.input('listen:terminal'));
     expect(refused).toMatchObject({ ok: false, reason: 'listen-channel-invalid' });
     expect(readdirSync(world.agentsDir)).toEqual([]);
+  });
+
+  it('installs listen:imessage as a launchd job and refuses it under systemd, writing no unit', () => {
+    const launchd = mustInstall(installWorld(), 'listen:imessage');
+    expect((plistJson(launchd.plistPaths[0] as string).ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'imessage']);
+
+    // A systemctl that answers every verb, so the systemd seams are reached without a real systemd.
+    const home = tempDir('bots-linux-home-');
+    const systemctl = (args: string[]): CommandResult => (args[0] === 'is-enabled' ? { status: 1, stdout: 'disabled\n', stderr: '' } : { status: 0, stdout: '', stderr: '' });
+    const seams: InstallerSeams = { ...systemdSeams({ accountHome: home, configHome: join(home, '.config'), systemctl }), checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }) };
+    const world = installWorld();
+    const refused = installSchedule(world.input('listen:imessage', { seams }));
+    expect(refused).toMatchObject({ ok: false, reason: 'listen-platform-refused' });
+    expect(!refused.ok && refused.detail).toContain('never on a Linux host');
+    expect(existsSync(join(home, '.config', 'systemd', 'user'))).toBe(false);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:imessage')).toBeNull();
+    // Telegram still installs through the same systemd seams, so only iMessage is refused.
+    expect(installSchedule(installWorld().input('listen:telegram', { seams })).ok).toBe(true);
   });
 });
 
@@ -2589,5 +2673,37 @@ describe('a metered provider key never reaches a job unless the install chose it
     expect(meteredKeysInJob(plist, {})).toEqual(['MISTRAL_API_KEY']);
     expect(meteredKeysInJob(plist, { ANTHROPIC_AUTH_TOKEN: 'x', HOME: '/home' })).toEqual(['ANTHROPIC_AUTH_TOKEN', 'MISTRAL_API_KEY']);
     expect(meteredKeysInJob(plist.replace('MISTRAL_API_KEY', 'XDG_STATE_HOME'), {})).toEqual([]);
+  });
+});
+
+describe('enable of a bot with no schedule and skill references', () => {
+  it('pins each reference against the real tree, and refuses to approve a definition that does not parse', () => {
+    const world = installWorld();
+    const skill = join(world.skilledTree, '.skilled', 'skills', 'sk-code', 'sk-code-review', 'SKILL.md');
+    mkdirSync(dirname(skill), { recursive: true });
+    writeFileSync(skill, 'review\n');
+    const bot = join(world.checkoutRoot, 'bots', 'digest', 'BOT.md');
+    writeFileSync(bot, cronBot('digest', '*/15 * * * *', 'cli-codex', ['skills: [{ref: sk-code/sk-code-review}]']));
+    expect(enableSchedule(world.input()).ok).toBe(true);
+    const approval = JSON.parse(readFileSync(approvalFile(world.stateRoot, IDENTITY, 'digest'), 'utf8')) as { skillReferenceDigests?: Record<string, { path: string }> };
+    expect(approval.skillReferenceDigests?.['sk-code/sk-code-review']?.path).toBe(realpathSync(skill));
+
+    // With a drain job installed, the pin is taken in the tree that job's runs read, not the invoking shell's.
+    const drainTree = tempSkilledTree(true);
+    const drainSkill = join(drainTree, '.skilled', 'skills', 'sk-code', 'sk-code-review', 'SKILL.md');
+    mkdirSync(dirname(drainSkill), { recursive: true });
+    writeFileSync(drainSkill, 'review\n');
+    const drainRecord = installFile(world.stateRoot, IDENTITY, DRAIN_ID);
+    mkdirSync(dirname(drainRecord), { recursive: true });
+    writeFileSync(drainRecord, JSON.stringify({ schemaVersion: 1, labels: [], skilledTree: drainTree }));
+    expect(enableSchedule(world.input()).ok).toBe(true);
+    const drained = JSON.parse(readFileSync(approvalFile(world.stateRoot, IDENTITY, 'digest'), 'utf8')) as { skillReferenceDigests?: Record<string, { path: string }> };
+    expect(drained.skillReferenceDigests?.['sk-code/sk-code-review']?.path).toBe(realpathSync(drainSkill));
+    rmSync(drainRecord);
+
+    rmSync(approvalFile(world.stateRoot, IDENTITY, 'digest'));
+    writeFileSync(bot, cronBot('digest', '*/15 * * * *', 'cli-codex', ['skills: [{ref: ../outside}]']));
+    expect(enableSchedule(world.input())).toMatchObject({ ok: false, reason: 'definition-malformed', detail: expect.stringContaining('skills-ref-outside') });
+    expect(existsSync(approvalFile(world.stateRoot, IDENTITY, 'digest'))).toBe(false);
   });
 });

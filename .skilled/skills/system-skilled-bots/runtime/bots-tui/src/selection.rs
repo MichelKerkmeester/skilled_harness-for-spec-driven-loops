@@ -6,7 +6,7 @@
 //! screen draws.
 //!
 //! A selection is a run of cells in reading order, as a terminal's own selection is, held inside
-//! the body so the tab bar, the status row and the footer never join it. Its text is read from the
+//! the body so the header line, the status row and the footer never join it. Its text is read from the
 //! cells the screen draws, and in the transcript a copy undoes the wrap, as Claude Code's own
 //! selection does: a wrapped line joins back into one, and the turns' marks and facts lines stay
 //! out, so a copied message pastes as it reads on screen, its markdown rendered rather than its

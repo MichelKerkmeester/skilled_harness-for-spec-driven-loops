@@ -17,7 +17,7 @@ use super::common::frames;
 use bots_tui::app::App;
 use bots_tui::ids::{ItemId, Surface};
 use bots_tui::keys::Key;
-use bots_tui::model::{InboxItem, ItemState};
+use bots_tui::model::{InboxItem, ItemState, Message, Role, Transcript};
 use bots_tui::screens;
 use bots_tui::state::{Msg, Payload, Phase, Read};
 use bots_tui::Options;
@@ -42,28 +42,21 @@ pub const SETTLE: Duration = Duration::from_secs(10);
 
 /// Runs the shared flow on one fixture and hands the loop to the test body.
 ///
-/// The flow lands the first reads, switches to the inbox and lands its read, so every
-/// test starts from three rows with the open item selected.
+/// The flow lands the first reads, which hold the three items, so every test starts from the
+/// page at rest with no card open. The composer the screen opens on is left alone, so the keys
+/// reach the card rather than a draft.
 pub fn flow(name: &str, scenario: &str, body: impl FnOnce(&mut App<'_, TestBackend>, &Fixture)) {
     let fx = fixture(name, scenario);
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
     let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
-    // The screen opens on Chat; these flows read the lists, so they start from Activity.
-    app.state.active_tab = bots_tui::ids::Tab::Activity;
     app.state.start_on_chat = false;
 
     app.handle(Msg::Resize { cols: 80, rows: 24 });
     app.handle(Msg::Tick { now: NOW_MS });
     assert!(app.settle(SETTLE), "the first reads land");
 
-    app.handle(Msg::Key(Key::Alt('2')));
-    assert!(app.settle(SETTLE), "the inbox read lands");
-
     assert_eq!(app.state.inbox.rows.len(), 3);
-    assert_eq!(
-        app.state.inbox_view.selected,
-        Some(ItemId(HELLO.to_string()))
-    );
+    assert!(app.state.overlay.is_none(), "no card holds the keys yet");
 
     body(&mut app, &fx);
 }
@@ -80,27 +73,57 @@ pub fn type_text(app: &mut App<'_, TestBackend>, text: &str) {
     }
 }
 
-/// Moves the inbox selection onto one item, from the top of the list.
+/// Walks the next-waiting key until the cursor stands on one item's card, the way an operator
+/// reaches a question: the key goes to each waiting question's bot in turn.
 pub fn select(app: &mut App<'_, TestBackend>, id: &str) {
     let rows = app.state.inbox.rows.len();
-    for _ in 0..rows {
-        press(app, Key::Up);
-    }
     for _ in 0..=rows {
-        if app.state.inbox_view.selected == Some(ItemId(id.to_string())) {
+        if app
+            .state
+            .overlay
+            .as_ref()
+            .is_some_and(|open| open.item_id == ItemId(id.to_string()))
+        {
             return;
         }
-        press(app, Key::Down);
+        press(app, Key::Alt('n'));
     }
-    panic!("the inbox never selects {id}");
+    panic!("the next-waiting key never reaches {id}");
 }
 
-/// Selects one item and opens its overlay.
+/// Puts the cursor on one item's card on its bot's page; the card holds the prompt, so the
+/// answer keys reach it there and no docked panel opens.
 pub fn open(app: &mut App<'_, TestBackend>, id: &str) {
     select(app, id);
-    press(app, Key::Enter);
-    let overlay = app.state.overlay.as_ref().expect("the overlay opens");
+    let overlay = app
+        .state
+        .overlay
+        .as_ref()
+        .expect("the card holds the prompt");
     assert_eq!(overlay.item_id, ItemId(id.to_string()));
+    assert!(
+        app.state.overlay_view.on_card,
+        "the prompt opened off the card"
+    );
+}
+
+/// Presses the card's two `Enter`s: the first arms the answer and writes nothing, the second
+/// sends it.
+pub fn arm_and_send(app: &mut App<'_, TestBackend>) {
+    assert_eq!(
+        press(app, Key::Enter),
+        None,
+        "the arming Enter sends no quit"
+    );
+    assert!(
+        app.state.overlay_view.armed.is_some(),
+        "the first Enter armed nothing"
+    );
+    assert_eq!(
+        press(app, Key::Enter),
+        None,
+        "the sending Enter sends no quit"
+    );
 }
 
 /// The open overlay's `Phase`, absent while no overlay is open.
@@ -176,6 +199,48 @@ pub fn review_item() -> InboxItem {
     }
 }
 
+/// Forty turns of hello's conversation, all of them after its question was asked, so the card
+/// stands above the newest turns as it does once the operator keeps chatting after a bot asks.
+fn conversation_past_the_question() -> Transcript {
+    Transcript {
+        version: 1,
+        conversation_id: "hello".to_string(),
+        messages: (0..40)
+            .map(|turn| {
+                let human = turn % 2 == 0;
+                Message {
+                    id: format!("m{turn}"),
+                    bot_id: "hello".to_string(),
+                    role: if human { Role::Human } else { Role::Bot },
+                    text: format!("turn {turn} after the question"),
+                    at: format!("2026-11-25T21:12:{:02}.000Z", 10 + turn),
+                    run_id: None,
+                    by: if human { "ada" } else { "bot" }.to_string(),
+                }
+            })
+            .collect(),
+    }
+}
+
+/// Lands hello's conversation that runs on past its question at the current transcript generation,
+/// as the shown page's own read would, so the card stands above the forty newer turns.
+pub fn land_conversation_past_the_question(app: &mut App<'_, TestBackend>) {
+    let generation = app.state.chat.generation;
+    app.handle(Msg::Fetched {
+        surface: Surface::Chat,
+        generation,
+        outcome: Ok(Read {
+            payload: Payload::Chat(conversation_past_the_question()),
+            warning: None,
+        }),
+    });
+    assert_eq!(
+        app.state.chat.rows.messages.len(),
+        40,
+        "the conversation landed"
+    );
+}
+
 /// Draws the whole shell at one size and returns each row's cells, so a case reads the frame the
 /// state's own size draws.
 pub fn draw_at(app: &App<'_, TestBackend>, cols: u16, rows: u16) -> Vec<String> {
@@ -230,17 +295,16 @@ pub fn marker_count(drawn: &[String], glyph: char) -> Option<usize> {
     })
 }
 
-/// The rows above a docked panel's rule at 80x24, which the panel's own frame does not settle.
+/// The rows above the question card's head row, which the card's own frame does not settle.
 ///
-/// A panel keeps whatever rows the pane was drawing under it, and two cases that open the same
-/// panel from different lists draw a different list above it. Reading only the rows the panel owns
-/// keeps each case's frame about the panel rather than about the list behind it.
-pub fn above_panel(drawn: &[String]) -> Vec<usize> {
-    let rule = format!("  {}", "\u{2500}".repeat(76));
+/// The card keeps whatever the page and the header were drawing above it, and a fixture's reads
+/// can change the counts there. Reading only the rows the card owns keeps each case's frame about
+/// the card rather than about the page behind it.
+pub fn above_card(drawn: &[String]) -> Vec<usize> {
     let at = drawn
         .iter()
-        .position(|row| row.trim_end() == rule)
-        .unwrap_or_else(|| panic!("the frame draws no docked panel rule: {drawn:#?}"));
+        .position(|row| row.contains(" asks \u{b7} "))
+        .unwrap_or_else(|| panic!("the frame draws no question card: {drawn:#?}"));
     (0..at).collect()
 }
 

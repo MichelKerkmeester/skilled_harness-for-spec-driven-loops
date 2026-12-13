@@ -10,7 +10,7 @@
 use ratatui::backend::TestBackend;
 use ratatui::Terminal;
 
-use bots_tui::ids::{BotId, Surface, Tab};
+use bots_tui::ids::{BotId, Surface};
 use bots_tui::model::{
     parse_utc, InboxItem, InboxPayload, StatusPayload, TimelinePayload, Transcript,
 };
@@ -123,7 +123,6 @@ pub fn base(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
         now: now(),
-        active_tab: Tab::Chat,
         ..State::default()
     };
     land(

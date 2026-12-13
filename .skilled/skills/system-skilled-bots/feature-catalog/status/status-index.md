@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots status rebuild"
   - "bot run retention"
   - "status index sqlite"
-version: 1.0.3.0
+version: 1.0.5.0
 ---
 
 # Status index (bots status --rebuild)
@@ -23,7 +23,7 @@ Keeps a derived SQLite index of run records and needs-you items under the user-l
 
 A run row is written once and never updated, because a summary that can change after the run ended cannot be trusted as history. What does change after a run (its delivery outcome and an item's answer) lives in tables of its own. The index records the generation stamp it last read per identity, so status can tell when records changed since the last build and point to `bots status --rebuild`. The file is owner-only and opened with a busy timeout.
 
-Retention is a count bound per identity and per bot, read from the repository config. It is applied the same way on every write and every rebuild, so a rebuild lands on the same rows. Applying it deletes run folders, closed needs-you item files and done request files past their bounds. `doneRequestsPerIdentity` defaults to 200. The done folder keeps the newest valid requests by `enqueuedAt`, using the filename to break a tie. Unreadable files are excluded. The claimed, seen and quarantine folders are left alone. A build plans its deletions and carries them out only after the new file is in place, so a build that fails deletes nothing.
+Retention is a count bound per identity and per bot, read from the repository config. It is applied the same way on every write and every rebuild, so a rebuild lands on the same rows. Applying it deletes run folders, closed needs-you item files and done request files past their bounds. The same pass cuts each job log under `agent-logs` over 1 MiB down to its newest whole lines, in place so the job keeps appending to it, and removes every conversation older than `channels.conversationDays` (30 by default, 0 keeps all). A running channel listener applies those two bounds from its tick too, at most every 5 minutes, so they hold where nobody rebuilds. `doneRequestsPerIdentity` defaults to 200. The done folder keeps the newest valid requests by `enqueuedAt`, using the filename to break a tie. Unreadable files are excluded. The claimed, seen and quarantine folders are left alone. A build plans its deletions and carries them out only after the new file is in place, so a build that fails deletes nothing.
 
 `bots status --rebuild` rebuilds the index from the run records first. `bots status --unregister <owner/name>` writes a retired identity into the registered-roots file, which hides its rows and deletes nothing, and `--all` shows them again. It prints `bots: <owner/name> unregistered: <n> row(s) hidden from status; nothing was deleted`, and the count comes from the same rows a status read draws, so an installed bot that never ran counts too. With no status index yet it prints `bots: <owner/name> unregistered: its rows are hidden from status; no status index exists yet, so none were counted; nothing was deleted`. Both write, so the status mode names them for the operator instead of running them.
 

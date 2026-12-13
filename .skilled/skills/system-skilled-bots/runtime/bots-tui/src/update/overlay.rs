@@ -28,15 +28,6 @@ use crate::state::{
 /// The overlay's own actions, the answer flow.
 pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
     match action {
-        Action::OpenItem => {
-            if state.overlay.is_some() {
-                return Vec::new();
-            }
-            let Some(selected) = state.inbox_view.selected.clone() else {
-                return Vec::new();
-            };
-            open_prompt(state, &selected, false)
-        }
         Action::Close => {
             // The answer in flight still lands, so the pending list is left alone.
             if let Some(open) = state.overlay.take() {
@@ -56,13 +47,45 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
             let ask_on_card = on_card && card_shows(state, None, false);
             let cursor_on_card = on_card && card_shows(state, state.overlay_view.cursor, false);
             let confirm_on_card = on_card && card_shows(state, None, true);
+            // The page is paged with the prompt still in the state, so the card is measured at
+            // the size it draws and the page can scroll up to its ask.
+            if on_card && matches!(action, Action::PageUp | Action::PageDown) {
+                super::chat::scroll_page(state, action == Action::PageUp);
+                // A page that cuts the ask in two moves on to end at the ask's last line, so a
+                // window too short for the whole card still reaches a view the answer keys act in.
+                let cut = !card_shows(state, None, false)
+                    && crate::layout::chat::card_lines_shown(state)
+                        .iter()
+                        .any(|row| ask_rows(state).contains(row));
+                if cut {
+                    if let Some(scroll) = crate::layout::chat::ask_scroll(state) {
+                        let most = crate::layout::chat::chat_max_scroll(state);
+                        state.chat_view.scroll_from_bottom = scroll.min(most);
+                    }
+                }
+                return Vec::new();
+            }
+            // A card the window draws none of takes no answer key: the key brings the card back,
+            // so nothing is armed, picked or sent while the operator cannot see what it answers.
+            if on_card
+                && crate::layout::chat::card_lines_shown(state).is_empty()
+                && !crate::keys::acts_off_card(&action)
+            {
+                reveal_card(state);
+                return Vec::new();
+            }
             let mut reveal = false;
             let Some(mut overlay) = state.overlay.take() else {
                 return Vec::new();
             };
             let id = overlay.item_id.clone();
+            // An item whose expiry has passed takes no answer, even while a list read that
+            // predates the expiry still shows it open, so nothing on it arms or sends.
+            let expired = crate::model::parse_utc(&overlay.item.expires_at)
+                .is_some_and(|until| until <= state.now);
             let answerable = matches!(overlay.phase, Phase::Idle | Phase::Refused(_))
-                && !state.pending_answers.contains(&id);
+                && !state.pending_answers.contains(&id)
+                && !expired;
             // While the confirm line is open the list keys rest, so only Enter and Esc act.
             let listing = answerable && !state.overlay_view.confirm;
             let typing_before = overlay.phase == Phase::Typing;
@@ -161,6 +184,10 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     }
                 }
                 Action::Disarm => state.overlay_view.armed = None,
+                // The typed words stay in the buffer, so picking the typed row again resumes them.
+                Action::StopTyping if on_card && overlay.phase == Phase::Typing => {
+                    overlay.phase = Phase::Idle;
+                }
                 Action::GrantConfirm if on_card && answerable && state.overlay_view.confirm => {
                     if confirm_on_card {
                         state.overlay_view.confirm = false;
@@ -168,9 +195,6 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     } else {
                         reveal = true;
                     }
-                }
-                Action::PageUp | Action::PageDown if on_card => {
-                    super::chat::scroll_page(state, action == Action::PageUp);
                 }
                 Action::Pick(k) if listing => {
                     if let Some(index) = usize::from(k).checked_sub(1) {
@@ -336,6 +360,12 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     .top
                     .max(layout.lines.len().saturating_sub(layout.room));
             }
+            // While the card takes a typed answer the window ends on the typed line, the card's
+            // last, so on a short screen the words being written stay in view rather than the
+            // earlier-lines marker and the card's head.
+            if on_card && overlay.phase == Phase::Typing {
+                reveal = true;
+            }
             let effects = match answer {
                 Some((text, scope)) => {
                     state.overlay_view.armed = None;
@@ -398,6 +428,16 @@ pub(super) fn open_prompt(state: &mut State, id: &ItemId, on_card: bool) -> Vec<
     Vec::new()
 }
 
+/// The card lines the open prompt's question takes, counted from the card's head at line 0.
+fn ask_rows(state: &State) -> std::ops::Range<usize> {
+    let Some(overlay) = state.overlay.as_ref() else {
+        return 0..0;
+    };
+    let width = crate::layout::overlay::card_width(crate::layout::chat::chat_width(state));
+    let (start, end) = crate::layout::overlay::card_content(state, overlay, width).question;
+    start + 1..end + 1
+}
+
 /// Moves the page so its transcript window ends on the open prompt's card, the least it takes to
 /// draw the whole card the window can hold.
 pub(super) fn reveal_card(state: &mut State) {
@@ -405,6 +445,14 @@ pub(super) fn reveal_card(state: &mut State) {
         let most = crate::layout::chat::chat_max_scroll(state);
         state.chat_view.scroll_from_bottom = scroll.min(most);
     }
+    state.overlay_view.revealed_at = Some(state.chat_view.scroll_from_bottom);
+}
+
+/// Whether the page still stands where it last moved to show the open card, so the operator has
+/// not scrolled away from it since.
+pub(super) fn follows_card(state: &State) -> bool {
+    crate::layout::chat::page_holds_card(state)
+        && state.overlay_view.revealed_at == Some(state.chat_view.scroll_from_bottom)
 }
 
 /// Picks one row of the prompt's list: the answer it sends, or the typed line it opens.
@@ -661,12 +709,11 @@ pub(super) fn overlay_on_paste(state: &mut State, text: &str) {
 mod on_overlay_action {
     use super::super::apply;
     use super::*;
-    use crate::ids::{EpochMs, Surface, Tab};
+    use crate::ids::{EpochMs, Surface};
     use crate::keys::Key;
     use crate::model::InboxItem;
     use crate::state::{
         cond, list_rows, row_label, utc, AnsweredRow, FailKind, Msg, Outcome, Payload, Read, Size,
-        Source, StatusLine,
     };
     use crate::update::test_support::overlay;
     use crate::update::update;
@@ -675,8 +722,17 @@ mod on_overlay_action {
     fn state_on_inbox() -> State {
         State {
             size: Size { cols: 80, rows: 24 },
-            active_tab: Tab::Inbox,
             ..State::default()
+        }
+    }
+
+    /// Opens the prompt on the first listed item outside the card, the reducer path the answer
+    /// keys share with the card, so a case reads the keys without a page around them.
+    fn open_docked(state: &mut State) -> Vec<Effect> {
+        let id = state.inbox.rows.first().map(|item| item.id.clone());
+        match id {
+            Some(id) => super::open_prompt(state, &id, false),
+            None => Vec::new(),
         }
     }
 
@@ -697,7 +753,6 @@ mod on_overlay_action {
         let mut state = state_on_inbox();
         state.inbox.generation = 1;
         state.inbox.rows = rows;
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
         if phase == Phase::Sending {
             state.pending_answers.push(ItemId("i1".to_string()));
         }
@@ -763,9 +818,8 @@ mod on_overlay_action {
     fn overlay_locks_after_first_press() {
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
 
-        let effects = update(&mut state, Msg::Key(Key::Enter));
+        let effects = open_docked(&mut state);
         assert!(effects.is_empty());
         assert_eq!(phase_of(&state), Some(Phase::Idle));
 
@@ -1096,7 +1150,6 @@ mod on_overlay_action {
         {
             let mut state = state_on_inbox();
             state.inbox.rows = vec![item("i1", ItemState::Open, options)];
-            state.inbox_view.selected = Some(ItemId("i1".to_string()));
             if phase == Phase::Sending {
                 state.pending_answers.push(ItemId("i1".to_string()));
             }
@@ -1124,91 +1177,14 @@ mod on_overlay_action {
         assert_eq!(effects, vec![Effect::Quit { code: 0 }]);
     }
 
-    /// Closing the overlay leaves the answer in flight, and its reply still lands on the status row.
-    #[test]
-    fn close_while_sending_keeps_the_answer() {
-        let mut state = state_on_inbox();
-        state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
-
-        update(&mut state, Msg::Key(Key::Enter));
-        update(&mut state, Msg::Key(Key::Char('y')));
-        assert_eq!(state.pending_answers, vec![ItemId("i1".to_string())]);
-
-        let effects = update(&mut state, Msg::Key(Key::Esc));
-        assert!(effects.is_empty());
-        assert!(state.overlay.is_none());
-        assert_eq!(state.pending_answers, vec![ItemId("i1".to_string())]);
-
-        update(&mut state, Msg::Key(Key::Enter));
-        assert_eq!(phase_of(&state), Some(Phase::Sending));
-
-        let effects = update(&mut state, Msg::Key(Key::Esc));
-        assert!(effects.is_empty());
-        assert!(state.overlay.is_none());
-
-        let effects = update(
-            &mut state,
-            Msg::Answered {
-                id: ItemId("i1".to_string()),
-                text: "approve".to_string(),
-                scope: Scope::Once,
-                outcome: Err(AnswerError {
-                    kind: FailKind::Exit(4),
-                    refusal: Some("answer-not-approver".to_string()),
-                    rerun: None,
-                    line: "bots: answer-not-approver".to_string(),
-                }),
-            },
-        );
-        assert!(effects.is_empty());
-        assert!(state.pending_answers.is_empty());
-        assert!(state.overlay.is_none());
-        assert_eq!(
-            state.last_error,
-            Some(StatusLine {
-                source: Source::Answer,
-                text: "bots: answer-not-approver".to_string(),
-            })
-        );
-
-        let mut state = state_on_inbox();
-        state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
-
-        update(&mut state, Msg::Key(Key::Enter));
-        update(&mut state, Msg::Key(Key::Char('y')));
-        let effects = update(&mut state, Msg::Key(Key::Ctrl('c')));
-        assert!(effects.is_empty());
-        assert!(state.overlay.is_none());
-        assert_eq!(state.pending_answers, vec![ItemId("i1".to_string())]);
-
-        let effects = update(
-            &mut state,
-            Msg::Answered {
-                id: ItemId("i1".to_string()),
-                text: "approve".to_string(),
-                scope: Scope::Once,
-                outcome: Ok(AnswerOk { warning: None }),
-            },
-        );
-        assert!(effects.is_empty());
-        assert!(state.pending_answers.is_empty());
-        assert!(state.overlay.is_none());
-        assert_eq!(state.answered.len(), 1);
-        assert_eq!(state.answered[0].id, ItemId("i1".to_string()));
-        assert_eq!(state.answered[0].outcome, Outcome::Approved);
-    }
-
     /// Esc on a typed answer keeps it for its item, so reopening the prompt shows the words again,
     /// while an empty prompt leaves no draft behind for a reopen to restore.
     #[test]
     fn close_keeps_a_typed_answer_for_the_reopen() {
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
 
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         update(&mut state, Msg::Key(Key::Char('t')));
         for c in "later".chars() {
             update(&mut state, Msg::Key(Key::Char(c)));
@@ -1223,13 +1199,12 @@ mod on_overlay_action {
             vec![(ItemId("i1".to_string()), "later".to_string())]
         );
 
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         assert_eq!(phase_of(&state), Some(Phase::Typing));
         assert_eq!(buffer_of(&state), "later");
 
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
         update(&mut state, Msg::Key(Key::Enter));
         let effects = update(&mut state, Msg::Key(Key::Esc));
         assert!(effects.is_empty());
@@ -1243,9 +1218,8 @@ mod on_overlay_action {
     fn refusal_after_close_keeps_the_typed_answer_for_the_reopen() {
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
 
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         update(&mut state, Msg::Key(Key::Char('t')));
         for c in "later".chars() {
             update(&mut state, Msg::Key(Key::Char(c)));
@@ -1281,14 +1255,13 @@ mod on_overlay_action {
             vec![(ItemId("i1".to_string()), "later".to_string())]
         );
 
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         assert_eq!(phase_of(&state), Some(Phase::Typing));
         assert_eq!(buffer_of(&state), "later");
 
         for text in ["approve", "ship it"] {
             let mut state = state_on_inbox();
             state.inbox.rows = vec![item("i1", ItemState::Open, &["ship it", "hold"])];
-            state.inbox_view.selected = Some(ItemId("i1".to_string()));
 
             update(&mut state, Msg::Key(Key::Enter));
             update(&mut state, Msg::Key(Key::Esc));
@@ -1320,9 +1293,8 @@ mod on_overlay_action {
         state.inbox.generation = 1;
         state.inbox.in_flight = false;
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
 
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         let effects = update(&mut state, Msg::Key(Key::Char('y')));
         assert_eq!(effects, answer("approve", Scope::Once));
         assert!(!effects
@@ -1506,7 +1478,6 @@ mod on_overlay_action {
 
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
         let effects = update(&mut state, Msg::Paste("y\n".to_string()));
         assert!(effects.is_empty());
         assert!(state.overlay.is_none());
@@ -1517,33 +1488,29 @@ mod on_overlay_action {
     fn open_item_picks_its_phase() {
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Expired, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         assert_eq!(phase_of(&state), Some(Phase::Gone));
 
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
         state.answered.push(AnsweredRow {
             id: ItemId("i1".to_string()),
             outcome: Outcome::Approved,
             inbox_generation: 0,
         });
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         assert_eq!(phase_of(&state), Some(Phase::Gone));
 
         let mut state = state_on_inbox();
         state.inbox.rows = vec![item("i1", ItemState::Open, &[])];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
         state.pending_answers.push(ItemId("i1".to_string()));
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         assert_eq!(phase_of(&state), Some(Phase::Sending));
 
         let mut state = state_on_inbox();
         let listed = item("i1", ItemState::Open, &["email", "chat"]);
         state.inbox.rows = vec![listed.clone()];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         let overlay = state.overlay.as_ref().expect("the overlay is open");
         assert_eq!(overlay.phase, Phase::Idle);
         assert_eq!(
@@ -1584,12 +1551,10 @@ mod on_overlay_action {
         let mut state = State {
             size: Size { cols, rows },
             now: GRANT_NOW,
-            active_tab: Tab::Inbox,
             ..State::default()
         };
         state.inbox.rows = vec![grant_item()];
-        state.inbox_view.selected = Some(ItemId(GRANT_ID.to_string()));
-        update(&mut state, Msg::Key(Key::Enter));
+        open_docked(&mut state);
         state
     }
 
@@ -1717,109 +1682,6 @@ mod on_overlay_action {
         );
     }
 
-    /// A decision item with a grant, whose question wraps over two lines of the smallest panel, so
-    /// its four replies fill the view and the ask can sit outside it.
-    fn wrapped_ask_item() -> InboxItem {
-        InboxItem {
-            id: ItemId(GRANT_ID.to_string()),
-            bot_id: "hello".to_string(),
-            question: "Ship it before the freeze?".to_string(),
-            state: ItemState::Open,
-            grants: Some(crate::model::Grant {
-                kind: "send".to_string(),
-                rung: "kind".to_string(),
-            }),
-            ..InboxItem::default()
-        }
-    }
-
-    /// A state at the smallest frame with the wrapping question listed, opened and scrolled to the
-    /// bottom of the panel, which leaves the ask above the view.
-    fn ask_scrolled_state() -> State {
-        let mut state = State {
-            size: Size { cols: 24, rows: 8 },
-            now: GRANT_NOW,
-            active_tab: Tab::Inbox,
-            ..State::default()
-        };
-        state.inbox.rows = vec![wrapped_ask_item()];
-        state.inbox_view.selected = Some(ItemId(GRANT_ID.to_string()));
-        update(&mut state, Msg::Key(Key::Enter));
-        for _ in 0..3 {
-            update(&mut state, Msg::Key(Key::PageDown));
-        }
-        state
-    }
-
-    /// The `y` key approves only while the last line of the ask is in the view, and the status
-    /// names the line the operator has to read before the key will act.
-    #[test]
-    fn ui_30_y_sends_only_while_the_last_line_of_the_ask_is_shown() {
-        let mut state = ask_scrolled_state();
-
-        let effects = update(&mut state, Msg::Key(Key::Char('y')));
-        assert!(effects.is_empty(), "{effects:?}");
-        assert_eq!(phase_of(&state), Some(Phase::Idle));
-        let overlay = state.overlay.as_ref().expect("the overlay is open");
-        assert_eq!(
-            crate::layout::overlay::status_text(&state, overlay),
-            Some("read the ask first".to_string())
-        );
-
-        // Paging back to the top brings the last line of the ask into the view, and the same key
-        // then sends the answer it names.
-        for _ in 0..3 {
-            let effects = update(&mut state, Msg::Key(Key::PageUp));
-            assert!(effects.is_empty(), "{effects:?}");
-        }
-        assert_eq!(state.overlay_view.top, 0);
-        let overlay = state.overlay.as_ref().expect("the overlay is open");
-        assert_eq!(crate::layout::overlay::status_text(&state, overlay), None);
-
-        let effects = update(&mut state, Msg::Key(Key::Char('y')));
-        assert_eq!(
-            effects,
-            vec![Effect::Answer {
-                id: ItemId(GRANT_ID.to_string()),
-                text: "approve".to_string(),
-                scope: Scope::Once,
-            }]
-        );
-    }
-
-    /// A digit or Enter on the grant row opens its confirm line and sends nothing.
-    #[test]
-    fn ui_30_picking_the_grant_row_opens_the_confirm_line_and_sends_nothing() {
-        let mut state = grant_state(80, 24);
-
-        let effects = update(&mut state, Msg::Key(Key::Char('2')));
-        assert!(effects.is_empty(), "{effects:?}");
-        assert!(state.overlay_view.confirm);
-        assert_eq!(state.overlay_view.cursor, Some(1));
-        assert_eq!(phase_of(&state), Some(Phase::Idle));
-        assert!(cond(&state).confirming);
-
-        let effects = update(&mut state, Msg::Key(Key::Enter));
-        assert_eq!(
-            effects,
-            vec![Effect::Answer {
-                id: ItemId(GRANT_ID.to_string()),
-                text: "approve".to_string(),
-                scope: Scope::Always(1),
-            }]
-        );
-        assert_eq!(phase_of(&state), Some(Phase::Sending));
-        assert!(!state.overlay_view.confirm);
-
-        let mut state = grant_state(80, 24);
-        update(&mut state, Msg::Key(Key::Down));
-        update(&mut state, Msg::Key(Key::Down));
-        let effects = update(&mut state, Msg::Key(Key::Enter));
-        assert!(effects.is_empty(), "{effects:?}");
-        assert!(state.overlay_view.confirm);
-        assert_eq!(state.overlay_view.cursor, Some(1));
-    }
-
     /// Esc on the confirm line goes back to the list with the cursor on the grant row.
     #[test]
     fn ui_30_esc_on_the_confirm_line_goes_back_to_the_grant_row() {
@@ -1840,40 +1702,6 @@ mod on_overlay_action {
                 id: ItemId(GRANT_ID.to_string()),
                 text: "approve".to_string(),
                 scope: Scope::Once,
-            }]
-        );
-    }
-
-    /// Enter sends only while the confirm line is in the view, and pages toward it otherwise.
-    #[test]
-    fn ui_30_enter_sends_only_while_the_confirm_line_is_shown() {
-        // A body of seven rows is shorter than the grant, its question and the notice it ends on,
-        // so the panel pages and the confirm line can stand outside the view.
-        let mut state = grant_state(80, 9);
-
-        let effects = update(&mut state, Msg::Key(Key::Char('2')));
-        assert!(effects.is_empty(), "{effects:?}");
-        assert!(
-            state.overlay_view.confirm,
-            "the digit opens the confirm line"
-        );
-        assert_eq!(state.overlay_view.cursor, Some(1));
-
-        // Paging up leaves the whole question above the view, so the line waits on a page back.
-        let effects = update(&mut state, Msg::Key(Key::PageUp));
-        assert!(effects.is_empty(), "{effects:?}");
-
-        let effects = update(&mut state, Msg::Key(Key::Enter));
-        assert!(effects.is_empty(), "{effects:?}");
-        assert!(state.overlay_view.confirm);
-
-        let effects = update(&mut state, Msg::Key(Key::Enter));
-        assert_eq!(
-            effects,
-            vec![Effect::Answer {
-                id: ItemId(GRANT_ID.to_string()),
-                text: "approve".to_string(),
-                scope: Scope::Always(1),
             }]
         );
     }

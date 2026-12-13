@@ -2,9 +2,9 @@
 // MODULE: Panel Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The panels over the body: `panel`, `overlay_panel`, `palette_panel`, `palette_confirm`,
-//! `help_panel` and `health_page`.
-//! The overlay and the help panel measure their own rectangle from the state's size, so every
+//! The panels over the body: `panel`, `palette_panel`, `palette_confirm`, `help_panel` and
+//! `health_page`.
+//! The help panel measures their own rectangle from the state's size, so every
 //! entry sizes its state for the frame its area comes from and draws into that frame's body band.
 
 // ───────────────────────────────────────────────────────────────────
@@ -15,15 +15,10 @@ use ratatui::layout::Rect;
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
-use bots_tui::components::{
-    health_page, help_panel, overlay_panel, palette_confirm, palette_panel, panel,
-};
-use bots_tui::ids::{BotId, ItemId, Tab};
-use bots_tui::model::{Grant, InboxItem, ItemState};
+use bots_tui::components::{health_page, help_panel, palette_confirm, palette_panel, panel};
+use bots_tui::ids::BotId;
 use bots_tui::state::Health;
-use bots_tui::state::{
-    palette_listed, Help, Overlay, OverlayView, Palette, Payload, Phase, Size, State, Verb,
-};
+use bots_tui::state::{palette_listed, Help, Palette, Payload, State, Verb};
 use bots_tui::style::look::Look;
 use bots_tui::style::metrics::CHROME_ROWS;
 
@@ -61,24 +56,8 @@ const COMPACT_COLS: u16 = 40;
 /// The rows a compact confirm line draws in, the two its text wraps to inside a short body.
 const COMPACT_ROWS: u16 = 4;
 
-/// The first content line the scrolled answer panel shows, far enough down that the border counts
-/// the lines on both sides of the view.
-const SCROLLED_TOP: usize = 4;
-
 /// The first text row the scrolled help panel shows.
 const SCROLLED_HELP: usize = 2;
-
-/// The answer line the typing state carries.
-const TYPED: &str = "ship it after the freeze";
-
-/// The refusal the answer service prints when the operator may not approve the item.
-const NOT_APPROVER: &str = "bots: answer-not-approver";
-
-/// The refusal an answer that timed out leaves, whose outcome the screen cannot know.
-const TIMED_OUT: &str = "bots: answer timed out after 1s, it may have landed";
-
-/// The command the panel keeps so an unknown outcome can be sent again.
-const RERUN: &str = "bots answer -- 20261125T211204Z-7c1e9a40 approve --scope once";
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
@@ -87,7 +66,6 @@ const RERUN: &str = "bots answer -- 20261125T211204Z-7c1e9a40 approve --scope on
 /// Every state of the panels this file owns, one entry per state of each component.
 pub fn entries() -> Vec<Entry> {
     let mut entries = boxes();
-    entries.extend(overlays());
     entries.extend(palettes());
     entries.extend(confirms());
     entries.extend(helps());
@@ -111,133 +89,6 @@ fn boxes() -> Vec<Entry> {
         entry("panel", "both", BOX_COLS, BOX_ROWS, |frame, area, look| {
             boxed(frame, area, look, 2, 3)
         }),
-    ]
-}
-
-/// The ten answer panel states: every phase of the answer flow, the grant the panel can offer, the
-/// confirm line it waits on and the view scrolled under the counts its border draws.
-fn overlays() -> Vec<Entry> {
-    vec![
-        // The decision shape offers a yes, a no and a typed answer, and the cursor marks the row
-        // Enter sends.
-        entry(
-            "overlay_panel",
-            "decision",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let state = overlay_state(decision_item(), Phase::Idle, "", Some(0));
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // The choice shape numbers the options the item carries, so the title names a question.
-        entry(
-            "overlay_panel",
-            "choice",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let state = overlay_state(choice_item(), Phase::Idle, "", Some(1));
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        entry(
-            "overlay_panel",
-            "typing",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let state = overlay_state(decision_item(), Phase::Typing, TYPED, Some(0));
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // A send locks every answer key, so the panel dims and its status names the lock.
-        entry(
-            "overlay_panel",
-            "sending",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let state = overlay_state(decision_item(), Phase::Sending, "", Some(0));
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // A refusal keeps the answer keys live and draws its first stderr line where the status goes.
-        entry(
-            "overlay_panel",
-            "refused",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let phase = Phase::Refused(NOT_APPROVER.to_string());
-                let state = overlay_state(decision_item(), phase, "", Some(0));
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // A gone item lists its options without digits, so no key can pick one.
-        entry(
-            "overlay_panel",
-            "gone",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let state = overlay_state(choice_item(), Phase::Gone, "", None);
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // A grant adds the row that would stop the question being asked again, and the field that
-        // names what the grant would cover.
-        entry(
-            "overlay_panel",
-            "grant",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let state = overlay_state(granted_item(), Phase::Idle, "", Some(1));
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // The confirm line sits under the grant it would give, and the status says nothing is
-        // written until Enter.
-        entry(
-            "overlay_panel",
-            "grant confirm",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let mut state = overlay_state(granted_item(), Phase::Idle, "", Some(1));
-                state.overlay_view.confirm = true;
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // A failure whose outcome is unknown keeps the command that re-runs the write, so the
-        // operator never has to retype it.
-        entry(
-            "overlay_panel",
-            "re-run",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let phase = Phase::Refused(TIMED_OUT.to_string());
-                let mut state = overlay_state(decision_item(), phase, "", Some(0));
-                if let Some(overlay) = state.overlay.as_mut() {
-                    overlay.rerun = Some(RERUN.to_string());
-                }
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
-        // The question wraps past the view, so the border counts the lines on both sides of it.
-        entry(
-            "overlay_panel",
-            "scrolled",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let mut state = overlay_state(long_item(), Phase::Idle, "", None);
-                state.overlay_view.top = SCROLLED_TOP;
-                overlay_panel::draw(frame, area, &state, look)
-            },
-        ),
     ]
 }
 
@@ -322,7 +173,7 @@ fn helps() -> Vec<Entry> {
             PANEL_COLS,
             BODY_ROWS,
             |frame, area, look| {
-                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS, Tab::Activity);
+                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS);
                 state.help = Some(Help::default());
                 help_panel::draw_help(frame, area, &state, look)
             },
@@ -336,7 +187,7 @@ fn helps() -> Vec<Entry> {
             SHORT_ROWS,
             |frame, area, look| {
                 let rows = SHORT_ROWS + CHROME_ROWS;
-                let mut state = pane_support::base(PANEL_COLS, rows, Tab::Inbox);
+                let mut state = pane_support::base(PANEL_COLS, rows);
                 state.help = Some(Help {
                     scroll: SCROLLED_HELP,
                 });
@@ -356,7 +207,7 @@ fn health_pages() -> Vec<Entry> {
             PANEL_COLS,
             BODY_ROWS,
             |frame, area, look| {
-                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS, Tab::Activity);
+                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS);
                 if let Some(listener) = state.status.rows.listeners.first_mut() {
                     listener.state = "down".to_string();
                 }
@@ -370,7 +221,7 @@ fn health_pages() -> Vec<Entry> {
             PANEL_COLS,
             BODY_ROWS,
             |frame, area, look| {
-                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS, Tab::Activity);
+                let mut state = pane_support::base(PANEL_COLS, FRAME_ROWS);
                 for row in &mut state.status.rows.rows {
                     row.state = "ok".to_string();
                     row.flags = vec!["ok".to_string()];
@@ -415,94 +266,18 @@ fn boxed(frame: &mut Frame, area: Rect, look: &Look, above: usize, below: usize)
     frame.render_widget(Paragraph::new("status   ready").style(style), inner);
 }
 
-/// A state at the mockup frame whose open overlay draws one phase of the answer flow.
-///
-/// The panel measures its own rectangle from the state's size, so the state keeps the frame size
-/// the entry draws and the panel lands in the body band alone.
-fn overlay_state(item: InboxItem, phase: Phase, buffer: &str, cursor: Option<usize>) -> State {
-    State {
-        size: Size {
-            cols: PANEL_COLS,
-            rows: FRAME_ROWS,
-        },
-        now: pane_support::now(),
-        active_tab: Tab::Inbox,
-        overlay: Some(Overlay {
-            item_id: item.id.clone(),
-            options: item.options.clone(),
-            item,
-            phase,
-            buffer: buffer.to_string(),
-            caret: buffer.chars().count(),
-            rerun: None,
-        }),
-        overlay_view: OverlayView {
-            cursor,
-            ..OverlayView::default()
-        },
-        ..State::default()
-    }
-}
-
-/// One open inbox item with the question and the options the panel draws.
-fn item(options: &[&str], question: &str) -> InboxItem {
-    InboxItem {
-        id: ItemId("20261125T211204Z-7c1e9a40".to_string()),
-        bot_id: "hello".to_string(),
-        question: question.to_string(),
-        state: ItemState::Open,
-        at: pane_support::NOW.to_string(),
-        expires_at: pane_support::NOW.to_string(),
-        options: options.iter().map(|option| option.to_string()).collect(),
-        ..InboxItem::default()
-    }
-}
-
-/// The decision item: one question and no options, so the panel offers a yes, a no and a typed
-/// answer.
-fn decision_item() -> InboxItem {
-    item(&[], "Ship the release?")
-}
-
-/// The choice item: one question and two options to pick from.
-fn choice_item() -> InboxItem {
-    item(&["email", "chat"], "Which channel?")
-}
-
-/// The decision item that carries a standing grant, so the panel can offer to stop asking.
-fn granted_item() -> InboxItem {
-    InboxItem {
-        grants: Some(Grant {
-            kind: "send".to_string(),
-            rung: "kind".to_string(),
-        }),
-        ..decision_item()
-    }
-}
-
-/// The item whose question wraps past the view, so the border has lines to count on both sides.
-fn long_item() -> InboxItem {
-    let words: Vec<String> = (0..58).map(|index| format!("word{index:02}")).collect();
-    let options: Vec<String> = (1..=12).map(|index| format!("option {index}")).collect();
-    InboxItem {
-        question: words.join(" "),
-        options,
-        ..decision_item()
-    }
-}
-
 /// A state at the given frame size whose open menu sits over the routines list, narrowed by a
 /// filter.
 ///
 /// The routines tab names one bot on its selected row, so the menu lists the six verbs that bot
 /// answers to beside the bot command and the filter.
 fn menu_state(filter: &str, cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Routines);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(
         &mut state,
         Payload::Routines(pane_support::routines_fixture()),
     );
-    state.routines_view.selected = state
+    state.chat_view.bot = state
         .routines
         .rows
         .first()
@@ -517,9 +292,8 @@ fn menu_state(filter: &str, cols: u16, rows: u16) -> State {
 /// A state at a short frame whose open menu sits over the inbox list with its last row selected,
 /// so the window shows the rows above the one Enter runs.
 fn inbox_menu_state(cols: u16, rows: u16) -> State {
-    let mut state = pane_support::base(cols, rows, Tab::Inbox);
+    let mut state = pane_support::base(cols, rows);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
-    state.inbox_view.selected = state.inbox.rows.first().map(|item| item.id.clone());
     state.palette = Some(Palette::default());
     let last = palette_listed(&state).len().saturating_sub(1);
     if let Some(palette) = state.palette.as_mut() {

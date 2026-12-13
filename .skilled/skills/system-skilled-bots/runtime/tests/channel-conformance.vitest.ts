@@ -29,6 +29,7 @@ import {
   storeConformanceSecrets,
   telegramConformanceTransport,
   temporaryStateRoot,
+  CONFORMANCE_CONVERSATION,
   CONFORMANCE_SECRETS,
   CONFORMANCE_OPERATIONS,
 } from './channel-support.js';
@@ -46,6 +47,7 @@ import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 
 import type { DrainHooks } from '../lib/channel-queue.js';
+import type { DiscordTransport } from '../lib/channel-discord.js';
 import type { MatrixTransport } from '../lib/channel-matrix.js';
 import type { SignalTransport } from '../lib/channel-signal.js';
 import type { SlackTransport } from '../lib/channel-slack.js';
@@ -67,6 +69,15 @@ async function runCase(name: string): Promise<void> {
   if (found === undefined) throw new Error(`the driver yields no case named ${name}`);
   const world = temporaryStateRoot();
   storeConformanceSecrets(world);
+  // SMS texts only a phone that linked itself, so its conversation is linked first, the way a real phone would be.
+  if (found.channel === 'sms') {
+    const phone = CONFORMANCE_CONVERSATION.sms;
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', actor: 'ada' });
+    if (!started.ok) throw new Error(started.reason);
+    const paired = pairChat({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', chatId: phone, senderId: phone, text: started.value.code });
+    if (!paired.ok || paired.value.kind !== 'linked') throw new Error('the conformance phone did not link');
+  }
   const platform = fakePlatform(found.channel);
   const transport = keyedAdapter(conformanceTransport(world, found.channel, platform), platform);
   const intent = conformanceIntent(found);
@@ -102,9 +113,9 @@ async function runCase(name: string): Promise<void> {
 describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
-    expect(cases).toHaveLength(35);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(23);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(12);
+    expect(cases).toHaveLength(60);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(37);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(23);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -134,10 +145,24 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('whatsapp edit R1 R2', () => runCase('whatsapp edit R1 R2'), 120_000);
   it('whatsapp react R1 R2', () => runCase('whatsapp react R1 R2'), 120_000);
   it('whatsapp file R1 R2', () => runCase('whatsapp file R1 R2'), 120_000);
-  it('ntfy buttons R1 R2', () => runCase('ntfy buttons R1 R2'), 120_000);
   it('ntfy edit R1 R2', () => runCase('ntfy edit R1 R2'), 120_000);
   it('ntfy react R1 R2', () => runCase('ntfy react R1 R2'), 120_000);
   it('ntfy file R1 R2', () => runCase('ntfy file R1 R2'), 120_000);
+  it('discord react R1 R2', () => runCase('discord react R1 R2'), 120_000);
+  it('discord file R1 R2', () => runCase('discord file R1 R2'), 120_000);
+  it('teams react R1 R2', () => runCase('teams react R1 R2'), 120_000);
+  it('teams file R1 R2', () => runCase('teams file R1 R2'), 120_000);
+  it('webpush edit R1 R2', () => runCase('webpush edit R1 R2'), 120_000);
+  it('webpush react R1 R2', () => runCase('webpush react R1 R2'), 120_000);
+  it('webpush file R1 R2', () => runCase('webpush file R1 R2'), 120_000);
+  it('imessage buttons R1 R2', () => runCase('imessage buttons R1 R2'), 120_000);
+  it('imessage edit R1 R2', () => runCase('imessage edit R1 R2'), 120_000);
+  it('imessage react R1 R2', () => runCase('imessage react R1 R2'), 120_000);
+  it('imessage file R1 R2', () => runCase('imessage file R1 R2'), 120_000);
+  it('sms buttons R1 R2', () => runCase('sms buttons R1 R2'), 120_000);
+  it('sms edit R1 R2', () => runCase('sms edit R1 R2'), 120_000);
+  it('sms react R1 R2', () => runCase('sms react R1 R2'), 120_000);
+  it('sms file R1 R2', () => runCase('sms file R1 R2'), 120_000);
   it('matrix buttons R1 R2', () => runCase('matrix buttons R1 R2'), 120_000);
   it('matrix react R1 R2', () => runCase('matrix react R1 R2'), 120_000);
   it('matrix file R1 R2', () => runCase('matrix file R1 R2'), 120_000);
@@ -154,6 +179,17 @@ describe('declared operations return a receipt under one key', () => {
   it('signal sendText R3 R4 R5', () => runCase('signal sendText R3 R4 R5'), 120_000);
   it('whatsapp sendText R3 R4 R5', () => runCase('whatsapp sendText R3 R4 R5'), 120_000);
   it('ntfy sendText R3 R4 R5', () => runCase('ntfy sendText R3 R4 R5'), 120_000);
+  it('ntfy buttons R3 R4 R5', () => runCase('ntfy buttons R3 R4 R5'), 120_000);
+  it('discord sendText R3 R4 R5', () => runCase('discord sendText R3 R4 R5'), 120_000);
+  it('discord buttons R3 R4 R5', () => runCase('discord buttons R3 R4 R5'), 120_000);
+  it('discord edit R3 R4 R5', () => runCase('discord edit R3 R4 R5'), 120_000);
+  it('teams sendText R3 R4 R5', () => runCase('teams sendText R3 R4 R5'), 120_000);
+  it('teams buttons R3 R4 R5', () => runCase('teams buttons R3 R4 R5'), 120_000);
+  it('teams edit R3 R4 R5', () => runCase('teams edit R3 R4 R5'), 120_000);
+  it('webpush sendText R3 R4 R5', () => runCase('webpush sendText R3 R4 R5'), 120_000);
+  it('webpush buttons R3 R4 R5', () => runCase('webpush buttons R3 R4 R5'), 120_000);
+  it('imessage sendText R3 R4 R5', () => runCase('imessage sendText R3 R4 R5'), 120_000);
+  it('sms sendText R3 R4 R5', () => runCase('sms sendText R3 R4 R5'), 120_000);
   it('matrix sendText R3 R4 R5', () => runCase('matrix sendText R3 R4 R5'), 120_000);
   it('matrix edit R3 R4 R5', () => runCase('matrix edit R3 R4 R5'), 120_000);
 });
@@ -298,7 +334,7 @@ describe('hardening', () => {
 describe('IO-02 every chat transport asks the roster gate before it queues a run', () => {
   it('calls mayStartFromChat before its one enqueueFromCheckout call, and the terminal does not', () => {
     // The terminal's actor is the OS user, who is the operator, so only the chat transports take the gate.
-    for (const name of ['telegram', 'slack', 'whatsapp', 'signal', 'matrix']) {
+    for (const name of ['telegram', 'slack', 'whatsapp', 'signal', 'discord', 'teams', 'matrix']) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       const gate = source.indexOf("mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start')");
       const enqueue = source.indexOf('enqueueFromCheckout(\n');
@@ -322,6 +358,7 @@ const TYPED_RUN = {
   slack: { chatId: 'D07ADA0001', senderId: 'U07ADA0001', messageId: 'envelope:env-io19-1' },
   signal: { chatId: '+15550111', senderId: '+15550111', messageId: '+15550111:1764104700000' },
   whatsapp: { chatId: '15550122', senderId: '15550122', messageId: 'wamid.io19.1' },
+  discord: { chatId: '1090000000000000011', senderId: '1090000000000000012', messageId: 'message:1090000000000000013' },
   matrix: { chatId: '!ada:conformance.test', senderId: '@ada:conformance.test', messageId: '$io19' },
 } as const;
 
@@ -362,6 +399,16 @@ async function deliverTyped(channel: TypedChannel, world: ConformanceWorld, plat
     await transport.stop();
     await done;
     if (response.status !== 200) throw new Error(`the whatsapp webhook answered ${response.status}`);
+    return;
+  }
+  if (channel === 'discord') {
+    const transport = conformanceTransport(world, 'discord', platform) as DiscordTransport;
+    await transport.receive(JSON.stringify({
+      op: 0,
+      t: 'MESSAGE_CREATE',
+      s: 5,
+      d: { id: '1090000000000000013', type: 0, channel_id: TYPED_RUN.discord.chatId, author: { id: TYPED_RUN.discord.senderId, username: 'ada' }, content: text, timestamp: '2025-11-25T21:05:00.000000+00:00', mentions: [], attachments: [] },
+    }));
     return;
   }
   if (channel === 'matrix') {
@@ -406,7 +453,7 @@ function chatLines(world: BotWorld, channel: TypedChannel): Array<{ text: string
 }
 
 describe('IO-19 every chat transport queues the receipt line before the run reply', () => {
-  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'matrix'] as const) {
+  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'matrix'] as const) {
     it(`${channel} queues one receipt line for a message that started a run`, async () => {
       const { world, conformance } = linkedRunWorld(channel);
       await deliverTyped(channel, conformance, fakePlatform(channel), '@digest summarise the notes');
@@ -457,7 +504,7 @@ describe('IO-19 every chat transport queues the receipt line before the run repl
 });
 
 describe('IO-20 a direct link from each chat transport queues the link confirmation alone', () => {
-  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'matrix'] as const) {
+  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'matrix'] as const) {
     it(`${channel} answers a code from a direct chat with M10 and no warning line`, async () => {
       const world = botWorld();
       const conformance = botConformanceWorld(world);
@@ -475,7 +522,7 @@ describe('IO-20 a direct link from each chat transport queues the link confirmat
   }
 
   it('every chat transport passes the group flag to pairChat and sends a returned warning after M10', () => {
-    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'matrix']) {
+    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams', 'matrix']) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       const start = source.indexOf('pairChat({');
       expect(start, name).toBeGreaterThan(-1);
@@ -488,7 +535,7 @@ describe('IO-20 a direct link from each chat transport queues the link confirmat
 describe('IO-14 every chat transport answers on its own named surface', () => {
   it('passes channel:<name> to answerItem and never a bare channel', () => {
     // A chat channel is the only surface that answers an item on a chat, so each transport names its own.
-    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'matrix']) {
+    for (const name of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams', 'matrix']) {
       const source = readFileSync(resolve(import.meta.dirname, '..', 'lib', `channel-${name}.ts`), 'utf8');
       expect(source.split('surface: `channel:${CHANNEL}`,'), name).toHaveLength(2);
       expect(source, name).not.toContain("surface: 'channel',");
@@ -501,7 +548,7 @@ describe('IO-14 every chat transport answers on its own named surface', () => {
 });
 
 describe('IO-38 a run thread reaches the wire on Slack alone', () => {
-  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'matrix'] as const) {
+  for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'discord', 'teams', 'matrix'] as const) {
     it(`${channel} sends a threaded text message`, async () => {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);

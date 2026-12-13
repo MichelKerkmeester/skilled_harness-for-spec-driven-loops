@@ -44,11 +44,14 @@ const DEFECTS: Record<string, string> = {
   'no-identity': 'identity-missing',
   'identity-invalid': 'config.identity-invalid',
   'isolation-undeclared': 'isolation-undeclared',
+  'deliver-github-unconfigured': 'deliver-github-unconfigured',
   'isolation-invalid': 'definition.isolation-invalid',
   'worktree-shared-paths-unresolved': 'worktree-shared-paths-unresolved',
   'delivery-channel-unknown': 'delivery-channel-unknown',
   'reserved-id': 'reserved-id',
   'executor-kind-native': 'executor-kind-native',
+  'runtime-undeclared': 'runtime-undeclared',
+  'executor-runtime-mismatch': 'executor-runtime-mismatch',
   'posture-unhonorable': 'posture-unhonorable',
   'apps-unknown-server': 'apps-unknown-server',
   'routine-trigger-conflict': 'definition.routine-trigger-conflict',
@@ -75,9 +78,19 @@ const DEFECTS: Record<string, string> = {
   'spec-folder-missing': 'spec-folder-missing',
 };
 
+/** Fixtures that carry more than one defect on purpose, to prove one run reports them all. */
+const MULTI_DEFECT = ['three-defects'];
+
 interface Run {
   lines: string[];
   status: number | null;
+}
+
+/** One finding of the checker's --json document. */
+interface Finding {
+  status: string;
+  id: string;
+  message: string;
 }
 
 function run(target: string, ...flags: string[]): Run {
@@ -149,13 +162,14 @@ function appsRepo(): string {
 afterEach(() => cleanupTemp());
 
 describe('fixtures', () => {
-  it('has one defect fixture per hard invariant, plus the four clean ones', () => {
+  it('has one defect fixture per hard invariant, plus the four clean ones and the multi-defect ones', () => {
     expect(Object.values(DEFECTS).sort()).toEqual([...HARD_INVARIANTS].sort());
     const folders = readdirSync(FIXTURES).filter((name) => statSync(join(FIXTURES, name)).isDirectory()).sort();
-    expect(folders).toEqual(['clean', 'routine-clean', 'skills-clean', 'workflow-clean', ...Object.keys(DEFECTS)].sort());
+    expect(folders).toEqual(['clean', 'routine-clean', 'skills-clean', 'workflow-clean', ...MULTI_DEFECT, ...Object.keys(DEFECTS)].sort());
   });
 
   it('differs from the clean fixture by one injected defect each', () => {
+    // A multi-defect fixture is not in DEFECTS, so this rule never reads it.
     for (const name of Object.keys(DEFECTS)) {
       const clean = tree(join(FIXTURES, baseOf(name)));
       const defect = tree(join(FIXTURES, name));
@@ -268,6 +282,118 @@ describe('bot-check.cjs', () => {
   });
 });
 
+describe('the author loop', () => {
+  /** The three-defect fixture with the clean bot beside it, so a scoped run has another bot to leave out. */
+  function twoBotRepo(): string {
+    const repo = copyFixture('three-defects');
+    cpSync(join(FIXTURES, 'clean', 'bots', 'nightly-digest'), join(repo, 'bots', 'nightly-digest'), { recursive: true });
+    return repo;
+  }
+
+  function runJson(repo: string, ...flags: string[]): { status: number | null; document: { bot: string | null; exitCode: number; failed: number; findings: Finding[] } } {
+    const result = spawnSync(process.execPath, [CHECKER, repo, '--json', ...flags], { env: isolatedEnv(), encoding: 'utf8' });
+    return { status: result.status, document: JSON.parse(result.stdout) };
+  }
+
+  it('every refusal: prints each defect of one file in one run', () => {
+    const result = run(copyFixture('three-defects'));
+    expect(result.status).toBe(1);
+    expect(result.lines.filter((line) => line.startsWith('FAIL: '))).toEqual([
+      'FAIL: definition.unknown-key: bots/three-defects/BOT.md: unknown-key (isolaton; did you mean isolation?)',
+      'FAIL: definition.budget.maxIterations-invalid: bots/three-defects/BOT.md: budget.maxIterations-invalid (expected a positive integer)',
+      'FAIL: definition.enabled-invalid: bots/three-defects/BOT.md: enabled-invalid (expected true or false)',
+    ]);
+  });
+
+  it('json: prints one document for the named bot only and exits 1 on its refusals', () => {
+    const { status, document } = runJson(twoBotRepo(), '--bot', 'three-defects');
+    expect(status).toBe(1);
+    expect(document).toMatchObject({ bot: 'three-defects', exitCode: 1, failed: 3 });
+    expect(document.findings.filter((finding) => finding.status === 'FAIL').map((finding) => finding.id)).toEqual([
+      'definition.unknown-key',
+      'definition.budget.maxIterations-invalid',
+      'definition.enabled-invalid',
+    ]);
+    // The repository checks the bot depends on stay; the other bot's findings do not.
+    expect(document.findings.map((finding) => finding.id)).toContain('identity');
+    expect(document.findings.some((finding) => finding.message.includes('nightly-digest'))).toBe(false);
+  });
+
+  it('json: passes a clean bot scoped beside a failing one with exit 0', () => {
+    const { status, document } = runJson(twoBotRepo(), '--bot', 'nightly-digest');
+    expect(status).toBe(0);
+    expect(document).toMatchObject({ bot: 'nightly-digest', exitCode: 0, failed: 0 });
+    expect(document.findings.some((finding) => finding.message.includes('three-defects'))).toBe(false);
+  });
+
+  /** The clean checkout plus a second bot, aaa-new, whose BOT.md carries the given extra line. */
+  function clashRepo(extra: string, nightlyExtra?: string): string {
+    const repo = copyFixture('clean');
+    const clean = join(repo, 'bots', 'nightly-digest', 'BOT.md');
+    const text = readFileSync(clean, 'utf8');
+    mkdirSync(join(repo, 'bots', 'aaa-new'));
+    writeFileSync(join(repo, 'bots', 'aaa-new', 'BOT.md'), text.replace('id: nightly-digest', `id: aaa-new\n${extra}`));
+    if (nightlyExtra !== undefined) writeFileSync(clean, text.replace('id: nightly-digest', `id: nightly-digest\n${nightlyExtra}`));
+    return repo;
+  }
+
+  it('scope: reports a shared alias under both bots, whichever folder sorts first', () => {
+    const repo = clashRepo('alias: shared-alias', 'alias: shared-alias');
+    for (const bot of ['aaa-new', 'nightly-digest']) {
+      const result = run(repo, '--bot', bot);
+      expect(result.status, bot).toBe(1);
+      expect(result.lines, bot).toContainEqual(expect.stringMatching(/^FAIL: duplicate-alias: /));
+    }
+  });
+
+  it('scope: reports an alias equal to another bot id under both bots', () => {
+    const repo = clashRepo('alias: nightly-digest');
+    for (const bot of ['aaa-new', 'nightly-digest']) {
+      const result = run(repo, '--bot', bot);
+      expect(result.status, bot).toBe(1);
+      expect(result.lines, bot).toContainEqual(expect.stringMatching(/^FAIL: alias-id-clash: bots\/aaa-new\/BOT\.md: alias nightly-digest is the id of another bot$/));
+    }
+  });
+
+  it('scope: keeps a workflow step finding for the bot the step names, and not for the other step bots', () => {
+    const repo = copyFixture('workflow-step-precheck-mismatch');
+    const review = run(repo, '--bot', 'review');
+    expect(review.status).toBe(1);
+    expect(review.lines).toContainEqual(expect.stringMatching(/^FAIL: workflow\.step-precheck-mismatch: /));
+    const triage = run(repo, '--bot', 'triage');
+    expect(triage.status).toBe(0);
+    expect(triage.lines).toContainEqual(expect.stringMatching(/^PASS: workflow: bots\/review-chain\.workflow\.yaml parses/));
+  });
+
+  it('scope: reports the executor flag mismatch of the named bot and not of another', () => {
+    const repo = copyFixture('executor-runtime-mismatch');
+    cpSync(join(FIXTURES, 'clean', 'bots', 'nightly-digest'), join(repo, 'bots', 'other-digest'), { recursive: true });
+    const other = join(repo, 'bots', 'other-digest', 'BOT.md');
+    writeFileSync(other, readFileSync(other, 'utf8').replace('id: nightly-digest', 'id: other-digest'));
+    const mismatched = runJson(repo, '--bot', 'nightly-digest');
+    expect(mismatched.status).toBe(1);
+    expect(mismatched.document.findings.filter((finding) => finding.status === 'FAIL').map((finding) => finding.id)).toEqual(['executor-runtime-mismatch']);
+    expect(runJson(repo, '--bot', 'other-digest').status).toBe(0);
+  });
+
+  it('json: prints a usage refusal as one document too', () => {
+    const repo = copyFixture('clean');
+    for (const args of [['--json'], [repo, '--json', '--bogus'], [repo, '--json', '--bot']]) {
+      const result = spawnSync(process.execPath, [CHECKER, ...args], { env: isolatedEnv(), encoding: 'utf8' });
+      expect(result.status, args.join(' ')).toBe(2);
+      expect(JSON.parse(result.stdout), args.join(' ')).toMatchObject({ exitCode: 2, failed: 1, findings: [{ status: 'FAIL', id: 'usage' }] });
+    }
+  });
+
+  it('json: exits 2 naming a bot that has no folder, and refuses --bot with no id', () => {
+    const { status, document } = runJson(twoBotRepo(), '--bot', 'absent');
+    expect(status).toBe(2);
+    expect(document.findings.filter((finding) => finding.status === 'FAIL')).toEqual([expect.objectContaining({ id: 'bot-missing' })]);
+    expect(run(twoBotRepo(), '--bot').status).toBe(2);
+    expect(run(twoBotRepo(), '--bot', '../clean').status).toBe(2);
+  });
+});
+
 describe('the definition checks for settings that run nothing', () => {
   it('unknown-key: fails a misspelt runtime key by name with the near key as its hint', () => {
     const result = run(copyFixture('runtime-unknown-key'));
@@ -348,6 +474,21 @@ describe('the skills invariants', () => {
     expect(clean.status).toBe(0);
     expect(clean.lines.some((line) => line.startsWith('FAIL:'))).toBe(false);
     expect(clean.lines.some((line) => line.startsWith('PASS: skills: '))).toBe(true);
+  });
+
+  it('resolves a reference to a hub mode without the caps, and refuses one that names no SKILL.md', () => {
+    const repo = copyFixture('skills-clean');
+    const bot = join(repo, 'bots', 'nightly-digest', 'BOT.md');
+    const original = readFileSync(bot, 'utf8');
+    writeFileSync(bot, original.replace('skills: [system-skilled-bots]', 'skills: [{ref: sk-code/sk-code-review}]'));
+    const pinned = run(repo);
+    expect(pinned.status).toBe(0);
+    expect(pinned.lines).toContain('PASS: skill-references: bots/nightly-digest/BOT.md: 1 reference(s) resolve under .skilled/skills, read by the child and never inlined');
+
+    writeFileSync(bot, original.replace('skills: [system-skilled-bots]', 'skills: [{ref: sk-code/no-such-mode}]'));
+    const unknown = run(repo);
+    expect(unknown.status).toBe(1);
+    expect(unknown.lines).toContain('FAIL: skills-unknown: nightly-digest: sk-code/no-such-mode');
   });
 
   it('refuses a body over the per-skill cap', () => {

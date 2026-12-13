@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "06dc6a4f585",
+  "capturedAtSha": "d3de9437a4e",
   "corpusSha256": "sha256:114c5a8512e5dc121d011eb899a45aac4fe78c226e271caa7e4e64de810a5e1a",
   "bridgeCounts": {
     "commandMetadata": 32,
@@ -31,7 +31,7 @@
     },
     "plain_reach_top3": {
       "tune": {
-        "correct": 19,
+        "correct": 20,
         "total": 53
       },
       "holdout": {
@@ -51,7 +51,7 @@
     },
     "agreement": {
       "correct": 4,
-      "total": 10
+      "total": 11
     }
   },
   "unreachable": [
@@ -84,7 +84,7 @@
         "tune": {
           "rows": 2,
           "top1": 0,
-          "top3": 0
+          "top3": 1
         },
         "holdout": {
           "rows": 1,
@@ -1044,8 +1044,8 @@
       "expected_command": "/bots:create",
       "top": "sk-code",
       "top1": false,
-      "top3": false,
-      "offered": false
+      "top3": true,
+      "offered": true
     },
     "cmd-bots-run-typed-01": {
       "expected_command": "/bots:run",

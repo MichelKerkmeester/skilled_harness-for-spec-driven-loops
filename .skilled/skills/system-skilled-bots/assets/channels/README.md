@@ -19,6 +19,10 @@ These files are what `bots channel setup <channel>` prints and uses. The step sh
 | `whatsapp.md` | The manual steps, what setup does, the vault names and how remove undoes it for WhatsApp |
 | `ntfy.md` | The manual steps, what setup does, the vault names and how remove undoes it for ntfy |
 | `matrix.md` | The manual steps, what setup does, the vault names, the encryption limit and how remove undoes it for Matrix |
+| `discord.md` | The manual steps, what setup does, the vault names and how remove undoes it for Discord |
+| `sms.md` | The manual steps, what setup does, the vault names, the numbers-only answer rule and how remove undoes it for SMS through Twilio |
+| `teams.md` | The manual steps, what setup does, the vault names and how remove undoes it for Microsoft Teams |
+| `webpush.md` | The manual steps, what setup does, the vault names and how remove undoes it for web push |
 
 ---
 

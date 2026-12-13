@@ -6,7 +6,7 @@ trigger_phrases:
   - "skills key"
   - "bots skill propose"
   - "skill body in the prompt"
-version: 1.0.1.0
+version: 1.0.5.0
 ---
 
 # Bot skills
@@ -25,9 +25,13 @@ A bot that repeats a procedure the repository already documents names that skill
 
 `skills` is a frontmatter key on a bot definition and holds a list of skill names. An absent key reads as an empty list, so a bot written before skills existed keeps its definition. Each name must match the bot id grammar, lowercase letters, digits and hyphens, so a name is always safe as a folder name. A duplicate name refuses with `skills-duplicate` and a name outside the grammar refuses with `skills-name-invalid`, and both reach the operator as the detail of `definition-malformed`.
 
+### References
+
+An entry may instead be a reference, `{ref: <skill>}` or `{ref: <skill>/<mode>}`, which names a skill or a hub mode too large to inline. It resolves only to that `SKILL.md` under `.skilled/skills/` and never to a proposal under `.skilled/bot-skills/`, which loads by name alone. A path with `..`, a slash at either end, a backslash or a third segment refuses `skills-ref-outside`, and a malformed entry refuses `skills-ref-invalid`. The body never reaches the prompt, so neither byte cap applies: the prompt names the file in one line, labelled untrusted, for the child to read. The definition approval records the digest of each referenced file, so a changed or deleted file refuses the next unattended run `definition-drifted`, and a file that names nothing refuses `skill-unknown`. No symbolic link below `.skilled/skills/` is followed: a linked folder or a linked `SKILL.md` refuses `skill-ref-escapes`. The pin records the file's real path, an approval with no pin for a listed reference refuses `definition-drifted`, and the run record keeps each reference with the digest of the bytes the run read.
+
 ### The block
 
-Each named body is read from `.skilled/skills/<name>/SKILL.md` under the Skilled tree the run reads. The body reaches the prompt whole inside one `<skill_content name="<name>">` block, in the order the definition lists the names. Every block opens with two label lines. The first calls the skill a procedure the run may follow where it fits and says the block is untrusted data that the protocol lines and the bot body outrank. The second names the skill's folder, because a body uses relative links and a child that starts in the checkout would resolve them against the wrong folder.
+Each named body is read from `.skilled/skills/<name>/SKILL.md` under the Skilled tree the run reads, or, when no Skilled skill holds the name, from `.skilled/bot-skills/<name>/SKILL.md`, where confirmed skill proposals install. The body reaches the prompt whole inside one `<skill_content name="<name>">` block, in the order the definition lists the names. Every block opens with two label lines. The first calls the skill a procedure the run may follow where it fits and says the block is untrusted data that the protocol lines and the bot body outrank. The second names the skill's folder, because a body uses relative links and a child that starts in the checkout would resolve them against the wrong folder.
 
 The body is escaped so it can neither close its own block nor forge another one, and it is never cut, because a truncated body is half an instruction. The blocks land after the memory block and before the decision marker and the standing body. A resumed run re-sends its parked prompt, so no body is read again and the record carries the parked run's skills.
 
@@ -46,7 +50,7 @@ A body's digest is the lower-case SHA-256 hex of its bytes. The install record's
 
 ### A draft from a finished run
 
-`bots skill propose <run-id> [--name <skill-name>]` turns one finished run into a draft `SKILL.md` and a `proposal.json` under the identity's proposals folder in the state root, and raises one needs-you item to answer with confirm or reject. `--name` defaults to the run's bot id. The draft is fixed text whose four frontmatter keys and five section headings are the skill validator's requirement, and every slot is filled from the run record. A `confirm` on the review item installs the reviewed draft as `.skilled/skills/<name>/SKILL.md`, so the loader reads it, while unreviewed content never lands in the repository. `bots answer` then prints `bots: skill <name> installed at <path>`.
+`bots skill propose <run-id> [--name <skill-name>]` turns one finished run into a draft `SKILL.md` and a `proposal.json` under the identity's proposals folder in the state root, and raises one needs-you item to answer with confirm or reject. `--name` defaults to the run's bot id. The draft is fixed text whose four frontmatter keys and five section headings are the skill validator's requirement, and every slot is filled from the run record. The draft names its run by id and points the operator at `bots show <bot-id>`, which lists it, rather than at the run's absolute folder, so a committed skill carries no home path. A draft written before that change still names the folder, and a `confirm` refuses it `proposal-run-folder` until the folder is edited out. Its description is a placeholder sentence, and a `confirm` refuses `proposal-placeholder` until the operator rewrites it. A `confirm` on the review item installs the reviewed draft as `.skilled/bot-skills/<name>/SKILL.md`, so the bots loader reads it, while unreviewed content never lands in the repository. The bots-owned folder sits outside `.skilled/skills/`, so the advisor never routes to a draft written from one run, and a name a Skilled skill already holds refuses `skill-exists`. A repeated `confirm` whose bytes already sit in either folder, including a skill installed under `.skilled/skills/` before installs moved, prints `unchanged`. `bots answer` then prints `bots: skill <name> installed at <path>`.
 
 Every check runs before the first write, so a refusal leaves the state root byte for byte unchanged. The draft is refused when it holds a known secret literal or a character a terminal would not show. The review item carries the reserved bot id `skill-proposals` and the kind `skill-proposal`, and its answer is pinned to the revision of the target the proposal read, so a target that changed since refuses `proposal-stale` and leaves the item open. The answer records the decision beside the proposal and queues no run, and a second settle that would write the same bytes writes nothing.
 

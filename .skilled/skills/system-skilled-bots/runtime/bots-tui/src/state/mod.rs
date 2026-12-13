@@ -30,10 +30,7 @@ mod overlay;
 /// The command palette's data and its entries.
 mod palette;
 
-/// The list keys, filters and selection lookups of the list panes.
-mod rows;
-
-/// The status line, the outcome marks, the toasts and the counts the tab strip, the status bar and the pane titles draw.
+/// The status line, the outcome marks, the toasts and the counts the header, the status bar and the pane titles draw.
 pub mod status;
 
 /// One bot's page as one timeline: the `show` read per bot and the order the page draws it in.
@@ -45,25 +42,25 @@ mod timeline;
 
 use ratatui::layout::Rect;
 
-use crate::ids::{BotId, EpochMs, ItemId, Tab};
+use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{ActivityGroup, BoardRow, InboxItem, Routine, StatusPayload, Transcript};
 use crate::style::metrics::{
     stacked_panel_rows, stacked_rows, CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM,
-    RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN, WIDE,
+    RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN,
 };
 
 pub use attention::{
-    baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft, failed_runs,
-    group_counts, group_of, next_card, next_needs_you, note_seen, quiet_for, run_failed, shown_bot,
-    step_bot, step_order, unseen, unseen_count, waiting_items, waiting_walk, working_row, Group,
-    QUIET_MS,
+    answered_items, baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft,
+    failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen, panel_bots,
+    passes_filter, quiet_for, run_failed, shown_bot, step_bot, step_order, unseen, unseen_count,
+    waiting_items, waiting_walk, working_row, Group, PanelFilter, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
     file_list_filter, file_list_matches, file_list_passes, history_matches, notice_key_label,
-    picker_highlighted_row, picker_rows, print_text, refusal_of, refusal_words, ChatFailed,
-    ChatMode, ChatQueued, ChatSending, ChatView, FileList, HistorySearch, NoticeKey, PickerRow,
-    TranscriptSearch,
+    own_turns, picker_highlighted_row, picker_rows, print_text, refusal_of, refusal_words,
+    ChatFailed, ChatMode, ChatQueued, ChatSending, ChatView, FileList, HistorySearch, NoticeKey,
+    PickerRow, TranscriptSearch,
 };
 
 pub(crate) use attention::waiting;
@@ -73,10 +70,10 @@ pub use context::{
     chat_fields_open, cond, context_stack, exit_hint_text, read_branch, ExitHint, EXIT_HINT_MS,
 };
 
+pub(crate) use context::detail_open;
 use context::{cond_with, help_stack, stack_of};
-pub(crate) use context::{detail_open, selected_row};
 
-pub use health::{health_rows, Health, HealthRow, CALM_LINE};
+pub use health::{health_rows, settings_rows, Health, HealthRow, Settings, CALM_LINE};
 
 pub use help::{help_groups, help_key_rows, help_lines, Help};
 
@@ -96,17 +93,11 @@ pub use overlay::{
 };
 
 pub use palette::{
-    initials_at, menu_bot, palette_armed, palette_listed, Command, MenuEntry, Palette,
+    ask_line, initials_at, menu_bot, palette_armed, palette_listed, pause_verb, Command, MenuEntry,
+    Palette,
 };
 
 pub(crate) use palette::palette_keys;
-
-pub use rows::{
-    activity_folding, activity_key, activity_row_lines, filtered_view, folds, group_open,
-    tab_filter, ActivityKey,
-};
-
-pub(crate) use rows::{activity_keys, activity_row_keys, inbox_keys, routine_keys};
 
 pub use timeline::{
     page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
@@ -139,10 +130,10 @@ pub enum Focus {
 }
 
 /// The zone that holds the keys and so draws its picked row on the band: the bots panel or the
-/// pane beside it.
+/// page beside it. Tab moves the keys between the two.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Zone {
-    /// The pane of the active tab, where the screen starts.
+    /// The shown bot's page, where the screen starts.
     #[default]
     Pane,
     /// The bots panel, after the operator walked or clicked it.
@@ -188,47 +179,6 @@ pub struct Size {
     pub rows: u16,
 }
 
-/// One pane's selection and scroll.
-#[derive(Clone, Debug, PartialEq)]
-pub struct PaneView<K> {
-    /// The selected row's key, absent only while the list is empty.
-    pub selected: Option<K>,
-    /// The selected row's index after the last move or reconcile.
-    pub anchor: usize,
-    /// The first visible display line of the list.
-    pub scroll: usize,
-}
-
-/// The tab a drill left and the row selected there, which Esc returns to.
-#[derive(Clone, Debug, PartialEq)]
-pub enum DrillOrigin {
-    /// The Activity tab, with its selected row.
-    Activity(Option<ActivityKey>),
-    /// The Routines tab, with its selected routine.
-    Routines(Option<BotId>),
-}
-
-impl DrillOrigin {
-    /// The tab the drill left.
-    pub fn tab(&self) -> Tab {
-        match self {
-            DrillOrigin::Activity(_) => Tab::Activity,
-            DrillOrigin::Routines(_) => Tab::Routines,
-        }
-    }
-}
-
-/// The row filter of each list tab, empty when that list shows every row.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct RowFilters {
-    /// The Activity tab's row filter.
-    pub activity: String,
-    /// The Inbox tab's row filter.
-    pub inbox: String,
-    /// The Routines tab's row filter.
-    pub routines: String,
-}
-
 /// Everything the reducer reads and the view draws.
 ///
 /// The instant a frame is built at and the zone it reads that instant in are both handed in, so a
@@ -250,8 +200,6 @@ pub struct State {
     pub quiet: bool,
     /// The terminal's columns and rows from the last resize.
     pub size: Size,
-    /// The tab the body draws.
-    pub active_tab: Tab,
     /// The `status --json` payload, read by the header.
     pub status: Remote<StatusPayload>,
     /// The aliases the screen may draw, by bot id, worked out from the status rows each time a
@@ -272,12 +220,8 @@ pub struct State {
     pub page_expanded: bool,
     /// The quiet panel groups the operator opened, which otherwise draw folded.
     pub panel_open: Vec<Group>,
-    /// The activity selection and scroll.
-    pub activity_view: PaneView<ActivityKey>,
-    /// The inbox selection and scroll.
-    pub inbox_view: PaneView<ItemId>,
-    /// The routines selection and scroll.
-    pub routines_view: PaneView<BotId>,
+    /// The one-list view the bots panel keeps, absent while it lists every bot.
+    pub panel_filter: Option<PanelFilter>,
     /// The chosen bot's conversation, read by the chat pane.
     pub chat: Remote<Transcript>,
     /// The chat pane's bot, mode, draft, history, scroll, send in flight and picker highlight.
@@ -296,14 +240,12 @@ pub struct State {
     pub help: Option<Help>,
     /// The health page, absent while it is closed.
     pub health: Option<Health>,
+    /// How the screen was started, which the settings page reads back.
+    pub settings: Settings,
     /// Whether the terminal has focus, unknown until its first focus report.
     pub focus: Focus,
-    /// Whether the selected list row's detail is open over the body.
-    pub detail: bool,
-    /// Whether the Chat tab's fields are open in the panel docked under the transcript.
+    /// Whether the page's fields are open in the panel docked under the transcript.
     pub chat_detail: bool,
-    /// The tab and row the last drill left, which Esc returns to, absent with no drill pending.
-    pub drill_origin: Option<DrillOrigin>,
     /// The mouse is captured under `--mouse`, so help names the wheel and the click.
     pub mouse: bool,
     /// The editor command `Ctrl+G` runs, read from `VISUAL` or `EDITOR` at start, absent when
@@ -311,12 +253,10 @@ pub struct State {
     pub editor: Option<Vec<String>>,
     /// The at-sign file list, absent while it is closed.
     pub file_list: Option<FileList>,
-    /// The Chat tab's rename prompt, absent while it is closed.
+    /// The page's rename prompt, absent while it is closed.
     pub rename: Option<RenamePrompt>,
     /// How many file lists have opened, so a listing that lands after its list closed is dropped.
     pub file_lists_opened: u64,
-    /// The row filter of each list tab.
-    pub filters: RowFilters,
     /// What the status row draws, the newest failure or warning.
     pub last_error: Option<StatusLine>,
     /// The run the newest Activity read saw finish, named on the status row for a few seconds.
@@ -346,7 +286,7 @@ pub struct State {
     pub branch: Option<String>,
     /// The key the terminal takes to select text while the mouse is captured.
     pub select: crate::keys::SelectKey,
-    /// The screen has just opened on the Chat tab, so the first status read chooses a bot and
+    /// The screen has just opened on the page, so the first status read chooses a bot and
     /// focuses the composer.
     pub start_on_chat: bool,
     /// The identity of the status bot row whose path is the checkout, once a status read names one.
@@ -398,7 +338,6 @@ impl Default for State {
             next_poll_at: 0,
             quiet: false,
             size: Default::default(),
-            active_tab: Default::default(),
             status: Default::default(),
             aliases: Default::default(),
             activity: Default::default(),
@@ -408,9 +347,7 @@ impl Default for State {
             zone: Zone::Pane,
             page_expanded: false,
             panel_open: Vec::new(),
-            activity_view: Default::default(),
-            inbox_view: Default::default(),
-            routines_view: Default::default(),
+            panel_filter: None,
             chat: Default::default(),
             chat_view: Default::default(),
             timelines: Default::default(),
@@ -420,16 +357,14 @@ impl Default for State {
             palette: Default::default(),
             help: Default::default(),
             health: None,
+            settings: Settings::default(),
             focus: Focus::Unknown,
-            detail: false,
             chat_detail: false,
-            drill_origin: None,
             mouse: false,
             editor: None,
             file_list: None,
             rename: None,
             file_lists_opened: 0,
-            filters: Default::default(),
             last_error: Default::default(),
             finished: Default::default(),
             announced: None,
@@ -476,16 +411,6 @@ pub trait RowCount {
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
-
-impl<K> Default for PaneView<K> {
-    fn default() -> Self {
-        PaneView {
-            selected: None,
-            anchor: 0,
-            scroll: 0,
-        }
-    }
-}
 
 impl<T> RowCount for Vec<T> {
     fn row_count(&self) -> usize {
@@ -538,7 +463,7 @@ impl State {
     /// The text rows a pane holds once the bands and the pane's own rules are taken.
     pub fn body_rows(&self) -> usize {
         // The pane's own rules take a row above and below its text, and a titled frame's rule
-        // under the tab strip one more. A panel stacked above the page takes its rows as well.
+        // under the header line one more. A panel stacked above the page takes its rows as well.
         let panel = self
             .stacked_panel_rows()
             .map_or(0, |rows| usize::from(rows) + usize::from(self.title_row()));
@@ -593,32 +518,10 @@ impl State {
         self.stacked_panel_rows().is_some()
     }
 
-    /// Whether the frame gives each pane a title row of its own under a rule beneath the tab
+    /// Whether the frame gives each pane a title row of its own under a rule beneath the header
     /// strip, which costs the body one row.
     pub fn title_row(&self) -> bool {
         crate::style::metrics::titles_rows(self.size.rows)
-    }
-
-    /// The list rows a pane can draw, at least one.
-    pub fn page_rows(&self) -> usize {
-        // A list gives the rows under it to the selected row's detail, so a page is the rows the
-        // list keeps above that detail.
-        let body = self.body_rows();
-        let detail = crate::style::metrics::stack_rows(u16::try_from(body).unwrap_or(u16::MAX))
-            .map_or(0, usize::from);
-        body.saturating_sub(detail).max(1)
-    }
-
-    /// Whether a list body draws the selected row's detail, which stands under the list wherever
-    /// the body has the rows for it.
-    pub fn detail_column(&self) -> bool {
-        let rows = u16::try_from(self.body_rows()).unwrap_or(u16::MAX);
-        crate::style::metrics::stack_rows(rows).is_some()
-    }
-
-    /// Whether the terminal is wide enough for the detail column.
-    pub fn wide(&self) -> bool {
-        self.size.cols >= WIDE
     }
 
     /// Whether the frame draws the bots sidebar, which takes the body's left columns from
@@ -645,12 +548,11 @@ impl State {
     }
 }
 
-/// The state the screen opens in: the Chat tab, waiting for the first status read to choose a bot
-/// and focus the composer.
+/// The state the screen opens in: the page, waiting for the first status read to choose a bot and
+/// focus the composer.
 pub fn start_state(checkout: Option<String>) -> State {
     State {
         checkout,
-        active_tab: Tab::Chat,
         start_on_chat: true,
         ..State::default()
     }

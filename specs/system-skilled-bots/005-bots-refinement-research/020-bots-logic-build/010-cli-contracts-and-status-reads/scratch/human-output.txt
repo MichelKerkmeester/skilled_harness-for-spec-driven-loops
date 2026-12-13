@@ -1,0 +1,142 @@
+$ bots run manual-ok
+--- stdout
+bots: manual-ok run <run-id> completed
+--- stderr
+[executor-audit] child stdout 10 bytes, not echoed
+--- exit 0
+
+$ bots enqueue manual-ok --source manual --key snap-1
+--- stdout
+bots: enqueued rq-beca59063e8b5105b6310a7183d654d5
+--- stderr
+
+--- exit 0
+
+$ bots enqueue manual-ok --source manual --key snap-1
+--- stdout
+bots: duplicate rq-beca59063e8b5105b6310a7183d654d5
+--- stderr
+
+--- exit 0
+
+$ bots enqueue manual-ok --source manual
+--- stdout
+
+--- stderr
+bots: enqueue needs --event-id or --key
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+
+$ bots answer item-snap yes
+--- stdout
+bots: item item-snap answered; resume request rq-8a12261367cddd0a23bb5f62c70f5ef3 enqueued
+--- stderr
+
+--- exit 0
+
+$ bots answer item-none yes
+--- stdout
+
+--- stderr
+bots: item-unknown: item-none
+--- exit 4
+
+$ bots stop manual-ok
+--- stdout
+
+--- stderr
+bots: no-live-run: manual-ok has no run in flight
+--- exit 4
+
+$ bots schedule preview weekday
+--- stdout
+bots: weekday fires weekdays 09:00 (0 9 * * 1-5) in Europe/Amsterdam
+  2026-12-14 Mon 09:00
+  2026-12-15 Tue 09:00
+  2026-12-16 Wed 09:00
+  2026-12-17 Thu 09:00
+  2026-12-18 Fri 09:00
+--- stderr
+
+--- exit 0
+
+$ bots schedule preview manual-ok
+--- stdout
+
+--- stderr
+bots: schedule-not-cron: manual-ok has a manual start, so it has no schedule to preview
+--- exit 4
+
+$ bots inbox --bogus
+--- stdout
+
+--- stderr
+bots: unknown option: --bogus
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+
+$ bots run
+--- stdout
+
+--- stderr
+bots: run needs a bot id
+usage: bots [<verb>] [id] [--repo <path>] [--skilled-tree <path>]
+       bots with no verb opens the screen on a terminal and prints bots list otherwise
+
+verbs:
+  list [--json] [--state <group>]      every bot once, in its most urgent group
+  show <bot> [--json] [--answered]     one bot's timeline: schedule, messages, runs, questions
+  run <bot>                            run one bot now
+  stop <bot>                           end the bot's run in flight
+  chat <bot> [--message <text>]        talk to a bot; each message is one run
+  answer <item-id> <text> [--scope once|deny|always]
+                                       answer a question a bot is waiting on
+  schedule install|uninstall|preview <bot>
+                                       a cron bot's schedule, or a drain, listener or intake job
+  enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
+  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  ui                                   open the terminal screen
+
+bots help all lists every verb with its options, and the exit codes.
+status, activity, routines and inbox are now bots list; runs show and activity --explain are
+now bots show; channel setup is now setup channel. The old names keep working.
+--- exit 2
+

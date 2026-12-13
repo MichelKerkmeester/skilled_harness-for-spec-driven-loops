@@ -11,14 +11,13 @@ use ratatui::style::Color;
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::ids::Tab;
 use bots_tui::state::{Payload, State};
 use bots_tui::style::look::Tier;
 use bots_tui::Options;
 
 /// Draws the shell at one size with the given options and returns its state and its buffer.
 fn shell(cols: u16, rows: u16, opts: &Options) -> (State, Buffer) {
-    let mut state = base(cols, rows, Tab::Activity);
+    let mut state = base(cols, rows);
     land(&mut state, Payload::Activity(activity_fixture()));
     let mut terminal =
         Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");

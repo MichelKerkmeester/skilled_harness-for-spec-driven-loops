@@ -1241,7 +1241,8 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
     cargoToolStep(options),
     screenStep(options),
     fontStep(options),
-    ...CONFIGURED_CHANNELS.map((channel) => channelStep(options, channel)),
+    // iMessage waits on the operator's own reading of Apple's terms, so a first run never offers it; bots channel setup imessage does.
+    ...CONFIGURED_CHANNELS.filter((channel) => channel !== 'imessage').map((channel) => channelStep(options, channel)),
     // Last, because it is the one step that spends an executor call.
     executorLoginStep({
       kinds: () => executorKindsInUse(options.checkoutRoot),

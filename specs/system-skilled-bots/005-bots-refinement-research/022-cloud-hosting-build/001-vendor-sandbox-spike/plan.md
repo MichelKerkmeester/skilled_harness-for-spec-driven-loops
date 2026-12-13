@@ -35,13 +35,13 @@ The harness wraps three vendor surfaces behind one `--vendor` switch and prints 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The documented shapes are copied into the fakes from the research synthesis, section 5
-- [ ] The baseline vitest count is recorded in `goal.md`
+- [x] The documented shapes are copied into the fakes from the research synthesis, section 5, checked against the current Claude Code docs and the last Codex source that shipped `codex cloud`
+- [x] The baseline vitest count is recorded in `goal.md`
 
 ### Definition of Done
-- [ ] Every success criterion in `spec.md` holds
-- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed
-- [ ] The field mapping below is written
+- [x] Every success criterion in `spec.md` holds
+- [ ] `(cd $R && npx vitest run --no-coverage)` reports 0 failed (open: two load timeouts in untouched files, as on the base commit)
+- [x] The field mapping below is written
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -53,12 +53,20 @@ The harness wraps three vendor surfaces behind one `--vendor` switch and prints 
 Adapter per vendor behind one result shape, with a live switch that defaults to refusal.
 
 ### Key Components
-- **`cloud-spike.cjs`**: Parses `--vendor`, `--task`, `--live`, `--poll-seconds` and `--max-seconds`; runs the adapter; prints one JSON line
-- **Fake `claude`**: Prints `{ok, session_id, url}` for a `--cloud` call and a done state on the second poll
-- **Fake `codex`**: Answers `cloud exec` with a task id and `cloud status <id>` with a state
+- **`cloud-spike.cjs`**: Parses `--vendor`, `--task`, `--codex-env`, `--live`, `--poll-seconds` and `--max-seconds`; runs the adapter; prints one JSON line
+- **Fake `claude`**: Prints `{ok, session_id, url}` for a `--cloud` call and, standing in for the session's Stop hook, writes `<session_id>.txt` into `BOTS_SPIKE_REPLY_DIR`. The Claude CLI has no status call, so there is no second poll to fake
+- **Fake `codex`**: Answers `cloud exec` with the task URL on one line and `cloud status <id>` with `[PENDING]` first and `[READY]` (or `FAKE_CODEX_FINAL`) next, exiting 1 for every state but READY, as the real command did
 
 ### Data Flow
-Harness to vendor CLI (or trigger URL) to result object. Mapping for phase 008: `id` becomes the run record evidence `vendorTaskId`, `url` becomes evidence `vendorUrl`, `finished: true` with `state: done` becomes exit `ok`, `state: failed` becomes exit `failed`, and a poll past `--max-seconds` becomes exit `timeout`.
+Harness to vendor CLI (or trigger URL) to result object. Mapping for phase 008: `id` becomes the run record evidence `vendorTaskId`, `url` becomes evidence `vendorUrl`, `finished: true` with `state: done` becomes exit `ok`, `state: failed` becomes exit `failed`, and a poll past `--max-seconds` (`state: timeout`) becomes exit `timeout`. `state: started` means the session began but no completion signal is configured, so 008 must leave the run open until intake sees its pull request or a reply file. `sent` says whether the start went out. 008 keys on `sent` and `state` together, per this table:
+
+| `sent` | `state` | Exit | When | 008 records |
+|--------|---------|------|------|-------------|
+| `false` | `unavailable` | 3 | Nothing went out: the binary was missing or could not be spawned, the token holds a character a header cannot carry, fetch refused to build the request or blocked the port, DNS failed, the connection was refused or unreachable, or the TLS handshake failed | A refused dispatch |
+| `true` | `unavailable` | 3 | A definite refusal that proves no task was created, with no session id or task URL in the output: an HTTP 4xx, a Claude `ok: false` line ("Session creation failed"), or a Codex exit 2 (a usage error before any network call) | A refused dispatch |
+| `true` | `started-unknown` | 5 | The vendor may hold the task: any printed session id or task URL that did not lead to a clean start (whatever the exit code), an HTTP 5xx, a crash by any signal, any other nonzero exit, a start call killed at its `--call-seconds` bound, a trigger timeout or reset after sending, a 2xx that broke off mid-body or lacks a usable session id, a printed id or URL that does not parse, or a failed or unreadable `codex cloud status` | An open run, with whatever `id`, `url` and `raw` came back, so the operator or a later intake pass can find the task and stop it |
+
+`sent` is set just before the start command spawns or the trigger request goes out, and even an unexpected internal error after that reports `started-unknown` with `sent: true`, so `sent: false` always means nothing went out. Which Claude error messages also prove a rejection (an organization policy that disables cloud sessions, a missing sign-in) is left to the operator's live run, OA6; until then they read `started-unknown`. `completion` names the signal used (`codex-status`, `reply-file` or `none`) and `raw` keeps the last vendor text for the record. `binary` and `fake` name the CLI that ran, and `live` says whether `--live` was set; 008 must never record a result with `fake: true` as live evidence. A refusal (exit 2, one stderr line, no JSON) covers bad usage, a fake under `--live`, a real binary or a non-loopback trigger without it, and any redirect from the trigger, which the harness never follows.
 <!-- /ANCHOR:architecture -->
 
 ---
