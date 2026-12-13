@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ce8097135de06fc50bc381cb418199bacc63b71a716645259e3b8ed3dc1fbb0e",
+  "manifestHash": "6f953ce7b967da056dcb944c1178d11491e7b051b073dcb02044a55cfcee7598",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -15627,6 +15627,9 @@
     ],
     "backlog gauge shipped pending": [
       "backlog gauge shipped pending"
+    ],
+    "backslash newline dispatch lint": [
+      "backslash newline dispatch lint"
     ],
     "backtick path unresolved": [
       "backtick path unresolved"
@@ -45130,6 +45133,18 @@
     "dispatch inspector classification": [
       "dispatch inspector classification"
     ],
+    "dispatch line continuation": [
+      "dispatch line continuation"
+    ],
+    "dispatch line continuation implementation summary": [
+      "dispatch line continuation implementation summary"
+    ],
+    "dispatch line continuation plan": [
+      "dispatch line continuation plan"
+    ],
+    "dispatch line continuation tasks": [
+      "dispatch line continuation tasks"
+    ],
     "dispatch lint held fixes": [
       "dispatch lint held fixes"
     ],
@@ -69433,6 +69448,9 @@
     ],
     "let the route sync check the route gold": [
       "let the route sync check the route gold"
+    ],
+    "let the stdin redirect required dispatch lint rule": [
+      "let the stdin redirect required dispatch lint rule"
     ],
     "level 1 smoke run brief": [
       "level 1 smoke run brief"
