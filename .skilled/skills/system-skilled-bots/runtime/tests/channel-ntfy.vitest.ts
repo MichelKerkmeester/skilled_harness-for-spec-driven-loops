@@ -9,11 +9,12 @@
 // makes it: the case reads the action off the posted notice and posts its
 // body to the fake's reply topic with no credential.
 
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createServer } from 'node:http';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { writePromptEntry } from '../lib/channel-approval.js';
 import { rosterAdd, rosterRemove } from '../lib/channel-link.js';
@@ -42,8 +43,25 @@ import type { IncomingHttpHeaders, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { DrainHooks } from '../lib/channel-queue.js';
 import type { ChannelOutboundIntent } from '../lib/channel.js';
-import type { NtfyTransport } from '../lib/channel-ntfy.js';
+import type { NtfyFetchLike, NtfyTransport } from '../lib/channel-ntfy.js';
 import type { BotWorld } from './runner-support.js';
+
+// Every synchronous file call whose path starts with the watched prefix is counted, so a case can prove a flood of posts
+// touched no file at all. The calls still go through to the real module.
+const fileCalls = vi.hoisted(() => ({ prefix: null as string | null, calls: [] as string[] }));
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  const wrapped: Record<string, unknown> = { ...actual };
+  for (const [name, value] of Object.entries(actual)) {
+    if (typeof value !== 'function' || !name.endsWith('Sync')) continue;
+    wrapped[name] = (...args: unknown[]): unknown => {
+      const [path] = args;
+      if (fileCalls.prefix !== null && typeof path === 'string' && path.startsWith(fileCalls.prefix)) fileCalls.calls.push(`${name} ${path}`);
+      return (value as (...given: unknown[]) => unknown)(...args);
+    };
+  }
+  return { ...wrapped, default: wrapped };
+});
 
 // ───────────────────────────────────────────────────────────────────
 // 1. THE FAKE SERVER
@@ -551,8 +569,9 @@ async function parkAndNotify(world: BotWorld, server: FakeNtfy, options: string[
 }
 
 /** Start the listener with a checkout to answer in, and wait until its reply stream is open. */
-async function listen(world: BotWorld, server: FakeNtfy, logs: string[]): Promise<{ transport: NtfyTransport; running: Promise<void> }> {
+async function listen(world: BotWorld, server: FakeNtfy, logs: string[], fetchImpl?: NtfyFetchLike): Promise<{ transport: NtfyTransport; running: Promise<void> }> {
   const transport = createNtfyTransport({
+    ...(fetchImpl !== undefined ? { fetch: fetchImpl } : {}),
     stateRoot: world.stateRoot,
     identity: IDENTITY,
     secretName: 'ntfy',
@@ -708,12 +727,22 @@ describe('the reply-topic reader', () => {
     const [, , token] = (actions[0] as PostedAction).body.split(':') as [string, string, string];
     const [nonce, mac] = token.split('.') as [string, string];
 
-    await press({ url: `${server.url}/${REPLY}`, body: `${itemId}:2:${token}` });
-    await press({ url: `${server.url}/${REPLY}`, body: `ny-someone-else:1:${token}` });
-    await press({ url: `${server.url}/${REPLY}`, body: `${itemId}:1:${nonce}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}` });
-    await until(() => taken(logs) === 3, 2_000, 'three forged presses to be taken');
+    // A flood of well-shaped guesses: another choice, another item, a flipped HMAC and random MACs, counted file call by file call.
+    const flood = [`${itemId}:2:${token}`, `ny-someone-else:1:${token}`, `${itemId}:1:${nonce}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}`];
+    // Fifteen random MACs keep the flood and the lapsed press below the refusal log's 20 lines a minute, so each one is seen.
+    for (let index = 0; index < 15; index += 1) flood.push(`${itemId}:1:${nonce}.${randomBytes(32).toString('base64url')}`);
+    fileCalls.calls = [];
+    fileCalls.prefix = world.stateRoot;
+    try {
+      for (const body of flood) await press({ url: `${server.url}/${REPLY}`, body });
+      await until(() => taken(logs) === flood.length, 5_000, 'the forged presses to be taken');
+    } finally {
+      fileCalls.prefix = null;
+    }
 
-    expect(logs.filter((line) => line === 'bots: ntfy answer refused: ntfy-token-forged')).toHaveLength(3);
+    expect(logs.filter((line) => line === 'bots: ntfy answer refused: ntfy-token-forged')).toHaveLength(flood.length);
+    // The HMAC is checked against the actor in memory, so not one guess read or wrote a file under the state root.
+    expect(fileCalls.calls).toEqual([]);
     expect(answerOf(world, itemId)).toBeNull();
     // A guess writes nothing: the token store is byte for byte what the send left, and the saved cursor did not move.
     expect(readFileSync(answerTokensFile(world.stateRoot, IDENTITY), 'utf8')).toBe(storeBefore);
@@ -724,7 +753,7 @@ describe('the reply-topic reader', () => {
     const lapsed = Object.fromEntries(Object.entries(store.tokens).map(([key, record]) => [key, { ...record, expiresAt: '2020-01-01T00:00:00.000Z' }]));
     writeFileSync(answerTokensFile(world.stateRoot, IDENTITY), `${JSON.stringify({ schemaVersion: 1, tokens: lapsed }, null, 2)}\n`);
     await press(actions[0] as PostedAction);
-    await until(() => taken(logs) === 4, 2_000, 'the lapsed press to be taken');
+    await until(() => taken(logs) === flood.length + 1, 2_000, 'the lapsed press to be taken');
     expect(logs[logs.length - 1]).toBe('bots: ntfy answer refused: ntfy-token-expired');
     expect(answerOf(world, itemId)).toBeNull();
 
@@ -752,6 +781,12 @@ describe('the reply-topic reader', () => {
     expect(told.body).not.toMatch(/[-_A-Za-z0-9]{22}\.[-_A-Za-z0-9]{43}/);
     expect(told.headers.firebase).toBe('no');
     expect(Object.values(readAnswerTokens(world.stateRoot, IDENTITY).tokens).filter((token) => token.itemId === itemId)).toHaveLength(2);
+
+    // A second refused press of the same item within the minute is logged but tells the notice topic nothing more.
+    await press(actions[1] as PostedAction);
+    await until(() => taken(logs) === 2, 2_000, 'the second refused press to be taken');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(noticePosts(server)).toHaveLength(2);
 
     // Back on the roster, the same token answers: a refusal spent nothing.
     expect(rosterAdd(world.stateRoot, IDENTITY, 'bob', 'member').ok).toBe(true);
@@ -809,6 +844,30 @@ describe('the reply-topic reader', () => {
     await idle.stop();
     await idling;
     expect(plain.requests).toEqual([]);
+  }, 120_000);
+
+  it('a refusal notice the server never answers does not hold up the next press', async () => {
+    const { world, server } = await answeringWorld('bob');
+    const { itemId, actions } = await parkAndNotify(world, server);
+    expect(rosterRemove(world.stateRoot, IDENTITY, 'bob').ok).toBe(true);
+    const logs: string[] = [];
+    // Every notice post from the listener hangs until its own timeout, as a stalled server would leave it.
+    const stalled: NtfyFetchLike = (url, init) =>
+      init.method === 'POST' && url === `${server.url}/`
+        ? new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(new Error('aborted'))))
+        : (globalThis.fetch as unknown as NtfyFetchLike)(url, init);
+    const { transport, running } = await listen(world, server, logs, stalled);
+
+    await press(actions[0] as PostedAction);
+    await until(() => taken(logs) === 1, 2_000, 'the refused press to be taken');
+    expect(rosterAdd(world.stateRoot, IDENTITY, 'bob', 'member').ok).toBe(true);
+    await press(actions[0] as PostedAction);
+    // The notice post is still hanging, yet the press after it is answered well inside its five-second timeout.
+    await until(() => answerOf(world, itemId) !== null, 2_000, 'the press after the stalled notice');
+    expect(answerOf(world, itemId)).toMatchObject({ text: 'rotate', by: 'bob' });
+
+    await transport.stop();
+    await running;
   }, 120_000);
 
   it('relink: a button issued before the reply topic was linked to someone else refuses instead of answering as them', async () => {

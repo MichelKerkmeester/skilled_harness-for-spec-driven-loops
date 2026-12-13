@@ -47,4 +47,47 @@ These ran in the build worktree from `runtime/`, with `SKILLED_BOTS_STATE_ROOT` 
 - Comment-hygiene search on the added lines under `.skilled/bin` and `runtime/` (spec paths, phase numbers, and task, REQ, AC, CHK and ADR ids): no match, exit 1.
 - Do the tests bite? From reading them: `replay` and `answer` fail if the burn is removed, and `forged` fails if the HMAC check is bypassed (the builder also mutation-tested these). No test pins that a forged or malformed post leaves the cursor untouched (F1).
 
-COUNTS p0=0 p1=1
+## Re-check after the fixes and the merge
+
+Scope: the fix commit `3be0949ce99` and the merge `cd4ee4f4e32`, which brought in integration head `ade17bc30d6`, on `worktrees/716-r021-009`.
+
+To check each fix independently, I ran a tsx probe (scratchpad, outside the worktree) against the worktree's `lib/`. It used a fake loopback ntfy server, the test helpers' throwaway worlds (`TMPDIR`, `HOME` and `SKILLED_BOTS_STATE_ROOT` all under the scratchpad, deleted afterwards), and `node:fs` wrapped to count every read and write under the state root. Result: `probe: 34/34 passed`, exit 0.
+
+### Status of each finding
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F1 | Fixed (write). A read remains, see N1 | The cursor is now held in memory and saved only after a verified press (`channel-ntfy.ts` `takeLine` and `saveCursor`). The probe sent a flood of 250 posts: 100 malformed, 50 with a random MAC, 50 for another choice and 50 for another item. Result: 0 writes under the state root, `reply-cursor.json` byte-identical (absent before and after), `answers.json` byte-identical, no answer. After a forced reconnect, 60 more posts made 0 writes, and the reconnect asked `since=r00000250` from the in-memory cursor, not `since=all`. A verified press does save the cursor, as designed. The `forged` and `malformed` tests now assert the saved cursor did not move |
+| F2 | Fixed | A verified press refused by the roster sends exactly one notice to the notice topic, titled `Answer to <item id> not taken: answer-not-approver`. It contains no token, nonce, answer key, question text or actions, and carries `firebase: no`. None of the 250 stranger posts produced a notice, and neither did a replay of a burned token. Malformed, forged and `ntfy-token-unknown` refusals return no notice (`refused()` sets `notice: null`). Only `tell()` refusals, which come after the token verified and is still open, send one |
+| F3 | Fixed | All three notice posts the probe saw carry `firebase: no`: the prompt with buttons, the refusal notice and a plain text notice. The only notice post site is `send` |
+| F4 | Fixed | The issued MAC equals `HMAC(key, "ntfy-answer\n<nonce>\n<item>\n1\nada")` and differs from the MAC without the actor. After relinking to `bob`, the button issued for `ada` is refused `ntfy-token-forged` and nothing is answered. A notice is sent only while the link names the reply topic (`issueActions` returns null otherwise). Web push passes no actor, so its HMAC input is unchanged: `matched 400 of 400` against the base commit's formula, both verifying old tokens and comparing new issues |
+| F5 | Fixed | Two oversize lines (one 80 KB line split across two chunks, one 70 KB line in a single chunk) were skipped on the same stream (stream opens 1 to 1). The press after them was answered, and the limit was logged once. Against a server that answers 200 and closes at once, the reconnect gaps were 1001, 2001, 4002 and 8004 ms, so the back-off no longer resets on short streams. The reset needs `NTFY_STREAM_HEALTHY_MS` (30 s) of open stream. A skipped line is not taken, so the cursor does not move past it, and after a reconnect it is reread and skipped again, logged only once per process. This is harmless, and only a server can send such a line |
+| F6 | Fixed | A link before setup is refused `ntfy-not-set-up` with `config.json` untouched. `--secret other` is refused `secret-name-mismatch`. A successful link leaves the config byte-for-byte the same (`enabled: false` stayed false). A non-roster actor is refused `answer-not-approver`. `linkNtfyReplyTopic` no longer imports `writeChannelConfig`. Side note: after `bots channel unlink ntfy` (which sets `enabled: false`), a relink leaves `bots channel list` showing `disabled`. `enabled` is only displayed, so this is cosmetic and not counted |
+| F7 | Fixed | With `ntfy-answer-key` forgotten, and separately with `ntfy-reply` forgotten: `replyPathState` reads `{linked: true, ready: false, reason: ntfy-answer-key-unset}` or `...ntfy-reply-unset`. `chatMayHoldPrompt` is false and `chatOnlyNotifies` is true. A parked run drained to ntfy queues only the one-line `Skilled bot ask: needs your decision` with `itemId: null` and no actions, and no approval-index prompt lists an ntfy holder. `bots channel list` prints `answers ntfy off: <reason>` |
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| N1 | P2 | `runtime/lib/channel-ntfy.ts` `takePress` (the `readLinks` call before `verifyAnswerToken`) | Binding the actor into the HMAC (F4) moved a `readLinks` call in front of the HMAC check. Every well-shaped post, forged ones included, now reads `links.json` before it is refused. The probe counted 150 reads for 150 well-shaped forged posts, and 30 reads for 30 after the reconnect. Malformed posts read nothing. The reference doc and the module header now say this honestly ("the only file it reads is the links file"). | No write, no growth and no lockout, so the effect is bounded. But the two properties asked for, "the HMAC is checked before any file read" and "a flood of forged posts costs no file I/O", hold only for malformed posts, not for well-shaped forged ones. | Hold the linked actor in memory per stream. Read it once when the stream opens, and read it again only when a verified token misses, or when the mtime of `links.json` changes. Then a forged post costs no file I/O. |
+| N2 | P2 | `runtime/lib/channel-ntfy.ts` `tellRefused` (awaited inside `takeLine`) | Refusal notices have no rate cap, and each one is awaited inside the stream reader. A token that verified but stays open (an item answered in a chat, which returns `item-answered-differently` and burns nothing) produces one notice and one network post per press or replay. | Only a party already holding a valid token can trigger it, meaning the phone, or the server or gateway relaying the notice. Strangers cannot. Each post blocks the reader for at most `sendTimeoutMs`. | Send at most one refusal notice per item and reason (an in-memory set is enough), or apply the same per-minute budget the refusal log uses. |
+
+### Merge resolutions
+
+For each of the four conflicted files, I compared this branch's own change (`4507185e285..3be0949ce99`) with what the merge adds over the integration head (`ade17bc30d6..cd4ee4f4e32`), and the integration branch's change (`4507185e285..ade17bc30d6`) with what the merge adds over the branch (`3be0949ce99..cd4ee4f4e32`). Each pair differs only in the conflict lines, and those lines join both sides:
+
+- **`delivery.ts`.** Keeps `NUMBERED_ANSWERS_ONLY` (the import and its use in `choiceBlock(item, form, NUMBERED_ANSWERS_ONLY[entry.channel] === true)`), the integration side's `pullRequestLine`, the `imessage` acknowledge row and the three-argument `choiceBlock`, plus this branch's `chatOnlyNotifies` rule. `CAPABILITY_MATRIX` is dropped because nothing in the file reads it any more, and the typecheck agrees.
+- **`channel-approval.ts`.** The import line holds both `NUMBERED_ANSWERS_ONLY`, still used in the four M20 replies, and `readChannelConfig`.
+- **`channel-conformance.vitest.ts`.** The counts are 30 undeclared and 20 declared out of 50: the integration side's 31/19 with ntfy buttons moved to declared.
+- **`messaging-channels.md`.** The tier paragraph keeps the iMessage tier e sentence and the new ntfy tier d sentence.
+
+### Re-check runs
+
+- `npx vitest run --no-coverage` over the 18 files listed above plus `channel-imessage.vitest.ts` (throwaway `SKILLED_BOTS_STATE_ROOT`): `Test Files 19 passed (19)`, `Tests 766 passed (766)`, exit 0. This matches the builder's merge figure.
+- `npm run typecheck`: exit 0, no diagnostics.
+- Comment-hygiene search on the fix commit's added code lines (spec paths, phase numbers, and task, REQ, AC, CHK, ADR and finding ids): no match, exit 1.
+- Probe: `probe: 34/34 passed`, exit 0. Every scratch state folder it made is deleted.
+
+Open after re-check: F1 to F7 fixed. N1 and N2 are new and P2. No P0 and no P1 are open.
+
+COUNTS p0=0 p1=0

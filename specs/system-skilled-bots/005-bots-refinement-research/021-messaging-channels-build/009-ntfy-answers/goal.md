@@ -75,6 +75,7 @@ and findings belong here.
 | Measured lines re-run | Done | The measured commands re-ran 2026-12-13 on `BASE`: drift, because phase 008 merged first. `ntfy` now appears in `lib/channel.ts` (4 lines), `lib/delivery.ts` (1) and `bots.cjs` (2), and `lib/channel-ntfy.ts` exists. `createHmac` is still absent from `channel-approval.ts` and `channel-link.ts`, which this phase changes |
 | Build | Done | Answer buttons, the reply-topic reader, the host link and the holder rule. 15 affected files, 700 passed, exit 0; `npm run typecheck` exit 0 |
 | Review fixes | Done | F1 to F7 from `review/review.md`. 18 files, 727 passed, exit 0 (the review read 723 on the same files, +4 new cases); `npm run typecheck` exit 0 |
+| Re-check fixes | Done | N1 and N2 from `review/review.md`. 19 files, 767 passed, exit 0 (766 before, +1 new case); `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 

@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers"
     last_updated_at: "2026-12-13T06:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed the seven review findings"
+    recent_action: "Closed the two re-check findings"
     next_safe_action: "Review, then merge into the integration branch"
     blockers: []
     key_files:
@@ -64,7 +64,7 @@ The HMAC issue and verify moved into `channel-approval.ts` with the purpose labe
 
 ### Review fixes
 
-The review in `review/review.md` found one P1 and six P2 issues. All seven are fixed in a second commit:
+The review in `review/review.md` found one P1 and six P2 issues. All seven are fixed in a second commit, and the two P2 issues its re-check found in a third:
 
 - **The stream position is written only after a verified press (F1).** The reader keeps the id of the last message in memory and saves `reply-cursor.json` only after a press whose token verified. A forged or malformed post moves the position in memory and writes nothing, and after a restart it is reread at the cost of the HMAC check alone. The `forged` and `malformed` cases assert that the saved file is byte for byte unchanged, and the `drop` case asserts that it names the verified press, not the stranger's post before it.
 - **A refused press is answered (F2).** A press clears its notification from the phone, so a press that verified but was refused by the roster, the tier, the lock or an expired item gets a short notice on the notice topic, `Answer to <item id> not taken: <reason>`, with the deep link and no token or question.
@@ -72,6 +72,8 @@ The review in `review/review.md` found one P1 and six P2 issues. All seven are f
 - **The actor is in the token (F4).** The HMAC covers the actor the reply topic was linked to when the notice went out, so after a relink to someone else the old buttons refuse `ntfy-token-forged`. The shared helpers take the actor as an optional last argument, and with none the HMAC input is what it was, so web push tokens are unchanged: a probe against the old formula matched 400 of 400.
 - **Stream edges (F5).** A line over 64 KB is skipped and logged once, and the stream reads on. The reconnect wait drops back to one second only after a stream stayed open for 30 seconds, not on any HTTP 200.
 - **The link changes no config (F6).** `bots channel link ntfy` refuses `ntfy-not-set-up` when setup never ran and `secret-name-mismatch` when `--secret` names another vault name than the channel reads its token from. It never writes the channel config.
+- **A guess costs no file I/O (N1, from the re-check).** Binding the actor had put a links read in front of the HMAC check. The listener now holds the linked actor in memory, reading it when a stream opens, once a minute while it stays open, when it sends a prompt and after a verified press, and a verified press is refused `channel-unlinked` when the link names someone else by then. The `forged` case counts every file call under the state root during a flood of 18 well-shaped guesses and expects none.
+- **Refusal notices are bounded and never block the reader (N2, from the re-check).** At most one notice per item a minute and five a minute in all, sent beside the reader without being awaited. The `roster` case pins that a second refused press of the item sends no second notice, and a new case pins that a press after a stalled notice post is answered inside the post's timeout.
 - **Linked means ready (F7).** `replyPathState` in `channel-approval.ts` reports a reply path as ready only when the vault still holds the reply topic the link names and a usable answer key. A link that lost either holds no prompt, is sent notices only, and `bots channel list` prints `answers ntfy off: <reason>; link again with bots channel link ntfy`.
 
 ### Files Changed
@@ -140,6 +142,8 @@ The worktree was brought to the integration head `4507185e285` by fast-forward, 
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED after `repair-derived.cjs --apply` re-derived the graph metadata |
 | Review fixes: the 18 files the review ran (the 15 above plus `suite-shape`, `cli-verb-aliases`, `listener-credentials`; `channel-webpush` is among them) | 18 files, 727 passed, 0 failed, exit 0. Against the review's 723 on the same files, +4: `channel-ntfy` +2 (relink, long line), `channel-approval` +2 (actor-bound token, answer key gone) |
 | Review fixes: `npm run typecheck` | exit 0, no diagnostics |
+| Re-check fixes: the same 18 files plus `channel-imessage` | 19 files, 767 passed, 0 failed, exit 0; against 766 after the merge, +1 (the stalled-notice case) |
+| Re-check fixes: mutations | With the links read put back before the HMAC check, the `forged` case fails; with the notice awaited inside the reader, the stalled-notice case fails |
 | Review fixes: web push token bytes, a tsx probe of 200 tokens made with the old formula and 200 issued by the new code | matched 400 of 400, exit 0, under a throwaway state root that was then deleted |
 <!-- /ANCHOR:verification -->
 

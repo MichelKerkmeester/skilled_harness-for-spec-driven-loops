@@ -29,11 +29,13 @@
 // token burns only once the answer it carried is recorded, so a refused press
 // costs nothing, and a recorded one never answers twice. The button clears
 // itself from the phone on a press, so a verified press the bot refuses is
-// answered with a short notice naming the item and the reason. A press that
-// does not verify writes nothing, not even the stream position, so posts
-// from strangers cannot grow a file, cost a write or lock anyone out. A
-// notice asks the server never to hand it to a push gateway, because its
-// buttons carry tokens.
+// answered with a short notice naming the item and the reason, at most once a
+// minute per item, sent beside the reader so it never holds up a press. A
+// press is checked against the linked actor held in memory, so one that does
+// not verify reads and writes no file, not even the stream position, and
+// posts from strangers cannot grow a file, cost any file I/O or lock anyone
+// out. A notice asks the server never to hand it to a push gateway, because
+// its buttons carry tokens.
 //
 // The access token, the server address and the link are read from the vault
 // inside each call that needs them and held in a local of that call only.
@@ -126,6 +128,13 @@ export const NTFY_RECONNECT_MAX_MS = 60_000;
 
 /** How long a stream must stay open before the wait drops back to the first one, so a server that answers and hangs up at once is not called every second. */
 export const NTFY_STREAM_HEALTHY_MS = 30_000;
+
+/** How often an open stream reads the linked actor again, on a timer and never because a post arrived. */
+export const NTFY_LINK_REFRESH_MS = 60_000;
+
+/** At most one refusal notice per item in this window, and at most NTFY_REFUSAL_NOTICE_LIMIT notices in it across all items. */
+export const NTFY_REFUSAL_NOTICE_WINDOW_MS = 60_000;
+export const NTFY_REFUSAL_NOTICE_LIMIT = 5;
 
 /** How many refused presses are logged in one minute before the rest are only counted, so a flood of posts cannot fill the log. */
 export const NTFY_REFUSAL_LOG_LIMIT = 20;
@@ -664,12 +673,27 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
    * else: no header carries a credential, and the server is asked not to
    * forward the post through a push gateway.
    */
+  // The actor the reply topic is linked to, kept in memory so a post is checked against it without reading a file. It is
+  // read when a stream opens, on a timer while it stays open, whenever a send here reads the link, and after a verified press.
+  let linkedActor: { topic: string; actor: string | null } | null = null;
+
+  /** Read the linked actor of one reply topic from the links file into memory. */
+  const loadLinkedActor = (topic: string): string | null => {
+    const links = readLinks(options.stateRoot, options.identity);
+    const link = links.ok ? links.value.links[linkKey('ntfy', topic)] : undefined;
+    const actor = link !== undefined && link.channel === 'ntfy' ? link.actor : null;
+    linkedActor = { topic, actor };
+    return actor;
+  };
+
   const issueActions = (intent: ChannelOutboundIntent, reply: { topic: string; key: string }, server: string): NtfyAction[] | null => {
     const itemId = intent.itemId as string;
     const at = now();
     // Each token is bound to the actor the reply topic is linked to now, so a later relink makes these buttons refuse rather than answer as someone else.
     const links = readLinks(options.stateRoot, options.identity);
     const linked = links.ok ? links.value.links[linkKey('ntfy', reply.topic)] : undefined;
+    // The reader checks presses against the actor in memory, so a send that just read the link brings it up to date.
+    linkedActor = { topic: reply.topic, actor: linked !== undefined && linked.channel === 'ntfy' ? linked.actor : null };
     if (linked === undefined || linked.channel !== 'ntfy') return null;
     const item = readNeedsYouItem(options.stateRoot, options.identity, itemId);
     const expiresAt = item.ok ? item.value.expiresAt : new Date(at.getTime() + NTFY_TOKEN_LIFETIME_MS).toISOString();
@@ -803,9 +827,10 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
 
   /**
    * Take one press. The body must name an item, a choice and a token whose
-   * HMAC verifies for that pair and for the actor the reply topic is linked
-   * to now. That check reads the links file and writes nothing, so a guess
-   * costs no write. The token must then still be open in the store. The
+   * HMAC verifies for that pair and for the linked actor held in memory, so
+   * a guess, well shaped or not, is refused before any file is read or
+   * written. A verified press reads the link again and is refused when it
+   * names someone else by now. The token must then still be open in the store. The
    * press goes to the chat answer path, which applies the tier check, the
    * roster check and the per-item lock. Presses are taken one at a time and
    * the answer path runs to its end without yielding, so a second post of a
@@ -824,13 +849,13 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
     if (body === null) return refused('ntfy-answer-malformed', false);
     const itemId = body[1];
     const choice = Number(body[2]);
-    const links = readLinks(options.stateRoot, options.identity);
-    const link = links.ok ? links.value.links[linkKey('ntfy', reply.topic)] : undefined;
-    if (link === undefined || link.channel !== 'ntfy') return refused('channel-unlinked', false);
-    const actor = link.actor;
+    const actor = linkedActor !== null && linkedActor.topic === reply.topic ? linkedActor.actor : null;
+    if (actor === null) return refused('channel-unlinked', false);
     // The actor is in the HMAC, so a token issued before a relink to someone else fails here too.
     const nonce = verifyAnswerToken(reply.key, TOKEN_PURPOSE, body[3], itemId, choice, actor);
     if (nonce === null) return refused('ntfy-token-forged', false);
+    // Only a verified press reads the link, so a relink the timer has not seen yet still cannot answer as the old actor.
+    if (loadLinkedActor(reply.topic) !== actor) return refused('channel-unlinked', true);
 
     let record: NtfyAnswerToken | undefined;
     try {
@@ -892,6 +917,22 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
     return { verified: true, notice: null };
   };
 
+  // Refusal notices sent in the current window, by item and in all, kept in memory.
+  const noticedItems = new Map<string, number>();
+  const noticesSent: number[] = [];
+
+  /** Whether a refusal notice for one item may go out now: one per item per window, and a few per window in all. */
+  const mayTell = (itemId: string): boolean => {
+    const at = now().getTime();
+    const since = at - NTFY_REFUSAL_NOTICE_WINDOW_MS;
+    while (noticesSent.length > 0 && noticesSent[0] <= since) noticesSent.shift();
+    for (const [noticed, sentAt] of noticedItems) if (sentAt <= since) noticedItems.delete(noticed);
+    if (noticedItems.has(itemId) || noticesSent.length >= NTFY_REFUSAL_NOTICE_LIMIT) return false;
+    noticedItems.set(itemId, at);
+    noticesSent.push(at);
+    return true;
+  };
+
   /**
    * Tell the notice topic a verified press was refused, by its reason code
    * and its item alone. It goes out as any notice does, through the server
@@ -926,7 +967,7 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
   };
 
   /** Take one stream line, then move the cursor past it, so a line taken before a drop is never taken again on purpose. */
-  const takeLine = async (line: string, reply: { topic: string; key: string }): Promise<void> => {
+  const takeLine = (line: string, reply: { topic: string; key: string }): void => {
     if (line.trim() === '') return;
     let event: Record<string, unknown> | null;
     try {
@@ -951,7 +992,10 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       cursor = { topic: reply.topic, id };
       if (result.verified) saveCursor();
     }
-    if (result.notice !== null) await tellRefused(result.notice);
+    // The notice is sent beside the reader, never awaited by it, so a slow server cannot hold up the next press.
+    if (result.notice !== null && mayTell(result.notice.itemId)) {
+      tellRefused(result.notice).catch((error: unknown) => log(`bots: ntfy refusal notice not sent: ${error instanceof Error ? error.message : String(error)}`));
+    }
   };
 
   /** Wait, or return at once on a stop. */
@@ -996,6 +1040,9 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       if (idle !== null) clearTimeout(idle);
       idle = setTimeout(() => controller.abort(), idleMs);
     };
+    loadLinkedActor(reply.topic);
+    const refresh = setInterval(() => loadLinkedActor(reply.topic), NTFY_LINK_REFRESH_MS);
+    refresh.unref?.();
     try {
       if (cursor === null || cursor.topic !== reply.topic) {
         const stored = readReplyCursor(options.stateRoot, options.identity, reply.topic);
@@ -1041,7 +1088,7 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
               noteOversize();
               continue;
             }
-            await takeLine(line, reply);
+            takeLine(line, reply);
           }
           if (buffered.length > STREAM_LINE_MAX) {
             noteOversize();
@@ -1055,6 +1102,7 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       return Date.now() - openedAt;
     } finally {
       if (idle !== null) clearTimeout(idle);
+      clearInterval(refresh);
       streamAbort = null;
       controller.abort();
     }
