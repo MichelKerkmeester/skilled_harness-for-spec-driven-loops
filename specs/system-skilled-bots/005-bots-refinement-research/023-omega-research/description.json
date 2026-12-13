@@ -1,0 +1,28 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/023-omega-research",
+  "description": "Ten Opus medium deep-research iterations on what system-skilled-bots can take from the Omega agent framework",
+  "keywords": [
+    "ten",
+    "opus",
+    "medium",
+    "deep-research",
+    "iterations",
+    "system-skilled-bots",
+    "take",
+    "omega",
+    "agent",
+    "framework"
+  ],
+  "lastUpdated": "2026-12-13T07:55:47.966Z",
+  "specId": "023",
+  "folderSlug": "omega-research",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_08-55__deep-research-completed-after-10-opus-medium.md"
+  ]
+}
