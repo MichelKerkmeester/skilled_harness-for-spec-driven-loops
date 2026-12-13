@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "a5aeb686bd28c11cefaeddd1a384b3f606c1826d46f2ca15a05cd2f300eadf64",
+      "sha256": "fa5bdadfb251dfae15496adcada089ece0d51eed40a95f366735bcc7ea51e347",
       "section": "full"
     },
     {

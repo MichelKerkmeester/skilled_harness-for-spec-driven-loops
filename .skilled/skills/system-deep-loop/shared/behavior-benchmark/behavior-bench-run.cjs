@@ -1427,6 +1427,45 @@ function parseArgs(argv) {
   return out;
 }
 
+/**
+ * Label the provenance of a run: who graded it, whether a live model produced it
+ * and whether it finished, so a seam-replaced or sample-truncated result cannot
+ * be read as a live completed one. The hash pins the scenario bytes it parsed.
+ *
+ * @param {Object} input
+ * @param {string} input.scenarioPath - Scenario file the run parsed.
+ * @param {string|undefined} input.spawnOverride - Set when the spawn seam replaced the leg.
+ * @param {string|null} [input.bucket] - Classification of a single result.
+ * @param {number} [input.samplesRequested] - Samples an aggregate asked for.
+ * @param {number} [input.samplesCompleted] - Samples an aggregate finished.
+ * @param {Array<Object>} [input.samples] - Per-sample summaries of an aggregate.
+ * @returns {{grader: string, evidenceClass: string, executionState: string, scenarioSha256: string}} Provenance labels.
+ */
+function buildProvenance({
+  scenarioPath,
+  spawnOverride,
+  bucket = null,
+  samplesRequested = null,
+  samplesCompleted = null,
+  samples = null,
+}) {
+  const scenarioSha256 = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(scenarioPath))
+    .digest('hex');
+
+  const aggregateIncomplete = Array.isArray(samples)
+    && (samplesCompleted < samplesRequested
+      || samples.some((sample) => sample && sample.classification === 'env_error'));
+
+  return {
+    grader: 'script',
+    evidenceClass: spawnOverride ? 'fake-executor' : 'live-provider',
+    executionState: bucket === 'env_error' || aggregateIncomplete ? 'incomplete' : 'executed',
+    scenarioSha256,
+  };
+}
+
 async function runOnce(args) {
   const contract = parseScenario(args.scenario);
   if (!contract) {
@@ -1794,6 +1833,11 @@ async function runOnce(args) {
     schemaVersion: isV2 ? 2 : 1,
     scenarioId: contract.id,
     leg: args.leg,
+    provenance: buildProvenance({
+      scenarioPath: args.scenario,
+      spawnOverride: process.env.BEHAVIOR_BENCH_SPAWN_JSON,
+      bucket,
+    }),
     ...(sampleCount > 1 ? { sampleIndex, sampleCount } : {}),
     startedAt: startedAt.toISOString(),
     endedAt: endedAt.toISOString(),
@@ -1882,6 +1926,13 @@ async function runSamples(args) {
     schemaVersion: isV2 ? 2 : 1,
     scenarioId: contract.id,
     leg: args.leg,
+    provenance: buildProvenance({
+      scenarioPath: args.scenario,
+      spawnOverride: process.env.BEHAVIOR_BENCH_SPAWN_JSON,
+      samplesRequested: args.samples,
+      samplesCompleted: samples.length,
+      samples,
+    }),
     startedAt,
     endedAt,
     ...(isV2 ? aggregateV2Sections(samples, contract) : {}),
@@ -1946,6 +1997,7 @@ module.exports = {
   evidenceKind,
   buildSpawnArgs,
   parseScenario,
+  buildProvenance,
   stageOutcomeFixture,
   matchMarkers,
   extractRenderedBlock,

@@ -4,8 +4,8 @@ description: >-
   Single-source measurement contract for the active behavior_benchmark packages
   that measure executor-model behavior at the deep-loop command surface under
   realistic prompting. All scenario packages link here; this file defines the
-  schema, scoring rubric, classification taxonomy, budget, rerun, and package
-  conventions they share.
+  schema, scoring rubric, classification taxonomy, budget, rerun, provenance,
+  and package conventions they share.
 trigger_phrases:
   - behavior benchmark framework
   - executor behavior scoring contract
@@ -70,7 +70,10 @@ Schema v1 remains the default. A scenario opts into schema v2 only by declaring
 `"schema_version": 2`; missing values, `1`, and every other value use the v1
 path. A v1 scenario emits `schemaVersion: 1` through the established scorer and
 result shape, with no v2 keys added. This v1-in to v1-out identity is a
-compatibility requirement for every shared-framework consumer.
+compatibility requirement for every shared-framework consumer. The `provenance`
+block is version-independent: results and aggregates of either schema version
+carry it, so its presence never turns a v1 result into a v2 one, and a consumer
+must not reject a v1 result that carries it.
 
 Schema v2 adds direct-dispatch targets, postcondition probes, fixture
 boundary evidence, and an optional outcome block. A v2 scenario emits
@@ -260,15 +263,47 @@ still producing events or writing artifacts is instead classified
 
 ## 7. RERUN POLICY
 
-The default is **one sample per scenario x executor cell**, with provenance
-marked `single-sample`. A cell is "contested" when its result is surprising
+The default is **one sample per scenario x executor cell**, and the result
+records `singleSample: true`. A cell is "contested" when its result is surprising
 relative to expectations or to a sibling cell, or when a single dimensional
 score is ambiguous on the evidence. A contested cell receives a **manual
-3-sample rerun** before any conclusion is drawn from it; the rerun provenance is
-marked `3-sample` and the per-sample buckets and scores are all recorded, not
+3-sample rerun** before any conclusion is drawn from it; the rerun records
+`sampleCount: 3` and the per-sample buckets and scores are all recorded, not
 just a majority. **Never silently rerun a cell to obtain a better result.** A
 rerun exists to resolve doubt, not to improve optics, and every rerun is logged
 with the reason it was triggered.
+
+### Variant comparison
+
+Two hub versions are compared on the same outcome fixtures by
+`./compare-variants.cjs`. It pairs the incumbent and the challenger result
+directories by `scenarioId` and sample index and keeps a pair only when both
+sides are held-out, graded and executed — `outcome.split` is `heldout`,
+`outcome.status` is `graded` and `provenance.executionState` is `executed`.
+Every other row is dropped and counted, and the multi-sample aggregate, which
+carries `samplesRequested`, is skipped so one run cannot pair with itself. The
+tool refuses with exit 2, naming the scenario, when a pair's
+`provenance.scenarioSha256`, `outcome.keyId` or `outcome.keyVersion` differ: two
+sides that did not run the same bytes against the same key are not comparable.
+
+The verdict follows the paired sign rule on the family's primary metric
+(`recall` for `review` and `research`, `gainFraction` for `loop`). Of the `b`
+pairs where the challenger scores higher and the `c` pairs where it scores
+lower, `adopt` requires the pair count to reach the minimum, the Wilson lower
+bound of `b` over `b + c` to clear `0.5` and `c` to stay within the regression
+cap. `reject` applies when the upper bound falls below `0.5`, or when `c` passes
+the cap with no gain. Every other result is `inconclusive`. The interval comes
+from `trial-stats.cjs`, the tool keeps no copy, and the minimum pair count and
+the regression cap are the run's own `--min-pairs` and `--max-regressions`
+settings, so a comparison states the bar it used.
+
+The three starter outcome fixtures give three pairs at one sample each, so their
+first comparison is `inconclusive` until extra samples lift the pair count over
+the minimum. That is intended: those fixtures make the comparison runnable, and
+they do not by themselves justify a change. Four samples of the three fixtures
+clear the bar. The verdict, its counts and its interval go into an experiment
+record under the deep-loop `benchmark/experiments/` folder, which holds the
+question and the decision behind a hub change.
 
 ---
 
@@ -455,7 +490,35 @@ keep that visible to a human, and a contested research cell reruns under the
 
 ---
 
-## 12. RUNNER
+## 12. PROVENANCE LABELS
+
+Every result and every aggregate carries a `provenance` block: who graded it,
+whether a live model produced it, whether it finished and which scenario bytes it
+used. `buildProvenance` in the runner computes the block and `runOnce` and
+`runSamples` write it, so the labels come from the process that knows them and
+never from a reader's guess.
+
+| Label | Allowed values | How the runner sets it |
+| --- | --- | --- |
+| `grader` | `script` | Always. The rubric scorer is deterministic code that assigns D1 to D5 and the terminal bucket, so every result says so. |
+| `evidenceClass` | `fake-executor` \| `live-provider` | `fake-executor` when `BEHAVIOR_BENCH_SPAWN_JSON` replaced the leg for that run, `live-provider` when no override is set. The seam is read from the environment at spawn time. |
+| `executionState` | `executed` \| `incomplete` | `incomplete` on a result whose bucket is `env_error`, and on an aggregate when `samplesCompleted` is below `samplesRequested` or any entry in `samples` carries `classification: "env_error"`. `executed` otherwise. |
+| `scenarioSha256` | 64 lowercase hex characters | The sha256 of the scenario file bytes the run parsed, so two results are comparable only when they ran the same contract. The hash covers scenario text and never outcome key content. |
+
+The two grader fields label different scorers. `provenance.grader` names the
+rubric scorer, while `outcome.grader` in the OUTCOME SCORING record names the
+outcome scorer, which grades found-versus-planted from the run's artifacts and
+the sealed key. Each field states what its own scorer is and neither stands in
+for the other.
+
+An `incomplete` result is not a completed observation: a variant comparison drops
+it, and no report reads it as a finished run. A multi-sample aggregate that names
+more samples than it finished says so in its own block, even when every sample it
+did finish is clean.
+
+---
+
+## 13. RUNNER
 
 The reference implementation of this contract is
 `./behavior-bench-run.cjs`, sibling to this file. It owns process spawn, the

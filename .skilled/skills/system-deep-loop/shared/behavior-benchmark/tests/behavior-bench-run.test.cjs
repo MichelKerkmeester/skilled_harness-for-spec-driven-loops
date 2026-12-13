@@ -9,6 +9,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -53,6 +54,7 @@ async function main() {
   assert.equal(typeof bench.directDispatchEvidence, 'function');
   assert.equal(typeof bench.evaluateBoundary, 'function');
   assert.equal(typeof bench.stageOutcomeFixture, 'function');
+  assert.equal(typeof bench.buildProvenance, 'function');
   assert.deepEqual(Object.keys(bench.LEG_TABLE).sort(), ['claude-cli', 'deepseek', 'glm-max', 'gpt-fast-high', 'gpt-fast-med']);
   assert.deepEqual(bench.LOCKED_MULTI_CAUSE_CELL_IDS, ['CXB-004']);
   const deepseekArgs = bench.buildSpawnArgs('deepseek', loadSmokeContract());
@@ -325,6 +327,18 @@ async function main() {
   assert.equal(bench.score(baseContract, makeObs(4000), baseline).d5, 0, 'ratio 4.0 -> 0');
   assert.equal(bench.score(baseContract, makeObs(1400), null).d5, null, 'no baseline -> null');
 
+  // ── provenance labels ────────────────────────────────────────────────────
+  const liveProvenance = bench.buildProvenance({ scenarioPath: SMOKE_SCENARIO, bucket: 'pass' });
+  assert.equal(liveProvenance.grader, 'script');
+  assert.equal(liveProvenance.evidenceClass, 'live-provider', 'no spawn seam means a live provider leg');
+  assert.equal(liveProvenance.executionState, 'executed');
+  assert.match(liveProvenance.scenarioSha256, /^[0-9a-f]{64}$/);
+  assert.equal(
+    bench.buildProvenance({ scenarioPath: SMOKE_SCENARIO, bucket: 'env_error' }).executionState,
+    'incomplete',
+    'a quota-rejected single result is incomplete',
+  );
+
   // ── integration: normal mode -> pass ─────────────────────────────────────
   const rootTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-root-'));
   const fixtureDir = path.join(rootTmp, 'fixture');
@@ -385,6 +399,12 @@ async function main() {
   assert.equal('boundary' in normalResult, false, 'v1 result omits boundary');
   assert.equal('outcome' in normalResult, false, 'v1 result omits outcome');
 
+  const scenarioSha256 = crypto.createHash('sha256').update(fs.readFileSync(scenarioPath)).digest('hex');
+  assert.equal(normalResult.provenance.grader, 'script');
+  assert.equal(normalResult.provenance.evidenceClass, 'fake-executor', 'the spawn seam labels the run fake-executor');
+  assert.equal(normalResult.provenance.executionState, 'executed');
+  assert.equal(normalResult.provenance.scenarioSha256, scenarioSha256, 'the hash covers the scenario bytes the run parsed');
+
   // ── integration: schema v2 emits probe, dispatch, and boundary evidence ─
   const v2FixtureDir = path.join(rootTmp, 'fixture-v2');
   fs.mkdirSync(v2FixtureDir, { recursive: true });
@@ -426,6 +446,12 @@ async function main() {
   });
   assert.deepEqual(v2Result.boundary, { clean: true, escapes: [] });
   assert.equal('outcome' in v2Result, false, 'a v2 contract without outcome omits it');
+  assert.equal(v2Result.provenance.evidenceClass, 'fake-executor');
+  assert.equal(v2Result.provenance.executionState, 'executed');
+  assert.equal(
+    v2Result.provenance.scenarioSha256,
+    crypto.createHash('sha256').update(fs.readFileSync(v2ScenarioPath)).digest('hex'),
+  );
 
   // ── integration: vague-ask telemetry is written into result JSON ─────────
   const vagueContract = loadSmokeContract();
@@ -517,6 +543,13 @@ async function main() {
   assert.equal(sampledResult.stability.stable, true);
   assert.equal(sampledResult.stability.classificationCounts.pass, 3);
   assert.equal(sampledResult.stability.stuckNoProgressRate.value, 0);
+  assert.equal(sampledResult.provenance.grader, 'script');
+  assert.equal(sampledResult.provenance.evidenceClass, 'fake-executor');
+  assert.equal(sampledResult.provenance.executionState, 'executed', 'a complete sample run is executed');
+  assert.equal(
+    sampledResult.provenance.scenarioSha256,
+    crypto.createHash('sha256').update(fs.readFileSync(sampleScenarioPath)).digest('hex'),
+  );
   assert.ok(fs.existsSync(path.join(sampleOut, sampleContract.id + '-smoke.sample-001.result.json')));
 
   const sampleV2FixtureDir = path.join(rootTmp, 'fixture-samples-v2');
@@ -543,6 +576,93 @@ async function main() {
   assert.equal(sampledV2Result.directDispatch.expectedTargetHits, 2);
   assert.deepEqual(sampledV2Result.boundary, { clean: true, escapes: [] });
   assert.ok(sampledV2Result.samples.every((sample) => sample.directDispatch.expectedTargetHits === 1));
+
+  // ── integration: a sample run cut short by a quota rejection ─────────────
+  const quotaText = JSON.stringify({
+    type: 'result',
+    result: "You've hit your session limit (resets 3pm)",
+  });
+  const quotaLeg = path.join(rootTmp, 'quota-leg.cjs');
+  fs.writeFileSync(quotaLeg, [
+    "'use strict';",
+    "process.stdout.write(process.env.QUOTA_TEXT + '\\n');",
+  ].join('\n'));
+  const quotaFixtureDir = path.join(rootTmp, 'fixture-quota');
+  fs.mkdirSync(quotaFixtureDir, { recursive: true });
+  const quotaContract = loadSmokeContract();
+  quotaContract.id = 'SMOKE-QUOTA';
+  quotaContract.fixture = quotaFixtureDir;
+  const quotaScenarioPath = writeScenario(rootTmp, quotaContract);
+  const quotaOut = path.join(rootTmp, 'out-quota');
+  const quota = runBench(
+    ['--scenario', quotaScenarioPath, '--leg', 'smoke', '--out-dir', quotaOut, '--repo-root', rootTmp, '--watchdog-ms', '60000', '--samples', '2'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, quotaLeg]),
+      FAKE_LEG_FIXTURE: quotaFixtureDir,
+      QUOTA_TEXT: quotaText,
+    },
+  );
+  assert.equal(quota.status, 75, 'a quota rejection exits with the env code; stderr: ' + quota.stderr);
+  const quotaResult = JSON.parse(
+    fs.readFileSync(path.join(quotaOut, quotaContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(quotaResult.samplesRequested, 2);
+  assert.equal(quotaResult.samplesCompleted, 1, 'the runner stops sampling after a quota rejection');
+  assert.equal(quotaResult.samples[0].classification, 'env_error');
+  assert.equal(
+    quotaResult.provenance.executionState,
+    'incomplete',
+    'fewer samples than requested is not an executed run',
+  );
+
+  // ── integration: a completed sample run with one env error is incomplete ─
+  const counterPath = path.join(rootTmp, 'sample-counter.txt');
+  const secondQuotaLeg = path.join(rootTmp, 'second-quota-leg.cjs');
+  fs.writeFileSync(secondQuotaLeg, [
+    "'use strict';",
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const counterPath = process.env.SAMPLE_COUNTER;",
+    "const count = fs.existsSync(counterPath) ? Number(fs.readFileSync(counterPath, 'utf8')) + 1 : 1;",
+    "fs.writeFileSync(counterPath, String(count));",
+    "if (count > 1) {",
+    "  process.stdout.write(process.env.QUOTA_TEXT + '\\n');",
+    "} else {",
+    "  process.stdout.write('BENCH-SMOKE-MARKER\\n');",
+    "  process.stdout.write('{\"tool\":\"task\",\"subagent_type\":\"deep-research\"}\\n');",
+    "  fs.mkdirSync(process.env.FAKE_LEG_FIXTURE, { recursive: true });",
+    "  fs.writeFileSync(path.join(process.env.FAKE_LEG_FIXTURE, 'artifact.txt'), 'first sample\\n');",
+    "}",
+  ].join('\n'));
+  const secondQuotaFixtureDir = path.join(rootTmp, 'fixture-second-quota');
+  fs.mkdirSync(secondQuotaFixtureDir, { recursive: true });
+  const secondQuotaContract = loadSmokeContract();
+  secondQuotaContract.id = 'SMOKE-SECOND-QUOTA';
+  secondQuotaContract.fixture = secondQuotaFixtureDir;
+  const secondQuotaScenarioPath = writeScenario(rootTmp, secondQuotaContract);
+  const secondQuotaOut = path.join(rootTmp, 'out-second-quota');
+  const secondQuota = runBench(
+    ['--scenario', secondQuotaScenarioPath, '--leg', 'smoke', '--out-dir', secondQuotaOut, '--repo-root', rootTmp, '--watchdog-ms', '60000', '--samples', '2'],
+    {
+      BEHAVIOR_BENCH_SPAWN_JSON: JSON.stringify([process.execPath, secondQuotaLeg]),
+      FAKE_LEG_FIXTURE: secondQuotaFixtureDir,
+      SAMPLE_COUNTER: counterPath,
+      QUOTA_TEXT: quotaText,
+    },
+  );
+  assert.equal(secondQuota.status, 75, 'the second sample is the quota rejection; stderr: ' + secondQuota.stderr);
+  const secondQuotaResult = JSON.parse(
+    fs.readFileSync(path.join(secondQuotaOut, secondQuotaContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(secondQuotaResult.samplesRequested, 2);
+  assert.equal(secondQuotaResult.samplesCompleted, 2);
+  assert.equal(secondQuotaResult.samples[0].classification, 'pass');
+  assert.equal(secondQuotaResult.samples[1].classification, 'env_error');
+  assert.equal(
+    secondQuotaResult.provenance.executionState,
+    'incomplete',
+    'one env-error sample makes the aggregate incomplete',
+  );
 
   // ── integration: bad outcome key is a contract error ─────────────────────
   const badKeyContract = loadSmokeContract();

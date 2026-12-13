@@ -17,6 +17,7 @@
 // 1. IMPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
+const crypto = require('node:crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -74,6 +75,8 @@ function usage() {
     '  --label TEXT        <subject>--<variant>, for example manual-testing-playbook--goal-hook',
     '  --date YYYY-MM-DD   Execution date (default: today)',
     '  --executor TEXT     The model, runtime or host that ran the scenarios',
+    '  --grader TEXT       The grader that judged the scenarios',
+    '  --evidence-class TEXT  The evidence class the run stands for',
     '  --base TEXT         The git state the run used (default: the short HEAD sha)',
     '  --reports DIR       Save into this <skill>/benchmark/reports instead of the playbook\'s own.',
     '                      The skill must contain the playbook, so a mode can save into its hub',
@@ -93,6 +96,8 @@ function parseArgs(argv) {
     '--label': 'label',
     '--date': 'date',
     '--executor': 'executor',
+    '--grader': 'grader',
+    '--evidence-class': 'evidenceClass',
     '--base': 'base',
     '--reports': 'reports',
   };
@@ -229,6 +234,22 @@ function collectScenarioIds(playbookRoot) {
 }
 
 /**
+ * Hash the scenario files a run recorded, so a label names the bytes that were graded.
+ *
+ * @param {Object[]} records - Verdict records.
+ * @param {Map<string, string>} ids - Scenario id to playbook-relative path.
+ * @param {string} playbookRoot - Playbook root.
+ * @returns {string} The sha256 hex digest over the recorded files in sorted path order.
+ */
+function hashScenarioFiles(records, ids, playbookRoot) {
+  const files = [...new Set(records.map((record) => ids.get(record.scenario_id)).filter(Boolean))].sort();
+  if (files.length === 0) return NOT_RECORDED;
+  const hash = crypto.createHash('sha256');
+  for (const file of files) hash.update(fs.readFileSync(path.join(playbookRoot, file)));
+  return hash.digest('hex');
+}
+
+/**
  * Check records against the playbook; every problem is reported, not only the first.
  *
  * @param {Object[]} records - Verdict records.
@@ -337,6 +358,9 @@ function renderSource(run) {
     `| Scenarios | ${run.records.map((record) => `\`${record.scenario_id}\``).filter((id, index, all) => all.indexOf(id) === index).join(', ')} under \`${run.playbookRel}/\` |`,
     `| Recorded from | \`${run.input}\` |`,
     `| Executor | ${cell(run.executor)} |`,
+    `| Grader | ${cell(run.grader)} |`,
+    `| Evidence class | ${cell(run.evidenceClass)} |`,
+    `| Scenario hash | ${cell(run.scenarioHash)} |`,
     `| Base | ${cell(run.base)} |`,
     '',
     '---',
@@ -517,6 +541,9 @@ function planRun(args) {
     skillRel: path.relative(repoRoot, skillRoot).split(path.sep).join('/'),
     playbookRel: path.relative(repoRoot, playbookRoot).split(path.sep).join('/'),
     executor: args.executor || NOT_RECORDED,
+    grader: args.grader || NOT_RECORDED,
+    evidenceClass: args.evidenceClass || NOT_RECORDED,
+    scenarioHash: hashScenarioFiles(records, ids, playbookRoot),
     base: args.base || headSha(skillRoot) || NOT_RECORDED,
   };
   if (problems.length === 0 && indexText !== null && insertIndexRow(indexText, indexRow(run)) === null) {

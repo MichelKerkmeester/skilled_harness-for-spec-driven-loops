@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "1da84c5a250e06ec112c4ba3aeb9b13873d210e22bad55bf72502eb9f96ec894",
+      "sha256": "50290f644e53626f429ff5f6e24e788e4178da1b3564807f986f27d794e6b504",
       "section": "full"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
-      "sha256": "2065ca554cf16408fa46631c2f1bd6c765f6aab14be190e7f2076b44ad04aac8",
+      "sha256": "60aaf53aac7764afbc19502cfd7036cfa3212cdce4cddf9ecbfedb8706a3c8a1",
       "section": "full"
     },
     {

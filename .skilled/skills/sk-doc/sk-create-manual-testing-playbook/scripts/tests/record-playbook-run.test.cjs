@@ -37,10 +37,14 @@ function record(args) {
   return spawnSync(process.execPath, [recorderPath, '--date', '2026-11-22', '--base', 'abc1234', ...args], { encoding: 'utf8' });
 }
 
+function indexRowFor(indexText, folder) {
+  return indexText.split('\n').find((line) => line.includes(`./${folder}/README.md`));
+}
+
 function runHappyPath() {
   const { skillRoot, playbookRoot, reportsDir } = makeSkill('happy');
   const csv = writeCsv(skillRoot, 'scenario_id,verdict,reason,evidence\nFX-001,PASS,,"screens, logs"\n');
-  const first = record(['--playbook', playbookRoot, '--results', csv, '--label', 'manual-testing-playbook--first', '--executor', 'fixture host']);
+  const first = record(['--playbook', playbookRoot, '--results', csv, '--label', 'manual-testing-playbook--first', '--executor', 'fixture host', '--grader', 'fixture grader', '--evidence-class', 'fake-executor']);
   assert.strictEqual(first.status, 0, `first record should exit 0\n${first.stdout}\n${first.stderr}`);
   const runDir = path.join(reportsDir, '2026-11-22--manual-testing-playbook--first');
   for (const name of ['results.csv', 'README.md', 'source.md']) assert(fs.existsSync(path.join(runDir, name)), `${name} is written`);
@@ -49,6 +53,11 @@ function runHappyPath() {
   assert.strictEqual(results[2], 'FX-001,,PASS,,"screens, logs"', 'a field holding a comma stays one field');
   const readme = fs.readFileSync(path.join(runDir, 'README.md'), 'utf8');
   assert(readme.includes('| FX-001 | `scenarios/clean-scenario.md` | not recorded | PASS |'), 'the README row names the scenario file');
+  const source = fs.readFileSync(path.join(runDir, 'source.md'), 'utf8');
+  assert(source.includes('| Grader | fixture grader |'), 'source.md names the grader');
+  assert(source.includes('| Evidence class | fake-executor |'), 'source.md names the evidence class');
+  const hashRow = source.split('\n').find((line) => line.startsWith('| Scenario hash |'));
+  assert(hashRow && /^\| Scenario hash \| [0-9a-f]{64} \|$/.test(hashRow), `the scenario hash is a sha256; got ${hashRow}`);
 
   const second = record(['--playbook', playbookRoot, '--results', csv, '--label', 'manual-testing-playbook--second']);
   assert.strictEqual(second.status, 0, `second record should exit 0\n${second.stderr}`);
@@ -56,7 +65,17 @@ function runHappyPath() {
   const secondAt = index.indexOf('2026-11-22--manual-testing-playbook--second');
   const firstAt = index.indexOf('2026-11-22--manual-testing-playbook--first');
   assert(secondAt > -1 && firstAt > secondAt, 'the index lists the newest run first');
-  console.log('recorder happy path: PASS (8 assertions)');
+
+  const plain = makeSkill('happy-plain');
+  const plainCsv = writeCsv(plain.skillRoot, 'scenario_id,verdict,reason,evidence\nFX-001,PASS,,"screens, logs"\n');
+  const plainFirst = record(['--playbook', plain.playbookRoot, '--results', plainCsv, '--label', 'manual-testing-playbook--first', '--executor', 'fixture host']);
+  assert.strictEqual(plainFirst.status, 0, `a record without the new flags still writes\n${plainFirst.stderr}`);
+  const plainSource = fs.readFileSync(path.join(plain.reportsDir, '2026-11-22--manual-testing-playbook--first', 'source.md'), 'utf8');
+  assert(plainSource.includes('| Grader | not recorded |'), 'an absent grader renders not recorded');
+  assert(plainSource.includes('| Evidence class | not recorded |'), 'an absent evidence class renders not recorded');
+  const plainIndex = fs.readFileSync(path.join(plain.reportsDir, 'README.md'), 'utf8');
+  assert.strictEqual(indexRowFor(plainIndex, '2026-11-22--manual-testing-playbook--first'), indexRowFor(index, '2026-11-22--manual-testing-playbook--first'), 'the new flags leave the index row unchanged');
+  console.log('recorder happy path: PASS (15 assertions)');
 }
 
 function runRefusals() {
