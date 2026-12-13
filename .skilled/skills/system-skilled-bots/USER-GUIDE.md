@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.101.0
+version: 1.2.102.0
 ---
 
 # Skilled Bots User Guide
@@ -178,7 +178,7 @@ A bot that parks a question adds a second row, `needs-you`, with the item id, th
 
 ## 3. WRITE A BOT
 
-A `BOT.md` carries one frontmatter key per decision. The key set is closed at 21 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `spec_folder` and `version`. A name outside the list is refused with the bare name as the detail:
+A `BOT.md` carries one frontmatter key per decision. The key set is closed at 23 names: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `catch_up`, `spec_folder` and `version`. A name outside the list is refused with the bare name as the detail:
 
 ```text
 FAIL: definition.unknown-key: bots/digest/BOT.md: unknown-key (maxTokens)
@@ -531,6 +531,10 @@ FAIL: budget.timeoutSeconds-out-of-bounds: bots/digest/BOT.md: budget.timeoutSec
 A run that reaches its bound ends the executor and every process the executor started. The executor runs in a process group of its own, so the group gets SIGTERM at the bound and SIGKILL five seconds later, and a CLI that started a child of its own leaves nothing running. `bots run` waits out those five seconds before it exits when the run timed out, so the SIGKILL still lands on a child that ignored SIGTERM. The run then records a failure, `maxDurationReached` when the budget was the bound and `timeout` when `timeoutSeconds` was.
 
 `stall_minutes: <n>` ends a run whose child has written nothing to stdout or stderr for that many minutes, the same way as a timeout, and records `stalled`, class `environment`, with `no output for <n> s` as detail. Use it for an executor that can hang without exiting. The child's stderr counts as output, so a run that reports progress there is not ended. `native`, `cli-pi`, `cli-cursor`, `cli-devin` and `cli-mistral-vibe` write nothing until they end, so the key is refused `stall_minutes-unsupported` for them.
+
+`stuck_repeats: <n>`, a whole number from 3 to 50, ends a run whose child reports the same tool error that many times in a row, and records `stuck-repeating-error`, class `author`. Only consecutive identical failures count: an error whose text differs anywhere starts the count again, and a successful tool call between two errors resets it. On an executor that prints plain text, any line that is not an error counts as such a success. The detail names the count and a short digest of the error, `the same tool error came <n> times in a row (error sha256:<digest>)`, never the error text, because that text may hold a secret. The drain quarantines such a request at once, because a second run would loop on the same error, and the run counts toward the failure streak. A run the provider refused keeps `provider-unavailable` even when its child repeated the provider's error. The kinds `stall_minutes` refuses are refused `stuck_repeats-unsupported`, and a number outside 3 to 50 is refused `stuck_repeats-invalid`. Leave the key out and no run is judged stuck.
+
+`catch_up` decides what a cron fire that comes late for its slot does. `run`, the default, runs it. `skip` refuses a fire whose lateness is past the grace window, half the schedule period held between 2 minutes and 2 hours. A whole number of minutes from 1 to 10080 refuses a fire later than that. A refused fire ends as `misfire-skipped`, exit 4, with a detail such as `fired 28800 s after its slot at <time>, past catch_up: skip, grace 7200 s`. Its slot is still counted, so the next fire runs as usual and does not list it as missed. Any other value is refused `catch_up-invalid`, and the key on a bot whose trigger is not cron is refused `catch_up-needs-cron`.
 
 A run that the model provider refused, because of a usage limit, a rate limit or an outage, records `provider-unavailable`, class `environment`, with the provider's words as detail. A queued request that met it waits at least ten minutes and counts no attempt, and a chat sender reads `bots: <bot>'s model provider is not answering; your message waits and runs when it is back`. That queued run tells nobody and stays out of the failure streak, because the queue runs it again. A scheduled fire or a `bots run` has no retry behind it, so its provider refusal counts toward the streak and tells the failure targets like any failure. A stop and a stall never count toward the streak.
 
@@ -1904,7 +1908,7 @@ One limit shapes every recipe below, so read it first. A bot cannot start, queue
 
 The thirteen `Yes` rows are the parts you build with. The two `No` rows are the shapes people ask for first. A standing grant covers one kind of action for a while, and a workflow file chains bots from the drain.
 
-A `BOT.md` holds twenty-one frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `spec_folder` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
+A `BOT.md` holds twenty-three frontmatter keys and none of them names a second bot: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `stuck_repeats`, `catch_up`, `spec_folder` and `version`. A key outside that set is refused `unknown-key`. A workflow is not a `BOT.md` key at all: it is a separate file at `bots/<workflow-id>.workflow.yaml`.
 
 The refusal is the same for every verb that would change another bot's state. `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `resume`, `stop`, `enqueue`, `drain` and `schedule` print `bots: child-write-refused` and exit 2 when they are called from inside a run. `setup`, `intake`, `grants`, `workflow approve`, `channel`, `remember`, `chat`, `status --unregister`, `status --rebuild` and `secret` add their own detail after the same name, such as `bots: child-write-refused: remember runs no write inside a bot run`. `intake` is refused by its own check first, so it always prints the detail form. The read forms stay open, so a bot can still read `bots status`, `bots status --json`, `bots status --all`, `bots inbox`, `bots remember --list`, `bots chat --transcript`, `bots chat --list`, `bots chat --search`, `bots secret list`, `bots channel list` and `bots workflow check`. `bots grants list` is refused, list form included.
 
@@ -2884,6 +2888,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (parked-worktree-missing)` | the tree a parked run kept is gone, or was not kept for its answer | answer the item again, or remove it |
 | `bots: <id> refused before dispatch (resume-posture-changed)` | the isolation a resume would run differs from the parked run's, and the detail says which way | put `isolation` back, or run the bot by hand |
 | `bots: <id> refused before dispatch (schedule-stale)` | the fired slot could not be accounted, and the detail names the reason | `bots schedule install <id>` again |
+| `bots: <id> refused before dispatch (misfire-skipped)` | the bot sets `catch_up` and the fire came later for its slot than the setting allows, and the detail names the lateness and the limit | nothing, the next slot runs; run it by hand with `bots run <id>` if this one still matters |
 | `bots: channel-roster-missing: add an owner first: run bots channel roster add <name> --role owner` | `bots channel link` found no roster, so there is nobody to link the chat to | `bots channel roster add <name> --role owner` |
 | `bots: channel-roster-owner: <name> is the owner` | you tried to remove the owner, and a roster with no owner has nobody to hand the host to | add another owner first, or leave the owner alone |
 | `bots: answer-not-approver: <name>` | `--as` named someone the roster does not hold | `bots channel roster add <name>` |

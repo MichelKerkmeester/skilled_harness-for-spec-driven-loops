@@ -16,11 +16,13 @@ import { parseDefinition } from '../lib/definition.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { routeOutcome } from '../lib/request-drain.js';
 import { exitCodeFor, EXIT_CODES, leaseFile, leaseKey, runBot } from '../lib/runner.js';
-import { readRunRecord, STUCK_REPEATING_ERROR } from '../lib/run-record.js';
-import { identityStatePaths } from '../lib/state-root.js';
-import { createStuckJudge, errorText } from '../lib/stuck-judge.js';
+import { PROVIDER_UNAVAILABLE, readRunRecord, STUCK_REPEATING_ERROR } from '../lib/run-record.js';
+import { setSecret } from '../lib/secrets.js';
+import { ensureIdentityState, identityStatePaths } from '../lib/state-root.js';
+import { summarizeRecord } from '../lib/status-index.js';
+import { createStuckJudge, lineOutcome } from '../lib/stuck-judge.js';
 import { cleanupTemp } from './support.js';
-import { botWorld, IDENTITY, stubRunCount, writeBot } from './runner-support.js';
+import { botWorld, IDENTITY, runCli, stubRunCount, writeBot } from './runner-support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
 
@@ -203,13 +205,63 @@ describe('the stuck judge', () => {
     expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed' });
   }, 60_000);
 
+  it('does not count the same error separated by successful tool calls', () => {
+    const judge = createStuckJudge(3);
+    const failed = '{"type":"user","message":{"content":[{"type":"tool_result","is_error":true,"content":"exit 1"}]}}';
+    const worked = '{"type":"user","message":{"content":[{"type":"tool_result","is_error":false,"content":"ok"}]}}';
+    const asked = '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash"}]}}';
+    expect(judge.feed([failed, asked, worked, asked, failed, asked, worked, asked, failed, ''].join('\n'))).toBeNull();
+    // Only the tool call between is no success, so three failures in a row still count.
+    expect(createStuckJudge(3).feed([failed, asked, failed, asked, failed, ''].join('\n'))).not.toBeNull();
+  });
+
+  it('does not count two errors as repeats when they differ only past their first 300 characters', () => {
+    const judge = createStuckJudge(3);
+    const head = `Error: ${'x'.repeat(330)}`;
+    expect(judge.feed([`${head} case-a`, `${head} case-b`, `${head} case-c`, ''].join('\n'))).toBeNull();
+  });
+
+  it('keeps a vault secret the child repeats inside its error out of the record, the status index and runs show', async () => {
+    const world = botWorld();
+    const value = 'skilled-test-value-5e9d';
+    ensureIdentityState(world.stateRoot, IDENTITY);
+    const set = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'demo', value, store: 'file', setBy: 'ada' });
+    if (!set.ok) throw new Error(set.reason);
+    stuckBot(world, 'stuck_repeats: 3\nsecrets: demo');
+    const outcome = await runBot(world.input('looper', { buildCommand: looping("'Error: auth rejected for key ' + process.env.SKILLED_BOT_SECRET_DEMO"), controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'failed', reason: STUCK_REPEATING_ERROR });
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.exit.detail).toMatch(/3 times in a row/);
+    expect(JSON.stringify(read.value.record)).not.toContain(value);
+    expect(JSON.stringify(summarizeRecord(read.value.record, 10))).not.toContain(value);
+    const shown = runCli(world, ['runs', 'show', outcome.runId as string]);
+    expect(shown.status, shown.stderr).toBe(0);
+    expect(shown.stdout).toContain(STUCK_REPEATING_ERROR);
+    expect(`${shown.stdout}${shown.stderr}`).not.toContain(value);
+  }, 60_000);
+
+  it('keeps a provider outage the child repeats as provider-unavailable, so the queue still waits and retries it', async () => {
+    const world = botWorld();
+    stuckBot(world);
+    const outage: CommandBuilder = () => ({
+      command: process.execPath,
+      args: ['-e', "let n = 0; const t = setInterval(() => { process.stderr.write('Error: 429 Too Many Requests: rate limit reached\\n'); process.stdout.write('Error: 429 Too Many Requests: rate limit reached\\n'); if (++n >= 60) { clearInterval(t); process.exit(1); } }, 40)"],
+    });
+    const outcome = await runBot(world.input('looper', { buildCommand: outage, controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'failed', reason: PROVIDER_UNAVAILABLE });
+  }, 60_000);
+
   it('reads stuck errors from JSON tool results, holds a cut line for its end, and refuses a key it cannot judge', () => {
-    expect(errorText('{"type":"user","message":{"content":[{"type":"tool_result","is_error":true,"content":"exit 1: no such file"}]}}')).toBe('exit 1: no such file');
-    expect(errorText('{"type":"user","message":{"content":[{"type":"tool_result","is_error":false,"content":"ok"}]}}')).toBeNull();
-    expect(errorText('all tests passed')).toBeNull();
+    expect(lineOutcome('{"type":"user","message":{"content":[{"type":"tool_result","is_error":true,"content":"exit 1: no such file"}]}}')).toEqual({ kind: 'error', text: 'exit 1: no such file' });
+    expect(lineOutcome('{"type":"user","message":{"content":[{"type":"tool_result","is_error":false,"content":"ok"}]}}')).toEqual({ kind: 'success' });
+    expect(lineOutcome('{"type":"assistant","message":{"content":[{"type":"text","text":"Trying again."}]}}')).toBeNull();
+    expect(lineOutcome('all tests passed')).toEqual({ kind: 'success' });
     const judge = createStuckJudge(3);
     expect(judge.feed('Error: denied\nError: den')).toBeNull();
-    expect(judge.feed('ied\nError: denied\n')).toContain('3 times in a row: Error: denied');
+    const stuck = judge.feed('ied\nError: denied\n');
+    expect(stuck).toMatch(/^the same tool error came 3 times in a row \(error sha256:[0-9a-f]{12}\)$/);
+    expect(stuck).not.toContain('denied');
     const body = (kind: string, value: string) => ['---', 'id: x', 'trigger: {kind: manual}', `runtime: {kind: ${kind}}`, 'sandbox: read-only', `stuck_repeats: ${value}`, '---', 'Work.', ''].join('\n');
     expect(parseDefinition(body('cli-codex', '5'))).toMatchObject({ ok: true, value: { stuckRepeats: 5 } });
     expect(parseDefinition(body('cli-codex', '2'))).toMatchObject({ ok: false, reason: 'stuck_repeats-invalid' });

@@ -2296,7 +2296,9 @@ async function runSeeded(
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
     }
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
-    if (why !== null) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
+    // A provider outage the child repeats is still the provider's, so it keeps the wait and retry the queue gives it.
+    const providerKept = why?.reason === STUCK_REPEATING_ERROR && outcome.reason === PROVIDER_UNAVAILABLE;
+    if (why !== null && !providerKept) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
 
     // The builder resolved the agent a read-only OpenCode child would run and found a
     // write action left open, so no child was started: a refusal, not a failed run.

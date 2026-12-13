@@ -243,7 +243,7 @@ The two-claimer test plants a dead sidecar and a request whose mtime is ten minu
 
 **We chose**: a top-level `stuck_repeats` key, a whole number from 3 to 50, read by the runner's control timer.
 
-**How it works**: the timer reads the child's output log from where it last stopped and takes each complete line. A JSON line yields an error when it holds an object with `is_error: true` (its `content`), `type: "error"` (its `message` or `error`), or a `status` or `state` of `error` (its `error`). A plain line yields an error when it holds the word `error`. The error text is trimmed, its whitespace collapsed and cut to 300 characters. The judge counts how many errors in a row carry the same text; a different error starts the count again, and lines that are not errors leave it alone. When the count reaches `stuck_repeats`, the run is ended like a stall, through the abort signal, and recorded as failed with the reason `stuck-repeating-error`, class `author`, and a detail naming the count and the error. The drain quarantines that reason at once: a second dispatch would loop on the same error. The reason counts toward the failure streak, because the loop is the bot's. The key is refused as `stuck_repeats-invalid` outside 3 to 50 and as `stuck_repeats-unsupported` for the kinds `stall_minutes` refuses.
+**How it works**: the timer reads the child's output log from where it last stopped and takes each complete line as an error, a success or neither. A JSON line is an error when it holds an object with `is_error: true` (its `content`), `type: "error"` (its `message` or `error`), or a `status` or `state` of `error` (its `error`). It is a success when it holds a tool result not marked as an error, or a `status` or `state` of `completed`, `success` or `succeeded`. Any other JSON line, such as the model's message or its tool call, is neither. A plain line is an error when it holds the word `error`, and any other plain line that is not blank is a success, because plain output marks no tool call, so only back-to-back error lines count there. The error text is trimmed and its whitespace collapsed, and the whole text is compared through its SHA-256 digest, with no length cut. Only consecutive identical failures count: a different error starts the count again, and a success between two errors resets it to zero. When the count reaches `stuck_repeats`, the run is ended like a stall, through the abort signal, and recorded as failed with the reason `stuck-repeating-error`, class `author`. Its detail names the count and the first 12 hex characters of the digest, never the error text, because the text is the child's own output and may hold a secret the post-run scan never sees in a detail. A run whose dispatch already classed it `provider-unavailable` keeps that reason, so a provider outage the child repeats still waits in the queue instead of being quarantined as the bot's fault. The drain quarantines that reason at once: a second dispatch would loop on the same error. The reason counts toward the failure streak, because the loop is the bot's. The key is refused as `stuck_repeats-invalid` outside 3 to 50 and as `stuck_repeats-unsupported` for the kinds `stall_minutes` refuses.
 <!-- /ANCHOR:adr-003-decision -->
 
 ---
@@ -253,7 +253,7 @@ The two-claimer test plants a dead sidecar and a request whose mtime is ten minu
 
 | Option | Pros | Cons | Score |
 |--------|------|------|-------|
-| **Same error text N times in a row, opt-in, 3 to 50** | An error whose text changes between tries (a counter, a new id) never trips it; one number to set | A loop whose error text carries a changing id is not caught | 7/10 |
+| **The same error text N times in a row with no success between, opt-in, 3 to 50** | An error whose text changes between tries (a counter, a new id) never trips it; a generic error that comes back between successful calls never trips it; one number to set | A loop whose error text carries a changing id is not caught; on plain-text executors any commentary line between errors resets the count | 7/10 |
 | Count any error N times (rejected) | Catches more loops | A run that meets several different errors while working ends wrongly | 3/10 |
 | On by default (rejected) | Protects every bot | Out of scope; false positives are the named risk | 2/10 |
 
@@ -277,6 +277,7 @@ The two-claimer test plants a dead sidecar and a request whose mtime is ten minu
 |------|--------|------------|
 | A flaky tool that fails the same way several times before it works | M | Opt-in, a floor of 3, and a test where an error whose text changes leaves the run alone |
 | An executor whose errors match none of the shapes | L | The judge then never fires, which is today's behavior |
+| The child's error text holds a secret | H | The detail carries only the count and a digest; a test puts a vault secret in the repeated error and finds it in neither the record, the status index summary nor `bots runs show` |
 <!-- /ANCHOR:adr-003-consequences -->
 
 ---

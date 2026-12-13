@@ -64,8 +64,9 @@ precheck: null
 # so the key is refused for them. Default: none.
 # stall_minutes: 30
 # How many times in a row the child may report the same tool error before the run is ended as stuck-repeating-error,
-# a whole number from 3 to 50. An error whose text changes between tries starts the count again. The drain never
-# runs such a request again. Refused for the same kinds as stall_minutes. Default: none, so no run is judged stuck.
+# a whole number from 3 to 50. An error whose text changes between tries starts the count again, and a successful
+# tool call between two errors resets it. The run records only the count and a digest of the error, never its text.
+# The drain never runs such a request again. Refused for the same kinds as stall_minutes. Default: none.
 # stuck_repeats: 5
 # What a cron fire that comes late for its slot does: run (the default) runs it, skip refuses it once it is past the
 # grace window (half the schedule period, from 2 minutes to 2 hours), and a number of minutes from 1 to 10080 refuses

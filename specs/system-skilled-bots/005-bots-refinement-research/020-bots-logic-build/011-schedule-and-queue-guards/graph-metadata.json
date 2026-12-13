@@ -48,6 +48,7 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
+      "review/review.md",
       "runtime/lib/README.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
@@ -93,6 +94,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -190,17 +197,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Lateness is classed and recorded but never acted on: no `catchup` or misfire setting exists in definition.ts, runner.ts or slot-accounting.ts",
     "created_at": "2026-12-12T19:16:00Z",
-    "last_save_at": "2026-12-13T08:11:44.247Z",
+    "last_save_at": "2026-12-13T08:37:45.372Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +213,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e62ff26c25ec00c5fbec7554f05c7d6f6f430874c55e6e4bc97f95001317c6e0",
+    "source_fingerprint": "sha256:bb41df8fcd7a35724b4c1116ae9378ab687de4e39453000e32738787f155b318",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4a2c2c77c5b1372343f91b10da92108cb0817ad85f325a120eb61252c933b3f3",
       "plan.md": "67b477d0da47017bfb20fb8df0db9c2840aab95be10abd771012ccc7afc7a77f",
       "tasks.md": "2f36676484b6482e37cf807cb9d78c9c14a81304dcb56985eb6771855369278e",
-      "decision-record.md": "456a3d1023067abb110bc72df0c9585605d6e1e055157abd52a7e53d863706a3",
-      "implementation-summary.md": "40252c6e399985969f2c602daeac613e4a809949185f67ed0ca643a2f7c4dbaf"
+      "decision-record.md": "99467abdd98e7aef45bfe8340c81a4fd105818cd75f99e400a1aca019d8afba5",
+      "implementation-summary.md": "1d306d08d612239bd6e6b4e94295f64d08094eb38804757241e1f1653d610f57"
     },
     "last_active_at": null
   }
