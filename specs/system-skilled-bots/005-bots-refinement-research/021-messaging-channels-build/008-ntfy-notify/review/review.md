@@ -8,50 +8,92 @@ contextType: "general"
 ---
 # Review: 008-ntfy-notify
 
-Reviewed `git diff e7c3f6813d3..4a660d3663a` in worktree `702-r021-008` (28 files) against `spec.md`, `plan.md`, `tasks.md` and research #10 of `017-messaging-channels-research/research/research.md` (sections 9 and 11). Review floor and severity rules from `sk-code` review mode (`review-core.md` sections 2 to 7).
+First pass: I reviewed `git diff e7c3f6813d3..4a660d3663a` in worktree `702-r021-008` against `spec.md`, `plan.md`, `tasks.md` and research #10 of `017-messaging-channels-research/research/research.md` (sections 9 and 11). Severity follows the `sk-code` review mode (`review-core.md` sections 2 to 7).
+
+Re-check: I reviewed the fix commit `4f78cb3fbd2`, and the merge `a398a7aef10` of the integration branch (`9e616da544a`) for this child's files, from `git diff a398a7aef10^2 a398a7aef10`.
 
 ## Findings
 
-| id | severity | file:line | what is wrong | why it matters | suggested fix |
-|----|----------|-----------|---------------|----------------|---------------|
-| F1 | P1 | `.skilled/bin/bots.cjs:2091-2111`, `runtime/lib/channel-ntfy.ts:335-359`, `runtime/lib/channel-setup.ts:355-363,967-975` | The deny-all check runs only in setup's probe step and at listener start. `send` never checks it, and `bots channel drain` builds the ntfy transport through `sendTransports` with no probe. Setup writes the config entry (`enabled: true`, no undo) in the step before the probe, so a setup the probe refused leaves ntfy configured. | Case: the operator runs `bots channel setup ntfy` against an open server (ntfy.sh, the open operator question), setup prints `ntfy-server-open` and exits 1, then runs `bots channel drain`, which section 9 of the channel reference recommends for a notice queued with no listener. Every queued ntfy notice is posted to the open server, so the Handoff Criterion "refuses a server that is not deny-all" fails for a delivery. The leaked content is the title (bot id, outcome) and the deep link, not prompt text, which is why this is P1 and not P0. | Make the transport own the gate: keep a per-instance `verified` flag that `probe()` sets, and have `send` run the probe once before its first post, answering a non-sent error (`sentBeforeError: false`) when it is not `ok`, so the entry stays queued or fails without a post. Add a test that drains an entry through a fresh transport against the open fake server and asserts zero POSTs. Optionally order the ntfy probe step before the config step. |
-| F2 | P1 | `runtime/lib/channel-ntfy.ts:262-277` | The probe tests anonymous read only. A server whose default is `write-only` answers the anonymous read 403 and passes, although it is not deny-all. The builder lists this as Known Limitation 2. | The Handoff Criterion and research #10 both say "deny-all". On a write-only server anyone who knows the topic (it sits in bot definition files, which are often committed) can push a notice that looks like a bot notice with their own `click` link to the operator's phone, a phishing path the deny-all rule exists to close. REQ-003 as worded ("allows reading") is met, so this is a spec mismatch against the handoff wording, not against REQ-003. | Add an anonymous POST to the same random unused topic, with `Cache: no` and `Firebase: no`, and require 401 or 403. Nothing reaches a real topic and nothing is stored. Otherwise get the operator's recorded deferral and narrow the Handoff Criterion to "anonymous read". |
-| F3 | P2 | `runtime/lib/channel-ntfy.ts:262-264` | The probe reads a random unused topic, so a per-topic grant on the notice topic itself (`ntfy access everyone <topic> read`) passes the probe while that topic is world-readable. | A false pass on an operator misconfiguration. Content exposed is title and link only. | When the target topics are known (listener start, or once per topic in `send`), also run the anonymous read against the notice topic. |
-| F4 | P2 | `runtime/lib/channel-ntfy.ts:65,152` | `LOOPBACK_HOSTS` accepts the name `localhost`, not only loopback IPs. The name goes through the system resolver (hosts file, and on some systems DNS). | The rule is "plain http only to a loopback IP". Low reach: an attacker who controls local name resolution has other paths. | Accept only `127.0.0.1` and `[::1]` (or any `127.0.0.0/8` literal), and refuse `localhost`, or document it as a deliberate exception. |
-| F5 | P2 | `runtime/lib/channel-ntfy.ts:237` | `fetch` follows redirects by default. A 307 or 308 from the https server re-posts the title and link to wherever `Location` points, plain http included. Node's fetch drops `Authorization` on a cross-origin hop, so the token stays safe. A redirect can also turn the anonymous probe read into a 200 or 403 from another host. | Small leak and probe-confusion path that depends on a misbehaving or compromised server. | Pass `redirect: 'error'` (or `'manual'` and treat 3xx as `failed`) on every call. |
-| F6 | P2 | `.skilled/bin/bots.cjs:1993-1995` | `bots channel send ntfy <topic> <text>` is refused `channel-unlinked ... link it with bots channel link ntfy`, which tells the operator to run a command this change refuses. | Misleading guidance, no data effect. | Check the send-only capability before the link lookup in `send` and print the `channel-send-only` line. |
-| F7 | P2 | `skilled-bot-execution/references/messaging-channels.md:265-266` | The `unknown` and `channel-offline` rows of section 9 still name only Telegram, Slack and WhatsApp, though ntfy follows the same 30 second limit and pre-connect rule. | Descriptive drift. | Add ntfy to both rows. |
-| F8 | P2 | `runtime/lib/channel-ntfy.ts:163-169,227` | The https-only rule for the stored deep link has no test. Reverting `linkUsable` to accept any URL (an `http:` or `javascript:` link) keeps the suite green. | The link is the one tap target on the phone, so the rule deserves a guard. | Add one case: a stored `http://` link makes `send` and `probe` answer `ntfy-link-invalid` with no request on the fake server. |
+| id | severity | status | file:line (at the first pass) | what is wrong | why it matters | suggested fix |
+|----|----------|--------|-------------------------------|---------------|----------------|---------------|
+| F1 | P1 | fixed | `.skilled/bin/bots.cjs:2091-2111`, `runtime/lib/channel-ntfy.ts:335-359`, `runtime/lib/channel-setup.ts:355-363,967-975` | The deny-all check ran only in setup's probe step and at listener start. `send` never ran it, and `bots channel drain` built the transport with no probe. Setup also saved the config entry before the probe, so a refused setup still left ntfy configured. | A hand-run drain after a refused setup would post title and link to the open server. | Let the transport own the check. |
+| F2 | P1 | fixed | `runtime/lib/channel-ntfy.ts:262-277` | The probe tested anonymous read only, so a server with a `write-only` default passed. | Anyone who knows the topic could push a fake notice with their own `click` link. | Add an anonymous publish to the unused topic. |
+| F3 | P2 | fixed | `runtime/lib/channel-ntfy.ts:262-264` | A per-topic read grant on the notice topic passed the probe. | A false pass on a misconfigured topic. | Read the notice topic anonymously too. |
+| F4 | P2 | fixed | `runtime/lib/channel-ntfy.ts:65,152` | Plain http accepted the name `localhost`. | A name goes through the resolver. | Accept loopback literals only. |
+| F5 | P2 | fixed | `runtime/lib/channel-ntfy.ts:237` | `fetch` followed redirects. | A redirect could move the notice, or confuse the probe. | `redirect: 'manual'` or `'error'`. |
+| F6 | P2 | fixed | `.skilled/bin/bots.cjs:1993-1995` | `channel send ntfy` pointed the operator at the refused `channel link ntfy`. | Misleading guidance. | Refuse it as send-only first. |
+| F7 | P2 | fixed | `skilled-bot-execution/references/messaging-channels.md:265-266` | The `unknown` and `channel-offline` rows left out ntfy. | Descriptive drift. | Name ntfy in both rows. |
+| F8 | P2 | fixed | `runtime/lib/channel-ntfy.ts:163-169,227` | The https-only rule for the deep link had no test. | A revert would stay green. | Add a test. |
+| F9 | P2 | open (new) | `skilled-bot-execution/references/messaging-channels.md:253` | The doc says the anonymous publish "asks the server to keep and forward nothing". `Cache: no` and `Firebase: no` stop storage and the Firebase push only. On a server that wrongly takes the publish, ntfy still sends it to any live subscriber of that topic, to web push subscribers, and, when `upstream-base-url` is set for iOS, as a "New message" poll request to ntfy.sh under a hash of the topic URL. | Wording only. The topic is `skilled-probe-` plus 16 random hex characters, so nobody subscribes to it or can guess its hash. The publish is visible only in the server's own log. | Say "asks the server to store nothing and send nothing to Firebase". |
 
-## Merge seams (integration branch `worktrees/679-bots-claude-code-dark-match`, `f8cef094476`)
+### How the fixes were verified
 
-A trial `git merge-tree --write-tree` of the integration branch with this branch reports two content conflicts. Both are small, but the merge also needs edits that git merges cleanly and that then fail.
+- **F1.** `send` now runs `check()` once per transport instance before its first post (`serverChecked`, set only on success), and a failed check returns a non-sent error. A pre-connect failure gives `channel-offline` and the entry stays queued. An open server gives `ntfy-server-open` and the entry fails. Any other failure gives `ntfy-check-failed`, which is retried. `bots channel drain` builds a fresh transport per process, so it always checks. The ntfy step table now orders `probeStep` before `configStep`, and the probe reads only the vault. Tests:
+  - `a drain the listener did not start` drains a fresh transport against a write-open fake server and asserts `failed`, `ntfy-server-open` and zero notice posts.
+  - The open-server setup case now asserts that no `ntfy` config entry is written.
+- **F2.** The check now posts `deny-all check` to `/skilled-probe-<hex>` with headers `cache: no` and `firebase: no` and no credential, and requires 401 or 403. It runs only after the anonymous read was refused, so an open-read server never gets the post. The new test asserts the probe URL pattern, no Authorization header, both headers, and zero notice posts.
+- **Can the anonymous publish leave a visible message on a misconfigured server?** No message anyone could see. On a deny-all server ntfy refuses the post before it stores or forwards anything. On a server that takes anonymous publishes:
+  - `Cache: no` keeps the message out of the cache, so a later poll or subscribe shows nothing.
+  - `Firebase: no` keeps it off FCM.
+  - Live subscribers, web push and the iOS upstream poll request still fire. They fire only for a random topic nobody subscribes to, and the upstream carries only "New message" under a hash of that topic URL.
+  - What remains is a line in the server's log and one message against the host's anonymous rate limit. F9 covers the wording in the doc.
+  - This rests on ntfy's documented publish options and my reading of ntfy's publish path. I did not run it against a live server.
+- **F3.** `send` reads `/<topic>/json?poll=1` anonymously once per topic per process before the first notice to that topic, and refuses a 2xx as `ntfy-server-open`. Tested with a fake server that has a per-topic read grant. A grant added after a long-lived listener checked the topic is caught only when the listener restarts. The check is designed to run once per process, so this is not reopened.
+- **F4.** `LOOPBACK_HOSTS` is now `127.0.0.1` and `[::1]`, and a `localhost` address is refused with no request (tested).
+- **F5.** Every call passes `redirect: 'manual'`, so a 3xx is neither 2xx nor 401/403, and each call site treats it as a failure. The redirect test asserts the redirect target received no request.
+- **F6.** `channel send` checks `receiveText` before the link lookup and prints `channel-send-only` (tested, exit 4, no state change).
+- **F7.** Both rows now name ntfy.
+- **F8.** `http://` and `javascript:` links each give `ntfy-link-invalid` with no request (tested).
 
-1. `runtime/lib/channel.ts`, `CHANNEL_DESCRIPTORS` (conflict). Keep the integration branch's five rows and add exactly:
-   `ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),`
-   with a one-line comment that a notice is one post and ntfy publishes no per-topic figure. `ChannelDescriptor` now requires `tier`, `minIntervalMs` and `groupMinIntervalMs`, so `npm run typecheck` fails without them. Tier d grants `answer`, but ntfy declares no `receiveText`, so no inbound path reaches the tier check.
-2. `runtime/tests/channel.vitest.ts` (merges cleanly, then fails). The tier test's `toEqual` table (merged line 438) lists five channels. Add `ntfy: 'd'`, and reword the test title "with the existing channels at a and b". In the pacing test, add `'ntfy'` to the `['terminal', 'signal', 'whatsapp']` list that asserts zero intervals.
-3. `skilled-bot-execution/references/messaging-channels.md` (conflict on `version`). Take a version above the integration branch's `1.0.14.0`. In the merged tier table (merged line 111), row d "none yet" becomes "ntfy (send-only, so it never answers today)". Reword "Every channel shipped today is tier a or b" (merged line 114). Section numbers in the trial merge come out clean: 8 NTFY, 9 WHEN SOMETHING FAILS.
-4. After the merge, run `npm run typecheck` and the files `channel.vitest.ts`, `channel-conformance.vitest.ts`, `channel-ntfy.vitest.ts`, `delivery.vitest.ts` and `cli-channel-setup.vitest.ts` before the whole suite.
+## Merge resolution for this child's files (`a398a7aef10`)
 
-The open operator question stands: ntfy.sh keeps the open default for unreserved topics, so the probe refuses it even with an account and a reserved topic. The spec's OA-2 still offers ntfy.sh as an option, and the frozen deny-all rule rules it out. That choice is the operator's.
+- **`runtime/lib/channel.ts`:** the ntfy descriptor row is exactly the one this review asked for (`minIntervalMs: 0`, `groupMinIntervalMs: 0`, `tier: 'd'`), with a comment that carries no artifact ids. No conflict markers remain anywhere in the child's files.
+- **`runtime/tests/channel.vitest.ts`:**
+  - `ntfy: 'd'` is in the tier table, and the test title is reworded.
+  - `'ntfy'` is in the zero-interval list.
+  - The one-list drift check names `ntfy`.
+- **`messaging-channels.md`:**
+  - The version is `1.0.15.0`.
+  - Tier row d reads "ntfy (send-only, so it never answers today)".
+  - Line 110 now says every chat channel is tier a or b, and that no message from ntfy reaches the tier check.
+- **`runtime/tests/channel-link.vitest.ts`:** the existing verb test now loops over the chat channels only, and pins ntfy to `answer` = approver and `start` and `chat` = `verb-refused`.
+- **`bots.cjs`:** the listen row, the usage line, and the link and send refusals merged cleanly.
+
+**Should ntfy be answer-only (tier d) or have no verbs?** My judgment is that tier d is right:
+
+- The spec says "tier d with only the `sendText` capability".
+- Research section 9 places ntfy at (d), a shared secret in a request from the phone.
+- The next child, ntfy answers, needs `answer` at d.
+- The tier table says how well a channel proves its sender, and the reference says "There is no per-channel override in config: the tier is the policy". "No verbs" would need a sixth tier or a per-channel override, and the next child would have to reverse it.
+
+Send-only is enforced elsewhere, by capability:
+
+- `receiveText` is false.
+- `start` never calls the sink.
+- `mayStartFromChat` is called only from the Telegram, Slack, Signal and WhatsApp inbound paths (`rg -n "mayStartFromChat(" runtime/lib`).
+- Link and send are refused by capability.
+
+So the tier never decides anything for ntfy today, and the pinned test documents what tier d would grant. What would change this view: an inbound ntfy path landing before the answer design does.
 
 ## What I verified and how
 
-- **No prompt text, item id or secret on the wire.** Read `deliverRecord` (`delivery.ts:416-432`): a notify-only channel is queued `${title}: ${outcomeWord}` and `itemId: null`. The title is `Skilled bot <botId>`. Every other `enqueueChannel` caller was checked: `channel send` needs a link that ntfy can never get, `queuePromptEdit` needs `edit`, and each chat transport queues only on its own channel. So delivery is the only producer of ntfy entries. The transport reads only the first line (`ntfyNoticeTitle`) and posts `topic`, `title`, `message` and `click` as JSON. The first test asserts the exact body and that the question, options, item id and run id appear nowhere in the URL, headers or body.
-- **Token placement.** The token is used only in `authorization: Bearer` headers (`channel-ntfy.ts:279,356`). Every transport-error string goes through `redactToken`. The server URL is refused if it carries a user, query or fragment. The ntfy module never calls the listener's `log`. The tests assert the header, its absence on the anonymous read, and no token in URLs, bodies, the probe result or the send error.
-- **Open-server probe.** It reads `/<random>/json?poll=1` with no headers and refuses any 2xx, then checks `/v1/account` and refuses `*`. The probe sends no credential and publishes nothing, so it leaks nothing. False passes found: F2 (write-only default), F3 (per-topic grant) and F5 (redirect). The probe guards setup and listener start only (F1).
-- **Plain http.** `ntfyServerBase` allows `http:` only for `127.0.0.1`, `localhost` and `[::1]`. WHATWG URL normalises `127.1` and `0x7f000001` to `127.0.0.1`. See F4 for `localhost`.
-- **Unreachable server.** A pre-connect code gives `channel-offline` with `sentBeforeError: false`, and the entry stays `queued` with attempts 0 (offline test). At listener start an unreachable server fails the probe and exits 1 without draining, so the notice stays queued. A timeout or TLS failure ends `unknown`, the same conservative rule as the other channels.
-- **Send-only.** The capability row declares `sendText` only. `start` never calls the sink. `link ntfy` is refused by capability (`bots.cjs:2035-2039`, tested, exit 4, no state change). CLI parsing still rejects unknown channel names before that check.
-- **Tests run (read-only, in `.skilled/skills/system-skilled-bots/runtime`).**
-  - The nine affected files (`channel-ntfy`, `channel`, `channel-conformance`, `channel-setup`, `cli-channel-setup`, `cli-setup`, `first-run-setup`, `delivery`, `import-closure`): 9 files, 302 passed, exit 0.
-  - `channel-ntfy -t "no prompt text"`: 2 passed, exit 0. `-t token`: 3 passed, exit 0. `-t offline`: 1 passed, exit 0.
-  - `cli-channel-setup -t ntfy`: 3 passed, exit 0.
+- **First pass, unchanged by the fix:**
+  - No prompt text, item id or token on the wire: delivery queues `Skilled bot <id>: <outcome>` with `itemId: null` for a notify-only channel, and the transport sends only the first line as the title, plus the stored link.
+  - The token rides only in `authorization: Bearer`, and every transport-error string passes through `redactToken`.
+  - A pre-connect failure keeps the entry queued.
+  - `link ntfy` is refused.
+- **Tests run at `a398a7aef10`, read-only, in `.skilled/skills/system-skilled-bots/runtime`:**
+  - Ten affected files (`channel-ntfy`, `channel`, `channel-conformance`, `channel-setup`, `cli-channel-setup`, `cli-setup`, `first-run-setup`, `delivery`, `import-closure`, `channel-link`): 10 files, 329 passed, exit 0.
+  - `cli-channel` and `channel-transports`, because the `channel send` path changed: 2 files, 124 passed, exit 0.
   - `npm run typecheck`: exit 0.
   - The whole suite was not run, per the coordinator's disk rule.
-- **Tests that fail on revert.** Reverting `isNotifyOnly` fails the delivery case and the first channel-ntfy case, which pin the entry text and `itemId: null`. Removing the anonymous read fails the open-server cases in both files. I did not run any revert myself, so this rests on reading the assertions. The F1 path and the link rule (F8) have no test.
-- **Comment hygiene.** `git diff -U0 e7c3f6813d3..HEAD -- .skilled/bin .skilled/skills/system-skilled-bots/runtime` searched for spec paths, phase numbers, task, REQ and OA ids: no match, exit 1.
-- **Not run.** No live ntfy server. F1 is confirmed by reading code, not by execution: `send` has no probe call, `sendTransports` calls none, and the config step precedes the probe with no undo.
+- **Comment hygiene.** I searched `git diff -U0 a398a7aef10^2 a398a7aef10 -- .skilled/bin .skilled/skills/system-skilled-bots/runtime` for spec paths, phase numbers, and task, REQ and OA ids: no match, exit 1.
+- **Not run.**
+  - No live ntfy server, so the publish-visibility answer above is reasoned from ntfy's documented behavior.
+  - The builder reports that the drain-gate case fails with the send-time gate switched off. I did not run that revert. The test's assertions (zero notice posts and `ntfy-server-open`) would fail on the old code, because a fresh transport posts without checking.
 
-COUNTS p0=0 p1=2
+## Open operator item
+
+ntfy.sh is refused by design: its default lets anyone read and write an unreserved topic, so the check refuses it even with an account and a reserved topic. The builder recorded this against OA-2, and the choice stays the operator's.
+
+COUNTS p0=0 p1=0

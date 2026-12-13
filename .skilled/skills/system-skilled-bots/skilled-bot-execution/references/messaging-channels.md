@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -250,7 +250,7 @@ ntfy reaches the phone with no chat-platform account. It is send-only: a notice 
 | Item | Detail |
 |------|--------|
 | Credentials | An access token for a user on the ntfy server, the server address and the deep link a notice opens |
-| The server | Must be deny-all. On your own server set `auth-default-access: deny-all`. ntfy's own default lets anyone read and write any topic, so the transport reads and publishes to an unused topic without a credential and refuses a server that answers either, then checks the token. The anonymous publish asks the server to keep and forward nothing. Setup runs this check before it saves the channel, `listen ntfy` runs it at start, and every process that sends, `bots channel drain` included, runs it once before its first post, so an open server is never posted to. Each notice topic is also read once without a credential, and a topic with an anonymous read grant of its own is refused `ntfy-server-open`. An ntfy.sh account keeps the open default for any topic it has not reserved, so the check refuses it too |
+| The server | Must be deny-all. On your own server set `auth-default-access: deny-all`. ntfy's own default lets anyone read and write any topic, so the transport reads and publishes to an unused topic without a credential and refuses a server that answers either, then checks the token. The anonymous publish carries `Cache: no` and `Firebase: no`, which ask the server not to store it and not to push it through Firebase. A misconfigured server that accepts it still delivers it to any live subscriber of that random unused topic, and nobody subscribes to it. Setup runs this check before it saves the channel, `listen ntfy` runs it at start, and every process that sends, `bots channel drain` included, runs it once before its first post, so an open server is never posted to. Each notice topic is also read once without a credential, and a topic with an anonymous read grant of its own is refused `ntfy-server-open`. An ntfy.sh account keeps the open default for any topic it has not reserved, so the check refuses it too |
 | The address | https, or plain http only to `127.0.0.1` or `[::1]`, because the token travels in a header. The name localhost is refused, because the resolver could point it elsewhere. No call follows a redirect, so a notice never reaches an address you did not store |
 | What a notice carries | A title and the deep link, never the prompt, the question, its options or the run's text. The title is the first line of the queued notice, for example `Skilled bot nightly-review: needs your decision`, cut to 80 characters. The body and the tap target are the deep link, which must be https |
 | The token | Only in the `Authorization: Bearer` header of each call. Never in a URL, a body, a queue entry, an error or a log line |
