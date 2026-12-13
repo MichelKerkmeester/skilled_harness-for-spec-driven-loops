@@ -28,10 +28,18 @@
 //
 // An answered prompt is rewritten in place with editMessageText, so the chat
 // shows who answered and how and the keyboard is gone.
+//
+// A Markdown part goes out in the HTML parse mode, each chunk rendered on its
+// own so no tag spans two messages, and a chunk the provider cannot parse goes
+// out once more as plain text. A file part is uploaded with sendDocument after
+// the file passes the allowed-roots check.
+
+import { readFileSync } from 'node:fs';
 
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
+import { FILE_SIZE_MAX, renderMarkdown, sendableFile, stripMarkdown } from './channel-format.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
@@ -41,6 +49,7 @@ import { raiseListenerRejection } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 
+import type { PartForm } from './channel-format.js';
 import type { SendErrorWithWait } from './channel-queue.js';
 import type { ListenerRejection } from './needs-you.js';
 import type { SecretStoreOptions } from './secrets.js';
@@ -79,6 +88,9 @@ export const TELEGRAM_CONFLICT_RETRY_MS = 2_000;
 /** The most UTF-8 bytes one message may carry, counted in bytes because the provider counts bytes. */
 export const TELEGRAM_CHUNK_BYTES = 4096;
 
+/** The most characters a document caption may carry. */
+export const TELEGRAM_CAPTION_CHARS = 1024;
+
 /**
  * The line a chat is sent when it names no bot this host runs. It names
  * neither the address tried nor the bots this host runs, so a stranger learns
@@ -101,6 +113,12 @@ export interface FetchResponseLike {
 export type FetchLike = (
   url: string,
   init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal },
+) => Promise<FetchResponseLike>;
+
+/** The one multipart call shape a file upload makes. The body is a form, so its content type and boundary are set by the call itself. */
+export type UploadLike = (
+  url: string,
+  init: { method: 'POST'; headers: Record<string, string>; body: FormData; signal?: AbortSignal },
 ) => Promise<FetchResponseLike>;
 
 /** What a start probe found, so the listen verb prints one line and picks one exit. */
@@ -127,6 +145,10 @@ export interface TelegramTransportOptions {
   skilledTree?: string;
   secretOptions?: SecretStoreOptions;
   fetch?: FetchLike;
+  /** The multipart call a file upload makes. Defaults to the global fetch. */
+  upload?: UploadLike;
+  /** Roots beside the state root a file part may be read from. */
+  fileRoots?: readonly string[];
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
   log?: (line: string) => void;
@@ -330,6 +352,7 @@ function isGroupChat(chatId: string): boolean {
 export function createTelegramTransport(options: TelegramTransportOptions): TelegramTransport {
   const apiBase = (options.apiBase ?? TELEGRAM_API_BASE).replace(/\/+$/, '');
   const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike);
+  const uploadImpl = options.upload ?? (globalThis.fetch as unknown as UploadLike);
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const now = options.now ?? (() => new Date());
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
@@ -392,7 +415,22 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     } catch (error: unknown) {
       return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
     }
+    return settle(response);
+  };
 
+  /** One multipart provider call, read the same way as a JSON one. */
+  const uploadCall = async (method: string, token: string, form: FormData, signal: AbortSignal): Promise<CallResult> => {
+    let response: FetchResponseLike;
+    try {
+      response = await uploadImpl(`${apiBase}/bot${token}/${method}`, { method: 'POST', headers: {}, body: form, signal });
+    } catch (error: unknown) {
+      return { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
+    }
+    return settle(response);
+  };
+
+  /** Read one provider answer: the body as text, then as JSON, so a body that cannot be read is told apart from one that refuses. */
+  const settle = async (response: FetchResponseLike): Promise<CallResult> => {
     let text: string;
     try {
       text = await response.text();
@@ -989,14 +1027,18 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
 
-    // The text is sent as it was queued, never re-rendered, as plain text with no parse mode. A resumed send posts the parts the first send cut.
+    if (intent.kind === 'file') return sendFile(intent, token, cursor);
+
+    // The text is cut as it was queued. A plain part goes out with no parse mode, and a Markdown part has each chunk rendered on its own. A resumed send posts the parts the first send cut.
     const { parts: chunks, fromPart } = cursorParts(() => splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES), cursor);
     const itemId = intent.kind === 'buttons' ? intent.itemId : null;
     const labels = itemId !== null && intent.choices !== null ? buttonLabels(intent.choices) : null;
+    const markdown = intent.markdown === true;
 
     const platformMessageIds: string[] = [];
     for (let index = fromPart; index < chunks.length; index += 1) {
-      const payload: Record<string, unknown> = { chat_id: intent.conversationId, text: chunks[index] };
+      const payload: Record<string, unknown> = { chat_id: intent.conversationId, text: markdown ? renderMarkdown(chunks[index], 'telegram-html') : chunks[index] };
+      if (markdown) payload.parse_mode = 'HTML';
       // A reply to a message sent in a forum topic is posted into that topic.
       if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') payload.message_thread_id = Number(intent.chatThreadId);
       // The buttons ride the last chunk, so a press always answers the message that ends the prompt.
@@ -1007,15 +1049,66 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       }
 
       await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
-      const result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
+      let result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
+      let form: PartForm | undefined = markdown ? 'markdown' : undefined;
+      // A chunk the provider cannot parse was refused whole and nothing of it landed, so it goes out once more as plain text and the message is never lost to its markup.
+      if (markdown && result.kind === 'refused' && isStatus(result, 400)) {
+        delete payload.parse_mode;
+        payload.text = stripMarkdown(chunks[index]);
+        form = 'plain';
+        await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+        result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
+      }
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, landedUnrecorded(cursor, platformMessageIds.length)) };
 
       const messageId = String(asRecord(result.body.result)?.message_id);
       platformMessageIds.push(messageId);
-      cursor?.landed(index, messageId);
+      cursor?.landed(index, messageId, form);
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
+  };
+
+  /** A refusal of a file before any byte left the host, which the queue answers with the part's link. */
+  const fileRefused = (kind: string, message: string): ChannelSendResult => ({
+    ok: false,
+    error: { kind, message, unsupported: false, retryable: false, sentBeforeError: false },
+  });
+
+  /**
+   * Upload one file as a document, with the part's text as its caption.
+   *
+   * The file must pass the allowed-roots check and fit the provider's cap
+   * before a byte is read, and the one message the upload makes is the part's
+   * one receipt.
+   */
+  const sendFile = async (intent: ChannelOutboundIntent, token: string, cursor: SendCursor | undefined): Promise<ChannelSendResult> => {
+    const file = sendableFile(intent.filePath ?? '', [options.stateRoot, ...(options.fileRoots ?? [])]);
+    if (!file.ok) return fileRefused(file.reason, `Telegram sendDocument refused the file: ${file.detail ?? file.reason}`);
+    const cap = FILE_SIZE_MAX.telegram ?? 0;
+    if (file.value.size > cap) return fileRefused('file-too-large', `Telegram sendDocument takes at most ${cap} bytes, and ${file.value.name} has ${file.value.size}`);
+    let bytes: Uint8Array<ArrayBuffer>;
+    try {
+      bytes = new Uint8Array(readFileSync(file.value.path));
+    } catch {
+      return fileRefused('file-missing', `Telegram sendDocument could not read ${file.value.name}`);
+    }
+
+    // A file is one part, so the cut is the caption alone.
+    cursorParts(() => [intent.text], cursor);
+    const form = new FormData();
+    form.set('chat_id', intent.conversationId);
+    form.set('document', new Blob([bytes]), file.value.name);
+    const caption = [...intent.text].slice(0, TELEGRAM_CAPTION_CHARS).join('');
+    if (caption !== '') form.set('caption', caption);
+    if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') form.set('message_thread_id', intent.chatThreadId);
+
+    await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+    const result = await uploadCall('sendDocument', token, form, AbortSignal.timeout(sendTimeoutMs));
+    if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, false, 'sendDocument') };
+    const messageId = String(asRecord(result.body.result)?.message_id);
+    cursor?.landed(0, messageId);
+    return { ok: true, receipt: { platformMessageIds: [messageId], primaryPlatformMessageId: messageId } };
   };
 
   // ─── the loop ───

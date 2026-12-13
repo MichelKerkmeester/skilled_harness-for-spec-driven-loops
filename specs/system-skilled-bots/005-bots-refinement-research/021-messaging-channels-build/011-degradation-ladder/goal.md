@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T06:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built the phase and ran the targeted gates"
+    next_safe_action: "Coordinator reviews and merges into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-011"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,9 +52,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel-format.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
-- [ ] `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t ladder` exits 0.
-- [ ] `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0.
+- [x] `npx vitest run --no-coverage tests/channel-format.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t ladder` exits 0.
+- [x] `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0.
 - [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
@@ -71,11 +71,18 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Baseline | Done | baseline on `BASE` = `4507185e285` (integration head, already the worktree's HEAD): 14 targeted test files 552 passed, exit 0. `npm run typecheck` exit 0. The builder brief forbids the whole suite in a build worktree |
+| Measured behavior | Done | measured: re-run 2026-12-13 on `BASE`. `parse_mode` still absent from `channel-telegram.ts` (exit 1). Line drift in `channel.ts`: `ChannelIntentKind` 55 to 70, the capability type 114 to 201, `CAPABILITY_KEYS` 150 to 235, `INTENT_CAPABILITY` 217 to 457. `file` was still false for every transport |
+| Build | Done | `channel-format.ts`, the `rich` field and part `form` in the queue, the ladder walk and outright-refusal fallback in the drain, Telegram HTML parse mode with a plain retry, Telegram and Slack uploads, `threadModel` on every descriptor |
+| Final gates | Done | the 14 baseline files plus `channel-format.vitest.ts`, 584 passed, exit 0, no failure. Delta +32 over the 552 baseline, all new cases: 14 in `channel-format`, 7 in `channel-queue`, 8 in `channel-transports`, 1 in `channel-approval`, 2 in `channel-conformance` (its two file cells moved from refused to declared, net 0) |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | The fourth completion criterion and T010 name the whole suite. The builder brief keeps it for the coordinator's merge gate, so it waits for that merge |
+| Telegram dialect | HTML parse mode rather than MarkdownV2, the dialect the research named, with three reserved characters instead of eighteen |
+| Signal and WhatsApp transports | Named in the spec's file list but unchanged: the drain sends them the fallback text on the `numbered`, `plain` and `link` rungs, and their thread model lives in the descriptor in `channel.ts` |
+| Producers | No run, reply or CLI verb emits a Markdown or file part yet. Only the buttons ladder runs in use today |
 <!-- /ANCHOR:log -->

@@ -27,10 +27,18 @@
 //
 // An answered prompt is rewritten in place with chat.update, so the chat
 // shows who answered and how and the buttons are gone.
+//
+// A Markdown part is rendered to mrkdwn before the cut. A file part is
+// uploaded in Slack's three steps: ask for an upload address, post the bytes
+// there, then share the file in the chat. Only the last step makes anything
+// visible, so a failure before it leaves nothing that could have landed.
+
+import { readFileSync } from 'node:fs';
 
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
+import { FILE_SIZE_MAX, renderMarkdown, sendableFile } from './channel-format.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
 import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
@@ -102,6 +110,12 @@ export type FetchLike = (
   init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal },
 ) => Promise<FetchResponseLike>;
 
+/** The one call shape that posts a file's bytes to the upload address Slack hands out. */
+export type UploadLike = (
+  url: string,
+  init: { method: 'POST'; headers: Record<string, string>; body: Uint8Array<ArrayBuffer>; signal?: AbortSignal },
+) => Promise<FetchResponseLike>;
+
 /** What a start probe found, so the listen verb prints one line and picks one exit. */
 export type ProbeResult =
   | { ok: true; name: string }
@@ -136,6 +150,10 @@ export interface SlackTransportOptions {
   skilledTree?: string;
   secretOptions?: SecretStoreOptions;
   fetch?: FetchLike;
+  /** The call that posts a file's bytes to its upload address. Defaults to the global fetch. */
+  upload?: UploadLike;
+  /** Roots beside the state root a file part may be read from. */
+  fileRoots?: readonly string[];
   socket?: SocketFactory;
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
@@ -185,6 +203,8 @@ interface SlackBody {
   url?: unknown;
   ts?: unknown;
   user_id?: unknown;
+  upload_url?: unknown;
+  file_id?: unknown;
 }
 
 /**
@@ -303,6 +323,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 export function createSlackTransport(options: SlackTransportOptions): SlackTransport {
   const apiBase = (options.apiBase ?? SLACK_API_BASE).replace(/\/+$/, '');
   const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike);
+  const uploadImpl = options.upload ?? (globalThis.fetch as unknown as UploadLike);
   const socketFactory =
     options.socket ?? ((url: string) => new (globalThis as unknown as { WebSocket: new (url: string) => SocketLike }).WebSocket(url));
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
@@ -359,12 +380,19 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
    * read is told apart from a body that reads and refuses. The token is a
    * parameter of this call and is never stored.
    */
-  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal): Promise<CallResult> => {
-    const init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal } = {
-      method: 'POST',
-      headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload),
-    };
+  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal, form = false): Promise<CallResult> => {
+    // A method that takes no JSON body is sent its arguments form-encoded.
+    const init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal } = form
+      ? {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: `Bearer ${token}` },
+        body: new URLSearchParams(Object.entries(payload).map(([key, value]) => [key, String(value)])).toString(),
+      }
+      : {
+        method: 'POST',
+        headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      };
     if (signal !== undefined) init.signal = signal;
 
     let response: FetchResponseLike;
@@ -1079,13 +1107,16 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
 
+    if (intent.kind === 'file') return sendFile(intent, bot, cursor);
+
     const itemId = intent.kind === 'buttons' ? intent.itemId : null;
     const choices = intent.kind === 'buttons' ? intent.choices : null;
     const labels = itemId !== null && choices !== null ? buttonLabels(choices) : null;
 
-    /** The text is sent as it was queued, never re-rendered, so the escape runs before the cut and no chunk passes the cap. */
+    /** A plain text is escaped as it was queued and a Markdown text is rendered to mrkdwn, both before the cut, so no chunk passes the cap. */
     const cut = (): string[] => {
-      const pieces = splitSlackText(escapeSlackText(intent.text), SLACK_CHUNK_CHARS);
+      const source = intent.markdown === true ? renderMarkdown(intent.text, 'slack-mrkdwn') : escapeSlackText(intent.text);
+      const pieces = splitSlackText(source, SLACK_CHUNK_CHARS);
       // The buttons ride the last chunk, so that chunk is cut again to the section cap the provider allows.
       if (labels !== null && itemId !== null) {
         const last = pieces[pieces.length - 1];
@@ -1119,6 +1150,72 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
+  };
+
+  /** A failure before the share step, when nothing is visible in the chat yet. */
+  const notShared = (kind: string, message: string, retryable = false): ChannelSendResult => ({
+    ok: false,
+    error: { kind, message, unsupported: false, retryable, sentBeforeError: false },
+  });
+
+  /** The error of a call before the share step. Nothing is shared yet, so a dropped connection is safe to try again. */
+  const beforeShare = (result: CallResult, token: string, method: string): ChannelSendResult => {
+    if (result.kind === 'transport' && !isPreConnectCode(result.code)) {
+      return notShared('transport-error', redactToken(sendFailure(result, method), token), true);
+    }
+    const error = sendError(result, token, false, method);
+    return { ok: false, error: { ...error, sentBeforeError: false } };
+  };
+
+  /**
+   * Upload one file and share it in the chat, with the part's text as its comment.
+   *
+   * The file must pass the allowed-roots check and fit the provider's cap
+   * before a byte is read. The share step is the one that makes the file
+   * visible, so only its failure may read as one that landed, and the file's
+   * id is the part's one receipt.
+   */
+  const sendFile = async (intent: ChannelOutboundIntent, bot: string, cursor: SendCursor | undefined): Promise<ChannelSendResult> => {
+    const file = sendableFile(intent.filePath ?? '', [options.stateRoot, ...(options.fileRoots ?? [])]);
+    if (!file.ok) return notShared(file.reason, `Slack refused the file: ${file.detail ?? file.reason}`);
+    const cap = FILE_SIZE_MAX.slack ?? 0;
+    if (file.value.size > cap) return notShared('file-too-large', `Slack takes a file of at most ${cap} bytes, and ${file.value.name} has ${file.value.size}`);
+    let bytes: Uint8Array<ArrayBuffer>;
+    try {
+      bytes = new Uint8Array(readFileSync(file.value.path));
+    } catch {
+      return notShared('file-missing', `Slack could not read ${file.value.name}`);
+    }
+
+    // A file is one part, so the cut is the comment alone.
+    cursorParts(() => [intent.text], cursor);
+    await pacer.wait(intent.conversationId, false);
+
+    const ticket = await call('files.getUploadURLExternal', bot, { filename: file.value.name, length: bytes.byteLength }, AbortSignal.timeout(sendTimeoutMs), true);
+    if (ticket.kind !== 'ok') return beforeShare(ticket, bot, 'files.getUploadURLExternal');
+    const uploadUrl = ticket.body.upload_url;
+    const fileId = ticket.body.file_id;
+    if (typeof uploadUrl !== 'string' || uploadUrl === '' || typeof fileId !== 'string' || fileId === '') {
+      return notShared('unreadable-response', 'Slack files.getUploadURLExternal named no upload address');
+    }
+
+    let posted: FetchResponseLike;
+    try {
+      posted = await uploadImpl(uploadUrl, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: bytes, signal: AbortSignal.timeout(sendTimeoutMs) });
+    } catch (error: unknown) {
+      const transport: CallResult = { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
+      return beforeShare(transport, bot, 'file upload');
+    }
+    if (posted.status !== 200) return notShared('rejected', `Slack file upload rejected with HTTP ${posted.status}`);
+
+    const share: Record<string, unknown> = { files: [{ id: fileId, title: file.value.name }], channel_id: intent.conversationId };
+    const thread = typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '' ? intent.chatThreadId : intent.threadId;
+    if (typeof thread === 'string' && thread !== '') share.thread_ts = thread;
+    if (intent.text !== '') share.initial_comment = escapeSlackText(intent.text);
+    const done = await call('files.completeUploadExternal', bot, share, AbortSignal.timeout(sendTimeoutMs));
+    if (done.kind !== 'ok') return { ok: false, error: sendError(done, bot, false, 'files.completeUploadExternal') };
+    cursor?.landed(0, fileId);
+    return { ok: true, receipt: { platformMessageIds: [fileId], primaryPlatformMessageId: fileId } };
   };
 
   return {

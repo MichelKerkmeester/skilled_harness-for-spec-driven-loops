@@ -439,10 +439,12 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
           const text = notifyOnly
             ? `${message.title}: ${outcomeWord(record)}`
             : item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form)}` : `${message.title}\n${message.body}`;
+          // A prompt that asks for a press carries its text form as the fallback, so a chat whose buttons are refused still gets a prompt it can answer.
+          const fallback = !notifyOnly && item !== null && form === 'buttons' ? `${message.title}\n${message.body}\n\n${choiceBlock(item, 'text')}` : null;
           const key = noticeKey(input.runId, entry.channel);
           if (escalateAfterMs !== null && holderQueued) {
             // The send waits for escalation, which records its own outcome on this entry once it goes out.
-            waiting.push({ entry, target: { channel: entry.channel, conversation, chatThreadId: threadId, text, notifyOnly } });
+            waiting.push({ entry, target: { channel: entry.channel, conversation, chatThreadId: threadId, text, notifyOnly, ...(fallback !== null ? { fallback } : {}) } });
             entry.state = 'not-attempted';
             entry.evidence = ESCALATION_WAITING;
             persist();
@@ -458,6 +460,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             itemId: notifyOnly ? null : entry.itemId ?? null,
             runId: input.runId,
             chatThreadId: threadId,
+            rich: fallback !== null && entry.itemId !== undefined && entry.itemId !== null ? { kind: 'buttons', fallback } : null,
           });
           if (!queued.ok) {
             entry.state = 'not-attempted';

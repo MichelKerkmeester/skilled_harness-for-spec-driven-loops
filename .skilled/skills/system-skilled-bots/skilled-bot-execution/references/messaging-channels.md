@@ -13,7 +13,7 @@ trigger_phrases:
   - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.25.0
+version: 1.0.26.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -96,6 +96,33 @@ A drain that stops between two parts leaves the landed parts recorded and the ne
 An entry written before parts existed is read as one part holding the whole text, and its file is left as it is until its state next moves. Such an entry still `queued` has never had a chunk land, so its first send cuts it into parts as usual.
 
 A listener loads the runtime once when it starts, so restart every `bots channel listen` job after upgrading to this format, or it keeps reading the new entries with the old code. Before reverting to a version without parts, stop the drain and listener jobs. The older code refuses an entry in this format, so such an entry is neither sent nor pruned, a later message of its chat can overtake it and its run's thread can break. Decide each leftover file by hand: one whose parts are all `queued` can be sent again, and one with any `delivered` part must not be, because those parts already arrived.
+
+### Rich Parts and the Degradation Ladder
+
+A queue entry can carry one rich part: buttons, Markdown or a file. Every rich part carries a fallback text, and the queue refuses one without it with `queue-fallback-missing`, so the bottom rung of its ladder always has something to send. The drain sends the best rung the channel shows and records it on each part as `form`:
+
+| Rich part | Rungs, best first | What decides the rung |
+|-----------|-------------------|-----------------------|
+| Buttons | `buttons`, `numbered`, `code` | Buttons where the channel draws them for this prompt: it declares buttons, the prompt has no more choices than it draws (Discord 25) and every drawn label fits its cap (Slack 75, Discord 80). Else `numbered` where a chat can type a reply: the fallback text, which lists the choices by number or as YES and NO, and a typed number answers either. Else `code`: the fallback plus a line naming `bots answer <item>` on the host |
+| Markdown | `markdown`, `plain` | Telegram renders it in its HTML parse mode, Slack as mrkdwn and Discord as written. Every other channel gets the fallback as plain text |
+| File | `upload`, `link` | Telegram uploads it with `sendDocument` up to 50 MB and Slack with its three-step external upload up to 1 GB. Every other channel, and a file over the cap or gone, gets the fallback, which names the link or host path |
+
+A rung the platform refuses outright, with nothing landed and no retry due, goes out once more in the same pass as the fallback, so a message is never lost to its form. A send that may have landed, a rate limit and an offline send keep their rows in the Long Messages table and never fall to the fallback. On Telegram a Markdown chunk the provider cannot parse is sent again as plain text by the transport itself, and only that part's `form` reads `plain`. A part with no `form`, written before forms were recorded, reads as `plain`.
+
+A prompt a parked run sends to a buttons channel is queued with its text form as the fallback, and so is an escalation target that draws buttons. A prompt for a text channel is queued in its text form already and carries no rich part. An answered prompt that fell to its text form is rewritten from that text, so the rewrite matches what the chat holds.
+
+A file part must name a regular file inside the identity's state root, or inside a root the caller passes, after every symbolic link is resolved. The queue checks it when the part is queued and the transport checks it again before it reads a byte. A path outside is refused `queue-file-refused` at the queue and `file-path-refused` at the transport, and the transport's refusal sends the link instead.
+
+### Threads
+
+Each transport declares one thread model in its descriptor, and a delivery target names a thread only on a channel whose model keeps one:
+
+| Model | Channels | Where a run's reply goes |
+|-------|----------|--------------------------|
+| `native-thread` | Slack | Under the run's first message, or in the thread the run was started from |
+| `forum-topic` | Telegram | In the forum topic the run was started from |
+| `reply-quote` | None yet | A reply that quotes the message it answers |
+| `none` | Terminal, Signal, WhatsApp, ntfy, Discord, Teams and web push | In the chat itself |
 
 ### What the State Keeps
 
