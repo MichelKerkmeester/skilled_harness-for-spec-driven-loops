@@ -15,11 +15,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answeredPromptLine, listenHealthFile, listenLeaseFile, readChannelConfig, recordLastInbound, writeChannelConfig } from '../lib/channel.js';
 import { countNotApprover, readApprovalIndex, writeEscalation, writePromptEntry } from '../lib/channel-approval.js';
 import { pairChat, readLinks, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
-import { enqueueChannel, listQueueEntries, noticeKey, readQueueEntry, sendKey } from '../lib/channel-queue.js';
+import { enqueueChannel, listQueueEntries, noticeKey, queueEntryFile, readQueueEntry, sendKey } from '../lib/channel-queue.js';
 import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { setSecret } from '../lib/secrets.js';
 import { newRunId } from '../lib/runner.js';
-import { channelFolder, identityStatePaths, operatorsFile } from '../lib/state-root.js';
+import { channelFolder, identityStatePaths, operatorsFile, writeStateFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp } from './support.js';
 
@@ -1055,4 +1055,115 @@ describe('bots channel listen after a rejected credential', () => {
     expect(lines[0]).toMatch(/^bots: telegram rejected the credential: set a new one with bots secret set telegram; no needs-you item was written: /);
     expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
   }, 120_000);
+});
+
+describe('bots channel dead, resend and dismiss', () => {
+  /** One entry on disk in the state a test names, last moved two hours ago. */
+  function deadEntry(world: TemporaryStateRoot, key: string, state: 'unknown' | 'failed' | 'delivered', parts: Array<'delivered' | 'unknown' | 'queued'> = [state === 'delivered' ? 'delivered' : 'unknown']): void {
+    const then = new Date(Date.now() - 2 * 3_600_000);
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: '81234567', text: 'hello', now: then });
+    if (!made.ok) throw new Error(made.reason);
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, key), {
+      ...made.value.entry,
+      state,
+      nextAttemptAt: null,
+      updatedAt: then.toISOString(),
+      parts: parts.map((partState, at) => ({ text: `part ${at + 1}`, state: partState, platformMessageIds: partState === 'delivered' ? [`m${at + 1}`] : [] })),
+      error: state === 'delivered' ? null : { kind: 'transport-error', message: 'socket hang up', unsupported: false, retryable: false, sentBeforeError: true },
+    });
+  }
+
+  /** One channel verb with a typed answer for its confirmation line. */
+  async function answered(world: TemporaryStateRoot, args: string[], typed: string): Promise<VerbRun & { asked: number }> {
+    let stdout = '';
+    let stderr = '';
+    let asked = 0;
+    const run = runChannelVerb as unknown as (argv: string[], transports: Record<string, unknown>, io: Record<string, unknown>) => Promise<number>;
+    const code = await run(['channel', ...args, '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: { write: (text: string): void => { stdout += text; } },
+      stderr: { write: (text: string): void => { stderr += text; } },
+      readLine: () => { asked += 1; return typed; },
+    });
+    return { code, stdout, stderr, asked };
+  }
+
+  it('dead lists every unknown and failed entry with its key, channel, chat, age and landed parts', async () => {
+    const world = temporaryStateRoot();
+    deadEntry(world, 'send-dead-a', 'unknown', ['delivered', 'unknown', 'queued']);
+    deadEntry(world, 'send-dead-b', 'delivered');
+
+    const json = await verb(world, ['dead', '--json']);
+    expect(json.code).toBe(0);
+    const document = JSON.parse(json.stdout) as { version: number; deadLetters: Array<Record<string, unknown>> };
+    expect(document.version).toBe(1);
+    expect(document.deadLetters).toHaveLength(1);
+    expect(document.deadLetters[0]).toMatchObject({ key: 'send-dead-a', channel: 'telegram', conversationId: '81234567', state: 'unknown', partCount: 3, landedParts: [1] });
+    expect(document.deadLetters[0]?.ageSeconds).toBeGreaterThanOrEqual(7200);
+
+    const text = await verb(world, ['dead']);
+    expect(text.code).toBe(0);
+    expect(text.stdout).toMatch(/^send-dead-a telegram 81234567 unknown age 2h0m landed 1\/3 \(socket hang up\)\n$/);
+  });
+
+  it('dead says there are none and exits 0 on an empty queue, and channel list names a channel only once it has one', async () => {
+    const world = temporaryStateRoot();
+    const empty = await verb(world, ['dead']);
+    expect(empty).toMatchObject({ code: 0, stdout: '' });
+    expect(empty.stderr).toContain('bots: no dead letters');
+
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { telegram: { secret: 'telegram', enabled: true } } });
+    deadEntry(world, 'send-dead-c', 'failed', ['queued']);
+    const listed = await verb(world, ['list']);
+    expect(listed.stdout.split('\n')).toContain('dead telegram 1');
+    const json = await verb(world, ['list', '--json']);
+    expect((JSON.parse(json.stdout) as { dead?: unknown }).dead).toEqual([{ channel: 'telegram', count: 1 }]);
+  });
+
+  it('resend shows the landed parts, asks a typed yes, and queues a new key that never reuses the old one', async () => {
+    const world = temporaryStateRoot();
+    deadEntry(world, 'send-dead-d', 'unknown', ['delivered', 'unknown']);
+
+    const declined = await answered(world, ['resend', 'send-dead-d'], 'no');
+    expect(declined.code).toBe(4);
+    expect(declined.stderr).toContain('bots: nothing resent');
+    expect(listQueueEntries(world.stateRoot, world.identity)).toHaveLength(1);
+
+    const resent = await answered(world, ['resend', 'send-dead-d'], 'yes');
+    expect(resent.code).toBe(0);
+    expect(resent.asked).toBe(1);
+    expect(resent.stdout).toContain('bots: parts 1 of 2 landed\n');
+    expect(resent.stdout).toContain('bots: part 2 may have landed too\n');
+    const keys = listQueueEntries(world.stateRoot, world.identity).map((entry) => entry.idempotencyKey);
+    expect(keys).toHaveLength(2);
+    const fresh = keys.find((key) => key !== 'send-dead-d') as string;
+    expect(fresh).toMatch(/^resend-[0-9a-f]{32}$/);
+    expect(resent.stdout).toContain(`bots: channel telegram: send-dead-d resent as ${fresh}; it goes out on the next drain\n`);
+    const old = readQueueEntry(world.stateRoot, world.identity, 'send-dead-d');
+    expect(old.ok && old.value.resentAs).toBe(fresh);
+    expect((await verb(world, ['dead', '--json'])).stdout).toBe('{"version":1,"deadLetters":[]}\n');
+  });
+
+  it('dismiss closes a dead letter so it leaves the list, and refuses one that is not a dead letter', async () => {
+    const world = temporaryStateRoot();
+    deadEntry(world, 'send-dead-e', 'failed', ['queued']);
+
+    const dismissed = await verb(world, ['dismiss', 'send-dead-e']);
+    expect(dismissed).toMatchObject({ code: 0, stdout: 'bots: channel telegram: send-dead-e dismissed\n' });
+    expect(JSON.parse((await verb(world, ['dead', '--json'])).stdout)).toEqual({ version: 1, deadLetters: [] });
+
+    const again = await verb(world, ['dismiss', 'send-dead-e']);
+    expect(again.code).toBe(4);
+    expect(again.stderr).toBe('bots: queue-not-dead-letter: send-dead-e is dismissed\n');
+    const resend = await answered(world, ['resend', 'send-dead-e'], 'yes');
+    expect(resend.code).toBe(4);
+    expect(resend.asked).toBe(0);
+  });
+
+  it('dismiss and resend refuse an argument that is not a queue key before they read anything', async () => {
+    const world = temporaryStateRoot();
+    const refused = await verb(world, ['dismiss', '../escape']);
+    expect(refused.code).toBe(2);
+    expect(refused.stderr).toContain('bots: channel dismiss takes a queue key: ../escape');
+  });
 });

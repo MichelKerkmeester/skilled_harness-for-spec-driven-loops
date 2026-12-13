@@ -7,9 +7,12 @@
 // exclusively under its idempotency key, so a second enqueue of one key
 // enqueues nothing and the first entry stands. A state only moves forward:
 // queued, then sending, then delivered or failed, and a send whose result is
-// uncertain is unknown and never retried. A platform's later failure report is
-// the one move out of delivered or sending, and the sent records map a platform
-// message id back to its key. A long message is a list of parts, each recorded
+// uncertain is unknown and never retried. A platform's later failure report
+// moves an entry out of delivered, sending or unknown, and the sent records map
+// a platform message id back to its key. A provider that can look a send up by
+// its key settles an unknown entry, and an entry that may not have arrived
+// stays a dead letter until the operator dismisses it or resends it under a
+// new key. A long message is a list of parts, each recorded
 // as it lands, so a send that stops part way resumes at the first part that did
 // not land and posts no part twice. This module is the only writer of the queue
 // folder.
@@ -112,6 +115,12 @@ export interface QueueEntry {
   updatedAt: string;
   /** Why the last attempt failed, null while no attempt has failed. */
   error: ChannelSendError | null;
+  /** When the operator closed this entry, with a dismiss or a resend. Absent while the entry is open. */
+  dismissedAt?: string;
+  /** The key of the entry a resend made from this one. Absent unless it was resent. */
+  resentAs?: string;
+  /** The zero-based part a platform reported failed after it was posted. Absent unless one was reported. */
+  failedPart?: number;
 }
 
 /** The form a prompt goes out in, chosen per prompt. */
@@ -357,6 +366,12 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
   const error = file.error === undefined ? null : file.error;
   if (error !== null && !isSendError(error)) return invalidEntry(key);
 
+  // The operator's marks are written only once set, so an entry without them keeps the shape it always had.
+  const { dismissedAt, resentAs, failedPart } = file;
+  if (dismissedAt !== undefined && typeof dismissedAt !== 'string') return invalidEntry(key);
+  if (resentAs !== undefined && typeof resentAs !== 'string') return invalidEntry(key);
+  if (failedPart !== undefined && (typeof failedPart !== 'number' || !Number.isSafeInteger(failedPart) || failedPart < 0)) return invalidEntry(key);
+
   // The ids an entry holds are derived from its parts, so a stored list in the current schema is never trusted over them.
   const parts = older ? [partOfOlderEntry(body, state as QueueState, platformMessageIds)] : readParts(file.parts);
   if (parts === null) return invalidEntry(key);
@@ -384,6 +399,9 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
       enqueuedAt,
       updatedAt,
       error,
+      ...(dismissedAt !== undefined ? { dismissedAt } : {}),
+      ...(resentAs !== undefined ? { resentAs } : {}),
+      ...(failedPart !== undefined ? { failedPart } : {}),
     },
   };
 }
@@ -567,9 +585,11 @@ export interface DrainReport {
 export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable', CHANNEL_OFFLINE];
 
 /**
- * The states one state may move to. A terminal state has no row, so it never moves again. The one
- * move outside this table is the approval index ending a queued escalated prompt as failed when its
- * item was answered before it went out, which never races a send because the holder write refuses it.
+ * The states one state may move to. A terminal state has no row, so no send moves it again. Three
+ * moves sit outside this table, each on an answer no send gives: the approval index ending a queued
+ * escalated prompt as failed when its item was answered before it went out, which never races a send
+ * because the holder write refuses it; a platform's later failure report; and a provider's definite
+ * answer about an unknown send. None of them ever posts anything.
  */
 const FORWARD_STATES: Readonly<Record<QueueState, readonly QueueState[]>> = {
   queued: ['sending'],
@@ -1277,13 +1297,15 @@ export function writeSentRecord(input: {
 }
 
 /**
- * Move a delivered or sending entry to failed on the platform's own later report.
+ * Move a delivered, sending or unknown entry to failed on the platform's own later report.
  *
  * A platform may accept a send and report it failed afterwards, so this is the
  * one move out of delivered. A sending entry moves too, because a platform can
- * report one chunk failed while a later chunk is still posting. A second report
- * for the same id moves nothing, because the entry is no longer delivered or
- * sending.
+ * report one chunk failed while a later chunk is still posting, and so does an
+ * unknown one, because a report on a part that landed settles that the message
+ * did not arrive whole. The part the id belongs to is recorded, so the operator
+ * sees which one the platform refused. A second report for the same id moves
+ * nothing, because the entry is already failed.
  *
  * @returns The key the message id named, whether the entry moved, the item the
  *   entry answered and the conversation the entry was sent to.
@@ -1316,16 +1338,21 @@ export function failDeliveredEntry(input: {
   const read = readQueueEntry(input.stateRoot, input.identity, key);
   if (!read.ok) return read;
   const entry = read.value;
-  if (entry.channel !== input.channel || (entry.state !== 'delivered' && entry.state !== 'sending')) {
+  if (entry.channel !== input.channel || (entry.state !== 'delivered' && entry.state !== 'sending' && entry.state !== 'unknown')) {
     return { ok: true, value: { key, moved: false, itemId: entry.itemId, conversationId: entry.conversationId } };
   }
 
-  // This is the one move out of delivered or sending, because only the platform's own later report can say a message never arrived.
+  // The transport writes the sent record before it reports the part landed, so the id may name a part the entry has not recorded yet.
+  const part = entry.parts.findIndex((candidate) => candidate.platformMessageIds.includes(input.platformMessageId));
+  if (part !== -1) entry.failedPart = part;
+  const where = part !== -1 && entry.parts.length > 1 ? `part ${part + 1} of ${entry.parts.length}: ` : '';
+
+  // Only the platform's own later report can say a message never arrived, so this moves an entry out of a state no send leaves.
   entry.state = 'failed';
   entry.nextAttemptAt = null;
   entry.error = {
     kind: 'platform-failed',
-    message: input.detail,
+    message: `${where}${input.detail}`,
     unsupported: false,
     retryable: false,
     sentBeforeError: false,
@@ -1370,8 +1397,9 @@ function promptStillOpen(stateRoot: string, identity: string, entry: QueueEntry,
 /**
  * Delete one channel's queue entries that reached a final state more than the
  * retention ago. An entry still queued or sending is never touched, whatever
- * its age, an entry whose prompt is still open is kept until it closes, and an
- * entry another channel owns waits for that channel's sweep.
+ * its age, an entry whose prompt is still open is kept until it closes, a dead
+ * letter is kept until the operator dismisses or resends it, and an entry
+ * another channel owns waits for that channel's sweep.
  *
  * @returns How many entries were deleted.
  */
@@ -1380,6 +1408,8 @@ export function pruneTerminalEntries(stateRoot: string, identity: string, channe
   let deleted = 0;
   for (const entry of listQueueEntries(stateRoot, identity)) {
     if (entry.channel !== channel || !FINAL_STATES.includes(entry.state)) continue;
+    // A send that may not have landed stays until the operator closes it, so no sweep hides it from the dead-letter view.
+    if (isDeadLetter(entry)) continue;
     const moved = Date.parse(entry.updatedAt);
     if (!Number.isFinite(moved) || moved >= cutoff) continue;
     if (promptStillOpen(stateRoot, identity, entry, now)) continue;
@@ -1441,6 +1471,347 @@ export function createRetentionSweeper(intervalMs: number = RETENTION_SWEEP_INTE
         if (pruned.ok) report.conversationsDeleted = pruned.value.removed;
       }
       return report;
+    },
+  };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 8. DEAD LETTERS AND RECONCILE
+// ───────────────────────────────────────────────────────────────────
+
+/** The error kind a queued prompt ends with when its item was answered before it went out. Such an entry was cancelled on purpose, so it is no dead letter. */
+export const ITEM_ANSWERED_KIND = 'item-answered';
+
+/** The error kind of an entry the provider said it holds no trace of. */
+export const RECONCILE_NOT_SENT_KIND = 'reconcile-not-sent';
+
+/** The error kind of an entry whose uncertain part the provider holds, while the parts after it were never posted. */
+export const RECONCILE_INCOMPLETE_KIND = 'reconcile-incomplete';
+
+/**
+ * Whether one entry is a send that may not have arrived and waits for the
+ * operator: unknown or failed, not yet dismissed or resent, and not a prompt
+ * the approval index cancelled because its item was answered first.
+ */
+export function isDeadLetter(entry: QueueEntry): boolean {
+  if (entry.state !== 'unknown' && entry.state !== 'failed') return false;
+  if (entry.dismissedAt !== undefined) return false;
+  return entry.error?.kind !== ITEM_ANSWERED_KIND;
+}
+
+/** One dead letter as the operator's view shows it. */
+export interface DeadLetter {
+  key: string;
+  channel: ChannelName;
+  conversationId: string;
+  chatThreadId: string | null;
+  state: QueueState;
+  enqueuedAt: string;
+  updatedAt: string;
+  /** Time since the entry last moved, in whole seconds. */
+  ageSeconds: number;
+  partCount: number;
+  /** The one-based parts on record as landed. A part the platform reported failed is not among them. */
+  landedParts: number[];
+  runId: string | null;
+  itemId: string | null;
+  error: ChannelSendError | null;
+}
+
+/** The one-based parts of an entry on record as landed, leaving out a part the platform reported failed. */
+function landedPartsOf(entry: QueueEntry): number[] {
+  const landed: number[] = [];
+  entry.parts.forEach((part, at) => {
+    if (part.state === 'delivered' && entry.failedPart !== at) landed.push(at + 1);
+  });
+  return landed;
+}
+
+/** Every dead letter of one identity, oldest first, so the operator sees each send that may not have arrived in one list. */
+export function listDeadLetters(stateRoot: string, identity: string, now: Date = new Date()): DeadLetter[] {
+  return listQueueEntries(stateRoot, identity).filter(isDeadLetter).map((entry) => {
+    const moved = Date.parse(entry.updatedAt);
+    return {
+      key: entry.idempotencyKey,
+      channel: entry.channel,
+      conversationId: entry.conversationId,
+      chatThreadId: entry.chatThreadId ?? null,
+      state: entry.state,
+      enqueuedAt: entry.enqueuedAt,
+      updatedAt: entry.updatedAt,
+      ageSeconds: Number.isFinite(moved) ? Math.max(0, Math.floor((now.getTime() - moved) / 1000)) : 0,
+      partCount: entry.parts.length,
+      landedParts: landedPartsOf(entry),
+      runId: entry.runId,
+      itemId: entry.itemId,
+      error: entry.error,
+    };
+  });
+}
+
+/** What an operator action on one dead letter asks for. */
+export interface DeadLetterInput {
+  stateRoot: string;
+  identity: string;
+  key: string;
+  now?: Date;
+  /** The wall clock the claim is stamped and aged by. Defaults to the system clock. */
+  wallClock?: () => Date;
+}
+
+/**
+ * Hold one dead letter under its drain claim while `act` runs, so a reconcile
+ * on a listener's tick and the operator never write it at once.
+ */
+function withDeadLetter<T>(input: DeadLetterInput, act: (entry: QueueEntry) => ChannelResult<T>): ChannelResult<T> {
+  const clock = input.wallClock ?? (() => new Date());
+  const first = readQueueEntry(input.stateRoot, input.identity, input.key);
+  if (!first.ok) return first;
+  if (!takeClaim(input.stateRoot, input.identity, input.key, clock)) {
+    return { ok: false, reason: 'queue-entry-busy', detail: input.key };
+  }
+  try {
+    // The entry is read again under the claim, so a move made between the first read and the claim is seen.
+    const read = readQueueEntry(input.stateRoot, input.identity, input.key);
+    if (!read.ok) return read;
+    if (!isDeadLetter(read.value)) {
+      const why = read.value.dismissedAt !== undefined ? 'dismissed' : read.value.state;
+      return { ok: false, reason: 'queue-not-dead-letter', detail: `${input.key} is ${why}` };
+    }
+    return act(read.value);
+  } finally {
+    releaseClaim(input.stateRoot, input.identity, input.key);
+  }
+}
+
+/** Close one dead letter, so it leaves the view. The entry stays on disk until the retention sweep, counted from now. */
+export function dismissDeadLetter(input: DeadLetterInput): ChannelResult<QueueEntry> {
+  return withDeadLetter(input, (entry) => {
+    const stamp = (input.now ?? new Date()).toISOString();
+    entry.dismissedAt = stamp;
+    entry.updatedAt = stamp;
+    writeStateFile(queueEntryFile(input.stateRoot, input.identity, entry.idempotencyKey), entry);
+    return { ok: true, value: entry };
+  });
+}
+
+/**
+ * The key of the entry a resend of one entry makes. It is derived from the old
+ * key, so it is never the old key, and a resend cut short and run again finds
+ * the entry the first run made instead of queuing the message twice.
+ */
+export function resendKey(key: string): string {
+  return `resend-${createHash('sha256').update(key).digest('hex').slice(0, 32)}`;
+}
+
+/**
+ * Queue one dead letter again under a new key, and close the old one.
+ *
+ * This is only ever an operator's action: a part that may have landed is
+ * never posted again on its own. The new entry carries the whole message, so a
+ * part that landed arrives twice; the caller shows the landed parts before it
+ * asks. A prompt whose item is no longer open is refused, because its answer
+ * could resolve nothing.
+ *
+ * @returns The new entry and the old one, now closed.
+ */
+export function resendDeadLetter(input: DeadLetterInput): ChannelResult<{ entry: QueueEntry; previous: QueueEntry }> {
+  return withDeadLetter(input, (old) => {
+    const now = input.now ?? new Date();
+    if (old.itemId !== null) {
+      const item = readNeedsYouItem(input.stateRoot, input.identity, old.itemId);
+      if (!item.ok || needsYouState(item.value, now) !== 'open') {
+        return { ok: false, reason: 'queue-item-closed', detail: `${input.key} asks item ${old.itemId}, which is no longer open` };
+      }
+    }
+    const made = enqueueChannel({
+      stateRoot: input.stateRoot,
+      identity: input.identity,
+      key: resendKey(old.idempotencyKey),
+      channel: old.channel,
+      conversationId: old.conversationId,
+      text: old.text,
+      itemId: old.itemId,
+      runId: old.runId,
+      threadRunId: old.threadRunId,
+      chatThreadId: old.chatThreadId ?? null,
+      editMessageId: old.editMessageId,
+      editSuffix: old.editSuffix,
+      editForm: old.editForm,
+      now,
+    });
+    if (!made.ok) return made;
+    const stamp = now.toISOString();
+    old.dismissedAt = stamp;
+    old.resentAs = made.value.entry.idempotencyKey;
+    old.updatedAt = stamp;
+    writeStateFile(queueEntryFile(input.stateRoot, input.identity, old.idempotencyKey), old);
+    return { ok: true, value: { entry: made.value.entry, previous: old } };
+  });
+}
+
+/** How long an unknown entry stands still before its provider is asked, so a slow post has landed by then if it ever will. */
+export const RECONCILE_SETTLE_MS = 2 * 60_000;
+
+/** How long after its last move an unknown entry is still asked about. Past this it waits for the operator alone. */
+export const RECONCILE_WINDOW_MS = 24 * 3_600_000;
+
+/** The least time between two reconcile passes of one listener, so a 60 s tick asks a provider at most every few minutes. */
+export const RECONCILE_INTERVAL_MS = 5 * 60_000;
+
+/** How far before an entry was queued a lookup still searches, so a clock that runs a little apart from the provider's misses no post. */
+const RECONCILE_MARGIN_MS = 60_000;
+
+/** What one reconcile pass asks for. */
+export interface ReconcileInput {
+  stateRoot: string;
+  identity: string;
+  /** The channel whose unknown entries this pass asks about, the listener's own. */
+  channel: ChannelName;
+  transport: Pick<ChannelAdapter, 'reconcile'>;
+  hooks?: Pick<DrainHooks, 'afterFailed'>;
+  now?: Date;
+  wallClock?: () => Date;
+}
+
+/** One entry's outcome in a reconcile pass. */
+export interface ReconcileLine {
+  key: string;
+  state: QueueState;
+  note: string;
+}
+
+/**
+ * Move one unknown entry to the state a definite answer gives it. This is the
+ * one move out of unknown besides a platform's failure report: the provider
+ * itself said whether the uncertain part landed.
+ */
+function settleUnknown(entry: QueueEntry, part: number, answer: { kind: 'sent'; platformMessageId: string } | { kind: 'not-sent' }): string {
+  const count = entry.parts.length;
+  const open = entry.parts[part];
+  entry.nextAttemptAt = null;
+  if (answer.kind === 'not-sent') {
+    open.state = 'queued';
+    entry.state = 'failed';
+    entry.error = {
+      kind: RECONCILE_NOT_SENT_KIND,
+      message: `the provider holds no part ${part + 1} of ${count}, so it never arrived; resend it with bots channel resend ${entry.idempotencyKey}`,
+      unsupported: false,
+      retryable: false,
+      sentBeforeError: false,
+    };
+    return entry.error.message;
+  }
+  open.state = 'delivered';
+  open.platformMessageIds = [answer.platformMessageId];
+  if (entry.parts.every((candidate) => candidate.state === 'delivered')) {
+    entry.state = 'delivered';
+    entry.error = null;
+    return `the provider holds part ${part + 1} of ${count}, so the message arrived`;
+  }
+  // The parts after the uncertain one were never posted, so the message did not arrive whole and the operator decides on the rest.
+  entry.state = 'failed';
+  entry.error = {
+    kind: RECONCILE_INCOMPLETE_KIND,
+    message: `the provider holds part ${part + 1} of ${count}, but parts ${part + 2} to ${count} were never sent`,
+    unsupported: false,
+    retryable: false,
+    sentBeforeError: false,
+  };
+  return entry.error.message;
+}
+
+/**
+ * Ask a transport's provider about each unknown entry of its channel, and move
+ * each one the provider answers definitely.
+ *
+ * An entry is asked about only once it stood still for the settle time and
+ * while it is inside the window, and never once the operator closed it. Its
+ * uncertain part is the one asked about. An answer of `sent` records the part
+ * as landed, and the entry is delivered when no part is left; an answer of
+ * `not-sent` fails the entry. An unresolved answer, a lookup that throws and a
+ * transport with no lookup leave the entry as it was. Nothing is ever posted
+ * here: a resend stays the operator's action.
+ */
+export async function reconcileUnknown(input: ReconcileInput): Promise<ReconcileLine[]> {
+  const lookup = input.transport.reconcile;
+  if (lookup === undefined) return [];
+  const now = input.now ?? new Date();
+  const clock = input.wallClock ?? (() => new Date());
+  const lines: ReconcileLine[] = [];
+  let recorded = false;
+
+  const listed = listQueueEntries(input.stateRoot, input.identity);
+  for (const listedEntry of listed) {
+    if (listedEntry.channel !== input.channel || listedEntry.state !== 'unknown' || listedEntry.dismissedAt !== undefined) continue;
+    // An edit rewrites a message already on record, so it posts nothing a lookup could find.
+    if (listedEntry.editMessageId !== null) continue;
+    const moved = Date.parse(listedEntry.updatedAt);
+    if (!Number.isFinite(moved) || now.getTime() - moved < RECONCILE_SETTLE_MS || now.getTime() - moved > RECONCILE_WINDOW_MS) continue;
+    const key = listedEntry.idempotencyKey;
+    if (!takeClaim(input.stateRoot, input.identity, key, clock)) continue;
+    try {
+      const read = readQueueEntry(input.stateRoot, input.identity, key);
+      if (!read.ok || read.value.state !== 'unknown' || read.value.dismissedAt !== undefined) continue;
+      const entry = read.value;
+      const part = entry.parts.findIndex((candidate) => candidate.state === 'unknown');
+      if (part === -1) continue;
+      const queuedAt = Date.parse(entry.enqueuedAt);
+      let answer: Awaited<ReturnType<NonNullable<ChannelAdapter['reconcile']>>>;
+      try {
+        answer = await lookup({
+          idempotencyKey: key,
+          part,
+          conversationId: entry.conversationId,
+          threadId: entry.chatThreadId ?? threadOf(entry, listed),
+          notBefore: new Date((Number.isFinite(queuedAt) ? queuedAt : moved) - RECONCILE_MARGIN_MS),
+        });
+      } catch (error: unknown) {
+        answer = { kind: 'unresolved', detail: error instanceof Error ? error.message : String(error) };
+      }
+      if (answer.kind === 'unresolved') {
+        lines.push({ key, state: 'unknown', note: `unresolved: ${answer.detail}` });
+        continue;
+      }
+      const note = settleUnknown(entry, part, answer);
+      entry.updatedAt = now.toISOString();
+      entry.platformMessageIds = partIds(entry.parts);
+      writeStateFile(queueEntryFile(input.stateRoot, input.identity, key), entry);
+      if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
+      if (entry.state === 'failed' && entry.itemId !== null) {
+        try {
+          input.hooks?.afterFailed?.(entry);
+        } catch {
+          // The entry is already failed, so a hook that throws must not stop the pass.
+        }
+      }
+      lines.push({ key, state: entry.state, note });
+    } finally {
+      releaseClaim(input.stateRoot, input.identity, key);
+    }
+  }
+
+  if (recorded) writeGenerationStamp(input.stateRoot, input.identity, now);
+  return lines;
+}
+
+/**
+ * The reconcile a running listener applies on its tick, at most once per
+ * interval, so an unknown entry is asked about every few minutes and not on
+ * every tick.
+ *
+ * @returns The pass the tick calls, which answers null while the interval has not passed.
+ */
+export function createReconciler(intervalMs: number = RECONCILE_INTERVAL_MS): {
+  run(input: ReconcileInput): Promise<ReconcileLine[] | null>;
+} {
+  let lastAt: number | null = null;
+  return {
+    async run(input) {
+      const now = input.now ?? new Date();
+      if (lastAt !== null && now.getTime() - lastAt < intervalMs) return null;
+      lastAt = now.getTime();
+      return reconcileUnknown(input);
     },
   };
 }

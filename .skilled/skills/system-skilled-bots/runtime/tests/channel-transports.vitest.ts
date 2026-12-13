@@ -25,7 +25,7 @@ import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, queueEntryFile, readQueueEntry, replyKey } from '../lib/channel-queue.js';
 import { BOT_UNKNOWN_REPLY as SIGNAL_BOT_UNKNOWN_REPLY, createSignalTransport, SIGNAL_RECONNECT_MS } from '../lib/channel-signal.js';
-import { BOT_UNKNOWN_REPLY as SLACK_BOT_UNKNOWN_REPLY, createSlackTransport, escapeSlackText, SLACK_CHUNK_CHARS, splitSlackText } from '../lib/channel-slack.js';
+import { BOT_UNKNOWN_REPLY as SLACK_BOT_UNKNOWN_REPLY, createSlackTransport, escapeSlackText, SLACK_CHUNK_CHARS, SLACK_RECONCILE_PAGES, splitSlackText } from '../lib/channel-slack.js';
 import { BOT_UNKNOWN_REPLY as TELEGRAM_BOT_UNKNOWN_REPLY, createTelegramTransport, splitUtf8Bytes, TELEGRAM_CHUNK_BYTES, TELEGRAM_CONFLICT_RETRY_MS } from '../lib/channel-telegram.js';
 import { BOT_UNKNOWN_REPLY as TERMINAL_BOT_UNKNOWN_REPLY, createTerminalTransport } from '../lib/channel-terminal.js';
 import { BOT_UNKNOWN_REPLY as WHATSAPP_BOT_UNKNOWN_REPLY, createWhatsAppTransport } from '../lib/channel-whatsapp.js';
@@ -1713,6 +1713,7 @@ describe('transport shared', () => {
     expect(slackOne.calls[0]?.payload).toEqual({
       channel: 'D07ADA0001',
       text: E,
+      metadata: { event_type: 'skilled_bots_send', event_payload: { key: 's1', part: 0 } },
       blocks: [
         { type: 'section', text: { type: 'mrkdwn', text: E } },
         {
@@ -1755,6 +1756,11 @@ describe('transport shared', () => {
     expect([...String(slackFirst?.payload.text)]).toHaveLength(3900);
     expect(slackSecond?.payload.blocks).toBeDefined();
     expect(`${String(slackFirst?.payload.text)}${String(slackSecond?.payload.text)}`).toBe(escaped(LONG_M02));
+    // Each part names its key and its own index, the client id a later lookup finds it by.
+    expect([slackFirst?.payload.metadata, slackSecond?.payload.metadata]).toEqual([
+      { event_type: 'skilled_bots_send', event_payload: { key: 's3', part: 0 } },
+      { event_type: 'skilled_bots_send', event_payload: { key: 's3', part: 1 } },
+    ]);
 
     // ─── terminal ───
 
@@ -4984,5 +4990,128 @@ describe('a network transport sends from part k and reports each part', () => {
     const offline = errorOf(await signalTransport(world, `http://127.0.0.1:${await closedPort()}`, []).send(hello(SIGNAL_SENDER, 'from-part-signal-2'), refused));
     expect(offline.kind).toBe('channel-daemon-unreachable');
     expect(offline.sentBeforeError).toBe(false);
+  });
+});
+
+describe('slack reconcile looks a part up by the metadata it was posted with', () => {
+  /** A fetch that answers the history reads page by page and records each form it was posted. */
+  function historyFetch(pages: Array<Record<string, unknown> | { status: number; body: Record<string, unknown> }>): { fetch: FetchLike; forms: Array<{ method: string; form: Record<string, string>; contentType: string }> } {
+    const forms: Array<{ method: string; form: Record<string, string>; contentType: string }> = [];
+    const script = [...pages];
+    const fetchImpl: FetchLike = async (url, init) => {
+      const method = url.slice(url.lastIndexOf('/') + 1);
+      forms.push({ method, form: Object.fromEntries(new URLSearchParams(init.body)), contentType: init.headers['content-type'] ?? '' });
+      const next = script.length > 1 ? script.shift() : script[0];
+      const reply = next !== undefined && 'status' in next && typeof next.status === 'number' ? next as { status: number; body: Record<string, unknown> } : { status: 200, body: next ?? {} };
+      return { status: reply.status, headers: { get: () => null }, text: async () => JSON.stringify(reply.body) };
+    };
+    return { fetch: fetchImpl, forms };
+  }
+
+  /** One history message as the provider returns it with all metadata. */
+  const posted = (ts: string, key: string, part: number): Record<string, unknown> => ({
+    type: 'message',
+    ts,
+    text: 'hello',
+    metadata: { event_type: 'skilled_bots_send', event_payload: { key, part } },
+  });
+
+  const query = { idempotencyKey: 'send-abc', part: 1, conversationId: 'C0SLACK', threadId: null, notBefore: new Date('2026-12-12T11:00:00Z') };
+
+  it('slack reconcile answers sent with the ts of the message that carries the key and the part', async () => {
+    const world = tokenWorld();
+    const wire = historyFetch([{ ok: true, messages: [posted('1.1', 'send-abc', 0), posted('1.2', 'send-abc', 1), posted('1.3', 'send-other', 1)], has_more: false }]);
+
+    const answer = await slackTransport(world, world.identity, wire, fakeSockets().factory).reconcile?.(query);
+
+    expect(answer).toEqual({ kind: 'sent', platformMessageId: '1.2' });
+    expect(wire.forms).toEqual([{
+      method: 'conversations.history',
+      form: { channel: 'C0SLACK', oldest: '1797073200.000000', inclusive: 'true', limit: '200', include_all_metadata: 'true' },
+      contentType: 'application/x-www-form-urlencoded',
+    }]);
+  });
+
+  it('slack reconcile answers not sent only after it read every page, and reads a thread through its replies', async () => {
+    const world = tokenWorld();
+    const wire = historyFetch([
+      { ok: true, messages: [posted('1.1', 'send-abc', 0)], has_more: true, response_metadata: { next_cursor: 'page2' } },
+      { ok: true, messages: [], has_more: false },
+    ]);
+
+    const answer = await slackTransport(world, world.identity, wire, fakeSockets().factory).reconcile?.({ ...query, threadId: '1765000000.000100' });
+
+    expect(answer).toEqual({ kind: 'not-sent' });
+    expect(wire.forms.map((call) => [call.method, call.form.ts, call.form.cursor])).toEqual([
+      ['conversations.replies', '1765000000.000100', undefined],
+      ['conversations.replies', '1765000000.000100', 'page2'],
+    ]);
+  });
+
+  it('slack reconcile runs on the listener tick and settles an unknown entry without posting anything', async () => {
+    const world = temporaryStateRoot();
+    storeSlackTokens(world.stateRoot, world.identity);
+    const stopped = new Date(Date.now() - 10 * 60_000);
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-tick', channel: 'slack', conversationId: SLACK_CHAT, text: 'hello', now: stopped });
+    if (!made.ok) throw new Error(made.reason);
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, 'send-tick'), {
+      ...made.value.entry,
+      state: 'unknown',
+      nextAttemptAt: null,
+      updatedAt: stopped.toISOString(),
+      parts: [{ text: 'hello', state: 'unknown', platformMessageIds: [] }],
+    });
+
+    const json = recordedFetch({
+      'auth.test': { body: fixture('slack-auth-test.json') },
+      'apps.connections.open': { body: fixture('slack-connections-open.json') },
+    });
+    const methods: string[] = [];
+    const fetchImpl: FetchLike = async (url, init) => {
+      const method = url.slice(url.lastIndexOf('/') + 1);
+      methods.push(method);
+      if (method !== 'conversations.history') return json.fetch(url, init);
+      const body = { ok: true, has_more: false, messages: [posted('1765540800.000300', 'send-tick', 0)] };
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+    };
+    const controller = new AbortController();
+    const out = collect();
+    const run = runChannelVerb(['channel', 'listen', 'slack', '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: out,
+      stderr: collect(),
+      fetch: fetchImpl,
+      socket: fakeSockets().factory,
+      sleep: async () => {},
+      tickMs: 20,
+      signal: controller.signal,
+    });
+    try {
+      await waitFor(() => {
+        const read = readQueueEntry(world.stateRoot, world.identity, 'send-tick');
+        return read.ok && read.value.state === 'delivered';
+      });
+    } finally {
+      controller.abort();
+    }
+    expect(await run).toBe(0);
+    expect(out.text()).toContain('bots: channel slack: send-tick delivered (the provider holds part 1 of 1, so the message arrived)');
+    expect(methods).not.toContain('chat.postMessage');
+  }, 60_000);
+
+  it('slack reconcile stays unresolved on a refused read and on a history past the page cap', async () => {
+    const world = tokenWorld();
+    const refused = historyFetch([{ ok: false, error: 'missing_scope' }]);
+    expect(await slackTransport(world, world.identity, refused, fakeSockets().factory).reconcile?.(query)).toEqual({
+      kind: 'unresolved',
+      detail: 'conversations.history failed: HTTP 200 missing_scope',
+    });
+
+    const endless = historyFetch([{ ok: true, messages: [], has_more: true, response_metadata: { next_cursor: 'more' } }]);
+    expect(await slackTransport(world, world.identity, endless, fakeSockets().factory).reconcile?.(query)).toEqual({
+      kind: 'unresolved',
+      detail: `conversations.history holds more than ${SLACK_RECONCILE_PAGES} pages since the send`,
+    });
+    expect(endless.forms).toHaveLength(SLACK_RECONCILE_PAGES);
   });
 });

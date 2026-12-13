@@ -53,6 +53,8 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  ReconcileAnswer,
+  ReconcileQuery,
   SendCursor,
 } from './channel.js';
 
@@ -74,6 +76,15 @@ export const SLACK_BUTTONS_PER_BLOCK = 5;
 
 /** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. After a failed connect each further failure doubles it up to the shared cap. */
 export const SLACK_RECONNECT_MS = 2_000;
+
+/**
+ * The event type of the metadata every posted part carries. Its payload names
+ * the queue key and the part, the client id a later lookup finds the part by.
+ */
+export const SLACK_SEND_EVENT = 'skilled_bots_send';
+
+/** How many history pages one lookup reads before it gives up unresolved, at 200 messages a page. */
+export const SLACK_RECONCILE_PAGES = 5;
 
 /** The Web API error codes that mean the provider rejected the token. */
 export const SLACK_REJECTED_ERRORS: readonly string[] = Object.freeze(['invalid_auth', 'not_authed', 'account_inactive', 'token_revoked', 'token_expired']);
@@ -185,6 +196,9 @@ interface SlackBody {
   url?: unknown;
   ts?: unknown;
   user_id?: unknown;
+  messages?: unknown;
+  has_more?: unknown;
+  response_metadata?: unknown;
 }
 
 /**
@@ -359,11 +373,15 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
    * read is told apart from a body that reads and refuses. The token is a
    * parameter of this call and is never stored.
    */
-  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal): Promise<CallResult> => {
+  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal, form = false): Promise<CallResult> => {
+    // The history reads take no JSON body, so they post their arguments as a form.
+    const encoded = form
+      ? new URLSearchParams(Object.entries(payload).map(([name, value]) => [name, String(value)])).toString()
+      : JSON.stringify(payload);
     const init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal } = {
       method: 'POST',
-      headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload),
+      headers: { 'content-type': form ? 'application/x-www-form-urlencoded' : 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
+      body: encoded,
     };
     if (signal !== undefined) init.signal = signal;
 
@@ -1101,7 +1119,12 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     const platformMessageIds: string[] = [];
     for (let index = fromPart; index < chunks.length; index += 1) {
       const chunk = chunks[index];
-      const payload: Record<string, unknown> = { channel: intent.conversationId, text: chunk };
+      // The metadata names the key and the part, so a lookup can later tell whether a post whose answer was lost landed.
+      const payload: Record<string, unknown> = {
+        channel: intent.conversationId,
+        text: chunk,
+        metadata: { event_type: SLACK_SEND_EVENT, event_payload: { key: intent.idempotencyKey, part: index } },
+      };
       // A run started from a thread answers in that thread. Otherwise a later message of a run is posted under the run's first message, so one thread holds the run.
       const thread = typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '' ? intent.chatThreadId : intent.threadId;
       if (typeof thread === 'string' && thread !== '') payload.thread_ts = thread;
@@ -1121,6 +1144,55 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
   };
 
+  // ─── the lookup ───
+
+  /** The ts of the message in one history page that carries the part's metadata, or null when none does. */
+  const findPart = (messages: unknown, query: ReconcileQuery): string | null => {
+    if (!Array.isArray(messages)) return null;
+    for (const message of messages as unknown[]) {
+      const fields = asRecord(message);
+      const metadata = asRecord(fields?.metadata);
+      const payload = asRecord(metadata?.event_payload);
+      if (metadata?.event_type !== SLACK_SEND_EVENT || payload === null) continue;
+      if (payload.key === query.idempotencyKey && payload.part === query.part && typeof fields?.ts === 'string') return fields.ts;
+    }
+    return null;
+  };
+
+  /**
+   * Look one part up by the metadata its post carried: the chat's history, or
+   * the thread's replies when it was posted in a thread, from just before the
+   * entry was queued. A full read that finds no such message is a definite
+   * not sent. A refused call, such as a token without the history scope, or a
+   * history longer than the page cap is unresolved.
+   */
+  const reconcile = async (query: ReconcileQuery): Promise<ReconcileAnswer> => {
+    const secret = resolveSecret(options.stateRoot, options.identity, `${options.secretName}-bot`, secretOptions);
+    if (!secret.ok) return { kind: 'unresolved', detail: secret.reason };
+    const bot = secret.value;
+    const method = query.threadId !== null && query.threadId !== '' ? 'conversations.replies' : 'conversations.history';
+    const payload: Record<string, unknown> = {
+      channel: query.conversationId,
+      oldest: (query.notBefore.getTime() / 1000).toFixed(6),
+      inclusive: true,
+      limit: 200,
+      include_all_metadata: true,
+    };
+    if (method === 'conversations.replies') payload.ts = query.threadId;
+    for (let page = 0; page < SLACK_RECONCILE_PAGES; page += 1) {
+      const result = await call(method, bot, payload, AbortSignal.timeout(sendTimeoutMs), true);
+      if (result.kind !== 'ok') return { kind: 'unresolved', detail: redactToken(describe(method, result), bot) };
+      const ts = findPart(result.body.messages, query);
+      if (ts !== null) return { kind: 'sent', platformMessageId: ts };
+      const next = asRecord(result.body.response_metadata)?.next_cursor;
+      if (result.body.has_more !== true) return { kind: 'not-sent' };
+      // More messages wait, but no cursor leads to them, so the read is not whole.
+      if (typeof next !== 'string' || next === '') return { kind: 'unresolved', detail: `${method} said more messages wait but gave no cursor` };
+      payload.cursor = next;
+    }
+    return { kind: 'unresolved', detail: `${method} holds more than ${SLACK_RECONCILE_PAGES} pages since the send` };
+  };
+
   return {
     descriptor: (): ChannelDescriptor => CHANNEL_DESCRIPTORS.slack,
     declaredCapabilities: (): ChannelCapabilities => CAPABILITY_MATRIX.slack,
@@ -1128,6 +1200,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     start,
     stop,
     send,
+    reconcile,
     probe,
     receive,
     rejection: () => rejected,
