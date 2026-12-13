@@ -149,13 +149,14 @@ export type StatusRow = BotStatusRow | ItemStatusRow;
 
 /**
  * One configured channel's listener, joined from its listen lease and the health file beside it.
- * `degraded` is a live listener whose polls keep failing, `credential-rejected` one that stopped
- * because the provider refused its credential, and `down` one with no live lease.
+ * `degraded` is a live listener whose polls keep failing or that waits out a provider limit,
+ * `credential-rejected` one that stopped because the provider refused its credential, `halted` one
+ * the provider stopped for another reason a relaunch cannot fix, and `down` one with no live lease.
  */
 export interface ListenerStatusRow {
   identity: string;
   channel: ConfiguredChannel;
-  state: 'up' | 'degraded' | 'credential-rejected' | 'down';
+  state: 'up' | 'degraded' | 'credential-rejected' | 'halted' | 'down';
   /** When the live listener took its lease, or null while it is not running. */
   since: string | null;
   /** Failed polls or connects in a row, or null when no current health file says. */
@@ -164,6 +165,10 @@ export interface ListenerStatusRow {
   lastPollAt: string | null;
   /** True for a live listener whose health file is missing, unreadable or another process's. */
   healthStale: boolean;
+  /** For a halted listener, the provider's reason in a few words; otherwise null. */
+  reason: string | null;
+  /** For a listener waiting out a provider limit, when it connects again; otherwise null. */
+  resumesAt: string | null;
 }
 
 /** The quarantined requests of one identity that share one reason. */
@@ -988,17 +993,21 @@ export function unregisterIdentity(input: StatusInput & { identity: string }): R
 
 /** The status fields of one listener state. */
 function listenerFields(read: ListenerState): Omit<ListenerStatusRow, 'identity' | 'channel'> {
-  if (read.state === 'down') return { state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false };
-  if (read.state === 'credential-rejected') return { state: 'credential-rejected', since: null, failures: null, lastPollAt: read.at, healthStale: false };
-  return { state: read.state, since: read.since, failures: read.failures, lastPollAt: read.lastPollAt, healthStale: read.healthStale };
+  const none = { reason: null, resumesAt: null };
+  if (read.state === 'down') return { state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, ...none };
+  if (read.state === 'credential-rejected') return { state: 'credential-rejected', since: null, failures: null, lastPollAt: read.at, healthStale: false, ...none };
+  if (read.state === 'halted') return { state: 'halted', since: null, failures: null, lastPollAt: read.at, healthStale: false, reason: read.reason, resumesAt: null };
+  return { state: read.state, since: read.since, failures: read.failures, lastPollAt: read.lastPollAt, healthStale: read.healthStale, reason: null, resumesAt: read.resumesAt };
 }
 
 /** One listener's state in words. A row starts with the same words it always had, so a reader matching `up since` still matches. */
 function listenerText(listener: ListenerStatusRow): string {
   if (listener.state === 'down') return 'down';
   if (listener.state === 'credential-rejected') return `credential-rejected at ${listener.lastPollAt ?? '?'}`;
+  if (listener.state === 'halted') return `halted at ${listener.lastPollAt ?? '?'} (${listener.reason ?? '?'})`;
   const since = `${listener.state} since ${listener.since ?? '?'}`;
   if (listener.healthStale) return `${since} (no current health file)`;
+  if (listener.resumesAt !== null) return `${since} (waiting out a provider limit, resumes at ${listener.resumesAt})`;
   return listener.state === 'degraded' ? `${since} (${listener.failures ?? '?'} failed polls in a row)` : since;
 }
 

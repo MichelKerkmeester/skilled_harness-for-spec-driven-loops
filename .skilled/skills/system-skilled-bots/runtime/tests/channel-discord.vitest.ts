@@ -26,6 +26,7 @@ import {
   DISCORD_CLOSE_WAIT_MS,
   DISCORD_INTERACTION_EDIT_MS,
   DISCORD_IDENTIFY_STOP,
+  DISCORD_IDENTIFY_WAIT_STEP_MS,
   DISCORD_IDENTIFY_WINDOW_MS,
   DISCORD_INTENTS,
   DISCORD_INTERACTION_TOKEN_MS,
@@ -36,7 +37,7 @@ import {
 import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import { linksFile, pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from '../lib/channel-queue.js';
-import { answeredPromptLine, promptOpenElsewhereReply, readListenerHealthRecord, readSeenRecord } from '../lib/channel.js';
+import { answeredPromptLine, listenHealthFile, promptOpenElsewhereReply, readListenerHealthRecord, readListenerState, readSeenRecord } from '../lib/channel.js';
 import { listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
@@ -810,20 +811,64 @@ describe('an event that fails is replayed', () => {
 });
 
 describe('the identify cap', () => {
-  it('refuses a start at the stop line, raises the health flag and opens no socket', async () => {
+  it('at the stop line stays alive, marks itself degraded until the window clears, then identifies again', async () => {
     const world = temporaryStateRoot();
     storeToken(world.stateRoot, world.identity);
     const fake = await fakeDiscord();
     writeSession(world.stateRoot, world.identity, { identifies: stamps(DISCORD_IDENTIFY_STOP) });
+    // Only the clock is faked, so the fake Gateway's sockets keep real timers while the wait spans a day of clock time.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const startedAt = Date.now();
+      const waits: number[] = [];
+      let identifiesDuringWait = -1;
+      let recordDuringWait: ReturnType<typeof readListenerHealthRecord> = null;
+      let flagDuringWait: ReturnType<typeof readDiscordHealth> = null;
+      const transport = createDiscordTransport({
+        stateRoot: world.stateRoot,
+        identity: world.identity,
+        checkoutRoot: world.checkoutRoot,
+        secretName: 'discord',
+        env: world.env,
+        resolveEnv: world.env,
+        apiBase: fake.apiBase,
+        gatewayUrl: fake.gatewayUrl,
+        sleep: async (ms) => {
+          if (waits.length === 0) {
+            identifiesDuringWait = fake.identifies();
+            recordDuringWait = readListenerHealthRecord(world.stateRoot, world.identity, 'discord');
+            flagDuringWait = readDiscordHealth(world.stateRoot, world.identity);
+          }
+          waits.push(ms);
+          vi.setSystemTime(Date.now() + ms);
+          await new Promise((resolve) => setImmediate(resolve));
+        },
+        log: () => {},
+      });
+      const running = transport.start({ push: () => {} });
+      // waitFor reads the faked clock for its deadline, which the wait moves a day ahead, so this case counts real ticks instead.
+      for (let tick = 0; tick < 3000 && readDiscordSession(world.stateRoot, world.identity).sessionId !== 'sess-1'; tick += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      await transport.stop();
+      await running;
 
-    const transport = liveTransport(world, world.identity, fake);
-    await transport.start({ push: () => {} });
-
-    expect(fake.connections).toHaveLength(0);
-    expect(transport.halted()).toContain('identify-cap');
-    const health = readDiscordHealth(world.stateRoot, world.identity);
-    expect(health).toMatchObject({ state: 'identify-cap', identifies: DISCORD_IDENTIFY_STOP, stopAt: DISCORD_IDENTIFY_STOP });
-    expect(Date.parse(health?.state === 'identify-cap' ? health.clearsAt : '')).toBeGreaterThan(Date.now());
+      const flag = flagDuringWait as ReturnType<typeof readDiscordHealth>;
+      expect(flag).toMatchObject({ state: 'identify-cap', identifies: DISCORD_IDENTIFY_STOP, stopAt: DISCORD_IDENTIFY_STOP });
+      const clearsAt = flag?.state === 'identify-cap' ? flag.clearsAt : '';
+      expect(identifiesDuringWait).toBe(0);
+      expect(recordDuringWait).toMatchObject({ lastResult: 'failed', resumesAt: clearsAt });
+      expect(waits.every((ms) => ms > 0 && ms <= DISCORD_IDENTIFY_WAIT_STEP_MS)).toBe(true);
+      expect(startedAt + waits.reduce((sum, ms) => sum + ms, 0)).toBeGreaterThanOrEqual(Date.parse(clearsAt));
+      expect(fake.identifies()).toBe(1);
+      expect(transport.halted()).toBeNull();
+      // The ready event clears the flag and the next success writes over the waiting record.
+      expect(readDiscordHealth(world.stateRoot, world.identity)).toBeNull();
+      expect(readListenerHealthRecord(world.stateRoot, world.identity, 'discord')).toMatchObject({ lastResult: 'ok' });
+      expect(readListenerHealthRecord(world.stateRoot, world.identity, 'discord')?.resumesAt).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   }, 60_000);
 
   it('identifies one below the stop line and counts it, and an identify older than 24 hours no longer counts', async () => {
@@ -845,19 +890,35 @@ describe('the identify cap', () => {
     expect(readDiscordSession(world.stateRoot, world.identity).identifies).toHaveLength(DISCORD_IDENTIFY_STOP);
   }, 60_000);
 
-  it('the listen verb at the stop line exits 0 with one stopped line and opens no socket', async () => {
+  it('the listen verb at the stop line keeps running and waiting, opens no socket, and ends cleanly when stopped', async () => {
     const world = temporaryStateRoot();
     storeToken(world.stateRoot, world.identity);
     writeSession(world.stateRoot, world.identity, { identifies: stamps(DISCORD_IDENTIFY_STOP + 5) });
     const wire = scriptedFetch();
+    const stopper = new AbortController();
+    let err = '';
 
-    const run = await listenRun(world, wire.fetch);
+    const code = await runChannelVerb(['channel', 'listen', 'discord', '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: { write: () => {} },
+      stderr: { write: (text: string) => { err += text; } },
+      fetch: wire.fetch,
+      socket: () => {
+        throw new Error('this listen run must open no socket');
+      },
+      // The first wait step is where the operator stops it; the listener was still alive to hear the stop.
+      sleep: async () => { stopper.abort(); },
+      tickMs: 3_600_000,
+      signal: stopper.signal,
+    });
 
-    expect(run.code).toBe(0);
-    expect(run.err).toContain('bots: discord ready as skilled');
-    expect(run.err).toContain(`bots: discord stopped: identify-cap: ${DISCORD_IDENTIFY_STOP + 5} identifies in 24 hours`);
-    expect(run.err).not.toContain(TOKEN);
+    expect(code).toBe(0);
+    expect(err).toContain(`bots: discord identify-cap: ${DISCORD_IDENTIFY_STOP + 5} identifies in 24 hours`);
+    expect(err).toContain('the listener waits and identifies again after');
+    expect(err).not.toContain('stopped:');
+    expect(err).not.toContain(TOKEN);
     expect(wire.calls.map((call) => call.path)).toEqual(['/users/@me']);
+    expect(readListenerHealthRecord(world.stateRoot, world.identity, 'discord')?.resumesAt).toEqual(expect.any(String));
   }, 60_000);
 });
 
@@ -871,12 +932,17 @@ describe('a Gateway closed for good', () => {
     storeToken(world.stateRoot, world.identity);
     const fake = await fakeDiscord();
     fake.script.identifyClose = 4014;
+    // An earlier run's rejected token, since replaced, must not outlive this halt in status.
+    mkdirSync(dirname(listenHealthFile(world.stateRoot, world.identity, 'discord')), { recursive: true });
+    writeFileSync(listenHealthFile(world.stateRoot, world.identity, 'discord'), JSON.stringify({ schemaVersion: 1, pid: 1, lastResult: 'credential-rejected', lastAt: '2019-06-01T00:00:00.000Z', consecutiveFailures: 0 }));
 
     const first = liveTransport(world, world.identity, fake);
     await first.start({ push: () => {} });
     expect(first.halted()).toContain('gateway-closed');
     expect(readDiscordHealth(world.stateRoot, world.identity)).toMatchObject({ state: 'gateway-closed', code: 4014 });
     expect(fake.identifies()).toBe(1);
+    expect(readListenerHealthRecord(world.stateRoot, world.identity, 'discord')).toMatchObject({ lastResult: 'halted', reason: 'gateway-closed 4014' });
+    expect(readListenerState(world.stateRoot, world.identity, 'discord')).toMatchObject({ state: 'halted', reason: 'gateway-closed 4014' });
 
     // The kept-alive job relaunches the listener, which stops before any connect.
     const relaunched = liveTransport(world, world.identity, fake);

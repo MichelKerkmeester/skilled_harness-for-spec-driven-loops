@@ -80,7 +80,9 @@ After the setup check, show what `node .skilled/bin/bots.cjs channel list --json
 ```text
 Listener check
 - [channel]: degraded since [listenerSince]. Its polls keep failing; read its job log under agent-logs in the state root.
+- [channel]: degraded since [listenerSince], resumes at [listenerResumesAt]. It waits out a provider limit, alive, and connects again on its own at that time; nothing to repair.
 - [channel]: credential-rejected. The provider refused its credential and the listener stopped on purpose. Set a new one as the open needs-you notice says, then start it again with node .skilled/bin/bots.cjs disable listen:[channel] and node .skilled/bin/bots.cjs enable listen:[channel].
+- [channel]: halted ([listenerReason]). The provider stopped it for a setting a relaunch cannot fix. For a Discord gateway-closed 4010 to 4014, fix the app's privileged intents or shard settings in the Discord developer portal, then run node .skilled/bin/bots.cjs channel setup discord to clear the flag and start it again.
 - [channel]: down. No listener runs for this enabled channel; install or enable it with /bots:schedule.
 ```
 

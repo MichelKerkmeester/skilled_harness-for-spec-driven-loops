@@ -430,7 +430,7 @@ describe('retention of agent logs and conversations', () => {
     expect(existsSync(`${log}.trim.lock`)).toBe(false);
   });
 
-  it('gives up a stale-lock takeover when another trim took the lock over first, and leaves that trim its lock', () => {
+  it('gives up a stale-lock takeover when the file moved carries another token, even under the same inode', () => {
     const folder = tempDir('bots-trim-takeover-');
     const log = join(folder, 'job.log');
     const lock = `${log}.trim.lock`;
@@ -438,18 +438,20 @@ describe('retention of agent logs and conversations', () => {
     writeFileSync(lock, 'dead-trim');
     const old = new Date(Date.now() - 10 * 60_000);
     utimesSync(lock, old, old);
-    // Between this trim's stale judgment and its takeover, another trim replaces the dead lock with its own live one.
+    const inode = statSync(lock).ino;
+    // Between this trim's stale judgment and its takeover, the lock comes to carry another trim's token in the
+    // same inode, the way a file system that hands a freed inode number to the next file would leave it.
     const other = (): void => {
-      rmSync(lock);
       writeFileSync(lock, 'other-trim');
     };
     expect(trimAgentLog(log, 4096, { afterStaleJudged: other })).toBe(false);
-    expect(readFileSync(lock, 'utf8')).toBe('other-trim');
     expect(statSync(log).size).toBe(11_000);
-    expect(readdirSync(folder).sort()).toEqual(['job.log', 'job.log.trim.lock']);
+    expect(inode).toBeGreaterThan(0);
+    // The moved lock is not put back, so nothing is left behind once both trims end.
+    expect(readdirSync(folder).sort()).toEqual(['job.log']);
   });
 
-  it('releases only its own lock, never one another trim put in its place', () => {
+  it('aborts before the cut when its lock was taken from it, and releases only its own lock', () => {
     const folder = tempDir('bots-trim-release-');
     const log = join(folder, 'job.log');
     const lock = `${log}.trim.lock`;
@@ -458,7 +460,8 @@ describe('retention of agent logs and conversations', () => {
       rmSync(lock);
       writeFileSync(lock, 'other-trim');
     };
-    expect(trimAgentLog(log, 4096, { afterSizeRead: steal })).toBe(true);
+    expect(trimAgentLog(log, 4096, { afterSizeRead: steal })).toBe(false);
+    expect(statSync(log).size).toBe(11_000);
     expect(readFileSync(lock, 'utf8')).toBe('other-trim');
   });
 

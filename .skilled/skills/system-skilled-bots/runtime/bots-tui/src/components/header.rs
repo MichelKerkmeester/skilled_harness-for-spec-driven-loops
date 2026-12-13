@@ -117,10 +117,10 @@ pub fn flag(state: &State) -> Option<String> {
     }
 }
 
-/// The listener states the bar flags, most urgent first: a credential the provider refused, no
-/// listener running, and polls that keep failing. `up` and any word the bar does not know are left
-/// off.
-const FLAGGED_LISTENER_STATES: [&str; 3] = ["credential-rejected", "down", "degraded"];
+/// The listener states the bar flags, most urgent first: a credential the provider refused, a stop
+/// the provider forced for a setting a relaunch cannot fix, no listener running, and polls that
+/// keep failing. `up` and any word the bar does not know are left off.
+const FLAGGED_LISTENER_STATES: [&str; 4] = ["credential-rejected", "halted", "down", "degraded"];
 
 /// The listener warning: the channels in each flagged state, grouped by state, absent while every
 /// listener is up. With only down listeners it reads `listener down: a, b` as it always has.
@@ -577,12 +577,13 @@ mod tests {
             row("telegram", "down"),
             row("slack", "credential-rejected"),
             row("signal", "degraded"),
+            row("discord", "halted"),
             row("whatsapp", "up"),
         ];
-        let text = listener_flag(&state).expect("three listeners need a look");
+        let text = listener_flag(&state).expect("four listeners need a look");
         assert_eq!(
             text,
-            "listener credential-rejected: slack; down: telegram; degraded: signal"
+            "listener credential-rejected: slack; halted: discord; down: telegram; degraded: signal"
         );
         assert!(is_failure(&text));
         state.status.rows.listeners = vec![row("slack", "credential-rejected")];

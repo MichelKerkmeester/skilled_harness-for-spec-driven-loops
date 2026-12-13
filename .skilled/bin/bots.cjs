@@ -1944,7 +1944,10 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       // The lease says whether a listener runs; the health file beside it says whether its polls work.
       const health = channel.readListenerState(stateRoot, identity, name);
       const running = health.state === 'up' || health.state === 'degraded';
-      return { name, enabled: entry.enabled, secret: entry.secret, linkedChats, queueDepth, held, listener: health.state, listenerSince: running ? health.since : null };
+      return {
+        name, enabled: entry.enabled, secret: entry.secret, linkedChats, queueDepth, held, listener: health.state, listenerSince: running ? health.since : null,
+        listenerReason: health.state === 'halted' ? health.reason : null, listenerResumesAt: running ? health.resumesAt : null,
+      };
     });
     // Only an actor with a refusal on record is listed, sorted by name so two reads print the same order.
     const notApprover = index.value.index.notApprover;
@@ -1972,7 +1975,9 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     }
     for (const row of rows) {
       io.stdout.write(`${row.name} ${row.enabled ? 'enabled' : 'disabled'} secret ${row.secret} linked ${row.linkedChats} queued ${row.queueDepth}\n`);
-      io.stdout.write(`listener ${row.name} ${row.listenerSince !== null ? `${row.listener} since ${row.listenerSince}` : row.listener}\n`);
+      const listened = row.listenerSince !== null ? `${row.listener} since ${row.listenerSince}` : row.listener;
+      const why = row.listenerReason !== null ? ` (${row.listenerReason})` : row.listenerResumesAt !== null ? ` (resumes at ${row.listenerResumesAt})` : '';
+      io.stdout.write(`listener ${row.name} ${listened}${why}\n`);
     }
     const heldByChat = new Map();
     for (const prompt of prompts) {
@@ -2391,8 +2396,8 @@ async function listenVerb(rt, ctx, io) {
     await draining;
     const rejection = typeof transport.rejection === 'function' ? transport.rejection() : null;
     if (rejection !== null) return rejectionExit(name, secretName, rejection, io);
-    // A transport that stopped itself short of a provider penalty, the Discord identify stop line among them,
-    // stops deliberately, so it exits 0 with one line the job's log keeps.
+    // A transport that stopped itself because the provider closed it for good, such as a Discord Gateway
+    // closed for a setting of the bot's app, stops deliberately, so it exits 0 with one line the job's log keeps.
     const halt = typeof transport.halted === 'function' ? transport.halted() : null;
     if (halt !== null) io.stderr.write(`bots: ${name} stopped: ${halt}\n`);
     return 0;

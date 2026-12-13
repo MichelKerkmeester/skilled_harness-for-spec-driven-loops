@@ -433,8 +433,8 @@ describe('bots channel list', () => {
     expect(JSON.parse(json.stdout)).toEqual({
       version: 1,
       channels: [
-        { name: 'slack', enabled: false, secret: 'slack-app-token', linkedChats: 0, queueDepth: 0, held: 0, listener: 'down', listenerSince: null },
-        { name: 'telegram', enabled: true, secret: 'telegram', linkedChats: 1, queueDepth: 1, held: 0, listener: 'down', listenerSince: null },
+        { name: 'slack', enabled: false, secret: 'slack-app-token', linkedChats: 0, queueDepth: 0, held: 0, listener: 'down', listenerSince: null, listenerReason: null, listenerResumesAt: null },
+        { name: 'telegram', enabled: true, secret: 'telegram', linkedChats: 1, queueDepth: 1, held: 0, listener: 'down', listenerSince: null, listenerReason: null, listenerResumesAt: null },
       ],
       notApprover: [{ actor: 'mallory', failures: 2, lastAttemptAt: expect.any(String) }],
       windows: [],

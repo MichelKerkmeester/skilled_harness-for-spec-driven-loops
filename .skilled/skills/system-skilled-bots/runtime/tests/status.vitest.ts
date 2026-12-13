@@ -945,8 +945,8 @@ describe('IO-13 status shows each listener and no bot row for it', () => {
     rebuild(world);
     const before = report(world);
     expect(before.listeners).toEqual([
-      { identity: 'acme/tool', channel: 'telegram', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false },
-      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false },
+      { identity: 'acme/tool', channel: 'telegram', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, reason: null, resumesAt: null },
+      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, reason: null, resumesAt: null },
     ]);
 
     const startedAt = new Date().toISOString();
@@ -956,8 +956,8 @@ describe('IO-13 status shows each listener and no bot row for it', () => {
     const value = report(world);
     // A live lease with no health file beside it is up, but says its heartbeat is missing.
     expect(value.listeners).toEqual([
-      { identity: 'acme/tool', channel: 'telegram', state: 'up', since: startedAt, failures: null, lastPollAt: null, healthStale: true },
-      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false },
+      { identity: 'acme/tool', channel: 'telegram', state: 'up', since: startedAt, failures: null, lastPollAt: null, healthStale: true, reason: null, resumesAt: null },
+      { identity: 'acme/tool', channel: 'slack', state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, reason: null, resumesAt: null },
     ]);
     expect(formatStatus(value)).toContain(`listener acme/tool telegram up since ${startedAt} (no current health file)`);
     expect(formatStatus(value)).toContain('listener acme/tool slack down');
@@ -1005,6 +1005,21 @@ describe('IO-13 status shows each listener and no bot row for it', () => {
     const stopped = report(world);
     expect(stopped.listeners[0]).toMatchObject({ state: 'credential-rejected', lastPollAt: '2026-12-13T08:00:00.000Z' });
     expect(formatStatus(stopped)).toContain('listener acme/tool telegram credential-rejected at 2026-12-13T08:00:00.000Z');
+  });
+
+  it('reads a halt over an earlier rejection, and a listener waiting out a provider limit as degraded with its resume time', () => {
+    const { world, startedAt } = liveListenerWorld();
+    const health = createListenerHealthWriter({ stateRoot: world.stateRoot, identity: 'acme/tool', channel: 'telegram', log: () => {}, now: () => new Date('2026-12-13T08:00:00.000Z') });
+    health.waiting('2026-12-14T07:00:00.000Z');
+    const waiting = report(world);
+    expect(waiting.listeners[0]).toMatchObject({ state: 'degraded', since: startedAt, resumesAt: '2026-12-14T07:00:00.000Z', reason: null });
+    expect(formatStatus(waiting)).toContain(`listener acme/tool telegram degraded since ${startedAt} (waiting out a provider limit, resumes at 2026-12-14T07:00:00.000Z)`);
+    health.rejected();
+    health.halted('gateway-closed 4014');
+    rmSync(listenLeaseFile(world.stateRoot, 'acme/tool', 'telegram'));
+    const halted = report(world);
+    expect(halted.listeners[0]).toMatchObject({ state: 'halted', reason: 'gateway-closed 4014', lastPollAt: '2026-12-13T08:00:00.000Z' });
+    expect(formatStatus(halted)).toContain('listener acme/tool telegram halted at 2026-12-13T08:00:00.000Z (gateway-closed 4014)');
   });
 
   it('never reads a health file written by another process, or one that does not parse, as the live listener\'s', () => {

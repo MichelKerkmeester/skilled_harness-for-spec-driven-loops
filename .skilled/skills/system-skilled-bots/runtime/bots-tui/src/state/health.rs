@@ -22,9 +22,10 @@ use super::{bot_name, bots_by_attention, PaneState, State};
 /// The line the page draws when no bot and no listener needs a look.
 pub const CALM_LINE: &str = "Nothing needs a look.";
 
-/// The listener states that need a look: failing polls, a credential the provider refused, or no
-/// listener running at all. Any other word, `up` among them, is left off the page.
-const UNHEALTHY_LISTENER_STATES: [&str; 3] = ["degraded", "credential-rejected", "down"];
+/// The listener states that need a look: failing polls, a credential the provider refused, a stop
+/// the provider forced for a setting a relaunch cannot fix, or no listener running at all. Any
+/// other word, `up` among them, is left off the page.
+const UNHEALTHY_LISTENER_STATES: [&str; 4] = ["degraded", "credential-rejected", "halted", "down"];
 
 /// The line the page draws before the first status read lands, when it knows nothing yet.
 const WAITING_LINE: &str = "No status read has landed yet.";
@@ -341,8 +342,8 @@ mod tests {
         );
     }
 
-    /// A degraded listener and one stopped on a rejected credential each get a line naming its
-    /// state, beside a down one, while an `up` listener and a word the page does not know get none.
+    /// A degraded listener, one stopped on a rejected credential and one the provider halted each
+    /// get a line naming its state, beside a down one, while an `up` listener and a word the page does not know get none.
     #[test]
     fn health_degraded_and_credential_rejected_listeners_are_named() {
         let state = landed(
@@ -350,6 +351,7 @@ mod tests {
             vec![
                 listener("telegram", "degraded"),
                 listener("slack", "credential-rejected"),
+                listener("discord", "halted"),
                 listener("signal", "down"),
                 listener("whatsapp", "up"),
                 listener("ntfy", "unheard-of"),
@@ -360,6 +362,7 @@ mod tests {
             vec![
                 HealthRow::Listener("listener degraded: telegram (o/r)".to_string()),
                 HealthRow::Listener("listener credential-rejected: slack (o/r)".to_string()),
+                HealthRow::Listener("listener halted: discord (o/r)".to_string()),
                 HealthRow::Listener("listener down: signal (o/r)".to_string()),
             ]
         );
