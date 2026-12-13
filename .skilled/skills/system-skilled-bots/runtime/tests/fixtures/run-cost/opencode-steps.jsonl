@@ -1,0 +1,4 @@
+{"type":"step_start","sessionID":"fixture-session-0003","part":{"type":"step-start","messageID":"msg_1"}}
+{"type":"step_finish","sessionID":"fixture-session-0003","part":{"type":"step-finish","messageID":"msg_1","reason":"tool-calls","cost":0.0125,"tokens":{"input":9000,"output":300,"reasoning":0,"cache":{"read":0,"write":0}}}}
+{"type":"step_start","sessionID":"fixture-session-0003","part":{"type":"step-start","messageID":"msg_2"}}
+{"type":"step_finish","sessionID":"fixture-session-0003","part":{"type":"step-finish","messageID":"msg_2","reason":"stop","cost":0.0031,"tokens":{"input":2100,"output":90,"reasoning":0,"cache":{"read":9000,"write":0}}}}

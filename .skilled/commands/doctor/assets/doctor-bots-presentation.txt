@@ -90,6 +90,9 @@ Listener check
 - [channel]: credential-rejected. The provider refused its credential and the listener stopped on purpose. Set a new one as the open needs-you notice says, then start it again with node .skilled/bin/bots.cjs disable listen:[channel] and node .skilled/bin/bots.cjs enable listen:[channel].
 - [channel]: halted ([listenerReason]). The provider stopped it for a setting a relaunch cannot fix. For a Discord gateway-closed 4010 to 4014, fix the app's privileged intents or shard settings in the Discord developer portal, then run node .skilled/bin/bots.cjs channel setup discord to clear the flag and start it again.
 - [channel]: down. No listener runs for this enabled channel; install or enable it with /bots:schedule.
+- [channel]: [count] dead letter(s). That many sends may not have arrived and wait for you; list them with bots channel dead, then resend or dismiss each.
+- [channel]: [count] dead letters, past the 500 warning. Every drain pass reads every queue file, so a pile this size slows each reply the listener sends; close the old ones with bots channel dismiss --older-than <age>, which asks a typed yes.
+- slack [secret]: no message metadata since [since]. The workspace refused metadata, so unknown Slack sends can never be looked up. Once the Slack app accepts message metadata, delete [file] to turn lookups back on.
 ```
 
 A disabled channel with no listener is not named. When every listener is up, show `Listener check: every listener up`. When no channel is configured or the read could not run, show `Listener check: not run` with the output quoted. The listener check never changes the STATUS line.

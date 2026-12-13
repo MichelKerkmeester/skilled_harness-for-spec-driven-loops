@@ -1,0 +1,10 @@
+{"type":"step_start","part":{"type":"step-start"}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","tokens":{"total":22865,"input":22733,"output":69,"reasoning":63,"cache":{"write":0,"read":0}},"cost":0}}
+{"type":"step_start","part":{"type":"step-start"}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","tokens":{"total":30261,"input":7737,"output":394,"reasoning":114,"cache":{"write":0,"read":22016}},"cost":0}}
+{"type":"step_start","part":{"type":"step-start"}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","tokens":{"total":63127,"input":33239,"output":555,"reasoning":149,"cache":{"write":0,"read":29184}},"cost":0}}
+{"type":"step_start","part":{"type":"step-start"}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","tokens":{"total":100471,"input":38422,"output":72,"reasoning":25,"cache":{"write":0,"read":61952}},"cost":0}}
+{"type":"step_start","part":{"type":"step-start"}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","tokens":{"total":113261,"input":13342,"output":73,"reasoning":6,"cache":{"write":0,"read":99840}},"cost":0}}

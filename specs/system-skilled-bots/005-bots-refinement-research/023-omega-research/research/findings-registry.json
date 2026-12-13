@@ -1,0 +1,1677 @@
+{
+  "sessionId": "2026-12-13T07:13:50Z",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 10,
+    "answeredCount": 11,
+    "totalQuestions": 11,
+    "timestamp": "2026-12-13T07:54:23.460Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-q1-what-do-omega-s-agent-definition-format-omega-agent-json-its-schemas-and-auth",
+      "inboxId": null,
+      "text": "Q1: What do Omega's agent definition format (omega.agent.json, its schemas) and authoring flow offer that the bots BOT.md definition, its checker and the create mode lack?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9,
+      "resolved": true
+    },
+    {
+      "id": "question-2-q2-what-do-omega-s-runtime-and-execution-model-tools-and-skills-integrations-and",
+      "inboxId": null,
+      "text": "Q2: What do Omega's runtime and execution model, tools and skills, integrations and adapters, and memory and state offer the bots run mode and runtime?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9,
+      "resolved": true
+    },
+    {
+      "id": "question-3-q3-what-do-omega-s-triggers-and-scheduling-hub-sandboxing-and-permissions-and-hu",
+      "inboxId": null,
+      "text": "Q3: What do Omega's triggers and scheduling, hub, sandboxing and permissions, and human approval offer the bots schedule and run modes?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-4-q4-what-do-omega-s-observability-evals-benchmarks-bench-and-self-improvement-rsi",
+      "inboxId": null,
+      "text": "Q4: What do Omega's observability, evals, benchmarks (bench/) and self-improvement (rsi/) offer the bots status mode and bot self-improvement?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    },
+    {
+      "id": "question-5-q5-which-candidates-do-the-020-021-and-022-build-plans-or-the-deep-loop-omega-st",
+      "inboxId": null,
+      "text": "Q5: Which candidates do the 020, 021 and 022 build plans or the deep-loop Omega study (009) and recs build (010) already cover, what do Omega's packaging, install, SDKs and docs add, and what should bots NOT take and why?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6,
+      "resolved": true
+    },
+    {
+      "id": "question-6-can-macos-seatbelt-confinement-omega-sandbox-shell-confinement-ts-wrap-the-bots-",
+      "inboxId": "inbox-study-check-01",
+      "text": "Can macOS seatbelt confinement (Omega sandbox-shell-confinement.ts) wrap the bots cli-* executor children, given seatbelt cannot nest, and should it live in runtime/lib/deep-loop so deep-loop and bots share it?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 8,
+      "resolved": true
+    },
+    {
+      "id": "question-7-should-bots-port-adapt-or-only-cite-omega-s-gateway-modules-send-retry-replay-gu",
+      "inboxId": "inbox-study-check-02",
+      "text": "Should bots port, adapt or only cite Omega's gateway modules (send retry, replay guard and dead-letter queue, pairing gate, per-user group sessions) for 021/001, 021/003, 021/012 and 020/012?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 4,
+      "resolved": true
+    },
+    {
+      "id": "question-8-can-bots-see-content-a-cli-executor-reads-during-a-run-so-omega-style-run-inject",
+      "inboxId": "inbox-study-check-03",
+      "text": "Can bots see content a CLI executor reads during a run, so Omega-style run injection taint is possible, or is tainting by request source the ceiling?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 7,
+      "resolved": true
+    },
+    {
+      "id": "question-9-should-bots-needs-you-items-gain-a-withdrawn-state-a-deny-outcome-and-an-approve",
+      "inboxId": "inbox-study-check-04",
+      "text": "Should bots needs-you items gain a withdrawn state, a deny outcome and an approve-with-edits decision like Omega's ApprovalRecordV1, and should 022/009's nonce follow Omega's per-command call id?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 3,
+      "resolved": true
+    },
+    {
+      "id": "question-10-should-bots-promote-a-memory-lesson-after-repeated-sightings-omega-learning-ts-i",
+      "inboxId": "inbox-study-check-05",
+      "text": "Should bots promote a memory lesson after repeated sightings (Omega learning.ts) instead of skipping duplicate proposals as 020 rank 8 plans?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 5,
+      "resolved": true
+    },
+    {
+      "id": "question-11-can-bots-reuse-the-deep-loop-010-007-run-cost-budget-ts-for-a-per-run-spend-cap-",
+      "inboxId": "inbox-study-check-06",
+      "text": "Can bots reuse the deep-loop 010/007 run-cost-budget.ts for a per-run spend cap, and should an unpriced model block or warn?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 6,
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-q1-what-do-omega-s-agent-definition-format-omega-agent-json-its-schemas-and-auth",
+      "inboxId": null,
+      "text": "Q1: What do Omega's agent definition format (omega.agent.json, its schemas) and authoring flow offer that the bots BOT.md definition, its checker and the create mode lack?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9
+    },
+    {
+      "id": "question-2-q2-what-do-omega-s-runtime-and-execution-model-tools-and-skills-integrations-and",
+      "inboxId": null,
+      "text": "Q2: What do Omega's runtime and execution model, tools and skills, integrations and adapters, and memory and state offer the bots run mode and runtime?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 9
+    },
+    {
+      "id": "question-3-q3-what-do-omega-s-triggers-and-scheduling-hub-sandboxing-and-permissions-and-hu",
+      "inboxId": null,
+      "text": "Q3: What do Omega's triggers and scheduling, hub, sandboxing and permissions, and human approval offer the bots schedule and run modes?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-4-q4-what-do-omega-s-observability-evals-benchmarks-bench-and-self-improvement-rsi",
+      "inboxId": null,
+      "text": "Q4: What do Omega's observability, evals, benchmarks (bench/) and self-improvement (rsi/) offer the bots status mode and bot self-improvement?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 5
+    },
+    {
+      "id": "question-5-q5-which-candidates-do-the-020-021-and-022-build-plans-or-the-deep-loop-omega-st",
+      "inboxId": null,
+      "text": "Q5: Which candidates do the 020, 021 and 022 build plans or the deep-loop Omega study (009) and recs build (010) already cover, what do Omega's packaging, install, SDKs and docs add, and what should bots NOT take and why?",
+      "origin": "legacy-import",
+      "source": "key-questions",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 6
+    },
+    {
+      "id": "question-6-can-macos-seatbelt-confinement-omega-sandbox-shell-confinement-ts-wrap-the-bots-",
+      "inboxId": "inbox-study-check-01",
+      "text": "Can macOS seatbelt confinement (Omega sandbox-shell-confinement.ts) wrap the bots cli-* executor children, given seatbelt cannot nest, and should it live in runtime/lib/deep-loop so deep-loop and bots share it?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 8
+    },
+    {
+      "id": "question-7-should-bots-port-adapt-or-only-cite-omega-s-gateway-modules-send-retry-replay-gu",
+      "inboxId": "inbox-study-check-02",
+      "text": "Should bots port, adapt or only cite Omega's gateway modules (send retry, replay guard and dead-letter queue, pairing gate, per-user group sessions) for 021/001, 021/003, 021/012 and 020/012?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 4
+    },
+    {
+      "id": "question-8-can-bots-see-content-a-cli-executor-reads-during-a-run-so-omega-style-run-inject",
+      "inboxId": "inbox-study-check-03",
+      "text": "Can bots see content a CLI executor reads during a run, so Omega-style run injection taint is possible, or is tainting by request source the ceiling?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 7
+    },
+    {
+      "id": "question-9-should-bots-needs-you-items-gain-a-withdrawn-state-a-deny-outcome-and-an-approve",
+      "inboxId": "inbox-study-check-04",
+      "text": "Should bots needs-you items gain a withdrawn state, a deny outcome and an approve-with-edits decision like Omega's ApprovalRecordV1, and should 022/009's nonce follow Omega's per-command call id?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 3
+    },
+    {
+      "id": "question-10-should-bots-promote-a-memory-lesson-after-repeated-sightings-omega-learning-ts-i",
+      "inboxId": "inbox-study-check-05",
+      "text": "Should bots promote a memory lesson after repeated sightings (Omega learning.ts) instead of skipping duplicate proposals as 020 rank 8 plans?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 5
+    },
+    {
+      "id": "question-11-can-bots-reuse-the-deep-loop-010-007-run-cost-budget-ts-for-a-per-run-spend-cap-",
+      "inboxId": "inbox-study-check-06",
+      "text": "Can bots reuse the deep-loop 010/007 run-cost-budget.ts for a per-run spend cap, and should an unpriced model block or warn?",
+      "origin": "operator",
+      "source": "omega-study-check report (scratch/omega-study-check-report.md section 5)",
+      "injectedAtIteration": 3,
+      "promotedQuestionId": null,
+      "addedAtIteration": 3,
+      "resolvedAtIteration": 6
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-9-product-boundary-json-is-an-open-core-packaging-fence-and-has-no-bots-analogue-t",
+      "text": "**`product-boundary.json` is an open-core packaging fence and has no bots analogue to take.** It lists private paths and packages (accounts, billing, managed-runtime, server) and forbidden glob paths for hosted control-plane code [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/product-boundary.json:1-63]. Bots is a single open skill with no hosted tier, so do NOT take it [INFERENCE: based on the system-skilled-bots folder listing, which has no private or hosted package split].",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-10-neither-deep-loop-omega-artifact-covers-the-definition-format-so-q1-candidates-h",
+      "text": "**Neither deep-loop Omega artifact covers the definition format, so Q1 candidates have nothing to reuse from them.** A grep of the 009 `research.md` and `findings-plain-language.md` for `omega.agent.json|AgentSpec|agent-spec|omega init|scaffold|deniedTools|guardrail|first-run|unknown field|additionalProperties` returned no rows. Its recommendations R1 to R10 are about loop verification, scorer protection, citations, benchmarks and confinement [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md:167-223]. The 010 build's 12 children are loop-specific (verify gate, runner rows, scorer isolation, citations, budgets, fan-out, executor guards and secrets, fixtures, benchmark labels, doc truth and scheduling), per the folder listing of `/Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/`. One possible later reuse: 010's `009-executor-guards-and-secrets` may bear on Finding 5 [INFERENCE: from the child name only; not read].",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-7-omega-declares-a-learning-policy-in-the-definition-bots-has-only-a-memory-on-off",
+      "text": "**Omega declares a learning policy in the definition. Bots has only a memory on/off switch.** `LearningPolicy.mode` is off/candidate/supervised/automatic, with `minConfidence`, `promoteAfter`, `scopes` and `reviewRequiredFor` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/agent-spec.schema.json:635-674]. The root example uses `candidate`, `promoteAfter: 2` and review for `safety`/`procedure` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/omega.agent.json:18-24]. Bots has `memory: boolean` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:105-106] and a separate `skill-proposal.ts` module. **Candidate (Q4):** a declared `learning` mode per bot that gates skill proposals (candidate → promote after N verified runs → human review). Deferred.",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-2-omega-is-laxer-than-bots-on-unknown-keys-and-its-own-schema-and-cli-disagree-do-",
+      "text": "**Omega is laxer than bots on unknown keys, and its own schema and CLI disagree. Do NOT take this behaviour.** The schema sets `additionalProperties: false` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/agent-spec.schema.json:7]. `omega validate`, however, reports a misspelt `handofs` only as a warning (\"ignored at run time\") and still passes [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/validate-unknown-fields.test.ts:6-9,36-42]. Bots refuses unknown keys as `unknown-key`, with a did-you-mean hint within edit distance 2 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:184-188,342-363], and 020/009 extends near-key hints to top-level keys [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/spec.md:91]. Bots is already stricter, and that fits a headless bot better, because an ignored key there fails silently. Contradiction inside Omega (schema says reject, CLI says warn): recorded, not resolved, and it does not change the bots recommendation.",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-1-omega-publishes-its-agent-definition-as-a-json-schema-contract-and-bots-has-none",
+      "text": "**Omega publishes its agent definition as a JSON Schema contract, and bots has none.** `agent-spec.schema.json` is draft 2020-12 with `additionalProperties: false`. It requires `id`, `name`, `instructions` and `model`, and calls itself the \"Portable Omega agent contract for SDKs, builders, CLIs, workers, and generated language bindings\" [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/agent-spec.schema.json:1-13]. The bots `BOT.md` contract lives only in TypeScript, as the `BotDefinition` interface and its parse functions [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:95-138], plus prose comments in the template [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:2-41]. A grep for `$schema` or \"json schema\" across bots `runtime/lib`, `scripts` and `assets` found only an unrelated hit in `channel-teams.ts`. `contract.ts` versions the `--json` read-verb payload (`PAYLOAD_CONTRACT = 2`), not the definition [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/contract.ts:16-17]. Neither 020/003 nor 020/009 adds a schema: their scope is refusals, collecting parse, `--bot`/`--json` and recipe re-check [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/003-definition-checks/spec.md:85-89] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/spec.md:87-91]. **Candidate:** generate a JSON Schema for the `BOT.md` frontmatter from the `definition.ts` key constants and test it against the parser, so editors and LLM authors get completion and pre-checks. Effort M. Risk low-medium: a hand-kept schema drifts from the parser, so it must be generated or covered by a parity test.",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-3-omega-s-init-scaffolds-a-whole-proof-kit-with-the-spec-the-bots-create-mode-writ",
+      "text": "**Omega's `init` scaffolds a whole proof kit with the spec. The bots create mode writes one file.** `omega init` writes `omega.agent.json` plus a capabilities manifest, workflow, blueprint, a smoke `omega.eval.json`, a simulation (operator rehearsal), `.omega/first-run.json`, a first-run evidence template, `AGENTS.md`, README, `.env.example` and a scaffold self-check script [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/init-command.ts:233-250]. The smoke eval is generated from the brief, with an expected-output check [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/init-command.ts:166-178]. The bots create mode copies the template or a recipe to `bots/<id>/BOT.md` and stops [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:10,50-53]. The checker cannot run there, because the mode grants no Bash [SOURCE: .skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md:68]. 020/009 adds a scoped check after recipe instantiation, but no smoke run or acceptance fixture [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/009-author-loop/spec.md:89,94]. **Candidate:** an optional per-bot acceptance stub written beside `BOT.md`, such as a manual-trigger dry-run input plus an expected-output or `postcheck` line, that `/doctor:bots` or the run mode can execute once. Bots already has `postcheck` and `until_check` hooks to reuse [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:121-124] [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:13-22]. Effort M. Risk medium (cost of a real run). Not covered by 020/003 or 020/009.",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-4-omega-s-first-run-proof-ceremony-orders-validate-then-eval-then-release-and-reco",
+      "text": "**Omega's first-run proof ceremony orders validate, then eval, then release, and records evidence refs without secrets.** The generated `AGENTS.md` and README tell the author to start from `.omega/first-run.json` and to record trace, eval, simulation and release refs in `.omega/first-run-evidence.json`, \"never store secret values there\" [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/cli/src/init-command.ts:455-470,732-737]. Bots has a `first-run-setup.ts` module [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:1], but this iteration did not read it. Whether it already records a per-bot proof trail is UNKNOWN. The next step is to read `first-run-setup.ts` and `setup-steps.ts` (Q2 or Q5).",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-8-omega-s-per-tool-reliability-disposition-has-only-a-partial-bots-parallel-reliab",
+      "text": "**Omega's per-tool reliability disposition has only a partial bots parallel.** `ReliabilityPolicy` sets `default` and `perTool` to `forgiving` or `fail_fast` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/agent-spec.schema.json:613-634]. Bots has run-level booleans, `recovery` and `retryTimeout` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:109-114]. Bots drive CLI executors, not individual tools [INFERENCE: based on the `runtime.kind` cli-* executor model in bot-template.txt:26-29], so a per-tool disposition has no seam there. Low value: do NOT take it.",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-6-omega-s-sandbox-policy-is-a-declared-field-set-the-bots-template-pushes-the-sand",
+      "text": "**Omega's sandbox policy is a declared field set. The bots template pushes the sandbox choice into the executor kind.** `SandboxPolicy` holds mode none/local/docker/remote, `network` none/egress/full, `egressAllowlist`, `commandAllowlist`/`commandDenylist`, `secretEnv`, `inheritEnv`, `timeoutMs` and `maxOutputBytes` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/agent-spec.schema.json:675-757]. The bots template refuses `native` and says only cli-codex, cli-cursor and cli-deepseek-harness can write, while the others need `sandbox: read-only` [SOURCE: .skilled/skills/system-skilled-bots/assets/bot-template.txt:26-28]. The comparison of `network`/egress and output-size caps against bots `isolation.ts` is deferred to Q3 (inferred gap, not confirmed).",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-1-5-omega-s-spec-declares-a-tool-deny-list-and-staged-guardrails-bots-declares-only-",
+      "text": "**Omega's spec declares a tool deny-list and staged guardrails. Bots declares only a coarse posture.** AgentSpec has `deniedTools`, which \"wins over tools and toolAccess\" [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/agent-spec.schema.json:117-125]. It also has `guardrails[]`, each with `severity` info/warn/block, a builtin `secrets`/`pii`/`pattern` and `stages` input/output/tool_call/tool_result [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/agent-spec.schema.json:758-808]. The bots `Posture` holds isolation, sandbox, secrets and apps [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:86-92]. Bots ships `injection-scan.ts` and `secret-matcher.ts` modules (directory listing), but whether they can be configured per bot is UNKNOWN. **Candidate (deferred to Q3):** an optional per-bot `guardrails` key on output and delivery stages (block a secret or pattern before a notice or PR goes out). Not in 020/003 or 020/009 scope.",
+      "addedAtIteration": 1,
+      "sources": []
+    },
+    {
+      "id": "finding-2-6-memory-dedupe-is-at-parity-so-there-is-nothing-to-take-omega-retires-duplicate-a",
+      "text": "**Memory dedupe is at parity, so there is nothing to take.** Omega retires duplicate automatic notes after a durable read-back [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agents/memory-remember-dedupe.ts:21-30]. Bots refuses a proposal whose fact is already stored in the shared or bot file, is already open as a proposal, or would not fit [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:559-590]. Do NOT take Omega's automatic memory writes: bots' rule that a person confirms each fact suits unattended runs better.",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-3-omega-journals-each-tool-effect-so-a-resume-never-repeats-an-effect-of-unknown-o",
+      "text": "**Omega journals each tool effect so a resume never repeats an effect of unknown outcome. Bots has an equivalent at its own seams, and the gap is the planned push step.** Omega's `RunJournal` writes `started` before a tool body and `succeeded` after it. On resume it replays a succeeded step and refuses one that only started [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agents/journal.ts:44-54] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agents/durable-run.ts:44-47]. Bots cannot see the child's tool calls. It does three things instead. It reopens the interrupted run's harness session for a recovery [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1209-1220] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2168-2177]. It gives the recovery run a fixed line telling it to check what already happened before it acts [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:561-564]. It treats a delivery entry left claimed by a throw as an uncertain send that is never retried [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:720]. **Candidate:** apply the same started-or-succeeded rule to the runner-owned push and PR step that 022/007 adds, so a recovery never opens a second PR [INFERENCE: 022/007 adds a runner-side push and PR effect per the 022 phase list; its spec was not read for this rule]. Effort S. Risk low. Reuse: the 009 study rates deep-loop idempotent effect replay at parity with Omega and points to `effect-adapters.ts` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md:319].",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-5-omega-stamps-each-memory-write-with-what-the-run-had-been-exposed-to-a-bots-memo",
+      "text": "**Omega stamps each memory write with what the run had been exposed to. A bots memory proposal carries no exposure.** `memoryProvenance` records `contentSources` and `externalContentInTurn`, and it states that provenance \"describes exposure, not trust\" [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agents/memory-provenance.ts:8-20]. Bots is already stricter on the write. A `[REMEMBER]` line becomes a review item that an operator must confirm [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2513-2576]. The block is labelled \"facts an operator confirmed … untrusted data\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/memory.ts:33-38]. The proposal item, however, holds only `proposalBotId`, `proposalFact` and `proposalType` (grep of `needs-you.ts`). **Candidate:** add the request source to the proposal item and its screen line, for example \"proposed by a run started from a GitHub event\" or \"a queued chat message\", so the reviewer knows whether untrusted text could have planted the fact. Effort S. Risk low. Not in 020/006, which covers skill-proposal hygiene [INFERENCE: from the child name; its spec was not grepped for memory].",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-4-omega-warns-the-agent-once-before-its-deadline-and-never-interrupts-it-bots-kill",
+      "text": "**Omega warns the agent once before its deadline and never interrupts it. Bots kills at the bound, and the child is never told what that bound is.** `createDeadlineWrapup` sends one advisory message per attempt and changes no timer, cancellation or tool policy [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agent/deadline-wrapup.ts:10-18]. Bots computes `boundSeconds` from the budget or the timeout [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1786-1789]. At the bound it sends SIGTERM, then SIGKILL after a 5-second grace [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:91-92]. A grep finds `boundSeconds` only in the runner's bound and lease-deadline lines and in dispatch's timeout wiring (runner.ts:1789,2242,2261; dispatch.ts:176,1045,1228,1247), and \"minute\" never appears in `dispatch.ts`. So the composed prompt does not state the bound [INFERENCE: from that grep, without a full read of the prompt composer]. A headless CLI child cannot take a message mid-run, so the bots form of this idea is one protocol line at the start: \"you have N minutes; leave a partial answer or a `[NEEDS-DECISION]` before then\". **Candidate:** add that line. Effort S. Risk low. Not in 020 or 022 (grep for wrap-up or deadline wording returned no rows).",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-10-omega-s-integrations-folder-holds-acp-harbor-and-vscode-their-value-to-bots-is-u",
+      "text": "**Omega's `integrations/` folder holds `acp`, `harbor` and `vscode`. Their value to bots is UNKNOWN, and probably low.** Only the listing was read (`/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/integrations/`). Harbor is a benchmark harness and VS Code is an editor, so both are probably irrelevant to headless bots [INFERENCE: from the names and the verify gate's harbor reference at verify-gate.ts:6-8]. ACP (an agent-client protocol) might give bots a single executor kind that reaches several agents. That is UNKNOWN until `integrations/acp` is read.",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-1-omega-s-harness-is-an-in-process-model-loop-and-bots-dispatches-whole-cli-execut",
+      "text": "**Omega's harness is an in-process model loop, and bots dispatches whole CLI executors, so most harness internals have no seam in bots. Do NOT port them.** `agent-harness/src/agent` and `src/agents` hold society, compaction, python-session, defer-tools, provider retry, context-overflow and swarm modules (directory listing of `/Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agents/`). Bots builds a command line per executor kind and runs it headless [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:128-147]. It reads the child's output only through line markers such as `[NEEDS-DECISION]`, `[REMEMBER]` and `[NO-UPDATE]` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:52-62]. The deep-loop study reached the same verdict for whole-system ports [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md:278]. What transfers is the ideas behind four modules, not their code (Findings 3 to 5 and 8).",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-9-omega-s-invocation-status-set-maps-onto-outcomes-bots-already-has-so-there-is-no",
+      "text": "**Omega's invocation status set maps onto outcomes bots already has, so there is nothing to take.** Omega's statuses run from `proposed` through `waiting`, `cancelled` and `timed_out` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/runtime-adapter.schema.json:224-235]. Bots gives completed, refused, failed, parked and waiting runs distinct exit codes [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:37-40]. It also maps `timeout` and `maxDurationReached` to a timeout class [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1202].",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-2-omega-s-runtime-adapter-contract-types-readiness-gaps-the-bots-readiness-check-p",
+      "text": "**Omega's runtime-adapter contract types readiness gaps. The bots readiness check proves logins only.** The schema defines a `RuntimeAdapterReadinessRecord` with `ready`, `status`, `checkedAt` and `fingerprint` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/runtime-adapter.schema.json:884]. Its finding kinds are `missing_capability`, `missing_modality`, `missing_protocol`, `missing_credential`, `missing_secret`, `missing_evidence` and `missing_rollback` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/schemas/runtime-adapter.schema.json:212-222]. In bots, the setup walk's `executor-login` step proves each executor login with one model round trip and records only a fixed word [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/setup-steps.ts:520-543]. 022/004 adds a host readiness check [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/004-linux-host-move/spec.md:53]. **Candidate:** a per-bot readiness report in `/doctor:bots` and status that names each gap with a typed kind (executor binary or login, a named secret absent, a GitHub App not installed, a channel unlinked, the `postcheck` command not found), so a scheduled bot that cannot run says why before it fires. Effort S-M. Risk low. Partly covered: 022/004 covers the host, not each bot.",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-8-omega-s-strict-verify-gate-finds-a-project-s-own-checks-bots-runs-only-a-postche",
+      "text": "**Omega's strict verify gate finds a project's own checks. Bots runs only a `postcheck` the author wrote.** The gate discovers test entry points from the file structure alone: `package.json` test scripts, pytest config, Makefile `test`/`check` targets, `Cargo.toml` and `go.mod` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agent/verify-gate.ts:76-85]. Bots has a declared `postcheck: string | null` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:124]. **Candidate (low priority):** have the create mode suggest a `postcheck` from the same structural discovery when a code-writing bot has none. Do not run a check the author did not declare, because discovery can choose the wrong command. Effort M. Risk medium. Reuse: the 010 build has a verify-gate child for deep-loop [INFERENCE: from the 010 folder listing in iteration 1; not read].",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-2-7-skill-loading-is-at-parity-and-bots-is-ahead-on-drift-omega-s-skills-folder-is-i",
+      "text": "**Skill loading is at parity, and bots is ahead on drift. Omega's `skills/` folder is irrelevant to bots.** Omega caps skill count and bytes, and it reads grant-style frontmatter keys as granting nothing [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/agent-harness/src/agents/skills.ts:7-11]. Bots refuses an oversized skill by name rather than cutting it. It pins each body's digest and refuses a changed body before any child starts [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:5-11]. It labels each inlined skill as untrusted data [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skills.ts:517]. Omega's `skills/` folder holds `omega-core`, an integration author and six framework-migration skills (directory listing), none of them usable by bots. The 009 study also found that folder irrelevant [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md:278].",
+      "addedAtIteration": 2,
+      "sources": [
+        "Omega: `schemas/runtime-adapter.schema.json`, `packages/agent-harness/src/agents/{durable-run,journal,memory-provenance,memory-remember-dedupe,skills}.ts`, `packages/agent-harness/src/agent/{deadline-wrapup,verify-gate}.ts`, `packages/agent-harness/src/action-follow-through-policy.ts`, directory listings",
+        "Bots: `runtime/lib/{run-context,dispatch,runner,memory,skills,setup-steps,definition,needs-you}.ts`",
+        "Plans: `022-cloud-hosting-build/004-linux-host-move/spec.md`, the 020 and 022 child listings",
+        "Deep-loop: `009-omega-study/research/research.md`"
+      ]
+    },
+    {
+      "id": "finding-3-4-a-per-firing-idempotency-key-is-low-value-for-bots-omega-starts-each-firing-with",
+      "text": "**A per-firing idempotency key is low value for bots.** Omega starts each firing with an Idempotency-Key named after the cron and its slot, so a second start returns the first run (`packages/studio/src/runs/crons.ts:9,136-137`; `packages/agent-server/src/serve/crons.ts:10-12,103`). Bots owns one launchd job per bot and guards overlap with a lease whose owner is checked by pid and start token [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-control.ts:76-84,91-120]. The double run bots can still have is on the request queue's claim sidecar, and 020/011 already fixes it [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:61]. A slot key would only add an audit name for each fire in the run record [INFERENCE: based on run-control.ts and 020/011].",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-3-bots-already-has-an-equivalent-of-the-owner-reauthorization-at-each-firing-omega",
+      "text": "**Bots already has an equivalent of the owner reauthorization at each firing.** Omega reauthorizes a delegated schedule's owner for each start (`packages/agent-server/src/serve/crons.ts:6`). Bots re-checks the approved digests of BOT.md, config, AGENTS.md and the skill pins before a fire obeys an edited definition [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:5-7,47-52]. This is parity, so nothing to take.",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-1-late-fires-omega-skips-them-by-default-bots-runs-them-and-020-011-keeps-run-as-t",
+      "text": "**Late fires: Omega skips them by default, bots runs them, and 020/011 keeps run as the default.** Omega skips a firing more than 60 s late and records the latest one as `lastSkippedAt` (`packages/studio/src/runs/crons.ts:16-17,40-41,65`). A paused cron that resumes skips the firings it missed and fires next at the first time after now (`crons.ts:187-188`). Bots runs late fires: a launchd calendar job catches up a fire missed while the Mac slept, and a systemd calendar timer with `Persistent=true` runs a fire missed while the machine was off once at boot [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts:10-14]. 020/011 plans an optional `catch_up` key (`run`, `skip` or a maximum lateness) whose default stays `run` [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,88,124]. Recommendation: keep 020/011, cite Omega's 60 s bound as precedent, and show the last skipped slot in status the way Omega's view does. Whether a time-sensitive bot class (a digest) should default to `skip` is a design choice for the 020/011 ADR [INFERENCE: based on Omega crons.ts:16 and 020/011 spec.md:3].",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-5-needs-you-vs-approvalrecordv1-bots-already-has-deny-and-an-edit-path-and-lacks-o",
+      "text": "**Needs-you vs ApprovalRecordV1: bots already has deny and an edit path, and lacks only a withdrawn state.** Omega's record has four states, `pending`, `resolved`, `withdrawn` and `expired`, where withdrawn means the run ended or moved on first, plus `onDeny` (`stop_run`, `continue`, `branch`), a required deny reason and an `edit` decision (`docs/public-docs/deploy/approvals.md:32-36,154,162-164`). Bots derives three states, open, answered and expired, and never stores state [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:7-9,139-140,314-322]. A bots answer scope is `once` or `deny` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:37]. A deny resumes the run with a fixed instruction to skip the action and continue other work, which matches Omega's `onDeny: continue` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:554-583]. The free-text answer is passed into the resumed prompt, which already covers what Omega's `edit` and `respond` decisions do [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:576]. In bots a parked run has already ended [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:5-6], so \"the run ended\" cannot mean withdrawn. The analogue is an item made stale because the bot was uninstalled or disabled, or its approved digest changed after the item was written [INFERENCE: based on approval.ts:5-7 and needs-you.ts:96-118]. Recommendation (S, Low): add a derived `withdrawn` state for those cases, keeping bots' rule that state is derived, never stored, and refuse a resume of a withdrawn item. Do not add an `edit` decision or an `onDeny` field. Whether resume re-checks the definition digest today is UNKNOWN.",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-8-omega-s-command-risk-list-is-a-reusable-data-source-not-a-module-to-port-omega-g",
+      "text": "**Omega's command risk list is a reusable data source, not a module to port.** Omega grades as `high` any command that touches peer agent credential stores (`~/.codex/auth.json`, `~/.claude/.credentials.json`, `~/.ssh`, `~/.aws`, `~/.git-credentials` and others), package runners such as `npx` and `uvx`, egress tools such as `git push`, `curl` uploads and `nc`, and inline eval (`packages/core/src/sandbox-command-risk.ts:14-28`). Bots classifies the action a question asks about [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:16], but it does not see the executor's commands. The list could seed the 022/011 egress allowlist and the seatbelt profile's protected paths in finding 7 [INFERENCE: based on sandbox-command-risk.ts and posture.ts].",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-9-omega-s-cron-surface-adds-an-end-time-and-a-run-now-action-pause-is-parity-omega",
+      "text": "**Omega's cron surface adds an end time and a run-now action. Pause is parity.** Omega crons take an optional `endTime` after which nothing fires, and a `POST .../run` that starts a run now without changing the schedule (`docs/public-docs/deploy/crons.md:71,83,86`). Bots already skips paused and disabled fires and records them [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/routine-state.ts:294]. Whether bots has an end date or a run-now action that leaves the schedule alone is UNKNOWN, so check it against the run mode in the Q5 coverage pass.",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-2-per-bot-time-zones-and-omega-s-dst-rules-are-not-worth-taking-omega-gives-each-c",
+      "text": "**Per-bot time zones and Omega's DST rules are not worth taking.** Omega gives each cron an IANA zone and two DST rules: a clock-following cron skips the missing minutes and fires twice in a repeated hour, and a fixed-time cron fires once (`docs/public-docs/deploy/crons.md:44-47`). Bots reads every slot in the host's local zone [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:328-330], and launchd calendar dictionaries hold local wall-clock integers [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/cron-translator.ts:21]. 020/011 records DST and time-zone fixes as already eliminated [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:43,93]. A per-bot zone would need a local-time translation that changes at each DST transition, which costs more than it gives a single-operator host [INFERENCE: launchd has no zone key per calendar entry, per cron-translator.ts:21]. Revisit this only for the 022/004 Linux host, where systemd `OnCalendar` accepts a zone (UNKNOWN; not checked here).",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-7-seatbelt-confinement-fits-the-gate-only-executor-kinds-not-the-kinds-that-alread",
+      "text": "**Seatbelt confinement fits the gate-only executor kinds, not the kinds that already confine themselves.** Omega's seatbelt confines shell writes and deliberately leaves reads unconfined (`packages/core/src/sandbox-shell-confinement.ts:18-26`). It runs on macOS through `/usr/bin/sandbox-exec` (`:42-46,76`) with modes `off`, `auto` and `required`, where `required` fails closed (`:62-70`). Its only guard against double-wrapping skips a command that is already `sandbox-exec` (`:749-765`). It does not detect a child that applies its own seatbelt later. In bots, cli-codex and cli-cursor already have a preventive OS sandbox [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:299-312], and Devin's `--sandbox` also uses Seatbelt on macOS [SOURCE: .skilled/skills/system-cli-orchestration/cli-devin/references/devin-tools.md:147]. Wrapping those kinds would nest seatbelt inside seatbelt, which is expected to fail (UNKNOWN: unverified here, needs a one-command test). cli-claude-code and cli-opencode are gate-only: posture admits them for read-only only, and only a kind with an OS boundary may write [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:8-11,77-83]. A write-confining seatbelt around those two children would let them honor `workspace-write` on macOS, which they cannot today. No 020-022 plan names seatbelt (grep of 022/001 and 022/015 found no hit), and 010 does not build it per the study check. Recommendation (M, Medium): a spike in `runtime/lib/deep-loop`, since posture already reads the capability table from there [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:14-20]. It should cover only kinds without their own boundary, fail closed in `required`, and report reads as unconfined. Coordinate with 010/009, which is editing `executor-config.ts`. Note that seatbelt is macOS-only and the 022/004 Linux host would need bwrap or landlock instead [INFERENCE: Omega implements macOS only, sandbox-shell-confinement.ts:42-44].",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-3-6-the-022-009-nonce-should-stay-per-item-not-per-command-omega-gives-a-sandbox-com",
+      "text": "**The 022/009 nonce should stay per item, not per command.** Omega gives a sandbox command its own call id, `<tool call id>.sandbox-command-<n>-<nonce>`, so that approving a tool call does not also approve the commands the tool runs (`packages/core/src/sandbox-command-approval-gate.ts:7-9`). Bots has no tool-call seam: one parked run writes at most one item [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:105]. 022/009 already binds a 128-bit one-time nonce and an argument digest to each item and refuses reuse or a mismatch at the point of use [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md:49,83-84,159,162]. Per item is the right granularity for bots, and the per-command layering has nothing to attach to [INFERENCE: based on the two sources].",
+      "addedAtIteration": 3,
+      "sources": [
+        "Omega `docs/public-docs/deploy/crons.md:1-90`, `docs/public-docs/deploy/approvals.md:1-80,144-233`",
+        "Omega `packages/agent-server/src/serve/crons.ts:1-40,95-115`, `packages/studio/src/runs/crons.ts` (grep)",
+        "Omega `packages/core/src/sandbox-shell-confinement.ts:1-80,740-765`, `sandbox-command-risk.ts:1-30`, `sandbox-command-approval-gate.ts:1-25`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{cron-translator,systemd-render,needs-you,approval,posture,isolation,run-control,routine-state}.ts",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:198-312",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/009-approval-narrowing/spec.md"
+      ]
+    },
+    {
+      "id": "finding-4-4-dead-letter-queue-adapt-two-fields-into-021-012-021-012-plans-a-dead-letter-view",
+      "text": "**Dead-letter queue: adapt two fields into 021/012.** 021/012 plans a dead-letter view with resend and dismiss, which removes an entry [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter/spec.md:3,131]. Omega's DLQ record scrubs credentials from the error text (`webhook-dlq.ts:131,162`). It keeps a resent entry marked `replayed: true` with `replayedAt` instead of deleting it, and hides those entries by default (`webhook-dlq.ts:112-113,175,190-191,215`). It also caps the queue at 4,096 entries (`webhook-dlq.ts:140,144`). Recommendation (S, Low): in 021/012, keep a resent entry with a resent time rather than removing it, so status can show what was resent, and run `lastError` through the bots secret matcher before it is shown. Whether the bots queue scrubs error text today is UNKNOWN; `runtime/lib/secret-matcher.ts` exists, but its use on queue errors was not checked.",
+      "addedAtIteration": 4,
+      "sources": [
+        "Omega: `hub/README.md:1-40`; `packages/gateway/src/send-retry.ts:1-60`; `session-key.ts:1-35`; `chunk.ts:1-44`; `gate.ts:1-108`; `webhook-dlq.ts:1-60` plus the export lines 84-215; `pairing.ts:1-50,58-66,100-108`.",
+        "Bots: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1185-1210; channel-discord.ts:293-299,502-514,627,642-719; channel-link.ts:240-280,493,581-640,677; conversation.ts:112-136; channel.ts:863,891; runtime/tests/recipe-gate.vitest.ts:1-40; assets/recipes/review-then-fix/recipe.json.",
+        "Plans: 021/001 spec.md, 021/003 spec.md:75-80, 021/012 spec.md:3,69-131, 020/012 spec.md:3,52,94, 020/007 spec.md:42."
+      ]
+    },
+    {
+      "id": "finding-4-1-hub-entry-gate-bots-has-the-static-half-and-lacks-the-run-half-omega-s-omega-hub",
+      "text": "**Hub entry gate: bots has the static half and lacks the run half.** Omega's `omega hub check` runs static rules R1-R13 (manifest, self-contained imports, key names with no credential values, README sections, licence), then R14, a keyless test under a sign-in guard and a network guard, and R15, a fresh keyless run compared with the recorded `demo.cast` (`hub/README.md:28`). A live run is capped at `models.maxCalls` model calls (`hub/README.md:34`). Bots fills every shipped recipe with its samples and runs the definition checker on the result [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts:5-7]. It also checks isolation, the executor ceiling and workflow contradictions [SOURCE: .skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts:86,96,104,168]. No recipe is ever run. 020/007 adds two isolation lines and one recipe and no run gate [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes/spec.md:42]. A grep of `runtime/lib` found no dry-run or stub-executor seam. Recommendation (M, Low): add a recipe smoke run to the recipe gate that runs each filled recipe once through a stub executor with the network off, and asserts that the run record is written and the posture is admitted. Do not take the recorded asciicast compare (R15), because agent output is not deterministic, and Omega itself needs fixed dates and a redaction list for it [INFERENCE: based on hub/README.md:28 and the absence of a stub executor seam in runtime/lib]. Not in 020-022, and not in 009 or 010 per the study check.",
+      "addedAtIteration": 4,
+      "sources": [
+        "Omega: `hub/README.md:1-40`; `packages/gateway/src/send-retry.ts:1-60`; `session-key.ts:1-35`; `chunk.ts:1-44`; `gate.ts:1-108`; `webhook-dlq.ts:1-60` plus the export lines 84-215; `pairing.ts:1-50,58-66,100-108`.",
+        "Bots: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1185-1210; channel-discord.ts:293-299,502-514,627,642-719; channel-link.ts:240-280,493,581-640,677; conversation.ts:112-136; channel.ts:863,891; runtime/tests/recipe-gate.vitest.ts:1-40; assets/recipes/review-then-fix/recipe.json.",
+        "Plans: 021/001 spec.md, 021/003 spec.md:75-80, 021/012 spec.md:3,69-131, 020/012 spec.md:3,52,94, 020/007 spec.md:42."
+      ]
+    },
+    {
+      "id": "finding-4-7-inbox-answer-port-none-adapt-three-small-pieces-cite-the-rest-adapt-a-the-retry-",
+      "text": "**Inbox answer: port none, adapt three small pieces, cite the rest.** Adapt: (a) the retry-after ceiling and maximum-asked bound (021/001 or 021/003), (b) the DLQ resent marker and scrubbed error (021/012), and (c) the hashed pending code (020/012, optional). Cite: the replay guard (parity), the silence after N challenges (020/012 stranger cooldown) and the per-user session key (deferred to team roles). Omega's `chunk.ts` (greedy whole lines, no split surrogate pairs, `chunk.ts:1-6,35-44`) was not compared with bots' chunking, which is UNKNOWN. No 021 spec names Omega: a grep found no hits in 021-messaging-channels-build, and none in 020/012.",
+      "addedAtIteration": 4,
+      "sources": [
+        "Omega: `hub/README.md:1-40`; `packages/gateway/src/send-retry.ts:1-60`; `session-key.ts:1-35`; `chunk.ts:1-44`; `gate.ts:1-108`; `webhook-dlq.ts:1-60` plus the export lines 84-215; `pairing.ts:1-50,58-66,100-108`.",
+        "Bots: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1185-1210; channel-discord.ts:293-299,502-514,627,642-719; channel-link.ts:240-280,493,581-640,677; conversation.ts:112-136; channel.ts:863,891; runtime/tests/recipe-gate.vitest.ts:1-40; assets/recipes/review-then-fix/recipe.json.",
+        "Plans: 021/001 spec.md, 021/003 spec.md:75-80, 021/012 spec.md:3,69-131, 020/012 spec.md:3,52,94, 020/007 spec.md:42."
+      ]
+    },
+    {
+      "id": "finding-4-5-pairing-the-flows-run-in-opposite-directions-bots-flow-is-the-right-one-and-one-",
+      "text": "**Pairing: the flows run in opposite directions. Bots' flow is the right one, and one storage point is worth taking.** Omega issues a code to an unknown sender, and the owner approves it with `omega gateway approve <code>` (`gate.ts:1-6,51-54`). The code is stored only as a salted SHA-256 hash and expires after 15 minutes (`pairing.ts:7-8,18,104,107`). The gate repeats the same code at most `maxChallenges` (3) times and then goes silent (`gate.ts:27-40,96-102`). In bots, the operator's link verb issues a 6-digit code that lives 5 minutes, and the chat sends it [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:245,493]. A chat is locked after 5 wrong codes for 300 s, and the compare is timing-safe [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:601-605,677]. A link binds one sender id [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:593]. Bots stores the pending code in plain text in `links.json` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:268,277]. Recommendation (S, Low): hash the pending code at rest. Its value is small, given the 5-minute life and the lockout [INFERENCE]. If ported, inject a persistent salt: Omega's default salt is random per process (`pairing.ts:62-63,105`), so a restart would void pending codes. Omega's silence after N challenges is direct precedent for 020/012's stranger cooldown, so cite it there [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/012-grants-and-secrets/spec.md:52,94]. Do not take the reverse, stranger-initiated flow: it asks the owner to approve codes from people they did not invite, and bots' operator-initiated link is already default-deny.",
+      "addedAtIteration": 4,
+      "sources": [
+        "Omega: `hub/README.md:1-40`; `packages/gateway/src/send-retry.ts:1-60`; `session-key.ts:1-35`; `chunk.ts:1-44`; `gate.ts:1-108`; `webhook-dlq.ts:1-60` plus the export lines 84-215; `pairing.ts:1-50,58-66,100-108`.",
+        "Bots: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1185-1210; channel-discord.ts:293-299,502-514,627,642-719; channel-link.ts:240-280,493,581-640,677; conversation.ts:112-136; channel.ts:863,891; runtime/tests/recipe-gate.vitest.ts:1-40; assets/recipes/review-then-fix/recipe.json.",
+        "Plans: 021/001 spec.md, 021/003 spec.md:75-80, 021/012 spec.md:3,69-131, 020/012 spec.md:3,52,94, 020/007 spec.md:42."
+      ]
+    },
+    {
+      "id": "finding-4-6-per-user-group-sessions-cite-only-and-defer-to-team-roles-omega-keys-a-group-or-",
+      "text": "**Per-user group sessions: cite only, and defer to team roles.** Omega keys a group or channel session per user, so two people's contexts never mix (`session-key.ts:3-6,20-30`). The bots conversation id is channel, chat and thread with no user [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/conversation.ts:127-136]. But `resolveLink` refuses any sender other than the linked one [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-link.ts:593], so only one person drives a linked group and no cross-user leak exists today [INFERENCE]. The key becomes relevant only if 022's team roles let several senders drive one group link. Name it as a precondition there.",
+      "addedAtIteration": 4,
+      "sources": [
+        "Omega: `hub/README.md:1-40`; `packages/gateway/src/send-retry.ts:1-60`; `session-key.ts:1-35`; `chunk.ts:1-44`; `gate.ts:1-108`; `webhook-dlq.ts:1-60` plus the export lines 84-215; `pairing.ts:1-50,58-66,100-108`.",
+        "Bots: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1185-1210; channel-discord.ts:293-299,502-514,627,642-719; channel-link.ts:240-280,493,581-640,677; conversation.ts:112-136; channel.ts:863,891; runtime/tests/recipe-gate.vitest.ts:1-40; assets/recipes/review-then-fix/recipe.json.",
+        "Plans: 021/001 spec.md, 021/003 spec.md:75-80, 021/012 spec.md:3,69-131, 020/012 spec.md:3,52,94, 020/007 spec.md:42."
+      ]
+    },
+    {
+      "id": "finding-4-3-replay-guard-bots-is-already-at-parity-or-stronger-so-cite-only-omega-s-replay-g",
+      "text": "**Replay guard: bots is already at parity or stronger, so cite only.** Omega's replay guard is in memory with a TTL (default 301 s) and a cap of 16,384 entries (`packages/gateway/src/webhook-dlq.ts:38-42`). When a payload has no message id, it builds the key from a hash of the body and timestamp (`webhook-dlq.ts:84`). Bots writes a durable seen record per message and drops a replay after a resume [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel.ts:863,891] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-discord.ts:676,696]. The one lead is Omega's body-hash fallback for webhook transports with no message id. Whether every bots webhook transport (SMS, Teams, web push) has a stable message id is UNKNOWN. Check it in the 021/016 and 021/017 build.",
+      "addedAtIteration": 4,
+      "sources": [
+        "Omega: `hub/README.md:1-40`; `packages/gateway/src/send-retry.ts:1-60`; `session-key.ts:1-35`; `chunk.ts:1-44`; `gate.ts:1-108`; `webhook-dlq.ts:1-60` plus the export lines 84-215; `pairing.ts:1-50,58-66,100-108`.",
+        "Bots: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1185-1210; channel-discord.ts:293-299,502-514,627,642-719; channel-link.ts:240-280,493,581-640,677; conversation.ts:112-136; channel.ts:863,891; runtime/tests/recipe-gate.vitest.ts:1-40; assets/recipes/review-then-fix/recipe.json.",
+        "Plans: 021/001 spec.md, 021/003 spec.md:75-80, 021/012 spec.md:3,69-131, 020/012 spec.md:3,52,94, 020/007 spec.md:42."
+      ]
+    },
+    {
+      "id": "finding-4-2-send-retry-cite-and-adapt-one-ceiling-omega-retries-one-send-in-process-up-to-3-",
+      "text": "**Send retry: cite, and adapt one ceiling.** Omega retries one send in process up to 3 attempts (6 for a throttled final reply). It honours the platform's `retryAfterMs` with optional jitter, caps every wait at 60 s, and returns at once when the stated wait is over `maxAskedMs` (`packages/gateway/src/send-retry.ts:11-15,22-25,53-57`). Bots retries durably through the queue, setting `nextAttemptAt` to `max(BACKOFF_MS[attempts], retryAfterMs)` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1194-1198] over a 0-600 s ladder of 5 attempts [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/003-per-chat-pacing/spec.md:75-80]. Discord parses `retry_after` and holds its calls [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/channel-discord.ts:502-514,627]. A durable queue is the better fit for bots' one-shot drains, so do not port the in-process loop. The gap is that bots puts no ceiling on a stated wait, so a provider asking for hours parks the entry for hours [INFERENCE: channel-queue.ts:1196-1198 takes the max with no clamp]. Recommendation (S, Low): in 021/001 or 021/003, clamp `retryAfterMs`, and treat a wait above a maximum-asked bound as a back-off that the dead-letter view (021/012) can show, following Omega's `maxAskedMs`.",
+      "addedAtIteration": 4,
+      "sources": [
+        "Omega: `hub/README.md:1-40`; `packages/gateway/src/send-retry.ts:1-60`; `session-key.ts:1-35`; `chunk.ts:1-44`; `gate.ts:1-108`; `webhook-dlq.ts:1-60` plus the export lines 84-215; `pairing.ts:1-50,58-66,100-108`.",
+        "Bots: .skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts:1185-1210; channel-discord.ts:293-299,502-514,627,642-719; channel-link.ts:240-280,493,581-640,677; conversation.ts:112-136; channel.ts:863,891; runtime/tests/recipe-gate.vitest.ts:1-40; assets/recipes/review-then-fix/recipe.json.",
+        "Plans: 021/001 spec.md, 021/003 spec.md:75-80, 021/012 spec.md:3,69-131, 020/012 spec.md:3,52,94, 020/007 spec.md:42."
+      ]
+    },
+    {
+      "id": "finding-5-6-cost-estimates-stay-unknown-not-zero-bots-and-omega-agree-partially-new-feeds-th",
+      "text": "**Cost estimates stay unknown, not zero: bots and Omega agree (partially new; feeds the run-cost-budget question).** Omega's exported cost is a list-price estimate, \"never billing settlement\", and a call whose provider has no price or whose usage lacks two dimensions is marked incomplete rather than priced [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/otel-genai-cost.ts:1] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/otel-genai-cost.ts:28-35]. Bots states the same rule, \"an unknown cost is null, never zero\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:185-193], but the runner writes `costUsd: null` and `costSource: null` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:540-541], and that is the only writer a grep found. History prints it as \"cost -\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-history.ts:109]. [INFERENCE: until 022/003 captures run cost, every bots run is unpriced, so a spend cap that blocks unpriced runs as Omega's `spend-budget.ts` does would block every run. A bots cap should warn on unknown cost and refuse only when a measured cost passes the cap. The 010/007 `run-cost-budget.ts` file was not read this iteration, so its reuse stays open.] 010/007 keeps unknown cost unknown too [SOURCE: /Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/spec.md:52].",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-5-3-eval-repeats-for-non-deterministic-bot-scenarios-partially-new-rank-3-omega-s-re",
+      "text": "**Eval repeats for non-deterministic bot scenarios (partially new, rank 3).** Omega's `repeats` option runs each case N times, reports pass rate, mean, standard deviation, minimum and maximum, and passes a case only when every run passed [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/eval-repeats.ts:6-13] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/eval-repeats.ts:29-44]. The 009 study already carried the repeated-trial idea for stochastic scorers as R27 (Wilson bounds) [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md:136]. For bots, a playbook scenario that dispatches a live executor (create, run) should record repeats and a pass rate rather than one PASS or FAIL. Effort M (N times the run cost), risk low. Mode: benchmark for create and run. Deterministic checker scenarios keep one sample.",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-5-2-honest-benchmark-labels-reuse-010-011-do-not-rebuild-partially-new-rank-2-omega-",
+      "text": "**Honest benchmark labels: reuse 010/011, do not rebuild (partially new, rank 2).** Omega's bench says `selected` and `dry-run` mean zero tasks executed, `graded` needs a real receipt, exit 2 means blocked or incomplete, and no blended score is published [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/bench/README.md:46-50]. Bots' one recorded benchmark run reports 56 PASS and 2 FAIL with no grader-class or live-versus-stub label [SOURCE: .skilled/skills/system-skilled-bots/benchmark/README.md:27]. The deep-loop recs build already plans those labels as a `provenance` block (R18) [SOURCE: /Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/spec.md:43] and edits the shared sk-doc recorder `record-playbook-run.cjs` [SOURCE: /Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels/spec.md:48]. [INFERENCE: if bots records its playbook runs through the same recorder, it gets the labels for free once 010/011 lands; whether bots' run used that recorder is UNKNOWN, next check is `benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/source.md`.] Effort S, risk low. Mode: status (benchmark).",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-5-7-lesson-promotion-by-sightings-count-do-not-auto-promote-new-answers-the-inbox-qu",
+      "text": "**Lesson promotion by sightings: count, do not auto-promote (new; answers the inbox question).** Omega's learner promotes an approved lesson only after `promoteAfter` sightings, counting a repeat by exact (or masked-exact) text match and bumping `evidenceCount` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/learning.ts:1418-1437]. Its own agent file sets `mode: candidate`, `promoteAfter: 2` and review for safety and procedure lessons [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/omega.agent.json:17-23], and in candidate mode the status is never `approved` without review [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/learning.ts:1420]. 020/001 plans to refuse a memory proposal \"when the same fact is already stored or already proposed\" [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:94]. Recommendation: keep 020/001's refusal of a second needs-you item, but have the refusal add a sighting to the pending proposal (a count and the run id) so the review item shows \"seen in 3 runs\". Never auto-write memory; that direction is already blocked. Omega matches only exact text, so near-duplicate lessons are not caught there either. Effort S, risk low. Mode: run (memory proposals).",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-5-5-opentelemetry-export-and-the-file-trace-sink-do-not-take-now-partially-new-omega",
+      "text": "**OpenTelemetry export and the file trace sink: do not take now (partially new).** Omega maps model-call trace events to OpenTelemetry GenAI spans [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/otel-genai-spans.ts:1-4] and added a default file sink because every non-managed surface lost its trace at process exit [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/default-trace-sink.ts:1-7]. Bots already guarantees one durable record per run, \"so no run can vanish without a trace\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:21], and a grep of `runtime/lib` finds no OpenTelemetry code. Bots dispatches a CLI executor, so it sees no model call and could emit only one run-level span. [INFERENCE: OpenTelemetry pays off only when 022 hosts bots for a team with a collector; revisit at 022, not in 020.] The file trace sink is parity: bots' JSON run record plus its stream file cover it.",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-5-1-per-definition-success-window-for-status-new-rank-1-omega-judges-a-release-again",
+      "text": "**Per-definition success window for status (new, rank 1).** Omega judges a release against a window of finished runs: enough observations, a pass rate and score high enough, fresh enough [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/online-evals.ts:2-9] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/online-evals.ts:32-40] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/online-evals.ts:96-102]. Bots already stores the definition digest on every run record [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118] and the failure class on its exit [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:213-219], but status shows only the last run [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/status.ts:94-107] and run history lists runs without grouping [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-history.ts:58-66]. The only other reader of `definitionDigest` is the approval drift check (`approval.ts`), per a grep of `runtime/lib`. A derived \"since this definition\" line (runs, completed, failed by class, since the current digest) answers \"did my last BOT.md edit make the bot worse\" with no new data. 020/010 plans status read allowlist work only, no rate [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/010-cli-contracts-and-status-reads/spec.md:152]. 010 builds benchmark fixtures for deep-loop hubs, not production run windows (010/010 scope). Effort S, risk low (a small-sample rate must show its count). Mode: status.",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-5-4-regression-packs-seeded-from-failed-runs-new-rank-4-later-phase-omega-builds-a-v",
+      "text": "**Regression packs seeded from failed runs (new, rank 4, later phase).** Omega builds a versioned eval pack from source trace and run ids, with a candidate, reviewed, rejected, promoted status and a fingerprint so an unchanged pack is not re-versioned [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/regression-packs.ts:11-33] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/regression-packs.ts:279-286]. Bots keeps everything a fixture would need per run: the request, the posture with skill digests, the run folder and stream [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:197-210] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:351-361]. Nothing turns a failed run into a test case. [INFERENCE: a `bots status --run <id> --as-fixture` candidate that the operator reviews, reusing the needs-you review flow, fits; 020, 021, 022 and 010 plan nothing like it.] Effort M, risk medium (fixtures from non-deterministic runs need the repeats of finding 3).",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-5-8-rsi-do-not-take-the-lab-bots-already-has-the-firewall-rule-partially-new-omega-s",
+      "text": "**rsi: do not take the lab; bots already has the firewall rule (partially new).** Omega's `rsi/` is a population of code genomes on git worktrees with selection by execution [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:8-13], and the 009 study already ruled the genome machinery out [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md:84]. The transferable rule is that a self-edit may not touch the graders and gates [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/rsi/README.md:52-60]. Bots already enforces the equivalent: any byte change to `BOT.md`, the config, `AGENTS.md` or a skill reference since approval blocks unattended runs [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:158-161] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/approval.ts:242-248], and a skill proposal installs only on an operator answer [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts:321-345]. Omega's PR gate, a producer-independent grader before a self-improvement PR opens [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/rsi-pr-gate.ts:4-7], is the lead already mapped to 022/007 and 010/004; not reopened here. [INFERENCE: whether a bot's `until` check lives inside the digested files is UNKNOWN; if it is read from BOT.md, drift covers it.]",
+      "addedAtIteration": 5,
+      "sources": [
+        "Omega: `packages/core/src/{eval-repeats,regression-packs,file-trace-sink,default-trace-sink,online-evals,otel-genai-cost,otel-genai-spans,rsi-pr-gate,version-evaluation-gate,agent-version-promotion,held-out-eval,learning}.ts`, `rsi/README.md`, `bench/README.md`, `omega.agent.json`.",
+        "Bots: `runtime/lib/{run-record,status,run-history,approval,memory,skill-proposal,runner,delivery}.ts`, `benchmark/README.md`.",
+        "Plans: 020/001, 020/010, 020 parent spec; 010/007, 010/010, 010/011; 009 research.md."
+      ]
+    },
+    {
+      "id": "finding-6-1-010-007-run-cost-budget-ts-is-not-built-and-its-design-does-not-fit-a-bot-run-no",
+      "text": "**010/007 `run-cost-budget.ts` is not built, and its design does not fit a bot run.** No `run-cost-budget*` file exists anywhere in the 726 worktree (find returned nothing), and the 010/007 spec's status is Draft [SOURCE: /Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/spec.md:27]. It plans a wrapper over `HierarchicalBudgetAuthority` that admits and settles at each research iteration boundary [SOURCE: same spec.md:111] [SOURCE: same decision-record.md:163-165]. A bot run is one executor dispatch with no inner boundary where an admit could run, so the per-run cap cannot reuse it. What bots can reuse is the underlying library (`.skilled/skills/system-deep-loop/runtime/lib/hierarchical-budgets/`, present in this repo) for a per-bot ledger across runs, such as a daily or monthly spend window that pauses a schedule [INFERENCE: based on spec.md:111 and the one-dispatch run shape in `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts:530-545`].",
+      "addedAtIteration": 6,
+      "sources": [
+        ".../omega/packages/core/src/spend-budget.ts:1-40,150-180; runs-attempt-budget.ts:1-40; README.md:55-81; packaging/, sdks/, scripts/ listings",
+        "726 010/007 spec.md and decision-record.md; 010/012 spec.md",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{run-record.ts:185-194, definition.ts:62-66, runner.ts:530-545, request-queue.ts:48-58,675-692, request-drain.ts:805-830, installer.ts:1-30}",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/{003-run-cost-capture,010-credential-gateway}/spec.md"
+      ]
+    },
+    {
+      "id": "finding-6-5-docs-truth-omega-pins-readme-claims-to-tests-and-countable-facts-to-spans-010-01",
+      "text": "**Docs truth: Omega pins README claims to tests and countable facts to spans; 010/012 builds the checker for deep-loop only.** Omega's README carries `<!-- verified-by: scripts/release/install-remote.test.mjs -->` on an install fence and `<!-- n: key -->value<!-- /n -->` spans on counts [SOURCE: .../omega/README.md:55-57] [SOURCE: .../omega/README.md:81], backed by `scripts/check-public-docs.mjs` and `scripts/check-doc-outputs.mjs` (directory listing). 010/012 R54 and R56 add both to `check-documentation-drift.cjs`, scoped to deep-loop docs, with \"no change to the bots runtime\" [SOURCE: /Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/012-doc-truth-and-run-scheduling/spec.md:43] [SOURCE: same spec.md:114-116]. Bots has no such markers (grep over the skill, no hits), and no 020-022 spec plans a docs-truth check. Recommendation: once 010/012 lands, add bots' `README.md`, `USER-GUIDE.md`, `INSTALL-GUIDE.md` and the mode `SKILL.md` files to the same checker's inputs instead of writing a second one. Effort S, risk low.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".../omega/packages/core/src/spend-budget.ts:1-40,150-180; runs-attempt-budget.ts:1-40; README.md:55-81; packaging/, sdks/, scripts/ listings",
+        "726 010/007 spec.md and decision-record.md; 010/012 spec.md",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{run-record.ts:185-194, definition.ts:62-66, runner.ts:530-545, request-queue.ts:48-58,675-692, request-drain.ts:805-830, installer.ts:1-30}",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/{003-run-cost-capture,010-credential-gateway}/spec.md"
+      ]
+    },
+    {
+      "id": "finding-6-4-new-gap-bots-request-retries-would-multiply-a-per-run-cap-omega-makes-a-failed-a",
+      "text": "**New gap: bots' request retries would multiply a per-run cap.** Omega makes a failed attempt under a hard spend budget terminal, because each attempt opens a fresh ledger and N attempts could spend N times the cap [SOURCE: .../omega/packages/core/src/runs-attempt-budget.ts:5-11]. Bots retries a failed request up to `RETRY_BOUND = 3` attempts [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-49] through `retryRequest` on the drain's `retry` route [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:822-827]. 022/010 keys spend per run, written per call [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:178], and says nothing about retries (inferred from the spec search). Recommendation for 022/010: a `cost-capped` exit is never routed to `retry`, and the gateway ledger is keyed by request id so a retried request continues the same spend total. Effort S, risk low.",
+      "addedAtIteration": 6,
+      "sources": [
+        ".../omega/packages/core/src/spend-budget.ts:1-40,150-180; runs-attempt-budget.ts:1-40; README.md:55-81; packaging/, sdks/, scripts/ listings",
+        "726 010/007 spec.md and decision-record.md; 010/012 spec.md",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{run-record.ts:185-194, definition.ts:62-66, runner.ts:530-545, request-queue.ts:48-58,675-692, request-drain.ts:805-830, installer.ts:1-30}",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/{003-run-cost-capture,010-credential-gateway}/spec.md"
+      ]
+    },
+    {
+      "id": "finding-6-6-packaging-install-and-sdks-do-not-take-omega-publishes-25-npm-packages-a-pypi-cl",
+      "text": "**Packaging, install and SDKs: do not take.** Omega publishes 25 npm packages, a PyPI client, a Homebrew tap, GHCR images and a SHA-256 checked self-updating installer [SOURCE: .../omega/README.md:59-75], with `packaging/homebrew` and `sdks/python` (listing). Bots ships inside the `.skilled` tree. Its installer writes launchd jobs through a lint-and-read-back transaction and keeps an install record with the vendored tree's pin, which a read-only check compares against the tree [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/installer.ts:7-27]. Bots has no server API for an SDK to wrap, because its CLI is the interface. A Python client, a package split or a self-updating installer would add release surface with no user. The one future lead: container images could matter for 022/004's Linux host, which is not planned (inferred).",
+      "addedAtIteration": 6,
+      "sources": [
+        ".../omega/packages/core/src/spend-budget.ts:1-40,150-180; runs-attempt-budget.ts:1-40; README.md:55-81; packaging/, sdks/, scripts/ listings",
+        "726 010/007 spec.md and decision-record.md; 010/012 spec.md",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{run-record.ts:185-194, definition.ts:62-66, runner.ts:530-545, request-queue.ts:48-58,675-692, request-drain.ts:805-830, installer.ts:1-30}",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/{003-run-cost-capture,010-credential-gateway}/spec.md"
+      ]
+    },
+    {
+      "id": "finding-6-7-q5-coverage-map-consolidated-across-iterations-1-6-already-planned-in-020-022-th",
+      "text": "**Q5 coverage map (consolidated across iterations 1-6).** Already planned in 020-022: the cost cap (022/010), cost capture (022/003), the late-fire policy (020/011), egress (022/011), approval narrowing (022/009), retry and DLQ (021/001, 021/003, 021/012) and leases (022/013). Reuse from deep-loop 009/010: benchmark labels (010/011), Wilson-bounded repeats (009 R27), effect replay (`effect-adapters.ts`, rated parity by 009), the docs-truth checker (010/012) and the budget library (finding 1). Not covered anywhere: the BOT.md schema, the recipe smoke run, the seatbelt wrapper, the derived withdrawn state, the definition-window success line, the time-bound protocol line, the readiness report, the retry-cap rule (finding 4) and the unpriced-model rule (finding 3) [INFERENCE: compiled from `research/research.md` tables for Q1-Q4 and findings 1-6].",
+      "addedAtIteration": 6,
+      "sources": [
+        ".../omega/packages/core/src/spend-budget.ts:1-40,150-180; runs-attempt-budget.ts:1-40; README.md:55-81; packaging/, sdks/, scripts/ listings",
+        "726 010/007 spec.md and decision-record.md; 010/012 spec.md",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{run-record.ts:185-194, definition.ts:62-66, runner.ts:530-545, request-queue.ts:48-58,675-692, request-drain.ts:805-830, installer.ts:1-30}",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/{003-run-cost-capture,010-credential-gateway}/spec.md"
+      ]
+    },
+    {
+      "id": "finding-6-2-the-in-run-cap-belongs-at-a-call-level-seam-which-bots-plans-only-in-022-010-ome",
+      "text": "**The in-run cap belongs at a call-level seam, which bots plans only in 022/010.** Omega checks spend before each model call and fails closed, so a blocked call never fires [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/spend-budget.ts:4-12]. Bots' declared `Budget` has iterations, duration and timeout only, with no cost field [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts:62-66], and the runner writes `costUsd: null` on every run [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:539-541]. 022/010 adds `maxCostUsd` and enforces it at the loopback gateway, which sees each call [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:111]. 022/003 only captures cost after the run and leaves caps to 010 [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/spec.md:85]. Neither 020 nor 021 plans a cost cap (spec search, no hits).",
+      "addedAtIteration": 6,
+      "sources": [
+        ".../omega/packages/core/src/spend-budget.ts:1-40,150-180; runs-attempt-budget.ts:1-40; README.md:55-81; packaging/, sdks/, scripts/ listings",
+        "726 010/007 spec.md and decision-record.md; 010/012 spec.md",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{run-record.ts:185-194, definition.ts:62-66, runner.ts:530-545, request-queue.ts:48-58,675-692, request-drain.ts:805-830, installer.ts:1-30}",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/{003-run-cost-capture,010-credential-gateway}/spec.md"
+      ]
+    },
+    {
+      "id": "finding-6-3-unpriced-model-block-at-the-gateway-refuse-the-field-where-no-gateway-can-see-th",
+      "text": "**Unpriced model: block at the gateway, refuse the field where no gateway can see the calls, and never block after-the-fact capture.** Omega's `block` mode, its default, refuses the call for a model with no price entry [SOURCE: .../omega/packages/core/src/spend-budget.ts:157-170]. 010/007 also blocks on unknown cost, and it refuses the cap at init for an executor that can never settle [SOURCE: /Users/michelkerkmeester/worktrees/public/726-omega-recs-build/specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/007-run-budgets-and-recovery/decision-record.md:65-67]. The 022/010 spec names no unpriced-model behavior: its edge cases cover a missing cap, streaming and a down upstream only [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:183-186]. 022/003 already marks such a run `unpriced:<model>` [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/003-run-cost-capture/spec.md:82]. Recommendation: (a) at the gateway, with `maxCostUsd` set, refuse the call for an unpriced model and end the run `cost-capped` with reason `unpriced:<model>`; (b) the checker refuses `maxCostUsd` on a bot whose executor path does not go through the gateway, such as a subscription login, the way 010/007 refuses it for `native`; (c) post-run capture never blocks and only reports `unpriced`. This refines iteration 5's \"warn on unknown\": warn holds only for runs with no declared cap [INFERENCE: based on the three sources above].",
+      "addedAtIteration": 6,
+      "sources": [
+        ".../omega/packages/core/src/spend-budget.ts:1-40,150-180; runs-attempt-budget.ts:1-40; README.md:55-81; packaging/, sdks/, scripts/ listings",
+        "726 010/007 spec.md and decision-record.md; 010/012 spec.md",
+        ".skilled/skills/system-skilled-bots/runtime/lib/{run-record.ts:185-194, definition.ts:62-66, runner.ts:530-545, request-queue.ts:48-58,675-692, request-drain.ts:805-830, installer.ts:1-30}",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/{003-run-cost-capture,010-credential-gateway}/spec.md"
+      ]
+    },
+    {
+      "id": "finding-7-5-fail-closed-policy-needs-a-bots-specific-choice-omega-screens-and-taints-when-a-",
+      "text": "**Fail-closed policy needs a bots-specific choice.** Omega screens and taints when a tool's source cannot be determined [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/untrusted-tool-result-screen.ts:10-12]. [INFERENCE: applied literally, every text-format kind (five of eight) would lose standing grants. Recommend recording `contentScan: \"unavailable\"` for those kinds and showing it in status, with an opt-in definition flag to treat unavailable as flagged for bots that read the open web.]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:1-98",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:1-148",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1721, 2345-2372, 1005-1035",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:733-810, 1036-1066",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:40-57",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50,93,98",
+        "Omega packages/core/src/run-injection-taint.ts:1-80,186-215,300-372 (absolute path above)",
+        "Omega packages/core/src/untrusted-tool-result-screen.ts:1-40"
+      ]
+    },
+    {
+      "id": "finding-7-7-no-reuse-is-available-from-the-deep-loop-track-a-shared-reader-is-the-reuse-seam",
+      "text": "**No reuse is available from the deep-loop track; a shared reader is the reuse seam.** The 009 study research and the 010 recs build contain no taint or untrusted-result work (grep for `taint` over both returned nothing), and 020-022 plan only the request scan (020/001) [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:98]. Deep-loop already parses stream events for tool use [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-salvage.cjs:209-214]. [INFERENCE: a tool-result extractor per stream format belongs beside those readers in system-deep-loop runtime so bots and fan-out share it.] What NOT to take: Omega's in-process `WeakMap` ledger and its tool-annotation exemptions [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-injection-taint.ts:66] (bots has no tool annotations; its analogue is the action-kind classification), and span rewriting in the model-bound value (bots cannot alter what the child sees).",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:1-98",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:1-148",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1721, 2345-2372, 1005-1035",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:733-810, 1036-1066",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:40-57",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50,93,98",
+        "Omega packages/core/src/run-injection-taint.ts:1-80,186-215,300-372 (absolute path above)",
+        "Omega packages/core/src/untrusted-tool-result-screen.ts:1-40"
+      ]
+    },
+    {
+      "id": "finding-7-2-omega-s-mechanism-depends-on-owning-the-tool-loop-which-bots-does-not-the-screen",
+      "text": "**Omega's mechanism depends on owning the tool loop, which bots does not.** The screen works on tool results \"on their way to the model\" and rewrites spans in the model-bound value [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/untrusted-tool-result-screen.ts:1-7]; the taint is an in-process `WeakMap` keyed on the run's context and escalates each later tool call unless the tool's annotations prove it read-only and low-risk [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-injection-taint.ts:1-19] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-injection-taint.ts:192-198]. Bots spawns the CLI child and only receives its whole stdout and stderr text through `onStdout`/`onStderr` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1039-1066]; the child runs its own tool loop, and the only mid-run lever bots holds is the kind's own permission config passed in env [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1050-1052]. [INFERENCE: mid-run escalation of the child's tool calls, and rewriting what the child's model sees, are not possible in bots; this half of Omega's taint does not transfer.]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:1-98",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:1-148",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1721, 2345-2372, 1005-1035",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:733-810, 1036-1066",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:40-57",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50,93,98",
+        "Omega packages/core/src/run-injection-taint.ts:1-80,186-215,300-372 (absolute path above)",
+        "Omega packages/core/src/untrusted-tool-result-screen.ts:1-40"
+      ]
+    },
+    {
+      "id": "finding-7-3-post-run-bots-can-see-what-the-child-read-for-two-of-eight-kinds-with-one-unknow",
+      "text": "**Post-run, bots can see what the child read for two of eight kinds, with one UNKNOWN.** The executor table gives `claude-stream-json` to cli-claude-code, `opencode-json` to cli-opencode, `dsh-json` to cli-deepseek-harness and `text` to cli-codex, cli-cursor, cli-devin, cli-pi and cli-mistral-vibe [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274]. The Claude stream carries `tool_result` blocks holding the text a tool returned [SOURCE: .skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:52-57] [SOURCE: .skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131], and the OpenCode stream carries `tool_use` parts with a `state` [SOURCE: .skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81]. Whether OpenCode's `state` includes the tool output, and whether the DeepSeek Harness stream prints tool events, is UNKNOWN: the bots reader only reads `final` and `text` events [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:739-758] and no fixture shows either. The run keeps a redacted stdout log in its run folder [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1024-1030]. So the answer to the question: tainting by content the child read is possible, but only after the child exits, only for stream-json kinds, and only to gate actions bots itself takes after the run.",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:1-98",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:1-148",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1721, 2345-2372, 1005-1035",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:733-810, 1036-1066",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:40-57",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50,93,98",
+        "Omega packages/core/src/run-injection-taint.ts:1-80,186-215,300-372 (absolute path above)",
+        "Omega packages/core/src/untrusted-tool-result-screen.ts:1-40"
+      ]
+    },
+    {
+      "id": "finding-7-6-the-bots-rule-set-is-two-tier-tool-content-needs-omega-s-third-tier-bots-has-six",
+      "text": "**The bots rule set is two-tier; tool content needs Omega's third tier.** Bots has six rules (`override-instructions`, `prompt-exfiltration`, `fake-role-tag`, `remote-exec`, `role-hijack`, `conceal-from-operator`) in `medium`/`high` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:44-69]. Omega separates tainting, weak and flag-only detectors and refines by phrasing, for example \"should now\" taints only when a URL or shell command follows within 160 characters [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/untrusted-tool-result-screen.ts:17-39]. [INFERENCE: tool results (a web page about prompt injection, a repo's own docs) trip rules far more often than a request does, so the content scan should map only `high` to the grant skip and keep `medium` audit-only, and its false-alarm rate should be measured before any rule tightens, as injection-scan.ts:8-10 already requires.]",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:1-98",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:1-148",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1721, 2345-2372, 1005-1035",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:733-810, 1036-1066",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:40-57",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50,93,98",
+        "Omega packages/core/src/run-injection-taint.ts:1-80,186-215,300-372 (absolute path above)",
+        "Omega packages/core/src/untrusted-tool-result-screen.ts:1-40"
+      ]
+    },
+    {
+      "id": "finding-7-4-the-gate-it-can-feed-already-exists-the-needs-you-grant-decision-runs-after-disp",
+      "text": "**The gate it can feed already exists.** The needs-you grant decision runs after dispatch, on the signal parsed from the run's answer [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2345-2372]. [INFERENCE: a `readTextFlagged` computed by running `scanInboundText` over the tool-result texts in the redacted stdout log can OR into `givenTextFlagged` at runner.ts:1721 with no new control flow; the same flag could later hold a PR push or a channel send for approval.] Record the hits as labels only (rule, severity, source kind, count), never the text, as Omega's record does [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-injection-taint.ts:359-371], in a field beside `injectionWarnings` on the run record [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:150]. Effort small (one stream reader plus one OR), risk low (it only adds asks, like 020/001).",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:1-98",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:1-148",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1721, 2345-2372, 1005-1035",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:733-810, 1036-1066",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:40-57",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50,93,98",
+        "Omega packages/core/src/run-injection-taint.ts:1-80,186-215,300-372 (absolute path above)",
+        "Omega packages/core/src/untrusted-tool-result-screen.ts:1-40"
+      ]
+    },
+    {
+      "id": "finding-7-1-today-bots-taints-by-request-source-only-and-it-already-has-a-grant-skip-consequ",
+      "text": "**Today bots taints by request source only, and it already has a grant-skip consequence.** `buildRequest` scans the request prompt at enqueue [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258], the runner re-scans the full text a queued run is given (a chat run gets earlier messages) [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1714-1720], and a `high` warning sets `givenTextFlagged`, which makes a standing grant ask the operator instead [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2367-2372]. The scan refuses nothing by design [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:7-10]. This is what 020/001 planned and built [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:93]. Warnings also carry across a resume from the parked run's record [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1711], the same shape as Omega's value-free taint record carried across a suspension [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/run-injection-taint.ts:355-372].",
+      "addedAtIteration": 7,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:1-98",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:1-148",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1705-1721, 2345-2372, 1005-1035",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:733-810, 1036-1066",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-record.ts:258",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:208-274",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-claude-stream-json.vitest.ts:40-57",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/executor-audit.vitest.ts:123-131",
+        ".skilled/skills/system-deep-loop/runtime/tests/unit/fanout-status.vitest.ts:81",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/001-drain-grants-and-review-items/spec.md:50,93,98",
+        "Omega packages/core/src/run-injection-taint.ts:1-80,186-215,300-372 (absolute path above)",
+        "Omega packages/core/src/untrusted-tool-result-screen.ts:1-40"
+      ]
+    },
+    {
+      "id": "finding-8-1-bots-has-one-spawn-seam-and-it-is-deep-loop-s-so-the-wrapper-belongs-in-runtime-",
+      "text": "**Bots has one spawn seam, and it is deep-loop's, so the wrapper belongs in `runtime/lib/deep-loop`.** Bots builds its command line and spawns through the deep-loop runtime, \"so a bot run is confined and receipted exactly like a loop iteration\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-14,23]. That spawn is `spawn(input.command, input.args, ...)` inside `runAuditedExecutorCommandAsync` [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845]. Omega's wrapper only rewrites an argv pair to `/usr/bin/sandbox-exec -p <profile> <command> ...args` (`OMEGA/packages/core/src/sandbox-shell-confinement.ts:751-767`), so it fits that one call site without touching bots. The deep-loop study lists the same need as R10 (\"preventive confinement for write iterations\", P1). It also leaves open whether macOS should use a container or an allowlist [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md:119,223,289]. A grep of the 010 recs build for `seatbelt`, `sandbox-exec` or `shell-confinement` found nothing, so nobody builds it yet. One deep-loop module would serve R10 and bots at once [INFERENCE: based on the shared seam and the absent 010 build].",
+      "addedAtIteration": 8,
+      "sources": [
+        "`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-47,100-126,260-292,400-470,745-830`",
+        "`OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:21-29,116-137`",
+        "`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-30,71",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:280-322",
+        ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247",
+        "009 study research.md:119,223,289; grep of the 010 recs build (no hit)"
+      ]
+    },
+    {
+      "id": "finding-8-3-correction-to-iteration-3-cli-devin-is-not-a-nesting-risk-because-its-sandbox-fl",
+      "text": "**Correction to iteration 3: cli-devin is not a nesting risk, because its `--sandbox` flag is never passed.** The capability table says Devin's \"--sandbox is deliberately never passed (conflicts with non-interactive auto-approval)\" and marks the kind `false` [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:313-315]. Iteration 3 counted Devin's Seatbelt as a reason not to wrap. In bots, Devin is instead a gate-only kind, alongside cli-claude-code, cli-opencode, cli-pi and cli-mistral-vibe, and so a candidate for the wrapper [INFERENCE: based on the table rows at executor-config.ts:298-322].",
+      "addedAtIteration": 8,
+      "sources": [
+        "`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-47,100-126,260-292,400-470,745-830`",
+        "`OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:21-29,116-137`",
+        "`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-30,71",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:280-322",
+        ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247",
+        "009 study research.md:119,223,289; grep of the 010 recs build (no hit)"
+      ]
+    },
+    {
+      "id": "finding-8-6-correction-to-iteration-3-omega-does-have-a-linux-path-it-hides-paths-through-a-",
+      "text": "**Correction to iteration 3: Omega does have a Linux path. It hides paths through a mount namespace rather than confining writes.** Omega's shell write confinement is macOS seatbelt only, and on another platform it reports `mechanism:\"none\"` and refuses under `required` (`OMEGA/packages/core/src/sandbox-shell-confinement.ts:40-46,429-470,772-779`). Separately, `sandbox-linux-mount-confinement.ts` makes a mount namespace through `unshare`, with `newuidmap` helpers. It binds protected paths read-only and hides the home credential stores (`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`; report shape at `sandbox-shell-confinement.ts:796-820`). So for the 022/004 Linux host, Omega offers a reference design to cite, not just bwrap or Landlock (`OMEGA/rsi/components/landlock-exec.py:2`, per 009). It does not give general write confinement on Linux.",
+      "addedAtIteration": 8,
+      "sources": [
+        "`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-47,100-126,260-292,400-470,745-830`",
+        "`OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:21-29,116-137`",
+        "`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-30,71",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:280-322",
+        ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247",
+        "009 study research.md:119,223,289; grep of the 010 recs build (no hit)"
+      ]
+    },
+    {
+      "id": "finding-8-2-nesting-is-now-backed-by-local-evidence-exclude-the-kinds-that-confine-themselve",
+      "text": "**Nesting is now backed by local evidence: exclude the kinds that confine themselves.** Omega's only guard against double-wrapping compares the command name to `/usr/bin/sandbox-exec` (`OMEGA/packages/core/src/sandbox-shell-confinement.ts:759-761`). It cannot see a child that applies its own sandbox later. The cli-codex skill records a real nesting failure: a codex started inside a codex sandbox \"dies at startup with `failed to initialize in-process app-server client: Operation not permitted`\" (codex-cli 0.151.0, `--sandbox workspace-write`) [SOURCE: .skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247]. Under that record, an outer seatbelt around cli-codex is expected to fail the same way. That remains inferred, because the outer sandbox in the record was codex's own, not Omega's profile. The kinds that confine themselves are cli-codex, cli-cursor and cli-deepseek-harness [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:298-322]. Iteration 3 missed cli-deepseek-harness.",
+      "addedAtIteration": 8,
+      "sources": [
+        "`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-47,100-126,260-292,400-470,745-830`",
+        "`OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:21-29,116-137`",
+        "`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-30,71",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:280-322",
+        ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247",
+        "009 study research.md:119,223,289; grep of the 010 recs build (no hit)"
+      ]
+    },
+    {
+      "id": "finding-8-4-omega-s-default-profile-would-break-an-agent-cli-bots-must-adapt-it-per-kind-not",
+      "text": "**Omega's default profile would break an agent CLI. Bots must adapt it per kind, not port it.** Omega built the module for shell commands that an agent runs, not for the agent process itself (`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-14`). The default profile denies reads and writes of the home credential stores. That list includes `.claude/.credentials.json`, `.codex/auth.json`, `.config/anthropic`, `.config/openai` and `Library/Keychains` (`:111-118`). It also denies every write outside the roots and scratch directories, through `(allow default)` then `(deny file-write*)` (`:18-20`; `OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:129-130`). A wrapped cli-claude-code or cli-pi child needs to read its own login and write its own session state under the home directory. The exact state paths for each kind are UNKNOWN. Omega already has the two options a per-kind profile needs: `extraWritablePaths`, which widens the advertised claim visibly, and `kernelReadableProtectedPaths` (`sandbox-shell-confinement.ts:266-271,291-292`). Bots would need a per-kind table of these paths next to `EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY`. Whether a Keychain login still works under `(allow default)` is UNKNOWN: the file deny may not cover lookups through the macOS Keychain service, which do not read the files directly.",
+      "addedAtIteration": 8,
+      "sources": [
+        "`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-47,100-126,260-292,400-470,745-830`",
+        "`OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:21-29,116-137`",
+        "`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-30,71",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:280-322",
+        ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247",
+        "009 study research.md:119,223,289; grep of the 010 recs build (no hit)"
+      ]
+    },
+    {
+      "id": "finding-8-7-posture-could-gain-a-third-state-but-only-when-the-run-is-required-and-the-recei",
+      "text": "**Posture could gain a third state, but only when the run is `required` and the receipt says reads are unconfined.** Today posture lets only an OS-boundary kind write, and refuses a gate-only write run with `read-only-unconfined` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:71]. Omega's `required` mode fails closed with a named error, and its report always says reads are unconfined (`OMEGA/packages/core/src/sandbox-shell-confinement.ts:21-26,772-779`). A seatbelt-confined gate-only kind on macOS could be admitted for `workspace-write` only in `required` mode, with the confinement report written to the run receipt. This extends iteration 3 finding 7 with the fail-closed and receipt conditions [INFERENCE: based on posture.ts and the Omega report contract].",
+      "addedAtIteration": 8,
+      "sources": [
+        "`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-47,100-126,260-292,400-470,745-830`",
+        "`OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:21-29,116-137`",
+        "`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-30,71",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:280-322",
+        ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247",
+        "009 study research.md:119,223,289; grep of the 010 recs build (no hit)"
+      ]
+    },
+    {
+      "id": "finding-8-5-the-profile-s-git-write-denial-conflicts-with-bots-git-steps-under-confinement-e",
+      "text": "**The profile's `.git` write denial conflicts with bots git steps.** Under confinement, `.env`, `secrets`, `.git` and `.omega` \"cannot be written\" (`OMEGA/packages/core/src/sandbox-shell-confinement.ts:27-28`; `sandbox-seatbelt-profile.ts:24,133`). A bot whose executor child commits, as in the 020/013 git integration and the 022/007 push-and-PR step, would fail inside the wrapper. Either the runner does the git work outside the confined child, or `.git` is admitted per run and the report names it. Which of these bots does today is UNKNOWN; this pass did not read the git step [INFERENCE: based on the profile rule and the plan titles in strategy section 12].",
+      "addedAtIteration": 8,
+      "sources": [
+        "`OMEGA/packages/core/src/sandbox-shell-confinement.ts:1-47,100-126,260-292,400-470,745-830`",
+        "`OMEGA/packages/core/src/sandbox-seatbelt-profile.ts:21-29,116-137`",
+        "`OMEGA/packages/core/src/sandbox-linux-mount-confinement.ts:77,728,747-749`",
+        ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:11-30,71",
+        ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:10",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1803,1845",
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:280-322",
+        ".skilled/skills/system-cli-orchestration/cli-codex/SKILL.md:246-247",
+        "009 study research.md:119,223,289; grep of the 010 recs build (no hit)"
+      ]
+    },
+    {
+      "id": "finding-9-6-omega-s-tools-is-release-tooling-for-omega-s-own-repo-with-no-bots-transfer-the-",
+      "text": "**Omega's `tools/` is release tooling for Omega's own repo, with no bots transfer.** The folder holds `api-extractor` and a `final-50-*` set (registry, selector, freeze, release gate, trusted launcher) [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/tools/final-50-registry.mjs:1]. That it serves Omega's own release is inferred from the file names; no file was read in full.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-9-phase-1-small-low-risk-no-dependency-run-r1-r2-and-r4-channels-r6-status-r1-r2-a",
+      "text": "**Phase 1 (small, low risk, no dependency):** run r1, r2 and r4; channels r6; status r1, r2 and r4; schedule r1; reuse of 010/011 and 010/012 once those ship.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-10-phase-2-needs-one-seam-or-one-plan-decision-status-r3-readiness-report-run-r3-co",
+      "text": "**Phase 2 (needs one seam or one plan decision):** status r3 (readiness report); run r3 (content scan, beside the deep-loop stream readers); create r1 (schema); the unpriced-model rule at the 022/010 gateway.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-11-phase-3-medium-effort-or-gated-on-a-probe-or-another-plan-create-r2-and-r3-statu",
+      "text": "**Phase 3 (medium effort or gated on a probe or another plan):** create r2 and r3; status r5; playbook repeats; schedule r2 after 022/003; run r5 seatbelt after the live nesting probe and coordinated with 010/009's `executor-config.ts` edits. Seatbelt enters no earlier than phase 2, and phase 3 is recommended, because it depends on a probe and a per-kind profile table (iteration 8).",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-8-q1-and-q2-now-close-the-ranked-per-mode-recommendations-and-the-phased-order-are",
+      "text": "**Q1 and Q2 now close. The ranked per-mode recommendations and the phased order are drafted below and in `research.md`.** Q1: the gaps are no published schema, no smoke or acceptance run at create time, no declared deny-list or guardrails, and no declared learning gate. Bots is stronger on unknown keys and live setup re-checks (F1, F2). Q2: the takes are the time-bound line, typed readiness gaps, memory exposure source, the effect rule for the push step and a suggested `postcheck`. Durable recovery, interrupts, skills, dedupe and the status vocabulary are at parity (F3, F4), and ACP and `tools/` are out (F5, F6) [INFERENCE: synthesis of iterations 1-8 and findings 1-7 above].",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-1-q1-f4-closed-bots-setup-re-checks-every-step-live-and-does-not-trust-its-own-rec",
+      "text": "**Q1 F4 closed: bots setup re-checks every step live and does not trust its own record. The only missing piece is a smoke run, which earlier rows already cover.** The bots step table \"re-checks live, so a rerun resumes where the last one stopped instead of trusting its own record\", and every repository write waits for a typed yes [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11]. The table runs state, config, bot, commit trigger, checker and drain, and ends with the executor login proof, \"the only step that spends an executor call\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:1218-1240]. The checker step passes on checker exit 0 and reports `FAIL` lines; it runs no bot [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:822-834]. Omega's `.omega/first-run-evidence.json` keeps refs to trace, eval, simulation and release (iteration 1 F4). Verdict: do not add an evidence-ref file, because bots' live re-check is the stronger proof of setup state. The real gap is a smoke run of the new bot, which the recipe smoke run (iteration 4 rank 1) and the create-time acceptance stub (iteration 1 rank 2) already cover [INFERENCE: based on first-run-setup.ts:822-834 and research.md Q1/Q3 tables].",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-2-q1-f6-closed-bots-isolation-is-worktree-placement-only-it-has-no-network-egress-",
+      "text": "**Q1 F6 closed: bots `isolation` is worktree placement only. It has no network, egress or output-size field, so Omega's `SandboxPolicy` network and output caps have no bots slot.** The module places an unattended run in its own sk-git worktree, links shared paths so \"setup needs no network\", and removes a tree only when it is clean [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22]. The only bounds in it are git timeouts [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:182] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:527]. Omega's `SandboxPolicy` declares `network`, `egressAllowlist`, `timeoutMs` and `maxOutputBytes` (iteration 1 F6). Network and egress belong to 022/011's egress allowlist (known context), and the time bound already exists as `boundSeconds` (iteration 2 F4). A `maxOutputBytes` cap on the stream file is the one field left; whether bots already caps the stream size is UNKNOWN (not read).",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-5-q2-omega-s-acp-integration-makes-omega-an-acp-agent-for-editors-it-is-not-a-clie",
+      "text": "**Q2: Omega's ACP integration makes Omega an ACP agent for editors. It is not a client that could reach several agents, so the iteration 2 UNKNOWN resolves to \"not an executor kind\".** The README describes a JSON-RPC stdio server that editors (Zed, Neovim, JetBrains) drive, with `session/new`, `session/prompt`, `session/request_permission` and `session/cancel` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/integrations/acp/README.md:1-19]. A bots ACP executor kind would need its own ACP client, and the target CLIs would need to speak ACP. Which cli-* kinds do is UNKNOWN [INFERENCE: based on the README's server-side direction]. Do NOT take this now.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-3-q2-omega-s-durable-task-recovery-plan-is-at-parity-with-the-bots-drain-s-orphan-",
+      "text": "**Q2: Omega's durable-task recovery plan is at parity with the bots drain's orphan handling, so there is nothing to port.** Omega decides recovery from the journal: no records means `start`; a failed step means `needs_compensation` when rollback refs exist, otherwise `terminal`; a stale started side-effect step means `needs_review`; a stale started compute step means `restart`; a recent started step means `resume`. A step idle past 5 minutes counts as stale [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task.ts:50-51] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task.ts:1373-1378] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/durable-task.ts:1436-1450]. Bots maps one-for-one at the request level. A claim with no dispatch evidence goes back with one more attempt (`start`). A claim whose child still works stays deferred. A claim with dispatch evidence is quarantined (`needs_review`) unless the bot opted in to recovery, which reruns it at most twice a day with a line telling the run to check what already happened (`restart` with a warning) [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697]. `needs_compensation` has no bots analogue, because bots records no rollback refs. The one effect that would need it is the planned push and PR step (iteration 2 rank 4) [INFERENCE: based on request-drain.ts:640-697 and durable-task.ts:1436-1440].",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-4-q2-omega-s-functional-interrupts-journal-many-pending-answers-per-step-bots-park",
+      "text": "**Q2: Omega's functional interrupts journal many pending answers per step. Bots parks one question per run and resumes it as a new run, which is the right grain for a CLI child.** Omega returns `{status: \"suspended\", interrupts}` with ids that are stable for the same replay scope and order, and it refuses an `ambiguous_resume` when several interrupts are pending and the resume is not id-keyed [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/functional-interrupt.ts:11-46]. Bots writes the answer before it enqueues one `resume` keyed by the item id, so a repeated answer stores one request [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-12]. The resumed run carries the parked prompt plus the question and answer, and both are scanned for secret literals [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1985-1987]. It works in the parked tree and refuses when the posture changed [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106]. Step replay cannot transfer, because the CLI child owns its loop (iteration 2 F1). Verdict: parity at bots' grain; do not take.",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-9-7-the-hub-s-self-improving-agent-is-a-held-out-gate-with-a-no-lost-match-promotion",
+      "text": "**The hub's `self-improving-agent` is a held-out gate with a \"no lost match\" promotion rule. It sharpens the existing regression-fixture row rather than adding one.** A candidate instruction string is compared with the current one on fixed held-out questions. Promotion needs more matching answers and no loss of an earlier match, and each decision is appended to `ledger.jsonl`. The README admits that the regex check \"does not verify the answer's reasoning\" [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/hub/self-improving-agent/README.md:9-11] [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/hub/self-improving-agent/README.md:32-38]. For bots, the transferable part is the rule, not the demo. When 020/009's author loop proposes a BOT.md body change, it would report before and after on reviewed regression fixtures (iteration 5 rank 4) and flag any lost pass. It never promotes on its own [INFERENCE: bots edits are operator-approved through definition digests; agent output is not deterministic, so the counts are advisory].",
+      "addedAtIteration": 9,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/lib/first-run-setup.ts:4-11,822-834,1218-1240",
+        ".skilled/skills/system-skilled-bots/runtime/lib/isolation.ts:1-22,182,527",
+        ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts:5-20",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1080-1106,1985-1987",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697",
+        "Omega packages/core/src/durable-task.ts:33-60,1373-1450",
+        "Omega packages/core/src/functional-interrupt.ts:11-46",
+        "Omega integrations/acp/README.md:1-19",
+        "Omega hub/self-improving-agent/README.md:1-38 and omega.hub.json",
+        "Omega tools/ (listing)"
+      ]
+    },
+    {
+      "id": "finding-10-3-correction-draft-run-r4-the-started-or-succeeded-effect-rule-on-the-push-step-is",
+      "text": "**Correction: draft run r4 (the started-or-succeeded effect rule on the push step) is mostly covered and leaves phase 1.** With F2, a rerun of the push step is safe, and the drain already quarantines a dispatched claim unless the bot opts in to recovery [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:640-697]. One part remains: a run that pushed but failed at the PR API carries `pushed: true` and is not retried (`pr-api-failed`). Whether status shows \"pushed, no PR\" as its own needs-you state is UNKNOWN (status rendering not read). The row becomes \"status: show pushed-without-PR\", effort S, phase 2 (INFERRED).",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    },
+    {
+      "id": "finding-10-8-final-ranked-table-phased-order-and-do-not-take-list-are-written-to-research-md-",
+      "text": "**Final ranked table, phased order and do-not-take list are written to `research.md`.** Changes from the draft: run r4 is downgraded per F3; a new run row adds the stream-byte ceiling (F1); every row now carries a verification mark and a coverage note. The seatbelt spike stays UNKNOWN pending a live nesting probe (iteration 8) [INFERENCE: synthesis of iterations 1-9 and F1-F7].",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    },
+    {
+      "id": "finding-10-2-push-idempotency-settled-022-007-is-built-complete-and-is-idempotent-by-construc",
+      "text": "**Push idempotency settled: 022/007 is built (Complete) and is idempotent by construction.** The spec reads `Complete` and has an implementation summary. The summary records a push with no plus sign, a list of open pull requests for `owner:branch` into the base, and a create \"only when none is open\" [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54]. The code agrees. `pushArgs` sends one explicit refspec with no plus, \"so git refuses a non-fast-forward rather than overwrite\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:232-244]. After the push, `evidence.pushed = true` is set. An open pull request is reported as `updated`, and an unreadable list entry fails the step \"rather than risk a duplicate\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:599-621]. A rerun at the same tip therefore re-pushes a no-op and finds the open pull request (INFERRED: git's behaviour for an up-to-date fast-forward push was not run here).",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    },
+    {
+      "id": "finding-10-4-run-r1-confirmed-and-the-seam-is-named-add-cost-capped-to-no-retry-failures-besi",
+      "text": "**Run r1 CONFIRMED, and the seam is named: add `cost-capped` to `NO_RETRY_FAILURES` beside `maxDurationReached`.** The drain already refuses to retry several reasons, and it never redispatches a spent time budget because the second run \"would spend the same budget again on the same work\" [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:207-216]. Requests are attempted up to `RETRY_BOUND = 3` times [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:48-49]. The 022/010 spec (Draft) ends a run `cost-capped` per run and says nothing about retries [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96] [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:131]. Omega makes a failed attempt under a hard spend budget terminal for exactly this reason [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/core/src/runs-attempt-budget.ts:5-11]. Because 022/010 is still Draft, the rule belongs in its spec before it is built.",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    },
+    {
+      "id": "finding-10-5-run-r3-confirmed-giventextflagged-reads-only-the-injection-warnings-on-the-given",
+      "text": "**Run r3 CONFIRMED: `givenTextFlagged` reads only the injection warnings on the given text, never on the tool results the executor read.** The flag is computed from `seed.injectionWarnings` alone [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721], and it is what withdraws a grant at approval time [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2369-2370]. The post-run content scan (iteration 7) therefore fills a real gap.",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    },
+    {
+      "id": "finding-10-6-schedule-r1-confirmed-omega-skips-firings-more-than-60-s-late-and-records-the-la",
+      "text": "**Schedule r1 CONFIRMED: Omega skips firings more than 60 s late and records the last skipped one. 020/011 (Draft) plans `catch_up` but cites no lateness default.** Omega sets `STUDIO_CRON_LATE_MS = 60_000` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/studio/src/runs/crons.ts:40-41], and `skipMissed` writes `last_skipped_at` [SOURCE: /Users/michelkerkmeester/MEGA/Development/Skilled/specs/system-deep-loop/loop-architecture/002-graph-engineering/context/omega/packages/studio/src/runs/crons.ts:268-276]. 020/011 adds `catch_up` (`run`, `skip` or a maximum lateness), with `run` as the default [SOURCE: specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:88]. The take is a cited lateness default and the last skipped slot shown in status, not a new key.",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    },
+    {
+      "id": "finding-10-7-status-r1-and-r2-confirmed-every-run-record-already-names-its-definitiondigest-s",
+      "text": "**Status r1 and r2 CONFIRMED.** Every run record already names its `definitionDigest` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118], so a \"since this definition\" success line is a read over existing records. A search for `withdrawn` in `needs-you.ts`, `answer.ts` and `status.ts` returns nothing, so the derived `withdrawn` state is a real gap (INFERRED from a negative search). The Omega side is the ApprovalRecordV1 with its withdrawn and expired states, from the known-context checker report (not re-opened this pass).",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    },
+    {
+      "id": "finding-10-1-stream-cap-settled-bots-does-not-cap-the-executor-s-stdout-log-while-a-run-is-li",
+      "text": "**Stream cap settled: bots does not cap the executor's `stdout.log` while a run is live. Only the read after the run is bounded, and the 1 MiB cap applies to the launchd agent logs.** The shared dispatcher hands the child a file descriptor for stdout, so \"the cap below now bounds stderr alone\" [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1636-1653]. Checks after the run read at most the last 20 MiB [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1561]. The bots runner watches the file's size only to detect a stall, which ends the run after `stall_minutes` with no growth [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2201-2226]. `AGENT_LOG_CAP_BYTES` (1 MiB) trims `*.log` files in the agent log folder, not the run folder [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-694]. A search of `runtime/lib/*.ts` for `maxOutput`, byte caps and size limits found no other cap. The search is negative evidence, so a cap elsewhere stays possible but unlikely (INFERRED). Recommendation, new run rank 6: add an optional ceiling on stream bytes. The existing control poll would end the run `output-capped` the same way it ends a stalled one, mirroring Omega's `SandboxPolicy.maxOutputBytes` (iteration 1 F6). Effort S, risk low. Only `boundSeconds` bounds a runaway stream today.",
+      "addedAtIteration": 10,
+      "sources": [
+        ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:1558-1580,1636-1672",
+        ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1721,2195-2240,2369-2370",
+        ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:676-700,806-862",
+        ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:228-246,590-630",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:205-240,818-830",
+        ".skilled/skills/system-skilled-bots/runtime/lib/request-queue.ts:46-50",
+        ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:111-118",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/007-push-and-pr-step/implementation-summary.md:54",
+        "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md:96,131",
+        "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md:49,61,88",
+        "Omega packages/core/src/runs-attempt-budget.ts:5-11; packages/studio/src/runs/crons.ts:40-41,268-276"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-35b4e9efd201",
+      "text": "`product-boundary.json` (Finding 9): an open-core packaging fence, irrelevant to bots.",
+      "contentHash": "35b4e9efd201",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-42a6b83c7315",
+      "text": "Copying Omega's warn-only unknown-field behaviour (Finding 2): bots' hard refusal is safer for unattended runs.",
+      "contentHash": "42a6b83c7315",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-a0a222bca3b5",
+      "text": "Per-tool reliability disposition (Finding 8): no per-tool seam in a CLI-executor bot.",
+      "contentHash": "a0a222bca3b5",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-f64af875d4f5",
+      "text": "The deep-loop 009/010 artifacts as a reuse source for the definition format: zero coverage (Finding 10). Candidate for \"Exhausted Approaches\" for Q1 only.",
+      "contentHash": "f64af875d4f5",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-95388ec5aa62",
+      "text": "`harbor` and `vscode` integrations, judged irrelevant to headless bots from their names alone (inferred).",
+      "contentHash": "95388ec5aa62",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-e738a1a9078e",
+      "text": "Automatic memory writes, because bots' confirm-each-fact rule is safer (Finding 6).",
+      "contentHash": "e738a1a9078e",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-471e892e0958",
+      "text": "Omega's `skills/` content, which consists of framework-migration skills (Finding 7).",
+      "contentHash": "471e892e0958",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-5d1bfd9a9685",
+      "text": "Porting harness internals (society, compaction, python sessions, defer-tools, provider retry), because they have no seam in CLI-executor bots (Finding 1).",
+      "contentHash": "5d1bfd9a9685",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-dac00a47c443",
+      "text": "The invocation-status vocabulary, because bots' exits already cover it (Finding 9).",
+      "contentHash": "dac00a47c443",
+      "addedAtIteration": 2
+    },
+    {
+      "id": "ruled-out-401aee141639",
+      "text": "A per-bot IANA time zone and Omega's DST rules (finding 2): launchd works in local wall-clock time, and 020/011 has already ruled DST out.",
+      "contentHash": "401aee141639",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-d49888f8f3a1",
+      "text": "A per-command approval nonce (finding 6): bots has no tool-call seam.",
+      "contentHash": "d49888f8f3a1",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-f072bccdf835",
+      "text": "An `edit` decision and an `onDeny` field on needs-you items (finding 5): bots' free-text answer and its fixed declined instruction already cover them.",
+      "contentHash": "f072bccdf835",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-2cab333c4633",
+      "text": "Porting Omega's cron store, routes and scheduler loop (`packages/studio/src/runs/crons.ts`). They are a server API over a SQLite run store, and bots' schedules are launchd and systemd jobs rendered from BOT.md [INFERENCE: crons.ts:160 SQL insert vs plist-render.ts:418].",
+      "contentHash": "2cab333c4633",
+      "addedAtIteration": 3
+    },
+    {
+      "id": "ruled-out-478baa4ba370",
+      "text": "Omega's stranger-initiated pairing flow, and the R15 recorded-demo compare (agent output is not deterministic).",
+      "contentHash": "478baa4ba370",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-aaa07196f7ce",
+      "text": "Porting `sendWithRetry` as an in-process loop: bots' durable queue with `nextAttemptAt` already covers it and survives a drain exit.",
+      "contentHash": "aaa07196f7ce",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-6065f6df9e37",
+      "text": "Porting Omega's in-memory replay guard: bots' durable seen records are stronger.",
+      "contentHash": "6065f6df9e37",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-038eda77a450",
+      "text": "Searching `runtime/lib` for a dry-run or stub-executor seam found nothing. Only the runner tests use stubs (`runtime/tests/runner*.vitest.ts`).",
+      "contentHash": "038eda77a450",
+      "addedAtIteration": 4
+    },
+    {
+      "id": "ruled-out-bdfe5b78b7d1",
+      "text": "`rsi/` genome, population and fleet machinery: already eliminated by 009, and bots has one bot per definition.",
+      "contentHash": "bdfe5b78b7d1",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-380102399b40",
+      "text": "Automatic lesson promotion after N sightings: memory writes stay operator-confirmed.",
+      "contentHash": "380102399b40",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-f0ebc3941eaa",
+      "text": "Omega's `bench/` harness itself (twenty external suites, Python wrapper, pinned datasets): bots has no model benchmark to run, only its playbook. Only the result-label rules transfer, and 010/011 owns them.",
+      "contentHash": "f0ebc3941eaa",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-02c84017a2a1",
+      "text": "OpenTelemetry GenAI span export for bots now: no model-call seam in a CLI-executor bot (finding 5).",
+      "contentHash": "02c84017a2a1",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-72deea8cdd4c",
+      "text": "Porting `FileTraceSink`: parity with the run record and stream file.",
+      "contentHash": "72deea8cdd4c",
+      "addedAtIteration": 5
+    },
+    {
+      "id": "ruled-out-f34287e1cb93",
+      "text": "Omega's package and SDK distribution (finding 6).",
+      "contentHash": "f34287e1cb93",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-4e36eede4d5d",
+      "text": "Reusing `run-cost-budget.ts` itself for a per-run cap: it is unbuilt, and it admits at iteration boundaries that a bot run does not have (finding 1).",
+      "contentHash": "4e36eede4d5d",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-e7ad30dd70ab",
+      "text": "The 726 worktree as a source of built 010/007 code: the phase is Draft. Candidate for Exhausted Approaches until 010/007 ships.",
+      "contentHash": "e7ad30dd70ab",
+      "addedAtIteration": 6
+    },
+    {
+      "id": "ruled-out-2ab1ee99e3bb",
+      "text": "`run-context.ts` as a content-visibility seam: it holds exit codes, refusal causes and the bot context only [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-context.ts:38-110].",
+      "contentHash": "2ab1ee99e3bb",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-10eb7132c0fc",
+      "text": "Looking for taint reuse in the 009 study and 010 recs build: none exists.",
+      "contentHash": "10eb7132c0fc",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-c017954b7ee6",
+      "text": "Mid-run taint escalation of the child's tool calls: the child owns its tool loop (finding 2).",
+      "contentHash": "c017954b7ee6",
+      "addedAtIteration": 7
+    },
+    {
+      "id": "ruled-out-dd0fa8a284b1",
+      "text": "None new.",
+      "contentHash": "dd0fa8a284b1",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-907218d5f8dc",
+      "text": "Porting Omega's default profile unchanged: it denies the agent CLIs' own credentials and home writes (finding 4).",
+      "contentHash": "907218d5f8dc",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-23a81566f63a",
+      "text": "Wrapping cli-codex, cli-cursor or cli-deepseek-harness: expected to fail through nesting (finding 2).",
+      "contentHash": "23a81566f63a",
+      "addedAtIteration": 8
+    },
+    {
+      "id": "ruled-out-49e54b17271c",
+      "text": "`integrations/acp` for bots executors: definitively eliminated by the README's direction (F5).",
+      "contentHash": "49e54b17271c",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-c7841c985cf2",
+      "text": "An evidence-ref file for first-run setup: live re-check is stronger (F1).",
+      "contentHash": "c7841c985cf2",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-e92178a690d3",
+      "text": "Functional-interrupt multi-answer resume: one question per parked run fits a CLI child (F4).",
+      "contentHash": "e92178a690d3",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-4dcb79087be7",
+      "text": "Omega `tools/` (release tooling for Omega's own repo, inferred).",
+      "contentHash": "4dcb79087be7",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-c4c9f4a49170",
+      "text": "Omega `tools/` release tooling (F6).",
+      "contentHash": "c4c9f4a49170",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-07d41b191ffe",
+      "text": "Omega ACP as a bots executor kind: it is server-side, so Omega acts as the agent (F5).",
+      "contentHash": "07d41b191ffe",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-b51ed24bb950",
+      "text": "Porting durable-task step journaling and compensation: the bots drain's orphan handling is at parity, and bots has no rollback refs (F3).",
+      "contentHash": "b51ed24bb950",
+      "addedAtIteration": 9
+    },
+    {
+      "id": "ruled-out-593c52c2f304",
+      "text": "A separate idempotency layer for the push and PR step: 022/007 already lists before it creates and refuses a forced push (F2).",
+      "contentHash": "593c52c2f304",
+      "addedAtIteration": 10
+    },
+    {
+      "id": "ruled-out-9464c34a53f8",
+      "text": "None new. The `stdout.log` cap search is closed (F1).",
+      "contentHash": "9464c34a53f8",
+      "addedAtIteration": 10
+    },
+    {
+      "id": "ruled-out-707ee039d92c",
+      "text": "Re-checking the seatbelt nesting from files: nesting needs a live probe, which is outside a read-only iteration.",
+      "contentHash": "707ee039d92c",
+      "addedAtIteration": 10
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "metrics": {
+    "iterationsCompleted": 10,
+    "openQuestions": 0,
+    "resolvedQuestions": 11,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 84,
+    "sourceFindings": 84,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.69,
+    "coverageBySources": {
+      "code": 97,
+      "other": 53
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Users/michelkerkmeester/worktrees/public/730-r023-omega-research/specs/system-skilled-bots/005-bots-refinement-research/023-omega-research/research/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

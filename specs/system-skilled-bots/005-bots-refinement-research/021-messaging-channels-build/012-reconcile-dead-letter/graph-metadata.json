@@ -17,7 +17,9 @@
       "resend dismiss",
       "reconcile dead letter plan",
       "reconcile dead letter tasks",
-      "reconcile dead letter goal"
+      "reconcile dead letter goal",
+      "reconcile dead letter implementation summary",
+      "dead letter view summary"
     ],
     "key_topics": [
       "reconcile",
@@ -34,13 +36,16 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      ".skilled/commands/doctor/bots.md",
+      "review/review.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
     ],
     "entities": [
@@ -69,9 +74,27 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "bots.md",
+        "kind": "doc",
+        "path": ".skilled/commands/doctor/bots.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -169,43 +192,27 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "An entry that ends `unknown` or `failed` stays in the queue with no view and no action, so the operator finds it only by reading files",
     "created_at": "2026-12-12T19:16:57Z",
-    "last_save_at": "2026-12-12T19:38:32.573Z",
+    "last_save_at": "2026-12-13T06:41:57.981Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6bbb19fab5c60ce5f45512a95271a534f6c1cde12f34939f0112038345a650a3",
+    "source_fingerprint": "sha256:a37f57e0610906df444268b47ed99b39bd7a863a55a1fe54a7074cb44e5d23d3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "651c8abb846401a4a285e53d70929713c9833e6e715203ba5e14eab3c83bc8b8",
+      "spec.md": "644fc53fa2e71d0a25d8c8758720416761ff16e7c05f8d2a4c51c5303631b7ae",
       "plan.md": "ba1124a6b8f0da773e6df4a44191aafe24480d423f05438b80dc1fa6a8028b82",
-      "tasks.md": "541f776a340ad4cf1a50e07d10e113dd54b058356ef90ba044c1c7b968785fe0"
+      "tasks.md": "fa93b899f95093af9a35efcd5e4940356f88fde9bdb027dc8fd5aad823879bb1",
+      "implementation-summary.md": "0ce09fd9e0d33f210310066115db5511d7fa34c33f064bbb476d61a8970e1acc"
     },
     "last_active_at": null
   }

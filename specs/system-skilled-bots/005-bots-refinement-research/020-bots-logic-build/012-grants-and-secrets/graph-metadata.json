@@ -194,7 +194,7 @@
     ],
     "causal_summary": "A grant covers one bot and one kind, so a send grant approves every send for 24 hours, and issuing or revoking one leaves no history (no history in state-root.ts)",
     "created_at": "2026-12-12T19:16:03Z",
-    "last_save_at": "2026-12-12T19:36:59.470Z",
+    "last_save_at": "2026-12-13T07:06:37.443Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,10 +204,10 @@
       "acceptance-criteria.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:2283bc9d79d43dcb4f0b8156f9943c7bbd37915c41b0c80c5bd384a692eff9cb",
+    "source_fingerprint": "sha256:0391b3cc95f6452d1bc2bc08c8c66e2d11f5e3d07e0f1b69c7942755b1c72a15",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "56cdec62981fb28ad3757118665c7179a75f8f30fe277589a4f1c8f116e8db1e",
+      "spec.md": "cfad81d81f65aed872719a680e8f6baa97152f96db50cf5099285f6b5e65e2b7",
       "plan.md": "c68f65dbdabc9e171c0a26df1b7f91794f0aee6ab4941f9d574c1077bf8107ed",
       "tasks.md": "17953976cf58344aefa6de1efe45cdab00b3814587ae0d487a31eec8bf85b2b9"
     },

@@ -92,6 +92,7 @@ Measured on `5bd376a5991`, 2026-12-12, from the checkout root. The four empty co
 - Append issue, replace and revoke events to a grant history file, readable with `bots grants list --history`.
 - Write the same-user secrets model into the skill docs, prefer the keychain backend where the OS has one, and match base64, hex and URL-encoded forms of every stored value.
 - Count refused chat messages per actor and reply to a stranger at most once per cooldown.
+- Keep tests off the real keychain: under a test-runner marker the secret store uses only a scratch keychain the caller passes, and otherwise the file store, so no test run writes to the operator's login keychain.
 
 ### Out of Scope
 - Separating bots by OS user - the research records same-user as the design; this phase writes it down
@@ -108,7 +109,7 @@ Measured on `5bd376a5991`, 2026-12-12, from the checkout root. The four empty co
 | `$L/secret-matcher.ts`, `$L/secrets.ts` | Modify | Encoded variants; keychain preference |
 | `$K/skilled-bot-execution/references/` (secrets model page) | Modify, Create | The same-user model written down |
 | `$L/channel-approval.ts` | Modify | Refusal count and cooldown |
-| `$R/tests/state-root.vitest.ts`, `answer.vitest.ts`, `secret-matcher.vitest.ts`, `channel-approval.vitest.ts` | Modify | One case per behavior |
+| `$R/tests/state-root.vitest.ts`, `answer.vitest.ts`, `secret-matcher.vitest.ts`, `secrets.vitest.ts`, `channel-approval.vitest.ts` | Modify | One case per behavior |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -130,6 +131,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-002 | A grant with a target answers only for an action whose recipient, channel or domain matches; any other action asks. |
 | REQ-003 | Every grant issue, replace and revoke appends one line to the history file, and history survives a revoke. |
 | REQ-004 | A stored value leaked as base64, hex or URL-encoded text is caught by the matcher. |
+| REQ-005 | The skill docs state the same-OS-user secrets boundary and mark the Codex and Cursor sandbox defaults UNKNOWN until probed. |
+| REQ-006 | A stranger gets at most one refusal reply per cooldown, and every refused message is counted. |
+| REQ-007 | Under a test-runner marker (`VITEST` or `SKILLED_BOTS_TEST`), the secret store never reaches the OS keychain unless the caller passes a scratch `keychainPath`; without one it uses the file store. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.

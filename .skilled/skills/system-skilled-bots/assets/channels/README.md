@@ -12,7 +12,7 @@ These files are what `bots channel setup <channel>` prints and uses. The step sh
 
 | File | What it holds |
 |---|---|
-| `slack-app-manifest.yaml` | Socket Mode on, the Messages tab on, interactivity on, bot scopes `chat:write` and `im:history`, bot event `message.im` |
+| `slack-app-manifest.yaml` | Socket Mode on, the Messages tab on, interactivity on, bot scopes `chat:write`, `files:write` and `im:history`, bot event `message.im` |
 | `telegram.md` | The manual steps, what setup does, the vault names and how remove undoes it for Telegram |
 | `slack.md` | The manual steps, what setup does, the vault names and how remove undoes it for Slack |
 | `signal.md` | The manual steps, what setup does, the vault names and how remove undoes it for Signal |

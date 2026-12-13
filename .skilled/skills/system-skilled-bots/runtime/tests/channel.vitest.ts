@@ -76,7 +76,7 @@ function buttonsIntent(): ChannelOutboundIntent {
 
 describe('bots channel', () => {
   it('refuses an undeclared operation', async () => {
-    const fake = fakeTransport({ name: 'telegram', capabilities: { buttons: false, receiveText: false, groupKnown: false, edit: false } });
+    const fake = fakeTransport({ name: 'telegram', capabilities: { buttons: false, receiveText: false, groupKnown: false, edit: false, file: false } });
 
     const declared = fake.declaredCapabilities();
     for (const key of CAPABILITY_KEYS) expect(declared[key]).toBe(key === 'sendText');
@@ -104,7 +104,8 @@ describe('bots channel', () => {
       expect(CAPABILITY_MATRIX[name].sendText).toBe(true);
       expect(CAPABILITY_MATRIX[name].edit).toBe(name === 'slack' || name === 'telegram' || name === 'discord' || name === 'teams' || name === 'matrix');
       expect(CAPABILITY_MATRIX[name].react).toBe(false);
-      expect(CAPABILITY_MATRIX[name].file).toBe(false);
+      // Only the two transports that upload a file declare one; every other channel sends a file part as its link.
+      expect(CAPABILITY_MATRIX[name].file).toBe(name === 'slack' || name === 'telegram');
     }
 
     expect(checkDeclared('signal', CAPABILITY_MATRIX.signal, buttonsIntent())).toEqual(UNSUPPORTED);

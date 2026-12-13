@@ -101,6 +101,7 @@ import { openResultLedger, resultEventKey, sendResultEvent } from './result-ledg
 import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } from './run-context.js';
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
+import { readRunCost } from './run-cost.js';
 import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { createSecretMatcher } from './secret-matcher.js';
@@ -137,6 +138,7 @@ import type { MemoryType } from './memory.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
+import type { RunCost } from './run-cost.js';
 import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, PullRequestEvidence, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
 import type { LoadedSkill, ResolvedSkillReference } from './skills.js';
 
@@ -500,7 +502,7 @@ function evidenceFor(runFolder: string, receiptDir: string): EvidenceLocations {
 function buildRecord(
   seed: RecordSeed,
   exit: RunRecord['exit'],
-  extra: { leaseNonce: string | null; resultEventId: string | null; iterations: number | null; elapsedMs: number | null; until?: UntilObservation | null; postRunCauses?: PostRunCause[] },
+  extra: { leaseNonce: string | null; resultEventId: string | null; iterations: number | null; elapsedMs: number | null; until?: UntilObservation | null; postRunCauses?: PostRunCause[]; cost?: RunCost | null },
 ): RunRecord {
   return {
     schemaVersion: 1,
@@ -536,9 +538,10 @@ function buildRecord(
       measured: {
         iterations: extra.iterations,
         elapsedMinutes: extra.elapsedMs === null ? null : Math.round((extra.elapsedMs / MINUTE_MS) * 1000) / 1000,
-        // No admitted kind reports its spend to this runner yet, so the cost is unknown, never zero.
-        costUsd: null,
-        costSource: null,
+        // A run that started no child spent nothing it could report, so both fields stay null;
+        // a run that did names where its figure came from, and an unknown figure is null, never zero.
+        costUsd: extra.cost?.costUsd ?? null,
+        costSource: extra.cost?.costSource ?? null,
       },
     },
     posture: seed.posture,
@@ -2721,6 +2724,9 @@ async function runSeeded(
         elapsedMs: outcome.elapsedMs,
         until,
         postRunCauses,
+        cost: outcome.dispatched
+          ? readRunCost({ kind, stdout: outcome.stdout, stdoutBytes: statSync(stdoutLog, { throwIfNoEntry: false })?.size ?? null, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
+          : null,
       }),
     );
     // The streak counts this run, so the rule is read after its record is written. A refused

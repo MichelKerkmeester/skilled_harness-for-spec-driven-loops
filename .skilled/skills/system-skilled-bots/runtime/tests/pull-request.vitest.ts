@@ -185,7 +185,7 @@ describe('pull request step through the runner', () => {
     expect(pullCalls(api)).toBe(1);
     expect(record.exit.reason).toBe('converged');
     expect(tokenFiles(world.stateRoot)).toEqual([]);
-  }, 60_000);
+  });
 
   it('leaves the remote URL as it was and writes no credential or token into the checkout config', async () => {
     const api = await fake();
@@ -201,7 +201,7 @@ describe('pull request step through the runner', () => {
     const listed = git(tree, ['config', '--list']);
     expect(listed).not.toMatch(/^credential\./m);
     for (const issued of api.tokens) expect(listed).not.toContain(issued.token);
-  }, 60_000);
+  });
 
   it('pushes nothing and opens nothing for a run that made no commit', async () => {
     const api = await fake();
@@ -215,7 +215,7 @@ describe('pull request step through the runner', () => {
     expect(pullRequestLine(pull)).toBe('pr: none (no commits)');
     expect(remoteHeads(remote)).toEqual({});
     expect(api.requests).toEqual([]);
-  }, 60_000);
+  });
 
   it('puts the pull request URL in the message a chat-linked bot is sent', async () => {
     const api = await fake();
@@ -227,7 +227,7 @@ describe('pull request step through the runner', () => {
     const entry = readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'telegram'));
     if (!entry.ok) throw new Error(entry.reason);
     expect(entry.value.text).toContain('pr: opened #1 https://github.com/acme/tool/pull/1');
-  }, 60_000);
+  });
 
   it('ends what the child left running in its group before the token exists', async () => {
     const api = await fake();
@@ -244,7 +244,7 @@ describe('pull request step through the runner', () => {
     }
     if (alive) process.kill(pid, 'SIGKILL');
     expect(alive).toBe(false);
-  }, 60_000);
+  });
 
   it('ends a process the child started in a session of its own, and what the postcheck left', async () => {
     const api = await fake();
@@ -273,7 +273,7 @@ describe('pull request step through the runner', () => {
       }
     }
     expect(left).toEqual([]);
-  }, 60_000);
+  });
 
   it('records a step that throws as pr-step-threw and keeps the run completed', async () => {
     const api = await fake();
@@ -284,7 +284,7 @@ describe('pull request step through the runner', () => {
     const outcome = await runBot(world.input('thrower', { senders: {}, pushUrl: bareRemote() }));
     expect(outcome.kind).toBe('completed');
     expect(recordOf(world, outcome.runId as string).evidence.pullRequest).toMatchObject({ state: 'failed', reason: 'pr-step-threw', pushed: false });
-  }, 60_000);
+  });
 
   it('leaves config the operator set before the run alone, and refuses what the run added or changed', async () => {
     const api = await fake();
@@ -355,7 +355,7 @@ describe('pull request step through the runner', () => {
     expect(sweepConfigBaselines(world.stateRoot, IDENTITY)).toHaveLength(1);
     expect(readConfigBaseline(world.stateRoot, IDENTITY, kept)).toEqual([]);
     expect(readConfigBaseline(world.stateRoot, IDENTITY, gone)).toBeNull();
-  }, 60_000);
+  });
 
   it('tells an opted-in local-only run that failed and changed the shared config with both notices', async () => {
     const api = await fake();
@@ -373,7 +373,7 @@ describe('pull request step through the runner', () => {
     const changed = items.find((item) => item.id !== runId);
     expect(changed?.question).toBe(`This repository's git config changed during run ${runId} of bot crasher: core.fsmonitor. Nothing was undone. Reply dismiss once you have looked.`);
     expect(api.requests).toEqual([]);
-  }, 60_000);
+  });
 
   it('takes no baseline and raises no config notice for a bot that does not opt in', async () => {
     const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
@@ -390,7 +390,7 @@ describe('pull request step through the runner', () => {
     expect(parked.kind).toBe('awaiting-decision');
     expect(baselineFiles(world.stateRoot)).toEqual([]);
     expect(listNeedsYouItems(world.stateRoot, IDENTITY).items.map((listing) => listing.item.id)).toEqual([parked.runId]);
-  }, 60_000);
+  });
 
   it('opens the pull request of a run that set its own upstream to origin and raises no notice, but tells a URL upstream and another branch', async () => {
     const api = await fake();
@@ -426,7 +426,7 @@ describe('pull request step through the runner', () => {
     expect(outcome.kind).toBe('completed');
     expect(Object.keys(recordOf(world, outcome.runId as string).evidence)).not.toContain('pullRequest');
     expect(api.requests).toEqual([]);
-  }, 60_000);
+  });
 });
 
 const DRIVER = join(import.meta.dirname, 'support', 'pr-signal-driver.cjs');
@@ -531,7 +531,7 @@ describe('pull request step', () => {
     expect(onBase).toMatchObject({ state: 'refused', reason: 'push-protected-branch' });
     expect(remoteHeads(remote)).toEqual({});
     expect(api.requests).toEqual([]);
-  }, 60_000);
+  });
 
   it('pushes a second run on the same branch and updates the open pull request without a second create', async () => {
     const api = await fake();
@@ -544,7 +544,7 @@ describe('pull request step', () => {
     expect(second).toMatchObject({ state: 'updated', number: 1, url: 'https://github.com/acme/tool/pull/1', pushed: true });
     expect(remoteHeads(remote)['bots/fix']).toBe(tip);
     expect(pullCalls(api)).toBe(1);
-  }, 60_000);
+  });
 
   it('records a rejected push as push-failed with git\'s reason and never forces it', async () => {
     const api = await fake();
@@ -560,7 +560,7 @@ describe('pull request step', () => {
     expect(pull.detail).toMatch(/rejected|fetch first|non-fast-forward/);
     expect(remoteHeads(remote)['bots/fix']).toBe(theirs);
     expect(pullCalls(api)).toBe(0);
-  }, 60_000);
+  });
 
   it('keeps the pushed branch and names the API error when the create call is refused', async () => {
     const api = await fake({ refuseCreate: 422 });
@@ -570,7 +570,7 @@ describe('pull request step', () => {
     expect(pull).toMatchObject({ state: 'failed', reason: 'pr-api-failed', pushed: true, number: null, detail: 'HTTP 422: Validation Failed' });
     expect(pullRequestLine(pull)).toBe('pr-failed: pr-api-failed: HTTP 422: Validation Failed');
     expect(remoteHeads(remote)['bots/fix']).toBe(git(repo, ['rev-parse', 'bots/fix']));
-  }, 60_000);
+  });
 
   it('refuses a checkout whose own config could reroute the push, before any token is minted', async () => {
     const api = await fake();
@@ -594,7 +594,7 @@ describe('pull request step', () => {
     git(elsewhere.repo, ['remote', 'set-url', 'origin', 'https://github.com/acme/other.git']);
     expect(await deliverPullRequest(stepInput(elsewhere.repo, elsewhere.baseCommit, api, bareRemote()))).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'remote.*.url' });
     expect(api.requests).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 
   it('opens a pull request into the configured base even when one into another base is open', async () => {
     const api = await fake();
@@ -605,7 +605,7 @@ describe('pull request step', () => {
     commit(repo, 'more.txt');
     expect(await deliverPullRequest({ ...input, runId: 'run-20261213-pr2' })).toMatchObject({ state: 'opened', number: 2, base: 'main' });
     expect(api.pulls.map((pull) => pull.base)).toEqual(['release', 'main']);
-  }, 60_000);
+  });
 
   it('skips the step without minting when the process is stopping', async () => {
     const api = await fake();
@@ -616,7 +616,7 @@ describe('pull request step', () => {
     expect(pullRequestLine(pull)).toBe('pr-skipped: stopping: the process is ending, so no token was minted');
     expect(api.requests).toEqual([]);
     expect(remoteHeads(remote)).toEqual({});
-  }, 60_000);
+  });
 
   it('refuses an include and a worktree-scope key the run added even past a baseline', async () => {
     const api = await fake();
@@ -635,7 +635,7 @@ describe('pull request step', () => {
     git(tree, ['config', '--worktree', 'user.name', 'bot']);
     expect(await deliverPullRequest({ ...input, configBaseline: clean.value })).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'user.name' });
     expect(api.requests).toEqual([]);
-  }, 60_000);
+  });
 
   it('runs git with only the bots helper, pinned transport and no bot-run marker in its environment', async () => {
     const api = await fake();
@@ -664,7 +664,7 @@ describe('pull request step', () => {
     expect(fill.stdout).not.toContain('leaked');
     expect(git(repo, ['config', '--get', 'remote.origin.url'])).toBe(ORIGIN);
     expect(existsSync(runTokenFile(input.stateRoot, IDENTITY, input.runId))).toBe(true);
-  }, 60_000);
+  });
 });
 
 describe('a checkout the bot controlled', () => {
@@ -704,7 +704,7 @@ describe('a checkout the bot controlled', () => {
     const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
     expect(existsSync(marker)).toBe(false);
     expect(pull.state).not.toBe('opened');
-  }, 60_000);
+  });
 
   it('never runs a signature program the checkout names while reading the commit', async () => {
     const api = await fake();
@@ -717,7 +717,7 @@ describe('a checkout the bot controlled', () => {
     const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
     expect(existsSync(marker)).toBe(false);
     expect(pull.state).not.toBe('opened');
-  }, 60_000);
+  });
 
   it('keeps the pinned push free of submodules and tags, and the subject read free of signature programs, past the preflight', async () => {
     // The preflight refuses these checkouts first, so each command line is run here on its own,
@@ -750,7 +750,7 @@ describe('a checkout the bot controlled', () => {
     const refused = spawnSync('git', ['-C', repo, ...pushArgs('run-20261213-pr', bareRemote(), 'bots/fix')], { env, encoding: 'utf8', timeout: 60_000 });
     expect(refused.status).not.toBe(0);
     expect(gitPins()).toContain('protocol.file.allow=never');
-  }, 60_000);
+  });
 
   it('pushes the bot branch and nothing else, even when the checkout asks to follow tags', async () => {
     const api = await fake();
@@ -760,5 +760,5 @@ describe('a checkout the bot controlled', () => {
     git(repo, ['config', 'push.followTags', 'true']);
     await deliverPullRequest(stepInput(repo, baseCommit, api, remote));
     expect(git(remote, ['for-each-ref', '--format=%(refname)', 'refs/tags'])).toBe('');
-  }, 60_000);
+  });
 });

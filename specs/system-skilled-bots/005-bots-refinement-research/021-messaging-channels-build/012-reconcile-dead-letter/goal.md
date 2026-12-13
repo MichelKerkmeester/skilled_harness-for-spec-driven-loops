@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/012-reconcile-dead-letter"
     last_updated_at: "2026-12-12T20:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built and verified the reconcile hook and the dead-letter view"
+    next_safe_action: "Coordinator reviews and merges, then runs the whole suite on the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-012"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,8 +52,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/cli-channel.vitest.ts -t dead` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
-- [ ] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t reconcile` exits 0.
+- [x] `npx vitest run --no-coverage tests/cli-channel.vitest.ts -t dead` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t reconcile` exits 0.
 - [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
@@ -70,11 +70,15 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| baseline | Recorded | BASE `14e1815945d`. The builder brief replaces the whole suite with the targeted files: 22 files, 678 passed, exit 0 |
+| measured re-run | 2026-12-13 | The reconcile search still exits 1. Line drift: the `unknown` move is now at lines 1044 and 1182, not 876 |
+| Build | Done | Reconcile hook, Slack lookup, dead-letter view, resend and dismiss. 22 targeted files 698 passed, type check exit 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | Not run here: the builder brief keeps it for the coordinator's merge gate |
+| Retention | A dead letter is kept until the operator closes it, which changes the retention rule sibling 002 set |
 <!-- /ANCHOR:log -->

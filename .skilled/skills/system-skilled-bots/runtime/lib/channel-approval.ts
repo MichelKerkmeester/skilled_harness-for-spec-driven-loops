@@ -29,8 +29,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { readLinks } from './channel-link.js';
-import { chatTarget, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry } from './channel-queue.js';
-import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, NUMBERED_ANSWERS_ONLY, promptOpenElsewhereReply, readChannelConfig, verbRefusedReply, withStateLock } from './channel.js';
+import { chatTarget, enqueueChannel, ITEM_ANSWERED_KIND, listQueueEntries, noticeKey, promptEditKey, promptForm, promptSent, queueEntryFile, readQueueEntry } from './channel-queue.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, narrowTier, NUMBERED_ANSWERS_ONLY, promptOpenElsewhereReply, readChannelConfig, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { resolveSecret } from './secrets.js';
@@ -111,6 +111,8 @@ export interface EscalationTarget {
   text: string;
   /** Whether the channel only notifies, so the target is sent a notice and never holds the prompt. */
   notifyOnly: boolean;
+  /** The prompt in its text form, set when the text above asks for a button press, so a chat whose buttons are refused still gets a prompt it can answer. Absent or null otherwise. */
+  fallback?: string | null;
 }
 
 /** A chat named by its channel and conversation. */
@@ -222,11 +224,14 @@ function readHolder(value: unknown): PromptHolder | null {
 /** Read one escalation target, or null when it is damaged. */
 function readEscalationTarget(value: unknown): EscalationTarget | null {
   if (!isPlainObject(value)) return null;
-  const fields = value as { channel?: unknown; conversation?: unknown; chatThreadId?: unknown; text?: unknown; notifyOnly?: unknown };
+  const fields = value as { channel?: unknown; conversation?: unknown; chatThreadId?: unknown; text?: unknown; notifyOnly?: unknown; fallback?: unknown };
   if (!isChannelName(fields.channel) || !nonEmptyString(fields.conversation) || !nonEmptyString(fields.text)) return null;
   if (fields.chatThreadId !== null && fields.chatThreadId !== undefined && !nonEmptyString(fields.chatThreadId)) return null;
   if (typeof fields.notifyOnly !== 'boolean') return null;
-  return { channel: fields.channel, conversation: fields.conversation, chatThreadId: fields.chatThreadId ?? null, text: fields.text, notifyOnly: fields.notifyOnly };
+  if (fields.fallback !== null && fields.fallback !== undefined && !nonEmptyString(fields.fallback)) return null;
+  const target: EscalationTarget = { channel: fields.channel, conversation: fields.conversation, chatThreadId: fields.chatThreadId ?? null, text: fields.text, notifyOnly: fields.notifyOnly };
+  if (typeof fields.fallback === 'string') target.fallback = fields.fallback;
+  return target;
 }
 
 /**
@@ -822,6 +827,7 @@ function sendEscalationTarget(stateRoot: string, identity: string, itemId: strin
     itemId: target.notifyOnly ? null : itemId,
     runId: escalation.runId,
     chatThreadId: target.chatThreadId,
+    rich: !target.notifyOnly && typeof target.fallback === 'string' ? { kind: 'buttons', fallback: target.fallback } : null,
     now,
   });
   if (!queued.ok) return { refused: queued.detail === undefined ? queued.reason : `${queued.reason} (${queued.detail})` };
@@ -885,7 +891,7 @@ export function escalatePrompts(input: { stateRoot: string; identity: string; no
 
 /** The error a queued escalated prompt ends with when its item was answered first. */
 const ANSWERED_FIRST: Readonly<{ kind: string; message: string; unsupported: boolean; retryable: boolean; sentBeforeError: boolean }> = Object.freeze({
-  kind: 'item-answered',
+  kind: ITEM_ANSWERED_KIND,
   message: 'the item was answered before this prompt went out',
   unsupported: false,
   retryable: false,
@@ -1030,16 +1036,18 @@ export function queuePromptEdit(input: { stateRoot: string; identity: string; it
   for (const entry of entries) {
     if (entry.itemId !== input.itemId || entry.state !== 'delivered') continue;
     if (CAPABILITY_MATRIX[entry.channel].edit !== true || entry.platformMessageIds.length === 0) continue;
+    // The rewrite rebuilds the message the chat holds, so a prompt that fell to its text form is rebuilt from that text.
+    const sent = promptSent(entry);
     const queued = enqueueChannel({
       stateRoot: input.stateRoot,
       identity: input.identity,
       key: promptEditKey(entry.channel, entry.conversationId, input.itemId),
       channel: entry.channel,
       conversationId: entry.conversationId,
-      text: entry.text,
+      text: sent?.text ?? entry.text,
       editMessageId: entry.platformMessageIds[entry.platformMessageIds.length - 1],
       editSuffix: line,
-      editForm: promptForm(entry.channel, choicesFor(item.value)),
+      editForm: sent?.form ?? promptForm(entry.channel, choicesFor(item.value)),
       now: input.now,
     });
     if (!queued.ok) return { ok: false, reason: queued.reason, detail: queued.detail };
@@ -1337,18 +1345,13 @@ function answerRefusal(input: ChatAnswerInput, itemId: string | null): ChannelRe
 }
 
 /**
- * Whether a typed reply may answer a prompt on this channel. A text-form prompt
- * always takes one, and a buttons channel draws buttons except for a prompt
- * with more choices than it draws, or one whose drawn label is over the
- * channel's cap. A channel that declares numbered replies takes a typed number
- * for a buttons prompt too, because its prompt shows the numbers beside the
- * buttons.
+ * Whether a typed reply may answer a prompt on this channel. A prompt the
+ * buttons ladder sends below its buttons rung always takes one. A channel that
+ * declares numbered replies takes a typed number for a buttons prompt too,
+ * because its prompt shows the numbers beside the buttons.
  */
 function takesTypedReply(channel: ChannelName, choices: readonly string[]): boolean {
-  if (CAPABILITY_MATRIX[channel].buttons !== true || CAPABILITY_MATRIX[channel].numberedReply === true) return true;
-  if (choices.length > (BUTTON_COUNT_MAX[channel] ?? Infinity)) return true;
-  const cap = BUTTON_LABEL_MAX[channel] ?? Infinity;
-  return drawnButtonLabels(choices).some((label) => [...label].length > cap);
+  return promptForm(channel, choices) === 'text' || CAPABILITY_MATRIX[channel].numberedReply === true;
 }
 
 /**
