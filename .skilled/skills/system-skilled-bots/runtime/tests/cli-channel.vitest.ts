@@ -216,7 +216,7 @@ describe('bots channel link', () => {
       detail: 'no link',
     });
 
-    expect(runBots(world, ['channel', 'unlink', 'discord']).status).toBe(2);
+    expect(runBots(world, ['channel', 'unlink', 'irc']).status).toBe(2);
   }, 120_000);
 });
 
