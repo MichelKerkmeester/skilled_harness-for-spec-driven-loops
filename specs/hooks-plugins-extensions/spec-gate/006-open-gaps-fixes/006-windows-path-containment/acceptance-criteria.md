@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 006-open-gaps-fixes/006-windows-path-containment
 **Level:** 2
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-13
 <!-- /ANCHOR:metadata -->
 
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the `path.win32` table, When the helper runs, Then same path, child and mixed-separator child are inside, and sibling prefix, parent escape, other drive and outside UNC are outside | win32 table test | Unmet | - |
-| AC-002 | REQ-002 | Given the `path.posix` table and the existing suites, When they run, Then the answers match and no existing test fails | posix table test, core and Stop suite output | Unmet | - |
-| AC-003 | REQ-003 | Given the change, When `rg -n "startsWith\('/'\)"` runs on the core, Then it prints nothing | `rg` output | Unmet | - |
-| AC-004 | REQ-004 | Given an exempt relative path, When it is classified, Then the `/`-normalized form is used | Diff review and existing exemption tests | Unmet | - |
+| AC-001 | REQ-001 | Given the `path.win32` table, When the helper runs, Then same path, child and mixed-separator child are inside, and sibling prefix, parent escape, other drive and outside UNC are outside | Table test `isPathWithin: win32 and posix parents contain the same relative shapes` passes; the old prefix test calls `C:\repo\src\a.ts` outside `C:\repo` | Met | - |
+| AC-002 | REQ-002 | Given the `path.posix` table and the existing suites, When they run, Then the answers match and no existing test fails | Same table test posix rows pass; core 179 tests, 176 pass, 0 fail, 3 skipped; Stop suite 37/37 after `npm run build`; other hook test files 83/83 | Met | - |
+| AC-003 | REQ-003 | Given the change, When `rg -n "startsWith\('/'\)"` runs on the core, Then it prints nothing | `rg -n "startsWith\('/'\)"` on the core prints nothing | Met | - |
+| AC-004 | REQ-004 | Given an exempt relative path, When it is classified, Then the `/`-normalized form is used | `isExemptTargetPath` classifies on `path.relative(...).split(path.sep).join('/')`; existing exemption tests pass | Met | - |
 
 ### Status values
 
@@ -79,7 +79,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The code change has not landed, so no criterion is met yet.
+Every criterion is Met with observed evidence, and both code reviews returned APPROVED.
 <!-- /ANCHOR:closure -->

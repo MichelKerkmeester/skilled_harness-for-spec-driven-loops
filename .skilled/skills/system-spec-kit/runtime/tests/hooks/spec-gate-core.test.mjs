@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, symlinkSync, realpathSync, existsSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { dirname, join, posix, win32 } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -862,6 +862,32 @@ test('empty/whitespace-only prompt never triggers Gate 3', () => {
     assert.equal(result.question, null);
   } finally {
     cleanup(root);
+  }
+});
+
+// ───────────────────────────────────────────────────────────────────
+// Containment helper
+// ───────────────────────────────────────────────────────────────────
+
+test('isPathWithin: win32 and posix parents contain the same relative shapes', () => {
+  const cases = [
+    ['win32 same path', win32, 'C:\\repo', 'C:\\repo', true],
+    ['win32 child', win32, 'C:\\repo', 'C:\\repo\\src\\a.ts', true],
+    ['win32 mixed separators', win32, 'C:\\repo', 'C:\\repo/src/a.ts', true],
+    ['win32 sibling prefix', win32, 'C:\\repo', 'C:\\repo2\\a.ts', false],
+    ['win32 parent escape', win32, 'C:\\repo', 'C:\\repo\\..\\other', false],
+    ['win32 other drive', win32, 'C:\\repo', 'D:\\repo\\a.ts', false],
+    ['win32 UNC outside', win32, 'C:\\repo', '\\\\server\\share\\a.ts', false],
+    ['posix same path', posix, '/repo', '/repo', true],
+    ['posix child', posix, '/repo', '/repo/src/a.ts', true],
+    ['posix sibling prefix', posix, '/repo', '/repo2/a.ts', false],
+    ['posix parent escape', posix, '/repo', '/repo/../other', false],
+    ['posix other root', posix, '/repo', '/other/a.ts', false],
+    ['posix dot-dot-prefixed child', posix, '/repo', '/repo/..foo', true],
+  ];
+
+  for (const [label, pathApi, parent, candidate, expected] of cases) {
+    assert.equal(core.isPathWithin(parent, candidate, pathApi), expected, label);
   }
 });
 
@@ -1859,6 +1885,40 @@ test('WS2 self-bind: a trigger prompt naming a valid spec-path folder satisfies 
       env: { [core.ENFORCE_ENV]: '1' },
     });
     assert.equal(mutation.decision, 'allow');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('a trigger prompt naming a spec path with Windows separators satisfies like the forward-slash form', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    for (const typed of [folderRel.split('/').join('\\'), folderRel.replace('/', '\\')]) {
+      const sessionID = nextSessionID();
+      const result = core.classifyIntent({ prompt: `fix the login bug, use ${typed}`, sessionID, projectDir: root });
+      assert.equal(result.status, 'satisfied', typed);
+      const state = core.readGateState(core.resolveGuardPaths(root).stateDir, sessionID);
+      assert.equal(state.boundSpecFolder.path, folderRel, typed);
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('a backslash beside a forward-slash spec path or in a regex leaves the prompt as typed', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const opened = core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root });
+    assert.equal(opened.status, 'open');
+    const skipped = core.classifyIntent({ prompt: 'D, skip. the regex specs\\d+ is fine', sessionID, projectDir: root });
+    assert.equal(skipped.status, 'skipped');
+
+    const bindSession = nextSessionID();
+    const bound = core.classifyIntent({ prompt: `fix the login bug, use ${folderRel}\\nnext`, sessionID: bindSession, projectDir: root });
+    assert.equal(bound.status, 'satisfied');
+    const state = core.readGateState(core.resolveGuardPaths(root).stateDir, bindSession);
+    assert.equal(state.boundSpecFolder.path, folderRel);
   } finally {
     cleanup(root);
   }

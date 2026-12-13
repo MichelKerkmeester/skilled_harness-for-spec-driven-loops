@@ -219,7 +219,7 @@ async function isSessionBoundPacket(projectDir: string, sessionId: string, absol
     const boundPath = typeof state.boundSpecFolder?.path === 'string' ? state.boundSpecFolder.path : null;
     const candidates = [
       typeof state.validatedResolvedPath === 'string' ? state.validatedResolvedPath : null,
-      boundPath?.includes('/') ? resolve(projectDir, boundPath.replace(/^\.opencode\//, '')) : null,
+      boundPath !== null && /[\\/]/.test(boundPath) ? resolve(projectDir, boundPath.replace(/^\.opencode[\\/]/, '')) : null,
     ];
     return candidates.some((candidate) => candidate !== null && realPathOrNull(candidate) === target);
   } catch {
