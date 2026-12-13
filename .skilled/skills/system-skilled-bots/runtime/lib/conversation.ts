@@ -1071,23 +1071,80 @@ export function searchConversations(stateRoot: string, identity: string, botId: 
 }
 
 /**
- * Remove every conversation of a bot whose newest message is older than the
- * given number of days. Nothing expires on its own: this runs only when an
- * operator or a routine asks, and it reuses the one-file remove.
- *
- * @returns The ids removed, or `older-than-invalid` for a day count that is not a positive whole number.
+ * The newest message time of every conversation file of an identity, read
+ * straight from the files. A file with no message that reads is left out, so
+ * a prune never removes a transcript it cannot date.
  */
-export function pruneConversations(stateRoot: string, identity: string, botId: string, olderThanDays: number, now: Date = new Date()): Result<string[]> {
+function conversationAges(stateRoot: string, identity: string): Array<{ conversationId: string; lastMessageAt: string }> {
+  const folder = identityStatePaths(stateRoot, identity).conversations;
+  let names: string[];
+  try {
+    names = readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.jsonl'))
+      .map((entry) => entry.name);
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return [];
+    throw error;
+  }
+  const ages: Array<{ conversationId: string; lastMessageAt: string }> = [];
+  for (const name of names) {
+    const conversationId = name.slice(0, -'.jsonl'.length);
+    if (!isSafeSegment(conversationId)) continue;
+    const messages = readConversation(join(folder, name)).messages;
+    if (messages.length === 0) continue;
+    const newest = messages.reduce((latest, message) => (Date.parse(message.at) > Date.parse(latest.at) ? message : latest));
+    ages.push({ conversationId, lastMessageAt: newest.at });
+  }
+  return ages;
+}
+
+/** What one prune removed, and the first removal it could not make. */
+export interface PruneReport {
+  removed: string[];
+  /** The first refusal met, or null when every old conversation went. Later ones are still tried. */
+  failure: { reason: string; detail?: string } | null;
+}
+
+/**
+ * Remove every conversation whose newest message is older than the given
+ * number of days, carrying on past a removal that fails so one stuck file
+ * never keeps the rest, and naming every id it did remove. The chat verb
+ * reads it through `pruneConversations`; the retention passes read it whole.
+ *
+ * @param botId - A bot whose conversations are pruned, or null for every conversation of the identity.
+ * @returns The report, or `older-than-invalid` for a day count that is not a positive whole number.
+ */
+export function pruneConversationsReport(stateRoot: string, identity: string, botId: string | null, olderThanDays: number, now: Date = new Date()): Result<PruneReport> {
   if (!Number.isSafeInteger(olderThanDays) || olderThanDays <= 0) return { ok: false, reason: 'older-than-invalid', detail: String(olderThanDays) };
   const cutoff = now.getTime() - olderThanDays * 86_400_000;
-  const removed: string[] = [];
-  for (const summary of listConversations(stateRoot, identity, botId)) {
+  const report: PruneReport = { removed: [], failure: null };
+  const candidates = botId === null ? conversationAges(stateRoot, identity) : listConversations(stateRoot, identity, botId);
+  for (const summary of candidates) {
     if (Date.parse(summary.lastMessageAt) >= cutoff) continue;
     const gone = removeConversation(stateRoot, identity, summary.conversationId);
-    if (!gone.ok) return gone;
-    if (gone.value) removed.push(summary.conversationId);
+    if (!gone.ok) {
+      report.failure ??= gone.detail === undefined ? { reason: gone.reason } : { reason: gone.reason, detail: gone.detail };
+      continue;
+    }
+    if (gone.value) report.removed.push(summary.conversationId);
   }
-  return { ok: true, value: removed };
+  return { ok: true, value: report };
+}
+
+/**
+ * Remove every conversation whose newest message is older than the given
+ * number of days: a bot's own when a bot is named, or every conversation of
+ * the identity when the bot is null. The chat verb names a bot when an
+ * operator asks; the retention passes pass null with the repository's
+ * `channels.conversationDays`. Each removal reuses the one-file remove.
+ *
+ * @returns The ids removed, the first removal that failed as a refusal, or `older-than-invalid` for a day count that is not a positive whole number.
+ */
+export function pruneConversations(stateRoot: string, identity: string, botId: string | null, olderThanDays: number, now: Date = new Date()): Result<string[]> {
+  const report = pruneConversationsReport(stateRoot, identity, botId, olderThanDays, now);
+  if (!report.ok) return report;
+  if (report.value.failure !== null) return { ok: false, ...report.value.failure };
+  return { ok: true, value: report.value.removed };
 }
 
 // ───────────────────────────────────────────────────────────────────

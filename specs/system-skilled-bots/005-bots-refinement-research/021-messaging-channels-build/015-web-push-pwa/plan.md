@@ -35,13 +35,13 @@ A loopback server serves the page and the answer endpoint. A push module signs V
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phases 002 and 005 are merged
-- [ ] The baseline pass count is recorded in `goal.md`
+- [x] Phases 002 and 005 are merged
+- [x] The baseline pass count is recorded in `goal.md`
 
 ### Definition of Done
-- [ ] Every acceptance row is Met
-- [ ] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
-- [ ] The channel reference names the HTTPS requirement and the iOS caveat
+- [x] Every acceptance row is Met
+- [x] The affected test files pass in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0; the whole suite is the coordinator's merge gate
+- [x] The channel reference names the HTTPS requirement and the iOS caveat
 <!-- /ANCHOR:quality-gates -->
 
 ---

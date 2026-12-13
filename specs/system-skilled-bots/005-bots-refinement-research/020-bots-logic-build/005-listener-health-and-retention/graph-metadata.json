@@ -19,7 +19,10 @@
       "listener health and retention plan",
       "listener health and retention tasks",
       "listener health and retention acceptance criteria",
-      "listener health and retention goal"
+      "listener health and retention goal",
+      "listener health and retention summary",
+      "listener degraded credential-rejected status",
+      "agent log cap conversation retention"
     ],
     "key_topics": [
       "listener",
@@ -36,16 +39,28 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/commands/doctor/bots.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/status.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/conversation.ts",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-spec-kit/templates/examples/level-2/implementation-summary.md"
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs"
     ],
     "entities": [
       {
@@ -79,15 +94,93 @@
         "source": "derived"
       },
       {
-        "name": "bots.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": ".skilled/commands/doctor/bots.md",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "channel.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-telegram.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-telegram.ts",
+        "source": "derived"
+      },
+      {
+        "name": "status.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/status.ts",
+        "source": "derived"
+      },
+      {
+        "name": "plist-render.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/plist-render.ts",
+        "source": "derived"
+      },
+      {
+        "name": "systemd-render.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/systemd-render.ts",
+        "source": "derived"
+      },
+      {
+        "name": "state-root.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/state-root.ts",
+        "source": "derived"
+      },
+      {
+        "name": "status-index.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts",
+        "source": "derived"
+      },
+      {
+        "name": "repo-config.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts",
+        "source": "derived"
+      },
+      {
+        "name": "conversation.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/conversation.ts",
         "source": "derived"
       },
       {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "channel-approval.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+        "source": "derived"
+      },
+      {
+        "name": "channel-queue.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/channel-queue.ts",
+        "source": "derived"
+      },
+      {
+        "name": "installer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/installer.ts",
+        "source": "derived"
+      },
+      {
+        "name": "header.rs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs",
         "source": "derived"
       },
       {
@@ -113,89 +206,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Each",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Heartbeat",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The listener row is typed `state: 'up' | 'down'` (status.ts line 154) and read from the lease, so a listener in an auth loop shows `up`",
     "created_at": "2026-12-12T19:15:48Z",
-    "last_save_at": "2026-12-12T19:36:59.459Z",
+    "last_save_at": "2026-12-13T03:51:08.066Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,14 +218,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:190411daffeec1540dd7e73e9444e54d3fd2450b5a8b5557c860e35cea10de80",
+    "source_fingerprint": "sha256:4498f14c8d882aaf5699d29847eb89078dd72b79d45d2bb34eaeb8d2ac9b76b9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "28d01bf4b073e4a39e39568a792f5aaaded03cc650d89eb2cb2876729d10c7f1",
+      "spec.md": "b21fdf45bc0d5b5d390ae3a7e673b2b9734f87a1b1469177b2c19e71ac16b487",
       "plan.md": "8bce42046d51dc881908fbaa17076bf706576f544d5daed7cd2184b3166dd673",
-      "tasks.md": "9e1c745d540aca80b7ea1c962ca41533f5c9e163722fad1f62e7da0b6265dbfc"
+      "tasks.md": "35e4315507206795c43d7626c4decdb1ba5b3fe31095449917111d1d74106ec1",
+      "implementation-summary.md": "d12dd9df55873175b154214d5aeef89cabd83b5d3d0c173b641e05f78c4bf9e0"
     },
     "last_active_at": null
   }

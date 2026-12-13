@@ -41,6 +41,12 @@ export interface RetentionConfig {
   seenMarkerDays?: number | null;
 }
 
+/** How long chat transcripts are kept. */
+export interface ChannelsConfig {
+  /** Days a conversation is kept after its newest message before the status retention pass removes it. 0 keeps every one. */
+  conversationDays: number;
+}
+
 /** The needs-you expiry, in days. */
 export interface NeedsYouConfig {
   expiryDays: number;
@@ -70,6 +76,7 @@ export interface RepoConfig {
   gitHookTrigger: boolean;
   needsYou: NeedsYouConfig;
   retention: RetentionConfig;
+  channels: ChannelsConfig;
   /** How many failed runs in a row switch a routine bot off. */
   fatigueThreshold: number;
   /**
@@ -117,6 +124,12 @@ export const DEFAULT_RETENTION: Readonly<RetentionConfig> = Object.freeze({
   seenMarkerDays: null,
 });
 
+/**
+ * The transcript retention used when a repository declares none. A month keeps a chat's recent
+ * context for the bots that read it, and nothing a person said waits forever for someone to prune it.
+ */
+export const DEFAULT_CHANNELS: Readonly<ChannelsConfig> = Object.freeze({ conversationDays: 30 });
+
 /** The needs-you expiry used when a repository declares none. */
 export const DEFAULT_NEEDS_YOU: Readonly<NeedsYouConfig> = Object.freeze({ expiryDays: 7 });
 
@@ -131,6 +144,7 @@ const TOP_LEVEL_KEYS = new Set([
   'gitHookTrigger',
   'needsYou',
   'retention',
+  'channels',
   'fatigueThreshold',
   'worktreeSharedPaths',
   'skilledTree',
@@ -164,6 +178,7 @@ export function defaultRepoConfig(): RepoConfig {
     gitHookTrigger: false,
     needsYou: { ...DEFAULT_NEEDS_YOU },
     retention: { ...DEFAULT_RETENTION },
+    channels: { ...DEFAULT_CHANNELS },
     fatigueThreshold: DEFAULT_FATIGUE_THRESHOLD,
   };
 }
@@ -293,6 +308,17 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const block = readPositiveIntegerBlock('retention', raw.retention, DEFAULT_RETENTION);
     if (!block.ok) return block;
     config.retention = block.value;
+  }
+
+  if ('channels' in raw) {
+    const block = raw.channels;
+    if (!isPlainObject(block)) return invalid('channels', 'expected an object');
+    for (const [key, value] of Object.entries(block)) {
+      if (key !== 'conversationDays') return { ok: false, reason: 'unknown-key', detail: `channels.${key}` };
+      // 0 is allowed here, unlike the count bounds, because it means keep every conversation.
+      if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) return invalid('channels.conversationDays', 'expected a whole number of days, 0 to keep all');
+      config.channels.conversationDays = value;
+    }
   }
 
   if ('fatigueThreshold' in raw) {

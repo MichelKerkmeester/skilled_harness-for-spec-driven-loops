@@ -23,7 +23,7 @@ import { join } from 'node:path';
 
 import { readLinks } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry } from './channel-queue.js';
-import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
+import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, NUMBERED_ANSWERS_ONLY, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
@@ -422,6 +422,33 @@ export function readApprovalIndex(
   now: Date = new Date(),
 ): ChannelResult<IndexRead> {
   return withIndex(stateRoot, identity, now, (read) => ({ value: read, changed: false }));
+}
+
+/**
+ * Read the index of one identity without changing anything: no state folder,
+ * no lock and no rewrite. An entry past its expiresAt is left out of the
+ * result and kept on disk, so the next locked read still sees it as expired
+ * and can answer a press on it with the expired reply. A report that must
+ * write nothing, the doctor's among them, reads through this.
+ *
+ * @param stateRoot - The resolved user-level state root.
+ * @param identity - An `owner/name` identity.
+ * @param now - The instant an entry is judged expired at.
+ * @returns The live index and the entries past expiry, or a named refusal.
+ */
+export function peekApprovalIndex(stateRoot: string, identity: string, now: Date = new Date()): ChannelResult<IndexRead> {
+  const read = readApprovalsFile(stateRoot, identity);
+  if (!read.ok) return read;
+  const index = read.value;
+  const expired: Record<string, ApprovalPrompt> = {};
+  for (const [itemId, prompt] of Object.entries(index.prompts)) {
+    const at = Date.parse(prompt.expiresAt);
+    if (Number.isNaN(at) || at <= now.getTime()) {
+      expired[itemId] = prompt;
+      delete index.prompts[itemId];
+    }
+  }
+  return { ok: true, value: { index, expired } };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1302,9 +1329,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     const choices = prompt.choices;
     const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
 
-    if (line.kind === 'not-a-choice') return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+    if (line.kind === 'not-a-choice') return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
     if (line.kind === 'number' && line.value > choices.length) {
-      return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+      return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
     }
 
     let text: string;
@@ -1313,7 +1340,7 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
       text = yesNo ? (line.value === 1 ? 'yes' : 'no') : choices[line.value - 1];
       label = yesNo ? (line.value === 1 ? 'YES' : 'NO') : String(line.value);
     } else if (line.kind === 'yes') {
-      if (!yesNo) return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+      if (!yesNo) return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
       text = 'yes';
       label = 'YES';
     } else {
@@ -1365,7 +1392,7 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     expiresAt = item.value.expiresAt;
   }
 
-  if (index > choices.length) return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+  if (index > choices.length) return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
 
   const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
   const text = yesNo ? (index === 1 ? 'yes' : 'no') : choices[index - 1];

@@ -20,9 +20,11 @@ import { join } from 'node:path';
 
 import { CHANNEL_OFFLINE } from './channel-errors.js';
 import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels, pruneSeenRecords } from './channel.js';
+import { pruneConversationsReport } from './conversation.js';
 import { needsYouState, readNeedsYouItem } from './needs-you.js';
+import { readRepoConfig } from './repo-config.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
-import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
+import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, trimAgentLogs, writeGenerationStamp, writeStateFile } from './state-root.js';
 
 import type { ChannelAdapter, ChannelIntentKind, ChannelName, ChannelOutboundIntent, ChannelResult, ChannelSendError, ChannelSendResult, SendCursor } from './channel.js';
 
@@ -1397,5 +1399,48 @@ export function sweepChannelState(input: { stateRoot: string; identity: string; 
   return {
     entries: pruneTerminalEntries(input.stateRoot, input.identity, input.channel, now),
     seen: pruneSeenRecords(input.stateRoot, input.identity, input.channel, now),
+  };
+}
+
+/** The least time between two identity retention sweeps of one listener, so a 60 s tick does the work at most every few minutes. */
+export const RETENTION_SWEEP_INTERVAL_MS = 5 * 60_000;
+
+/** What one identity retention sweep removed. */
+export interface RetentionSweepReport {
+  /** Job logs cut down to their newest bytes. */
+  agentLogsTrimmed: string[];
+  /** Conversation ids removed for being older than the repository's conversation age. */
+  conversationsDeleted: string[];
+}
+
+/**
+ * The identity retention a running listener applies on its tick: each job log
+ * over the cap is trimmed, and conversations past `channels.conversationDays`
+ * in the checkout's config are removed. The status rebuild applies the same
+ * two bounds; this runs them in normal use, where nobody rebuilds. It runs at
+ * most once per interval, and a pass with nothing over a bound only lists
+ * two folders. A config that does not read prunes no conversation, because
+ * it may have set a longer age.
+ *
+ * @returns The sweep the tick calls, which answers null while the interval has not passed.
+ */
+export function createRetentionSweeper(intervalMs: number = RETENTION_SWEEP_INTERVAL_MS): {
+  run(input: { stateRoot: string; identity: string; checkoutRoot: string; now?: Date }): RetentionSweepReport | null;
+} {
+  let lastAt: number | null = null;
+  return {
+    run(input) {
+      const now = input.now ?? new Date();
+      if (lastAt !== null && now.getTime() - lastAt < intervalMs) return null;
+      lastAt = now.getTime();
+      const report: RetentionSweepReport = { agentLogsTrimmed: trimAgentLogs(input.stateRoot, input.identity), conversationsDeleted: [] };
+      const config = readRepoConfig(input.checkoutRoot);
+      const days = config.ok ? config.value.channels.conversationDays : 0;
+      if (days > 0) {
+        const pruned = pruneConversationsReport(input.stateRoot, input.identity, null, days, now);
+        if (pruned.ok) report.conversationsDeleted = pruned.value.removed;
+      }
+      return report;
+    },
   };
 }

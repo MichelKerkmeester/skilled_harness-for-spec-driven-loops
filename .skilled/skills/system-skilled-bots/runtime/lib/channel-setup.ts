@@ -16,12 +16,14 @@ import { fileURLToPath } from 'node:url';
 
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
 import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
+import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
 import { createTeamsTransport, TEAMS_APP_ID_SUFFIX, TEAMS_LISTEN_HOST, TEAMS_LISTEN_PORT, TEAMS_TENANT_ID_SUFFIX, TEAMS_WEBHOOK_PATH } from './channel-teams.js';
 import { createTelegramTransport } from './channel-telegram.js';
+import { createWebPushTransport, readWebPushOrigin, WEBPUSH_ORIGIN_SUFFIX, WEBPUSH_VAPID_SUFFIX, webpushLinkUrl } from './channel-webpush.js';
 import {
   createWhatsAppTransport,
   WHATSAPP_APP_SECRET_SUFFIX,
@@ -43,12 +45,15 @@ import {
   updateSetupScope,
 } from './setup-steps.js';
 import { identityStatePaths } from './state-root.js';
+import { generateVapidPrivateKey } from './webpush-crypto.js';
 
 import type { ChannelConfig, ConfiguredChannel } from './channel.js';
+import type { IMessageProbeResult } from './channel-imessage.js';
 import type { LinksFile } from './channel-link.js';
 import type { NtfyProbeResult } from './channel-ntfy.js';
 import type { ProbeResult as SignalProbeResult } from './channel-signal.js';
 import type { ProbeResult as TelegramProbeResult } from './channel-telegram.js';
+import type { WebPushProbeResult } from './channel-webpush.js';
 import type { HostTool } from './host-tools.js';
 import type { InstallerSeams, TunnelSpec } from './installer.js';
 import type { Result } from './repo-config.js';
@@ -79,6 +84,17 @@ export const LINK_POLL_MS = 2_000;
 
 /** The suffix the Slack transport adds to the base name to find its bot token. */
 export const SLACK_BOT_SUFFIX = '-bot';
+
+/** The rule the iMessage platform step refuses with. */
+const IMESSAGE_ON_MAC_ONLY = 'imessage runs only on a Mac signed in to Messages, never on a Linux host';
+
+/** What the iMessage terms step prints before it asks, so the yes is given knowing all three. */
+const IMESSAGE_TERMS_LINES: readonly string[] = Object.freeze([
+  "bots: whether Apple's terms allow automating Messages is unknown; read the Apple Media Services and macOS terms and decide for yourself",
+  'bots: every post goes out as your own Apple ID, and a handle can be spoofed or recycled, so iMessage may only answer a prompt and never starts a run',
+  'bots: the listener reads ~/Library/Messages/chat.db, so the node binary needs Full Disk Access in System Settings, Privacy & Security',
+  'bots: macOS asks once whether the listener may control Messages; after linking, send one test from a terminal with bots channel send imessage <handle> <text> so that prompt appears while you are there',
+]);
 
 /** Everything a step asks of the terminal, so a test drives setup with no tty and no prompt. */
 export interface SetupIo {
@@ -157,6 +173,10 @@ export interface ChannelSetupOptions {
   host: SetupHost;
   /** The install verb a job step calls. */
   jobs: SetupJobs;
+  /** The platform the iMessage gate reads. Defaults to process.platform; a test passes another. */
+  platform?: NodeJS.Platform;
+  /** The Messages database the iMessage probe opens. Defaults to the account's own; a test passes a fixture. */
+  imessageDatabase?: string;
 }
 
 /** The name a probe read, kept beside the steps so the link step can print the address it found. */
@@ -169,7 +189,7 @@ interface ProbedName {
  * and a missing secret, then differs in how it names a failure, so the failure
  * line reads this union instead of one transport's own set.
  */
-type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult;
+type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | WebPushProbeResult | IMessageProbeResult;
 
 /** The probe answers a failure prints a line for, because a passing probe already returned. */
 type ProbeFailure = Extract<ProbeAnswer, { ok: false }>;
@@ -309,6 +329,27 @@ function verifyTokenStep(options: ChannelSetupOptions, name: string): SetupStep 
 }
 
 /**
+ * A key the host makes for itself, stored without ever being shown.
+ *
+ * Nobody types it and nobody reads it: the web push token key and VAPID key
+ * are made here and read only by the transport, so no line, log or command
+ * line ever holds them.
+ */
+function generatedSecretStep(options: ChannelSetupOptions, name: string, make: () => string): SetupStep {
+  const asked = secretStep(options, name);
+  return {
+    id: `secret:${name}`,
+    commands: () => [],
+    check: asked.check,
+    apply: async () => {
+      const stored = storeSecret(options, name, make());
+      if (!stored.ok) return { state: 'failed', detail: stored.reason };
+      return { state: 'done', detail: null, undo: { kind: 'secret', name } };
+    },
+  };
+}
+
+/**
  * The Signal account number, whose step links this machine as a device first.
  *
  * signal-cli prints the QR code it links with on the terminal, so the operator
@@ -359,10 +400,64 @@ function configStep(options: ChannelSetupOptions, base: string): SetupStep {
         const config = readChannelConfig(options.stateRoot, options.identity);
         if (!config.ok) return { state: 'failed', detail: refusalText(config) };
         const channels: ChannelConfig['channels'] = { ...config.value.channels };
-        channels[options.channel] = { secret: base, enabled: true };
+        channels[options.channel] = { ...config.value.channels[options.channel], secret: base, enabled: true };
         writeChannelConfig(options.stateRoot, options.identity, { schemaVersion: 1, channels });
         return { state: 'done', detail: null, undo: null };
       }),
+  };
+}
+
+/**
+ * The platform iMessage needs. Messages exists only on a Mac, so on any other
+ * host the walk stops here, before anything is written.
+ */
+function imessagePlatformStep(options: ChannelSetupOptions): SetupStep {
+  const platform = options.platform ?? process.platform;
+  const refusal = `bots: ${IMESSAGE_ON_MAC_ONLY}; this host is ${platform}. Nothing changed`;
+  return {
+    id: 'platform',
+    commands: () => [],
+    check: async () => (platform === 'darwin' ? { state: 'done', detail: null } : { state: 'unavailable', detail: refusal }),
+    apply: async () => {
+      if (platform === 'darwin') return { state: 'done', detail: null };
+      options.io.out(refusal);
+      return { state: 'failed', detail: refusal };
+    },
+  };
+}
+
+/**
+ * The operator's own review of Apple's terms, recorded as `termsReviewed:
+ * true` on the channel's config entry only after a typed yes.
+ *
+ * Whether Apple's terms allow the automation is unknown, the bot posts as the
+ * operator's Apple ID and reading the database needs Full Disk Access, so the
+ * step prints all three before it asks. The rest of the entry is kept, and an
+ * entry the walk creates here stays switched off until the config step.
+ */
+function imessageTermsStep(options: ChannelSetupOptions, base: string): SetupStep {
+  const record = 'record termsReviewed: true on the imessage channel config entry';
+  return {
+    id: 'terms',
+    commands: () => [record],
+    check: async () => {
+      const config = readChannelConfig(options.stateRoot, options.identity);
+      if (!config.ok) return { state: 'unavailable', detail: config.reason };
+      return config.value.channels.imessage?.termsReviewed === true ? { state: 'done', detail: null } : { state: 'missing', detail: null };
+    },
+    apply: async () => {
+      for (const line of IMESSAGE_TERMS_LINES) options.io.out(line);
+      if (!(await options.io.confirm([record]))) return { state: 'waiting', detail: 'setup-waiting' };
+      return withStateLock<StepApply>(channelLockFile(options.stateRoot, options.identity, 'config'), () => {
+        const config = readChannelConfig(options.stateRoot, options.identity);
+        if (!config.ok) return { state: 'failed', detail: refusalText(config) };
+        const channels: ChannelConfig['channels'] = { ...config.value.channels };
+        const entry = channels.imessage;
+        channels.imessage = { ...entry, secret: entry?.secret ?? base, enabled: entry?.enabled ?? false, termsReviewed: true };
+        writeChannelConfig(options.stateRoot, options.identity, { schemaVersion: 1, channels });
+        return { state: 'done', detail: null, undo: null };
+      });
+    },
   };
 }
 
@@ -746,6 +841,10 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
         : { state: 'missing', detail: null };
     },
     apply: async () => {
+      // A web push code is useless without the origin its link names, so the origin is read before a code is
+      // minted, and a refused run leaves any link printed earlier still pending.
+      const origin = options.channel === 'webpush' ? readWebPushOrigin(options.stateRoot, options.identity, base, options.secretOptions) : null;
+      if (origin !== null && !origin.ok) return { state: 'failed', detail: origin.reason };
       const started = startLink({
         stateRoot: options.stateRoot,
         identity: options.identity,
@@ -757,7 +856,13 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (!started.ok) return { state: 'failed', detail: started.reason };
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
-      options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
+      if (origin !== null && origin.ok) {
+        // The page takes its code only from this link, so the code is never typed and a six-digit one never exists.
+        options.io.out('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
+        options.io.out(`bots: ${webpushLinkUrl(origin.value, started.value.code)}`);
+      } else {
+        options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
+      }
       const handle = probed.name === null ? null : probed.name.replace(/^@/, '');
       if (options.channel === 'telegram' && handle !== null && handle !== '') {
         options.io.out(`bots: open https://t.me/${handle}`);
@@ -881,6 +986,32 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'webpush') {
+    return createWebPushTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
+  if (options.channel === 'imessage') {
+    return createIMessageTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      ...(options.platform === undefined ? {} : { platform: options.platform }),
+      // The probe only opens the database, and the real one is named here, at the CLI's own setup, and refused under a test runner.
+      databasePath: options.imessageDatabase ?? realIMessageDatabasePath(),
+      // A probe posts nothing, so its sender refuses every call.
+      sender: async () => ({ kind: 'spawn-failed', code: 'probe-posts-nothing' }),
+    }).probe;
+  }
   throw new Error(`probe not wired yet for ${options.channel}`);
 }
 
@@ -897,6 +1028,7 @@ function probeFailureLine(channel: ConfiguredChannel, base: string, result: Prob
     return `bots: signal daemon unreachable at ${SIGNAL_DAEMON_URL}: start it with bots enable daemon:signal`;
   }
   if (result.kind === 'open') return `bots: ntfy-server-open: ${result.detail}`;
+  if (result.kind === 'refused') return `bots: ${result.reason}: ${result.detail}`;
   if (result.kind === 'rejected') {
     if (channel === 'telegram') {
       return `bots: telegram rejected the token in secret ${base}: set a new one with bots secret set ${base}`;
@@ -964,6 +1096,12 @@ export function channelScope(channel: ConfiguredChannel): string {
  * the app id and the tenant id, and its listener step names the loopback
  * address the host's own ingress must forward to, because setup builds no
  * tunnel for it.
+ * Web push makes its token key and its VAPID key on the host, asks only for
+ * the page's https origin, and links a device by the code its printed link
+ * carries to the page.
+ * iMessage stores no value: it checks the platform first and records the
+ * operator's terms review before the config, so a host the gate refuses
+ * never gets an entry or a job.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -977,7 +1115,9 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'whatsapp' &&
     options.channel !== 'ntfy' &&
     options.channel !== 'discord' &&
-    options.channel !== 'teams'
+    options.channel !== 'teams' &&
+    options.channel !== 'webpush' &&
+    options.channel !== 'imessage'
   ) {
     return [];
   }
@@ -1028,6 +1168,29 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       rosterStep(filled),
       jobStep(filled, 'listen:teams', ingress),
+      linkStep(filled, base, probed),
+    ];
+  }
+  if (filled.channel === 'webpush') {
+    return [
+      generatedSecretStep(filled, base, () => filled.host.randomHex(32)),
+      generatedSecretStep(filled, `${base}${WEBPUSH_VAPID_SUFFIX}`, generateVapidPrivateKey),
+      secretStep(filled, `${base}${WEBPUSH_ORIGIN_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:webpush'),
+      linkStep(filled, base, probed),
+    ];
+  }
+  if (filled.channel === 'imessage') {
+    return [
+      imessagePlatformStep(filled),
+      imessageTermsStep(filled, base),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:imessage'),
       linkStep(filled, base, probed),
     ];
   }
@@ -1285,6 +1448,8 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'discord') return ['bots: delete the application at https://discord.com/developers/applications if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
   if (channel === 'teams') return ['bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them'];
+  if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
+  if (channel === 'imessage') return ['bots: remove Full Disk Access from the node binary in System Settings, Privacy & Security, if nothing else needs it'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 
