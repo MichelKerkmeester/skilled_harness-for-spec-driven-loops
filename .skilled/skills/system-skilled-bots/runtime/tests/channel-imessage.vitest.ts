@@ -94,6 +94,8 @@ interface FixtureRow {
   body?: Buffer | null;
   fromMe?: boolean;
   group?: boolean;
+  /** Whether a group row also carries a room name. Defaults to true; false leaves only the chat's style to say it is a group. */
+  roomName?: boolean;
   /** The row's service. Defaults to iMessage; a forwarded text message reads SMS. */
   service?: string;
   /** When the row was written, in Unix milliseconds. Defaults to now. */
@@ -127,7 +129,7 @@ function fixtureDatabase(schema: string = FIXTURE_SCHEMA): Fixture {
     const messageId = Number(
       db
         .prepare('INSERT INTO message (guid, text, attributedBody, handle_id, date, is_from_me, cache_roomnames, service) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(`fixture-guid-${guidCounter}`, row.text === undefined ? null : row.text, row.body ?? null, handleId, stamp(row.dateMs), row.fromMe === true ? 1 : 0, row.group === true ? 'chat-room-1' : null, row.service ?? 'iMessage')
+        .run(`fixture-guid-${guidCounter}`, row.text === undefined ? null : row.text, row.body ?? null, handleId, stamp(row.dateMs), row.fromMe === true ? 1 : 0, row.group === true && row.roomName !== false ? 'chat-room-1' : null, row.service ?? 'iMessage')
         .lastInsertRowid,
     );
     const chatId = Number(db.prepare('INSERT INTO chat (guid, style, chat_identifier) VALUES (?, ?, ?)').run(`chat-${guidCounter}`, row.group === true ? 43 : 45, row.handle).lastInsertRowid);
@@ -506,6 +508,8 @@ describe('the poll', () => {
 
     fixture.add({ handle: LINKED, text: '@digest from me', fromMe: true });
     fixture.add({ handle: LINKED, text: '@digest in a group', group: true });
+    // A group row with no room name is known only by its chat's style.
+    fixture.add({ handle: LINKED, text: '@digest in a group by style', group: true, roomName: false });
     fixture.add({ handle: LINKED, text: null });
     // A forwarded text message from the same number is not an iMessage row, so the query never returns it.
     fixture.add({ handle: LINKED, text: '@digest by text message', service: 'SMS' });
@@ -514,7 +518,7 @@ describe('the poll', () => {
     fixture.add({ handle: LINKED, text: null, body: archived });
     expect(messageText(null, archived)).toBe('@digest go');
 
-    expect(transport.pollOnce()).toEqual({ ok: true, rows: 4, taken: 1 });
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 5, taken: 1 });
     // Only the archived line reached the bot path, and it was refused the start.
     expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' }), verbRefusedReply({ channel: 'imessage', verb: 'start' })]);
     // The row whose text could not be read is counted in the log, and no message text is.
