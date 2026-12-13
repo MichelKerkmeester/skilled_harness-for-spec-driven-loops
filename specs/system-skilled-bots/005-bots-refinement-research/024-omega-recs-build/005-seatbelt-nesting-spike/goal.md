@@ -1,0 +1,90 @@
+---
+title: "Goal: Phase 5: seatbelt-nesting-spike"
+description: "The durable directive this packet executes against and the criteria that decide when it is done."
+trigger_phrases:
+  - "seatbelt nesting spike goal"
+importance_tier: "important"
+contextType: "planning"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike"
+    last_updated_at: "2026-12-13T08:27:26Z"
+    last_updated_by: "scaffold"
+    recent_action: "Authored the durable directive"
+    next_safe_action: "Execute against the completion criteria"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "[SESSION-ID]"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
+# Goal: Phase 5: seatbelt-nesting-spike
+
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+<!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
+
+---
+
+<!-- ANCHOR:directive -->
+## 1. DURABLE DIRECTIVE
+
+**Objective:** Learn on macOS, with stub executors only, whether a seatbelt write-confining wrapper can let a gate-only bot kind write inside its roots and nowhere else, and ship that wrapper off by default only if it can.
+
+### Decisions
+
+Frozen choices. Changing one is an amendment.
+
+| ID | Decision |
+|----|----------|
+| D1 | The build runs no real executor and no model. The live per-kind nesting probe is the operator's step, and no acceptance row needs it. |
+| D2 | The wrapper lives at the bots dispatch seam. Neither `executor-audit.ts` nor `executor-config.ts` is edited, and `posture.ts` keeps reading only `sandboxSurface` and the preventive flag from deep-loop. |
+| D3 | The `seatbelt` key in `bots/config.json` is `off` unless set to `required`. With it absent, every verdict and command line is as before. |
+| D4 | `required` fails closed: off macOS or with no `sandbox-exec`, a gate-only write posture is refused, never run unconfined. |
+| D5 | Only cli-claude-code, cli-opencode, cli-devin and cli-pi may be wrapped, only for `workspace-write`. Kinds that sandbox themselves are never wrapped. |
+| D6 | A home path joins the per-kind writable table only from probe evidence. Settings files, `.git/hooks` and `.git/config` stay denied. |
+| D7 | If the spike cases fail, ADR-001 says stop and the ship half is not built. |
+
+<!-- /ANCHOR:directive -->
+
+---
+
+
+<!-- ANCHOR:completion -->
+## 3. COMPLETION CRITERIA
+
+- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/seatbelt.vitest.ts)` prints 0 failed with no darwin case skipped.
+- [ ] `decision-record.md` holds ADR-001 with a Status, a ship or stop verdict and four `Pending` probe rows.
+- [ ] On ship, the posture, dispatch and repo-config suites print 0 failed and `npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck` exits 0.
+- [ ] `git diff --name-only | rg 'system-deep-loop'` prints nothing.
+- [ ] Every row of `acceptance-criteria.md` reads `Met`, or `Waived` by ADR-001.
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:log -->
+## 4. LOG
+
+Everything below is VOLATILE. It is not part of the directive, it is not copied
+into the objective, and it is expected to grow. Progress, evidence, deviations
+and findings belong here.
+
+### Progress
+
+| Item | State | Evidence |
+|------|-------|----------|
+| Phase planned | Done | Spec docs written 2026-12-13. A planning probe in a temp folder showed confinement, exit 71 on nesting, equal pids and the `/tmp` symlink trap (spec Measured Behavior) |
+| Baseline | Pending | Recorded by T001 and T002 before any edit |
+| Build | Pending | Built in its own numbered worktree off this branch |
+| Operator probe | Pending | Spec section 11, outside the gate |
+
+### Deviations and findings
+
+| Item | Note |
+|------|------|
+| Wrapper seam | The research put the edit in deep-loop's `executor-audit.ts`. At HEAD the bots dispatch seam rewrites the command before the audited spawn, so the plan keeps the edit bots-side |
+<!-- /ANCHOR:log -->

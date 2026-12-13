@@ -1,0 +1,63 @@
+---
+title: "Decision Record: Omega recommendations build for system-skilled-bots"
+description: "The planning decisions that shaped the twelve phases of the Omega recommendations build, recorded on 2026-12-13."
+trigger_phrases:
+  - "omega recs build decisions"
+importance_tier: "normal"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build"
+    last_updated_at: "2026-12-13T09:30:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Recorded the planning decisions and the operator's build instruction"
+    next_safe_action: "Run the loop from build-001 to build-005"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "plan-024-parent"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+# Decision Record: Omega recommendations build for system-skilled-bots
+
+<!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:operator-decisions -->
+## Operator Decisions
+
+D002 carries the operator's instruction. D001, D003 and D004 are planning decisions made while turning the research into phases. Each names why, so the coordinator can overturn one with a reason.
+
+| ID | Decided | Why | Supersedes | Carried by |
+|----|---------|-----|------------|------------|
+| D001 | One phase per small group of ranks. A phase that builds beside a Draft child of 020 or 022 waits for that child's merge, through a gate item in `loop.md`. | Most ranks amend a seam a Draft child owns and is building now. Waiting for its merge means nothing is built twice and no merge fights over one function. | The research's phase 0, which amends the Draft specs instead | specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md |
+| D002 | Builders are a DeepSeek Flash swarm at max thinking, dispatched by the coordinator through cli-mistral-vibe (`deepseek-flash`), one task per dispatch, each in its child's numbered worktree off the integration branch. Workers never commit: the coordinator reads each diff, runs the gates and commits. Reviewers stay opus-high, a second model family checking the swarm's work. | The operator first asked for opus medium, then the same day asked to implement with a DeepSeek Flash max swarm through cli vibe or cli opencode go. Vibe was chosen because its binary matches the skill's version pin, while OpenCode 2.5.1 drifts from the 2.3.2 pin, which the skill says needs approval first. This supersedes the per-child requests for an opus-high builder (005, 006, 007, 012). | Opus builders (the first instruction, superseded) | specs/system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/loop.md |
+| D003 | Ranks 1 and 2 go into `022-cloud-hosting-build/010-credential-gateway`, not into a 024 child. A cost-capped run is never retried, the spend ledger is keyed by request id, and an unpriced model is refused under a cap. | 022/010 was not built yet and owns `cost-capped`. A separate child would build the same ledger twice. | The research's ranks 1 and 2 as separate work | specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/spec.md |
+| D004 | Omega's 60 s late-fire default stays out. 020/011 keeps its `run` default. | 60 s is stricter than the bots 120 s grace (`runtime/lib/slot-accounting.ts:43-45`), so it would skip normal launchd jitter and every fire after a laptop wake. | v1's part of rank 5 | specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/011-schedule-and-queue-guards/spec.md |
+<!-- /ANCHOR:operator-decisions -->
+
+---
+
+<!-- ANCHOR:operator-answers-verbatim -->
+## Appendix: Decision Wording As Received
+
+### D002
+
+The operator's own wording, 2026-12-13.
+
+```text
+plan omega recs create phases and implement using ultracode max opus medium parallel
+```
+
+The operator's follow-up the same day, which replaced the builder choice:
+
+```text
+Implement whenndone using deepseek flash max swarm cli vibe or cli opencode go
+```
+<!-- /ANCHOR:operator-answers-verbatim -->

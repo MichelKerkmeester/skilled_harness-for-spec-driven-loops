@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/006-tool-result-scan",
+  "description": "Phase 6: tool-result-scan",
+  "keywords": [
+    "phase",
+    "tool-result-scan"
+  ],
+  "lastUpdated": "2026-12-13T08:27:31.285Z",
+  "specId": "006",
+  "folderSlug": "tool-result-scan",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "024-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
