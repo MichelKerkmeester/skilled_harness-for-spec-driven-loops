@@ -63,7 +63,7 @@ What a chat may do now depends on how well its channel proves who sent the messa
 - **Answer.** `answerFromChat` checks `answer` before it resolves a press or a typed reply, then calls the answer seam, whose roster check and per-item lock are untouched.
 - **Chat.** `storeChannelMessage` checks `chat` before it reads secrets or writes a line, and refuses with reason `channel-verb-refused`. A channel name with no descriptor gets the weakest tier, so it never chats.
 
-Both `answerFromChat` and `storeChannelMessage` take an optional `tier` that defaults to the channel's descriptor, which is how the tests drive a tier c and a tier e chat before such a channel exists.
+Both `answerFromChat` and `storeChannelMessage` take an optional `tier`, which is how the tests drive a tier c and a tier e chat before such a channel exists. `narrowTier` takes the weaker of it and the descriptor's tier, so a passed tier can narrow a channel and never widen it.
 
 ### Files Changed
 
@@ -77,6 +77,7 @@ Both `answerFromChat` and `storeChannelMessage` take an optional `tier` that def
 | `.skilled/skills/system-skilled-bots/runtime/tests/channel.vitest.ts`, `channel-link.vitest.ts`, `channel-approval.vitest.ts`, `conversation.vitest.ts` | Modified | Tier table, tier c and tier e fixtures per verb, existing channels keep every verb |
 | `.skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts` | Modified | The transport gate literal now carries the channel and verb |
 | `.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md` | Modified | The tier table, the order of the checks and the refusal line |
+| `.skilled/skills/system-skilled-bots/ARCHITECTURE.md`, `feature-catalog/operator-loop/messaging-channels.md` | Modified | Tier first, then roster, in the trust-gate paragraphs, the flow diagram and the catalog overview; the moved line citations |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -117,6 +118,7 @@ Built in worktree `695-r021-005` from `e7c3f6813d3`, fast-forwarded from the int
 | Fails before the fix | The `answer only` and `tier e` cases call `mayStartFromChat` with a tier c and e channel; at BASE the function ignored the channel and returned `approver` for a roster owner |
 | Whole runtime suite | Baseline at `e7c3f6813d3`: 2054 passed of 2054, 108 files, exit 0. Final: 2064 passed of 2064, 108 files, exit 0; +10 tests, no regressions |
 | `npm run typecheck` | exit 0 |
+| Review fixes | `tests/channel.vitest.ts`, `channel-link`, `channel-approval`, `conversation`, `channel-conformance` and `capability-report`: 164 passed of 164, exit 0. The narrow-only case (`pager` with tier a still refused) would reach `bot-unknown` without `narrowTier`. `npm run typecheck` exit 0 |
 | Comment hygiene grep over `git diff -U0 e7c3f6813d3 -- .skilled` | No lines (exit 1) |
 <!-- /ANCHOR:verification -->
 
@@ -125,9 +127,9 @@ Built in worktree `695-r021-005` from `e7c3f6813d3`, fast-forwarded from the int
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The answer refusal cannot fire today.** Every tier grants `answer` to a linked chat, and `answerFromChat` only ever sees a linked actor, so its refusal branch guards a future change to the table. The tests show tiers c and e still answer.
+1. **The answer refusal cannot be tested until a tier refuses answer.** Every tier grants `answer` to a linked chat, and `answerFromChat` only ever sees a linked actor, so its refusal branch guards a future change to the table and no test drives it. The tests show tiers c and e still answer. Nor does any transport-level test show an `@bot` line on a tier c channel getting the refusal line and queueing nothing, because no tier c transport exists yet; the first weak-tier transport child (email or ntfy answers) must add that test: an `@bot` line that gets `verbRefusedReply` and leaves no request in the queue.
 2. **Group chats keep their own rule.** Approvals in a group are still refused with `M16`; the research's mention-only flag for start or chat in a group is not part of this phase.
-3. **`ARCHITECTURE.md` and the feature catalog** describe `mayStartFromChat` as the roster check only. They were outside this phase's file list and need one line each on the tier check.
+3. **The start check also covers reset.** The transports run the `start` gate before the reset command, so on a future channel without `start`, a reset is refused with `This <channel> chat lacks the start verb, so no run was started.` It is unreachable today, since every shipped channel is tier a or b, and a channel without `chat` has no conversation file to reset. The first weak-tier chat transport may move the reset branch out from under the `start` gate.
 
 ### Seams for the merge
 

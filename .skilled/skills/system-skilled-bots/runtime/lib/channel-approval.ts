@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { enqueueChannel, listQueueEntries, promptEditKey, promptForm } from './channel-queue.js';
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
+import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
@@ -494,7 +494,7 @@ export interface ChatAnswerInput {
   /** Whether the queue entry of an item's prompt on this channel is delivered. Only the reply grammar reads it. */
   delivered: (itemId: string) => boolean;
   answer: ChannelAnswerFn;
-  /** The channel's trust tier. Omitted, it is the tier the channel's descriptor declares. */
+  /** A tier to narrow the channel's declared tier to. It can only make the channel weaker, never stronger. */
   tier?: ChannelTier;
   now?: Date;
 }
@@ -615,7 +615,7 @@ function settle(
  * check and the per-item lock inside that call still decide who may answer.
  */
 function answerRefusal(input: ChatAnswerInput, itemId: string | null): ChannelResult<ChatAnswerOutcome> | null {
-  const tier = input.tier ?? CHANNEL_DESCRIPTORS[input.channel].tier;
+  const tier = narrowTier(CHANNEL_DESCRIPTORS[input.channel].tier, input.tier);
   if (channelVerbCheck({ tier }, 'answer', true) === 'allowed') return null;
   return replyOutcome(verbRefusedReply({ channel: input.channel, verb: 'answer' }), itemId, 'channel-verb-refused');
 }

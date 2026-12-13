@@ -272,6 +272,19 @@ export const TIER_VERBS: Readonly<Record<ChannelTier, Readonly<Record<ChannelVer
   e: Object.freeze({ answer: 'after-link', start: 'no', chat: 'no' }),
 });
 
+/**
+ * The tier a check uses when a caller passes one beside the channel's declared
+ * tier: the weaker of the two, so a passed tier can narrow what a channel may
+ * do and never widen it. Tiers run from a, the strongest, to e, the weakest.
+ *
+ * @param declared - The tier the channel's descriptor declares.
+ * @param requested - A tier the caller passed, or undefined when it passed none.
+ */
+export function narrowTier(declared: ChannelTier, requested: ChannelTier | undefined): ChannelTier {
+  if (requested === undefined) return declared;
+  return requested > declared ? requested : declared;
+}
+
 /** What the tier table says about one verb on one chat. */
 export type ChannelVerbCheck = 'allowed' | 'verb-refused' | 'link-required';
 
@@ -1003,7 +1016,7 @@ export function whatsappWindow(stateRoot: string, identity: string, chatId: stri
  * check. M07 takes the 1-based choice number or the word NO. M12 counts down
  * from 4 to 1. M13 rounds the seconds up and never prints 0. M14 names the
  * linked actor, never a display name. M24 names the linked actor the same way,
- * * and it answers a run start where M14 answers an answer.
+ * and it answers a run start where M14 answers an answer.
  */
 export const REPLIES = Object.freeze({
   M07: (f: { choice: string; itemId: string; actor: string }) => `Answer ${f.choice} recorded for item ${f.itemId} by ${f.actor}. The run resumes.`,

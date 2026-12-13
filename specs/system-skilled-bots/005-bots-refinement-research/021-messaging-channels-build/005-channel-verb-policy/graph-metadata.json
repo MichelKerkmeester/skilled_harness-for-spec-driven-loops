@@ -52,6 +52,7 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/channel.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       ".skilled/bin/bots.cjs"
     ],
     "entities": [
@@ -134,6 +135,12 @@
         "source": "derived"
       },
       {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -192,17 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern Capability",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "`mayStartFromChat` returns the approver check, so every linked approver on every channel may both answer and start any bot",
     "created_at": "2026-12-12T19:16:40Z",
-    "last_save_at": "2026-12-12T23:48:33.001Z",
+    "last_save_at": "2026-12-12T23:59:56.808Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +213,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e6b379cc877d42e4244b60bac917ce534879563a34fb625771d3724d2d7aa6ba",
+    "source_fingerprint": "sha256:84f95be125658058957cda5239bdce7d0c1c185100974cc238419679ff836b96",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "2674ecbc8be33a14b6d545e10027e90d1f18a2872268a4a84b912e644a8b9c11",
       "plan.md": "5de65c07a21bf68643f97fa944a514f3453ba577686eff1f243a83ec5e09d27f",
       "tasks.md": "9931f8be106c1716612215e17fe7c15d5fa09a9c12e0ea140ec56db781299840",
-      "implementation-summary.md": "c86c45ed2c2760d179415d2ff84326d54a00c4313db529188b4accb87923cb64"
+      "implementation-summary.md": "68859a27a2f1a173632b5ac1a0991710dee7d7b9e2e0447bc796e3c4f5cb54ff"
     },
     "last_active_at": null
   }

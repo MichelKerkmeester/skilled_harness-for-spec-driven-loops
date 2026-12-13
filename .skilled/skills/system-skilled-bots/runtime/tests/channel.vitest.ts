@@ -20,6 +20,7 @@ import {
   CHANNEL_NAMES,
   channelConfigFile,
   channelVerbCheck,
+  narrowTier,
   CONFIGURED_CHANNELS,
   NETWORK_CHANNEL_NAMES,
   checkDeclared,
@@ -392,6 +393,12 @@ describe('the channel trust tier', () => {
     expect(granted('e', false)).toEqual([]);
     expect(channelVerbCheck({ tier: 'e' }, 'answer', false)).toBe('link-required');
     expect(channelVerbCheck({ tier: 'e' }, 'start', true)).toBe('verb-refused');
+  });
+
+  it('lets a passed tier narrow a channel and never widen it', () => {
+    expect(narrowTier('a', 'c')).toBe('c');
+    expect(narrowTier('e', 'a')).toBe('e');
+    expect(narrowTier('b', undefined)).toBe('b');
   });
 
   it('refuses with one line that names the verb the channel lacks', () => {

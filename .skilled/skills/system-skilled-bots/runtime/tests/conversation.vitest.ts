@@ -972,5 +972,7 @@ describe('the chat verb on a network chat message', () => {
     expect(store(stateRoot, 'telegram')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'bot-unknown' } });
     expect(store(stateRoot, 'whatsapp')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'bot-unknown' } });
     expect(store(stateRoot, 'pager')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'channel-verb-refused' } });
+    // A passed tier only narrows, so tier a cannot lift a channel with no descriptor out of the weakest tier.
+    expect(store(stateRoot, 'pager', 'a')).toMatchObject({ ok: true, value: { kind: 'refused', reason: 'channel-verb-refused' } });
   });
 });

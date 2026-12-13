@@ -81,5 +81,6 @@ and findings belong here.
 |------|------|
 | Transport call sites | The four chat transports pass their descriptor and `start`, because the new `mayStartFromChat` signature needs them; they were not in the file list |
 | Refusal line | A standalone `verbRefusedReply`, not a new `M` id, because the `M` table is pinned to golden files in another packet |
+| Review | Approved, p0 0, p1 0. P2 fixes: doc comment marker, passed tier narrows only (`narrowTier`), ARCHITECTURE and catalog lines, two limitations recorded |
 | Answer check | With today's table no tier refuses `answer` to a linked chat, so the answer path's refusal branch guards a future table change and the tests show tiers c and e still answer |
 <!-- /ANCHOR:log -->

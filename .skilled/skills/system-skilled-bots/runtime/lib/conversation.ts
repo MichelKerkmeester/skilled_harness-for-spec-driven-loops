@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, unlinkSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { CHANNEL_DESCRIPTORS, channelVerbCheck, NETWORK_CHANNEL_NAMES, verbRefusedReply } from './channel.js';
+import { CHANNEL_DESCRIPTORS, channelVerbCheck, narrowTier, NETWORK_CHANNEL_NAMES, verbRefusedReply } from './channel.js';
 import { BOT_ID_PATTERN, readAgentsFile, readDefinition } from './definition.js';
 import { buildBotPrompt, collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { escapeReservedTags } from './memory.js';
@@ -861,14 +861,14 @@ export function storeChannelMessage(input: {
   platformMessageId: string;
   text: string;
   by: string;
-  /** The channel's trust tier. Omitted, it is the tier the channel's descriptor declares. */
+  /** A tier to narrow the channel's declared tier to. It can only make the channel weaker, never stronger. */
   tier?: ChannelTier;
   now?: Date;
 }): Result<ChannelMessageStore> {
   const conversationId = channelConversationId(input.channel, input.chatId, input.threadId);
   if (!conversationId.ok) return conversationId;
   // The sender is the actor the chat's link names, so the chat counts as linked. A channel with no descriptor gets the weakest tier, so an unknown name never chats.
-  const tier = input.tier ?? (Object.hasOwn(CHANNEL_DESCRIPTORS, input.channel) ? CHANNEL_DESCRIPTORS[input.channel as ChannelName].tier : 'e');
+  const tier = narrowTier(Object.hasOwn(CHANNEL_DESCRIPTORS, input.channel) ? CHANNEL_DESCRIPTORS[input.channel as ChannelName].tier : 'e', input.tier);
   if (channelVerbCheck({ tier }, 'chat', true) !== 'allowed') {
     return { ok: true, value: { kind: 'refused', reason: 'channel-verb-refused', reply: verbRefusedReply({ channel: input.channel, verb: 'chat' }) } };
   }
