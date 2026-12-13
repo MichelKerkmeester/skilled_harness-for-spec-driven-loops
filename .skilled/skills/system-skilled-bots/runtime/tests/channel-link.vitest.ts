@@ -612,7 +612,8 @@ describe('the channel verb policy', () => {
     const world = temporaryStateRoot();
     expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
     // ntfy is tier d and send-only, so it grants answer alone; the tier is asked before the roster.
-    for (const name of CHANNEL_NAMES.filter((channel) => channel !== 'ntfy')) {
+    // sms is tier e, so it grants answer alone and only to a linked number; its own suite covers it.
+    for (const name of CHANNEL_NAMES.filter((channel) => channel !== 'ntfy' && channel !== 'sms')) {
       for (const verb of ['answer', 'start', 'chat'] as const) {
         expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('approver');
         expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('not-approver');

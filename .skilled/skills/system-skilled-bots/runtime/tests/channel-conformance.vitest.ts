@@ -101,9 +101,9 @@ async function runCase(name: string): Promise<void> {
 describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
-    expect(cases).toHaveLength(30);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(20);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(10);
+    expect(cases).toHaveLength(35);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(24);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(11);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -137,6 +137,10 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('ntfy edit R1 R2', () => runCase('ntfy edit R1 R2'), 120_000);
   it('ntfy react R1 R2', () => runCase('ntfy react R1 R2'), 120_000);
   it('ntfy file R1 R2', () => runCase('ntfy file R1 R2'), 120_000);
+  it('sms buttons R1 R2', () => runCase('sms buttons R1 R2'), 120_000);
+  it('sms edit R1 R2', () => runCase('sms edit R1 R2'), 120_000);
+  it('sms react R1 R2', () => runCase('sms react R1 R2'), 120_000);
+  it('sms file R1 R2', () => runCase('sms file R1 R2'), 120_000);
 });
 
 describe('declared operations return a receipt under one key', () => {
@@ -150,6 +154,7 @@ describe('declared operations return a receipt under one key', () => {
   it('signal sendText R3 R4 R5', () => runCase('signal sendText R3 R4 R5'), 120_000);
   it('whatsapp sendText R3 R4 R5', () => runCase('whatsapp sendText R3 R4 R5'), 120_000);
   it('ntfy sendText R3 R4 R5', () => runCase('ntfy sendText R3 R4 R5'), 120_000);
+  it('sms sendText R3 R4 R5', () => runCase('sms sendText R3 R4 R5'), 120_000);
 });
 
 /** The question a parked run asks, with two options, so a prompt carries a choice block. */

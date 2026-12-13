@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -25,7 +25,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp or ntfy is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy or sms is refused `listen-channel-invalid`.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -124,9 +124,9 @@ What a chat may do also depends on how well its channel proves who sent a messag
 | b | A signed webhook | WhatsApp | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
 | d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today) | answer only |
-| e | A handle that can be spoofed or recycled, such as a phone number | none yet | answer only after a link, never start |
+| e | A handle that can be spoofed or recycled, such as a phone number | SMS | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped before SMS is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. SMS is tier e: a linked phone answers a prompt it was sent, and a text never starts a run or chats. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -146,12 +146,16 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `whatsapp` | `<secret>-app-secret` | The Meta app secret, the key of `X-Hub-Signature-256` | the webhook check |
 | `whatsapp` | `<secret>-verify-token` | The verify token of the subscription handshake | the `GET` handshake |
 | `whatsapp` | `<secret>-phone-number-id` | The sending number's id | the send URL and the inbound binding |
+| `sms` | `<secret>` | The Twilio auth token, the key of `X-Twilio-Signature` and half of the send credential | the webhook check and every send |
+| `sms` | `<secret>-account-sid` | The Twilio account SID | the send URL and the send credential |
+| `sms` | `<secret>-from` | The Twilio number every text is sent from | every send |
+| `sms` | `<secret>-webhook-url` | The public https address Twilio calls, the exact address it signs | the webhook check |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
 **The length bound.** A derived name must stay within the 64 characters of the secret-name grammar. The longest suffix is `-phone-number-id`, 16 characters, so a `whatsapp` entry's `secret` is at most 48 characters. `bots channel link whatsapp --secret <name>` refuses a name longer than 48 characters with `secret-name-invalid` and exit 4, before it writes the entry, so the bound is checked where the name is chosen rather than discovered at the first `listen`. A name that reaches the vault anyway derives a name the vault cannot hold: `bots secret set` refuses it `secret-name-invalid`, and `bots channel listen whatsapp` then refuses `secret-unknown`.
 
-**The fixed addresses.** Two addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080` and the WhatsApp webhook listener at `127.0.0.1:8787`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
+**The fixed addresses.** Three addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080`, the WhatsApp webhook listener at `127.0.0.1:8787` and the SMS webhook listener at `127.0.0.1:8788`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
 
 ---
 
@@ -294,15 +298,49 @@ bots: ntfy ready as ada at ntfy.example.com
 
 ---
 
-## 9. WHEN SOMETHING FAILS
+## 9. SMS
+
+SMS reaches any phone through Twilio. A phone number can be spoofed or handed to someone else, so SMS is tier e: a linked phone answers a prompt it was sent, and a text never starts a run or talks to a bot, before or after a link. Every text costs a fee, and a US number needs A2P 10DLC registration before carriers deliver its texts. The account, the number, the registration and the fees are the operator's, and Twilio's current pricing page is the source for the fees.
+
+| Item | Detail |
+|------|--------|
+| Credentials | The Twilio auth token, the account SID, the Twilio number and the public webhook address |
+| Public URL | A hostname on the VM's ingress, a named tunnel or a TLS proxy, forwarding to the listener at `127.0.0.1:8788`. Set it as the number's incoming message webhook, method POST, and store the same address as `sms-webhook-url`. Setup installs no tunnel |
+| The signature | Every request must carry `X-Twilio-Signature`: HMAC-SHA1 under the auth token over the stored address followed by each form field's name and value, sorted by name. A missing or wrong signature answers 403 before any field is read, and a form that does not decode answers 400 |
+| Answers | Only a number at the start of a text answers, so a yes or no prompt asks for 1 or 2. STOP, START, HELP and every other word answer nothing, because the carrier acts on those words itself and a word answer could opt the phone out by accident |
+| Replies | A reply goes only to a linked phone, plus the one link confirmation a phone earns by sending the code the host printed. A stranger, a wrong code or a stray word gets no reply, so a forged sender cannot make the host text a number of its choosing |
+| Redelivery | Twilio posting the same text again is dropped by its `MessageSid` seen record |
+| The token | Read from the vault at every request and every send. It travels in the `Authorization: Basic` header only, never in a URL, an error or a log line, and no log line carries a message body |
+| Pacing | One text a second to one phone, the rate a long code sends at. A text longer than 1600 characters goes out in parts |
+
+```text
+$ printf '%s\n' "$TWILIO_AUTH_TOKEN" | bots secret set sms
+$ printf '%s\n' "$TWILIO_ACCOUNT_SID" | bots secret set sms-account-sid
+$ printf '%s\n' '+15550100' | bots secret set sms-from
+$ printf '%s\n' 'https://sms.example.com/sms' | bots secret set sms-webhook-url
+$ bots channel listen sms
+bots: sms listening on 127.0.0.1:8788
+```
+
+`bots channel setup sms` does the same, adds the roster owner, installs the `listen:sms` job and prints the link code you text to the Twilio number. A bot names the phone in its delivery targets, for example `delivery.targets: ["sms:+15550123"]`. A recipient who texted STOP fails its entry with `sms-opted-out`, and only a START from that phone undoes it.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `sms`, `sms-account-sid`, `sms-from` and `sms-webhook-url` are listed |
+| Health | `listen sms` reads the four values and refuses a webhook address that is not https | The first stderr line reads `bots: sms listening on 127.0.0.1:8788` |
+| Rotation | Rotate the auth token in the Twilio console, then set `sms` again | The token is read at every request and send, so the next one uses the new token |
+
+---
+
+## 10. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|
 | `bots: channel-roster-missing` on `link` | stderr, exit 4 | Section 2 step 1 |
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
-| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp or ntfy send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
-| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp or ntfy API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
+| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp, ntfy or SMS send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
+| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy or Twilio API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
 | A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |

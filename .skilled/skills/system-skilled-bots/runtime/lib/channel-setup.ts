@@ -19,6 +19,7 @@ import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './ch
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
+import { createSmsTransport, SMS_ACCOUNT_SID_SUFFIX, SMS_FROM_SUFFIX, SMS_LISTEN_HOST, SMS_LISTEN_PORT, SMS_WEBHOOK_URL_SUFFIX } from './channel-sms.js';
 import { createTelegramTransport } from './channel-telegram.js';
 import {
   createWhatsAppTransport,
@@ -46,6 +47,7 @@ import type { ChannelConfig, ConfiguredChannel } from './channel.js';
 import type { LinksFile } from './channel-link.js';
 import type { NtfyProbeResult } from './channel-ntfy.js';
 import type { ProbeResult as SignalProbeResult } from './channel-signal.js';
+import type { SmsProbeResult } from './channel-sms.js';
 import type { ProbeResult as TelegramProbeResult } from './channel-telegram.js';
 import type { HostTool } from './host-tools.js';
 import type { InstallerSeams, TunnelSpec } from './installer.js';
@@ -167,7 +169,7 @@ interface ProbedName {
  * and a missing secret, then differs in how it names a failure, so the failure
  * line reads this union instead of one transport's own set.
  */
-type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult;
+type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | SmsProbeResult;
 
 /** The probe answers a failure prints a line for, because a passing probe already returned. */
 type ProbeFailure = Extract<ProbeAnswer, { ok: false }>;
@@ -755,6 +757,10 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (!started.ok) return { state: 'failed', detail: started.reason };
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
+      // The code comes back as a text, so the ingress must already forward Twilio's webhook to the listener.
+      if (options.channel === 'sms') {
+        options.io.out(`bots: sms webhook: point the VM's ingress at http://${SMS_LISTEN_HOST}:${SMS_LISTEN_PORT} and the Twilio number's incoming message webhook at the address in secret ${base}${SMS_WEBHOOK_URL_SUFFIX}`);
+      }
       options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
       const handle = probed.name === null ? null : probed.name.replace(/^@/, '');
       if (options.channel === 'telegram' && handle !== null && handle !== '') {
@@ -836,6 +842,17 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       env: options.host.env,
       resolveEnv: options.host.env,
       fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
+  if (options.channel === 'sms') {
+    return createSmsTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
@@ -922,7 +939,10 @@ export function channelScope(channel: ConfiguredChannel): string {
  * from the record, so a rerun and a check walk the tunnel the first run
  * installed. ntfy is send-only, so it stores its three values, probes the
  * server before it writes the config and installs the listener that drains
- * its queue, and has no roster step and no link step.
+ * its queue, and has no roster step and no link step. SMS stores its four
+ * values, the auth token first because the other names derive from its base,
+ * then walks the chat order; the operator's ingress forwards the webhook, so
+ * setup installs no tunnel.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -934,7 +954,8 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'slack' &&
     options.channel !== 'signal' &&
     options.channel !== 'whatsapp' &&
-    options.channel !== 'ntfy'
+    options.channel !== 'ntfy' &&
+    options.channel !== 'sms'
   ) {
     return [];
   }
@@ -973,6 +994,19 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       configStep(filled, base),
       jobStep(filled, 'listen:ntfy'),
+    ];
+  }
+  if (filled.channel === 'sms') {
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${SMS_ACCOUNT_SID_SUFFIX}`),
+      secretStep(filled, `${base}${SMS_FROM_SUFFIX}`),
+      secretStep(filled, `${base}${SMS_WEBHOOK_URL_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:sms'),
+      linkStep(filled, base, probed),
     ];
   }
   if (filled.channel === 'whatsapp') {
@@ -1227,6 +1261,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'telegram') return ['bots: delete the bot with /deletebot in BotFather if you no longer need it'];
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
+  if (channel === 'sms') return ['bots: release the Twilio number and clear its webhook in the Twilio console if you no longer need them, and remove the ingress route to the SMS listener'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 

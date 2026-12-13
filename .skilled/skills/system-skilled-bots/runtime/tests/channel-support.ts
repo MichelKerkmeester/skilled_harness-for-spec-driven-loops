@@ -21,6 +21,7 @@ import { Readable } from 'node:stream';
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
+import { createSmsTransport } from '../lib/channel-sms.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTelegramTransport } from '../lib/channel-telegram.js';
 import { createTerminalTransport, terminalConversationId } from '../lib/channel-terminal.js';
@@ -283,6 +284,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    sms: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
   });
 }
 
@@ -315,6 +317,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   signal: '+15550101',
   whatsapp: '15550102',
   ntfy: 'skilled-conformance',
+  sms: '+15550103',
 });
 
 /** Every transport is pointed at a dead loopback port, so a call the fake does not catch fails on the host instead of leaving it. */
@@ -333,6 +336,10 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['ntfy', 'test-ntfy-token-conformance-1'],
   ['ntfy-server', UNREACHABLE_BASE],
   ['ntfy-link', 'https://bots.example.com/conformance'],
+  ['sms', 'test-twilio-auth-token-conformance-1'],
+  ['sms-account-sid', 'ACconformance000000000000000000001'],
+  ['sms-from', '+15550104'],
+  ['sms-webhook-url', 'https://sms.example.test/conformance'],
 ] as const);
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
@@ -466,6 +473,15 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'sms') {
+      // Twilio takes a form, not JSON, and answers a send with the message sid.
+      if (init?.method === 'POST' && path.endsWith('/Messages.json')) {
+        observe('sendText', new URLSearchParams(body).get('To') ?? '');
+        sent += 1;
+        return json(201, { sid: `SMconformance${String(sent).padStart(21, '0')}`, status: 'queued' });
+      }
+      return json(404, {});
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -564,6 +580,8 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
     case 'ntfy':
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
+    case 'sms':
+      return createSmsTransport({ ...shared, secretName: 'sms', fetch: platform.fetch, apiBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {} });
   }
 }
 
@@ -587,6 +605,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   signal: '1764104700001',
   whatsapp: 'wamid.conformance-1',
   ntfy: 'ntfyconformance1',
+  sms: 'SMconformance000000000000000000001',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */

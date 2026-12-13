@@ -358,7 +358,7 @@ describe('CS-04 the shipped Slack manifest and step sheets', () => {
   });
 
   it('ships a step sheet per channel whose manual steps setup prints', () => {
-    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy']) {
+    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'sms']) {
       const text = readFileSync(resolve(ASSETS, `${channel}.md`), 'utf8');
       expect(text, channel).toContain('## Manual steps');
       expect(text, channel).not.toContain('0.0.0.0');
