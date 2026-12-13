@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter"
-    last_updated_at: "2026-12-13T07:57:50Z"
+    last_updated_at: "2026-12-13T08:29:16Z"
     last_updated_by: "generate-context"
-    recent_action: "Wrote the delivery notes and filed two operator answers"
-    next_safe_action: "Commit, merge to main and tick T009 after the core suite rerun"
+    recent_action: "Round 1 review fix: report blocks match only where the tag opens a line"
+    next_safe_action: "Review round 2, then merge to main and tick T009"
     packet_purpose: "Purpose: Only text the operator typed reaches the gate."
     blockers: []
     key_files:
@@ -19,14 +19,14 @@ _memory:
       - ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs"
       - ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md"
     session_dedup:
-      fingerprint: "sha256:5c7075d4678f62b803c88e670af3ddca6a62798cdfd423b80056c8798d0014a8"
+      fingerprint: "sha256:f1e4fa5b8f935732f1ae32c0a90f68cd69f21b220f2de86e37620548b96bfd57"
       session_id: "scaffold-004-agent-report-prompt-filter"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "7a32176a-243e-41ac-b7e8-e244e9623e16"
+      sessionId: "4be10227-6279-47eb-ac53-8332091624a6"
       workspace: "/Users/michelkerkmeester/worktrees/public/696-answer-binding-provenance"
-      savedAt: "2026-12-13T07:57:50Z"
+      savedAt: "2026-12-13T08:29:16Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 90
@@ -62,14 +62,14 @@ A background agent's report can no longer answer, open or bind the spec gate. Be
 
 ### Keep agent reports delivered as prompts out of the spec gate
 
-Claude hands a finished background agent or command back to the prompt hooks as a user turn wrapped in `<task-notification>`. The gate now drops every such block before it reads the turn, so only what you typed is classified. A turn that holds nothing but a report leaves your gate exactly as it was, with no question and no state write. Text you type beside a report is still read as usual, so answering the gate in the same turn a report lands still works.
+Claude hands a finished background agent or command back to the prompt hooks as a user turn wrapped in `<task-notification>`. The gate now drops every such block before it reads the turn, so only what you typed is classified. A block counts only where its tag opens a line, so a prompt that names the tag in its prose keeps every word. A turn that holds nothing but a report leaves your gate exactly as it was, with no question and no state write. Text you type beside a report is still read as usual, so answering the gate in the same turn a report lands still works.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
 | `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs` | Modified | Add `operatorTextOf()` and classify only its result in `classifyIntent()` |
-| `.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs` | Modified | Three `agent report:` tests |
+| `.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs` | Modified | Four `agent report:` tests |
 | `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md` | Modified | Say what the classifier reads |
 <!-- /ANCHOR:what-built -->
 
@@ -79,7 +79,7 @@ Claude hands a finished background agent or command back to the prompt hooks as 
 ## How It Was Delivered
 <!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-The binding was traced first. The session's gate state changed at 17:04:12 UTC, the second the round 3 reviewer notification arrived, and the advisor's prompt-hook output 0.7 seconds later shows the prompt hooks ran on it. The three tests were written next and failed on the old code. The filter then went into `classifyIntent()`, the one function every runtime adapter passes prompt text through, and the real notification was replayed against the fixed core in a temporary repository. A later session reran the red check by reverting the one line that applies the filter, and all three tests failed again.
+The binding was traced first. The session's gate state changed at 17:04:12 UTC, the second the round 3 reviewer notification arrived, and the advisor's prompt-hook output 0.7 seconds later shows the prompt hooks ran on it. The three tests were written next and failed on the old code. The filter then went into `classifyIntent()`, the one function every runtime adapter passes prompt text through, and the real notification was replayed against the fixed core in a temporary repository. A later session reran the red check by reverting the one line that applies the filter, and all three tests failed again. A round 1 review then found that an unclosed tag anywhere in the text ran to its end, so `` fix how `<task-notification>` blocks are handled, use <folder> `` lost the folder. A fourth test failed on that code and passes now that a block must open a line.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -93,6 +93,7 @@ The binding was traced first. The session's gate state changed at 17:04:12 UTC, 
 | Filter inside `classifyIntent()`, not in `sanitizePromptForClassify()` or the Claude adapter | Five of the eight adapters never call the sanitizer, OpenCode among them, and only the core is reached by every runtime and by the core's own tests |
 | A report-only turn returns the stored status and writes nothing | A report is not the operator acting, so it must neither open a question nor move a binding |
 | Fix the source as well as resetting the stale state | The operator asked for the source to be hardened, and a reset alone would let the next report bind the session again |
+| Match a block only where its tag opens a line | Claude delivers a report starting with the tag, while an operator who names the tag inline would otherwise lose the rest of the prompt |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -108,6 +109,8 @@ The binding was traced first. The session's gate state changed at 17:04:12 UTC, 
 | Notification replay, fresh session | `closed`, no state file written |
 | Notification replay, open gate | Stays `open` |
 | Notification replay, bound session | Keeps `specs/track/001-bound` |
+| Inline-tag test, code that matched the tag anywhere | FAIL, `actual: 'open'`, `expected: 'satisfied'` |
+| Core suite, after the review fix | 162 tests, 159 pass, 0 fail, 3 skipped, exit 0 |
 <!-- /ANCHOR:verification -->
 
 ---

@@ -909,9 +909,11 @@ export function sanitizePromptForClassify(text) {
 // Claude hands a background agent's or command's completion to the prompt
 // hooks as a user turn wrapped in <task-notification>. That text is a report
 // written by an agent, not the operator's words, so a path or a menu letter
-// quoted in it must never open, answer, bind or skip the gate. An unclosed
-// block runs to the end of the text.
-const AGENT_REPORT_BLOCK_REGEX = /<task-notification>[\s\S]*?(?:<\/task-notification>|$)/g;
+// quoted in it must never open, answer, bind or skip the gate. A block counts
+// only where its tag opens a line, because the operator can name the tag in
+// prose and an inline match would swallow the rest of what they typed. An
+// unclosed block runs to the end of the text.
+const AGENT_REPORT_BLOCK_REGEX = /(^|\n)<task-notification>[\s\S]*?(?:<\/task-notification>|$)/g;
 
 /**
  * Remove agent-report blocks from a prompt, leaving only what the operator
@@ -923,7 +925,7 @@ const AGENT_REPORT_BLOCK_REGEX = /<task-notification>[\s\S]*?(?:<\/task-notifica
 export function operatorTextOf(text) {
   const prompt = typeof text === 'string' ? text : '';
   if (!prompt.includes('<task-notification>')) return prompt;
-  return prompt.replace(AGENT_REPORT_BLOCK_REGEX, '').trim();
+  return prompt.replace(AGENT_REPORT_BLOCK_REGEX, '$1').trim();
 }
 
 /**

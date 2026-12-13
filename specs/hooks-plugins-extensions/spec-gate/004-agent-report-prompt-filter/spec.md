@@ -64,7 +64,7 @@ $ node --test --test-name-pattern='^agent report: ' spec-gate-core.test.mjs   # 
 <!-- FILL: List three to five things this change does, each starting with a verb. Before you list a new file, module, option, layer or dependency, name what fails today without it, or drop it. GOOD: Add a `--keep <n>` option that deletes all but the newest n archives in `logs/archive/`. WEAK: Update the script and docs. -->
 
 ### In Scope
-- Add `operatorTextOf()` to the spec-gate core, which drops every `<task-notification>` block from a prompt.
+- Add `operatorTextOf()` to the spec-gate core, which drops every `<task-notification>` block whose tag opens a line.
 - Classify only that operator text in `classifyIntent()`, and return the current status untouched when nothing else is left.
 - Add three tests and describe the rule in the spec-gate README.
 - Reset this session's gate state, which still pointed at the fixture folder.
@@ -102,6 +102,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-003 | Operator text typed beside a report is still classified | The test `agent report: the operator text typed beside a notification still answers the gate` binds the typed folder, not the quoted one |
+| REQ-004 | Operator prose that names the tag inline keeps every word | The test `agent report: operator prose that names the notification tag keeps the folder it names` binds the folder, and fails on the code that matched the tag anywhere |
 <!-- /ANCHOR:requirements -->
 
 ---

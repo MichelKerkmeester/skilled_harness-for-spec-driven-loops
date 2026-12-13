@@ -47,6 +47,8 @@ contextType: "implementation"
 - [x] T004 Add the three agent-report tests (`spec-gate-core.test.mjs`). Verify: on the old code all three print `✖`. [EVIDENCE: three failures before the fix]
 - [x] T005 Add `operatorTextOf()` and use it in `classifyIntent()` (`spec-gate-core.mjs`). Verify: `rg -n 'operatorTextOf' <file>` prints the definition and the call. [EVIDENCE: git diff]
 - [x] T006 Describe what the classifier reads (`hooks/lib/spec-gate/README.md`). Verify: `validate_document.py` prints 0 issues. [EVIDENCE: 0 issues]
+- [x] T010 Add the inline-tag test for the round 1 review finding (`spec-gate-core.test.mjs`). Verify: on the code that matched the tag anywhere it prints `actual: 'open'`. [EVIDENCE: failed with the committed core swapped back in]
+- [x] T011 Match a block only where its tag opens a line, keeping the line break (`spec-gate-core.mjs`, README). Verify: `rg -n 'AGENT_REPORT_BLOCK_REGEX = /\(\^\|\\n\)' <file>` prints one line. [EVIDENCE: git diff]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -58,6 +60,7 @@ contextType: "implementation"
 - [x] T007 Run the core suite (`spec-gate-core.test.mjs`). Verify: 159 tests, 156 pass, 0 fail, 3 skipped. [EVIDENCE: worktree run]
 - [x] T008 Replay the real notification against the fixed core (`spec-gate-core.mjs`). Verify: fresh session `closed` with no state, open gate stays `open`, bound session keeps `specs/track/001-bound`. [EVIDENCE: temp-repo replay]
 - [ ] T009 Rerun the core suite on main after the merge (`spec-gate-core.test.mjs`). Verify: the same counts, exit 0.
+- [x] T012 Rerun the core suite after the review fixes (`spec-gate-core.test.mjs`). Verify: 162 tests, 159 pass, 0 fail, 3 skipped. [EVIDENCE: worktree run, exit 0]
 <!-- /ANCHOR:phase-3 -->
 
 ---

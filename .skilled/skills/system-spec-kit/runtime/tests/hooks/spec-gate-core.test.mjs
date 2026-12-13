@@ -2034,6 +2034,23 @@ test('agent report: the operator text typed beside a notification still answers 
   }
 });
 
+test('agent report: operator prose that names the notification tag keeps the folder it names', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix how \`<task-notification>\` blocks are handled, use ${folderRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('WS2 self-bind: a trigger prompt naming no folder at all still opens the gate (unchanged)', () => {
   const { root } = makeWorkspace();
   try {
