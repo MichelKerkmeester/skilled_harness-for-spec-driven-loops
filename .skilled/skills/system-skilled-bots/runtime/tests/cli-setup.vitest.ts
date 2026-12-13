@@ -333,6 +333,7 @@ describe('FS-09 the check document lists every step and names one next command',
       'channel:signal',
       'channel:whatsapp',
       'channel:ntfy',
+      'channel:discord',
       'channel:webpush',
       'executor-login',
     ]);

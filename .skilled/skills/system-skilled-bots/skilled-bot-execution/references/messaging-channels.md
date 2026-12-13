@@ -9,9 +9,10 @@ trigger_phrases:
   - "signal-cli daemon channel"
   - "whatsapp webhook channel"
   - "web push channel"
+  - "discord gateway channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.21.0
+version: 1.0.22.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -26,7 +27,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy or webpush is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord or webpush is refused `listen-channel-invalid`.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -46,11 +47,27 @@ A message that starts a run is answered once with `Received, run started.` befor
 
 A link completed from a group carries one warning line after the link reply, that a prompt sent to a group cannot be answered there. Every transport passes whether a chat is a group, so the line is wired, but group messages are dropped before pairing, so today no reply carries it.
 
-A prompt answered on Slack or Telegram is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Signal and WhatsApp declare no edit, so their prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
+A prompt answered on Slack, Telegram or Discord is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Signal and WhatsApp declare no edit, so their prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
 
-A prompt is held by one chat, the first one it reached. A button pressed in another chat answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel that holds the prompt, or `another telegram chat` when the holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in the second chat answers the item as usual.
+A prompt is held by the chat it reached first. A button pressed in a chat that does not hold it answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel of the first holder, or `another telegram chat` when that holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in another chat answers the item as usual.
 
 A photo, a file, a voice note or another attachment sent to Telegram, Slack or WhatsApp is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
+
+### Escalation to More Chats
+
+A bot can let an unanswered question reach its other chats one at a time with `escalateAfter` in its `delivery` block, a whole number of minutes or hours from `1m` to `24h`:
+
+```yaml
+delivery:
+  targets: [telegram:81234567, slack:C0123ABC, ntfy:skilled-alerts]
+  escalateAfter: 10m
+```
+
+With it set, the question goes at once to the first target that can hold a prompt, and to any notify-only target listed before it. Each later target waits its turn: 10 minutes after the first chat is sent the prompt, with no answer, the next one is reached, and 10 minutes after that the one after it, in the order the list names them. The delivery of the question also sets a deadline, 10 minutes after the run parked it: a first chat whose prompt has not gone out by then, because its listener is down, it has no transport or it waits behind a stuck message, holds no one back, and the next target is reached on that deadline. When the first chat's prompt then goes out late, that chat holds the prompt too and the clock keeps running from the step already taken. After a long gap with no drain, such as a host that was off, the deadline has already passed, so the first and the second chat can be sent in the same pass; that is by design, because reaching someone matters more than the spacing. A listener checks once a minute, so a target is reached within a minute of its turn. A chat reached this way holds the prompt as well, so its buttons and its typed replies answer it. An ntfy target only notifies: it is sent its one-line notice at its turn and never holds the prompt. A chat whose channel tier lacks the answer verb is skipped, and the next target is reached in the same step. A channel already told about the run in another chat is skipped too, because a run sends each channel one notice.
+
+Escalation never widens who may approve. Every answer still passes the roster check and the per-item lock, and the first answer wins. Every other chat escalation involved is then told once how the prompt was answered: a holder whose Slack or Telegram prompt went out is rewritten in place as above, and any other chat is sent one note such as `Prompt <item> was answered via telegram: Answered merge by ada.` That includes a chat escalation had queued the prompt for but not sent it yet: its queued prompt is ended as failed with `item-answered` and it gets the note instead, so no chat is shown live choices for an answered item. An answer given on the host stops the escalation and tells the chats the same way on the next drain pass, naming `the terminal`. Each chat is told once, even after retention clears the queue entries. The chat that answered, and any chat on its channel, learns from its own reply instead. A send that fails for good drops only that chat's hold. Once no chat holds the prompt, the next target is due at once, and the item stays open to answer on the host. While a target waits, the run's record shows it `not-attempted` with the evidence `escalation-waiting`, until its own send records its outcome. A target whose queued prompt was ended because the item was answered first, the first chat included, shows `not-attempted` with `escalation-cancelled: item-answered` instead.
+
+Without `escalateAfter` nothing changes: every chat target is sent the question at once and the first chat it reaches holds it.
 
 ### Pacing and Order
 
@@ -88,13 +105,13 @@ Each tick of `bots channel listen <channel>` sweeps that channel's own state aft
 | A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age |
 | A Telegram seen record | 26 hours | Telegram keeps an undelivered update for at most 24 hours, and the record outlives that by a 2-hour margin |
 | A WhatsApp seen record | 38 hours | Meta retries a webhook over 36 hours, plus the same margin |
-| A Slack or Signal seen record | 7 days plus the margin | Neither provider documents a redelivery window, so the record is kept a week until one does |
+| A Slack, Signal or Discord seen record | 7 days plus the margin | None of the three documents a redelivery window, and a Discord resume replays what a dropped socket missed, so the record is kept a week until a source gives one |
 
 A seen record is what makes a redelivered message a duplicate, so each is kept past its provider's window and a deleted record can no longer meet a redelivery. Conversations are not swept here.
 
 ### What `bots channel list` Shows
 
-`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, and a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`.
+`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, and a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`.
 
 ---
 
@@ -121,7 +138,7 @@ What a chat may do also depends on how well its channel proves who sent a messag
 
 | Tier | How the channel proves the sender | Channels | Verbs |
 |------|-----------------------------------|----------|-------|
-| a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal | answer, start, chat |
+| a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal, Discord | answer, start, chat |
 | b | A signed webhook | WhatsApp | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
 | d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today), web push (answers on its own page) | answer only |
@@ -147,6 +164,7 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `whatsapp` | `<secret>-app-secret` | The Meta app secret, the key of `X-Hub-Signature-256` | the webhook check |
 | `whatsapp` | `<secret>-verify-token` | The verify token of the subscription handshake | the `GET` handshake |
 | `whatsapp` | `<secret>-phone-number-id` | The sending number's id | the send URL and the inbound binding |
+| `discord` | `<secret>` | The bot token | the Gateway identify and resume, and every REST call |
 | `webpush` | `<secret>` | The token key that signs each single-use answer token, made on the host | every push of a prompt and every answer |
 | `webpush` | `<secret>-vapid` | The VAPID private key, made on the host | every push |
 | `webpush` | `<secret>-origin` | The page's https origin | every push's link |
@@ -298,7 +316,51 @@ bots: ntfy ready as ada at ntfy.example.com
 
 ---
 
-## 9. WEB PUSH
+## 9. DISCORD
+
+Discord reaches a person in a direct message with the bot, with buttons on a prompt and the prompt rewritten in place once answered. It is tier a, the same as Telegram and Slack, so it answers, starts runs and chats.
+
+| Item | Detail |
+|------|--------|
+| Credential | A bot token from the Discord developer portal |
+| Intents | Direct messages and guild messages only. The message content intent stays off, because Discord still delivers the text of a direct message and of a message that mentions the bot. A guild message that does not mention the bot is not read |
+| Public URL | None. The Gateway is an outbound WebSocket, and sends and edits are outbound REST calls |
+| Group use | A guild channel is a group. Approvals in it are refused `channel-group-approval`, and a link code sent there is dropped, so link and answer in a direct message |
+| A button press | Acknowledged with a deferred update inside the three seconds Discord allows, the moment its event arrives and ahead of any earlier event still being taken, before the item lock is taken or any file is written. The answer then takes the same link check, roster check and item lock as every chat |
+| Many choices | Discord draws at most five rows of five buttons, so a prompt with more than 25 choices goes out in the text form and a typed number answers it |
+| The rewrite | Through the press's own interaction token while it is fresh, which Discord keeps for 15 minutes, and through a plain edit of the bot's message after that. The rewrite ends with the answer line and removes the buttons |
+| Mentions | Every send sets `allowed_mentions` to none, so a bot's text never pings a person or a role |
+
+```text
+$ printf '%s\n' "$DISCORD_TOKEN" | bots secret set discord
+$ bots channel link discord
+bots: discord link code 482913, valid for 5 minutes
+$ bots channel listen discord
+bots: discord ready as <bot username>
+```
+
+Then send `482913` to the bot in a direct message. `bots channel setup discord` does the same, installs the `listen:discord` job and prints the manual steps from [`assets/channels/discord.md`](../../assets/channels/discord.md).
+
+**The daily identify limit.** Discord resets a bot token after 1,000 identifies in 24 hours, and a kept-alive job may relaunch a listener that exits at once every 60 seconds, up to 1,440 times a day, on launchd and on systemd alike. So the listener keeps its session id, last sequence and resume address in `channels/discord-session.json` under the identity's state folder and resumes whenever they are on file, which Discord does not count. Its own stop closes with a code that keeps the session resumable. Every identify is written to the same file before it is sent, and a start that would identify with 900 identifies already in the last 24 hours refuses: it writes `channels/discord-health.json` with the count and the instant the oldest one leaves the window, prints `bots: discord stopped: identify-cap: ...` and exits 0. A start that can resume still resumes. A resume Discord refuses is forgotten and the next connect identifies once, counted. The file holds no token.
+
+**A rejected token.** A 401 from REST, or a Gateway close with 4004, stops the listener for good: it raises one needs-you notice, `bots: discord rejected the credential: set a new one with bots secret set discord`, and exits 0. A relaunch probes with one REST call and stops again, so it never identifies with a token Discord refused. Every 401, 403 and 429 is counted, and once 1,000 land inside 10 minutes, a tenth of the 10,000 that get the host's address restricted, every call is held with `invalid-request-guard` until the window moves on. The count is kept per process: the listener, each `bots channel drain` and each run's delivery count apart, so together they may pass the line before any one of them holds. The guard sits a tenth below Discord's limit for that reason.
+
+**A Gateway closed for good.** A close with 4010 to 4014, a bad shard, a bad version or intents Discord will not grant, cannot be fixed by reconnecting. The listener writes `channels/discord-health.json` with `state` `gateway-closed` and the code, prints `bots: discord stopped: gateway-closed: ...` and exits 0. Every relaunch reads the flag and stops before it connects, so it spends no identify. Fix the bot in the developer portal, then run `bots channel setup discord`: its probe clears the flag once it passes, and the next start connects.
+
+**A silent Gateway.** A heartbeat Discord does not acknowledge before the next one is due closes the socket, and the listener waits at most 5 seconds for the close to be reported before it connects again and resumes. A Gateway that stays connected but answers nothing never holds the listener.
+
+**An event that fails.** An event the listener cannot take, for example because the links file cannot be read, is logged as kept for a replay. No later sequence is kept after it, so the next resume replays it, and the seen records drop the events after it that were already taken. Discord replays the missed events before it confirms the resume, so an event that fails again in the replay holds the sequence the same way, and the resume after that replays it once more.
+
+**Pacing.** Discord names no per-chat interval, so the descriptor declares 0. A response whose headers say a route has no calls left makes the next call to that route wait until the reset the headers name, before its 30-second timeout starts. A 429 is retried after the wait the provider named.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` and `bots channel list` | `discord` is listed in both, and the channel row reads `enabled` |
+| Health | `listen discord` calls `/users/@me` once before it opens the Gateway | The first stderr line reads `bots: discord ready as <bot username>` |
+| Rotation | Reset the token in the developer portal, then set `discord` again | The token is read at every send and every connect, so the next send uses the new one. Restart `listen discord` so the Gateway connects with it |
+| Identify count | Read `channels/discord-session.json` | `identifies` lists the identifies of the last 24 hours. A resume adds none |
+
+## 10. WEB PUSH
 
 Web push reaches the phone through a small page this host serves and the phone keeps on its home screen, with no chat account and no store app. A notice carries a title and a link and nothing else. A prompt's link opens the page on that prompt, which shows its choices as buttons, and each button posts a single-use token. The VAPID signature and the payload encryption are written on `node:crypto` and checked against the published RFC 8291 vectors, so the channel adds no package.
 
@@ -330,18 +392,21 @@ bots: webpush page listening on 127.0.0.1:8789
 
 ---
 
-## 10. WHEN SOMETHING FAILS
+## 11. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|
 | `bots: channel-roster-missing` on `link` | stderr, exit 4 | Section 2 step 1 |
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
-| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp or ntfy send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
-| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp or ntfy API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
+| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp, ntfy or Discord send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
+| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy or Discord API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
 | A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |
+| `bots: discord stopped: identify-cap: ...` in the listener log | stderr, exit 0, and `channels/discord-health.json` | The listener had nothing to resume and 900 identifies in 24 hours. It refuses every start that would identify until the instant the flag names, and a later start clears the flag once a session is live. Find what relaunched it so often before then |
+| `bots: discord stopped: gateway-closed: ...` in the listener log | stderr, exit 0, and `channels/discord-health.json` | Discord closed the Gateway with a code no reconnect can fix, so every relaunch stops before it connects. Fix the bot's settings in the developer portal, then run `bots channel setup discord`, whose passing probe clears the flag |
+| `invalid-request-guard` on a Discord entry | the queue entry's `error.kind` | Discord refused 1,000 calls in 10 minutes, so every call is held until the window moves on. The entry is retried after the wait it carries. Look for a bad token or a chat the bot cannot post in |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |
 | `waits for <key> in its chat` on `bots channel drain`, or `bots channel send` prints `queued` | the drain line, the queue entry | An earlier message to the same chat is in back-off or in flight, so this one keeps its place behind it. It goes once the earlier one is delivered, failed or unknown. With no listener running, run `bots channel drain` after the wait. Section 1 under Pacing and Order |
 | `listener <channel> down` in `bots channel list` | the listener line | No listener holds that channel's lease. Run `bots channel listen <channel>` by hand, or install the kept-alive job with `bots schedule install listen:<channel>` and lift its first-install hold with `bots enable listen:<channel>` |

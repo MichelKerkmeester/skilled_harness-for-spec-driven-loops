@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.89.0
+version: 1.2.90.0
 ---
 
 # Skilled Bots User Guide
@@ -451,6 +451,8 @@ bots: digest refused before dispatch (secret-unknown): github-token is not store
 ### 3.5 Choose who hears about it
 
 `delivery` takes `local-only`, which sends nothing, or an object with `targets` and `onFailure`. A target is `<channel>` or `<channel>:<address>`, and the channels are `desktop`, `telegram`, `slack`, `signal` and `whatsapp`. A failed run goes to `onFailure` when you declare one. A refusal that is not a failure, such as a disabled bot or a skipped precheck, tells nobody.
+
+`escalateAfter` is optional and sits beside `targets`: a whole number of minutes or hours from `1m` to `24h`, such as `escalateAfter: 10m`. With it, a question the bot parks goes first to the first chat target that can answer it, and each later target is reached one at a time once the question has gone that long unanswered since the last one. Any other value is refused `delivery.escalateAfter-invalid`. Without it every chat target gets the question at once, as before. [Messaging Channels](skilled-bot-execution/references/messaging-channels.md#escalation-to-more-chats) covers the holders and the answered note.
 
 A failed run tells its declared targets only when it is the first failure in a row. A second failure in a row sends nothing to them, and the fatigue stop raises its own item instead. section 5.7 covers the streak.
 
