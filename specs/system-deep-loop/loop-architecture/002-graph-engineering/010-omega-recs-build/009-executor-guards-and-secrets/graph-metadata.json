@@ -48,7 +48,9 @@
       "decision-record.md",
       "implementation-summary.md",
       "runtime/vitest.config.ts",
-      ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md"
+      ".skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md",
+      ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
+      ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown"
     ],
     "entities": [
       {
@@ -94,9 +96,21 @@
         "source": "derived"
       },
       {
+        "name": "adversarial-self-check-runs-on-p0-findings.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-deep-loop/deep-review/manual-testing-playbook/iteration-execution-and-state-discipline/adversarial-self-check-runs-on-p0-findings.md",
+        "source": "derived"
+      },
+      {
         "name": "loop-protocol.md",
         "kind": "doc",
         "path": ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-review.contract.markdown",
+        "kind": "file",
+        "path": ".skilled/commands/deep/assets/compiled/deep-review.contract.markdown",
         "source": "derived"
       },
       {
@@ -182,23 +196,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Executor sandbox claims go unmeasured, the no-question rule is prose only, widened sandboxes cannot be refused, secrets are masked by three drifting value-pattern copies and no dispatch records the credentials it received",
     "created_at": "2026-12-13T06:28:32Z",
-    "last_save_at": "2026-12-13T07:58:04.949Z",
+    "last_save_at": "2026-12-13T20:32:27.151Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,12 +211,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fb1f446864852c43b80c76d6e7ad1f985d59d113be39ae0a069a7518a6298916",
+    "source_fingerprint": "sha256:495b424c3e5542832fce1cc26bb9f43fbb231c1dc8e8c620cda8555cb053e447",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4e94f8635ab6a1537845cb12fdca0fddc213651b392fcaee8af6f37f1f4349cd",
       "plan.md": "204ae5178938c1cf329ffb50011ffdfcd39a460b134e437f41ad3dd6a3746c7f",
-      "tasks.md": "8afb2f31f580f1d268147e9712237ad3742ddcf1f80572611fc24bfd3260b4db",
+      "tasks.md": "85c4991dbc7391081d1315dc3d9f91f267cf8998f6305a62d8f24ee64083df8f",
       "decision-record.md": "9488816d4af99ac94530dff915f3cfc457ee0b5c659c34cb1bfe5e8d4176c042",
       "implementation-summary.md": "5bdd5d3a197bac0168ddcf194e2ba44644b23ad98c0d529238849353607fe238"
     },

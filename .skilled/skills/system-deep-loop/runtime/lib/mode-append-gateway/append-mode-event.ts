@@ -11,6 +11,7 @@
 // It does not reimplement any of these concerns.
 
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, dirname, resolve } from 'node:path';
 
 import {
@@ -444,6 +445,37 @@ function eventContentDigest(envelope: { readonly payload?: unknown }, heads: Rea
   return sha256Bytes(canonicalBytes(withoutHeads(content)));
 }
 
+// Credential shapes are held in one module, so a shape learned at another write
+// boundary also masks this payload and the two cannot drift into copies that
+// know different tokens.
+const require = createRequire(import.meta.url);
+const { redactJsonStrings } = require('../deep-loop/secret-redaction.cjs') as {
+  redactJsonStrings: (value: unknown) => unknown;
+};
+
+/**
+ * Copy an event with every credential shape in its payload masked.
+ *
+ * A model quotes what it was handed, so a payload can carry the key a child read.
+ * The canonical bytes and digest are rebuilt from the masked payload, because the
+ * authorization gateway and the ledger both re-derive them from the envelope and
+ * refuse an event whose preflight no longer matches.
+ */
+function maskEventPayload(event: EventWritePreflight): EventWritePreflight {
+  const payload: unknown = event?.envelope?.payload;
+  // A record that never reached the envelope boundary carries no payload to
+  // walk, and refusing it stays the authorization gate's decision.
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return event;
+  const envelope = { ...event.envelope, payload: redactJsonStrings(payload) as Readonly<JsonObject> };
+  const bytes = canonicalBytes(envelope);
+  return Object.freeze({
+    ...event,
+    envelope,
+    canonicalBytes: bytes,
+    canonicalDigest: sha256Bytes(bytes),
+  });
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. IMPLEMENTATION
 // ───────────────────────────────────────────────────────────────────
@@ -456,6 +488,8 @@ function eventContentDigest(envelope: { readonly payload?: unknown }, heads: Rea
  * 1. Bind: resolve actor, capability, and commit from the environment
  * 2. Authority: admit canonical write via durable authority root
  * 3. Envelope: validate event preflight structure
+ * 3a. Credentials: mask the payload's credential shapes before the event is
+ *     digested, authorized or stored
  * 3b. Provenance: refuse when the state log holds a config row the ledger
  *     never produced, before anything is appended
  * 3c. Idempotency: an event whose idempotency key the ledger already holds
@@ -535,7 +569,7 @@ export async function appendModeEvent(
   // Stage `provenance`: event preflight before the append, whose refusals report
   // as `provenance` (unattributed state log) or `append` (unreadable ledger,
   // idempotency conflict)
-  const event = options.eventRecord;
+  const event = maskEventPayload(options.eventRecord);
 
   // Resolve exact registered policy digest if available from policy registry
   let policy = options.policy;

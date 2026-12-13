@@ -47,6 +47,7 @@ import {
   DSH_DEFAULT_MODEL as TS_DSH_DEFAULT_MODEL,
   DSH_SUPPORTED_MODELS,
   VIBE_SUPPORTED_MODELS,
+  parseFanoutConfig,
 } from '../../lib/deep-loop/executor-config.js';
 
 const tempDirs: string[] = [];
@@ -1500,6 +1501,53 @@ describe('fanout-run.cjs — cli-codex adapter', () => {
   });
 });
 
+describe('fanout-run.cjs — question-tool deny', () => {
+  const { buildLineageCommand } = requireCjs(fanoutRunScript) as {
+    buildLineageCommand: (
+      lineage: Record<string, unknown>,
+      prompt: string,
+      resolvedSandbox: string,
+      resolvedPermission: string,
+      options?: { env?: NodeJS.ProcessEnv; executableVersion?: string },
+    ) => { command: string; args: string[]; input?: string };
+  };
+
+  it('denies the question tool by name, so a lineage never stops to ask', () => {
+    const binDir = makeTempDir('fanout-run-claude-question-');
+    writeStubBinary(binDir, 'claude');
+    const command = buildLineageCommand(
+      { kind: 'cli-claude-code', model: 'claude-opus-4-8' },
+      'bounded prompt',
+      'workspace-write',
+      'acceptEdits',
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
+    );
+    const denyIndex = command.args.indexOf('--disallowedTools');
+    expect(denyIndex).toBeGreaterThanOrEqual(0);
+    expect(command.args[denyIndex + 1]).toBe('AskUserQuestion');
+  });
+
+  it('keeps the argv of codex, the kind with no question surface, unchanged', () => {
+    const binDir = makeTempDir('fanout-run-codex-no-question-');
+    writeStubBinary(binDir, 'codex');
+    const command = buildLineageCommand(
+      { kind: 'cli-codex', model: 'gpt-5.6-codex', reasoningEffort: 'xhigh', serviceTier: 'fast' },
+      'bounded prompt',
+      'workspace-write',
+      'default',
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } },
+    );
+    expect(command.args).toEqual([
+      'exec', '--model', 'gpt-5.6-codex',
+      '-c', 'model_reasoning_effort=xhigh',
+      '-c', 'service_tier=fast',
+      '-c', 'approval_policy=never',
+      '--sandbox', 'workspace-write',
+      '-',
+    ]);
+  });
+});
+
 describe('fanout-run.cjs — cli-cursor adapter', () => {
   const { buildLineageCommand, isCursorBinaryAvailable } = requireCjs(fanoutRunScript) as {
     buildLineageCommand: (
@@ -2824,6 +2872,54 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
   });
 });
 
+describe('fanout-run.cjs — lineage sandbox and grant guards', () => {
+  it('keeps both guards a lineage sets and defaults both on one that omits them', () => {
+    const config = parseFanoutConfig({
+      executors: [
+        {
+          kind: 'cli-devin',
+          model: 'swe-2-1-max',
+          label: 'guarded',
+          allowSandboxWidening: true,
+          envGrant: ['DEVIN_API_KEY'],
+        },
+        { kind: 'cli-devin', model: 'swe-2-1-max', label: 'plain' },
+      ],
+    });
+    expect(config.executors[0].allowSandboxWidening).toBe(true);
+    expect(config.executors[0].envGrant).toEqual(['DEVIN_API_KEY']);
+    // An omission reads as guarded, so a config that names neither guard can neither widen a
+    // sandbox nor narrow the credential set the kind filter already resolved.
+    expect(config.executors[1].allowSandboxWidening).toBe(false);
+    expect(config.executors[1].envGrant).toBeNull();
+  });
+
+  it('rejects a grant key that is not an environment variable name', () => {
+    expect(() => parseFanoutConfig({
+      executors: [{ kind: 'cli-devin', model: 'swe-2-1-max', label: 'lowercase', envGrant: ['devin_api_key'] }],
+    })).toThrow(/envGrant/);
+  });
+
+  it('carries both guards into every lineage a Cartesian manifest compiles', () => {
+    const config = parseFanoutConfig({
+      models: [{
+        id: 'devin',
+        kind: 'cli-devin',
+        model: 'swe-2-1-max',
+        allowSandboxWidening: true,
+        envGrant: ['DEVIN_API_KEY'],
+      }],
+      branches: [{ id: 'review-pass' }],
+      replicas: 2,
+    });
+    expect(config.executors).toHaveLength(2);
+    for (const lineage of config.executors) {
+      expect(lineage.allowSandboxWidening).toBe(true);
+      expect(lineage.envGrant).toEqual(['DEVIN_API_KEY']);
+    }
+  });
+});
+
 describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatch', () => {
   it('completes a hermetic live cli-codex leaf with top-level search argv', async () => {
     const binDir = makeTempDir('fanout-run-live-codex-leaf-bin-');
@@ -3994,7 +4090,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     const stateDir = join(baseDir, 'lineages', 'default-sandbox', '.executor-state');
     expect(readFileSync(join(stateDir, 'argv'), 'utf8').split('\n')).toContain('--auto');
     expect(JSON.parse(readFileSync(join(stateDir, 'config-content'), 'utf8'))).toEqual({
-      permission: { external_directory: 'deny' },
+      permission: { external_directory: 'deny', question: 'deny' },
     });
   });
 
@@ -4049,7 +4145,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     expect(merged.args).toContain('--auto');
     expect(JSON.parse(configOf(merged.env))).toEqual({
       model: 'kept/model',
-      permission: { bash: 'allow', external_directory: 'deny' },
+      permission: { bash: 'allow', external_directory: 'deny', question: 'deny' },
     });
 
     expect(() => build('workspace-write', { OPENCODE_CONFIG_CONTENT: '{not json' }))
@@ -4110,9 +4206,11 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     // A tool gate inside OpenCode, recorded as a compensating control and never as an OS boundary.
     expect(readOnly.effectiveConfig).toMatchObject({ sandboxMode: 'read-only', sandboxEnforcement: 'compensating' });
 
-    // workspace-write is unchanged: the one external_directory deny, nothing more.
+    // workspace-write is unchanged: the one external_directory deny and the question deny, nothing more.
     const workspace = build('workspace-write');
-    expect(JSON.parse(configOf(workspace.env))).toEqual({ permission: { external_directory: 'deny' } });
+    expect(JSON.parse(configOf(workspace.env))).toEqual({
+      permission: { external_directory: 'deny', question: 'deny' },
+    });
     expect(workspace.effectiveConfig).toMatchObject({ sandboxMode: 'workspace-write', sandboxEnforcement: 'compensating' });
   });
 
@@ -6412,6 +6510,254 @@ describe('fanout-run.cjs — recursion-guard dispatch stack (SPECKIT_CLI_DISPATC
 
     expect(detectSameKindFromStack(stack, 'cli-opencode')).toBe(true);
     expect(detectSameKindFromStack(stack, 'cli-claude-code')).toBe(false);
+  });
+});
+
+describe('fanout-run.cjs — granted credential keys at the lineage env build', () => {
+  /**
+   * Write a stub seat that reports whether each credential reached it, never the value, so
+   * the assertion reads presence and no planted value can reach a log or the ledger.
+   */
+  function writeGrantProbeStub(binDir: string): string {
+    const stubPath = join(binDir, 'opencode');
+    writeFileSync(
+      stubPath,
+      '#!/bin/sh\n' + OPENCODE_VERSION_PROBE + '\n'
+        + 'echo "SEES_OPENCODE_API_KEY=$([ -n "$OPENCODE_API_KEY" ] && echo yes || echo no)"\n'
+        + 'echo "SEES_OPENCODE_GITHUB_TOKEN=$([ -n "$OPENCODE_GITHUB_TOKEN" ] && echo yes || echo no)"\n'
+        + 'echo "SEES_PATH=$([ -n "$PATH" ] && echo yes || echo no)"\n'
+        + `${writeFanoutArtifactsShell()}\nexit 0\n`,
+      { mode: 0o755 },
+    );
+    return stubPath;
+  }
+
+  async function runProbeSeat(lineage: Record<string, unknown>, testId: string): Promise<{
+    seatLog: string;
+    spawned: Record<string, unknown>;
+  }> {
+    const binDir = makeTempDir(`fanout-run-grant-bin-${testId}`);
+    writeGrantProbeStub(binDir);
+    const baseDir = makeTempDir(`fanout-run-grant-base-${testId}`);
+    const fanoutConfig = JSON.stringify({
+      executors: [{ label: 'grant-seat', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1, ...lineage }],
+      concurrency: 1,
+    });
+    const hermetic = useHermeticEnv(`grant-${testId}`);
+    const env = envWithBin(hermetic, binDir);
+    // A credential the developer's own shell exports under this kind's prefix would join the
+    // admitted set, so the run starts from the two keys the test plants.
+    for (const key of Object.keys(env)) {
+      if (key.startsWith('OPENCODE_')) delete env[key];
+    }
+    env['OPENCODE_API_KEY'] = 'planted-api-key-value';
+    env['OPENCODE_GITHUB_TOKEN'] = 'planted-github-token-value';
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-env-grant',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        fanoutConfig,
+        '--base-artifact-dir',
+        baseDir,
+      ],
+      { cwd: hermetic.tmpDir, env, timeoutMs: 30_000 },
+    );
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const spawned = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((row) => row.event === 'spawned' && row.label === 'grant-seat');
+    return {
+      seatLog: readFileSync(join(baseDir, 'lineages', 'grant-seat', 'logs', 'fanout-lineage.out'), 'utf8'),
+      spawned: spawned ?? {},
+    };
+  }
+
+  it('spawns with only the keys the lineage grants and records them on the spawned row', async () => {
+    const { seatLog, spawned } = await runProbeSeat({ envGrant: ['OPENCODE_API_KEY'] }, 'narrowed');
+
+    expect(seatLog).toContain('SEES_OPENCODE_API_KEY=yes');
+    expect(seatLog).toContain('SEES_OPENCODE_GITHUB_TOKEN=no');
+    // The grant narrows credentials only: the keys that let the child run are still there.
+    expect(seatLog).toContain('SEES_PATH=yes');
+    expect(spawned['env_grant']).toEqual(['OPENCODE_API_KEY']);
+    expect(JSON.stringify(spawned)).not.toContain('planted-');
+  });
+
+  it('records every admitted credential name when the lineage names no grant', async () => {
+    const { seatLog, spawned } = await runProbeSeat({}, 'ungranted');
+
+    expect(seatLog).toContain('SEES_OPENCODE_API_KEY=yes');
+    expect(seatLog).toContain('SEES_OPENCODE_GITHUB_TOKEN=yes');
+    expect(spawned['env_grant']).toEqual(['OPENCODE_API_KEY', 'OPENCODE_GITHUB_TOKEN']);
+  });
+
+  it('refuses a granted key outside the kind filter before any lineage directory exists', async () => {
+    const binDir = makeTempDir('fanout-run-grant-refused-bin-');
+    writeGrantProbeStub(binDir);
+    const baseDir = makeTempDir('fanout-run-grant-refused-base-');
+    const fanoutConfig = JSON.stringify({
+      executors: [
+        {
+          label: 'grant-seat',
+          kind: 'cli-opencode',
+          model: 'opencode-go/glm-5.1',
+          count: 1,
+          envGrant: ['OPENCODE_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'],
+        },
+      ],
+      concurrency: 1,
+    });
+    const hermetic = useHermeticEnv('grant-refused');
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-grant-refused',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        fanoutConfig,
+        '--base-artifact-dir',
+        baseDir,
+      ],
+      { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 30_000 },
+    );
+
+    expect(result.exitCode).toBe(3);
+    expect(`${result.stdout}${result.stderr}`).toContain(
+      'lineage grant-seat (cli-opencode) grants CLAUDE_CODE_OAUTH_TOKEN, '
+        + 'which is outside the cli-opencode environment filter',
+    );
+    // No widening flag was passed, so the grant refusal holds under the default policy too.
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
+});
+
+describe('fanout-run.cjs — sandbox widening policy', () => {
+  /**
+   * Write a stub pi seat that settles its own lineage, so a run the preflight lets through
+   * completes and a refused run never reaches the executor at all.
+   */
+  function writePiSeatStub(binDir: string): void {
+    writeFileSync(
+      join(binDir, 'pi'),
+      [
+        '#!/bin/sh',
+        'lineage_dir=$(dirname "$SPECKIT_PI_STATE_DIR")',
+        'mkdir -p "$lineage_dir"',
+        'printf "ok\\n" > "$lineage_dir/research.md"',
+        completedLineageStateShell,
+        'echo "stub-done"',
+        'exit 0',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+  }
+
+  async function runPiWriteLineage(
+    testId: string,
+    lineage: Record<string, unknown> = {},
+    extraArgs: string[] = [],
+  ): Promise<{ baseDir: string; result: SpawnCjsResult }> {
+    const binDir = makeTempDir(`fanout-run-widening-bin-${testId}`);
+    writePiSeatStub(binDir);
+    const baseDir = makeTempDir(`fanout-run-widening-base-${testId}`);
+    const hermetic = useHermeticEnv(`widening-${testId}`);
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        `specs/test-fanout-run-widening-${testId}`,
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        JSON.stringify({
+          executors: [{ label: 'pi-write', kind: 'cli-pi', count: 1, ...lineage }],
+          concurrency: 1,
+        }),
+        '--base-artifact-dir',
+        baseDir,
+        ...extraArgs,
+      ],
+      { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 30_000 },
+    );
+    return { baseDir, result };
+  }
+
+  it('refuses a cli-pi workspace-write lineage and leaves no lineage directory, ledger row, lock or receipt', async () => {
+    const { baseDir, result } = await runPiWriteLineage('refused', {}, ['--sandbox-widening', 'refuse']);
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain(
+      'lineage pi-write (cli-pi) requests workspace-write and its command runs wider than that (executor-kind)',
+    );
+    expect(existsSync(join(baseDir, 'lineages'))).toBe(false);
+    expect(existsSync(join(baseDir, 'orchestration-status.log'))).toBe(false);
+    expect(existsSync(join(baseDir, 'orchestration-summary.json'))).toBe(false);
+    // The whole artifact directory is still empty, which is what leaves no ledger lock behind.
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
+
+  it('runs the same lineage when the run allows a widened sandbox', async () => {
+    const { baseDir, result } = await runPiWriteLineage('allowed', {}, ['--sandbox-widening', 'allow']);
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(existsSync(join(baseDir, 'lineages', 'pi-write', 'research.md'))).toBe(true);
+  });
+
+  it('passes a lineage that allows its own widening and records the allowance in its effective config', async () => {
+    const { baseDir, result } = await runPiWriteLineage(
+      'allowance',
+      { allowSandboxWidening: true },
+      ['--sandbox-widening', 'refuse'],
+    );
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    const metadata = parseJsonFile<{ effectiveConfig: Record<string, unknown> }>(
+      join(baseDir, 'lineages', 'pi-write', 'invocation-metadata.json'),
+    );
+    expect(metadata.effectiveConfig['sandboxWideningAllowed']).toBe(true);
+    expect(metadata.effectiveConfig['sandboxMode']).toBe('danger-full-access');
+  });
+
+  it('previews the refusal instead of a command the run would never spawn', async () => {
+    const { baseDir, result } = await runPiWriteLineage(
+      'preview',
+      {},
+      ['--sandbox-widening', 'refuse', '--preview'],
+    );
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('lineage pi-write (cli-pi) requests workspace-write');
+    expect(result.stdout).not.toContain('"status":"preview"');
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
+
+  it('leaves a widened lineage running as it does today when no mode is named', async () => {
+    const { baseDir, result } = await runPiWriteLineage('unset');
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(existsSync(join(baseDir, 'lineages', 'pi-write', 'research.md'))).toBe(true);
+  });
+
+  it('refuses a named widening mode that is neither allow nor refuse', async () => {
+    const unknown = await runPiWriteLineage('unknown', {}, ['--sandbox-widening', 'strict']);
+    const empty = await runPiWriteLineage('empty', {}, ['--sandbox-widening', '']);
+
+    for (const { result } of [unknown, empty]) {
+      expect(result.exitCode).toBe(3);
+      expect(result.stdout).toContain('sandboxWidening must be allow or refuse');
+    }
   });
 });
 

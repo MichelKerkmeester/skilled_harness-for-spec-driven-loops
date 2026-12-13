@@ -170,6 +170,20 @@ export type ExecutorSandboxSurface =
   | 'none';
 
 /**
+ * What switches a kind's question tool off: a deny flag on the command (`deny-flag`), a
+ * permission key in its inline config (`permission-config`), a native headless mode that
+ * never mounts the tool (`native-headless`), a deny hook, a tool the kind does not ship
+ * (`absent`), or no question surface at all (`none`).
+ */
+export type ExecutorQuestionSurface =
+  | 'deny-flag'
+  | 'permission-config'
+  | 'native-headless'
+  | 'deny-hook'
+  | 'absent'
+  | 'none';
+
+/**
  * What a rerun resumes. `artifact` means the loop continues from the state, delta and
  * iteration files on disk; no command carries a provider session to resume a model session.
  */
@@ -185,6 +199,8 @@ export interface ExecutorAdapterCapability {
   readonly costSource: ExecutorCostSource;
   readonly effortSurface: ExecutorEffortSurface;
   readonly sandboxSurface: ExecutorSandboxSurface;
+  /** Where a question tool can be switched off for this kind, or `none` when it has none. */
+  readonly questionSurface: ExecutorQuestionSurface;
   readonly resume: ExecutorResumeMode;
 }
 
@@ -202,6 +218,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'none',
     effortSurface: 'none',
     sandboxSurface: 'none',
+    questionSurface: 'none',
     resume: 'artifact',
   }),
   'cli-codex': Object.freeze({
@@ -211,6 +228,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'none',
     effortSurface: 'flag',
     sandboxSurface: 'sandbox-flag',
+    questionSurface: 'none',
     resume: 'artifact',
   }),
   'cli-claude-code': Object.freeze({
@@ -220,6 +238,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'log',
     effortSurface: 'flag',
     sandboxSurface: 'permission-mode',
+    questionSurface: 'deny-flag',
     resume: 'artifact',
   }),
   'cli-opencode': Object.freeze({
@@ -229,6 +248,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'log',
     effortSurface: 'model-suffix',
     sandboxSurface: 'permission-config',
+    questionSurface: 'permission-config',
     resume: 'artifact',
   }),
   'cli-cursor': Object.freeze({
@@ -238,6 +258,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'none',
     effortSurface: 'model-id',
     sandboxSurface: 'sandbox-flag',
+    questionSurface: 'none',
     resume: 'artifact',
   }),
   'cli-devin': Object.freeze({
@@ -247,6 +268,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'none',
     effortSurface: 'model-id',
     sandboxSurface: 'permission-mode',
+    questionSurface: 'none',
     resume: 'artifact',
   }),
   'cli-pi': Object.freeze({
@@ -256,6 +278,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'none',
     effortSurface: 'flag',
     sandboxSurface: 'tool-allowlist',
+    questionSurface: 'absent',
     resume: 'artifact',
   }),
   'cli-deepseek-harness': Object.freeze({
@@ -265,6 +288,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'none',
     effortSurface: 'config',
     sandboxSurface: 'permission-mode',
+    questionSurface: 'none',
     resume: 'artifact',
   }),
   'cli-mistral-vibe': Object.freeze({
@@ -274,6 +298,7 @@ export const EXECUTOR_ADAPTER_CAPABILITIES = Object.freeze({
     costSource: 'none',
     effortSurface: 'config',
     sandboxSurface: 'tool-allowlist',
+    questionSurface: 'native-headless',
     resume: 'artifact',
   }),
 } as const satisfies Record<ExecutorKind, ExecutorAdapterCapability>);
@@ -1041,6 +1066,15 @@ const lineageMetadataShape = {
   touches: z.array(z.string().trim().min(1)).default([]),
 };
 
+// Both guards apply to any kind, so they sit outside `executorConfigSchema`, whose kind-flag
+// scan would read them as a flag one kind supports and another does not. Parsing drops an
+// unknown key silently, so a guard declared nowhere would leave the caller believing a
+// lineage was held to it while the run honored nothing.
+const lineageGuardShape = {
+  allowSandboxWidening: z.boolean().default(false),
+  envGrant: z.array(z.string().regex(/^[A-Z][A-Z0-9_]*$/)).min(1).nullable().default(null),
+};
+
 /**
  * One fan-out lineage: a single executor config plus fan-out metadata.
  *
@@ -1057,6 +1091,10 @@ const lineageMetadataShape = {
  *   only so the runtime guard can reject activation attempts explicitly.
  * - `depends_on` / `touches`: reserved dependency and path-domain metadata for
  *   a future guarded planner; flat-pool execution ignores them after logging.
+ * - `allowSandboxWidening`: this lineage may run with a sandbox it asked to widen; a run
+ *   in strict mode refuses it otherwise. false keeps the guarded reading of an omission.
+ * - `envGrant`: credential key names this lineage may receive; null keeps the whole kind
+ *   filter, and a list narrows the child's environment to those keys.
  */
 export const lineageExecutorSchema = executorConfigSchema.extend({
   label: z.string().min(1).regex(LINEAGE_LABEL_PATTERN, {
@@ -1064,14 +1102,17 @@ export const lineageExecutorSchema = executorConfigSchema.extend({
   }),
   count: z.number().int().positive().max(MAX_FANOUT_REPLICAS).default(1),
   ...lineageMetadataShape,
+  ...lineageGuardShape,
 });
 
 export type LineageExecutor = z.infer<typeof lineageExecutorSchema>;
 
+/** The model entry names the kind, so it also carries that kind's sandbox and grant guards. */
 export const fanoutModelSchema = executorConfigSchema.extend({
   id: z.string().min(1).regex(LINEAGE_LABEL_PATTERN, {
     message: "id must match /^[a-z0-9][a-z0-9-]*$/ (lowercase, digits, hyphens; dir-safe)",
   }),
+  ...lineageGuardShape,
 });
 
 export const fanoutBranchSchema = z.object({
@@ -1317,6 +1358,8 @@ export function parseFanoutConfig(raw: unknown): FanoutConfig {
         assignment_model: _assignmentModel,
         depends_on: _dependsOn,
         touches: _touches,
+        allowSandboxWidening: _allowSandboxWidening,
+        envGrant: _envGrant,
         ...executorSubset
       } = entry;
       try {

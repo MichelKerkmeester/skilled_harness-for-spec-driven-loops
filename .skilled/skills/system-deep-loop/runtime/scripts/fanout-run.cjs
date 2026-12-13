@@ -18,6 +18,7 @@ const { createHash } = require('node:crypto');
 
 const { resolveOpencodeBinary } = require('./opencode-version.cjs');
 const { STOP_REASONS } = require('../lib/deep-loop/lifecycle-taxonomy.cjs');
+const { SECRET_PATTERNS } = require('../lib/deep-loop/secret-redaction.cjs');
 
 const {
   classifyExitCode,
@@ -32,6 +33,7 @@ const FANOUT_FLAGS = [
   'specFolder', 'loopType', 'researchTopic', 'reviewFocus', 'reviewTarget', 'reviewTargetType', 'fanoutConfigJson', 'baseArtifactDir',
   'researchTopicFile', 'reviewFocusFile', 'reviewTargetFile', 'fanoutConfigJsonFile', 'reviewScopeFile',
   'convergenceThreshold', 'lineageTimeoutHours', 'stopPolicy', 'convergenceMode', 'depthMode', 'containmentMode',
+  'sandboxWidening',
   'preDispatchWaitMs', 'stallWatchdogMs', 'maxCostUnitsPerLineage',
   'maxAggregateCostUnits', 'maxTokensPerLineage', 'maxTokenBudget', 'maxTokenBudgetPerLineage',
   'costUnitsPerIteration', 'estimatedTokensPerIteration', 'onlyLineage', 'preview', 'status',
@@ -667,6 +669,19 @@ function normalizeContainmentMode(raw) {
   }
   if (raw !== 'preserve' && raw !== 'restore') {
     throw inputError('containmentMode must be preserve or restore');
+  }
+  return raw;
+}
+
+// A run refuses a sandbox wider than its lineage asked for only when the operator says so, so
+// the default lets every run behave as it does today. An empty or unknown value is a usage
+// error, because either reading of it would silently keep the run permissive.
+function normalizeSandboxWideningPolicy(raw) {
+  if (raw === undefined) {
+    return 'allow';
+  }
+  if (typeof raw !== 'string' || (raw !== 'allow' && raw !== 'refuse')) {
+    throw inputError('sandboxWidening must be allow or refuse');
   }
   return raw;
 }
@@ -1949,17 +1964,35 @@ function redactTerminalLineageLogs(lineageDir) {
 // so those parts are masked here while the error type, status and retry-after stay.
 // Claude's stream-json also stamps every event with a message uuid and a request id; no
 // reader of a settled log keys on either, so they are masked like the session id.
-const PROVIDER_ID_FIELD_PATTERN = /("(?:workspace|workspace_?id|session_?id|org|org_?id|organization_?id|account_?id|user_?id|email|uuid|request_?id)"\s*:\s*)"[^"]*"/gi;
-const PROVIDER_ID_TOKEN_PATTERN = /\b(?:wrk|ws|org|acct|ses|usr|user|proj|key|sk)_[A-Za-z0-9]{6,}\b/g;
-// An auth refusal can echo the key it refused. A hyphenated key needs sixteen characters and a
-// digit or a capital, so an all-lowercase skill name such as sk-create-manual-testing-playbook
-// stays readable.
-const PROVIDER_KEY_PATTERN = /\b(?:sk|rk|pk)-(?=[A-Za-z0-9_-]*[0-9A-Z])[A-Za-z0-9_-]{16,}|\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{6,}/g;
+//
+// Every shape below is a row of the one shared redaction table, compiled here again because a
+// settled lineage log is read with this copy's placeholders rather than the table's own. A row
+// keeps its source and flags rather than a RegExp, so each reader compiles its own and no
+// `lastIndex` carries from one caller to the next.
+function sharedPattern(secretClass, flags) {
+  const rule = SECRET_PATTERNS.find((row) => row.class === secretClass);
+  return new RegExp(rule.source, flags ?? rule.flags);
+}
+
+const PROVIDER_ID_FIELD_PATTERN = sharedPattern('id-field');
+const PROVIDER_ID_PATTERN = sharedPattern('provider-id');
+// An auth refusal can echo the key it refused. The row's digit-or-capital lookahead keeps an
+// all-lowercase skill name such as sk-create-manual-testing-playbook readable.
+const PROVIDER_KEY_PATTERN = sharedPattern('provider-key');
 // HTTP auth schemes are case-insensitive, so a provider may echo `bearer` or `BEARER` too.
-const PROVIDER_BEARER_PATTERN = /\b(Bearer\s+)[A-Za-z0-9._~+\/=-]{8,}/gi;
-const PROVIDER_URL_PATTERN = /\bhttps?:\/\/[^\s"'\\<>)]+/gi;
-const PROVIDER_EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/y;
+// The scheme and its spacing stay readable, and the token after them is what gets replaced.
+const PROVIDER_BEARER_PATTERN = sharedPattern('bearer');
+// A provider writes a scheme in either case, so this row is compiled case-insensitively.
+const PROVIDER_URL_PATTERN = sharedPattern('url', 'gi');
+// The address scan steps from the start of each local-part run, so this copy is sticky.
+const PROVIDER_EMAIL_PATTERN = sharedPattern('email', 'y');
 const EMAIL_LOCAL_RUN_PATTERN = /[A-Za-z0-9._%+-]+/g;
+// A refusal body can also carry a GitHub token, an AWS key id or a whole PEM block. Each is
+// masked under its own class name, so a reader can tell which credential was found. The PEM
+// block runs first, because a body of base64 would otherwise be taken apart by the rows below.
+const PROVIDER_GITHUB_TOKEN_PATTERN = sharedPattern('github-token');
+const PROVIDER_AWS_KEY_ID_PATTERN = sharedPattern('aws-key-id');
+const PROVIDER_PEM_KEY_PATTERN = sharedPattern('pem-key');
 
 // A global replace tries the address pattern at every position of a run of local-part
 // characters, which is quadratic on a long run with no '@'. Every position of a run ends
@@ -1985,15 +2018,19 @@ function maskEmailAddresses(text) {
   return masked + text.slice(copied);
 }
 
-/** Masks provider id fields, URLs, email addresses, API keys, bearer tokens and id tokens in a string, and returns a non-string unchanged. */
+/** Masks provider id fields, URLs, email addresses, API keys, bearer tokens, GitHub tokens, AWS key ids and PEM blocks in a string, and returns a non-string unchanged. */
 function redactProviderText(text) {
   if (typeof text !== 'string') return text;
   const unmailed = text
-    .replace(PROVIDER_ID_FIELD_PATTERN, '$1"<redacted>"')
+    .replace(PROVIDER_PEM_KEY_PATTERN, '[redacted:pem-key]')
+    .replace(PROVIDER_GITHUB_TOKEN_PATTERN, '[redacted:github-token]')
+    .replace(PROVIDER_AWS_KEY_ID_PATTERN, '[redacted:aws-key-id]')
+    // The id-field row stops before the closing quote, so only the value between the quotes goes.
+    .replace(PROVIDER_ID_FIELD_PATTERN, '$1<redacted>')
     .replace(PROVIDER_URL_PATTERN, '<url>')
-    .replace(PROVIDER_BEARER_PATTERN, '$1<token>')
+    .replace(PROVIDER_BEARER_PATTERN, (match) => match.replace(/\S+$/, '<token>'))
     .replace(PROVIDER_KEY_PATTERN, '<key>');
-  return maskEmailAddresses(unmailed).replace(PROVIDER_ID_TOKEN_PATTERN, '<id>');
+  return maskEmailAddresses(unmailed).replace(PROVIDER_ID_PATTERN, '<id>');
 }
 
 function hasNonEmptyFile(filePath) {
@@ -4096,6 +4133,35 @@ function requestedSandboxReport(input) {
     : { sandboxWidenedFrom: input.requestedSandbox };
 }
 
+/**
+ * Whether a lineage's command runs with more reach than its request asked for.
+ *
+ * The built config is the direct evidence: a builder that runs a wider command than it was
+ * asked for records the abandoned mode under `sandboxWidenedFrom`. Two kind rules cover the
+ * requests no builder can report, because devin and pi run a write request through their
+ * full-access command and Vibe passes no sandbox flag at all, so every request but read-only
+ * runs with its full toolset. A full-access request is the widest mode there is, so a builder
+ * can only run it as asked or narrower, never wider, and it is never refused.
+ *
+ * @param {string} kind - The lineage's executor kind.
+ * @param {string} requestedMode - The sandbox mode the request asked for.
+ * @param {Object} [effectiveConfig] - The built command's effective config, when one exists.
+ * @returns {{reason:string,requestedMode:string,from:string}|null} The refusal, or null when allowed.
+ */
+function sandboxWideningRefusal(kind, requestedMode, effectiveConfig) {
+  if (effectiveConfig && effectiveConfig.sandboxWidenedFrom) {
+    return { reason: 'widened', requestedMode, from: 'effective-config' };
+  }
+  if (requestedMode === 'danger-full-access') return null;
+  if ((kind === 'cli-devin' || kind === 'cli-pi') && requestedMode === 'workspace-write') {
+    return { reason: 'widened', requestedMode, from: 'executor-kind' };
+  }
+  if (kind === 'cli-mistral-vibe' && requestedMode !== 'read-only') {
+    return { reason: 'widened', requestedMode, from: 'executor-kind' };
+  }
+  return null;
+}
+
 function finalizeLineageCommand(input) {
   const effectiveConfig = {
     kind: input.kind,
@@ -4184,6 +4250,10 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
     '--output-format',
     'stream-json',
     '--verbose',
+    // A lineage that stops to ask waits on an answer nobody is there to give, so the
+    // question tool is denied by name as well as forbidden by the prompt's prose rule.
+    '--disallowedTools',
+    'AskUserQuestion',
   ];
   if (lineage.reasoningEffort) {
     args.push('--effort', lineage.reasoningEffort);
@@ -4241,9 +4311,11 @@ const OPENCODE_READ_ACTIONS = Object.freeze(['read', 'grep', 'glob', 'list']);
 // The permission rules each confined mode lays over the inherited config. Under --auto OpenCode
 // approves every action no rule denies, and that includes MCP tools a project registers, so
 // read-only is an allowlist: a catch-all deny first, then only the read actions. OpenCode
-// applies the last rule that matches, so the order of these keys is the policy.
+// applies the last rule that matches, so the order of these keys is the policy. Both modes deny
+// the question action, because a headless lineage that stops to ask waits on an answer nobody is
+// there to give; read-only's catch-all already covers it.
 const OPENCODE_SANDBOX_PERMISSIONS = Object.freeze({
-  'workspace-write': Object.freeze({ external_directory: 'deny' }),
+  'workspace-write': Object.freeze({ external_directory: 'deny', question: 'deny' }),
   'read-only': Object.freeze({
     '*': 'deny',
     ...Object.fromEntries(OPENCODE_READ_ACTIONS.map((action) => [action, 'allow'])),
@@ -4409,7 +4481,8 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
   // Every headless mode runs with --auto, which approves any permission not explicitly
   // denied, MCP tools included. workspace-write adds an explicit external_directory deny,
   // which stops the file tools (edit, write, read) at the working directory; Bash is not
-  // path-confined there. read-only denies every action, then allows only the read actions,
+  // path-confined there. It also denies the question action, since an answer nobody gives would
+  // stall the lineage. read-only denies every action, then allows only the read actions,
   // at the top level and on the agent it names, and is refused unless OpenCode resolves that
   // agent with every other action denied. Both are compensating controls, a tool gate inside
   // OpenCode, never a sandbox.
@@ -5471,6 +5544,7 @@ async function main() {
   const convergenceMode = normalizeConvergenceMode(args.convergenceMode);
   const depthMode = normalizeDepthMode(args.depthMode);
   const containmentModeOverride = normalizeContainmentMode(args.containmentMode);
+  const sandboxWideningPolicy = normalizeSandboxWideningPolicy(args.sandboxWidening);
 
   const {
     parseFanoutConfig,
@@ -5479,7 +5553,13 @@ async function main() {
     resolveSandboxMode,
     resolveClaudePermissionMode,
   } = await import('../lib/deep-loop/executor-config.ts');
-  const { buildExecutorDispatchEnv, detectSameKindFromStack, CLI_DISPATCH_STACK_ENV } = await import('../lib/deep-loop/executor-audit.ts');
+  const {
+    buildExecutorDispatchEnv,
+    describeDispatchEnvGrant,
+    deriveReceiptKeyForDispatch,
+    detectSameKindFromStack,
+    CLI_DISPATCH_STACK_ENV,
+  } = await import('../lib/deep-loop/executor-audit.ts');
   const { snapshotOutOfScopeDirtyPaths, enforceWriteContainment, drainGitContentionWarnings, __internals: containmentInternals } = await import('../lib/deep-loop/write-containment.ts');
   const {
     DEFAULT_LINEAGE_TIMESTAMP_TOLERANCE_MS,
@@ -5697,8 +5777,58 @@ async function main() {
       reviewTarget: reviewTargetBinding.target,
       reviewTargetType: reviewTargetBinding.type,
     });
-    return { ...built, sessionId, prompt, promptLineageDir, effectivePermission };
+    // A lineage the operator let widen records that permission where the run already records how
+    // its command came out, so whoever reads the dispatch metadata sees who allowed the wider
+    // sandbox rather than inferring it from the flags of the run.
+    const effectiveConfig = lineage.allowSandboxWidening === true
+      ? { ...built.effectiveConfig, sandboxWideningAllowed: true }
+      : built.effectiveConfig;
+    return { ...built, sessionId, prompt, promptLineageDir, effectivePermission, effectiveConfig };
   };
+
+  // Both dispatch guards run here, before the preview branch and before any lineage directory,
+  // ledger row, lock or spawn, so a refused run leaves the artifact tree as it found it and a
+  // preview reports the refusal a real run reports instead of a command it would never spawn.
+  for (const lineage of allLineages) {
+    // A listed key the kind filter could never hand the child makes the grant a narrower promise
+    // than the caller asked for, so it is refused under either widening policy.
+    for (const key of lineage.envGrant ?? []) {
+      // The per-kind filter is the one answer to what a child can receive, so the key is read
+      // through it. The probe value is empty and never read: the filter keeps a key by its name.
+      const carried = Object.prototype.hasOwnProperty.call(
+        buildExecutorDispatchEnv(lineage, { [key]: '' }),
+        key,
+      );
+      if (carried) continue;
+      throw inputError(
+        `fan-out refused: lineage ${lineage.label} (${lineage.kind}) grants ${key}, `
+          + `which is outside the ${lineage.kind} environment filter`,
+      );
+    }
+    if (sandboxWideningPolicy !== 'refuse' || lineage.allowSandboxWidening === true) continue;
+    const requestedMode = resolveSandboxMode(lineage.sandboxMode);
+    // The kinds that run a wider command than they were asked for refuse here without a build, so
+    // a refusal never depends on an executor installed on this machine. Any other kind answers
+    // through its built config, which writes nothing and is what the preview builds anyway. Vibe
+    // is never built, because its builder writes its home and prompt file into the lineage
+    // directory this preflight must not create.
+    let refusal = sandboxWideningRefusal(lineage.kind, requestedMode);
+    if (refusal === null && lineage.kind !== 'cli-mistral-vibe') {
+      const effectiveConfig = buildLineageDispatch(
+        lineage,
+        path.join(lineagesDir, lineage.label),
+        [],
+      ).effectiveConfig;
+      refusal = sandboxWideningRefusal(lineage.kind, requestedMode, effectiveConfig);
+    }
+    if (refusal === null) continue;
+    throw inputError(
+      `fan-out refused (sandbox-widening ${sandboxWideningPolicy}): lineage ${lineage.label} `
+        + `(${lineage.kind}) requests ${requestedMode} and its command runs wider than that `
+        + `(${refusal.from}). Allow it with allowSandboxWidening: true on the lineage, or run `
+        + 'with --sandbox-widening allow',
+    );
+  }
 
   // A preview builds every lineage's command exactly as a run would, prints it with the
   // prompt replaced by its digest, and exits before any directory, ledger, lock,
@@ -6214,7 +6344,24 @@ async function main() {
       // buildExecutorDispatchEnv filters the parent env to the per-kind allowlist,
       // so the SPECKIT_* lineage/state-dir keys are applied AFTER the filter to
       // preserve the per-replica lockfile isolation they provide.
-      const dispatchEnv = { ...buildExecutorDispatchEnv(lineage, process.env), ...extraEnv };
+      const kindFilteredEnv = buildExecutorDispatchEnv(lineage, process.env);
+      // A lineage that names a grant keeps only those credential keys, so a seat whose work needs
+      // one token never holds every token its kind admits. The grant removes names from the set the
+      // kind filter already chose and leaves the rest, because PATH and the lineage markers are what
+      // let the child run; the names come from the description the single dispatch writes into its
+      // receipt, so one pattern decides what counts as a credential in both runners.
+      const envGrantKey = deriveReceiptKeyForDispatch(lineage.label);
+      const admittedCredentials = new Set(
+        describeDispatchEnvGrant(lineage.kind, kindFilteredEnv, envGrantKey).keys,
+      );
+      const grantedEnv = lineage.envGrant === null
+        ? kindFilteredEnv
+        : Object.fromEntries(Object.entries(kindFilteredEnv)
+          .filter(([key]) => !admittedCredentials.has(key) || lineage.envGrant.includes(key)));
+      const dispatchEnv = { ...grantedEnv, ...extraEnv };
+      // The row names what the child was handed, read from the env the spawn uses. A fan-out
+      // lineage keeps no executor-audit receipt, so the grant id is never written.
+      const envGrantKeys = describeDispatchEnvGrant(lineage.kind, dispatchEnv, envGrantKey).keys;
 
       const timeoutMs = computeLineageTimeoutMs(lineage, lineageTimeoutHoursOverride);
       let lastLineageEventAtMs = Date.now();
@@ -6416,6 +6563,7 @@ async function main() {
               pid,
               at: new Date().toISOString(),
               status: 'running',
+              env_grant: envGrantKeys,
               ...(processStart ? { process_start: processStart } : {}),
               ...(runnerProcessStart ? { runner_pid: process.pid, runner_start: runnerProcessStart } : {}),
             });
@@ -6980,6 +7128,7 @@ module.exports = {
   DSH_VERSION,
   ExecutorUnavailableError,
   buildLineageCommand,
+  sandboxWideningRefusal,
   validateDshCompletion,
   sweepStaleDshHomes,
   buildInvocationFingerprintPayload,

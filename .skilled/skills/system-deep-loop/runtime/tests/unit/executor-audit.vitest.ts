@@ -16,6 +16,7 @@ import {
   buildExecutorAuditRecord,
   buildExecutorDispatchEnv,
   classifyExecutorUnavailable,
+  describeDispatchEnvGrant,
   detectFromAncestry,
   detectFromFanoutLineage,
   detectFromLockfile,
@@ -1493,5 +1494,194 @@ describe('dispatch receipt write failure detail', () => {
       ['intent', 'null'],
       ['completion', 'null'],
     ]);
+  });
+});
+
+describe('executor-audit: dispatch env grant', () => {
+  it('names only the credential keys the child received, sorted, with no value beside them', () => {
+    const env = buildExecutorDispatchEnv(cliClaudeExecutor(), {
+      PATH: '/usr/bin',
+      HOME: '/tmp/home',
+      UNRELATED_PROBE_VAR: 'plain-value',
+      CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-value',
+      ANTHROPIC_API_KEY: 'anthropic-key-value',
+    });
+
+    const grant = describeDispatchEnvGrant('cli-claude-code', env, 'receipt-key');
+
+    expect(grant.keys).toEqual(['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN']);
+    expect(grant.grantId).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(grant)).not.toContain('anthropic-key-value');
+    expect(JSON.stringify(grant)).not.toContain('oauth-token-value');
+  });
+
+  it('keys the grant id by the receipt key, the kind and every granted value', () => {
+    const env = { ANTHROPIC_API_KEY: 'value-a', PATH: '/usr/bin' };
+    const grant = describeDispatchEnvGrant('cli-claude-code', env, 'first-key');
+
+    expect(describeDispatchEnvGrant('cli-claude-code', env, 'first-key').grantId).toBe(grant.grantId);
+    expect(describeDispatchEnvGrant('cli-claude-code', env, 'second-key').grantId).not.toBe(grant.grantId);
+    expect(describeDispatchEnvGrant('cli-codex', env, 'first-key').grantId).not.toBe(grant.grantId);
+    expect(describeDispatchEnvGrant('cli-claude-code', { ...env, ANTHROPIC_API_KEY: 'value-b' }, 'first-key').grantId)
+      .not.toBe(grant.grantId);
+  });
+
+  it('lists no key and still returns a grant id for an environment that holds no credential', () => {
+    const grant = describeDispatchEnvGrant('cli-opencode', { PATH: '/usr/bin', HOME: '/tmp/home' }, 'receipt-key');
+
+    expect(grant.keys).toEqual([]);
+    expect(grant.grantId).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  // The parent env is hostile: one credential the kind filter admits, one it drops and one that
+  // belongs to another tenant. Only the admitted key can be granted, so only it is reported.
+  it('names only the admitted credential key when the parent env also carries a dropped and a bot-secret key', () => {
+    const env = buildExecutorDispatchEnv(cliClaudeExecutor(), {
+      PATH: '/usr/bin',
+      CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-value',
+      OPENCODE_API_KEY: 'other-kind-key-value',
+      SKILLED_BOT_SECRET_DEPLOY_TOKEN: 'bot-secret-value',
+    });
+
+    const grant = describeDispatchEnvGrant('cli-claude-code', env, 'receipt-key');
+
+    expect(grant.keys).toEqual(['CLAUDE_CODE_OAUTH_TOKEN']);
+    expect(JSON.stringify(grant)).not.toContain('other-kind-key-value');
+    expect(JSON.stringify(grant)).not.toContain('bot-secret-value');
+  });
+
+  it('narrows the child env to the listed credential key and keeps the keys the child runs on', () => {
+    withTempStateLog('', (stateLogPath) => {
+      const seen: string[] = [];
+      runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', "process.stdout.write(JSON.stringify({"
+          + 'granted:process.env.CLAUDE_CODE_OAUTH_TOKEN??null,'
+          + 'dropped:process.env.ANTHROPIC_API_KEY??null,'
+          + 'path:process.env.PATH??null}))'],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: cliClaudeExecutor(),
+        iteration: 1,
+        guardContext: {
+          env: {
+            PATH: process.env.PATH,
+            CLAUDE_CODE_OAUTH_TOKEN: 'granted-token-value',
+            ANTHROPIC_API_KEY: 'unlisted-key-value',
+            [CLI_DISPATCH_STACK_ENV]: '',
+          },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        envGrant: ['CLAUDE_CODE_OAUTH_TOKEN'],
+        echoStdout: false,
+        onStdout: (stdout: string) => { seen.push(stdout); },
+      });
+
+      expect(JSON.parse(seen.join(''))).toEqual({
+        granted: 'granted-token-value',
+        dropped: null,
+        path: process.env.PATH,
+      });
+    });
+  });
+
+  it('keeps the whole kind filter when no grant is listed', () => {
+    withTempStateLog('', (stateLogPath) => {
+      const seen: string[] = [];
+      runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', "process.stdout.write(JSON.stringify({"
+          + 'first:process.env.CLAUDE_CODE_OAUTH_TOKEN??null,'
+          + 'second:process.env.ANTHROPIC_API_KEY??null}))'],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: cliClaudeExecutor(),
+        iteration: 1,
+        guardContext: {
+          env: {
+            PATH: process.env.PATH,
+            CLAUDE_CODE_OAUTH_TOKEN: 'first-token-value',
+            ANTHROPIC_API_KEY: 'second-key-value',
+            [CLI_DISPATCH_STACK_ENV]: '',
+          },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        echoStdout: false,
+        onStdout: (stdout: string) => { seen.push(stdout); },
+      });
+
+      expect(JSON.parse(seen.join(''))).toEqual({
+        first: 'first-token-value',
+        second: 'second-key-value',
+      });
+    });
+  });
+
+  it('refuses a listed key the kind filter would drop before any INTENT receipt exists', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'executor-audit-grant-'));
+    try {
+      const stateLogPath = join(dir, 'state.jsonl');
+      writeFileSync(stateLogPath, '', 'utf8');
+      const receiptDir = join(dir, 'dispatch-receipts');
+
+      expect(() => runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', 'process.stdout.write("must-not-run")'],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: cliClaudeExecutor(),
+        iteration: 1,
+        guardContext: {
+          env: { PATH: process.env.PATH, [CLI_DISPATCH_STACK_ENV]: '' },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        receiptDir,
+        dispatchId: 'grant-refused',
+        envGrant: ['OPENCODE_API_KEY'],
+      })).toThrow('envGrant key OPENCODE_API_KEY is outside the cli-claude-code kind filter');
+
+      expect(existsSync(join(receiptDir, 'dispatch-grant-refused.intent.json'))).toBe(false);
+      expect(existsSync(join(receiptDir, 'dispatch-grant-refused.completion.json'))).toBe(false);
+      expect(readFileSync(stateLogPath, 'utf8')).toBe('');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // The runner re-injects the keys the filter drops on purpose, so a grant that names one of
+  // them is a key the child does receive and is not refused.
+  it('accepts a listed key the dispatch sets itself even though the kind filter drops it', () => {
+    withTempStateLog('', (stateLogPath) => {
+      const seen: string[] = [];
+      runAuditedExecutorCommand({
+        command: 'node',
+        args: ['-e', "process.stdout.write(process.env.AI_SESSION_CHILD??'missing')"],
+        cwd: tmpdir(),
+        timeoutSeconds: 5,
+        stateLogPath,
+        executor: {
+          ...cliClaudeExecutor(),
+          kind: 'cli-deepseek-harness',
+        },
+        iteration: 1,
+        guardContext: {
+          env: { PATH: process.env.PATH, [CLI_DISPATCH_STACK_ENV]: '' },
+          ancestryCmdlines: [],
+          statePaths: [],
+        },
+        dispatchEnv: { AI_SESSION_CHILD: '1' },
+        envGrant: ['AI_SESSION_CHILD'],
+        echoStdout: false,
+        onStdout: (stdout: string) => { seen.push(stdout); },
+      });
+
+      expect(seen.join('')).toBe('1');
+    });
   });
 });

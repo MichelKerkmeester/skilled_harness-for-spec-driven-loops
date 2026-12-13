@@ -177,6 +177,46 @@ describe('executor-audit dispatch receipts', () => {
     }
   });
 
+  it('records the env grant by key name and masks a planted credential in the signed facts', () => {
+    const dispatchId = 'dispatch-i4-grant1';
+    const plantedKeyValue = 'opencode-planted-credential-value-9f2a';
+    const plantedToken = 'ghp_a1b2c3d4e5f6a7b8c9d0e1f2';
+
+    runAuditedExecutorCommand({
+      command: NODE,
+      args: ['-e', 'process.exit(0)', plantedToken],
+      cwd: dir,
+      timeoutSeconds: 10,
+      stateLogPath,
+      executor: makeExecutor(),
+      iteration: 4,
+      guardContext: {
+        env: { ...cleanGuardEnv(), OPENCODE_API_KEY: plantedKeyValue },
+        ancestryCmdlines: [],
+        statePaths: [],
+      },
+      receiptDir,
+      dispatchId,
+    });
+
+    const intentBytes = readFileSync(join(receiptDir, `dispatch-${dispatchId}.intent.json`), 'utf8');
+    const intent = JSON.parse(intentBytes);
+    const completion = JSON.parse(readFileSync(join(receiptDir, `dispatch-${dispatchId}.completion.json`), 'utf8'));
+
+    expect(intent.facts.envGrant.keys).toEqual(['OPENCODE_API_KEY']);
+    expect(intent.facts.envGrant.grantId).toMatch(/^[0-9a-f]{64}$/);
+    expect(completion.facts.envGrant).toEqual(intent.facts.envGrant);
+
+    // No value and no per-key digest reaches disk, and the mask covers a token quoted into argv.
+    expect(intentBytes).not.toContain(plantedKeyValue);
+    expect(intentBytes).not.toContain(plantedToken);
+    expect(intent.facts.args[2]).toBe('[redacted:github-token]');
+
+    const key = deriveReceiptKey(__getRunMasterSecretForTesting(), dispatchId);
+    expect(verifyReceipt(intent, intent.mac, key)).toBe(true);
+    expect(verifyReceipt(completion, completion.mac, key)).toBe(true);
+  });
+
   it('does not write receipts when receiptDir is omitted (opt-in, backward compatible)', () => {
     runAuditedExecutorCommand({
       command: NODE,

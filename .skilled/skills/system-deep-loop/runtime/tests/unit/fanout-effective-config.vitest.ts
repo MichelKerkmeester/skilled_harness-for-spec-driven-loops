@@ -4,7 +4,7 @@
 // What a preview prints as a lineage's permission flag, sandbox enforcement
 // and effort must match the command its builder emits, kind by kind.
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -15,7 +15,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const runtimeRoot = resolve(here, '..', '..');
 const requireCjs = createRequire(import.meta.url);
-const { buildLineageCommand, finishedLineageMismatch } = requireCjs(resolve(runtimeRoot, 'scripts', 'fanout-run.cjs')) as {
+const { buildLineageCommand, finishedLineageMismatch, sandboxWideningRefusal } = requireCjs(
+  resolve(runtimeRoot, 'scripts', 'fanout-run.cjs'),
+) as {
   buildLineageCommand: (
     lineage: Record<string, unknown>,
     prompt: string,
@@ -24,6 +26,11 @@ const { buildLineageCommand, finishedLineageMismatch } = requireCjs(resolve(runt
     options?: Record<string, unknown>,
   ) => { args: string[]; effectiveConfig: Record<string, unknown>; invocationFingerprint: string };
   finishedLineageMismatch: (input: Record<string, unknown>) => string | null;
+  sandboxWideningRefusal: (
+    kind: string,
+    requestedMode: string,
+    effectiveConfig?: Record<string, unknown> | null,
+  ) => { reason: string; requestedMode: string; from: string } | null;
 };
 
 const tempDirs: string[] = [];
@@ -39,8 +46,8 @@ function makeTempDir(prefix: string): string {
 
 function stubEnv(): NodeJS.ProcessEnv {
   const binDir = makeTempDir('fanout-effective-config-bin-');
-  const versions: Record<string, string> = { opencode: '2.3.2', dsh: '0.2.2-rc.3' };
-  for (const name of ['codex', 'claude', 'opencode', 'cursor-agent', 'devin', 'pi', 'dsh']) {
+  const versions: Record<string, string> = { opencode: '2.3.2', dsh: '0.2.2-rc.3', vibe: 'vibe 3.2.1' };
+  for (const name of ['codex', 'claude', 'opencode', 'cursor-agent', 'devin', 'pi', 'dsh', 'vibe']) {
     const probe = versions[name]
       ? `if [ "$1" = "--version" ]; then echo ${versions[name]}; exit 0; fi\n`
       : '';
@@ -61,6 +68,18 @@ function dshRepo(): string {
   ]) {
     writeFileSync(join(patchDir, name), 'patch: true\n');
   }
+  return repoRoot;
+}
+
+function vibeRepo(): string {
+  const repoRoot = makeTempDir('fanout-effective-config-vibe-repo-');
+  const vibeDir = join(repoRoot, '.vibe');
+  mkdirSync(vibeDir, { recursive: true });
+  writeFileSync(join(vibeDir, 'config.toml'), '[[providers]]\nname = "mistral"\n');
+  writeFileSync(
+    join(vibeDir, 'hooks.toml'),
+    '[[hooks]]\nname = "g"\ntype = "pre_tool"\ncommand = "node \\"$(git rev-parse --show-toplevel)/g.mjs\\""\n',
+  );
   return repoRoot;
 }
 
@@ -215,5 +234,101 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
     );
     const flagIndex = built.args.indexOf('--permission-mode');
     expect(built.effectiveConfig.permissionMode).toBe(built.args[flagIndex + 1]);
+  });
+
+  // A strict run has to decide the requests no built config can describe: devin and pi run a
+  // write request through their full-access command, and Vibe passes no sandbox flag at all, so
+  // every request but read-only runs with its full toolset. A full-access request is the widest
+  // mode there is, so a builder runs it as asked or narrower and it is never refused.
+  it('refuses a widened write request by kind and never a full-access request that runs as asked', () => {
+    for (const kind of ['cli-devin', 'cli-pi', 'cli-mistral-vibe']) {
+      expect(sandboxWideningRefusal(kind, 'workspace-write', undefined), kind)
+        .toEqual({ reason: 'widened', requestedMode: 'workspace-write', from: 'executor-kind' });
+    }
+    for (const kind of [
+      'cli-codex', 'cli-claude-code', 'cli-cursor', 'cli-devin',
+      'cli-pi', 'cli-deepseek-harness', 'cli-mistral-vibe',
+    ]) {
+      expect(sandboxWideningRefusal(kind, 'read-only', undefined), kind).toBeNull();
+      expect(sandboxWideningRefusal(kind, 'danger-full-access', undefined), kind).toBeNull();
+    }
+    for (const kind of ['cli-codex', 'cli-cursor', 'cli-deepseek-harness']) {
+      expect(sandboxWideningRefusal(kind, 'workspace-write', undefined), kind).toBeNull();
+    }
+  });
+
+  // The built config is the evidence a refusal reads first, and it must also allow the request
+  // that was narrowed: a deepseek harness full-access request runs as workspace-write, the one
+  // report that must never stop a lineage.
+  it('reads a widening from the built config and leaves a narrowed request alone', () => {
+    const opts = { env: stubEnv(), executableVersion: 'stub 1.0.0' };
+    const devin = buildLineageCommand({ kind: 'cli-devin' }, 'prompt text', 'workspace-write', 'acceptEdits', opts);
+    expect(sandboxWideningRefusal('cli-devin', 'workspace-write', devin.effectiveConfig))
+      .toEqual({ reason: 'widened', requestedMode: 'workspace-write', from: 'effective-config' });
+
+    const narrowed = buildLineageCommand(
+      { kind: 'cli-deepseek-harness' }, 'prompt text', 'danger-full-access', 'bypassPermissions',
+      { ...opts, repoRoot: dshRepo(), lineageDir: makeTempDir('fanout-effective-config-lineage-') },
+    );
+    expect(narrowed.effectiveConfig).toMatchObject({
+      sandboxMode: 'workspace-write',
+      sandboxNarrowedFrom: 'danger-full-access',
+    });
+    expect(sandboxWideningRefusal('cli-deepseek-harness', 'danger-full-access', narrowed.effectiveConfig)).toBeNull();
+    expect(sandboxWideningRefusal('cli-deepseek-harness', 'workspace-write', narrowed.effectiveConfig)).toBeNull();
+
+    const codex = buildLineageCommand({ kind: 'cli-codex' }, 'prompt text', 'workspace-write', 'acceptEdits', opts);
+    expect(codex.effectiveConfig).not.toHaveProperty('sandboxWidenedFrom');
+    expect(sandboxWideningRefusal('cli-codex', 'workspace-write', codex.effectiveConfig)).toBeNull();
+  });
+
+  // A widening the builder reports must always be refused, and a request it runs as asked must
+  // not be, so the kind rule and the built config are checked against each other for every kind
+  // and mode. Vibe is the one named exception: its command passes no sandbox flag, so no config
+  // of its own can carry the widening its kind rule refuses.
+  it('agrees with the widened key every builder writes for the same kind and mode', () => {
+    const env = stubEnv();
+    const base = { env, executableVersion: 'stub 1.0.0', directoryRoot: process.cwd() };
+    const models: Record<string, string> = {
+      'cli-opencode': 'llmgateway/deepseek-v4.1-flash-1017',
+      'cli-mistral-vibe': 'deepseek-flash',
+    };
+    // The read-only OpenCode branch resolves a live agent roster, which a stub cannot answer.
+    const unbuildable = new Set(['cli-opencode read-only']);
+    const kinds = [
+      'cli-codex', 'cli-claude-code', 'cli-opencode', 'cli-cursor',
+      'cli-devin', 'cli-pi', 'cli-deepseek-harness', 'cli-mistral-vibe',
+    ];
+    const modes: Array<[string, string]> = [
+      ['read-only', 'plan'],
+      ['workspace-write', 'acceptEdits'],
+      ['danger-full-access', 'bypassPermissions'],
+    ];
+    const checked: string[] = [];
+    for (const kind of kinds) {
+      for (const [mode, permission] of modes) {
+        if (unbuildable.has(`${kind} ${mode}`)) continue;
+        const options: Record<string, unknown> = { ...base };
+        if (kind === 'cli-deepseek-harness') {
+          options.repoRoot = dshRepo();
+          options.lineageDir = makeTempDir('fanout-effective-config-dsh-lineage-');
+        }
+        if (kind === 'cli-mistral-vibe') {
+          options.repoRoot = vibeRepo();
+          options.lineageDir = realpathSync(makeTempDir('fanout-effective-config-vibe-lineage-'));
+        }
+        if (kind === 'cli-cursor' && mode === 'read-only') {
+          options.readRoot = process.cwd();
+          options.env = { ...env, DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE: makeTempDir('fanout-effective-config-cursor-') };
+        }
+        const built = buildLineageCommand({ kind, model: models[kind] }, 'prompt text', mode, permission, options);
+        const reported = Boolean(built.effectiveConfig.sandboxWidenedFrom);
+        const kindRule = kind === 'cli-mistral-vibe' && mode === 'workspace-write';
+        const refused = sandboxWideningRefusal(kind, mode, built.effectiveConfig) !== null;
+        expect({ kind, mode, refused }).toEqual({ kind, mode, refused: reported || kindRule });
+        checked.push(`${kind} ${mode}`);
+      }
+    }
+    expect(checked).toHaveLength(kinds.length * modes.length - unbuildable.size);
   });
 });

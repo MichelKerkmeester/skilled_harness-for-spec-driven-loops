@@ -21,7 +21,7 @@ const {
   deriveEvidenceSeal,
   run,
 } = require('../../scripts/record-iteration-evidence.cjs');
-const { verify } = require('../../scripts/verify-iteration.cjs');
+const { verify, checkEvidenceSidecar } = require('../../scripts/verify-iteration.cjs');
 const { reduceResearchState } = require('../../../deep-research/scripts/reduce-state.cjs');
 
 function sha256(text: string): string {
@@ -563,6 +563,27 @@ describe('narrative mask', () => {
     const after = fs.readFileSync(narrativePath);
     expect(after.equals(before)).toBe(true);
     expect(after.toString('utf8')).toContain(PLANTED_TOKEN);
+  });
+
+  // No redactor is passed, so this case reads the module the capture step resolves
+  // itself: it fails when that module is missing, instead of passing on a stub.
+  it('narrative mask runs with no stub and the seal over the masked bytes still verifies', () => {
+    const leafText = `# Iteration 1\n\nThe pass printed ${PLANTED_TOKEN} while reading the API docs.\n`;
+    const maskedText = '# Iteration 1\n\nThe pass printed [redacted:github-token] while reading the API docs.\n';
+
+    run({ loopType: 'research', artifactDir: dir, iteration: 1 });
+
+    const onDisk = fs.readFileSync(narrativePath, 'utf8');
+    expect(onDisk).not.toContain(PLANTED_TOKEN);
+    expect(onDisk).toBe(maskedText);
+    const sidecar = JSON.parse(fs.readFileSync(path.join(dir, 'evidence', 'iter-001.json'), 'utf8'));
+    expect(sidecar.seal).not.toBeNull();
+    // A seal derived before the mask would pin the leaf's bytes, so the digest naming the
+    // masked bytes on disk is what shows the mask ran first.
+    expect(sidecar.seal.files.narrative).toBe(sha256File(narrativePath));
+    expect(sidecar.seal.files.narrative).not.toBe(sha256(leafText));
+    // A later iteration's verify is where a reader re-derives the seal from disk.
+    expect(checkEvidenceSidecar('research', dir, 2)).toEqual([]);
   });
 });
 

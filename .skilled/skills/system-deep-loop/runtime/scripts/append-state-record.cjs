@@ -22,6 +22,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { redactJsonStrings } = require('../lib/deep-loop/secret-redaction.cjs');
+
 /**
  * Replace the record's timestamp with the moment it was actually appended,
  * keeping whatever the producer claimed as `reportedTimestamp`.
@@ -171,8 +173,11 @@ function main() {
       process.exit(1);
     }
     // Re-serialise to a guaranteed single line (collapses any incidental newlines
-    // from a heredoc without touching string contents).
-    const line = JSON.stringify(stampObservedTime(parsed));
+    // from a heredoc without touching string contents). Every string field passes
+    // the credential mask on the way to disk: a record quotes what the producer
+    // read, and this append is the one path all state rows travel. URLs survive,
+    // because a research row's links are the evidence its claims rest on.
+    const line = JSON.stringify(redactJsonStrings(stampObservedTime(parsed)));
     fs.appendFileSync(target, `${line}\n`);
     process.stdout.write(`appended ${line.length} bytes to ${target}\n`);
   });

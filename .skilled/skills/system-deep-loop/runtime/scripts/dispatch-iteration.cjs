@@ -43,7 +43,8 @@ function usageLine(kinds) {
     + ' --packet-dir <dir> --artifact-dir <dir> --iteration <n> --generation <n> --session-id <id>'
     + ' --model <m|null> --reasoning-effort <e|null> --service-tier <t|null> --sandbox-mode <s|null>'
     + ' --timeout-seconds <n> [--claude-config-dir <dir>] [--spec-folder <dir>]'
-    + ' [--focus-file <path>] [--max-dispatch-attempts <n>] [--max-retries-per-focus <n>]';
+    + ' [--focus-file <path>] [--max-dispatch-attempts <n>] [--max-retries-per-focus <n>]'
+    + ' [--env-grant <KEY,KEY>] [--sandbox-widening <allow|refuse>]';
 }
 
 /**
@@ -102,10 +103,12 @@ const {
   enforceWriteContainment,
   snapshotOutOfScopeDirtyPaths,
 } = require('../lib/deep-loop/write-containment.ts');
+const { redactSecrets } = require('../lib/deep-loop/secret-redaction.cjs');
 const {
   ExecutorUnavailableError,
   buildLineageCommand,
   rotateLineageLog,
+  sandboxWideningRefusal,
   sweepStaleDshHomes,
   validateClaudeConfigDir,
   validateDshCompletion,
@@ -136,12 +139,14 @@ const FLAG_NAMES = [
   'reasoning-effort',
   'service-tier',
   'sandbox-mode',
+  'sandbox-widening',
   'timeout-seconds',
   'claude-config-dir',
   'spec-folder',
   'focus-file',
   'max-dispatch-attempts',
   'max-retries-per-focus',
+  'env-grant',
 ];
 
 const REQUIRED_FLAGS = [
@@ -183,6 +188,10 @@ const DEFAULT_MAX_DISPATCH_ATTEMPTS = 2;
 const DEFAULT_MAX_RETRIES_PER_FOCUS = 2;
 
 const RECEIPT_INTENT_SUFFIX = '.intent.json';
+
+// Every mask the redaction module writes starts with this marker, so counting markers is how
+// the narrative pass reports how many matches it replaced.
+const REDACTION_MARK = '[redacted:';
 
 const FLAG_KEY_BY_NAME = new Map(
   FLAG_NAMES.map((name) => [name, name.replace(/-([a-z])/g, (_, char) => char.toUpperCase())]),
@@ -274,6 +283,30 @@ function positiveIntegerFlag(value, flag, fallback) {
   return count;
 }
 
+// A grant names the whole credential set a dispatch keeps, so an empty value has two readings
+// that disagree: keep every credential, or drop them all. It is refused rather than read either
+// way.
+/** Reads the comma-separated `--env-grant` key list, leaving the dispatch unnarrowed when the flag is absent. */
+function envGrantFlag(value, flag) {
+  if (value === undefined) return undefined;
+  const keys = value.split(',').map((key) => key.trim()).filter(Boolean);
+  if (keys.length === 0) {
+    throw new UsageError(`flag '--${flag}' must name at least one credential key, got '${value}'`);
+  }
+  return keys;
+}
+
+// A widening policy is a choice between two named behaviors, so a value that names neither,
+// including the empty one, is refused rather than read as the permissive default.
+/** Reads `--sandbox-widening`, keeping today's permissive behavior when the flag is absent. */
+function sandboxWideningFlag(value, flag) {
+  if (value === undefined) return 'allow';
+  if (value !== 'allow' && value !== 'refuse') {
+    throw new UsageError(`flag '--${flag}' must be allow or refuse, got '${value}'`);
+  }
+  return value;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. SHARED HELPERS
 // ───────────────────────────────────────────────────────────────────
@@ -362,6 +395,8 @@ function buildContext(values) {
       'max-retries-per-focus',
       DEFAULT_MAX_RETRIES_PER_FOCUS,
     ),
+    envGrant: envGrantFlag(values.envGrant, 'env-grant'),
+    sandboxWidening: sandboxWideningFlag(values.sandboxWidening, 'sandbox-widening'),
     // Both ceilings are the research loop's, so only a research dispatch names the focus it
     // works on. A review dispatch through this script keeps its own redispatch rule and
     // ignores the flag, so its receipts never carry a focus digest.
@@ -488,6 +523,32 @@ function iterationFilePath(artifactDir, iteration, suffix) {
   return path.join(artifactDir, 'iterations', `iteration-${String(iteration).padStart(3, '0')}${suffix}`);
 }
 
+// The mask is the only trace of what it replaced, so counting the placeholders is how the
+// runner says how much of the narrative it changed.
+function countRedactionMarks(text) {
+  return text.split(REDACTION_MARK).length - 1;
+}
+
+// The leaf writes its own narrative, so a credential it echoed survives the dispatch unless
+// the file is rewritten once the child settles. Only the credential tier runs: a narrative
+// that lost the URLs it cites would lose the evidence its claims rest on. Masking is
+// idempotent, so an already masked narrative comes back unchanged and a rerun rewrites
+// nothing. The count is reported because the stored bytes no longer match what the leaf
+// wrote.
+function maskIterationNarrative(artifactDir, iteration) {
+  const narrativePath = iterationFilePath(artifactDir, iteration, '.md');
+  let text;
+  try {
+    text = fs.readFileSync(narrativePath, 'utf8');
+  } catch {
+    return 0;
+  }
+  const masked = redactSecrets(text);
+  if (typeof masked !== 'string' || masked === text) return 0;
+  fs.writeFileSync(narrativePath, masked, 'utf8');
+  return countRedactionMarks(masked) - countRedactionMarks(text);
+}
+
 // The child's stdout lands beside the iteration, named like a fan-out lineage log. An
 // earlier attempt's log is kept under the next free number, since it may be the only
 // record of why that attempt failed. The artifact directory is committed and a provider
@@ -501,6 +562,10 @@ function runWithStdoutLog(dispatch, artifactDir, iteration) {
     return runAuditedExecutorCommand({ ...dispatch, stdoutLogPath });
   } finally {
     if (fs.existsSync(stdoutLogPath)) writeRedactedLineageLog(stdoutLogPath, stdoutLogPath);
+    const narrativeRedactions = maskIterationNarrative(artifactDir, iteration);
+    if (narrativeRedactions > 0) {
+      process.stdout.write(JSON.stringify({ narrativeRedactions }) + '\n');
+    }
   }
 }
 
@@ -531,6 +596,21 @@ function dispatchWithContainment({
 // 5. EXECUTOR HANDLERS
 // ───────────────────────────────────────────────────────────────────
 
+// The built command is the only record of the mode it actually passes, so this guard runs
+// once a handler has its command and never inside the audit path: a refusal leaves no
+// receipt, no lineage directory and no state row, exactly as if the iteration never ran.
+// The message names the kind and the mode it asked for, because that is the pair the
+// operator changes to run it.
+function refuseWidenedSandbox(context, requestedMode, effectiveConfig) {
+  if (context.sandboxWidening !== 'refuse') return;
+  const refusal = sandboxWideningRefusal(context.executorKind, requestedMode, effectiveConfig);
+  if (refusal === null) return;
+  throw new UsageError(
+    `--sandbox-widening refuse refused a ${context.executorKind} dispatch at `
+      + `${refusal.requestedMode}: its built command runs wider than the mode it was asked for`,
+  );
+}
+
 // The dispatch for one Claude iteration. Both loops validate the config dir before the
 // prompt is read, so an unusable config directory fails before any prompt or persona file
 // is touched.
@@ -555,6 +635,7 @@ function buildClaudeDispatch(context) {
     resolvedPermission,
     { env: parentEnv, cwd: context.repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
   const costPath = iterationFilePath(context.artifactDir, context.iteration, '.cost.json');
   return {
     command,
@@ -568,6 +649,7 @@ function buildClaudeDispatch(context) {
     receiptDir: context.receiptDir,
     dispatchId: context.dispatchId,
     sessionId: context.sessionId,
+    envGrant: context.envGrant,
     focusDigest: context.focusDigest ?? undefined,
     // The stream-json log is read here for its cost, not by the orchestrator.
     echoStdout: false,
@@ -617,6 +699,7 @@ function runLineageBuiltin(context) {
     resolvedPermission,
     { env: process.env, cwd: repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
 
   return dispatchWithContainment({
     dispatch: {
@@ -631,6 +714,7 @@ function runLineageBuiltin(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
       focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot,
@@ -658,6 +742,7 @@ function runResearchOpencode(context) {
     resolvedPermission,
     { env: process.env, cwd: repoRoot, directoryRoot: repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
 
   return dispatchWithContainment({
     dispatch: {
@@ -674,6 +759,7 @@ function runResearchOpencode(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
       focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot,
@@ -711,6 +797,7 @@ function runDeepseekHarness(context) {
     resolvedPermission,
     { env: process.env, cwd: repoRoot, lineageDir: artifactDir, repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
   // The step timeout equals the executor timeout, so the child gets a shorter one. An
   // outer kill while the child still runs would skip the finally block and strand the home.
   const dispatchTimeoutSeconds = Math.max(Math.ceil(timeoutSeconds / 2), timeoutSeconds - 30);
@@ -736,6 +823,7 @@ function runDeepseekHarness(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
       focusDigest: context.focusDigest ?? undefined,
       dispatchEnv: {
         DSH_HOME: dshHome,
@@ -840,6 +928,7 @@ function runMistralVibe(context) {
     throw error;
   }
   const { command, args, input, cwd, env, effectiveConfig } = built;
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
   // The step timeout equals the executor timeout, so the child gets a shorter one. An outer
   // kill while the child still runs would skip the finally block and strand the home.
   const dispatchTimeoutSeconds = Math.max(Math.ceil(timeoutSeconds / 2), timeoutSeconds - 30);
@@ -858,6 +947,7 @@ function runMistralVibe(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
       focusDigest: context.focusDigest ?? undefined,
       // The env filter replaces an inherited VIBE_HOME, so the builder's home and the
       // absolute packet path the session-start hook reads ride in after it.
@@ -1033,6 +1123,7 @@ function stageAndDispatchReviewOpencode(context, eventDir) {
     receiptDir: context.receiptDir,
     dispatchId: context.dispatchId,
     sessionId: context.sessionId,
+    envGrant: context.envGrant,
     focusDigest: context.focusDigest ?? undefined,
   };
   // The caller reports containment after the staged-event drain: the gateway rewrites
@@ -1154,6 +1245,7 @@ function runCodex(context) {
     resolvedPermission,
     { env: process.env, cwd: context.repoRoot },
   );
+  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
 
   return dispatchWithContainment({
     dispatch: {
@@ -1168,6 +1260,7 @@ function runCodex(context) {
       receiptDir: context.receiptDir,
       dispatchId: context.dispatchId,
       sessionId: context.sessionId,
+      envGrant: context.envGrant,
       focusDigest: context.focusDigest ?? undefined,
     },
     repoRoot: context.repoRoot,

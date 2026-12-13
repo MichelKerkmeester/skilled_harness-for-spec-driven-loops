@@ -436,6 +436,56 @@ describe('deep_*_auto.yaml CLI branches route through the audited wrapper', () =
     expect(readFileSync(stateLogPath, 'utf8')).toBe('');
   });
 
+  // The claude-code branch hands the child a narrowed grant: the listed token reaches the child,
+  // the credential the caller left out does not, and the receipt reports the narrowed set. The
+  // keys the child runs on, such as PATH, are not credentials and stay in place.
+  it('narrows a claude-code branch to the granted key and records the narrowed grant in its receipt', () => {
+    const envRecorder =
+      "require('node:fs').writeFileSync(process.argv[process.argv.length-1],JSON.stringify({granted:process.env.CLAUDE_CODE_OAUTH_TOKEN??null,dropped:process.env.ANTHROPIC_API_KEY??null,configDir:process.env.CLAUDE_CONFIG_DIR??null,pathSet:Boolean(process.env.PATH)}))";
+    const envDump = join(dir, 'narrowed-env.json');
+    const dispatchId = 'review-i9-claude-narrowed';
+
+    const exitCode = runAuditedExecutorCommand({
+      command: NODE,
+      args: ['-e', envRecorder, '--', envDump],
+      cwd: dir,
+      timeoutSeconds: 10,
+      stateLogPath,
+      executor: makeBaseExecutor('cli-claude-code'),
+      iteration: 9,
+      guardContext: {
+        env: {
+          ...cleanGuardEnv(),
+          CLAUDE_CODE_OAUTH_TOKEN: 'granted-token-value',
+          ANTHROPIC_API_KEY: 'unlisted-key-value',
+          CLAUDE_CONFIG_DIR: '/claude/account',
+        },
+        ancestryCmdlines: [],
+        statePaths: [],
+      },
+      receiptDir,
+      dispatchId,
+      envGrant: ['CLAUDE_CODE_OAUTH_TOKEN'],
+    });
+
+    expect(exitCode).toBe(0);
+    expect(JSON.parse(readFileSync(envDump, 'utf8'))).toEqual({
+      granted: 'granted-token-value',
+      dropped: null,
+      configDir: '/claude/account',
+      pathSet: true,
+    });
+
+    const intent = JSON.parse(readFileSync(join(receiptDir, `dispatch-${dispatchId}.intent.json`), 'utf8'));
+    const completion = JSON.parse(readFileSync(join(receiptDir, `dispatch-${dispatchId}.completion.json`), 'utf8'));
+    expect(intent.facts.envGrant.keys).toEqual(['CLAUDE_CODE_OAUTH_TOKEN']);
+    expect(completion.facts.envGrant).toEqual(intent.facts.envGrant);
+    // The record names the key and no value, so the dropped credential's value is nowhere either.
+    expect(JSON.stringify(intent)).not.toContain('granted-token-value');
+    expect(JSON.stringify(intent)).not.toContain('unlisted-key-value');
+    assertReceiptsProduced(dispatchId);
+  });
+
   it('counts a large stdout instead of echoing it when echoStdout is false, and still judges the stream', () => {
     const stdoutWrites: string[] = [];
     const stderrWrites: string[] = [];

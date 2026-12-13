@@ -6,7 +6,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import {
   closeSync,
@@ -22,6 +22,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,13 @@ import { fileURLToPath } from 'node:url';
 import type { ExecutorConfig, ExecutorKind } from './executor-config.js';
 import { appendJsonlRecord as appendJsonlRecordSafe, repairJsonlTail } from './jsonl-repair.js';
 import { deriveReceiptKey, signReceipt } from './receipt-crypto.js';
+
+// Credential shapes are held in one module, so the facts a receipt signs are masked by the
+// same table that masks a narrative, a state row and a mode event.
+const require = createRequire(import.meta.url);
+const { redactJsonStrings } = require('./secret-redaction.cjs') as {
+  redactJsonStrings: (value: unknown) => unknown;
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPE DEFINITIONS
@@ -226,6 +234,11 @@ const EXECUTOR_ENV_DENY_KEYS_BY_KIND: Partial<Record<ExecutorKind, readonly stri
   'cli-mistral-vibe': ['VIBE_HOME'],
 };
 
+// A grant reports the keys a child held a value for, so it is a property of the name rather
+// than of the kind: the kind filter has already decided which names reach the child, and a
+// name that says which credential it is can be reported without the value behind it.
+const CREDENTIAL_ENV_KEY_PATTERN = /(?:API_?KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i;
+
 // Two separate Mistral budgets stand behind one variable name: a key minted by the Vibe
 // browser sign-in bills the Vibe budget, and any other Mistral key bills the API budget.
 // A lineage otherwise inherits whichever key the operator's shell carries, so the sign-in
@@ -291,6 +304,11 @@ type RunAuditedExecutorCommandInput = {
   // the bounded caller namespace the gate checks, so a key built from a bot-controlled name
   // cannot reach a child by being listed here.
   dispatchEnvKeys?: string[];
+  // The only credential keys this dispatch may hand the child. Every other credential name the
+  // kind filter admits is dropped, so a run can be limited to the keys its work needs. Unset
+  // keeps the whole kind filter, and a listed key the dispatch cannot carry at all is refused
+  // before the INTENT receipt rather than read as a narrower grant than the caller asked for.
+  envGrant?: string[];
   // The harness prints a JSON event stream the orchestrator never reads, so a caller can
   // keep that stream off the terminal and record only how many bytes it held.
   echoStdout?: boolean;
@@ -807,12 +825,39 @@ function writeReceiptAtomic(receiptPath: string, record: object): void {
   renameSync(tmpPath, receiptPath);
 }
 
+// The receipt reports the environment the spawn is about to hand the child, so the receipt
+// and the spawn read this one build: a second copy of the expression would let a grant name
+// keys the child never received. The narrowing runs inside that build for the same reason.
+function dispatchEnvFor(input: RunAuditedExecutorCommandInput): Record<string, string | undefined> {
+  const dispatchEnv = {
+    ...buildExecutorDispatchEnv(input.executor, input.guardContext?.env ?? process.env),
+    ...input.dispatchEnv,
+  };
+  return input.envGrant === undefined ? dispatchEnv : narrowDispatchEnv(dispatchEnv, input.envGrant);
+}
+
+// A grant list is the whole credential set the child keeps, so every other credential name the
+// filter admitted goes. Keys outside that set stay: PATH and the caller's own markers are what
+// let the child run and find its work, and none of them is a secret worth refusing.
+function narrowDispatchEnv(
+  dispatchEnv: Record<string, string | undefined>,
+  grant: readonly string[],
+): Record<string, string | undefined> {
+  const narrowed: Record<string, string | undefined> = {};
+  for (const [key, value] of Object.entries(dispatchEnv)) {
+    if (!CREDENTIAL_ENV_KEY_PATTERN.test(key) || grant.includes(key)) {
+      narrowed[key] = value;
+    }
+  }
+  return narrowed;
+}
+
 function buildReceiptFacts(
   input: RunAuditedExecutorCommandInput,
   lineage: ReceiptLineage,
   focusDigest?: string,
 ): Record<string, unknown> {
-  return {
+  const facts = {
     command: input.command,
     args: input.args,
     cwd: input.cwd,
@@ -820,8 +865,14 @@ function buildReceiptFacts(
     iteration: input.iteration,
     attempt: lineage.attempt,
     retryOf: lineage.retryOf,
+    envGrant: describeDispatchEnvGrant(getExecutorKind(input.executor), dispatchEnvFor(input), getRunMasterSecret()),
     ...(focusDigest === undefined ? {} : { focusDigest }),
   };
+  // A model quotes what it was handed, so a fact can carry the key or the token its child
+  // read. The mask runs over the assembled facts, so INTENT and COMPLETION hold the same
+  // masked bytes and the intent binding still compares equal, and it runs before the record
+  // is signed, so the mac covers the bytes a reader sees.
+  return redactJsonStrings(facts) as Record<string, unknown>;
 }
 
 function buildReceiptRecord(
@@ -1223,6 +1274,30 @@ export function buildExecutorDispatchEnv(
 }
 
 /**
+ * Describe the credentials a dispatched child received, by key name only.
+ *
+ * A spawned child keeps whatever it was handed, so the engine cannot revoke a key and can
+ * only record which ones went out. The record names the keys and binds every granted value
+ * into one digest keyed by the per-process receipt key: a per-key value digest would confirm
+ * a guess at a leaked key, and this one covers the whole set at once. The keyed digest also
+ * makes the grant id unreproducible outside the process that wrote the receipt.
+ *
+ * @param kind - The executor kind the child ran as.
+ * @param dispatchEnv - The environment the child received, already filtered by kind.
+ * @param receiptKey - The per-process receipt key the grant id is keyed under.
+ * @returns The sorted credential key names and the hex grant id.
+ */
+export function describeDispatchEnvGrant(
+  kind: ExecutorKind,
+  dispatchEnv: Record<string, string | undefined>,
+  receiptKey: string,
+): { keys: string[]; grantId: string } {
+  const keys = Object.keys(dispatchEnv).filter((key) => CREDENTIAL_ENV_KEY_PATTERN.test(key)).sort();
+  const material = JSON.stringify([kind, keys.map((key) => [key, dispatchEnv[key] ?? ''])]);
+  return { keys, grantId: createHmac('sha256', receiptKey).update(material).digest('hex') };
+}
+
+/**
  * Build an executor audit record for provenance logging.
  *
  * @param executor - Executor configuration, optionally carrying the sandbox report of the
@@ -1588,6 +1663,25 @@ function assertDispatchEnvAllowed(input: RunAuditedExecutorCommandInput): void {
   }
 }
 
+// A grant narrows the credentials a dispatch keeps, so a key this dispatch could never hand the
+// child is refused here instead of quietly missing from the env the receipt describes as the
+// whole grant. A key the dispatch sets itself counts as carried: the kind filter drops those on
+// purpose and the runner re-injects them.
+function assertEnvGrantAllowed(input: RunAuditedExecutorCommandInput): void {
+  const grant = input.envGrant;
+  if (grant === undefined) {
+    return;
+  }
+  const kind = getExecutorKind(input.executor);
+  const allowed = DISPATCH_ENV_KEYS[kind] ?? [];
+  const named = input.dispatchEnvKeys ?? [];
+  for (const key of grant) {
+    if (!isAllowedExecutorEnvKey(key, kind) && !allowed.includes(key) && !named.includes(key)) {
+      throw new Error(`envGrant key ${key} is outside the ${kind} kind filter`);
+    }
+  }
+}
+
 // The checks after a dispatch read at most this much of the end of the stdout file, so a
 // stream of any length is judged without holding all of it. A stream up to this size is
 // read whole, exactly as an in-memory capture would have held it.
@@ -1655,9 +1749,10 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
   }
   input = applyHostSessionRelaxation(input, dispatchAllowed);
 
-  // A refused key must fail before the INTENT receipt, so no receipt records a dispatch
-  // whose environment the runner would not have allowed.
+  // A refused key, and a granted key the dispatch cannot carry, must fail before the INTENT
+  // receipt, so no receipt records a dispatch whose environment the runner would not allow.
   assertDispatchEnvAllowed(input);
+  assertEnvGrantAllowed(input);
 
   // Pre-dispatch INTENT receipt (engine-signed, no child id yet). Null when the
   // caller did not opt into receipts.
@@ -1681,7 +1776,7 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
         cwd: input.cwd,
         encoding: 'utf8',
         timeout: timeoutMs,
-        env: { ...buildExecutorDispatchEnv(input.executor, input.guardContext?.env ?? process.env), ...input.dispatchEnv },
+        env: dispatchEnvFor(input),
         stdio: ['pipe', stdoutFd, 'pipe'],
         maxBuffer: 10 * 1024 * 1024,
         ...(typeof input.input === 'string' ? { input: input.input } : {}),
@@ -1843,9 +1938,10 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
   }
   input = applyHostSessionRelaxation(input, dispatchAllowed);
 
-  // A refused key must fail before the INTENT receipt, so no receipt records a dispatch
-  // whose environment the runner would not have allowed.
+  // A refused key, and a granted key the dispatch cannot carry, must fail before the INTENT
+  // receipt, so no receipt records a dispatch whose environment the runner would not allow.
   assertDispatchEnvAllowed(input);
+  assertEnvGrantAllowed(input);
 
   // Pre-dispatch INTENT receipt (engine-signed, no child id yet).
   const receiptCtx = beginReceipt(input);
@@ -1878,7 +1974,7 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
       child = spawn(input.command, input.args, {
         cwd: input.cwd,
         detached: process.platform !== 'win32',
-        env: { ...buildExecutorDispatchEnv(input.executor, input.guardContext?.env ?? process.env), ...input.dispatchEnv },
+        env: dispatchEnvFor(input),
         stdio: ['pipe', stdoutFd, 'pipe'],
       });
     } finally {

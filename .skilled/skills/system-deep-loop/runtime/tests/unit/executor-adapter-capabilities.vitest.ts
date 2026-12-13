@@ -21,7 +21,7 @@ import {
   EXECUTOR_KIND_FLAG_SUPPORT,
   resolveClaudePermissionMode,
 } from '../../lib/deep-loop/executor-config.js';
-import type { ExecutorKind, ExecutorLogFormat } from '../../lib/deep-loop/executor-config.js';
+import type { ExecutorKind, ExecutorLogFormat, ExecutorQuestionSurface } from '../../lib/deep-loop/executor-config.js';
 import { detectFromAncestry } from '../../lib/deep-loop/executor-audit.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -227,6 +227,49 @@ describe('executor adapter capability record', () => {
     for (const kind of EXECUTOR_KINDS) {
       expect(Object.isFrozen(EXECUTOR_ADAPTER_CAPABILITIES[kind]), kind).toBe(true);
       expect(EXECUTOR_ADAPTER_CAPABILITIES[kind].resume, kind).toBe('artifact');
+    }
+  });
+
+  it('names a question surface from the record vocabulary for every kind', () => {
+    const surfaces: readonly ExecutorQuestionSurface[] = [
+      'deny-flag', 'permission-config', 'native-headless', 'deny-hook', 'absent', 'none',
+    ];
+    for (const kind of EXECUTOR_KINDS) {
+      expect(surfaces, kind).toContain(EXECUTOR_ADAPTER_CAPABILITIES[kind].questionSurface);
+    }
+  });
+
+  // A deny rides only where the record says it does: an argv flag on a kind that ships one, a
+  // permission key in the sandbox inline config otherwise, and neither on a kind with no
+  // question tool.
+  it.each([...EXECUTOR_KINDS])('%s: the question deny rides where the record says', (kind) => {
+    const record = EXECUTOR_ADAPTER_CAPABILITIES[kind];
+    if (record.binary === null) {
+      expect(record.questionSurface, kind).toBe('none');
+      return;
+    }
+    const inlineQuestionRule = (built: BuiltCommand): string | undefined => {
+      const content = (built as BuiltCommand & { env?: Record<string, string> }).env?.OPENCODE_CONFIG_CONTENT;
+      return content === undefined
+        ? undefined
+        : (JSON.parse(content) as { permission?: Record<string, string> }).permission?.question;
+    };
+    const workspace = makeBuilder()(kind, 'workspace-write');
+
+    switch (record.questionSurface) {
+      case 'deny-flag':
+        expect(pairIndex(workspace.args, '--disallowedTools', 'AskUserQuestion'), kind).toBeGreaterThanOrEqual(0);
+        expect(inlineQuestionRule(workspace), kind).toBeUndefined();
+        return;
+      case 'permission-config':
+        expect(inlineQuestionRule(workspace), kind).toBe('deny');
+        expect(workspace.args, kind).not.toContain('--disallowedTools');
+        // Danger-full-access writes no inline config, so no deny can reach that mode.
+        expect(inlineQuestionRule(makeBuilder()(kind, 'danger-full-access')), kind).toBeUndefined();
+        return;
+      default:
+        expect(workspace.args, kind).not.toContain('--disallowedTools');
+        expect(inlineQuestionRule(workspace), kind).toBeUndefined();
     }
   });
 
