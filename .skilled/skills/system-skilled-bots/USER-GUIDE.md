@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.91.0
+version: 1.2.92.0
 ---
 
 # Skilled Bots User Guide
@@ -620,7 +620,7 @@ A word that starts with `-` is read as an option, so a bare `--` ends the option
 
 Add `--as <name>` to record who started the run. The name lands in the run record's `actor`, and `bots activity` prints it as `actor <name>`. Without the flag the run records your OS user. A name is letters, digits, dot, dash and underscore, at most 64 characters, starting with a letter or digit. A name outside that grammar is refused `bots: --as takes a name`, and outside a tty a name that is not your OS user is refused `bots: --as needs a tty`.
 
-A run ends with one of seven exit codes:
+A run ends with one of seven exit codes, and an eighth marks a crash:
 
 | Exit | Meaning |
 |---|---|
@@ -631,6 +631,7 @@ A run ends with one of seven exit codes:
 | 4 | refused before dispatch |
 | 5 | awaiting decision |
 | 6 | a chat message saved and waiting for a free bot |
+| 70 | internal error: a crash, not a failed run |
 
 Exit 4 is also what a refused `bots answer` or `bots grants` returns, and those are not runs.
 

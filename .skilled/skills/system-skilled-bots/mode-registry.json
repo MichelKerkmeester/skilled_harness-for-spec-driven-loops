@@ -87,7 +87,7 @@
         "allowed": ["Read", "Bash", "Grep", "Glob"],
         "forbidden": ["Write", "Edit", "Task"],
         "mutatesWorkspace": false,
-        "bashAllowlist": ["node .skilled/bin/bots.cjs list", "node .skilled/bin/bots.cjs show", "node .skilled/bin/bots.cjs status", "node .skilled/bin/bots.cjs inbox", "node .skilled/bin/bots.cjs activity", "node .skilled/bin/bots.cjs routines"]
+        "bashAllowlist": ["node .skilled/bin/bots.cjs list", "node .skilled/bin/bots.cjs show", "node .skilled/bin/bots.cjs status", "node .skilled/bin/bots.cjs inbox", "node .skilled/bin/bots.cjs activity", "node .skilled/bin/bots.cjs routines", "node .skilled/bin/bots.cjs runs", "node .skilled/bin/bots.cjs grants list", "node .skilled/bin/bots.cjs channel list", "node .skilled/bin/bots.cjs remember --list", "node .skilled/bin/bots.cjs workflow check", "node .skilled/bin/bots.cjs help"]
       },
       "packet": "skilled-bot-status",
       "packetSkillName": "skilled-bot-status",

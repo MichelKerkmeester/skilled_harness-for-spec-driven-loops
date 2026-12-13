@@ -79,11 +79,12 @@ const OWNERS: Record<string, readonly string[]> = {
   routines: STATUS,
   list: STATUS,
   show: STATUS,
+  runs: STATUS,
   setup: RUN,
 };
 
 /** The verbs no route runs: the CLI or the screen owns them, so no asset may claim one. */
-const CLI_ONLY = ['secret', 'runs', 'ui', 'intake', 'git-credential'];
+const CLI_ONLY = ['secret', 'ui', 'intake', 'git-credential'];
 
 /**
  * The options a route leaves to its operator, each with the reason.
@@ -93,6 +94,12 @@ const CLI_ONLY = ['secret', 'runs', 'ui', 'intake', 'git-credential'];
  */
 const WAIVERS: Waiver[] = [
   { verb: 'run', option: 'schedule-index', reason: 'only the installed schedule passes it, so a hand-typed route never does' },
+  { verb: 'run', option: 'json', reason: 'the route reports the exit code and the line the CLI prints, not the json document' },
+  { verb: 'answer', option: 'json', reason: 'the route reports the line the CLI prints, not the json document' },
+  { verb: 'enqueue', option: 'json', reason: 'the route reports the line the CLI prints, not the json document' },
+  { verb: 'stop', option: 'json', reason: 'the route quotes the lines the CLI prints, not the json document' },
+  { verb: 'schedule', option: 'json', reason: 'the route quotes the preview lines the CLI prints, not the json document' },
+  { verb: 'runs', option: 'all', reason: 'the route reads the checkout own identity' },
   { verb: 'answer', option: 'as', reason: 'the answer records the OS user as the person who answered' },
   { verb: 'chat', option: 'conversation', reason: 'the route sends or reads one conversation, which the bot id names' },
   { verb: 'chat', option: 'json', reason: 'the route renders the text the operator reads, not the json document' },
@@ -154,6 +161,7 @@ const PLACEHOLDERS: Record<string, string> = {
   'entry-id': 'a1b2c3d4',
   group: 'needs_you',
   channel: 'telegram',
+  verb: 'run',
 };
 
 /** The word a clause hands back to prose at, so only the command is kept. */
@@ -226,6 +234,11 @@ function forwardProblems(assets: Map<string, string>): string[] {
     for (const { argv } of extracted) {
       if (argv.length === 0) {
         problems.push(`${name}: a call prefix carries no command`);
+        continue;
+      }
+      // help is a word the CLI answers before its verb table, so it names all or one verb instead.
+      if (argv[0] === 'help') {
+        if (argv.length > 2 || (argv.length === 2 && argv[1] !== 'all' && !(argv[1] in VERB_SPECS))) problems.push(`${name}: ${argv.join(' ')} -> help takes all or one verb`);
         continue;
       }
       const parsed = parseArgs(argv);

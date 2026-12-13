@@ -5,14 +5,17 @@
 // A refusal under --json is one object on stderr and no prose line, so a
 // script reads the reason the prose form names. The class comes from the
 // runner's refusal taxonomy, and a reason the taxonomy does not hold has none.
+// A usage error under --json is one object on stdout, and an error nothing
+// caught exits with the internal-error code rather than a run failure's 1.
 
+import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { REFUSAL_CAUSES } from '../lib/runner.js';
-import { botWorld, runCli } from './runner-support.js';
+import { EXIT_CODES, REFUSAL_CAUSES } from '../lib/runner.js';
+import { BOTS_CLI, botWorld, runCli } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 afterEach(cleanupTemp);
@@ -133,4 +136,89 @@ describe('IO-26 json refusal object', () => {
     expect(object.reason).toBe(reason);
     expect(object.class).toBeNull();
   }, 60_000);
+});
+
+/** The one object a usage error writes to stdout under --json. */
+interface UsageObject {
+  version: number;
+  ok: boolean;
+  refusal: string;
+  detail: string | null;
+}
+
+/** Run the CLI with no repository flags, the way a script types a call it got wrong. */
+function bare(args: string[]): { status: number | null; stdout: string; stderr: string } {
+  const run = spawnSync(process.execPath, [BOTS_CLI, ...args], { encoding: 'utf8', timeout: 60_000 });
+  return { status: run.status, stdout: run.stdout, stderr: run.stderr };
+}
+
+/** The object a usage error wrote, after checking stdout holds exactly one line and stderr none. */
+function usageObject(run: { stdout: string; stderr: string }, where: string): UsageObject {
+  const lines = run.stdout.trim().split('\n');
+  expect(lines, where).toHaveLength(1);
+  expect(run.stderr, where).toBe('');
+  return JSON.parse(lines[0] ?? '') as UsageObject;
+}
+
+describe('a usage error under --json', () => {
+  it('prints one usage refusal object on stdout and exits 2', () => {
+    const run = bare(['inbox', '--json', '--bogus']);
+    expect(run.status).toBe(2);
+    expect(usageObject(run, 'inbox --json --bogus')).toEqual({ version: 1, ok: false, refusal: 'usage', detail: 'unknown option: --bogus' });
+  });
+
+  it('keeps the prose and the short help without --json', () => {
+    const run = bare(['inbox', '--bogus']);
+    expect(run.status).toBe(2);
+    expect(run.stdout).toBe('');
+    expect(run.stderr.split('\n')[0]).toBe('bots: unknown option: --bogus');
+    expect(run.stderr).toContain('bots help all lists every verb');
+  });
+
+  it('answers bare --json with a usage object instead of the screen or the list', () => {
+    const run = bare(['--json']);
+    expect(run.status).toBe(2);
+    expect(usageObject(run, '--json').detail).toBe('no verb given');
+  });
+
+  it('reports the first unknown option when every option is wrong, and a parse refusal after the verb', () => {
+    const many = bare(['inbox', '--nope', '--json', '--worse', '--worst']);
+    expect(many.status).toBe(2);
+    expect(usageObject(many, 'every option wrong').detail).toBe('unknown option: --nope');
+    const late = bare(['run', 'one', 'two', '--json']);
+    expect(late.status).toBe(2);
+    expect(usageObject(late, 'run one two').detail).toBe('unexpected argument: two');
+  });
+
+  it('never echoes a token passed as an option or a stray argument', () => {
+    const token = 'FAKE_s3cret_VALUE_0000';
+    for (const argv of [['inbox', '--json', `--token=${token}`], ['inbox', '--json', `--${token}`], ['run', 'one', token, '--json'], [token, '--json']]) {
+      const run = bare(argv);
+      expect(run.status, argv.join(' ')).toBe(2);
+      const object = usageObject(run, argv.join(' '));
+      expect(object.refusal).toBe('usage');
+      expect(JSON.stringify(object), argv.join(' ')).not.toContain('FAKE');
+    }
+    expect(usageObject(bare(['inbox', '--json', `--token=${token}`]), 'named').detail).toBe('unknown option: --token');
+  });
+});
+
+describe('an internal error', () => {
+  it('exits with the internal-error code and one stderr line, not the run failure code', () => {
+    const world = botWorld();
+    // A state root that is a file cannot hold the status index, and nothing catches the mkdir error.
+    const stateFile = join(world.home, 'state-file');
+    writeFileSync(stateFile, '');
+    const crashed = runCli({ ...world, env: { ...world.env, SKILLED_BOTS_STATE_ROOT: stateFile } }, ['status', '--json']);
+    expect(crashed.status).toBe(70);
+    expect(crashed.status).not.toBe(EXIT_CODES.runFailure);
+    expect(crashed.stderr.trimEnd().split('\n')).toHaveLength(1);
+    expect(crashed.stderr).toMatch(/^bots: ENOTDIR/);
+  }, 60_000);
+
+  it('is named in the exit table help all prints', () => {
+    const run = bare(['help', 'all']);
+    expect(run.status).toBe(0);
+    expect(run.stdout).toMatch(/^exit codes: .*1 run failure.*, 70 internal error$/m);
+  });
 });
