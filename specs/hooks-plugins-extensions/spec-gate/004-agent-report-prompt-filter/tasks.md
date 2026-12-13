@@ -49,6 +49,8 @@ contextType: "implementation"
 - [x] T006 Describe what the classifier reads (`hooks/lib/spec-gate/README.md`). Verify: `validate_document.py` prints 0 issues. [EVIDENCE: 0 issues]
 - [x] T010 Add the inline-tag test for the round 1 review finding (`spec-gate-core.test.mjs`). Verify: on the code that matched the tag anywhere it prints `actual: 'open'`. [EVIDENCE: failed with the committed core swapped back in]
 - [x] T011 Match a block only where its tag opens a line, keeping the line break (`spec-gate-core.mjs`, README). Verify: `rg -n 'AGENT_REPORT_BLOCK_REGEX = /\(\^\|\\n\)' <file>` prints one line. [EVIDENCE: git diff]
+- [x] T013 Add the quoted-closing-tag test for the round 2 review finding (`spec-gate-core.test.mjs`). Verify: on the round 1 code it fails, the gate bound to the quoted folder. [EVIDENCE: committed core swapped back in]
+- [x] T014 End a block only at a closing tag on a line of its own (`spec-gate-core.mjs`, README). Verify: `rg -nF '\n<\/task-notification>[ \t]*' <file>` prints the regex line. [EVIDENCE: git diff]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -61,6 +63,7 @@ contextType: "implementation"
 - [x] T008 Replay the real notification against the fixed core (`spec-gate-core.mjs`). Verify: fresh session `closed` with no state, open gate stays `open`, bound session keeps `specs/track/001-bound`. [EVIDENCE: temp-repo replay]
 - [ ] T009 Rerun the core suite on main after the merge (`spec-gate-core.test.mjs`). Verify: the same counts, exit 0.
 - [x] T012 Rerun the core suite after the review fixes (`spec-gate-core.test.mjs`). Verify: 162 tests, 159 pass, 0 fail, 3 skipped. [EVIDENCE: worktree run, exit 0]
+- [x] T015 Rerun every spec-gate suite after the round 2 fixes. Verify: core 166 tests, 163 pass, 0 fail, 3 skipped; the other runtimes' spec-gate tests 88 of 88; the OpenCode plugin 14 of 14. [EVIDENCE: worktree run, exit 0]
 <!-- /ANCHOR:phase-3 -->
 
 ---

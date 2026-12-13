@@ -909,11 +909,12 @@ export function sanitizePromptForClassify(text) {
 // Claude hands a background agent's or command's completion to the prompt
 // hooks as a user turn wrapped in <task-notification>. That text is a report
 // written by an agent, not the operator's words, so a path or a menu letter
-// quoted in it must never open, answer, bind or skip the gate. A block counts
-// only where its tag opens a line, because the operator can name the tag in
-// prose and an inline match would swallow the rest of what they typed. An
-// unclosed block runs to the end of the text.
-const AGENT_REPORT_BLOCK_REGEX = /(^|\n)<task-notification>[\s\S]*?(?:<\/task-notification>|$)/g;
+// quoted in it must never open, answer, bind or skip the gate. Claude writes
+// each tag on a line of its own, so a block counts only where its tag opens a
+// line and ends only at a closing tag that stands alone on its line: the
+// operator can name the tag in prose, and a report can quote the closing tag
+// mid-sentence. An unclosed block runs to the end of the text.
+const AGENT_REPORT_BLOCK_REGEX = /(^|\n)<task-notification>[\s\S]*?(?:\n<\/task-notification>[ \t]*(?=\n|$)|$)/g;
 
 /**
  * Remove agent-report blocks from a prompt, leaving only what the operator

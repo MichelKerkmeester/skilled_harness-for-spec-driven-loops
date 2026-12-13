@@ -194,7 +194,7 @@
     ],
     "causal_summary": "Claude hands every background agent's or command's completion to the `UserPromptSubmit` hooks as a user turn wrapped in `<task-notification>`, and `classifyIntent()` read that report as if the operator had typed it",
     "created_at": "2026-12-12T21:20:35Z",
-    "last_save_at": "2026-12-13T08:29:16.996Z",
+    "last_save_at": "2026-12-13T08:51:13.720Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,14 +204,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b57d55c8b178934a472b295e6a3e848f8d809c490b608c54fa2a4f4f181017d3",
+    "source_fingerprint": "sha256:7bcca61144e06f0c33fff04fe7d22b311079e1ff8e0fa3ad31546b0ddca49b22",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "60d94fc9a13c41987d2d4dc2b7f96afa03ea66b33a23abeb666b9473b63f76c4",
+      "spec.md": "8e34d4e146a7f3d1d1844354915cc47f9332145d7864ea7793a365d82f55a028",
       "plan.md": "3171cf964f464c617985361725aa22bc443106ff1a1d9eb04801c9fad5195f53",
-      "tasks.md": "e842fd57772734774a7cba1f4fb578bd641da0f0c06febe8a3bc7c88b80fe34d",
+      "tasks.md": "74991c1f4323e49be202ffc92bbec5e1eedb6a0aa50854a227114103b9ea8a29",
       "decision-record.md": "17469c11d9fb3c9ac67027404a122c38541b6873b30243d156c582895ee46319",
-      "implementation-summary.md": "649609b6b2835e0c0fe66fcf9e57f562418c829d87bd3ed406a80014a1ba3e62"
+      "implementation-summary.md": "13c655c53deb348404a51a4fc52edd3b0e7d478a2055fd4c93b9fc91d1744e93"
     },
     "last_active_at": null
   }
