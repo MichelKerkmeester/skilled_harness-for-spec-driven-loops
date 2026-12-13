@@ -7,7 +7,7 @@ trigger_phrases:
   - "answer the bot"
 importance_tier: normal
 contextType: reference
-version: 1.0.25.0
+version: 1.0.26.0
 ---
 
 # Bot Runs: Run, Queue, Drain and Answer
@@ -85,11 +85,14 @@ A failed run tells its delivery targets only on the first failure in a row. A la
 | 4 | Refused before dispatch |
 | 5 | Awaiting decision: the run parked a needs-you item |
 | 6 | Waiting for a free bot: a chat message that was saved and queued, which runs when the bot is free |
+| 70 | Internal error: something the CLI did not expect broke, a crash rather than a failed run |
 | 0, 2 or 4 | `bots skill propose`: 0 when the draft and its review item are written, 2 for a usage refusal or a bot child's run marker, 4 when the run record, the name, the target or the review refuses |
 
 A run that ends at exit 5 holds every later run of that bot until its item is answered. After the answer, the bot's scheduled and queued runs keep waiting until the queued resume has run.
 
 Exit 6 comes from a chat send alone, never from a run. Nothing was lost, because the line was already written to the conversation.
+
+Exit 70 is never a run's outcome. Treat it as a fault to report with its one stderr line, not as a run to retry.
 
 ---
 
