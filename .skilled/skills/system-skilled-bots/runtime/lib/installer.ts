@@ -62,7 +62,7 @@ import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
 import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
@@ -134,6 +134,7 @@ export const SERVICE_PORTS: ReadonlyArray<readonly [number, string]> = Object.fr
   [WHATSAPP_LISTEN_PORT, 'the WhatsApp listener'],
   [SMS_LISTEN_PORT, 'the SMS listener'],
   [WEBPUSH_LISTEN_PORT, 'the web push page server'],
+  [TEAMS_LISTEN_PORT, 'the Teams listener'],
 ] as const);
 
 /** The same ports as a lookup. A list feeds it, so a duplicate port stays visible to a test instead of being folded into one key. */

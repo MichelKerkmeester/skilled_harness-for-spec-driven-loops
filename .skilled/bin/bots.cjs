@@ -153,7 +153,7 @@ const USAGE = [
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
   '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
-  '                 webpush or terminal',
+  '                 teams, webpush or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1896,6 +1896,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
   ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
   discord: Object.freeze({ module: 'channel-discord', create: 'createDiscordTransport' }),
+  teams: Object.freeze({ module: 'channel-teams', create: 'createTeamsTransport', announces: true }),
   webpush: Object.freeze({ module: 'channel-webpush', create: 'createWebPushTransport' }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });

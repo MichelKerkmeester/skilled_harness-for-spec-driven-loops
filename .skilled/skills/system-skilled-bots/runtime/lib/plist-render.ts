@@ -66,6 +66,14 @@ export const SMS_LISTEN_PORT = 8788;
 /** The loopback port the web push page server binds, which the HTTPS ingress forwards to. */
 export const WEBPUSH_LISTEN_PORT = 8789;
 
+/**
+ * The loopback port the Teams listener binds when its caller names none, one
+ * of the run of ports the webhook listeners take from WhatsApp's 8787 up, so
+ * no two listeners on one host clash. The host's own ingress, a named tunnel
+ * or a TLS proxy, forwards the bot's public messaging endpoint to it.
+ */
+export const TEAMS_LISTEN_PORT = 8790;
+
 /** A named tunnel's name: a letter or digit, then up to 62 letters, digits, underscores or hyphens. */
 export const TUNNEL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/;
 

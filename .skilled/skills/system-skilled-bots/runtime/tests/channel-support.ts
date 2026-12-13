@@ -23,6 +23,7 @@ import { createDiscordTransport } from '../lib/channel-discord.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
+import { createTeamsTransport, recordTeamsConversation } from '../lib/channel-teams.js';
 import { createTelegramTransport } from '../lib/channel-telegram.js';
 import { createTerminalTransport, terminalConversationId } from '../lib/channel-terminal.js';
 import { createWebPushTransport, deviceIdFor, subscriptionsFile } from '../lib/channel-webpush.js';
@@ -288,6 +289,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     discord: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
+    teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
   });
 }
@@ -322,8 +324,12 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   whatsapp: '15550102',
   ntfy: 'skilled-conformance',
   discord: '1090000000000000001',
+  teams: 'a:1conformance-teams',
   webpush: 'skilled-conformance',
 });
+
+/** The app token the fake Teams login endpoint hands out, a made-up value. */
+const CONFORMANCE_TEAMS_BEARER = 'test-teams-app-bearer-conformance';
 
 /** Every transport is pointed at a dead loopback port, so a call the fake does not catch fails on the host instead of leaving it. */
 const UNREACHABLE_BASE = 'http://127.0.0.1:9';
@@ -342,6 +348,9 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['ntfy-server', UNREACHABLE_BASE],
   ['ntfy-link', 'https://bots.example.com/conformance'],
   ['discord', 'test-discord-token-conformance-1'],
+  ['teams', 'test-teams-password-conformance-1'],
+  ['teams-app-id', '00000000-0000-4000-8000-00000000c0f1'],
+  ['teams-tenant-id', '00000000-0000-4000-8000-00000000c0f2'],
   ['webpush', 'test-webpush-token-key-conformance-0123456789'],
   // The application server key of the published web push example, a throwaway key that signs nothing real.
   ['webpush-vapid', 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'],
@@ -525,6 +534,24 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, { message: '404: Not Found', code: 0 });
     }
+    if (channel === 'teams') {
+      // A send first asks the tenant's login endpoint for an app token, which is no message and so no observation.
+      if (path.endsWith('/oauth2/v2.0/token')) return json(200, { token_type: 'Bearer', expires_in: 3600, access_token: CONFORMANCE_TEAMS_BEARER });
+      const activity = /\/v3\/conversations\/([^/]+)\/activities(?:\/([^/]+))?$/.exec(path);
+      if (activity !== null) {
+        const conversation = decodeURIComponent(activity[1]);
+        if (init?.method === 'PUT' && activity[2] !== undefined) {
+          observe('edit', conversation);
+          return json(200, { id: decodeURIComponent(activity[2]) });
+        }
+        if (init?.method === 'POST' && activity[2] === undefined) {
+          observe(Array.isArray(payload.attachments) ? 'buttons' : 'sendText', conversation);
+          sent += 1;
+          return json(201, { id: `1764104700${String(sent).padStart(3, '0')}` });
+        }
+      }
+      return json(404, {});
+    }
     if (channel === 'webpush') {
       // The fake push service opens the notice with the device's own key, so it can tell a prompt's link from a plain one.
       if (init?.method === 'POST' && path.startsWith('/push/') && init.body instanceof Uint8Array) {
@@ -650,6 +677,10 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
         sleep: async () => {},
         log: () => {},
       });
+    case 'teams':
+      // A reply goes to the service address the conversation last wrote through, so the world keeps one, pointed at the dead port, which only the test seam lets the transport take.
+      recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CONFORMANCE_CONVERSATION.teams, serviceUrl: UNREACHABLE_BASE, isGroup: false, tenantId: null }, new Date());
+      return createTeamsTransport({ ...shared, secretName: 'teams', fetch: platform.fetch, loginBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {}, testLoopback: true });
     case 'webpush':
       // A push goes only to a linked device, so the conformance device is subscribed and linked first.
       seedWebPushDevice(world);
@@ -678,6 +709,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   whatsapp: 'wamid.conformance-1',
   ntfy: 'ntfyconformance1',
   discord: '1090000000000000101',
+  teams: '1764104700001',
   webpush: 'webpush-conformance-1',
 });
 

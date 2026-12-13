@@ -20,6 +20,7 @@ import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './ch
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
+import { createTeamsTransport, TEAMS_APP_ID_SUFFIX, TEAMS_LISTEN_HOST, TEAMS_LISTEN_PORT, TEAMS_TENANT_ID_SUFFIX, TEAMS_WEBHOOK_PATH } from './channel-teams.js';
 import { createTelegramTransport } from './channel-telegram.js';
 import { createWebPushTransport, readWebPushOrigin, WEBPUSH_ORIGIN_SUFFIX, WEBPUSH_VAPID_SUFFIX, webpushLinkUrl } from './channel-webpush.js';
 import {
@@ -893,6 +894,18 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       return result;
     };
   }
+  if (options.channel === 'teams') {
+    return createTeamsTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   if (options.channel === 'ntfy') {
     return createNtfyTransport({
       stateRoot: options.stateRoot,
@@ -992,7 +1005,10 @@ export function channelScope(channel: ConfiguredChannel): string {
  * server before it writes the config and installs the listener that drains
  * its queue, and has no roster step and no link step. Discord walks the
  * Telegram order with its own listener job, because it too stores one bot
- * token and links a chat by a code sent back.
+ * token and links a chat by a code sent back. Teams stores the app password,
+ * the app id and the tenant id, and its listener step names the loopback
+ * address the host's own ingress must forward to, because setup builds no
+ * tunnel for it.
  * Web push makes its token key and its VAPID key on the host, asks only for
  * the page's https origin, and links a device by the code its printed link
  * carries to the page.
@@ -1009,6 +1025,7 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'whatsapp' &&
     options.channel !== 'ntfy' &&
     options.channel !== 'discord' &&
+    options.channel !== 'teams' &&
     options.channel !== 'webpush'
   ) {
     return [];
@@ -1048,6 +1065,19 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       configStep(filled, base),
       jobStep(filled, 'listen:ntfy'),
+    ];
+  }
+  if (filled.channel === 'teams') {
+    const ingress = `bots: note: Teams reaches this listener only through your HTTPS ingress; forward the bot's messaging endpoint https://<your host>${TEAMS_WEBHOOK_PATH} to http://${TEAMS_LISTEN_HOST}:${TEAMS_LISTEN_PORT}${TEAMS_WEBHOOK_PATH}`;
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${TEAMS_APP_ID_SUFFIX}`),
+      secretStep(filled, `${base}${TEAMS_TENANT_ID_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:teams', ingress),
+      linkStep(filled, base, probed),
     ];
   }
   if (filled.channel === 'webpush') {
@@ -1315,6 +1345,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
   if (channel === 'discord') return ['bots: delete the application at https://discord.com/developers/applications if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
+  if (channel === 'teams') return ['bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them'];
   if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
