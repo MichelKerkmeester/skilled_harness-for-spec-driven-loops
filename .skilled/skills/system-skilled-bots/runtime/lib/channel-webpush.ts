@@ -15,17 +15,22 @@
 // their answer tokens through it. Each token is bound by an HMAC to one item
 // and one choice and burns only once the answer it carried is recorded, so a
 // refused or failed answer costs no other press its token, and a recorded one
-// can never be posted twice.
+// can never be posted twice. The store lock is held only to check a token
+// and to burn it, never across the answer call itself, so a slow answer
+// cannot hold up a prompt push.
 //
 // The page server binds loopback only. The operator exposes it through the
 // existing HTTPS ingress, so this module never terminates TLS and never
 // listens on a public address. An answer passes the same path a chat press
 // does: the tier check, the roster check inside the answer call and the
 // per-item lock. A device subscribes only with a link code minted on the
-// host, which records the roster actor its answers are made as. A wrong code
-// writes nothing: it counts against one in-memory budget for the whole page,
-// so callers on the internet cannot grow the shared links file or spend the
-// operator's pending code.
+// host, which records the roster actor its answers are made as. The code is
+// 128 random bits carried in the fragment of the link the host prints, so it
+// is never typed, never guessed and never reaches a request line. A matching
+// code always links. A wrong code writes nothing: it counts against one
+// in-memory budget for the whole page that bounds load only, so callers on
+// the internet cannot grow the shared links file, spend the operator's
+// pending code or stop the operator linking.
 //
 // A push endpoint is chosen by the subscriber, so the host posts only to a
 // public https push service: the URL must name a public host, every address
@@ -91,10 +96,18 @@ export const WEBPUSH_MAX_BODY_BYTES = 1024;
 /** The largest subscribe body, which carries a push endpoint URL as well. */
 export const WEBPUSH_MAX_SUBSCRIBE_BYTES = 4096;
 
-/** How many failed subscribe attempts the page takes in one window, from every caller together, before it refuses all until the window passes. */
-export const WEBPUSH_SUBSCRIBE_FAILURE_LIMIT = 10;
+/**
+ * How many wrong link codes the page checks in one window, from every caller
+ * together, before it answers the rest with 429 until the window passes. A
+ * 128-bit code cannot be guessed at any rate, so this bounds load only, and a
+ * matching code links whatever the count.
+ */
+export const WEBPUSH_SUBSCRIBE_FAILURE_LIMIT = 120;
 
-/** The window the subscribe failure budget counts over. */
+/** The shape of a web push link code: 128 random bits in base64url, as the host mints it. */
+export const WEBPUSH_LINK_CODE_PATTERN = /^[A-Za-z0-9_-]{22}$/;
+
+/** The window the wrong-code budget counts over. */
 export const WEBPUSH_SUBSCRIBE_WINDOW_MS = 60_000;
 
 /** How long the page server waits for a request's headers and for its whole body. */
@@ -368,6 +381,31 @@ export function webpushOrigin(raw: string): { ok: true; value: string } | { ok: 
     return { ok: false, detail: 'the page origin must carry no path, user, query or fragment' };
   }
   return { ok: true, value: url.origin };
+}
+
+/**
+ * The link the host prints for one web push link code. The code rides in the
+ * fragment, which a browser never sends to the page server, so it stays out
+ * of request lines and access logs.
+ */
+export function webpushLinkUrl(origin: string, code: string): string {
+  return `${origin}/#link=${code}`;
+}
+
+/**
+ * The stored page origin of one web push channel, read from the vault, or the
+ * reason it cannot be used.
+ */
+export function readWebPushOrigin(
+  stateRoot: string,
+  identity: string,
+  secretName: string,
+  secretOptions: SecretStoreOptions = {},
+): { ok: true; value: string } | { ok: false; reason: string; detail?: string } {
+  const secret = resolveSecret(stateRoot, identity, `${secretName}${WEBPUSH_ORIGIN_SUFFIX}`, secretOptions);
+  if (!secret.ok) return secret.detail === undefined ? { ok: false, reason: secret.reason } : { ok: false, reason: secret.reason, detail: secret.detail };
+  const origin = webpushOrigin(secret.value);
+  return origin.ok ? origin : { ok: false, reason: 'webpush-origin-invalid', detail: origin.detail };
 }
 
 /**
@@ -762,13 +800,18 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     };
   };
 
+  // Tokens whose answer is being recorded right now, so a second post of one token cannot reach the answer path while the first is still in it.
+  const answering = new Set<string>();
+
   /**
-   * Take one answer: check the HMAC, then, holding the store lock, refuse a
-   * used or expired token, find the device's linked actor and hand the press
-   * to the chat answer path. The token burns only when that path recorded the
-   * answer, in the same locked step, so a refusal or a failure leaves every
-   * token as it was and two posts of one token can never both reach the
-   * answer call.
+   * Take one answer: check the HMAC, then, holding the store lock only for
+   * the check, refuse a used, expired or in-flight token and find the
+   * device's linked actor. The press goes to the chat answer path outside the
+   * store lock, so a slow answer never holds up a prompt push, and the token
+   * is marked in flight meanwhile, so two posts of one token can never both
+   * reach that path. The token burns, under the lock again, only when the
+   * path recorded the answer, so a refusal or a failure leaves every token as
+   * it was.
    */
   const takeAnswer = (body: Record<string, unknown>): Reply => {
     const { itemId, choice, token } = body;
@@ -786,67 +829,87 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
       return { status: 403, body: { error: 'webpush-token-forged' } };
     }
 
-    const reply = withStateLock(storeLock(options.stateRoot, options.identity), (): Reply => {
+    const checked = withStateLock(storeLock(options.stateRoot, options.identity), (): { ok: true; conversation: string; actor: string } | { ok: false; reply: Reply } => {
       const store = readRefs(options.stateRoot, options.identity);
-      const entry = Object.entries(store.refs).find(([, record]) => record.tokens[nonce] !== undefined);
-      if (entry === undefined) return { status: 410, body: { error: 'webpush-token-expired' } };
-      const [ref, found] = entry;
-      if (found.itemId !== itemId || found.tokens[nonce] !== choice) return { status: 403, body: { error: 'webpush-token-forged' } };
-      if (found.used.includes(nonce)) return { status: 409, body: { error: 'webpush-token-replayed' } };
-      if (Date.parse(found.expiresAt) <= now().getTime()) return { status: 410, body: { error: 'webpush-token-expired' } };
-
+      const found = Object.values(store.refs).find((record) => record.tokens[nonce] !== undefined);
+      if (found === undefined) return { ok: false, reply: { status: 410, body: { error: 'webpush-token-expired' } } };
+      if (found.itemId !== itemId || found.tokens[nonce] !== choice) return { ok: false, reply: { status: 403, body: { error: 'webpush-token-forged' } } };
+      if (found.used.includes(nonce) || answering.has(nonce)) return { ok: false, reply: { status: 409, body: { error: 'webpush-token-replayed' } } };
+      if (Date.parse(found.expiresAt) <= now().getTime()) return { ok: false, reply: { status: 410, body: { error: 'webpush-token-expired' } } };
       const links = readLinks(options.stateRoot, options.identity);
       const link = links.ok ? links.value.links[linkKey('webpush', found.deviceId)] : undefined;
-      if (link === undefined) return { status: 403, body: { error: 'channel-unlinked' } };
-      const actor = link.actor;
-      const outcome = answerFromChat({
-        stateRoot: options.stateRoot,
-        identity: options.identity,
-        channel: 'webpush',
-        conversation: { id: found.conversation, isGroup: false },
-        actor,
-        actionId: actionIdFor(itemId, choice),
-        text: '',
-        delivered: () => true,
-        answer: ({ itemId: answeredId, text }) => {
-          const result = answerItem({
-            checkoutRoot: options.checkoutRoot,
-            skilledTree: options.skilledTree,
-            itemId: answeredId,
-            text,
-            env: options.env,
-            resolveEnv: options.resolveEnv,
-            actor,
-            surface: 'channel:webpush',
-            now: now(),
-          });
-          return result.ok
-            ? { ok: true, value: { status: result.value.status, itemId: result.value.itemId } }
-            : { ok: false, reason: result.reason, ...(result.detail !== undefined ? { detail: result.detail } : {}) };
-        },
-        now: now(),
-      });
-      if (!outcome.ok) return { status: 500, body: { error: outcome.reason } };
-      if (outcome.value.kind !== 'reply') return { status: 400, body: { error: 'webpush-answer-malformed' } };
-      // Only a recorded answer, new or the same one again, spends the token that carried it.
-      if (outcome.value.reason === null && outcome.value.text !== null) {
-        writeStateFile(refsFile(options.stateRoot, options.identity), { schemaVersion: 1, refs: { ...store.refs, [ref]: { ...found, used: [...found.used, nonce] } } });
-      }
-      return { status: 200, body: { reply: outcome.value.text, reason: outcome.value.reason } };
+      if (link === undefined) return { ok: false, reply: { status: 403, body: { error: 'channel-unlinked' } } };
+      answering.add(nonce);
+      return { ok: true, conversation: found.conversation, actor: link.actor };
     });
+
+    let reply: Reply;
+    if (!checked.ok) {
+      reply = checked.reply;
+    } else {
+      const { conversation, actor } = checked;
+      try {
+        const outcome = answerFromChat({
+          stateRoot: options.stateRoot,
+          identity: options.identity,
+          channel: 'webpush',
+          conversation: { id: conversation, isGroup: false },
+          actor,
+          actionId: actionIdFor(itemId, choice),
+          text: '',
+          delivered: () => true,
+          answer: ({ itemId: answeredId, text }) => {
+            const result = answerItem({
+              checkoutRoot: options.checkoutRoot,
+              skilledTree: options.skilledTree,
+              itemId: answeredId,
+              text,
+              env: options.env,
+              resolveEnv: options.resolveEnv,
+              actor,
+              surface: 'channel:webpush',
+              now: now(),
+            });
+            return result.ok
+              ? { ok: true, value: { status: result.value.status, itemId: result.value.itemId } }
+              : { ok: false, reason: result.reason, ...(result.detail !== undefined ? { detail: result.detail } : {}) };
+          },
+          now: now(),
+        });
+        if (!outcome.ok) {
+          reply = { status: 500, body: { error: outcome.reason } };
+        } else if (outcome.value.kind !== 'reply') {
+          reply = { status: 400, body: { error: 'webpush-answer-malformed' } };
+        } else {
+          // Only a recorded answer, new or the same one again, spends the token that carried it.
+          if (outcome.value.reason === null && outcome.value.text !== null) {
+            withStateLock(storeLock(options.stateRoot, options.identity), () => {
+              const store = readRefs(options.stateRoot, options.identity);
+              const entry = Object.entries(store.refs).find(([, record]) => record.tokens[nonce] !== undefined);
+              if (entry === undefined || entry[1].used.includes(nonce)) return;
+              const [ref, found] = entry;
+              writeStateFile(refsFile(options.stateRoot, options.identity), { schemaVersion: 1, refs: { ...store.refs, [ref]: { ...found, used: [...found.used, nonce] } } });
+            });
+          }
+          reply = { status: 200, body: { reply: outcome.value.text, reason: outcome.value.reason } };
+        }
+      } finally {
+        answering.delete(nonce);
+      }
+    }
     if (reply.status !== 200) log(`bots: webpush answer refused: ${String(reply.body.error)}`);
     return reply;
   };
 
-  // Failed subscribe attempts in the current window, for every caller together, kept in memory so nothing a caller sends grows a file.
+  // Wrong link codes in the current window, for every caller together, kept in memory so nothing a caller sends grows a file.
   const subscribeFailures: number[] = [];
 
-  /** Count one failed subscribe attempt against the page's window. */
+  /** Count one wrong link code against the page's window. */
   const subscribeFailed = (): void => {
     subscribeFailures.push(now().getTime());
   };
 
-  /** Whether the page has spent its subscribe failure budget for this window. */
+  /** Whether the page has spent its wrong-code budget for this window. */
   const subscribeThrottled = (): boolean => {
     const since = now().getTime() - WEBPUSH_SUBSCRIBE_WINDOW_MS;
     while (subscribeFailures.length > 0 && subscribeFailures[0] <= since) subscribeFailures.shift();
@@ -856,19 +919,24 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
   /**
    * Subscribe one device with the link code minted on the host. The code
    * links the device to the actor who minted it and is spent only by a match.
-   * A wrong code writes nothing and spends nothing but the page's in-memory
-   * failure budget, so a stream of guesses cannot grow the shared links file,
-   * use up the operator's code or lock a device the attacker invented. The
-   * subscription is written before the link and removed again if the link
-   * write fails, so a device is never linked with nothing to push to.
+   * The code is compared first, in constant time, so a matching code always
+   * links, however many wrong ones came before it. Only a wrong code meets the
+   * in-memory budget, which bounds load and nothing else, and it writes
+   * nothing, so a stream of guesses cannot grow the shared links file or use
+   * up the operator's code. A code of any other shape, such as a six-digit
+   * chat code, is refused before the links file is read. The subscription is
+   * written before the link and removed again if the link write fails, so a
+   * device is never linked with nothing to push to.
    */
   const subscribe = (body: Record<string, unknown>): Reply => {
-    if (subscribeThrottled()) return { status: 429, body: { error: 'webpush-subscribe-throttled', reply: 'Too many wrong codes on this page. Wait a minute and try again.' } };
     const { conversation, code, subscription } = body;
     const sub = asRecord(subscription);
     const keys = asRecord(sub?.keys);
     if (typeof conversation !== 'string' || !WEBPUSH_CONVERSATION_PATTERN.test(conversation) || typeof code !== 'string' || sub === null || keys === null) {
       return { status: 400, body: { error: 'webpush-subscribe-malformed' } };
+    }
+    if (!WEBPUSH_LINK_CODE_PATTERN.test(code)) {
+      return { status: 400, body: { error: 'webpush-code-invalid', reply: 'Open the link bots channel link webpush prints on the host, or paste it here.' } };
     }
     const { endpoint } = sub;
     const { p256dh, auth } = keys;
@@ -882,14 +950,15 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
       const read = readLinks(options.stateRoot, options.identity);
       if (!read.ok) return { status: 500, body: { error: read.reason } };
       const pending = read.value.codes.webpush;
-      const given = Buffer.from(code.trim());
+      const given = Buffer.from(code);
       const match = pending !== undefined
         && Date.parse(pending.expiresAt) > now().getTime()
         && given.length === pending.code.length
         && timingSafeEqual(given, Buffer.from(pending.code));
       if (!match || pending === undefined) {
+        if (subscribeThrottled()) return { status: 429, body: { error: 'webpush-subscribe-throttled', reply: 'Too many wrong codes on this page. Wait a minute and try again.' } };
         subscribeFailed();
-        return { status: 403, body: { error: 'channel-wrong-code', reply: 'That code did not match a current link code. Run bots channel link webpush on the host for a new one.' } };
+        return { status: 403, body: { error: 'channel-wrong-code', reply: 'That code did not match a current link code. Run bots channel link webpush on the host for a new link.' } };
       }
 
       const before = readSubscriptions(options.stateRoot, options.identity).devices[deviceId];

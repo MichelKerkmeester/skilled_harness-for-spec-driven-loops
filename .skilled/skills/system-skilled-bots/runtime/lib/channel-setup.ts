@@ -20,7 +20,7 @@ import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './cha
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
 import { createTelegramTransport } from './channel-telegram.js';
-import { createWebPushTransport, WEBPUSH_ORIGIN_SUFFIX, WEBPUSH_VAPID_SUFFIX } from './channel-webpush.js';
+import { createWebPushTransport, readWebPushOrigin, WEBPUSH_ORIGIN_SUFFIX, WEBPUSH_VAPID_SUFFIX, webpushLinkUrl } from './channel-webpush.js';
 import {
   createWhatsAppTransport,
   WHATSAPP_APP_SECRET_SUFFIX,
@@ -780,9 +780,14 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
       if (options.channel === 'webpush') {
-        options.io.out('bots: open the web push page on the phone, add it to the home screen, and enter the code below there');
+        // The page takes its code only from this link, so the code is never typed and a six-digit one never exists.
+        const origin = readWebPushOrigin(options.stateRoot, options.identity, base, options.secretOptions);
+        if (!origin.ok) return { state: 'failed', detail: origin.reason };
+        options.io.out('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
+        options.io.out(`bots: ${webpushLinkUrl(origin.value, started.value.code)}`);
+      } else {
+        options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
       }
-      options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
       const handle = probed.name === null ? null : probed.name.replace(/^@/, '');
       if (options.channel === 'telegram' && handle !== null && handle !== '') {
         options.io.out(`bots: open https://t.me/${handle}`);

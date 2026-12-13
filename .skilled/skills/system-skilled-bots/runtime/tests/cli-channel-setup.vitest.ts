@@ -602,8 +602,9 @@ describe('web push setup and link', () => {
     expect(`${run.stdout}${run.stderr}`).not.toContain('test-cli-webpush-token-key');
   }, 120_000);
 
-  it('webpush: mints a link code the page takes, where ntfy is still refused one', async () => {
+  it('webpush: prints a link carrying a 128-bit code the page takes, where ntfy is still refused one', async () => {
     const world = temporaryStateRoot();
+    storeWebPush(world);
     // The link verb names the operator who runs it, the OS user here, so that user owns the roster.
     const operator = osActor() as string;
     expect(rosterAdd(world.stateRoot, world.identity, operator, 'owner').ok).toBe(true);
@@ -612,9 +613,11 @@ describe('web push setup and link', () => {
 
     expect(linked.stderr).toBe("");
     expect(linked.code).toBe(0);
-    expect(linked.stdout).toMatch(/^bots: webpush link code [0-9]{6}, valid for 5 minutes\n$/);
+    const printed = /^bots: webpush link, valid for 5 minutes: https:\/\/push\.example\.com\/#link=([A-Za-z0-9_-]{22})\n$/.exec(linked.stdout);
+    expect(printed).not.toBeNull();
     const links = readLinks(world.stateRoot, world.identity);
     expect(links.ok && links.value.codes.webpush?.actor).toBe(operator);
+    expect(links.ok && links.value.codes.webpush?.code).toBe(printed?.[1]);
     expect((await channelRun(world, ['channel', 'link', 'ntfy'])).code).toBe(4);
     // A send names a group while a link names a device, so the test send is still refused, with the reason.
     const sent = await channelRun(world, ['channel', 'send', 'webpush', 'phone', 'hello']);

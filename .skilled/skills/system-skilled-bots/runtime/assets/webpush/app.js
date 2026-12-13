@@ -1,6 +1,8 @@
 // The page: it shows the choices of the prompt its link names and posts an
-// answer with that choice's single-use token, or, with no prompt named, it
-// subscribes this device with a link code from the host.
+// answer with that choice's single-use token, or it subscribes this device
+// with the link the host printed. The link code rides in the fragment, which
+// a browser never sends, and the page clears it from the address bar once it
+// is read.
 'use strict';
 
 const status = (text) => { document.getElementById('status').textContent = text; };
@@ -46,6 +48,15 @@ async function showPrompt(ref) {
   }
 }
 
+// The code from the link the host printed, or from that link pasted in, which
+// a home-screen page needs because it opens at its own start address.
+let linkCode = '';
+
+function codeFrom(text) {
+  const at = text.indexOf('#link=');
+  return (at === -1 ? text : text.slice(at + 6)).trim();
+}
+
 async function subscribe() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     status('This browser cannot take push notices. On an iPhone, add the page to the home screen first.');
@@ -61,7 +72,7 @@ async function subscribe() {
   const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key.publicKey) });
   const { data } = await post('/api/subscribe', {
     conversation: document.getElementById('conversation').value.trim(),
-    code: document.getElementById('code').value.trim(),
+    code: linkCode || codeFrom(document.getElementById('link').value),
     subscription: subscription.toJSON(),
   });
   status(data.reply || data.error || 'The device was not subscribed.');
@@ -69,6 +80,13 @@ async function subscribe() {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('enable').addEventListener('click', () => { subscribe().catch((error) => status(String(error))); });
-  const ref = location.hash.slice(1);
-  if (ref !== '') showPrompt(ref).catch((error) => status(String(error)));
+  const fragment = location.hash.slice(1);
+  if (fragment.startsWith('link=')) {
+    linkCode = fragment.slice(5);
+    history.replaceState(null, '', location.pathname);
+    document.getElementById('link-field').hidden = true;
+    status('Link read. Turn on notices to finish.');
+  } else if (fragment !== '') {
+    showPrompt(fragment).catch((error) => status(String(error)));
+  }
 });

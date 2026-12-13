@@ -2077,7 +2077,18 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       return 2;
     }
     result = link.startLink({ stateRoot, identity, channel: first, actor: actor.value, secret: parsed.options.secret ?? null });
-    if (result.ok) io.stdout.write(`${channel.REPLIES.M09({ channel: first, code: result.value.code })}\n`);
+    if (result.ok && first === 'webpush') {
+      // The page takes a web push code only from the link it rides in, so the host prints the link and never a code to type.
+      const config = channel.readChannelConfig(stateRoot, identity);
+      const secretName = config.ok ? config.value.channels.webpush?.secret ?? 'webpush' : 'webpush';
+      const webpush = await runtimeModule('channel-webpush');
+      const origin = webpush.readWebPushOrigin(stateRoot, identity, secretName);
+      if (!origin.ok) {
+        io.stderr.write(`bots: ${origin.reason}: set the page origin with bots secret set ${secretName}${webpush.WEBPUSH_ORIGIN_SUFFIX}, then link again\n`);
+        return refused;
+      }
+      io.stdout.write(`bots: webpush link, valid for 5 minutes: ${webpush.webpushLinkUrl(origin.value, result.value.code)}\n`);
+    } else if (result.ok) io.stdout.write(`${channel.REPLIES.M09({ channel: first, code: result.value.code })}\n`);
   } else if (sub === 'unlink') {
     result = link.unlinkChannel(stateRoot, identity, first);
   } else if (first === 'list') {

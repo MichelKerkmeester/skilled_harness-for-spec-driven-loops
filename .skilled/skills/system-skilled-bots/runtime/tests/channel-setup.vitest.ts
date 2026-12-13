@@ -14,13 +14,13 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
-import { LINK_CODE_TTL_MS, pairChat, readLinks } from '../lib/channel-link.js';
+import { LINK_CODE_TTL_MS, linksFile, pairChat, readLinks } from '../lib/channel-link.js';
 import { acquireListenLease, readChannelConfig } from '../lib/channel.js';
 import { channelScope, checkChannel, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
 import { buildTunnelLabel } from '../lib/label.js';
 import { readSecretsIndex, resolveSecret, setSecret } from '../lib/secrets.js';
 import { outcomeExit, readSetupRecord, SETUP_EXIT } from '../lib/setup-steps.js';
-import { identityStatePaths, installFile, setupFile } from '../lib/state-root.js';
+import { identityStatePaths, installFile, setupFile, writeStateFile } from '../lib/state-root.js';
 import { filesUnder } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -502,11 +502,19 @@ describe('CS-05 secrets walked through the vault', () => {
     world.answers.secrets = ['https://push.example.com'];
     world.answers.confirm = [true, true];
     world.onSleep = () => {
-      const line = world.out.find((entry) => entry.startsWith('bots: send this code to the bot within five minutes: '));
+      const line = world.out.find((entry) => entry.startsWith('bots: https://push.example.com/#link='));
       if (line === undefined) return;
-      // The page's subscribe call pairs the device by the code it was given.
-      const paired = pairChat({ stateRoot: world.stateRoot, identity: world.options.identity, channel: 'webpush', chatId: 'device-1', senderId: 'device-1', text: line.slice(line.lastIndexOf(' ') + 1), now: new Date(world.clock.now) });
-      if (!paired.ok) throw new Error(paired.reason);
+      // The page's subscribe call pairs the device by the code its link carries.
+      const code = line.slice(line.indexOf('#link=') + 6);
+      expect(code).toMatch(/^[A-Za-z0-9_-]{22}$/);
+      // A chat never takes a web push code; only the page does, and it writes the link as below.
+      expect(pairChat({ stateRoot: world.stateRoot, identity: world.options.identity, channel: 'webpush', chatId: 'device-1', senderId: 'device-1', text: code, now: new Date(world.clock.now) })).toMatchObject({ ok: true, value: { kind: 'not-a-code' } });
+      const read = readLinks(world.stateRoot, world.options.identity);
+      if (!read.ok) throw new Error(read.reason);
+      const pending = read.value.codes.webpush;
+      expect(pending?.code).toBe(code);
+      const { webpush: _spent, ...codes } = read.value.codes;
+      writeStateFile(linksFile(world.stateRoot, world.options.identity), { schemaVersion: 1, links: { ...read.value.links, 'webpush:device-1': { channel: 'webpush', chatId: 'device-1', senderId: 'device-1', actor: pending?.actor, linkedAt: new Date(world.clock.now).toISOString() } }, codes, lockouts: read.value.lockouts });
     };
 
     const outcome = await setupChannel(world.options);
@@ -515,7 +523,8 @@ describe('CS-05 secrets walked through the vault', () => {
     expect(world.prompts).toEqual(['webpush-origin']);
     expect(storedNames(world)).toEqual(['webpush', 'webpush-origin', 'webpush-vapid']);
     expect(world.jobCalls).toEqual(['install:listen:webpush', 'enable:listen:webpush']);
-    expect(world.out).toContain('bots: open the web push page on the phone, add it to the home screen, and enter the code below there');
+    expect(world.out).toContain('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
+    expect(world.out.some((entry) => entry.startsWith('bots: send this code'))).toBe(false);
     // Neither generated key is ever printed.
     const options = world.options.secretOptions;
     for (const name of ['webpush', 'webpush-vapid']) {

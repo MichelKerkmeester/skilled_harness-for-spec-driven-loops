@@ -18,9 +18,9 @@
       <div id="choices"></div>
     </section>
     <section id="subscribe">
-      <p>Add this page to your home screen, then turn on notices with the code <code>bots channel link webpush</code> prints on the host.</p>
+      <p>Open the link <code>bots channel link webpush</code> prints on the host, then turn on notices. On an iPhone, add the page to the home screen first and paste the link below.</p>
       <label>Group <input id="conversation" value="phone" autocomplete="off" pattern="[-_A-Za-z0-9]{1,64}"></label>
-      <label>Code <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <label id="link-field">Link <input id="link" type="password" autocomplete="off" spellcheck="false"></label>
       <button id="enable" type="button">Turn on notices</button>
     </section>
     <p id="status" role="status"></p>

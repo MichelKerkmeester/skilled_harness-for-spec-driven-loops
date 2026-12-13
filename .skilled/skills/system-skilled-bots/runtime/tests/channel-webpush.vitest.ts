@@ -27,7 +27,9 @@ import {
   readSubscriptions,
   subscriptionsFile,
   WEBPUSH_CONTENT_SECURITY_POLICY,
+  WEBPUSH_LINK_CODE_PATTERN,
   WEBPUSH_LISTEN_HOST,
+  WEBPUSH_SUBSCRIBE_FAILURE_LIMIT,
 } from '../lib/channel-webpush.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
@@ -337,12 +339,16 @@ describe('web push page server', () => {
     const { base, running } = await serve(adapter);
     try {
       const subscription = { endpoint: 'https://push.example.net/send/device-1', keys: { p256dh: CONFORMANCE_WEBPUSH_DEVICE.p256dh, auth: CONFORMANCE_WEBPUSH_DEVICE.auth } };
-      const wrong = await postJson(base, '/api/subscribe', { conversation: 'phone', code: '000000', subscription });
+      const wrong = await postJson(base, '/api/subscribe', { conversation: 'phone', code: 'A'.repeat(22), subscription });
       expect(wrong.status).toBe(403);
       expect(readSubscriptions(made.stateRoot, IDENTITY).devices).toEqual({});
 
       const started = startLink({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'webpush', actor: 'ada' });
       if (!started.ok) throw new Error(started.reason);
+      // The host mints 128 random bits for the page, never a six-digit chat code, and the page refuses one.
+      expect(started.value.code).toMatch(WEBPUSH_LINK_CODE_PATTERN);
+      const sixDigits = await postJson(base, '/api/subscribe', { conversation: 'phone', code: '123456', subscription });
+      expect(sixDigits).toMatchObject({ status: 400, data: { error: 'webpush-code-invalid' } });
       const linked = await postJson(base, '/api/subscribe', { conversation: 'phone', code: started.value.code, subscription });
       expect(linked).toEqual({ status: 200, data: { reply: 'Linked. This chat now answers as ada.' } });
       const deviceId = deviceIdFor(subscription.endpoint);
@@ -520,30 +526,29 @@ describe('web push hardening', () => {
     }
   }, 120_000);
 
-  it('keeps wrong codes out of the links file, throttles them for every caller and leaves the real code usable', async () => {
+  it('keeps wrong codes out of the links file, throttles only them, and links a correct code at once after the limit trips', async () => {
     const made = world();
-    let at = Date.parse('2026-12-13T10:00:00.000Z');
+    const at = Date.parse('2026-12-13T10:00:00.000Z');
     const adapter = transport(made, [], { now: () => new Date(at) });
     const { base, running } = await serve(adapter);
     try {
       const started = startLink({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'webpush', actor: 'ada', now: new Date(at) });
       if (!started.ok) throw new Error(started.reason);
       const linksBefore = readFileSync(linksFile(made.stateRoot, IDENTITY), 'utf8');
-      const wrong = started.value.code === '123456' ? '654321' : '123456';
+      const wrong = started.value.code === 'A'.repeat(22) ? 'B'.repeat(22) : 'A'.repeat(22);
       const statuses: number[] = [];
-      for (let attempt = 0; attempt < 50; attempt += 1) {
+      for (let attempt = 0; attempt < WEBPUSH_SUBSCRIBE_FAILURE_LIMIT + 10; attempt += 1) {
         const subscription = { endpoint: `https://push.example.net/send/forged-${attempt}`, keys: { p256dh: CONFORMANCE_WEBPUSH_DEVICE.p256dh, auth: CONFORMANCE_WEBPUSH_DEVICE.auth } };
         statuses.push((await postJson(base, '/api/subscribe', { conversation: 'phone', code: wrong, subscription })).status);
       }
-      expect(statuses.filter((status) => status === 403)).toHaveLength(10);
-      expect(statuses.filter((status) => status === 429)).toHaveLength(40);
+      expect(statuses.filter((status) => status === 403)).toHaveLength(WEBPUSH_SUBSCRIBE_FAILURE_LIMIT);
+      expect(statuses.filter((status) => status === 429)).toHaveLength(10);
       // Nothing a wrong code sends reaches the shared links file, and the operator's code is still pending.
       expect(readFileSync(linksFile(made.stateRoot, IDENTITY), 'utf8')).toBe(linksBefore);
       const pending = readLinks(made.stateRoot, IDENTITY);
       expect(pending.ok && pending.value.codes.webpush?.code).toBe(started.value.code);
 
-      // Once the window passes, the real code links the operator's device.
-      at += 61_000;
+      // With the limit tripped and the clock not moved, the real code still links the operator's device.
       const subscription = { endpoint: 'https://push.example.net/send/real', keys: { p256dh: CONFORMANCE_WEBPUSH_DEVICE.p256dh, auth: CONFORMANCE_WEBPUSH_DEVICE.auth } };
       const linked = await postJson(base, '/api/subscribe', { conversation: 'phone', code: started.value.code, subscription });
       expect(linked).toEqual({ status: 200, data: { reply: 'Linked. This chat now answers as ada.' } });
