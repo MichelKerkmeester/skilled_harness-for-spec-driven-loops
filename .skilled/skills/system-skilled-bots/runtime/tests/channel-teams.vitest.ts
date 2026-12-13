@@ -673,6 +673,8 @@ describe('the Teams signing key cache', () => {
 interface Scripted {
   status?: number;
   body?: unknown;
+  /** The body as sent, for a reply that is not JSON, such as a proxy's HTML page. */
+  raw?: string;
   headers?: Record<string, string>;
   throws?: unknown;
 }
@@ -689,7 +691,7 @@ function scriptedFetch(script: Scripted[]): { fetch: FetchLike; calls: Array<{ u
     const next = script.shift() ?? { status: 201, body: { id: `activity-${calls.length}` } };
     if (next.throws !== undefined) throw next.throws;
     const headers = next.headers ?? {};
-    return { status: next.status ?? 200, headers: { get: (name: string) => headers[name.toLowerCase()] ?? null }, text: async () => JSON.stringify(next.body ?? {}) };
+    return { status: next.status ?? 200, headers: { get: (name: string) => headers[name.toLowerCase()] ?? null }, text: async () => next.raw ?? JSON.stringify(next.body ?? {}) };
   };
   return { fetch: fetchImpl, calls };
 }
@@ -744,6 +746,8 @@ describe('the Teams send', () => {
     // Only a readable 400 refuses the activity itself, so only that one may send the part's fallback.
     expect(errorOf(await sendWorld([{ status: 400, body: { error: { code: 'BadArgument', message: 'bad card' } } }]).transport.send(hello()))).toMatchObject({ kind: 'rejected', sentBeforeError: false, formRefused: true });
     expect(errorOf(await sendWorld([{ status: 502 }]).transport.send(hello())).formRefused).toBeUndefined();
+    // A proxy's HTML 400 never reached the Bot Connector, so it names no form refusal.
+    expect(errorOf(await sendWorld([{ status: 400, raw: '<html><body>400 Bad Request</body></html>' }]).transport.send(hello())).formRefused).toBeUndefined();
     expect(errorOf(await sendWorld([{ status: 404, body: { error: { code: 'NotFound', message: 'gone' } } }]).transport.send(hello())).formRefused).toBeUndefined();
 
     // A conversation that never wrote has no service address, so nothing is sent.

@@ -135,6 +135,7 @@ The worktree was fast-forwarded to `4507185e285` (already there), and 14 targete
 | After the review fixes, 18 targeted files | The 15 files above plus `channel-setup`, `channel-link` and `approval-ladder`, run in two groups with a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME`: 15 files 451 passed, exit 0, and `channel-transports`, `cli-channel`, `runner` 234 passed, exit 0. 685 in all, no failure. `channel-setup`'s scope test, red in the review, now passes. `npm run typecheck` exit 0 |
 | After the merge with the integration branch | 19 targeted files with `channel-imessage` added: 489 passed (16 files, exit 0) and 234 passed (3 files, exit 0), 723 in all. `npm run typecheck` exit 0 |
 | After the second merge, ntfy answer buttons included | The same 19 files: 509 passed (16 files, exit 0) and 234 passed (3 files, exit 0), 743 in all. `npm run typecheck` exit 0 |
+| After the re-check fixes | The same 19 files, fresh logs: 511 passed (16 files, exit 0) and 234 passed (3 files, exit 0), 745 in all. `npm run typecheck` exit 0 |
 | `quality-gate.cjs --worktree` on the fix | `NO_BLOCKER_FOUND`, 0 findings |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED, after `repair-derived.cjs --apply` re-derived the graph metadata |
 <!-- /ANCHOR:verification -->
@@ -148,6 +149,10 @@ The worktree was fast-forwarded to `4507185e285` (already there), and 14 targete
 2. **No producer of Markdown or file parts.** The pipeline takes them, but no run, reply or CLI verb emits one yet, so in use today only the buttons ladder runs.
 3. **Signal and WhatsApp send files as links.** signal-cli and WhatsApp can carry attachments, but this phase keeps them on the link rung as the spec says.
 4. **The Markdown subset.** Bold, italic, strike, inline code, fenced code, links and headings. Lists, quotes and tables pass through as text in each dialect.
+
+### After the re-check
+
+The re-check found no P0 or P1 and three P2 items, each fixed in a follow-up commit. The attachments folder counts only when no folder from the state root down to it is a symbolic link, so a folder linked to the vault no longer passes, and a file with a second hard link is refused, by `lstat` at the check and by `fstat` on the opened descriptor. An entry that ends `unknown` while its file was uploading queues its `uploadlink-<key>` from every path that ends it: the send's own outcome, the start-of-drain sweep of an entry a stopped drain left posting, and a part found mid-send. The link is a new message, never a second upload, so at-most-once holds. Teams names a 400 a form refusal only when its JSON body carries the Bot Connector's error code, so a proxy's HTML 400 never takes the fallback.
 
 ### Seams for the merge
 

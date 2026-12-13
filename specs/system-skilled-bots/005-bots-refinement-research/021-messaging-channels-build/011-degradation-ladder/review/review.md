@@ -42,4 +42,47 @@ R = `.skilled/skills/system-skilled-bots/runtime`.
 
 Not checked: no live send to Telegram or Slack, no whole-suite run (that is the integration branch's job), and I did not check whether Telegram rejects code nested in bold or a link (F9).
 
-COUNTS p0=0 p1=4
+First pass: COUNTS p0=0 p1=4 (superseded by the re-check below).
+
+## Re-check
+
+Re-checked fix `dbf2c86bc33` and the two merges `d948ec5dc07` and `395d3b04335` (HEAD `395d3b04335`). I read the fix diff and every manual merge resolution (`git show --cc`), ran the targeted files and the type check, and ran four probe scripts with fakes only. Each probe used `SKILLED_BOTS_STATE_ROOT` and `HOME` pointed at a throwaway scratch folder and wrote nothing into the worktree.
+
+### Status of the first-pass findings
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F1 | Fixed | The manifest grants `files:write`, `METHOD_SCOPES` lists both upload methods, and the scope row in `messaging-channels.md` and `assets/channels/README.md` names it. `channel-setup.vitest.ts` passes in the run below. |
+| F2 | Fixed | `refusedOutright` now also requires `formRefused`, which only a transport's own list sets. **Slack, by probe:** `internal_error`, `fatal_error`, an unknown code, an `ok:false` with no error field, 500, 503 HTML, a timeout and `ECONNRESET` each made 1 post and ended `unknown`. 429 and a 200 `ratelimited` made 1 post and stayed `queued`. A 400 with an unknown code and `channel_not_found` made 1 post and ended `failed`. Only `invalid_blocks` made 2 posts, ending `delivered` with form `numbered`. **Telegram, by probe:** a parse 400 and `BUTTON_DATA_INVALID` fall back. Chat not found, 500, 502 HTML, a 200 with no `ok`, 429, a timeout and a reset each make 1 post. **A later chunk:** a Telegram 400 on chunk k can set `formRefused`, because the cursor recorded the earlier chunks. The queue's new `noneLanded` guard stops the fallback there, as the probe below and the builder's test both show. **Discord** sets it only on a 400 with code 50035, **ntfy** on any 400 of its single post, and **web push** never. A proxy 400 to ntfy rejects the request before it reaches ntfy, so nothing is published. Teams is R3. |
+| F3 | Fixed, with a residual (R1) | **By probe:** a file in `<identity>/channels/attachments/` is accepted. The secret file is refused, and so is the secret with the state root passed as an extra root. A file outside the state root is refused without an extra root and accepted with one. A final symlink to the secret is refused, and so is an intermediate directory symlink pointing into the vault. An intermediate symlink that stays inside the attachments folder is accepted, which is safe because the resolved path is checked. `readSendableFile` opens with `O_NOFOLLOW`, compares inode and dev and the realpath against the checked path, caps on `fstat`, and refuses a file that grew while it was read. |
+| F4 | Fixed, with a residual (R2) | `uploadTimeoutMs` gives a 50 MB upload 230 s and 1 GB 4,126 s. **By probe** (three drain passes each): a Telegram `sendDocument` timeout or 500, and a Slack `files.completeUploadExternal` timeout or 500, each made exactly one upload call, ended the entry `unknown` with form `upload`, and queued `uploadlink-send-up`, which was delivered once across the three passes. A Slack failure before the share now sends the link at once (builder test). |
+| F5 | Fixed | One descriptor, cap on `fstat`, bounded read and grow check, in `readSendableFile`. |
+| F6 | Fixed | `..notes.txt` inside the attachments folder is accepted (probe). |
+| F7 | Fixed | **By probe:** at the rich post the disk shows `[["sending","buttons"]]`, and at the fallback post `[["sending","numbered"]]`. |
+| F8 | Fixed (builder's choice accepted) | **By probe:** when part 1 landed and a listed refusal followed, there was one send, the entry ended `failed`, and the parts read `[delivered, buttons, [m-a]]` and `[queued, buttons, []]`. Rated against 012's dead-letter flow: 012 lists `failed` entries with their landed parts and resends only after a typed confirmation, as a new entry. That is the right owner for a partly landed message, so this ending is sound. Seam for 012: its resend should send the fallback text, or drop `rich`, because a copy carrying the same rich form will meet the same refusal. |
+| F9 | Fixed | New cases cover: the per-chunk plain retry on a later chunk, a non-parse 400 never retried plain, a 5xx, timeout or rate limit making one send per transport, split-then-render as a property, and code nested in a span or link staying text. |
+| F10 | Fixed | Text past the caption follows as plain parts (test). The Slack receipt is the share's `ts` when Slack names one, else the file id. |
+
+### Merges
+
+Both merges keep both sides, checked on every file changed on both sides:
+- **`d948ec5dc07`:** iMessage's descriptor row gained `threadModel: 'none'`. `NUMBERED_ANSWERS_ONLY` is kept in `channel-approval.ts` (the four M20 call sites) and in `delivery.ts`, including the fallback's `choiceBlock(item, 'text', ...)`.
+- **`395d3b04335`:** keeps the branch's `readChannelConfig` and `resolveSecret` imports beside `promptSent`. The builder added `formRefused` to ntfy's `postError` inside the merge. That is a behaviour addition made inside a merge commit, though small and covered by the ntfy tests.
+- **Ladder equivalence on HEAD:** `promptForm` and the typed-reply rule still match the integration side's unchanged logic across all ten channels, including iMessage and ntfy (which now declares buttons), in 20,000 of 20,000 random cases.
+- **Comment hygiene:** the pattern scan on `git diff 4507185e285 dbf2c86bc33` and on both merges' `--cc` hunks finds no match. Hits on the full range come only from integration test data.
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| R1 | P2 | R/lib/channel-format.ts (`sendableFile`, the `realFolder(attachmentsFolder(...))` check) | The attachments folder is resolved through links before the containment check. **By probe:** with `<identity>/channels/attachments` replaced by a symlink to the vault, the secret is accepted both through the attachments path and by its direct vault path, and `readSendableFile` reads it. A hard link to the secret placed inside the attachments folder is also accepted. | It needs write access inside the identity's state, so it is hardening, not an injected-path hole. It still breaks the documented promise that the vault "stays out of reach", and the coordinator's rule of no symlink at any component. | Require that the attachments folder and each folder between it and the real state root are not links (realpath of the attachments folder equals the lexical join under realpath of the state root). Always refuse a real path inside the identity's state folders other than attachments. Refuse `nlink > 1` on the opened descriptor. |
+| R2 | P2 | R/lib/channel-queue.ts (start-of-drain sweep of `sending`, and the `part-uncertain` path) | The upload link is queued only from the send's own outcome. **By probe:** a file entry left `sending` with form `upload` (a drain that stopped mid-upload) is swept to `unknown` and no `uploadlink-` entry is queued. | At-most-once still holds, but the link the design promises after an upload that may have landed never goes out on this path. | Call the same `queueUploadLink` when the sweep or the part-uncertain path moves a not-yet-delivered `upload` part to `unknown`. Add one test. |
+| R3 | P2 | R/lib/channel-teams.ts:1322 | Teams sets `formRefused` on any 400 with `!landed`. Teams' response reader returns `refused` for any non-2xx body it could read, HTML included, with `detail: null`. The comment says "a 400 the Bot Connector explains", and the reference says "a readable 400". | A proxy's HTML 400 also takes the fallback. Nothing was posted, so there is no double post, but the code is looser than its stated contract. | Also require `result.detail !== null` (the Bot Connector's JSON error), or reword the comment and the reference. |
+
+### Verified on the final state
+
+- **19 targeted files** (`channel-approval`, `channel-conformance`, `channel-discord`, `channel-format`, `channel-link`, `channel-ntfy`, `channel-queue`, `channel-setup`, `channel-teams`, `channel-webpush`, `channel`, `delivery`, `approval-ladder`, `queue-property`, `channel-imessage`, `cli-channel-setup`, `channel-transports`, `cli-channel`, `runner`), run with a throwaway state root and HOME: 19 files passed, 728 tests passed, exit 0. The builder's list of 19 is not named file by file. My count, 728, differs from their 743, so at least one of my files differs from theirs.
+- **Type check:** `npm run typecheck` exit 0.
+- **Not checked:** no live provider send and no whole-suite run.
+
+COUNTS p0=0 p1=0

@@ -158,6 +158,29 @@ function isWithin(base: string, inner: string): boolean {
   return rest !== '' && rest !== '..' && !rest.startsWith(`..${sep}`) && !isAbsolute(rest);
 }
 
+/**
+ * The attachments folder resolved, or null when it is missing or any folder
+ * from the state root down to it, the attachments folder included, is a
+ * symbolic link. A link there could point the folder at the vault, so the
+ * folder is only trusted where every step of it is a real folder.
+ */
+function realAttachments(stateRoot: string, identity: string): string | null {
+  const base = realFolder(stateRoot);
+  if (base === null) return null;
+  const steps = relative(stateRoot, attachmentsFolder(stateRoot, identity)).split(sep);
+  let at = base;
+  for (const step of steps) {
+    at = join(at, step);
+    try {
+      const stat = lstatSync(at);
+      if (stat.isSymbolicLink() || !stat.isDirectory()) return null;
+    } catch {
+      return null;
+    }
+  }
+  return at;
+}
+
 /** A folder resolved through its links, or null when it does not exist. */
 function realFolder(path: string): string | null {
   try {
@@ -173,8 +196,10 @@ function realFolder(path: string): string | null {
  * The path must be absolute and must not itself be a symbolic link. It is
  * resolved through every link along it, and the resolved path must lie inside
  * the attachments folder, or inside a root the caller names, and never
- * anywhere else in the state root, which holds the secret vault. A file send
- * reads nothing this check did not pass.
+ * anywhere else in the state root, which holds the secret vault. The
+ * attachments folder counts only when no folder down to it is a link, and a
+ * file with a second hard link is refused. A file send reads nothing this
+ * check did not pass.
  */
 export function sendableFile(path: string, policy: FilePolicy): ChannelResult<SendableFile> {
   if (!isAbsolute(path)) return { ok: false, reason: 'file-path-refused', detail: 'not an absolute path' };
@@ -190,7 +215,7 @@ export function sendableFile(path: string, policy: FilePolicy): ChannelResult<Se
     return { ok: false, reason: 'file-missing', detail: basename(path) };
   }
 
-  const attachments = realFolder(attachmentsFolder(policy.stateRoot, policy.identity));
+  const attachments = realAttachments(policy.stateRoot, policy.identity);
   const state = realFolder(policy.stateRoot);
   const inAttachments = attachments !== null && isWithin(attachments, real);
   const inExtra = (policy.extraRoots ?? []).some((root) => {
@@ -204,6 +229,8 @@ export function sendableFile(path: string, policy: FilePolicy): ChannelResult<Se
   try {
     const stat = lstatSync(real);
     if (!stat.isFile()) return { ok: false, reason: 'file-not-regular', detail: basename(real) };
+    // A second hard link could name a vault file from inside an allowed folder, so a file with one is refused.
+    if (stat.nlink > 1) return { ok: false, reason: 'file-path-refused', detail: `${basename(real)} has another hard link` };
     size = stat.size;
   } catch {
     return { ok: false, reason: 'file-missing', detail: basename(real) };
@@ -232,6 +259,7 @@ export function readSendableFile(path: string, policy: FilePolicy, capBytes: num
   try {
     const stat = fstatSync(fd);
     if (!stat.isFile()) return { ok: false, reason: 'file-not-regular', detail: checked.value.name };
+    if (stat.nlink > 1) return { ok: false, reason: 'file-path-refused', detail: `${checked.value.name} has another hard link` };
     // The file opened is the one the check passed: its path still resolves to itself and names the same file, so a folder swapped for a link after the check is refused.
     const now = lstatSync(checked.value.path);
     if (realpathSync(checked.value.path) !== checked.value.path || now.ino !== stat.ino || now.dev !== stat.dev) {

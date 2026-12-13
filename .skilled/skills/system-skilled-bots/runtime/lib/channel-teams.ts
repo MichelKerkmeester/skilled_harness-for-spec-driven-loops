@@ -267,7 +267,7 @@ type CallResult =
   | { kind: 'ok'; status: number; body: Record<string, unknown> }
   | { kind: 'transport'; message: string; code: string | null }
   | { kind: 'unreadable'; status: number; retryAfterMs: number | null }
-  | { kind: 'refused'; status: number; retryAfterMs: number | null; detail: string | null };
+  | { kind: 'refused'; status: number; retryAfterMs: number | null; detail: string | null; code: string | null };
 
 /** What one Bot Connector call produced when it did not succeed. */
 type CallFailure = Exclude<CallResult, { kind: 'ok' }>;
@@ -1220,14 +1220,16 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
     }
 
     let detail: string | null = null;
+    let code: string | null = null;
     try {
       const error = asRecord(asRecord(parseJson(text))?.error);
       const parts = [error?.code, error?.message].filter((part) => typeof part === 'string' && part !== '');
       if (parts.length > 0) detail = parts.join(' ');
+      if (typeof error?.code === 'string' && error.code !== '') code = error.code;
     } catch {
       detail = null;
     }
-    return { kind: 'refused', status: response.status, retryAfterMs, detail };
+    return { kind: 'refused', status: response.status, retryAfterMs, detail, code };
   };
 
   /** The error a send reports before any post was made: nothing reached Teams, so the queue may keep the entry. */
@@ -1318,8 +1320,8 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
     // A refused app token is dropped, so the next send asks for a fresh one.
     if (result.status === 401 || result.status === 403) appToken = null;
     const refusal = failed('rejected', result.detail === null ? rejected : `${rejected}: ${result.detail}`, false, landed);
-    // Only a 400 the Bot Connector explains refuses the activity itself, its card or its text, and posts nothing, so only that one lets the part fall to its fallback.
-    if (!landed && result.status === 400) refusal.formRefused = true;
+    // Only a 400 the Bot Connector explains in its JSON error refuses the activity itself, its card or its text, and posts nothing, so only that one lets the part fall to its fallback. A proxy's page in front of it does not.
+    if (!landed && result.status === 400 && result.code !== null) refusal.formRefused = true;
     return refusal;
   };
 

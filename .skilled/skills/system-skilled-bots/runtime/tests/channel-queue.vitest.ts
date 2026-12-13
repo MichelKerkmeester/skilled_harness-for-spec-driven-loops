@@ -37,8 +37,10 @@ import {
   RETENTION_SWEEP_INTERVAL_MS,
   splitChatThread,
   sweepChannelState,
+  uploadLinkKey,
   writeSentRecord,
 } from '../lib/channel-queue.js';
+import { attachmentsFolder, UPLOAD_MAY_HAVE_LANDED_LINE } from '../lib/channel-format.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTelegramTransport, TELEGRAM_CHUNK_BYTES } from '../lib/channel-telegram.js';
 import { createWhatsAppTransport, WHATSAPP_PAIR_RATE_LIMIT_CODE } from '../lib/channel-whatsapp.js';
@@ -1589,6 +1591,29 @@ describe('every rich part carries a fallback', () => {
     expect(sends(fake)).toHaveLength(1);
     const entry = readQueueEntry(world.stateRoot, world.identity, 'send-fallback-landed');
     expect(entry.ok && entry.value.parts.map((part) => [part.form, part.state, part.platformMessageIds])).toEqual([['markdown', 'delivered', ['m-1']], ['markdown', 'queued', []]]);
+  });
+
+  it('upload: an entry a stopped drain left mid-upload ends unknown and queues its link, and is never uploaded again', async () => {
+    const world = temporaryStateRoot();
+    const folder = attachmentsFolder(world.stateRoot, world.identity);
+    mkdirSync(folder, { recursive: true });
+    const path = join(folder, 'report.txt');
+    writeFileSync(path, 'report');
+    const key = 'send-upload-stopped';
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: '81234567', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+    const queued = readQueueEntry(world.stateRoot, world.identity, key);
+    if (!queued.ok) throw new Error(queued.reason);
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, key), { ...queued.value, state: 'sending', attempts: 1, parts: [{ text: 'Report', state: 'sending', platformMessageIds: [], form: 'upload' }] });
+
+    const fake = fakeTransport();
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake } });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake } });
+
+    expect(sends(fake).map((call) => [call.intent?.kind, call.intent?.text])).toEqual([['text', `${UPLOAD_MAY_HAVE_LANDED_LINE}\nReport: ${path}`]]);
+    const entry = readQueueEntry(world.stateRoot, world.identity, key);
+    expect(entry.ok && entry.value.state).toBe('unknown');
+    const link = readQueueEntry(world.stateRoot, world.identity, uploadLinkKey(key));
+    expect(link.ok && link.value.state).toBe('delivered');
   });
 
   it('fallback: a parked run queues its buttons prompt with the text form as the fallback, and a text channel with none', async () => {

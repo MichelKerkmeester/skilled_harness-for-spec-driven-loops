@@ -7,7 +7,7 @@
 // HTML parse mode, and a chunk the provider cannot parse goes out once more as
 // plain text with a receipt that says so. No test reaches a network.
 
-import { mkdirSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import fc from 'fast-check';
@@ -207,6 +207,28 @@ describe('the file check', () => {
     // A link in the attachments folder that points at the vault is refused too.
     symlinkSync(secret, join(attachments, 'token.txt'));
     expect(sendableFile(join(attachments, 'token.txt'), policy)).toMatchObject({ ok: false, reason: 'file-path-refused' });
+  });
+
+  it('refuses the vault when the attachments folder itself is a link to it, and a file with a second hard link', () => {
+    const world = temporaryStateRoot();
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-vault-2', store: 'file', setBy: null });
+    expect(stored.ok).toBe(true);
+    const vault = identityStatePaths(world.stateRoot, world.identity).secrets;
+    const attachments = attachmentsFolder(world.stateRoot, world.identity);
+    mkdirSync(join(attachments, '..'), { recursive: true });
+    symlinkSync(vault, attachments);
+    const policy = { stateRoot: world.stateRoot, identity: world.identity };
+
+    expect(sendableFile(join(attachments, 'telegram.value'), policy)).toMatchObject({ ok: false, reason: 'file-path-refused' });
+    expect(sendableFile(join(vault, 'telegram.value'), policy)).toMatchObject({ ok: false, reason: 'file-path-refused' });
+    expect(readSendableFile(join(attachments, 'telegram.value'), policy, 1024)).toMatchObject({ ok: false, reason: 'file-path-refused' });
+
+    const other = temporaryStateRoot();
+    const real = attachmentsFolder(other.stateRoot, other.identity);
+    mkdirSync(real, { recursive: true });
+    writeFileSync(join(real, 'report.txt'), 'report');
+    linkSync(join(real, 'report.txt'), join(real, 'second.txt'));
+    expect(sendableFile(join(real, 'report.txt'), { stateRoot: other.stateRoot, identity: other.identity })).toMatchObject({ ok: false, reason: 'file-path-refused' });
   });
 
   it('reads through one descriptor and refuses a file over the cap from its own size, not an earlier one', () => {

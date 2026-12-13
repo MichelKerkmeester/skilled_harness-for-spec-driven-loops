@@ -1091,6 +1091,18 @@ function queueUploadLink(stateRoot: string, identity: string, entry: QueueEntry,
 }
 
 /**
+ * Queue the upload link of an entry that ended unknown while its file was
+ * uploading, whichever path ended it: the send's own outcome, the sweep of
+ * an entry a stopped drain left posting, or a part found mid-send. A file
+ * that landed needs no link, even when text after its caption did not.
+ */
+function followUncertainUpload(stateRoot: string, identity: string, entry: QueueEntry, now: Date): void {
+  const upload = entry.parts[0];
+  if (entry.state !== 'unknown' || entry.rich?.kind !== 'file' || upload?.form !== 'upload' || upload.state === 'delivered') return;
+  queueUploadLink(stateRoot, identity, entry, now);
+}
+
+/**
  * Whether a send error lets the part fall to its fallback: the transport named
  * it a refusal of the form that proves nothing was posted, and nothing in the
  * error says it may have landed or should be tried again. An error a transport
@@ -1172,6 +1184,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       // The part that was posting may have landed, so it is unknown too, and every part recorded as landed stays on record.
       for (const part of stopped.parts) if (part.state === 'sending') part.state = 'unknown';
       write(stopped);
+      followUncertainUpload(input.stateRoot, input.identity, stopped, now);
       // The listed copy follows the file, so the chat this entry headed is no longer held behind it.
       Object.assign(entry, stopped);
       if (recordOutcome(input.stateRoot, input.identity, stopped)) recorded = true;
@@ -1260,6 +1273,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           sentBeforeError: true,
         };
         write(entry);
+        followUncertainUpload(input.stateRoot, input.identity, entry, now);
         if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
         report.unknown.push(entry);
         report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: entry.error.message });
@@ -1466,8 +1480,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
 
       write(entry);
       // An upload that may have landed is never sent again, so its link follows as a message of its own that says the file may already be there.
-      // A file that landed needs no link, even when text after its caption did not.
-      if (entry.state === 'unknown' && form === 'upload' && entry.rich?.kind === 'file' && entry.parts[0]?.state !== 'delivered') queueUploadLink(input.stateRoot, input.identity, entry, now);
+      followUncertainUpload(input.stateRoot, input.identity, entry, now);
       if (entry.state === 'delivered' || entry.state === 'failed' || entry.state === 'unknown') {
         if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
       }
