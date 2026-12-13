@@ -207,5 +207,67 @@ Method:
 
 **The two status reference docs.** They belong to phase 008, not this one. This phase's spec lists "Docs and pictures - phase 008" under Out of Scope, and the summary already names both files in its seams list. This phase already rewrote the crate README and the mouse playbook, which go beyond its scope, but that does not move the remaining docs into it. Carry them to 008 with the additions in F21.
 
-Review status: changes requested (one P1: F19).
-COUNTS p0=0 p1=1
+Second re-check status: changes requested (one P1: F19), second re-check counts p0=0 p1=1. The third re-check below replaces these counts.
+
+## Third re-check after a034dbc58a9 and 91442ebfb31
+
+Scope: the fix commit `a034dbc58a9` and the retake of picture 121 in `91442ebfb31`.
+
+Method:
+- **Probes:** `capture.sh --no-window` only. The binary was a release build of HEAD's `src` in a scratch copy, byte-identical to the worktree's (`diff -rq`). Each run used a throwaway `SKILLED_BOTS_STATE_ROOT` and the harness's own temporary `HOME`; both, and the harness's temporary roots, were deleted afterwards. All scratch files stayed under my scratchpad. No real window was captured and focus was never taken.
+- **Long conversation:** the same 40-message conversation re-addressed to `hello`, with `show=fresh-file:show-hello-live.json` and `inbox=fresh-expiry`. Every Alt+N probe starts from archive's page, so the hello conversation lands after the card opens.
+
+### Gates (from HEAD)
+
+- `cargo fmt --check`: exit 0.
+- `cargo clippy --locked --all-targets -- -D warnings`: exit 0.
+- `cargo test --locked --no-fail-fast`, three full runs:
+  - **Run 1:** exit 0. 1143 passed, 0 failed, 0 ignored. Per binary:
+    - lib 590, answer_flow 57, architecture 6, chat 221, cli_client 19
+    - conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8
+    - interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 109
+  - **Run 2:** exit 101. 1142 passed, **1 failed**: `pty_smoke::tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up` panicked at `tests/pty_smoke.rs:551` with "the screen never drew "exited with a signal" within 15s". The last screen still held the `kept draft` composer.
+  - **Run 3:** exit 0. 1143 passed, 0 failed.
+- That test run alone six times: 6 of 6 pass (exit 0 each).
+
+### Status of the second re-check findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F19 | Fixed | **The card returns when the conversation lands.** Alt+N from archive, then the conversation lands; the card is back in view at 60x14 (16014a), 70x16 (17016a) and 80x24 (18024a), with `↓ 40 newer messages` under it. **Card keys only while a card line draws.** After three PageDowns the card is off screen and the footer reads only `Tab bots   Ctrl+D exit` at all three sizes (16014b, 17016b, 18024b). **Answer keys bring the card back instead of acting.** From that state, `1` brings the card back at 80x24 and 60x14 with `Enter arms Approve once` and nothing armed (28024c, 26014c). Enter does the same with nothing armed (28024e). **A scroll by the operator is respected.** After the PageDowns, a nine-second pause let a poll land (header `read 0s ago`), and the window stayed where the operator put it with no card keys (28024d). |
+| F20 | Fixed | While typing with the long conversation below, the question stands above the typed line at 60x14 (36014t), 60x12 (36012t) and 70x16 (37016t). Each shows `Ship the release?`, `❯ 3. Type an answer…`, `typing · Enter arms your answer` and the typed line's newest words (`> nd the cache bump is verified on main today please`). |
+| F21 | Fixed | The summary's hand-off list for the docs phase now names the feature-catalog page and the playbook pages that point at the deleted test. |
+| F18 (121) | Fixed | See "Picture 121" below. |
+| F6 | Open (P2, recorded limitation) | Unchanged. |
+
+### The four "keys: the prompt" goldens
+
+`tests/golden/lists.txt` has four entries: `the prompt with no choice`, `with choices`, `typing an answer` and `typing over choices`, all at 80x24.
+
+The fixture now gives the overlay's item the prompt's own id (`tests/golden.rs:1387`), so the page finds the card it draws:
+- Before the fix, the drawn body was a resting `approve once · deny … Alt+N → answer` card.
+- Now the drawn body is the open card: numbered replies, the hint line, and the typing rows. Where the card does not fit its window, it folds to the typed row.
+
+The diff touches only rows 12-18 (the card) and their style lines. No row-23 footer text and no row-23 style line changed. The fix is right and the footers are unchanged.
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| F22 | P2 | `$C/src/update/overlay.rs:443-449` (`reveal_card`), `$C/src/layout/chat.rs` (`card_scroll`) | When the card is taller than the window, revealing it ends the window on the card's last line. At 60x14 and 70x16 the resting card then shows only `3. Type an answer…` and `Enter arms Approve once`, with the head and `Ship the release?` scrolled off (16014a, 17016a, 26014c), while the footer offers `Enter arm  ↑↓ move`. | No blind send is possible: Enter only arms, and the arming line says which reply it arms. But on a short screen the operator sees no question after Alt+N. The typing window already keeps the question in view (F20). | When the whole card cannot fit, reveal from the head through the question (`ask_scroll` already computes that) rather than ending on the last line. |
+| F23 | P2 | `$C/tests/pty_smoke.rs:3153-3205` (`tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up`) | Flaky under full-suite load: 1 failure in 3 full runs, 0 in 6 runs alone. The test predates this phase (from `75c52a860a7`), and this phase does not touch its path. The cause is UNKNOWN. The likely suspect is timing: the Ctrl+C is pressed the moment `editor-sleeps` appears, and the editor's 5-second sleep plus the 15-second wait leave little room on a loaded machine. Confirming that needs a failing run with timestamps. | This is very likely the builder's unnamed failure; their run had three. My three runs showed only this one, though `interposer_passes_a_paste_with_escapes_whole` failed the same way under load in the builder's first-pass summary. A gate that fails one run in three gets ignored. | Track it outside this phase. Lengthen the editor's sleep, or have the editor wait for the signal instead of a fixed sleep, and record the failure rate before and after. |
+
+### Rulings
+
+**Esc closing an off-screen card the footer no longer offers: accept.**
+- Closing answers nothing, so it cannot cause the blind-answer problem the gate exists for.
+- A typed draft is stashed on close (the `Close` arm keeps a non-empty buffer).
+- Probe 28024x shows Esc on an unseen card returning the page to its own keys with nothing sent.
+- REQ-007 says every key the footer names must do what it says. A working key the footer leaves out does not break that.
+- On an off-screen card that is armed or typing, Esc brings the card back rather than disarming or stopping the typing, because those act on the card. That matches "answer keys bring the card back".
+- One optional improvement: offer `Esc close` on the footer even while the card is off screen, since it acts honestly there. No finding.
+
+**Picture 121:** it now reads `expires in 40m`, with `approve once · deny` and `Alt+N → answer`, matching the mockup's live card (`oneshot.js:17`, `expires in 40m`). The capture shim's `fresh-file:` form moves every `expiresAt` to read time plus 40m30s, so it reads the same on any day. Accepted. The `asked 17d ago` and `17d ago` beside it remain punch item 4, in phase 008.
+
+Review status: approve with P2 notes (no open P0 or P1).
+COUNTS p0=0 p1=0
