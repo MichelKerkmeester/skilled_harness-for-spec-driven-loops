@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet",
+  "spec_folder": "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet",
+  "parent_id": "hooks-plugins-extensions/decision-capture/001-decision-capture",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "auto record bound packet",
+      "phase 18 auto record bound packet",
+      "stop hook misfiled answers",
+      "auto record bound packet plan",
+      "auto record bound packet tasks",
+      "018-auto-record-bound-packet operator decisions",
+      "auto record bound packet implementation summary"
+    ],
+    "key_topics": [
+      "auto",
+      "record",
+      "bound",
+      "packet",
+      "phase",
+      "stop",
+      "hook",
+      "misfiled",
+      "answers",
+      "plan",
+      "tasks",
+      "018-auto-record-bound-packet"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts",
+      ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts",
+      ".skilled/hooks/decision-capture/README.md",
+      ".skilled/hooks/session-lifecycle/README.md",
+      "dist/hooks/claude/session-stop.js"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "session-stop.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts",
+        "source": "derived"
+      },
+      {
+        "name": "hook-session-stop.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/decision-capture/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "session-stop.js",
+        "kind": "code",
+        "path": "dist/hooks/claude/session-stop.js",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Claude Stop",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Stop",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Stop",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Owner",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Stop",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`autoRecordDecisions()` files every queued answer under the one spec folder the last 50 KiB of the transcript names, and never asks which packet the session is bound to",
+    "created_at": "2026-12-12T21:03:31Z",
+    "last_save_at": "2026-12-13T08:51:26.028Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:17679ca6d45515e80ff9fe1db6965611b3412dd734cc1f0c9c3eb7e8e6edfce9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7dbc4112c7af5d709fce7d576e12756520f6f4a186a5fb7b51adc8925c1df273",
+      "plan.md": "028b536d3173110ec745e2989d867a78d9d1ae906b25cbb8cd92c9b5e62ebafc",
+      "tasks.md": "352c77b551abeeeda58def8d22be5a9550cd2e896b59820e0f8c2ed8c9aafab9",
+      "decision-record.md": "2ba79bb443649e28978d5ad26b850c5be79be9212104a2eb1131ea8cff04a61c",
+      "implementation-summary.md": "5676afa0b8f5708f7e4c3488c5bab3a98ee1b70998f95c661131f095ec710b24"
+    },
+    "last_active_at": null
+  }
+}

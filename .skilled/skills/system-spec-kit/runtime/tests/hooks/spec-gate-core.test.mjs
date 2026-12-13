@@ -1900,6 +1900,221 @@ test('WS2 self-bind: a trigger prompt naming an INVALID folder still opens the g
   }
 });
 
+test('self-bind: a quoted path to a folder that does not exist yet opens the gate instead of binding', () => {
+  // A pasted report or an agent notification can quote a well-formed packet
+  // path that names no real folder. Mentioning it is not choosing it.
+  const { root } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: 'fix the login bug. The reviewer reproduced it on a session bound to `.opencode/specs/001-planned-packet`.',
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+    assert.ok(result.question && result.question.includes('SPEC FOLDER QUESTION'));
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a prompt naming two existing spec folders opens the gate instead of binding the first', () => {
+  const { root, folderRel } = makeWorkspace();
+  const otherRel = '.opencode/specs/998-other-folder';
+  mkdirSync(join(root, otherRel), { recursive: true });
+  writeFileSync(join(root, otherRel, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+  writeFileSync(join(root, otherRel, 'description.json'), '{}\n');
+  writeFileSync(join(root, otherRel, 'graph-metadata.json'), '{}\n');
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug the way ${folderRel} fixed it in ${otherRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a prompt naming two existing folders by bare name opens the gate instead of binding the first', () => {
+  const { root } = makeWorkspace();
+  const otherRel = '.opencode/specs/998-other-folder';
+  mkdirSync(join(root, otherRel), { recursive: true });
+  writeFileSync(join(root, otherRel, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+  writeFileSync(join(root, otherRel, 'description.json'), '{}\n');
+  writeFileSync(join(root, otherRel, 'graph-metadata.json'), '{}\n');
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: 'fix the login bug the way 999-test-folder fixed it in 998-other-folder',
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a folder and a file inside it name one folder, so the turn binds', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug in ${folderRel}, the steps are in ${folderRel}/spec.md`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a file in a subfolder of the named folder still names that folder', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug in ${folderRel}, notes at ${folderRel}/research/research.md`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: one folder named with and without .opencode/ and by bare name counts once', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug in ${folderRel}, the same folder as specs/999-test-folder (999-test-folder)`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a bare token that names no spec folder does not block the bind', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the 404-not-found page bug in ${folderRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
+function agentReport(text) {
+  return `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</task-notification>`;
+}
+
+test('agent report: a notification asking for a write never opens or binds a fresh session', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: agentReport(`Fix the login bug next, use ${folderRel}`),
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'closed');
+    assert.equal(result.question, null);
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.deepEqual(core.readGateState(stateDir, sessionID), {});
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: a notification quoting a folder never answers an open gate', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    assert.equal(core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root }).status, 'open');
+    const result = core.classifyIntent({ prompt: agentReport(folderRel), sessionID, projectDir: root });
+    assert.equal(result.status, 'open');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: the operator text typed beside a notification still answers the gate', () => {
+  const { root, folderRel } = makeWorkspace();
+  const otherRel = '.opencode/specs/998-other-folder';
+  mkdirSync(join(root, otherRel), { recursive: true });
+  writeFileSync(join(root, otherRel, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+  writeFileSync(join(root, otherRel, 'description.json'), '{}\n');
+  writeFileSync(join(root, otherRel, 'graph-metadata.json'), '{}\n');
+  try {
+    const sessionID = nextSessionID();
+    core.classifyIntent({ prompt: 'fix the login bug', sessionID, projectDir: root });
+    const result = core.classifyIntent({
+      prompt: `${agentReport(`Reproduced on ${otherRel}`)}\n${folderRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: operator prose that names the notification tag keeps the folder it names', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix how \`<task-notification>\` blocks are handled, use ${folderRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('agent report: a report that quotes the closing tag mid-sentence is still dropped whole', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: agentReport(`The parser stops at </task-notification> early. Fix the login bug in ${folderRel}`),
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'closed');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.deepEqual(core.readGateState(stateDir, sessionID), {});
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('WS2 self-bind: a trigger prompt naming no folder at all still opens the gate (unchanged)', () => {
   const { root } = makeWorkspace();
   try {

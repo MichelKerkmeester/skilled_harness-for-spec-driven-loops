@@ -1,0 +1,32 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding",
+  "description": "Bind on the same turn only to a spec folder the prompt names alone and that exists",
+  "keywords": [
+    "bind",
+    "same",
+    "turn",
+    "only",
+    "spec",
+    "folder",
+    "prompt",
+    "names",
+    "alone",
+    "exists"
+  ],
+  "lastUpdated": "2026-12-13T08:51:03.177Z",
+  "specId": "003",
+  "folderSlug": "quoted-path-self-binding",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate"
+  ],
+  "memorySequence": 5,
+  "memoryNameHistory": [
+    "12-12-26_22-15__it-recommended.md",
+    "12-12-26_22-28__it-recommended.md",
+    "13-12-26_08-56__the-operator-answer-that-chose-this-fix-fix-it.md",
+    "13-12-26_09-29__the-same-turn-self-bind-now-counts-distinct.md",
+    "13-12-26_09-50__round-2-review-found-a-404-not-found-token-and-a.md"
+  ]
+}

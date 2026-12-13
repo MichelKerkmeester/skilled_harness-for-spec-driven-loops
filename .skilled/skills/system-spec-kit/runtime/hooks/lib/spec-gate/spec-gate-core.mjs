@@ -906,6 +906,29 @@ export function sanitizePromptForClassify(text) {
   return prompt;
 }
 
+// Claude hands a background agent's or command's completion to the prompt
+// hooks as a user turn wrapped in <task-notification>. That text is a report
+// written by an agent, not the operator's words, so a path or a menu letter
+// quoted in it must never open, answer, bind or skip the gate. Claude writes
+// each tag on a line of its own, so a block counts only where its tag opens a
+// line and ends only at a closing tag that stands alone on its line: the
+// operator can name the tag in prose, and a report can quote the closing tag
+// mid-sentence. An unclosed block runs to the end of the text.
+const AGENT_REPORT_BLOCK_REGEX = /(^|\n)<task-notification>[\s\S]*?(?:\n<\/task-notification>[ \t]*(?=\n|$)|$)/g;
+
+/**
+ * Remove agent-report blocks from a prompt, leaving only what the operator
+ * typed. A prompt without such a block comes back unchanged.
+ *
+ * @param {unknown} text
+ * @returns {string}
+ */
+export function operatorTextOf(text) {
+  const prompt = typeof text === 'string' ? text : '';
+  if (!prompt.includes('<task-notification>')) return prompt;
+  return prompt.replace(AGENT_REPORT_BLOCK_REGEX, '$1').trim();
+}
+
 /**
  * Resolve the state directory a runtime adapter must read and write gate
  * state under, anchored to the repository root rather than the caller's cwd.
@@ -1496,6 +1519,54 @@ export function extractSpecFolderCandidate(promptText) {
   if (bareMatch) return bareMatch[0].replace(TRAILING_PUNCTUATION_REGEX, '');
 
   return null;
+}
+
+const BARE_FOLDER_TOKEN_GLOBAL_REGEX = new RegExp(BARE_FOLDER_TOKEN_REGEX.source, 'gi');
+const FOLDER_SEGMENT_REGEX = /^\d{3}-[a-z0-9][a-z0-9-]*$/i;
+// Spec folder names carry no dot, so a last segment with one is a file.
+const FILE_SEGMENT_REGEX = /\/[^/]*\.[^/]*$/;
+
+/**
+ * Reduce a quoted spec path to the folder it points into. The path is cut
+ * after its last `NNN-name` segment, so a file or a subfolder such as
+ * `research/` inside a packet names that packet. A path with no such segment
+ * only loses a trailing file.
+ *
+ * @param {string} match
+ * @returns {string}
+ */
+function folderOfSpecPath(match) {
+  const segments = match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/^\.opencode\//, '')
+    .split('/').filter(Boolean);
+  const lastFolder = segments.findLastIndex((segment) => FOLDER_SEGMENT_REGEX.test(segment));
+  if (lastFolder >= 0) return segments.slice(0, lastFolder + 1).join('/');
+  return segments.join('/').replace(FILE_SEGMENT_REGEX, '');
+}
+
+/**
+ * Count the distinct spec folders a prompt names. A folder path, the same
+ * path under `.opencode/`, with a trailing slash or with a file or subfolder
+ * inside it all name one folder. A bare `NNN-name` token counts only when it
+ * resolves to an existing spec folder, so prose such as `404-not-found` does
+ * not, and not again when it is the last segment of a quoted path.
+ *
+ * @param {string} promptText
+ * @param {string} workspaceRoot
+ * @returns {number}
+ */
+function countFolderReferences(promptText, workspaceRoot) {
+  const text = typeof promptText === 'string' ? promptText : '';
+  const paths = new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || []).map(folderOfSpecPath));
+  const lastSegments = new Set([...paths].map((path) => path.slice(path.lastIndexOf('/') + 1).toLowerCase()));
+  const bareTokens = new Set((text.replace(SPEC_PATH_GLOBAL_REGEX, ' ').match(BARE_FOLDER_TOKEN_GLOBAL_REGEX) || [])
+    .map((token) => token.toLowerCase())
+    .filter((token) => !lastSegments.has(token)));
+  let existingBareFolders = 0;
+  for (const token of bareTokens) {
+    const accepted = acceptPriorAnswerBinding(token, workspaceRoot);
+    if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) existingBareFolders += 1;
+  }
+  return paths.size + existingBareFolders;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -2132,11 +2203,19 @@ export function classifyIntent(request) {
     // the question. Returning before any state read keeps it stateless.
     if (isChildSession(environment)) return { status: 'closed', question: null };
 
-    const { prompt, projectDir, classificationOptions } = safeRequest;
+    const { projectDir, classificationOptions } = safeRequest;
+    const prompt = operatorTextOf(safeRequest.prompt);
     sessionID = safeRequest.sessionID;
     const dir = projectDir || process.cwd();
     ({ stateDir } = resolveGuardPaths(dir));
     const state = readGateState(stateDir, sessionID);
+
+    // A turn that is nothing but an agent report leaves the gate exactly as
+    // it was: no question, no answer, no state write.
+    if (!prompt.trim() && typeof safeRequest.prompt === 'string' && safeRequest.prompt.trim()) {
+      const status = ['open', 'satisfied', 'skipped'].includes(state.status) ? state.status : 'closed';
+      return { status, question: null };
+    }
 
     const boundSpecFolder = state.boundSpecFolder;
     const canRebind = state.status === 'satisfied'
@@ -2213,11 +2292,14 @@ export function classifyIntent(request) {
       // may also already name a folder ("fix the login bug, use the auth
       // folder") -- validate it before falling back to asking again, rather
       // than opening the gate and denying the very next Write for a turn
-      // that already answered its own question.
+      // that already answered its own question. Only a folder the prompt names
+      // alone and that already exists counts: a pasted report or an agent
+      // notification can quote paths that say nothing about where this work
+      // lives, and a new folder is chosen by answering the question.
       const candidatePath = extractSpecFolderCandidate(prompt);
-      if (candidatePath) {
+      if (candidatePath && countFolderReferences(prompt, dir) <= 1) {
         const accepted = acceptPriorAnswerBinding(candidatePath, dir);
-        if (accepted.accepted) {
+        if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) {
           const answeredAtMs = Date.now();
           writeGateStateAtomic(stateDir, sessionID, {
             status: 'satisfied',
