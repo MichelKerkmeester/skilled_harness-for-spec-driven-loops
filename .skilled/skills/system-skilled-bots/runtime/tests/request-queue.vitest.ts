@@ -446,6 +446,8 @@ describe('routeOutcome', () => {
     { reason: 'dispatch_receipt_write_failed', route: 'retry' },
     { reason: 'stalled', route: 'retry' },
     { reason: 'stopped-by-operator', route: 'quarantine' },
+    // A run ended for repeating one tool error would loop on it again.
+    { reason: 'stuck-repeating-error', route: 'quarantine' },
     { reason: 'action-kind-invalid', route: 'retry' },
     { reason: 'needs-you-item-refused:item-unwritable', route: 'retry' },
     { reason: 'decision-marker-empty', route: 'quarantine' },

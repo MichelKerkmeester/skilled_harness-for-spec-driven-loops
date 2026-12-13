@@ -124,6 +124,10 @@ export interface BotDefinition {
   postcheck: string | null;
   /** Minutes a run's child may write nothing to its output before the run is ended as stalled. Null means no watchdog. */
   stallMinutes: number | null;
+  /** What a schedule fire past its slot does: run anyway, skip past the grace window, or skip past this many minutes. Absent reads as run. */
+  catchUp: CatchUp;
+  /** How many times in a row the child may report the same tool error before the run is ended as stuck. Null means no judge. */
+  stuckRepeats: number | null;
   /** Spec folder bound before dispatch. */
   specFolder: string | null;
   /** The pull request a completed run's commits are delivered as. Absent for a bot that does not opt in. */
@@ -135,6 +139,16 @@ export interface BotDefinition {
   runtimeUndeclared?: true;
   body: string;
 }
+
+/** A cron bot's misfire policy: `run` (the default), `skip` past the grace window, or a lateness limit in minutes. */
+export type CatchUp = 'run' | 'skip' | number;
+
+/** The longest lateness limit `catch_up` takes, in minutes: a week. */
+export const CATCH_UP_MINUTES_MAX = 7 * 24 * 60;
+
+/** The fewest and the most repeats `stuck_repeats` takes. Fewer would end a run on a tool that failed twice and then worked. */
+export const STUCK_REPEATS_MIN = 3;
+export const STUCK_REPEATS_MAX = 50;
 
 /** Where an opted-in bot's pull request points: the branch a person merges it into. */
 export interface PullRequestDelivery {
@@ -220,6 +234,8 @@ const FRONTMATTER_KEYS = new Set([
   'precheck',
   'postcheck',
   'stall_minutes',
+  'catch_up',
+  'stuck_repeats',
   'spec_folder',
   'deliver',
   'base',
@@ -591,6 +607,20 @@ export function collectDefinition(text: string): DefinitionCheck {
     refuse('stall_minutes-unsupported', `${runtime.kind} writes nothing until it ends, so a stall cannot be told from work`);
   }
 
+  const catchUp = take(parseCatchUp(raw.catch_up));
+  // Only a cron fire has a slot to be late for.
+  if (catchUp !== null && catchUp !== 'run' && trigger !== null && trigger.kind !== 'cron') {
+    refuse('catch_up-needs-cron', 'a fire is late only against a cron slot, so the key is read only for a bot whose trigger is a cron start');
+  }
+
+  const stuck = raw.stuck_repeats;
+  if (stuck !== undefined && stuck !== null && (typeof stuck !== 'number' || !Number.isInteger(stuck) || stuck < STUCK_REPEATS_MIN || stuck > STUCK_REPEATS_MAX)) {
+    refuse('stuck_repeats-invalid', `expected a whole number from ${STUCK_REPEATS_MIN} to ${STUCK_REPEATS_MAX}`);
+  } else if (typeof stuck === 'number' && runtime !== null && STALL_UNJUDGED_KINDS.has(runtime.kind)) {
+    // The judge reads the errors a child reports while it works, which these kinds print only when they end.
+    refuse('stuck_repeats-unsupported', `${runtime.kind} writes nothing until it ends, so a repeated error cannot be seen while it runs`);
+  }
+
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
   const skills = take(parseSkillEntries(raw.skills));
 
@@ -625,12 +655,22 @@ export function collectDefinition(text: string): DefinitionCheck {
       precheck: strings.precheck ?? null,
       postcheck: strings.postcheck ?? null,
       stallMinutes: typeof stall === 'number' ? stall : null,
+      catchUp: catchUp ?? 'run',
+      stuckRepeats: typeof stuck === 'number' ? stuck : null,
       specFolder: strings.spec_folder ?? null,
       ...(pullRequest !== null ? { pullRequest } : {}),
       ...(raw.runtime === undefined ? { runtimeUndeclared: true as const } : {}),
       body,
     },
   };
+}
+
+// A stale fire is a choice of the bot's, so the key is off unless it is set: absent and `run` both run every fire.
+function parseCatchUp(value: unknown): Result<CatchUp> {
+  if (value === undefined || value === null || value === 'run') return { ok: true, value: 'run' };
+  if (value === 'skip') return { ok: true, value: 'skip' };
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= CATCH_UP_MINUTES_MAX) return { ok: true, value };
+  return { ok: false, reason: 'catch_up-invalid', detail: `expected run, skip or a whole number of minutes from 1 to ${CATCH_UP_MINUTES_MAX}` };
 }
 
 // A pull request is pushed from the run's own branch, which only a worktree run has: a shared run's

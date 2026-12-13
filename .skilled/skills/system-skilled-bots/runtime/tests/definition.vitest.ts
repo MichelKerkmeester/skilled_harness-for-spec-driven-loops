@@ -68,6 +68,8 @@ describe('worked shapes', () => {
       precheck: null,
       postcheck: null,
       stallMinutes: null,
+      catchUp: 'run',
+      stuckRepeats: null,
       specFolder: null,
       runtimeUndeclared: true,
       body: 'Tidy the notes folder when asked.',
@@ -607,6 +609,28 @@ describe('WF-15 cursor key', () => {
       '',
     ].join('\n'));
     expect(polled).toMatchObject({ ok: false, reason: 'cursor-needs-cron' });
+  });
+});
+
+describe('catch_up key', () => {
+  const bot = (trigger: string, ...lines: string[]) =>
+    ['---', 'id: b', trigger, 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+  const CRON = 'trigger: {kind: cron, expression: "0 9 * * *"}';
+
+  it('reads catch_up as run, skip or minutes, and run when absent', () => {
+    for (const [line, expected] of [[null, 'run'], ['catch_up: run', 'run'], ['catch_up: skip', 'skip'], ['catch_up: 90', 90]] as const) {
+      const parsed = parseDefinition(line === null ? bot(CRON) : bot(CRON, line));
+      if (!parsed.ok) throw new Error(parsed.reason);
+      expect(parsed.value.catchUp).toBe(expected);
+    }
+    for (const value of ['later', '0', '1.5', '10081']) {
+      expect(parseDefinition(bot(CRON, `catch_up: ${value}`))).toMatchObject({ ok: false, reason: 'catch_up-invalid' });
+    }
+  });
+
+  it('refuses catch_up on a bot whose trigger is not cron, except the default run', () => {
+    expect(parseDefinition(bot('trigger: {kind: manual}', 'catch_up: skip'))).toMatchObject({ ok: false, reason: 'catch_up-needs-cron' });
+    expect(parseDefinition(bot('trigger: {kind: manual}', 'catch_up: run'))).toMatchObject({ ok: true });
   });
 });
 

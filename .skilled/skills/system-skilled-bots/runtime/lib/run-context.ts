@@ -93,6 +93,7 @@ export const REFUSAL_CAUSES = Object.freeze({
   'parked-worktree-missing': { reason: 'parked-worktree-missing', class: 'operator' },
   'resume-posture-changed': { reason: 'resume-posture-changed', class: 'author' },
   'schedule-stale': { reason: 'schedule-stale', class: 'operator' },
+  'misfire-skipped': { reason: 'misfire-skipped', class: null },
   'continuation-superseded': { reason: 'continuation-superseded', class: null },
   'process-stopping': { reason: 'process-stopping', class: 'environment' },
 } as const satisfies Record<string, { reason: string; class: FailureClass | null }>);

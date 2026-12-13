@@ -61,6 +61,9 @@ export const STOPPED_BY_OPERATOR = 'stopped-by-operator';
 /** The exit of a run whose child wrote nothing for the bot's stall bound. */
 export const STALLED = 'stalled';
 
+/** The exit of a run whose child reported the same tool error as many times in a row as its bot's `stuck_repeats` allows. */
+export const STUCK_REPEATING_ERROR = 'stuck-repeating-error';
+
 /**
  * The exit of a run whose own process was told to end, by SIGTERM or SIGHUP, while it worked:
  * a schedule reinstall, a job bootout, a logout or a service stop. The run ends its child's

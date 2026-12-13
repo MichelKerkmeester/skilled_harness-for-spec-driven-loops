@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -123,6 +123,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-001 | ADR-001 to ADR-003 exist before the code they govern. | `rg -c '^### ADR-00[123]' $P/decision-record.md` prints 3 |
 | REQ-002 | With `catch_up: skip` or a lateness limit, a fire past its slot is refused as `misfire-skipped`; with no setting the fire runs as today. | `npx vitest run --no-coverage tests/slot-accounting.vitest.ts -t 'catch_up'` prints 0 failed |
 | REQ-003 | Two claimers racing on a request whose dead holder left no sidecar run it once. | `npx vitest run --no-coverage tests/race.vitest.ts -t 'sidecar'` prints 0 failed |
+| REQ-004 | With `stuck_repeats` set, a run whose child repeats one tool error that many times ends as `stuck-repeating-error`, and the drain quarantines it; an error whose text changes leaves the run alone. | `npx vitest run --no-coverage tests/runner-hardening.vitest.ts -t 'stuck'` prints 0 failed |
 
 The build checks these against `acceptance-criteria.md`, which the loop treats as this phase's evidence bar.
 <!-- /ANCHOR:requirements -->
