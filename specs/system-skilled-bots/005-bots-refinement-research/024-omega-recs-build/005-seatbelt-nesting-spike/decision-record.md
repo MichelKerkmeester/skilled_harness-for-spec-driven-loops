@@ -9,9 +9,9 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/024-omega-recs-build/005-seatbelt-nesting-spike"
-    last_updated_at: "2026-12-13T12:40:00Z"
-    last_updated_by: "build-worker"
-    recent_action: "Recorded the spike's observed mechanics and the ship verdict"
+    last_updated_at: "2026-12-13T14:20:00Z"
+    last_updated_by: "review-fix-worker"
+    recent_action: "Added the review evidence rows and named the wrapper limits"
     next_safe_action: "Run the operator probe per kind, then fill each probe row"
     blockers: []
     key_files: []
@@ -53,6 +53,9 @@ _memory:
 | Process identity (`adds no process`) | A stub printing `$$`, spawned with `node:child_process.spawn` | The printed pid equals the pid spawn reported, so `sandbox-exec` execs the target and a timeout or group kill still reaches the executor. The wrapped command is `/usr/bin/sandbox-exec` with args `-p`, the profile, then the built command and its args, while `input`, `cwd` and `env` are the same objects |
 | Worktree git | Real `git commit` in a linked worktree made by `git worktree add`, then writes to the common `hooks/` folder and `config` | The commit landed and reads back as `stub commit`, while the hook file was never created and `config` was byte-identical afterwards |
 | Shared checkout git | Real `git commit` in a shared checkout, then writes to `.git/hooks/` and `.git/config` | The commit landed, and both writes were refused `Operation not permitted` |
+| Shared-folder HEAD and pointers (`cannot retarget the primary HEAD`) | A linked worktree run that commits, then writes the primary `HEAD`, another worktree's `gitdir` pointer, a new branch ref, and makes a worktree of its own | The commit landed, the ref it wrote read back at its own `HEAD`, and the new worktree appeared. The `HEAD` write and the pointer write were refused `Operation not permitted`, so the primary still read `ref: refs/heads/main` |
+| A finished run that printed the marker (`exits 0 while its stderr carries the marker`) | `dispatchHeadless` with `confinement: 'seatbelt'` over a stub that prints the marker to stderr, prints `final-answer-ok` and exits 0 | `clean: true`, `reason: null`, `class: null` and the answer on stdout, where an exit-71 child under the same wrapper still ends `seatbelt-nested` |
+| Unreadable git folder | `gitConfinement` over a checkout whose `.git` cannot be opened, and over a pointer whose `commondir` cannot be read | `{ roots: [], protectedPaths: [] }` both times, where an unguarded read threw `EACCES` and would have ended the dispatch as a `runner-error` |
 
 Repeated attempts at the same wall show why the trailing denies matter: a deny placed before the root allows is overridden by them, because seatbelt takes the last matching rule. A deny placed after every allow holds inside an allowed root, which is how a run can commit in a worktree while the same profile refuses a hook file planted beside it.
 
@@ -61,8 +64,10 @@ Repeated attempts at the same wall show why the trailing denies matter: a deny p
 - The default is inert. A repository that never writes the key gets the same posture verdicts and the same command line as before, which the flag-off posture matrix and the unwrapped dispatch case pin.
 - `required` fails closed. Off macOS, or with no `sandbox-exec`, a gate-only write posture is refused `seatbelt-unavailable` rather than run unconfined.
 - A kind that applies its own OS sandbox is never wrapped. cli-codex, cli-cursor and cli-deepseek-harness each carry a preventive boundary, and cli-mistral-vibe accepts no write mode at all.
-- A nested seatbelt fails loudly. The run ends `seatbelt-nested` in the `environment` class instead of being recorded as a generic crash, so an executor that turns on its own Bash sandbox is a visible refusal rather than a silent double sandbox.
+- A nested seatbelt fails loudly. The run ends `seatbelt-nested` in the `environment` class instead of being recorded as a generic crash, so an executor that turns on its own Bash sandbox is a visible refusal rather than a silent double sandbox. A run that finished cleanly is judged first, so a single refused tool call inside an otherwise completed run keeps its answer and is never recorded as a nesting failure.
 - What the wrapper does not do: it confines writes only. Reads stay open, the Keychain stays readable, and egress is untouched, because the profile starts from `(allow default)`.
+- What stays writable inside the shared git folder, so an operator can weigh it: a run in a linked worktree cannot write the primary checkout's `HEAD` or another worktree's `gitdir` pointer, but it can write the branch refs a commit writes, so a ref it moves stays moved, and another worktree's `HEAD` and `index` are not denied.
+- The temp folder is shared. `TMPDIR` is one of the run's roots, because a shell and a CLI need it, so a confined run may write any file there that another process owns. Narrowing it to a per-run folder is the operator's call and no case here pins it.
 - A home path is not writable by default. A kind that writes under its own home at start-up will fail until the operator's probe names the narrowest folder it needs, and only that folder joins the per-kind table.
 
 **Later merge candidate**

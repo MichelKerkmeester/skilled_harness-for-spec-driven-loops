@@ -69,10 +69,11 @@ Ship, only on a ship verdict:
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T016 Rerun the targeted suites and typecheck (`$R`). Verify: `(cd $R && npx vitest run tests/seatbelt.vitest.ts tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` prints 0 failed with no darwin case skipped, and `npm --prefix $R run typecheck` exits 0. [EVIDENCE: `Test Files 4 passed (4)`, `Tests 101 passed (101)`, 0 failed, no skipped line, exit 0; typecheck exit 0]
+- [x] T016 Rerun the targeted suites and typecheck (`$R`). Verify: `(cd $R && npx vitest run tests/seatbelt.vitest.ts tests/posture.vitest.ts tests/dispatch.vitest.ts tests/repo-config.vitest.ts)` prints 0 failed with no darwin case skipped, and `npm --prefix $R run typecheck` exits 0. [EVIDENCE: after the review fixes, `Test Files 4 passed (4)`, `Tests 106 passed (106)`, 0 failed, no skipped line, exit 0; typecheck exit 0]
 - [x] T017 Check the diff for bypass flags, ephemeral labels and secrets (all changed files). Verify: the CHK-011, CHK-013 and CHK-030 commands print nothing. [EVIDENCE: CHK-011's only matches are inside this packet folder and the two new source files carry no label; CHK-013 printed one line, its own checklist row; CHK-030 printed nothing]
 - [x] T018 Confirm no deep-loop file changed (`git diff`). Verify: `git diff --name-only | rg 'system-deep-loop'` prints nothing. [EVIDENCE: printed nothing, exit 1; `git status --short` lists no deep-loop file]
-- [x] T019 Mark each acceptance row Met or Waived with its evidence (`$F/acceptance-criteria.md`). Verify: `rg -c '\| (Met|Waived) \|' $F/acceptance-criteria.md` prints 10. [EVIDENCE: printed 10]
+- [x] T019 Mark each acceptance row Met or Waived with its evidence (`$F/acceptance-criteria.md`). Verify: `rg -c '\| (Met|Waived) \|' $F/acceptance-criteria.md` prints 11. [EVIDENCE: printed 11, the ten original rows plus AC-011]
+- [x] T020 Fix the review's P0 and P1 findings and each small P2, with a case for each (`$L/seatbelt.ts`, `$L/dispatch.ts`, `$L/run-record.ts`, `$T/seatbelt.vitest.ts`, `$T/dispatch.vitest.ts`, `$T/run-record.vitest.ts`). Verify: the `cannot retarget the primary HEAD`, `exits 0 while its stderr carries the marker`, `seatbelt worktree git`, `names the run roots and no state root`, `reads a git folder this process cannot open` and `carries the confinement a run was wrapped in` cases print 0 failed. [EVIDENCE: with the pre-review `lib/` files restored, the first two fail and the worktree dispatch case prints `head-ok`; with the fix they pass, and the three coverage cases fail under a mutation that drops the git roots and the record field]
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -80,9 +81,9 @@ Ship, only on a ship verdict:
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [x] All tasks marked `[x]` [EVIDENCE: T001 to T019 all read `[x]`, and no ship task was waived because ADR-001 returned a ship verdict]
+- [x] All tasks marked `[x]` [EVIDENCE: T001 to T020 all read `[x]`, and no ship task was waived because ADR-001 returned a ship verdict]
 - [x] No `[B]` blocked tasks remaining [EVIDENCE: `rg -c '^- \[B\]' $F/tasks.md` prints nothing, exit 1; the three `[B]` matches in the file are the legend, this line and the protocol sentence]
-- [x] ADR-001 names a verdict, and every acceptance row is Met or Waived by it [EVIDENCE: `rg -n '^### ADR-001' $F/decision-record.md` prints one line under `**Status**: Accepted`, and `rg -c '\| (Met|Waived) \|' $F/acceptance-criteria.md` prints 10]
+- [x] ADR-001 names a verdict, and every acceptance row is Met or Waived by it [EVIDENCE: `rg -n '^### ADR-001' $F/decision-record.md` prints one line under `**Status**: Accepted`, and `rg -c '\| (Met|Waived) \|' $F/acceptance-criteria.md` prints 11]
 - [x] The operator probe stays outside the gate: its four rows may read `Pending` at closure [EVIDENCE: `rg -c 'Pending' $F/decision-record.md` prints 5, four of them the probe rows, and no acceptance row depends on them]
 <!-- /ANCHOR:completion -->
 
@@ -141,7 +142,7 @@ A `[B]` task names its blocker. A ship-half item on a stop verdict is closed by 
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria Met or Waived. Verify: every row of `acceptance-criteria.md` reads `Met` or `Waived` with an ADR. [EVIDENCE: `rg -c '^\| AC-[0-9]+ \|.*\| Met \| - \|$' $F/acceptance-criteria.md` prints 10, with no waiver needed]
-- [x] CHK-021 [P0] The targeted suites pass on macOS. Verify: the T016 command prints 0 failed with no darwin case skipped. [EVIDENCE: `Tests 101 passed (101)`, 0 failed, no skipped line, exit 0]
+- [x] CHK-021 [P0] The targeted suites pass on macOS. Verify: the T016 command prints 0 failed with no darwin case skipped. [EVIDENCE: `Tests 106 passed (106)`, 0 failed, no skipped line, exit 0]
 - [x] CHK-022 [P1] Each edge case in spec.md has a case. Verify: the seatbelt and dispatch suites hold the symlink, missing root, nested, worktree git, 200 KB prompt and `linux` cases. [EVIDENCE: `resolves symlinked roots`, `refuses a root that does not exist before any spawn`, `nested seatbelt`, the two `worktree git` cases, `carries a 200 KB prompt on argv after the profile` and the posture `linux` case all print 0 failed. The 200 KB prompt case was added during this pass because no test held it]
 - [x] CHK-023 [P1] No test runs a real executor or reaches the network. Verify: `rg -n -e 'claude ' -e 'opencode run' -e 'devin -p' -e 'https://' $T/seatbelt.vitest.ts` prints nothing. [EVIDENCE: printed nothing, exit 1]
 <!-- /ANCHOR:testing -->

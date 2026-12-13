@@ -736,16 +736,6 @@ export function setRunWorkflow(stateRoot: string, identity: string, runId: strin
   return written;
 }
 
-/**
- * The confinement a record says its run was wrapped in.
- *
- * @param posture - The honored posture as it was read back, which may predate the field.
- * @returns `seatbelt`, or null for a run no wrapper confined.
- */
-export function honoredConfinement(posture: Pick<HonoredPosture, 'confinement'> | undefined): 'seatbelt' | null {
-  return posture?.confinement === 'seatbelt' ? 'seatbelt' : null;
-}
-
 /** A record's post-run causes, an empty list for a record written before the field. */
 export function postRunCausesOf(record: Pick<RunRecord, 'postRunCauses'>): PostRunCause[] {
   return record.postRunCauses ?? [];

@@ -8,6 +8,7 @@
 // read from each executor's final answer and that a lineage folder is removed
 // even when its nested folders are read-only.
 
+import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -37,9 +38,8 @@ import {
 } from '../lib/dispatch.js';
 import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import { MEMORY_LABEL, parseMemory, renderMemoryBlock } from '../lib/memory.js';
-import { honoredConfinement } from '../lib/run-record.js';
 import { renderSkillsPrompt } from '../lib/skills.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir, TEST_MARKER_ENV } from './support.js';
+import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { MemoryEntryInput } from '../lib/memory.js';
 
@@ -857,6 +857,42 @@ describe('seatbelt confinement', () => {
     return (JSON.parse(readFileSync(path, 'utf8')) as { facts: { command: string; args: string[] } }).facts;
   }
 
+  /** The absolute git path, so a stub needs no PATH of its own to reach it. */
+  const GIT = (() => {
+    try {
+      return execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+    } catch {
+      return 'git';
+    }
+  })();
+
+  /** The identity every commit in this block is made with, never the developer's own. */
+  const GIT_IDENTITY = {
+    GIT_AUTHOR_NAME: 'bots-test',
+    GIT_AUTHOR_EMAIL: 'bots-test@example.invalid',
+    GIT_COMMITTER_NAME: 'bots-test',
+    GIT_COMMITTER_EMAIL: 'bots-test@example.invalid',
+  };
+
+  /** Run one git command in a folder and return its stdout. */
+  function gitPath(cwd: string, args: string[]): string {
+    return execFileSync(GIT, ['-C', cwd, ...args], {
+      env: { ...isolatedEnv(), ...GIT_IDENTITY },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  }
+
+  /** A committed temp repository, so a worktree can be added to it and a child can commit in it. */
+  function committedRepo(): string {
+    const repo = tempDir('bots-seatbelt-dispatch-repo-');
+    writeFileSync(join(repo, 'README.md'), 'notes\n');
+    gitPath(repo, ['init', '-q', '-b', 'main']);
+    gitPath(repo, ['add', '-A']);
+    gitPath(repo, ['commit', '-q', '-m', 'first']);
+    return repo;
+  }
+
   it('seatbelt off: an unconfined run hands the builder command to the runner unchanged', async () => {
     const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo ran-ok'] }));
 
@@ -897,7 +933,7 @@ describe('seatbelt confinement', () => {
     expect(existsSync(world.receiptDir)).toBe(false);
   });
 
-  darwinIt('seatbelt nested: a confined child that prints the nesting marker ends seatbelt-nested, and a record without the field reads as none', async () => {
+  darwinIt('seatbelt nested: a confined child that prints the nesting marker and exits 71 ends seatbelt-nested', async () => {
     const world = dispatchInput(() => ({
       command: '/bin/sh',
       args: ['-c', 'echo "sandbox-exec: sandbox_apply: Operation not permitted" >&2; exit 71'],
@@ -908,9 +944,91 @@ describe('seatbelt confinement', () => {
     expect(outcome.reason, JSON.stringify(outcome)).toBe('seatbelt-nested');
     expect(outcome.class).toBe('environment');
     expect(outcome.dispatched).toBe(true);
-    // A record holds the confinement it ran under, and one written before the field reads as none.
-    expect(honoredConfinement({ confinement: 'seatbelt' })).toBe('seatbelt');
-    expect(honoredConfinement({})).toBeNull();
-    expect(honoredConfinement(undefined)).toBeNull();
+  });
+
+  darwinIt('seatbelt nested: a confined child that exits 0 while its stderr carries the marker still delivers its answer', async () => {
+    // A tool call refused inside an otherwise finished run prints the marker, and the
+    // run that then exits 0 did not fail: its answer reaches the record.
+    const world = dispatchInput(() => ({
+      command: '/bin/sh',
+      args: ['-c', 'echo "sandbox-exec: sandbox_apply: Operation not permitted" >&2; echo final-answer-ok'],
+    }));
+
+    const outcome = await dispatchHeadless({ ...world.input, confinement: 'seatbelt' });
+
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: true, reason: null, stdout: 'final-answer-ok\n' });
+    expect(outcome.class).toBeNull();
+  });
+
+  darwinIt('seatbelt wrapped: the profile names the run roots and no state root, home folder or ssh folder', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo in > inside.txt && echo roots-ok'] }));
+    const stateRoot = join(world.root, 'state', 'system-skilled-bots');
+    mkdirSync(stateRoot, { recursive: true });
+    const home = world.input.parentEnv.HOME as string;
+
+    const outcome = await dispatchHeadless({
+      ...world.input,
+      confinement: 'seatbelt',
+      parentEnv: { ...world.input.parentEnv, SKILLED_BOTS_STATE_ROOT: stateRoot, XDG_STATE_HOME: join(world.root, 'xdg') },
+    });
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    const profile = receiptFacts(world.receiptDir).args[1] as string;
+    expect(profile).toContain(`(allow file-write* (subpath "${world.cwd}"))`);
+    expect(profile).toContain(`(allow file-write* (subpath "${world.input.parentEnv.TMPDIR as string}"))`);
+    // Neither the state root nor the home folder is a run root, whatever the environment names.
+    expect(profile).not.toContain(stateRoot);
+    expect(profile).not.toContain(join(world.root, 'xdg'));
+    expect(profile).not.toContain(home);
+    expect(profile).not.toContain('.ssh');
+  });
+
+  darwinIt('seatbelt worktree git: a confined worktree run commits, its hook and config writes fail, and it cannot retarget the primary HEAD', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo replaced'] }));
+    const repo = committedRepo();
+    const tree = join(world.root, 'tree');
+    gitPath(repo, ['worktree', 'add', '-q', tree]);
+    const common = join(repo, '.git');
+    const configBefore = readFileSync(join(common, 'config'), 'utf8');
+    const stubPath = join(world.root, 'git-stub');
+    writeFileSync(
+      stubPath,
+      [
+        '#!/bin/sh',
+        'echo from-the-child > note.txt',
+        `${GIT} -c user.name=bots-test -c user.email=bots-test@example.invalid add -A`,
+        `${GIT} -c user.name=bots-test -c user.email=bots-test@example.invalid commit -q -m "dispatch commit" && echo commit-ok`,
+        `echo planted > "${common}/hooks/plant.sh" && echo hook-ok`,
+        `echo planted >> "${common}/config" && echo config-ok`,
+        `echo pwned > "${common}/HEAD" && echo head-ok`,
+        'echo seam-ok',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+
+    const outcome = await dispatchHeadless({
+      ...world.input,
+      cwd: tree,
+      confinement: 'seatbelt',
+      buildCommand: () => ({ command: stubPath, args: [] }),
+    });
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    expect(outcome.stdout, JSON.stringify(outcome)).toContain('commit-ok');
+    expect(outcome.stdout, JSON.stringify(outcome)).toContain('seam-ok');
+    expect(outcome.stdout).not.toContain('hook-ok');
+    expect(outcome.stdout).not.toContain('config-ok');
+    expect(outcome.stdout).not.toContain('head-ok');
+    expect(outcome.stderr).toContain('Operation not permitted');
+    expect(gitPath(tree, ['log', '-1', '--format=%s']).trim()).toBe('dispatch commit');
+    expect(gitPath(repo, ['symbolic-ref', 'HEAD']).trim()).toBe('refs/heads/main');
+    expect(existsSync(join(common, 'hooks', 'plant.sh'))).toBe(false);
+    expect(readFileSync(join(common, 'config'), 'utf8')).toBe(configBefore);
+    // The dispatch seam hands the profile the worktree's git folders and the denies after them.
+    const profile = receiptFacts(world.receiptDir).args[1] as string;
+    expect(profile).toContain(`(allow file-write* (subpath "${common}"))`);
+    expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'hooks')}")`);
+    expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'HEAD')}")`);
   });
 });

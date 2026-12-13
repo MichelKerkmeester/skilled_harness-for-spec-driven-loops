@@ -1192,12 +1192,6 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   // The output is kept with the model it was produced by, so the runner can price a kind that prints token counts only.
   const model = built.effectiveConfig?.model ?? null;
 
-  // A child that applied a seatbelt of its own failed inside the wrapper, which its
-  // stderr states and no failure row can: the run ends under the wrapper's own reason.
-  if (input.confinement === 'seatbelt' && isNestedSandboxFailure(stderr)) {
-    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
-  }
-
   const failures = readFailureRows(input.stateLogPath);
   const last = failures.at(-1);
   if (runnerExit !== 0) {
@@ -1213,6 +1207,14 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
       }
     }
     return { clean: true, reason: null, detail: null, class: null, runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
+  }
+  // A child that applied a seatbelt of its own and then failed exited under a boundary it
+  // could not start, which its stderr states and no failure row can: the run ends under the
+  // wrapper's own reason. A child that finished cleanly already returned above, so a refused
+  // tool call inside a completed run keeps its answer instead of being recorded as a nesting
+  // failure of its own.
+  if (input.confinement === 'seatbelt' && isNestedSandboxFailure(stderr)) {
+    return { clean: false, reason: SEATBELT_NESTED, detail: null, class: 'environment', runnerExit, stdout, stderr, elapsedMs, model, dispatched: true };
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.

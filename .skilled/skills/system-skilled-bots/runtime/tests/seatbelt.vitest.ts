@@ -148,18 +148,27 @@ describe('profile', () => {
     }
   });
 
-  it('names no state root, home folder, ssh folder or git hook and config, only the paths it was given', () => {
-    const { world, cwd, stateRoot } = workset();
+  it('names no state root, home folder, ssh folder or git config over the root list a dispatch builds', () => {
+    const { world, cwd, lineage, stateRoot } = workset();
     const home = join(world.root, 'home');
-    const built = buildSeatbeltProfile({ roots: [cwd] });
+    execFileSync('git', ['-C', cwd, 'init', '-q'], { env: isolatedEnv(), stdio: 'ignore' });
+    // The roots the dispatch seam hands the profile: the checkout, its lineage folder,
+    // the temp folder and the checkout's git folders, with the git denies after them.
+    const git = gitConfinement(cwd);
+    const built = buildSeatbeltProfile({
+      roots: [cwd, lineage, world.env.TMPDIR as string, ...git.roots],
+      protectedPaths: git.protectedPaths,
+    });
 
     expect(built.ok, JSON.stringify(built)).toBe(true);
     if (!built.ok) return;
+    // The deny the dispatch path adds is present, so this reads a profile of the real shape.
+    expect(git.protectedPaths.length).toBeGreaterThan(0);
+    expect(built.value).toContain(`(deny file-write* (subpath "${realpathSync(join(cwd, '.git', 'config'))}")`);
     expect(built.value).not.toContain(stateRoot);
+    expect(built.value).not.toContain(join(world.root, 'state'));
     expect(built.value).not.toContain(realpathSync(home));
     expect(built.value).not.toContain('.ssh');
-    expect(built.value).not.toContain('.git/hooks');
-    expect(built.value).not.toContain('.git/config');
     expect(built.value).not.toContain(world.env.PATH as string);
   });
 
@@ -326,6 +335,39 @@ describe('nesting', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
+// GIT CONFINEMENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('git confinement', () => {
+  it('reads a git folder this process cannot open as no confinement rather than throwing', () => {
+    const world = stubWorld();
+    const locked = join(world.root, 'locked');
+    mkdirSync(locked);
+    writeFileSync(join(locked, '.git'), 'gitdir: nowhere\n');
+    chmodSync(locked, 0o000);
+    try {
+      expect(gitConfinement(locked)).toEqual({ roots: [], protectedPaths: [] });
+    } finally {
+      chmodSync(locked, 0o755);
+    }
+
+    // A shared folder named by a pointer, whose commondir cannot be read, takes the same answer.
+    const linked = join(world.root, 'linked');
+    const admin = join(world.root, 'admin');
+    mkdirSync(linked);
+    mkdirSync(admin);
+    writeFileSync(join(admin, 'commondir'), '../..\n');
+    writeFileSync(join(linked, '.git'), `gitdir: ${admin}\n`);
+    chmodSync(join(admin, 'commondir'), 0o000);
+    try {
+      expect(gitConfinement(linked)).toEqual({ roots: [], protectedPaths: [] });
+    } finally {
+      chmodSync(join(admin, 'commondir'), 0o644);
+    }
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
 // WORKTREE GIT
 // ───────────────────────────────────────────────────────────────────
 
@@ -361,6 +403,59 @@ describe('worktree git', () => {
     if (!built.ok) throw new Error(`${built.reason}: ${built.detail ?? ''}`);
     return built.value;
   }
+
+  darwinIt('worktree git: a linked worktree run cannot retarget the primary HEAD or another worktree pointer, and still makes one of its own', () => {
+    const world = stubWorld();
+    const repo = committedRepo();
+    const tree = join(world.root, 'tree');
+    const other = join(world.root, 'other');
+    git(repo, ['worktree', 'add', '-q', tree]);
+    git(repo, ['worktree', 'add', '-q', other]);
+    const common = join(repo, '.git');
+    const headBefore = readFileSync(join(common, 'HEAD'), 'utf8');
+    const otherPointer = join(common, 'worktrees', 'other', 'gitdir');
+    const pointerBefore = readFileSync(otherPointer, 'utf8');
+    const tmp = world.env.TMPDIR as string;
+    const confinement = gitConfinement(tree);
+    // The two files a commit never writes in the shared folder are denied; the folder holding them is not.
+    expect(confinement.protectedPaths).toContain(join(common, 'HEAD'));
+    expect(confinement.protectedPaths).toContain(otherPointer);
+    expect(confinement.roots).toContain(common);
+
+    const stubPath = stub(
+      world,
+      'git-attack',
+      [
+        'echo from-the-child > note.txt',
+        'git add -A && git commit -q -m "stub commit" && echo commit-ok',
+        `echo "ref: refs/heads/pwned" > "${common}/HEAD" && echo head-ok`,
+        `cp note.txt "${otherPointer}" && echo pointer-ok`,
+        `git rev-parse HEAD > "${common}/refs/heads/from-child" && echo ref-ok`,
+        'git worktree add -q "$TMPDIR/made" && echo made-ok',
+      ].join('\n'),
+    );
+    const built = buildSeatbeltProfile({ roots: [tree, tmp, ...confinement.roots], protectedPaths: confinement.protectedPaths });
+    if (!built.ok) throw new Error(`${built.reason}: ${built.detail ?? ''}`);
+    const wrapped = wrapCommand({ command: stubPath, args: [] }, built.value);
+    const run = spawnSync(wrapped.command, wrapped.args, {
+      cwd: tree,
+      env: { ...world.env, ...GIT_IDENTITY },
+      encoding: 'utf8',
+    });
+
+    expect(run.stdout, run.stderr).toContain('commit-ok');
+    expect(run.stdout, run.stderr).toContain('ref-ok');
+    expect(run.stdout, run.stderr).toContain('made-ok');
+    expect(run.stdout).not.toContain('head-ok');
+    expect(run.stdout).not.toContain('pointer-ok');
+    expect(run.stderr).toContain('Operation not permitted');
+    expect(readFileSync(join(common, 'HEAD'), 'utf8')).toBe(headBefore);
+    expect(readFileSync(otherPointer, 'utf8')).toBe(pointerBefore);
+    // A commit writes refs, so a branch the run moves stays possible and the shared folder stays usable.
+    expect(git(repo, ['symbolic-ref', 'HEAD']).trim()).toBe('refs/heads/main');
+    expect(git(tree, ['rev-parse', 'refs/heads/from-child']).trim()).toBe(git(tree, ['rev-parse', 'HEAD']).trim());
+    expect(existsSync(join(tmp, 'made', 'README.md'))).toBe(true);
+  });
 
   darwinIt('worktree git: a commit lands in a linked worktree while its hooks and config stay denied', () => {
     const world = stubWorld();

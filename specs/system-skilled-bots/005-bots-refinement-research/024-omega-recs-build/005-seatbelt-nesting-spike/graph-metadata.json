@@ -57,8 +57,9 @@
       ".skilled/skills/system-skilled-bots/runtime/tests/posture.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/repo-config.vitest.ts",
       ".skilled/skills/system-skilled-bots/runtime/tests/dispatch.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts",
       ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
-      "scratch/.gitkeep"
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
     ],
     "entities": [
       {
@@ -164,15 +165,21 @@
         "source": "derived"
       },
       {
+        "name": "run-record.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-record.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "INSTALL-GUIDE.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
         "source": "derived"
       },
       {
-        "name": ".gitkeep",
-        "kind": "file",
-        "path": "scratch/.gitkeep",
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
         "source": "derived"
       },
       {
@@ -198,17 +205,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Bots admits a gate-only executor kind for a read-only posture alone, because its sandbox is an approval or tool gate and no OS boundary stops a write once a call is approved [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:9-10] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/posture.ts:75-80]",
     "created_at": "2026-12-13T08:27:24Z",
-    "last_save_at": "2026-12-13T10:22:11.976Z",
+    "last_save_at": "2026-12-13T14:04:27.491Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2f4fd04e4b7efc55f2966c0232a4d15d6f0e4920cbadc00428d3ae3bf910bf8c",
+    "source_fingerprint": "sha256:a33424de3ef35997e1a0af9098f8d6220a19a8929dd866b001ffd8570b65d194",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "61446b23cdee89d6b57108e3dac43d3f42031cab7821e5f3c233438c4d60e3f4",
+      "spec.md": "7a1088cf8ba8f886fa954f4db51fae48c982eadaa870a5939723462582c81b07",
       "plan.md": "a06c2814fea141fb25794ba64191df441d4df043deb18be555a8412a8314a049",
-      "tasks.md": "6a8f2aaeffe2e81564c04c6278721703a72479214c5b6922d3367407c90b3059",
-      "decision-record.md": "774cf8e741cde2e9f1bdb4e7e1994c21bbf9c4486d3d875e0b046f17f074140a",
-      "implementation-summary.md": "d81af08df4f7ff51d3adccf3ae69de44876bce85c7c1e3e0c331bb0bfda69d06"
+      "tasks.md": "eeaf729581518a19cede31a78ab8a0bfe0154fc8ecdbae6f6e271fcc59254b62",
+      "decision-record.md": "dc5b6184be9fcc51eca1be90139a41f934eeb14b58ddea4c988770426cd91161",
+      "implementation-summary.md": "04851648e2fbab19ea98680629c7b84b177b5718e2d1936e09dec2ee9342f0bf"
     },
     "last_active_at": null
   }

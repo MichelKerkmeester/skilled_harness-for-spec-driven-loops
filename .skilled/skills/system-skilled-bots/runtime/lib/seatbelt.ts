@@ -12,8 +12,10 @@
 // and the device files a shell writes to. Seatbelt takes the last matching
 // rule, so the protected denies come last and win inside an allowed root.
 
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+
+import type { Dirent, Stats } from 'node:fs';
 
 import type { ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { Result } from './repo-config.js';
@@ -232,6 +234,31 @@ function gitProtectedPaths(gitDir: string): string[] {
 }
 
 /**
+ * The paths a linked worktree's child must never write in the shared git
+ * folder, which it otherwise needs whole: the `HEAD` of the primary checkout,
+ * which names the branch that checkout is on, and each worktree's `gitdir`
+ * pointer, which is how a folder finds its own admin folder.
+ *
+ * A commit writes objects, refs and logs in the shared folder and neither of
+ * these, so both stay denied while the folder that holds them stays writable
+ * for a run that makes a worktree of its own.
+ */
+function sharedCheckoutProtectedPaths(common: string): string[] {
+  const paths = [join(common, 'HEAD')];
+  let entries: Dirent[];
+  try {
+    entries = readdirSync(join(common, 'worktrees'), { withFileTypes: true });
+  } catch {
+    // No worktree admin folder means no pointer to protect.
+    return paths;
+  }
+  for (const entry of entries) {
+    if (entry.isDirectory()) paths.push(join(common, 'worktrees', entry.name, 'gitdir'));
+  }
+  return paths;
+}
+
+/**
  * The git folders one checkout's child needs, and the files it must never touch.
  *
  * A shared checkout keeps its git folder inside the working folder. A linked
@@ -239,11 +266,17 @@ function gitProtectedPaths(gitDir: string): string[] {
  * shared one where objects, refs and logs are written.
  *
  * @param checkout - The folder the child runs in.
- * @returns The git roots and protected paths; both empty when the folder holds no git checkout.
+ * @returns The git roots and protected paths; both empty when the folder holds no git checkout, or one this process cannot read.
  */
 export function gitConfinement(checkout: string): GitConfinement {
   const dotGit = join(checkout, '.git');
-  const stat = statSync(dotGit, { throwIfNoEntry: false });
+  let stat: Stats | undefined;
+  try {
+    stat = statSync(dotGit, { throwIfNoEntry: false });
+  } catch {
+    // An unreadable checkout names no git folder, and a throw here would end the dispatch.
+    return { roots: [], protectedPaths: [] };
+  }
   if (stat === undefined) return { roots: [], protectedPaths: [] };
   if (stat.isDirectory()) {
     return { roots: [dotGit], protectedPaths: gitProtectedPaths(dotGit) };
@@ -258,11 +291,16 @@ export function gitConfinement(checkout: string): GitConfinement {
   const target = /^gitdir:\s*(.+)$/m.exec(pointer);
   if (target === null) return { roots: [], protectedPaths: [] };
   const gitDir = resolve(checkout, target[1] as string);
-  const common = existsSync(join(gitDir, 'commondir'))
-    ? resolve(gitDir, readFileSync(join(gitDir, 'commondir'), 'utf8').trim())
-    : gitDir;
+  let common = gitDir;
+  try {
+    if (existsSync(join(gitDir, 'commondir'))) common = resolve(gitDir, readFileSync(join(gitDir, 'commondir'), 'utf8').trim());
+  } catch {
+    // A shared folder this process cannot name is one no profile can protect.
+    return { roots: [], protectedPaths: [] };
+  }
+  if (common === gitDir) return { roots: [gitDir], protectedPaths: gitProtectedPaths(gitDir) };
   return {
-    roots: common === gitDir ? [gitDir] : [gitDir, common],
-    protectedPaths: [...gitProtectedPaths(common), ...(gitDir === common ? [] : gitProtectedPaths(gitDir))],
+    roots: [gitDir, common],
+    protectedPaths: [...gitProtectedPaths(common), ...gitProtectedPaths(gitDir), ...sharedCheckoutProtectedPaths(common)],
   };
 }

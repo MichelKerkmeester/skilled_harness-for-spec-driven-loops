@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.103.0
+version: 1.2.104.0
 ---
 
 # Skilled Bots User Guide
@@ -399,6 +399,8 @@ A kind that cannot honor the class is refused, and the line names the kinds that
 ```text
 FAIL: posture-unhonorable: bots/digest/BOT.md: posture-unhonorable (cli-claude-code cannot honor sandbox workspace-write; kinds that can: cli-codex, cli-cursor, cli-deepseek-harness)
 ```
+
+`"seatbelt": "required"` in `bots/config.json` admits that `workspace-write` posture on macOS for the four gate-only kinds, which are cli-claude-code, cli-opencode, cli-devin and cli-pi. The dispatch seam then puts the child under `/usr/bin/sandbox-exec` with a profile that allows writes only under the run's own folders and its git folders. The key reads `off` when it is absent or written as `off`, and then no verdict and no command line changes. Off macOS, or on a host with no `sandbox-exec`, `required` refuses that posture `seatbelt-unavailable` with no child started, rather than running it unconfined. [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) section 5.1 has the probe a kind needs before you set it.
 
 `apps` names the connector servers the run may reach, by `manual_call_templates[].name` from the checkout's `.utcp_config.json`. Omit it and a worktree run reaches no server. A name the config does not hold is refused, never dropped:
 

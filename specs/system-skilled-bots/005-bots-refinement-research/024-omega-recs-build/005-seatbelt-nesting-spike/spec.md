@@ -155,7 +155,7 @@ REQ-001 to REQ-004 and REQ-010 are the spike. REQ-005 to REQ-009 are the ship ha
 | ID | Requirement |
 |----|-------------|
 | REQ-008 | A wrapped run that fails with the REQ-003 marker on stderr ends with reason `seatbelt-nested` and class `environment`, and its run record's honored posture carries `confinement: 'seatbelt'`. A record written before the field reads as no confinement. |
-| REQ-009 | Under the wrapper, a stub that runs `git commit` in a bot worktree made by `git worktree add` commits. A write to `<common git dir>/hooks/` or `<common git dir>/config`, and in a shared checkout to `.git/hooks/` or `.git/config`, is denied, because the profile places those denies after every allow. |
+| REQ-009 | Under the wrapper, a stub that runs `git commit` in a bot worktree made by `git worktree add` commits. A write to `<common git dir>/hooks/` or `<common git dir>/config`, and in a shared checkout to `.git/hooks/` or `.git/config`, is denied, because the profile places those denies after every allow. A run in a linked worktree cannot write the primary checkout's `<common git dir>/HEAD` or another worktree's `gitdir` pointer either, while the refs a commit writes and the folders a new worktree needs stay writable. |
 | REQ-010 | `decision-record.md` holds ADR-001 with a Status, the observed result of each REQ-001 to REQ-004 case, a ship or stop verdict, and the per-kind live probe table from section 11 with every row `Pending`. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
