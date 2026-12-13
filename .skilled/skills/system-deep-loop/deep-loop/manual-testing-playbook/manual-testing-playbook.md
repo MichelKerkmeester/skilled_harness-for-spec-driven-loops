@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -69,6 +69,14 @@ Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `status
 - The `loop-state.jsonl` rows when a record or state guard is judged.
 - For conversation scenarios, the runner's `matrix.md`, per-runtime `result.json`, `checkpoints.tsv`, per-turn `screen.txt`, `history.txt`, question captures and `check.txt`.
 - The scenario verdict with one-line rationale and the evidence path.
+
+### Live Conversation Runs
+
+- Run each conversation scenario three times, once in each round.
+- Save each round as one report with `record-playbook-run.cjs`.
+- Report `k/3` per scenario. `k` is the number of round reports with `PASS`.
+- The untouched-seed guarantee comes from the runner baseline. It runs each mutating verify before any writer, records a baseline row and refuses `verified` when the baseline passed.
+- A scenario may skip the baseline only when `loop.md` contains `baseline: skip <id> because <reason>`, as detailed in [the loop contract](../references/loop-contract.md).
 
 ---
 
