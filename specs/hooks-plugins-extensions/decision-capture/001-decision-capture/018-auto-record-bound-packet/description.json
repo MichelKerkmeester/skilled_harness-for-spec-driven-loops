@@ -1,0 +1,25 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet",
+  "description": "Phase 18: auto-record-bound-packet",
+  "keywords": [
+    "phase",
+    "auto-record-bound-packet"
+  ],
+  "lastUpdated": "2026-12-13T08:57:49.202Z",
+  "specId": "018",
+  "folderSlug": "auto-record-bound-packet",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "decision-capture",
+    "001-decision-capture"
+  ],
+  "memorySequence": 5,
+  "memoryNameHistory": [
+    "12-12-26_22-16__made-the-claude-stop-hook-record-queued-operator.md",
+    "13-12-26_08-56__filed-the-three-operator-answers-that-decided.md",
+    "13-12-26_09-29__issessionboundpacket-now-compares-real-paths-and.md",
+    "13-12-26_09-51__round-2-review-found-no-fault-in-the-stop-hook.md",
+    "13-12-26_09-57__worktree-696-merged-into-main-as-09bf1c78696-on.md"
+  ]
+}

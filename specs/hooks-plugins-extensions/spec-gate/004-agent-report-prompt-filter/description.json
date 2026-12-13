@@ -1,0 +1,29 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter",
+  "description": "Keep agent reports delivered as prompts out of the spec gate",
+  "keywords": [
+    "keep",
+    "agent",
+    "reports",
+    "delivered",
+    "prompts",
+    "spec",
+    "gate"
+  ],
+  "lastUpdated": "2026-12-13T08:57:42.008Z",
+  "specId": "004",
+  "folderSlug": "agent-report-prompt-filter",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "spec-gate"
+  ],
+  "memorySequence": 5,
+  "memoryNameHistory": [
+    "12-12-26_22-29__fixed-the-source-of-the-bogus-spec-gate-binding.md",
+    "13-12-26_08-57__the-implementation-notes-now-record-the-agent.md",
+    "13-12-26_09-29__operatortextof-now-drops-a-task-notification.md",
+    "13-12-26_09-51__round-2-review-found-a-report-that-quotes-the.md",
+    "13-12-26_09-57__worktree-696-merged-into-main-as-09bf1c78696-on.md"
+  ]
+}

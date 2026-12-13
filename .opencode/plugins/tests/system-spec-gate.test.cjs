@@ -529,3 +529,51 @@ test('a detected packet binding is announced on the output of the call that boun
     fs.rmSync(mainDir, { recursive: true, force: true });
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// An answered `question` call is the operator's choice arriving as a tool
+// result, so tool.execute.after hands it to the core, which binds the session
+// when the question asks about the spec folder.
+// ─────────────────────────────────────────────────────────────────────────────
+
+test('an answered question call binds the session to the chosen spec folder', async () => {
+  const { default: MkSpecGatePlugin } = await loadPlugin();
+  const core = await loadCore();
+  const projectDir = makeProjectDir();
+  try {
+    await withEnv(DISABLED_ENV, undefined, () => withEnv('AI_SESSION_CHILD', undefined, async () => {
+      const folderRel = 'specs/001-answered';
+      const folder = path.join(projectDir, folderRel);
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(path.join(folder, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+      fs.writeFileSync(path.join(folder, 'description.json'), '{}\n');
+      fs.writeFileSync(path.join(folder, 'graph-metadata.json'), '{}\n');
+
+      const sessionID = 'question-answer-session';
+      const opened = core.classifyIntent({ prompt: 'implement the export pipeline', sessionID, projectDir });
+      assert.equal(opened.status, 'open');
+
+      const hooks = await MkSpecGatePlugin.factory({ directory: projectDir });
+      const output = { output: 'User has answered your questions.', metadata: { answers: [[`A) ${folderRel}`]] } };
+      await hooks['tool.execute.after']({
+        tool: 'question',
+        sessionID,
+        callID: 'call_fixture',
+        args: {
+          questions: [{
+            question: 'Which spec folder should this change live in?',
+            header: 'Spec folder',
+            options: [{ label: `A) ${folderRel}`, description: 'Existing packet.' }],
+          }],
+        },
+      }, output);
+
+      const state = core.readGateState(core.resolveGuardPaths(projectDir).stateDir, sessionID);
+      assert.equal(state.status, 'satisfied');
+      assert.deepEqual(state.boundSpecFolder, { path: folderRel, source: 'prior_answer' });
+      assert.equal(output.output, 'User has answered your questions.', 'the tool result is left as it was');
+    }));
+  } finally {
+    fs.rmSync(projectDir, { recursive: true, force: true });
+  }
+});

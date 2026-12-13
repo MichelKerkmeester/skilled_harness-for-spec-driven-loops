@@ -1,0 +1,20 @@
+{
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/005-citation-and-evidence-integrity",
+  "description": "Phase 5: citation-and-evidence-integrity",
+  "keywords": [
+    "phase",
+    "citation-and-evidence-integrity"
+  ],
+  "lastUpdated": "2026-12-13T06:28:19.163Z",
+  "specId": "005",
+  "folderSlug": "citation-and-evidence-integrity",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

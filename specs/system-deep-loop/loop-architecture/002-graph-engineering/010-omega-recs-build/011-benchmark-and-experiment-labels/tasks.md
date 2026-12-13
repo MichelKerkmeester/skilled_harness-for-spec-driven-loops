@@ -1,0 +1,230 @@
+---
+title: "Tasks: Benchmark and Experiment Labels"
+description: "Ordered tasks for the six work packages. Every task names one file and a command whose output proves the change."
+trigger_phrases:
+  - "benchmark and experiment labels tasks"
+  - "benchmark provenance tasks"
+  - "compare variants tasks"
+importance_tier: "normal"
+contextType: "implementation"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Benchmark and Experiment Labels
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
+
+Three shell variables shorten the commands below. `BB` is `.skilled/skills/system-deep-loop/shared/behavior-benchmark`. `REC` is `.skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts`. `RT` is `.skilled/skills/system-deep-loop/runtime`. Write each one out in full when running a task.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [ ] T001 Confirm the four study rows this phase builds resolve (`../../009-omega-study/research/research.md`). Verify: `rg -c '^\| R(18|29|30|46) \|' specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md` prints 4.
+- [ ] T002 Check that the dependencies installed in the worktree for sk-doc, system-spec-kit and the deep-loop runtime load (`package.json` in each root). Verify: `node REC/tests/record-playbook-run.test.cjs` prints five `PASS` lines (happy path 8, refusals 8, hub reports 14, runner hand-off 9, edge cases 11 assertions).
+- [ ] T003 Record the behavior-benchmark baseline (`BB/tests/`). Verify: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed` and `node --test BB/tests/behavior-bench-run-git-timeout.test.cjs BB/tests/behavior-bench-run-markers.test.cjs` prints `ℹ pass 8` and `ℹ fail 0`.
+- [ ] T004 Record the runtime baseline (`RT/tests/unit/fanout-pool.vitest.ts`). Verify: from `RT`, `npx vitest run --no-coverage tests/unit/fanout-pool.vitest.ts` prints its pass count and no failure, recorded in this task, because phase 008 adds cases to this file before this phase.
+- [ ] T005 Capture the drift check's pre-existing error verbatim (`RT/scripts/check-documentation-drift.cjs`). Verify: `node RT/scripts/check-documentation-drift.cjs` exits 1 with exactly one `report index mismatch` line.
+- [ ] T006 Confirm phase 010's landed `outcome` fields in the scorer module 010 adds (`BB/outcome-score.cjs`). Verify: `rg -n 'keyId|keyVersion|split|gainFraction' BB/outcome-score.cjs` prints the four fields.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+### WP1: Runner provenance (REQ-001)
+
+- [ ] T007 Add and export `buildProvenance` returning `grader`, `evidenceClass`, `executionState` and `scenarioSha256` (`BB/behavior-bench-run.cjs`). Verify: `node -e "console.log(typeof require('./BB/behavior-bench-run.cjs').buildProvenance)"` prints `function`.
+- [ ] T008 Spread `provenance` into the result object in `runOnce` and the aggregate in `runSamples` for v1 and v2 (`BB/behavior-bench-run.cjs`). Verify: `rg -c 'provenance' BB/behavior-bench-run.cjs` prints 3 or more.
+- [ ] T009 Add the fake-leg, live-default and incomplete-sample assertions (`BB/tests/behavior-bench-run.test.cjs`). Verify: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed`.
+
+### WP2: Recorder labels through sk-doc (REQ-002)
+
+- [ ] T010 [P] Add `--grader` and `--evidence-class` to `parseArgs` and `usage` (`REC/record-playbook-run.cjs`). Verify: `node REC/record-playbook-run.cjs --help` prints both flags.
+- [ ] T011 [P] Add the `Grader`, `Evidence class` and `Scenario hash` rows to `renderSource`, hashing the sorted scenario files the run recorded (`REC/record-playbook-run.cjs`). Verify: `rg -c 'Scenario hash|Evidence class' REC/record-playbook-run.cjs` prints 2 or more.
+- [ ] T012 [P] Assert the rows, the `not recorded` default and the unchanged index row (`REC/tests/record-playbook-run.test.cjs`). Verify: `node REC/tests/record-playbook-run.test.cjs` prints five `PASS` lines (happy path 8, refusals 8, hub reports 14, runner hand-off 9, edge cases 11 assertions) and `node REC/tests/run-conversation-scenario.test.cjs` exits 0.
+
+### WP3: Experiment policy (REQ-003)
+
+- [ ] T013 [P] Write the policy, the hotfix exemption and the record naming rule (`.skilled/skills/system-deep-loop/benchmark/experiments/README.md`). Verify: `rg -c 'adopt|reject|iterate|inconclusive' .skilled/skills/system-deep-loop/benchmark/experiments/README.md` prints 4 or more.
+- [ ] T014 [P] Write the template sections (`.skilled/skills/system-deep-loop/benchmark/experiments/TEMPLATE.md`). Verify: `rg -c '^## (Question|Evidence class|Allowed claim|Non-claim|Owner|Reproduction|Result|Decision)' .skilled/skills/system-deep-loop/benchmark/experiments/TEMPLATE.md` prints 8.
+- [ ] T015 [P] Replace the dead-end re-run sentence with a pointer to `experiments/` and keep the frozen baseline statement (`.skilled/skills/system-deep-loop/benchmark/README.md`). Verify: `rg -n 'experiments/' .skilled/skills/system-deep-loop/benchmark/README.md` prints one line or more and `rg -q 'There is no re-run path' .skilled/skills/system-deep-loop/benchmark/README.md` exits 1.
+
+### WP4: Paired comparison (REQ-004)
+
+- [ ] T016 Create `loadResults`, `pairResults`, `primaryMetric` and `verdict`, requiring `wilsonInterval` from `../../deep-loop/scripts/trial-stats.cjs`, with a CLI taking `--incumbent`, `--challenger`, `--min-pairs`, `--z` and `--max-regressions` (`BB/compare-variants.cjs`). Verify: `node --check BB/compare-variants.cjs` exits 0 and `rg -n 'function wilsonInterval' BB/compare-variants.cjs` prints nothing.
+- [ ] T017 Refuse a pair whose scenario hash, key id or key version differs with exit 2 naming the scenario, and drop ungraded, void, non-heldout and incomplete rows with a count (`BB/compare-variants.cjs`). Verify: `node --test BB/tests/compare-variants.test.cjs` prints `ℹ fail 0`.
+- [ ] T018 Cover adopt, reject, inconclusive, under-minimum and the two refusals, and check that a non-heldout row is dropped and counted and that a result directory holding a phase 010 `-artifacts/` folder with a JSON file reads only the `*.result.json` files, with synthetic result files (`BB/tests/compare-variants.test.cjs`). Verify: `node --test BB/tests/compare-variants.test.cjs` prints `ℹ fail 0` with 6 tests or more.
+
+### WP5: Fan-out overhead benchmark (REQ-005)
+
+- [ ] T019 [P] Create the script that writes stub executors and runs `--runs` fresh children per width (`RT/scripts/bench-fanout-overhead.cjs`). It accepts `--widths <csv>` (default `1,2,4,8`, and width 1 always runs first as the baseline), `--runs <n>`, `--stub-latency-ms <ms>` and `--out <file>` (default a file in the run's temp directory). Before each spawn it checks that the child env's first PATH entry is its stub directory, and an `--extra-path-first <dir>` test hook exists to prove the refusal. Verify: `node --check RT/scripts/bench-fanout-overhead.cjs` exits 0.
+- [ ] T020 [P] Read wall time, lineage `duration_ms`, `containment_git_contention` events and `provider_cost_usd` into the report and label it `fake-executor` (`RT/scripts/bench-fanout-overhead.cjs`). Verify: `rg -c 'containment_git_contention|provider_cost_usd|fake-executor' RT/scripts/bench-fanout-overhead.cjs` prints 3 or more.
+- [ ] T021 [P] Add the two-lineage stub test, the refused width 9 test and the refused PATH test and list the file in `SERIAL_FILES` (`RT/tests/unit/bench-fanout-overhead.vitest.ts`, `RT/vitest.config.ts`). Verify: from `RT`, `npx vitest run --no-coverage tests/unit/bench-fanout-overhead.vitest.ts` prints `3 passed`.
+
+### WP6: Docs (REQ-006)
+
+- [ ] T022 Define the four labels, state that `provenance.grader` labels the rubric scorer while phase 010's `outcome.grader` labels the outcome scorer, amend the v1 identity rule and add the variant comparison paragraph to the rerun policy (`BB/framework.md`). Verify: `rg -c 'provenance|compare-variants' BB/framework.md` prints 3 or more.
+- [ ] T023 List `compare-variants.cjs` and its test command, and list `compare-variants.test.cjs` with what it covers and its run command (`BB/README.md`, `BB/tests/README.md`). Verify: `rg -n 'compare-variants' BB/README.md BB/tests/README.md` prints two lines or more.
+- [ ] T024 Say in the storage rule that a run's labels live in its `source.md` (`.skilled/skills/system-deep-loop/benchmark/reports/README.md`). Verify: `rg -n 'Evidence class' .skilled/skills/system-deep-loop/benchmark/reports/README.md` prints one line.
+- [ ] T025 Describe the overhead script and its opt-in use (`RT/scripts/README.md`). Verify: `rg -n 'bench-fanout-overhead' RT/scripts/README.md` prints one line or more.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [ ] T026 Rerun the behavior-benchmark tests (`BB/tests/`). Verify: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed` and `node --test BB/tests/behavior-bench-run-git-timeout.test.cjs BB/tests/behavior-bench-run-markers.test.cjs BB/tests/compare-variants.test.cjs` prints `ℹ fail 0`.
+- [ ] T027 Rerun the recorder tests (`REC/tests/`). Verify: `node REC/tests/record-playbook-run.test.cjs` prints five `PASS` lines (happy path 8, refusals 8, hub reports 14, runner hand-off 9, edge cases 11 assertions) and `node REC/tests/run-conversation-scenario.test.cjs` exits 0.
+- [ ] T028 Rerun the runtime tests this phase touches (`RT/tests/unit/`). Verify: from `RT`, `npx vitest run --no-coverage tests/unit/fanout-pool.vitest.ts tests/unit/fanout-run.vitest.ts tests/unit/bench-fanout-overhead.vitest.ts` prints no failed test and a pool count at or above the count T004 recorded.
+- [ ] T029 Rerun the drift check and the document validator (`RT/scripts/check-documentation-drift.cjs`). Verify: the drift check prints the same single `report index mismatch` line as T005 and `python3 .skilled/skills/sk-doc/scripts/validate_document.py` passes on each edited Markdown file.
+- [ ] T030 Close the packet with a strict validation run (`011-benchmark-and-experiment-labels`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/011-benchmark-and-experiment-labels --strict` prints `RESULT: PASSED`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [ ] Each new behavior holds a happy path and an edge case in its suite
+- [ ] Every suite in T026 to T028 passes and strict validation prints `RESULT: PASSED`
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+- **Acceptance criteria**: See `acceptance-criteria.md`
+- **Decision record**: See `decision-record.md`
+- **Research**: See `../../009-omega-study/research/research.md` rows R18, R29, R30 and R46
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+
+A blocked task keeps its `[B]` marker and the command that refused it. No task starts until phases 003, 008 and 010 are built, and the parent spec (`../spec.md`, Build Order) holds the full order. The packet does not close while one remains.
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [ ] CHK-001 [P0] The four study rows resolve: T001 prints 4.
+- [ ] CHK-002 [P0] The design choices are recorded: `rg -c 'ADR-00[1-5]' spec.md` prints 5 or more.
+- [ ] CHK-003 [P1] The baselines are recorded before the first edit: T003, T004 and T005 hold their outputs.
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-010 [P0] Each edited or created script parses: `node --check` exits 0 on `BB/behavior-bench-run.cjs`, `BB/compare-variants.cjs`, `REC/record-playbook-run.cjs` and `RT/scripts/bench-fanout-overhead.cjs`.
+- [ ] CHK-011 [P0] No code comment carries a task id, finding id, recommendation id or spec path: `rg -n 'T0[0-9]{2}|REQ-|R(18|29|30|46)\b|specs/' BB/compare-variants.cjs RT/scripts/bench-fanout-overhead.cjs` prints nothing.
+- [ ] CHK-012 [P1] The new scripts use `node:` built-ins only: `rg -n 'require\(' BB/compare-variants.cjs` prints only `node:` modules and the one relative require of `../../deep-loop/scripts/trial-stats.cjs`.
+- [ ] CHK-013 [P1] The recorder's index functions are untouched: `git diff -- REC/record-playbook-run.cjs` shows no hunk inside `indexRow` or `insertIndexRow`.
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-020 [P0] AC-001 holds: `node BB/tests/behavior-bench-run.test.cjs` prints `all assertions passed` with the provenance assertions.
+- [ ] CHK-021 [P0] AC-007 holds: T026 to T028 print no failure and counts at or above the baseline.
+- [ ] CHK-022 [P1] AC-004 holds: `node --test BB/tests/compare-variants.test.cjs` prints `ℹ fail 0`.
+- [ ] CHK-023 [P1] AC-005 holds: from `RT`, `npx vitest run --no-coverage tests/unit/bench-fanout-overhead.vitest.ts` prints `3 passed`.
+- [ ] CHK-024 [P1] AC-002 holds: `node REC/tests/record-playbook-run.test.cjs` prints five `PASS` lines (happy path 8, refusals 8, hub reports 14, runner hand-off 9, edge cases 11 assertions).
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:fix-completeness -->
+## FIX ADDENDUM: FIX COMPLETENESS
+
+- [ ] CHK-FIX-001 [P0] Each requirement names its study row: `rg -n 'REQ-00[1-5]' spec.md` prints each with its R id.
+- [ ] CHK-FIX-002 [P0] Every result writer carries provenance: `rg -n 'provenance' BB/behavior-bench-run.cjs` prints the `runOnce` and `runSamples` writes.
+- [ ] CHK-FIX-003 [P0] Every result consumer was read before the edit: the consumer inventory in `plan.md` lists each `schemaVersion` reader.
+- [ ] CHK-FIX-004 [P0] The comparison refuses mismatched inputs: `compare-variants.test.cjs` holds the hash and key version refusal cases.
+- [ ] CHK-FIX-005 [P1] The matrix axes are listed: `rg -n 'Matrix axes' plan.md` prints one line.
+- [ ] CHK-FIX-006 [P1] The fake seam is detected from the environment the runner reads: the test sets `BEHAVIOR_BENCH_SPAWN_JSON` and also runs `buildProvenance` with it unset.
+- [ ] CHK-FIX-007 [P2] Evidence is pinned to the closing commit: `git log -1 --format=%H` prints the commit the closing note names.
+<!-- /ANCHOR:fix-completeness -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-030 [P0] No outcome key content reaches a result or a report: `rg -n 'outcome-keys' BB/compare-variants.cjs BB/behavior-bench-run.cjs` prints no new read of the key tree from this phase.
+- [ ] CHK-031 [P0] The overhead script cannot reach a real executor: `bench-fanout-overhead.vitest.ts` holds the refusal when the stub directory does not lead `PATH`.
+- [ ] CHK-032 [P1] No credential name or value is written to the overhead report: `rg -n 'API_KEY|TOKEN' RT/scripts/bench-fanout-overhead.cjs` prints nothing.
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-040 [P1] The framework names the labels and the comparison: T022 prints 3 or more.
+- [ ] CHK-041 [P1] The benchmark README points at the experiments folder: T015 prints its line.
+- [ ] CHK-042 [P2] The runtime scripts README names the overhead script: T025 prints its line.
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-050 [P1] Overhead runs write only to a temp directory: `git status --porcelain` lists no file outside the files in `spec.md` after a run.
+- [ ] CHK-051 [P1] Each new test sits beside the suite it extends: `ls BB/tests RT/tests/unit` lists `compare-variants.test.cjs` and `bench-fanout-overhead.vitest.ts`.
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|----------|-------|----------|
+| P0 Items | 12 | [ ]/12 |
+| P1 Items | 13 | [ ]/13 |
+| P2 Items | 2 | [ ]/2 |
+
+**Verification Date**: 2026-12-13
+<!-- /ANCHOR:summary -->
+
+---

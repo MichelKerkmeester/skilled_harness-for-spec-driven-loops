@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "omega study",
+      "phase 9 omega study",
+      "omega deep loop improvements",
+      "future-agi omega repo study",
+      "omega study plan",
+      "omega study tasks",
+      "omega study implementation summary"
+    ],
+    "key_topics": [
+      "omega",
+      "study",
+      "phase",
+      "deep",
+      "loop",
+      "improvements",
+      "future-agi",
+      "repo",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/README.md",
+      "research/fanout-attribution.md",
+      "research/findings-registry.json",
+      "research/deep-research-findings-registry.json",
+      "research/resource-map.md",
+      "research/deep-research-state.jsonl",
+      "research/deep-research-config.json",
+      "research/orchestration-summary.json",
+      "research/orchestration-status.log",
+      "research/observability-events.jsonl",
+      "scratch/catalog-a-opus-medium.md",
+      "scratch/catalog-b-deepseek-flash-opencode-go.md",
+      "research/findings-plain-language.md",
+      ".skilled/commands/deep/assets/deep-research.yaml",
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/spec.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "research/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-attribution.md",
+        "kind": "doc",
+        "path": "research/fanout-attribution.md",
+        "source": "derived"
+      },
+      {
+        "name": "findings-registry.json",
+        "kind": "config",
+        "path": "research/findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-findings-registry.json",
+        "kind": "config",
+        "path": "research/deep-research-findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-state.jsonl",
+        "kind": "file",
+        "path": "research/deep-research-state.jsonl",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-config.json",
+        "kind": "config",
+        "path": "research/deep-research-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "orchestration-summary.json",
+        "kind": "config",
+        "path": "research/orchestration-summary.json",
+        "source": "derived"
+      },
+      {
+        "name": "orchestration-status.log",
+        "kind": "file",
+        "path": "research/orchestration-status.log",
+        "source": "derived"
+      },
+      {
+        "name": "observability-events.jsonl",
+        "kind": "file",
+        "path": "research/observability-events.jsonl",
+        "source": "derived"
+      },
+      {
+        "name": "catalog-a-opus-medium.md",
+        "kind": "doc",
+        "path": "scratch/catalog-a-opus-medium.md",
+        "source": "derived"
+      },
+      {
+        "name": "catalog-b-deepseek-flash-opencode-go.md",
+        "kind": "doc",
+        "path": "scratch/catalog-b-deepseek-flash-opencode-go.md",
+        "source": "derived"
+      },
+      {
+        "name": "findings-plain-language.md",
+        "kind": "doc",
+        "path": "research/findings-plain-language.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/deep/assets/deep-research.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The system-deep-loop hub had never been compared with omega, a public agent framework that ships loop budgets, verification gates, a self-improvement firewall and a benchmark policy of its own",
+    "created_at": "2026-12-12T19:18:07Z",
+    "last_save_at": "2026-12-12T20:50:02.157Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:179092c741c4040579bdb9e27931acc512eb67a2fde694a14bb09c96ca653473",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5ade7087d4c4b23a5a81a63683def3e07f0ac34666ae7913dbe96f73fc46c54f",
+      "plan.md": "3426ec031018328bcec75da50eace7c8321a6473f703e573ea85170570d1a14d",
+      "tasks.md": "fdcd98be1855456b67ec878d3114908961a1b2237f4322a01b6e614733cfc512",
+      "implementation-summary.md": "01409a3d4c78ff553f3ba9b5e57d7b6c2075d56c8deb7b3d7059f4f5b60fe0e4",
+      "research/research.md": "bdc44536ac69b45ba4c7f044e1412947b1e1de1a8ed9c261340a0b5693c440dd"
+    },
+    "last_active_at": null
+  }
+}

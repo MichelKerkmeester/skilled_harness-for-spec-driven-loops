@@ -64,6 +64,7 @@ contextType: "implementation"
 - [x] T015 Validate the packet (`spec.md`). Verify: `validate.sh <packet> --strict` prints `RESULT: PASSED`. [EVIDENCE: validate.sh --strict, Errors: 0 Warnings: 0, RESULT: PASSED, 2026-12-12]
 <!-- /ANCHOR:phase-3 -->
 
+
 ---
 
 ## Phase 4: Deep-Review Remediation
@@ -80,12 +81,40 @@ A three-iteration deep review of the merged change returned FAIL with one P1 and
 
 ---
 
+## Phase 5: Re-Ask On New Work
+
+The Gate 3 rewrite told the model never to ask on a quiet turn, and the hook is quiet once a session is bound, so new work started mid-session stayed on the first packet. These tasks restore the re-ask in worktree 681.
+
+- [x] T023 Let a full spec path rebind any satisfied or skipped session, and tell the question to ask again only for work outside the bound folder (`$C`). Verify: `new work rebinds a typed or skipped session only on a full spec path` passes. [EVIDENCE: passes in node suites 216/0; fails on the previous core, 0 pass 1 fail]
+- [x] T024 Restore the re-ask on new work in AGENTS.md Gate 3 and in system-spec-kit SKILL.md ALWAYS 4 and NEVER 7. Verify: the section stays within 14 lines and under 2,570 bytes and `agents-md-check.cjs` passes. [EVIDENCE: 14 lines, 2,568 bytes; manifest rewritten; STATUS=OK rows=12 findings=0; validate_document 0 issues on SKILL.md]
+- [x] T025 Document the wider rebind and the shared-binding rule in the spec-gate README. Verify: `validate_document.py --type readme` passes. [EVIDENCE: 0 issues]
+- [x] T026 Run concurrent sessions in one linked worktree through the real Claude hooks (`scratch/new-work-concurrency.txt`). Verify: the moving session rebinds, the other keeps its packet, a new session inherits the latest. [EVIDENCE: A on 002-second, B on 001-first, shared binding 002-second, C announced to 002-second]
+- [x] T027 Rerun every suite (`scratch/final-suite.txt`). Verify: all exit 0. [EVIDENCE: node 216/0, menu+Vibe+OpenCode 33/0, vitest 166/0]
+
+---
+
+## Phase 6: Question-Tool Answers And Typed Rebind Limits
+
+A fresh Opus high review of Phase 5 found that any cited spec path rebound a session and that question-tool answers never reached the hook. These tasks fix both in worktree 683.
+
+- [x] T028 A typed rebind needs an answer-shaped turn naming one existing folder that differs from the bound one, and never moves a flag-bound session (`$C`). Verify: `a typed rebind needs an answer-shaped turn naming one existing folder` passes. [EVIDENCE: passes in node suites 223/0]
+- [x] T029 Add `bindQuestionToolAnswer` for spec-folder questions on an open, satisfied or skipped gate (`$C`). Verify: `a question-tool answer binds, rebinds or skips only for a spec-folder question` passes. [EVIDENCE: passes in node suites 223/0]
+- [x] T030 Call it from each runtime's question-tool result: Claude, Codex, Devin, OpenCode, Pi, DSH and Vibe, with the question header passed through. Verify: one adapter test per runtime passes and the registration sync check passes. [EVIDENCE: Opus high worker wired six runtimes plus Pi; adapter tests pass; `sync-hook-registrations.cjs --check` PASS, 37 hooks; Cursor left unwired because no Cursor question tool returning an answer is observed]
+- [x] T031 Tell the model to name the spec folder in the question and put the full path in each A to C label (AGENTS.md, SKILL.md, the hook notice, the README). Verify: Gate 3 stays at 14 lines under 2,570 bytes and `agents-md-check.cjs` passes. [EVIDENCE: 14 lines, 2,564 bytes; STATUS=OK]
+- [x] T032 Rerun every suite (`scratch/final-suite.txt`). Verify: all exit 0. [EVIDENCE: node 223/0, menu+Vibe+OpenCode 35/0, vitest 170/0, Pi typecheck clean]
+- [x] T033 Fix Opus medium re-review round 1: a typed rebind accepts only a menu letter and a known lead-in and no question mark, auto-bound sessions follow the same rule for a full path, and a question-tool skip needs a spec-folder or spec-packet question and a bare D, D) Skip or Skip answer. Verify: the two new regression tests pass and fail on the previous core. [EVIDENCE: node 225/0; previous core 0 pass 2 fail]
+- [x] T034 Fix Opus medium re-review round 2: a typed rebind accepts a planned or scaffolded folder like every other answer path, takes menu echoes such as `Option A: <path>` and `A) Existing: <path>`, a skip takes any answer starting with Skip, the notice and AGENTS.md ask for a `D) Skip` label, and the answer-parser doc comment sits on its function again. Verify: `a typed rebind takes menu echoes and a new folder, and a skip takes skip labels` passes and fails on the previous core. [EVIDENCE: node 226/0; previous core 0 pass 1 fail; Gate 3 14 lines, 2,568 bytes]
+- [x] T035 Fix Opus medium re-review round 3: a question-tool answer needs the menu's shape (an A to C label with a path, a bare answer-shaped path, or a D, `D) Skip`, `D (Skip)` or `Option D: Skip` skip), any question about the spec folder, a packet, Gate 3 or documentation qualifies, an answer before the gate opens binds, a typed letter is A to C only and may carry yes or please, and AGENTS.md, SKILL.md and the README say the question names the spec folder. Verify: the three changed or new tests pass and fail on the previous core. [EVIDENCE: node 227/0; previous core 0 pass 3 fail; Gate 3 14 lines, 2,565 bytes; agents-md-check OK]
+- [x] T036 Fix Opus medium re-review round 4, the last under the cap: an answer may end in (Recommended), a typed reply may echo the menu's full B or A label, and a question about documentation qualifies. Verify: the two extended tests pass and fail on the previous core. [EVIDENCE: node 227/0; previous core 0 pass 2 fail]
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
 - [x] All tasks marked `[x]`
 - [x] No `[B]` blocked tasks remaining
-- [x] Every acceptance-criteria row is `Met`, and `scratch/final-suite.txt` holds the passing run [EVIDENCE: every row Met; final-suite.txt node 215/0, menu+Vibe+OpenCode 33/0, vitest 166/0]
+- [x] Every acceptance-criteria row is `Met`, and `scratch/final-suite.txt` holds the passing run [EVIDENCE: every row Met; final-suite.txt node 216/0, menu+Vibe+OpenCode 33/0, vitest 166/0]
 <!-- /ANCHOR:completion -->
 
 ---
@@ -141,7 +170,7 @@ A blocked task is marked `[B]` with its failing command in `scratch/blocked.md`.
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met [EVIDENCE: acceptance-criteria.md every row Met; validate AC_CLOSURE closeable]
-- [x] CHK-021 [P0] `$SUITE` passes from the final state [EVIDENCE: scratch/final-suite.txt 215/0; OpenCode+Vibe+menu 33/0; Pi and path-parity vitest 166/0]
+- [x] CHK-021 [P0] `$SUITE` passes from the final state [EVIDENCE: scratch/final-suite.txt 216/0; OpenCode+Vibe+menu 33/0; Pi and path-parity vitest 166/0]
 - [x] CHK-022 [P1] Edge cases tested: zero and two candidates, primary checkout, deleted bound packet, limit 0 [EVIDENCE: spec-gate-core.test.mjs cases for zero and two changed packets, primary checkout, deleted and out-of-spec bindings, trivial line limit zero]
 - [x] CHK-023 [P1] Error scenarios validated: git missing or failing falls back to the question [EVIDENCE: tests `a non-Git project keeps the spec-folder question` and `isLinkedWorktree fails open`; scratch/budget-probe.txt slow-git run returns the question]
 <!-- /ANCHOR:testing -->
@@ -245,7 +274,7 @@ A blocked task is marked `[B]` with its failing command in `scratch/blocked.md`.
 <!-- ANCHOR:docs-verify -->
 ## L3+: Documentation Verification
 
-- [x] CHK-140 [P1] All spec documents synchronized at close [EVIDENCE: tasks, acceptance criteria and implementation summary carry the 215/33/166 counts and the six review rounds]
+- [x] CHK-140 [P1] All spec documents synchronized at close [EVIDENCE: tasks, acceptance criteria and implementation summary carry the 216/33/166 counts, the six review rounds, the deep review and the new-work fix]
 - [x] CHK-141 [P1] The operator's private `~/.claude/CLAUDE.md` difference is named in implementation-summary.md as an operator follow-up [EVIDENCE: implementation-summary.md known limitation 1; the operator approved the copy and it was synced 2026-12-12]
 <!-- /ANCHOR:docs-verify -->
 

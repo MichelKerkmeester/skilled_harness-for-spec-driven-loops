@@ -180,6 +180,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "request_user_input",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'cd \"${CODEX_PROJECT_DIR:-$PWD}\" && node .skilled/skills/system-spec-kit/runtime/hooks/codex/spec-gate-answer.mjs || { printf \"%s\\n\" \"mk-hook-drift host=codex event=PostToolUse adapter=spec-gate-answer.mjs\" >&2; printf %s \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PostToolUse\\\",\\\"additionalContext\\\":\\\"mk codex hook could not resolve; build the spec-kit runtime (npm --prefix .skilled/skills/system-spec-kit run build) or restore the missing adapter\\\"}}\"; }'",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [

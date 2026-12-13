@@ -23,6 +23,7 @@ import * as guardCore from '../../hooks/lib/spec-gate/spec-gate-core.mjs';
 
 const CLASSIFY_HOOK_PATH = fileURLToPath(new URL('../../hooks/codex/spec-gate-classify.mjs', import.meta.url));
 const ENFORCE_HOOK_PATH = fileURLToPath(new URL('../../hooks/codex/spec-gate-enforce.mjs', import.meta.url));
+const ANSWER_HOOK_PATH = fileURLToPath(new URL('../../hooks/codex/spec-gate-answer.mjs', import.meta.url));
 
 function makeWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'codex-spec-gate-'));
@@ -344,5 +345,44 @@ test('Codex 0.160 Bash shell calls reach the gate like the older exec name', () 
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  }
+});
+
+// Codex's PostToolUse payload for an answered request_user_input call keys each
+// answer by question id inside a JSON string, and a typed answer arrives as the
+// none row plus a user_note entry.
+function requestUserInputPayload(root, sessionID, answerValues) {
+  return {
+    session_id: sessionID,
+    cwd: root,
+    hook_event_name: 'PostToolUse',
+    tool_name: 'request_user_input',
+    tool_use_id: 'call_fixture',
+    tool_input: {
+      questions: [{
+        id: 'spec_folder',
+        header: 'Spec folder',
+        question: 'Which spec folder should this change live in?',
+        options: [{ label: 'Existing folder', description: 'Reuse it.' }, { label: 'Skip', description: 'No folder.' }],
+      }],
+    },
+    tool_response: JSON.stringify({ answers: { spec_folder: { answers: answerValues } } }),
+  };
+}
+
+test('an answered request_user_input binds the session from a typed spec folder path', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = 'codex-answer';
+    openGate(root, sessionID);
+    assertNoOutput(runHook(ANSWER_HOOK_PATH, root, requestUserInputPayload(root, sessionID, [
+      'None of the above',
+      `user_note: use ${folderRel}`,
+    ])));
+    const state = JSON.parse(readFileSync(statePath(root, sessionID), 'utf8'));
+    assert.equal(state.status, 'satisfied');
+    assert.deepEqual(state.boundSpecFolder, { path: folderRel, source: 'prior_answer' });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
