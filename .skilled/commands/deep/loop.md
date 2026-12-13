@@ -20,7 +20,7 @@ Thin router for building and running a bounded, verified loop in its owning pack
 ## 1. ROUTER CONTRACT
 
 - Bind `<situation>` through the mandatory input gate before anything else runs.
-- Resume a recorded loop before drafting a new one. When `goal.md` carries the Loop row, `loop.md` exists, `loop-state.jsonl` exists and `loop.cjs status` exits 0, drafting and the confirmation gate are skipped.
+- Resume a recorded loop before drafting a new one. When `goal.md` carries the Loop row, `loop.md` exists, `loop-state.jsonl` exists and holds a `rebind` row, and `loop.cjs status` exits 0, drafting and the confirmation gate are skipped. Only a `rebind` row approves a contract, so a log that holds review, baseline or work rows and no pin is not a resume.
 - Resolve the owning spec folder through Gate 3. Treat `--spec-folder` as the candidate path when supplied.
 - Keep `goal.md`, `loop.md` and `loop-state.jsonl` in that owning packet.
 - The AI dispatches ready items. Never use `loop.cjs` as the executor or worker dispatcher.
@@ -43,7 +43,7 @@ Thin router for building and running a bounded, verified loop in its owning pack
 ## 3. MODE ROUTING
 
 1. Parse an attached `:auto` or `:confirm` suffix and bind the remaining arguments as workflow inputs.
-2. Check the resolved owner folder for a recorded loop to resume. When `goal.md` has the Loop row, `loop.md` and `loop-state.jsonl` are both present and `loop.cjs status --packet <folder>` exits 0, skip the setup prompt and the confirmation gate, then load the workflow and continue at `step_get_next`.
+2. Check the resolved owner folder for a recorded loop to resume. When `goal.md` has the Loop row, `loop.md` and `loop-state.jsonl` are both present, `loop-state.jsonl` holds a `rebind` row, and `loop.cjs status --packet <folder>` exits 0, skip the setup prompt and the confirmation gate, then load the workflow and continue at `step_get_next`.
 3. With `:confirm` or no suffix and no resumable state, show the consolidated setup prompt from `.skilled/commands/deep/assets/deep-loop-presentation.txt` and wait for the choice.
 4. Load `.skilled/skills/system-deep-loop/SKILL.md`, then `.skilled/skills/system-deep-loop/deep-loop/SKILL.md`.
 5. Follow the packet's `ROUTER.md` and load its `references/loop-contract.md` leaf on every invocation.

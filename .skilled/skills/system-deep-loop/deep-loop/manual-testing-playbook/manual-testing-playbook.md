@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -38,7 +38,7 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 
 This playbook defines 33 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
 
-Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`, `rollback`, `status` and `rebind` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
+Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`, `rollback`, `status`, `rebind`, `review-prompt` and `review` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
 
 ### Realistic Test Model
 

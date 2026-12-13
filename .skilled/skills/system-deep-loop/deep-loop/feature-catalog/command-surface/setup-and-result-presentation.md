@@ -6,7 +6,7 @@ trigger_phrases:
   - "deep loop setup prompt"
   - "deep loop result display"
   - "round line"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Setup and result presentation
@@ -29,11 +29,11 @@ For `:auto`, no prompt is shown. The presentation table resolves the situation, 
 
 ### Approval And Round Display
 
-In `:confirm`, the approval display shows the drafted `Loop:` row, the complete `loop.md` and the approve, edit or cancel question. Approval is followed by the contract pin, so the digests on screen are the ones later records are checked against. After each `next` call, the round line prints the round number, the count of ready items and the stop value exactly as the runner returned them.
+In `:confirm`, the approval display shows the drafted `Loop:` row, the complete `loop.md` and the approve, edit or cancel question. When a verify review ran, it also shows the verdict with the reviewer and model, one line per mutating item with its `independent`, `covers` and `fails_on_wrong` answers and flaw, and one line per entry in the row's `flaws` list. A rebind approval shows the same verdict lines for the review of the edited contract. Approval is followed by the contract pin, so the digests on screen are the ones later records are checked against. After each `next` call, the round line prints the round number, the count of ready items and the stop value exactly as the runner returned them.
 
 ### Result Displays
 
-The result displays cover four outcomes. A `done` stop prints the success display. A `no_progress` or `capped` stop with open P0 or P1 findings prints the stopped-with-open-findings display and names the no-progress exit the goal row declares. Contract refused covers a runner exit 1 that wrote no row, whether the contract, the binding or the stop state was refused, and it names the repair. Item failed covers an existing row whose verify did not pass, and it prints the exit code and output tail the runner observed with the recovery path. A cancellation before round one prints the cancelled display. The workflow never derives or rounds a value the runner printed, and it never merges the two failure displays.
+The result displays follow the stop and the refusal the runner returned. A `done` stop prints the success display. A `no_progress` or `capped` stop with open P0 or P1 findings and a reason that does not name the failure cap prints the stopped-with-open-findings display and names the no-progress exit the goal row declares. A `no_progress` stop whose reason names the failure cap prints the failure-cap display, unless the reason also names the final verify, which prints the final-verify-failed display first. Contract refused covers a runner exit 1 that wrote no row, whether the contract, the binding or the stop state was refused, and it names the repair. Item failed covers an existing row whose verify did not pass, and it prints the exit code and output tail the runner observed with the recovery path. A baseline refusal from `record --run` prints the baseline row's exit and output tail because the refused command wrote no verified row. A verify review that recorded `fail` prints the verify-review-failed display with every per-item flaw and every entry in `flaws`, and one that recorded `unavailable` prints the verify-review-unavailable display with its reason. A cancellation before round one prints the cancelled display. The workflow never derives or rounds a value the runner printed, and it never merges the two failure displays.
 
 ### Next Steps
 
