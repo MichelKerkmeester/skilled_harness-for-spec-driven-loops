@@ -44,3 +44,18 @@ Not checked: `cargo test` for the crate payload types (AC-005) and the whole vit
 Review status: REQUESTED_CHANGES
 
 COUNTS p0=0 p1=3
+
+## Re-check after the UI fixes
+
+Range checked: `git diff worktrees/679-bots-claude-code-dark-match...HEAD` (618c5ce3bfe, 8261f784ec0, 12facef2960, 6dc30b1047d). None of the four commits touches `.skilled/bin/bots.cjs`, `runtime/lib/` or `runtime/tests/` (the diff stat lists only the crate, docs, pictures and spec files), so the three open P1 findings stand as written.
+
+| ID | Sev | Status at HEAD | Evidence |
+|----|-----|----------------|----------|
+| F1 | P1 | Not fixed | `list` and `show` still fold the in-process `status` and `activity` reads (`.skilled/bin/bots.cjs:3836-3843`, `:3891-3894`), and the USAGE lines still call both verbs read-only (`bots.cjs:52`, `:56`). No cold-index test exists that would fail. |
+| F2 | P1 | Not fixed | `jsonPart` still forces `json: true` (`bots.cjs:3796-3801`) and `capturedDocument` still copies the inner stderr unchanged (`bots.cjs:3824-3831`), so a plain `list` still prints the JSON refusal object. No golden step pins the prose form. |
+| F3 | P1 | Not fixed | `timelineVerb` still writes `bots: no bot named <id>` and returns 2 under `--json` (`bots.cjs:3878-3883`), with the typed id echoed. |
+| F4, F5 | P2 | Not fixed | Untouched by this range. |
+
+What I ran: `cargo test --locked --no-fail-fast` in the crate (1140 passed, 1 failed: the known `pty_smoke` paste flake `interposer_passes_a_paste_with_escapes_whole`, which passed alone, 1 passed, 0 failed) and `cargo clippy --locked --all-targets -- -D warnings` (exit 0). The vitest files of this child were not rerun, because no file they cover changed.
+
+COUNTS p0=0 p1=3
