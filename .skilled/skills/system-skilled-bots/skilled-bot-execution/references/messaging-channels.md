@@ -14,7 +14,7 @@ trigger_phrases:
   - "email channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.32.0
+version: 1.0.33.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -183,6 +183,7 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `email` | `<secret>-authserv-id` | The authserv-id your mail server writes into `Authentication-Results` | the trust check of every inbound mail |
 | `email` | `<secret>-imap` | The IMAP server, `host` or `host:port` (993 when no port is given) | the listener |
 | `email` | `<secret>-smtp` | The SMTP submission server, `host` or `host:port` (465 when no port is given) | every send |
+| `email` | `<secret>-reference-key` | 256 random bits as 64 hex digits, which setup makes; rotating it leaves every open prompt unanswerable by mail | every prompt reference, made and checked |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
