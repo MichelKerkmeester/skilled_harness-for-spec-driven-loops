@@ -8,19 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation"
-    last_updated_at: "2026-12-13T10:05:48Z"
+    last_updated_at: "2026-12-13T11:18:14Z"
     last_updated_by: "generate-context"
-    recent_action: "Fixed backslash continuation joining in shellSegments; review converged at 0 findings"
-    next_safe_action: "Run the sk-git merge to main, then rerun the dispatch suites there"
+    recent_action: "Merged to main as 8b3c0125ebb and recorded the operator merge decisions"
+    next_safe_action: "Verify packet 003 closes the split CLI name gap this packet records"
     packet_purpose: "Purpose: A dispatch split with backslash line continuations is read as one command, the same way the shell reads it."
     blockers: []
     key_files:
       - ".skilled/hooks/cli-dispatch/lib/dispatch-audit.mjs"
       - ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs"
     session_dedup:
-      fingerprint: "sha256:ae49a9ff1acc0a9d5d55b4f0ddb793ef15e58542de9b95a1d130e2e9768c83d6"
+      fingerprint: "sha256:482ec1de872c8d55de7bb8e3273b3c323c0733d8e06dc951822b92f5c15929d2"
       session_id: "scaffold-002-dispatch-line-continuation"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "62064a9f-0d42-4e7a-82a9-35d65dbb45df"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-13T11:18:14Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 100
     open_questions: []
     answered_questions: []
