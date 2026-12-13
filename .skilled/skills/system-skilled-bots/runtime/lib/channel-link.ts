@@ -606,6 +606,50 @@ export interface PairInput {
   now?: Date;
 }
 
+/** What one six-digit attempt against a channel's pending code did. */
+export type PendingCodeAttempt = 'match' | 'wrong' | 'none';
+
+/**
+ * Check one six-digit attempt against the channel's pending code, and spend
+ * one of the code's attempts when it is wrong.
+ *
+ * This is for a channel where anyone may write to the operator, so a wrong
+ * code gets no reply and leaves no per-chat lockout record: the only count
+ * kept is the pending code's own, and the code is dropped once that count
+ * reaches MAX_PAIR_ATTEMPTS, so guessing stops until the operator starts a
+ * new link. A match spends nothing; the caller then pairs through pairChat.
+ *
+ * @param stateRoot - The state root.
+ * @param identity - The repository identity.
+ * @param channel - The channel whose pending code is checked.
+ * @param text - The message text as the chat sent it.
+ * @param now - The clock. Defaults to now.
+ * @returns `match`, `wrong`, or `none` when no code is pending or the text is not six digits, or a named refusal.
+ */
+export function spendPendingCode(
+  stateRoot: string,
+  identity: string,
+  channel: ConfiguredChannel,
+  text: string,
+  now: Date = new Date(),
+): ChannelResult<PendingCodeAttempt> {
+  return withStateLock<ChannelResult<PendingCodeAttempt>>(channelLockFile(stateRoot, identity, 'links'), () => {
+    const attempt = text.trim();
+    if (!/^[0-9]{6}$/.test(attempt)) return { ok: true, value: 'none' };
+    const read = readLinks(stateRoot, identity);
+    if (!read.ok) return read;
+    const pending = read.value.codes[channel];
+    if (pending === undefined || Date.parse(pending.expiresAt) <= now.getTime()) return { ok: true, value: 'none' };
+    if (timingSafeEqual(Buffer.from(pending.code), Buffer.from(attempt))) return { ok: true, value: 'match' };
+    const codes = { ...read.value.codes };
+    const spent = pending.failures + 1;
+    if (spent >= MAX_PAIR_ATTEMPTS) delete codes[channel];
+    else codes[channel] = { ...pending, failures: spent };
+    writeLinks(stateRoot, identity, { schemaVersion: 1, links: read.value.links, codes, lockouts: read.value.lockouts });
+    return { ok: true, value: 'wrong' };
+  });
+}
+
 /**
  * Pair a chat that has no link by the code it sends back.
  *

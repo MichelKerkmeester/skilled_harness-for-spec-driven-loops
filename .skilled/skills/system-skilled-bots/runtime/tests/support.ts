@@ -32,6 +32,8 @@ export function isolatedEnv(stateHome?: string): NodeJS.ProcessEnv {
     PATH: process.env.PATH,
     HOME: tempDir('bots-home-'),
     GIT_CONFIG_NOSYSTEM: '1',
+    // A spawned bots child refuses the real Messages database and osascript, as the test runner itself does.
+    SKILLED_BOTS_TEST: '1',
   };
   if (stateHome !== undefined) env.XDG_STATE_HOME = stateHome;
   return env;

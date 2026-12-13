@@ -54,4 +54,49 @@ Reviewed `git diff c236a8f2da6..HEAD` (one commit, `dfb6bafebda`) in worktree `7
   - `git status --short` was clean afterwards. I did not run the whole suite.
 - **Not done (forbidden here).** I did not run osascript, open Messages, or read the real database. R2 and the four inferred facts stay unverified until the OA-5 live check.
 
-COUNTS p0=0 p1=4
+## Re-check
+
+This pass reviewed the fix commit `f460fe4fa26` and the merge `fe9a9b62585`, which brought the integration branch in. I read `git diff dfb6bafebda f460fe4fa26` in full and compared the merged tree against the integration parent `938b8ffcf0d`.
+
+### Status of the first-pass findings
+
+| id | status | evidence |
+| --- | --- | --- |
+| R1 | Fixed, with two gaps (N1, N2) | `databasePath` and `sender` are now required options with no default (`lib/channel-imessage.ts:246-251`, `:470-475`). Only the CLI (`.skilled/bin/bots.cjs:2133-2140`) and the setup probe (`lib/channel-setup.ts:952`) name the real database or sender, through `realIMessageDatabasePath()` and `realOsascriptSender()`. Both call `assertRealMessagesIoAllowed` first, which throws on `VITEST`, `SKILLED_BOTS_TEST` or `NODE_ENV=test` (`:416-431`). The `??` in `messagesIo` is evaluated lazily, so an injected fake means the real call never runs. The channel test world sets `SKILLED_BOTS_TEST` (`tests/channel-support.ts:103`). The listen CLI test now runs in process with fakes. A test covers the guard. |
+| R2 | Fixed in code; the live check is still open | `'--'` now sits before the handle and the text (`:369-372`), and the script reads `item -2` and `item -1` of argv, so the post works whether osascript consumes `--` or passes it on. A test sends a part that starts with `-e`. Whether osascript itself treats it safely is still UNKNOWN until OA-5. |
+| R3 | Fixed | `BARE_CHOICE` (`/^\s*[1-9][0-9]{0,2}\s*$/`) gates the call to `answerFromChat` (`:635`). Prompts on iMessage say `Reply 1 for YES or 2 for NO.` through `NUMBERED_ANSWERS_ONLY`, in delivery and in escalation targets (`lib/delivery.ts:444`); the second `choiceBlock` call at `:383` only feeds the secret check. A test shows `yes`, `Y`, `no`, `n`, `1st`, `1.5` and `1 sec` leave the item unanswered. |
+| R4 | Fixed | `AND m.service = 'iMessage'` (`:168`); the fixture has a `service` column, and an SMS `1` does not answer. |
+| R5 | Fixed, with a trade-off (N3) | A stranger is answered only when the text is exactly the pending code (constant-time compare, `:566-580`). A wrong code now gets silence, no record and no spent attempt. |
+| R6 | Fixed, with a residual edge (N5) | `promptSentBefore` (`:587-593`); a test shows an older `1` is ignored. |
+| R7 | Fixed | `lastFailedRow` logs a wedged row once. |
+| R8 | Fixed | Rows with no readable text are counted in the log (no text logged). `SQLITE_ERROR` reads as `imessage-database-schema`, and the probe now prepares the row query. |
+| R9 | Fixed | The "already polling" test clears the flag during the first pause. A new test builds a second transport over the same state and replays nothing. |
+| R10 | Fixed | The setup terms lines tell the operator to send one test from a terminal. |
+| R11 | Fixed | An unlinked handle that fails `IMESSAGE_HANDLE_PATTERN` is never paired (`:611`). |
+
+### New findings
+
+| id | severity | file:line | what is wrong | why it matters | suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| N1 | P1 | `lib/channel-imessage.ts:440-443` | The "second check at the open itself" compares strings exactly: `path === join(homedir(), 'Library', 'Messages', 'chat.db')`. Any other spelling of the same file passes it: a relative path, a symlink to the file or its folder, `//` or `/./` in the path, or a different letter case (APFS is case-insensitive by default, so `.../library/messages/chat.db` opens the real file). A process whose `HOME` is overridden also gets a different `homedir()`. The comment says "a path that reached the transport another way is still refused under a test runner", and that promise fails for every input in that class. | The first barrier still holds: no default exists, so a test must name a path itself. But this re-check is the defence in depth the coordinator asked about, and it can be bypassed without effort. The case variant would also slip past the `rg "Library/Messages" tests` check that AC-003 relies on. | Under a test marker, allow only paths that are inside a temp folder, rather than blocking one exact path. Resolve the path with `realpathSync.native` (falling back to `path.resolve` when the file is missing) and require it to start with `realpathSync(os.tmpdir())`. Otherwise, resolve and compare case-insensitively against `join(os.userInfo().homedir, 'Library', 'Messages')`; `userInfo` ignores `HOME`. Add a test that a symlink in a temp folder pointing at a non-existent `.../Library/Messages/chat.db` spelling is refused without being opened. |
+| N2 | P2 | `tests/support.ts:30-38` | Only the channel test world (`temporaryStateRoot`) carries `SKILLED_BOTS_TEST`. `isolatedEnv`, which the other CLI tests (`cli-run`, `cli-chat`, `cli-setup` and others) use for spawned `bots` children, does not. A `spawnSync` with an explicit env drops the runner's own `VITEST` and `NODE_ENV`. | In those children the guard is not a barrier. What still stands is the gate (darwin plus `termsReviewed: true`, which no such test writes) and the temp `HOME`, which redirects the database path but not the sender. So the marker is not the only barrier, but in those files the gate is the only barrier left for osascript. | Add `SKILLED_BOTS_TEST: '1'` to `isolatedEnv`, and to any other env a test builds for a `bots` child. |
+| N3 | P2 | `lib/channel-imessage.ts:566-580`, `:611` | Because `pairChat` now runs only on an exact match, wrong codes no longer count toward the link lockout. A stranger can guess six-digit codes for as long as a code is pending, with no lockout. | The odds are small (about one in a million per guess within the 5-minute window, and Apple throttles bulk sends). But a successful guess links the attacker's handle as the actor who started the link, an approver. | Count a wrong six-digit attempt from an unlinked handle silently (no reply, no seen record), so the existing lockout still applies. Or accept this and record it in the spec as a decision. |
+| N4 | P2 | `.skilled/bin/bots.cjs:2133-2140`, `:2157` | `sendTransports` builds the iMessage transport, and calls the guarded functions, for any configured `imessage` entry, even before the gate. Under a test marker, or when `NODE_ENV=test` leaks into an operator's shell, the throw ends the whole `channel drain`, so no channel drains, and the message says "under a test runner". | A confusing failure that takes the other channels down with it. It fails safe for privacy. | Build the iMessage row inside its own try, so only `imessage` is skipped with the guard's reason. Or call the guard lazily inside the sender and opener, where the post or the open actually happens. |
+| N5 | P2 | `lib/channel-imessage.ts:587-593`, `:635` | `promptSentBefore` only asks whether any prompt to this handle went out before the row, but `answerFromChat` answers the newest delivered candidate. If an older prompt to the handle is still in the index but its queue entry is not `delivered`, a late-synced old `1` can still answer a newer prompt. A reply stamped a little before `sentAt` by a skewed sender clock is also ignored without any reply. | A narrow edge on top of an iCloud backfill. | Pass the row's timestamp into the candidate filter, so a candidate's `sentAt` must be at or before the row. Consider a small clock tolerance. |
+
+### Merge check
+
+- `git diff 938b8ffcf0d fe9a9b62585` shows no change to `lib/channel-discord.ts` or `tests/channel-discord.vitest.ts` (0 lines). Every line the merge removed from integration code was replaced by a line that keeps Discord and adds iMessage: the usage line, the `channelSteps` guard, `CHANNEL_NAMES` (`... 'ntfy', 'discord', 'imessage'`), the `channel-approval` import (which keeps `BUTTON_COUNT_MAX` and `TIER_VERBS`), the import-closure list and the reference doc.
+- Conformance expects 40 cases, 26 undeclared and 14 declared (`tests/channel-conformance.vitest.ts:105-107`), and passes. That includes the Discord buttons and edit cases and the imessage sendText case.
+
+### Re-check verification
+
+- **Injection check, read before any run.** Every `createIMessageTransport(` call is in `tests/channel-imessage.vitest.ts:186` (fixture under the temp folder and a recorder), `tests/channel-support.ts:615` (a non-existent path under the temp state root and the fake sender), `lib/channel-setup.ts:943` (the probe is built only in the probe step's `apply`, and no test reaches it for iMessage), and the CLI. The in-process listen test passes `imessageSender`, `imessageDatabase` and `imessagePlatform`. The guard test calls `realIMessageDatabasePath()` and `realOsascriptSender()` only under `VITEST`, where each throws before naming a path or building `execFile`. `cli-channel.vitest.ts` never configures imessage, and its worlds carry the marker.
+- **Tests I ran,** under a throwaway `SKILLED_BOTS_STATE_ROOT` that I deleted afterwards:
+  - `vitest run --no-coverage tests/channel-imessage.vitest.ts tests/channel-conformance.vitest.ts tests/channel.vitest.ts tests/channel-link.vitest.ts tests/cli-channel.vitest.ts`: 5 files, 155 passed, exit 0.
+  - `tests/channel-imessage.vitest.ts` alone: 23 passed, exit 0.
+  - `npm run typecheck`: exit 0.
+  - `git status --short` was clean before this edit. I did not run the whole suite.
+- **Static only.** N1 is from reading the code: I did not create any path or symlink that points at the real database.
+
+COUNTS p0=0 p1=1

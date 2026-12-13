@@ -9,16 +9,17 @@
 // path and a recorder, the CLI run is handed the same fakes, and the guard
 // that refuses the real ones under a test runner is checked on its own.
 
-import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync, symlinkSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { writePromptEntry } from '../lib/channel-approval.js';
 import {
   assertRealMessagesIoAllowed,
+  assertTestDatabasePath,
   createIMessageTransport,
   createOsascriptSender,
   IMESSAGE_DATABASE_SCHEMA,
@@ -32,7 +33,7 @@ import {
   realIMessageDatabasePath,
   realOsascriptSender,
 } from '../lib/channel-imessage.js';
-import { readLinks, rosterAdd, startLink, unlinkChannel } from '../lib/channel-link.js';
+import { MAX_PAIR_ATTEMPTS, readLinks, rosterAdd, startLink, unlinkChannel } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries } from '../lib/channel-queue.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { CHANNEL_DESCRIPTORS, readChannelConfig, readSeenRecord, REPLIES, verbRefusedReply, writeChannelConfig } from '../lib/channel.js';
@@ -51,8 +52,10 @@ import type { TemporaryStateRoot } from './channel-support.js';
 afterEach(cleanupTemp);
 
 /** The CLI's channel verb run in this process, so a test hands it the iMessage fakes. */
-const { runChannelVerb } = createRequire(import.meta.url)(CHANNEL_BOTS_CLI) as {
+const { runChannelVerb, CHANNEL_TRANSPORTS } = createRequire(import.meta.url)(CHANNEL_BOTS_CLI) as {
   runChannelVerb: (argv: string[], transports: Record<string, unknown>, io: Record<string, unknown>) => Promise<number>;
+  /** The CLI's own table marker: handed this object, the CLI builds every configured transport itself. */
+  CHANNEL_TRANSPORTS: Record<string, unknown>;
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -339,6 +342,25 @@ describe('the gate', () => {
   }, 120_000);
 });
 
+describe('a drain under a test runner', () => {
+  it('skips only the iMessage transport when its real Messages I/O is refused, and the drain still runs', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-imessage-drain', channel: 'imessage', conversationId: LINKED, text: 'hello', itemId: null }).ok).toBe(true);
+    const out: string[] = [];
+    const err: string[] = [];
+    // No fakes are handed in, so the CLI reaches for the real database and sender, and the world's marker refuses both.
+    const code = await runChannelVerb(['channel', 'drain', '--repo', world.checkoutRoot], CHANNEL_TRANSPORTS, {
+      env: world.env,
+      stdout: { write: (text: string) => { out.push(text); return true; } },
+      stderr: { write: (text: string) => { err.push(text); return true; } },
+    });
+    expect(code, err.join('')).toBe(0);
+    expect(err.join('')).toContain(`bots: channel imessage skipped: ${IMESSAGE_REAL_IO_REFUSED}`);
+    expect(out.join('')).toContain('bots: channel imessage: notice-imessage-drain queued (no transport)');
+  }, 120_000);
+});
+
 describe('the real Messages I/O guard', () => {
   it('refuses the real database path and the real sender under a test runner, before any open or spawn', () => {
     // The guard itself is what throws: neither call opens a file or starts a process before it.
@@ -353,6 +375,41 @@ describe('the real Messages I/O guard', () => {
     // A channel test world carries the marker, so a CLI child run from it is refused the same way.
     const worldEnv = temporaryStateRoot().env;
     expect(worldEnv['SKILLED_BOTS_TEST']).toBe('1');
+  });
+
+  it('opens only a database inside the system temp folder under a test runner, refusing every other path before the open', async () => {
+    const marker = { SKILLED_BOTS_TEST: '1' };
+    const fixture = fixtureDatabase();
+    const folder = dirname(fixture.path);
+    // A folder beside the temp folder that does not exist, so nothing outside the temp folder is created or read.
+    const outside = join(dirname(realpathSync(tmpdir())), `bots-not-temp-${process.pid}-${Date.now()}`, 'chat.db');
+    expect(existsSync(dirname(outside))).toBe(false);
+
+    // Spellings of a fixture inside the temp folder pass.
+    expect(() => assertTestDatabasePath(fixture.path, marker)).not.toThrow();
+    expect(() => assertTestDatabasePath(`${folder}/./chat.db`, marker)).not.toThrow();
+    expect(() => assertTestDatabasePath(`${folder}//chat.db`, marker)).not.toThrow();
+    expect(() => assertTestDatabasePath(relative(process.cwd(), fixture.path), marker)).not.toThrow();
+    const inside = join(tempDir('bots-imessage-link-'), 'inside.db');
+    symlinkSync(fixture.path, inside);
+    expect(() => assertTestDatabasePath(inside, marker)).not.toThrow();
+
+    // A bare relative name resolves in the working folder, outside the temp folder, and is refused.
+    expect(() => assertTestDatabasePath('chat.db', marker)).toThrow(IMESSAGE_REAL_IO_REFUSED);
+    expect(() => assertTestDatabasePath(outside, marker)).toThrow(IMESSAGE_REAL_IO_REFUSED);
+    // A symlink inside the temp folder whose target is outside it, and does not exist, is refused too.
+    const leaving = join(tempDir('bots-imessage-link-'), 'leaving.db');
+    symlinkSync(outside, leaving);
+    expect(() => assertTestDatabasePath(leaving, marker)).toThrow(IMESSAGE_REAL_IO_REFUSED);
+    // With no marker the check reads nothing and lets the production path through.
+    expect(() => assertTestDatabasePath(outside, {})).not.toThrow();
+
+    // The transport's own opener runs the same check, and a refusal is thrown, never folded into a quiet health flag.
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect((await transportFor(world, { ...fixture, path: inside }).probe()).ok).toBe(true);
+    await expect(transportFor(world, { ...fixture, path: leaving }).probe()).rejects.toThrow(IMESSAGE_REAL_IO_REFUSED);
+    expect(() => transportFor(world, { ...fixture, path: outside }).pollOnce()).toThrow(IMESSAGE_REAL_IO_REFUSED);
   });
 });
 
@@ -492,7 +549,7 @@ describe('a handle that is not linked', () => {
     expect(links.value.links).toEqual({});
     expect(links.value.lockouts).toEqual({});
 
-    // With a code pending, any six-digit number but the code still gets silence and no record, and spends no attempt.
+    // With a code pending, any six-digit number but the code still gets silence and no record; it spends one of the code's own attempts.
     const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'imessage', actor: 'ada' });
     if (!started.ok) throw new Error(started.reason);
     const wrong = started.value.code === '000000' ? '111111' : '000000';
@@ -503,12 +560,40 @@ describe('a handle that is not linked', () => {
     const after = readLinks(world.stateRoot, world.identity);
     if (!after.ok) throw new Error(after.reason);
     expect(after.value.lockouts).toEqual({});
-    expect(after.value.codes.imessage?.failures).toBe(0);
+    expect(after.value.codes.imessage?.failures).toBe(1);
 
     // The exact code links the handle and the reply confirms it.
     fixture.add({ handle: LINKED, text: started.value.code });
     expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
     expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' })]);
+  });
+
+  it('drops the pending code once strangers spend its attempts, so guessing stops, and writes no record per stranger', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'imessage', actor: 'ada' });
+    if (!started.ok) throw new Error(started.reason);
+
+    // Each guess comes from a different handle, so a per-handle lockout could never stop them.
+    const guesses = Array.from({ length: MAX_PAIR_ATTEMPTS }, (_, index) => String((Number(started.value.code) + index + 1) % 1_000_000).padStart(6, '0'));
+    guesses.forEach((text, index) => fixture.add({ handle: `+1555020${index}`, text }));
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: MAX_PAIR_ATTEMPTS });
+    const spent = readLinks(world.stateRoot, world.identity);
+    if (!spent.ok) throw new Error(spent.reason);
+    expect(spent.value.codes.imessage).toBeUndefined();
+    expect(spent.value.lockouts).toEqual({});
+
+    // The right code now links nothing, and nobody heard a reply.
+    fixture.add({ handle: LINKED, text: started.value.code });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
+    const after = readLinks(world.stateRoot, world.identity);
+    if (!after.ok) throw new Error(after.reason);
+    expect(after.value.links).toEqual({});
+    expect(listQueueEntries(world.stateRoot, world.identity)).toEqual([]);
   });
 });
 
@@ -579,6 +664,53 @@ describe('answer from a linked handle', () => {
     expect(read.value.answer).not.toBeNull();
     expect(repliesTo(world, LINKED)).toContain(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
     expect(inboxEntries(world).every((name) => !name.includes('digest'))).toBe(true);
+  }, 120_000);
+});
+
+describe('a late reply on iMessage', () => {
+  it('answers only a prompt sent to this handle before the reply was written, never a newer one', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    linkHandle(world, fixture, transport);
+
+    // An older prompt that stays in the index but whose send never landed, so it is not one the person received.
+    const older = openItem(world);
+    expect(writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: older.id, channel: 'imessage', conversation: LINKED, now: new Date(Date.now() - 2 * 3_600_000) }).ok).toBe(true);
+    // A newer prompt, delivered now.
+    const newer = openItem(world);
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-imessage-newer', channel: 'imessage', conversationId: LINKED, text: 'Ship it?\n\nReply 1 for YES or 2 for NO.', itemId: newer.id }).ok).toBe(true);
+    await drainQueue({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      transports: { imessage: transport },
+      only: 'notice-imessage-newer',
+      hooks: {
+        beforeSend: (entry) => {
+          const written = writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: entry.itemId as string, channel: entry.channel, conversation: entry.conversationId });
+          return written.ok ? { ok: true, value: { choices: written.value.choices } } : written;
+        },
+      },
+    });
+
+    // A 1 written an hour ago, between the two prompts, arrives late: it answers neither.
+    fixture.add({ handle: LINKED, text: '1', dateMs: Date.now() - 3_600_000 });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
+    for (const item of [older, newer]) {
+      const read = readNeedsYouItem(world.stateRoot, world.identity, item.id);
+      if (!read.ok) throw new Error(read.reason);
+      expect(read.value.answer).toBeNull();
+    }
+
+    // A 1 written now answers the newer prompt.
+    fixture.add({ handle: LINKED, text: '1' });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
+    const answered = readNeedsYouItem(world.stateRoot, world.identity, newer.id);
+    if (!answered.ok) throw new Error(answered.reason);
+    expect(answered.value.answer).not.toBeNull();
   }, 120_000);
 });
 

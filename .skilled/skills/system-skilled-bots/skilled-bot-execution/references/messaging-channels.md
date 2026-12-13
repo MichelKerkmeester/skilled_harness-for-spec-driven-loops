@@ -11,7 +11,7 @@ trigger_phrases:
   - "discord gateway channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.22.0
+version: 1.0.23.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -369,8 +369,8 @@ A refusal names both conditions, for example `bots: imessage-gate-refused: iMess
 |------|--------|
 | Credentials | None. Messages holds the account. The config entry's secret name is kept for the shape of the file and is never read |
 | Full Disk Access | The listener reads `~/Library/Messages/chat.db`, so the node binary that runs it needs Full Disk Access in System Settings, Privacy & Security. Without it `listen imessage` exits 4 with `bots: imessage-database-unreadable: cannot read ... grant Full Disk Access to <node path>`, and a listener that loses access stops with the same line. Posting also asks macOS once to let the job control Messages |
-| What it answers | Only a linked handle's bare choice number, such as `1`, for a prompt it was sent, through the same roster check and per-item lock as every channel. The prompt lands in that person's ordinary thread with you, so a word answers nothing: `yes`, `no`, `1st`, `1.5` and `1 sec` are that person's own chat. A yes or no prompt therefore reads `Reply 1 for YES or 2 for NO.` A number written before the prompt went out, as Messages in iCloud can backfill late, answers nothing either. A line starting with `@` or `/reset` is refused with `This imessage chat lacks the start verb, so no run was started.` Any other line gets no answer |
-| Who hears from it | Only linked handles. Anyone else who texts you is read and dropped in silence, with no reply and no record. The one exception is the exact link code while that code is pending, compared in constant time; any other six-digit number gets silence too and spends no attempt |
+| What it answers | Only a linked handle's bare choice number, such as `1`, for a prompt it was sent, through the same roster check and per-item lock as every channel. The prompt lands in that person's ordinary thread with you, so a word answers nothing: `yes`, `no`, `1st`, `1.5` and `1 sec` are that person's own chat. A yes or no prompt therefore reads `Reply 1 for YES or 2 for NO.` A number answers only a prompt sent to that handle before the number was written, give or take a minute of clock skew, so a reply Messages in iCloud backfills late never answers a newer prompt. A line starting with `@` or `/reset` is refused with `This imessage chat lacks the start verb, so no run was started.` Any other line gets no answer |
+| Who hears from it | Only linked handles. Anyone else who texts you is read and dropped in silence, with no reply and no record. The one exception is the exact link code while that code is pending, compared in constant time. Any other six-digit number gets silence too and leaves no record of the sender, but it spends one of the pending code's five attempts; after five wrong guesses from anyone the code is dropped, so start a new link with `bots channel link imessage` |
 | What it skips | Your own posts, the bot's among them, every group chat, every row whose service is not iMessage (a forwarded text message from the same number is cheap to spoof), and any row with no text. A row from another handle whose text cannot be read is counted in a log line that holds no text. A first poll starts after the newest row, so nothing already in the database answers a prompt. The last row taken is kept in `channels/imessage/cursor.json`, so a locked database is read again on the next poll, a restart replays nothing, and nothing is lost |
 | Message text | Never logged. A post reaches `osascript` only as an argument to a fixed script, after `--`, never as part of the script, so quotes, AppleScript or a leading hyphen in a message cannot run |
 | Schema | A database that opens but lacks a column the poll reads, as a macOS update could cause, stops the listener with `bots: imessage-database-schema: ...`, which says access is not the problem |

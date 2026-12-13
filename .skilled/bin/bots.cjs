@@ -2149,6 +2149,15 @@ async function sendTransports(channel, stateRoot, identity, checkoutRoot, resolv
     if (row === undefined || name === 'terminal') continue;
     const entry = config.value.channels[name];
     const mod = await runtimeModule(row.module);
+    let ioFields;
+    try {
+      ioFields = messagesIo(row, mod, io);
+    } catch (error) {
+      // A refused Messages path or sender leaves only this channel without a transport, so its entries stay
+      // queued and every other channel still drains.
+      io.stderr.write(`bots: channel ${name} skipped: ${error instanceof Error ? error.message : String(error)}\n`);
+      continue;
+    }
     table[name] = mod[row.create]({
       stateRoot,
       identity,
@@ -2157,7 +2166,7 @@ async function sendTransports(channel, stateRoot, identity, checkoutRoot, resolv
       env: io.env,
       resolveEnv,
       log: (line) => io.stderr.write(`${line}\n`),
-      ...messagesIo(row, mod, io),
+      ...ioFields,
     });
   }
   return { ok: true, value: table };

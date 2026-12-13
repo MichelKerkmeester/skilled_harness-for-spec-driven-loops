@@ -27,21 +27,22 @@
 // The transport has no default database and no default sender: its caller
 // names both. Only the CLI passes the account's own database and the real
 // osascript sender, through the two `real...` calls below, and each of those
-// throws when a test runner's marker is in the environment, so a test that
-// forgets a fixture fails loudly instead of reading Messages or posting as
-// the operator.
+// throws when a test runner's marker is in the environment. Under a marker
+// the opener also refuses, before any open, every database path that does
+// not resolve inside the system temp folder, so a test can only ever read a
+// fixture it built there.
 
 import { execFile } from 'node:child_process';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 
 import { answerItem } from './answer.js';
 import { answerFromChat, readApprovalIndex } from './channel-approval.js';
 import { errorCodeOf, SEND_TIMEOUT_MS } from './channel-errors.js';
-import { mayStartFromChat, pairChat, readLinks, resolveLink } from './channel-link.js';
+import { mayStartFromChat, pairChat, resolveLink, spendPendingCode } from './channel-link.js';
 import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import {
   CAPABILITY_MATRIX,
@@ -154,6 +155,13 @@ const GROUP_CHAT_STYLE = 43;
  * the prompt arrives in their ordinary thread with the operator.
  */
 const BARE_CHOICE = /^\s*[1-9][0-9]{0,2}\s*$/;
+
+/**
+ * How far a row's own stamp may sit before the moment its prompt was sent
+ * and still answer it, so a sender's clock running a little behind does not
+ * turn a real reply into silence. A late iCloud backfill is older than this.
+ */
+const IMESSAGE_CLOCK_SKEW_MS = 60_000;
 
 /** The service Messages names on an iMessage row. A forwarded SMS row carries another, and its sender is cheap to spoof. */
 const IMESSAGE_SERVICE = 'iMessage';
@@ -414,8 +422,49 @@ export function createOsascriptSender(execFileImpl: ExecFileLike): IMessageSende
  * @throws When any test runner marker is set, or NODE_ENV is `test`.
  */
 export function assertRealMessagesIoAllowed(what: string, env: NodeJS.ProcessEnv = process.env): void {
-  const marker = TEST_RUNNER_MARKERS.find((name) => (env[name] ?? '') !== '') ?? (env.NODE_ENV === 'test' ? 'NODE_ENV=test' : null);
+  const marker = testRunnerMarker(env);
   if (marker !== null) throw new Error(`${IMESSAGE_REAL_IO_REFUSED}: ${what} is never reached under a test runner (${marker} is set); inject a fixture`);
+}
+
+/** The test runner marker set in an environment, or null when none is. */
+function testRunnerMarker(env: NodeJS.ProcessEnv): string | null {
+  return TEST_RUNNER_MARKERS.find((name) => (env[name] ?? '') !== '') ?? (env.NODE_ENV === 'test' ? 'NODE_ENV=test' : null);
+}
+
+/**
+ * Refuse, under a test runner, a database path that does not resolve inside
+ * the system temp folder. Nothing is opened: the path is made absolute, its
+ * parent folder is resolved through every symlink, and a file that already
+ * exists at the name is resolved too, so a symlink, a relative path, `/./`,
+ * `//` or a different letter case cannot point the open anywhere else. A
+ * parent folder or a symlink target that does not exist is refused.
+ *
+ * @param path - The database path the opener was handed.
+ * @param env - The environment to read the markers from. Defaults to the process's own.
+ * @throws When a marker is set and the path does not resolve inside the temp folder.
+ */
+export function assertTestDatabasePath(path: string, env: NodeJS.ProcessEnv = process.env): void {
+  const marker = testRunnerMarker(env);
+  if (marker === null) return;
+  const refuse = (why: string): never => {
+    throw new Error(`${IMESSAGE_REAL_IO_REFUSED}: under a test runner (${marker} is set) a database must be a fixture inside the system temp folder, and ${why}; inject a fixture`);
+  };
+  let resolved: string;
+  try {
+    const absolute = resolve(path);
+    const inParent = join(realpathSync.native(dirname(absolute)), basename(absolute));
+    let exists = true;
+    try {
+      lstatSync(inParent);
+    } catch {
+      exists = false;
+    }
+    resolved = exists ? realpathSync.native(inParent) : inParent;
+  } catch {
+    return refuse('this path does not resolve to a real folder or file');
+  }
+  const root = realpathSync.native(tmpdir());
+  if (resolved !== root && !resolved.startsWith(`${root}${sep}`)) refuse('this path resolves outside it');
 }
 
 /** The account's own Messages database path, the one the CLI hands the transport. Refused under a test runner. */
@@ -439,8 +488,8 @@ function accountMessagesDatabase(): string {
 function defaultOpener(): IMessageDatabaseOpener {
   const requireCjs = createRequire(import.meta.url);
   return (path, busyTimeoutMs) => {
-    // A second check at the open itself, so a path that reached the transport another way is still refused under a test runner.
-    if (path === accountMessagesDatabase()) assertRealMessagesIoAllowed('the Messages database');
+    // Under a test runner only a fixture inside the system temp folder opens; every other path is refused before the open.
+    assertTestDatabasePath(path);
     const Database = requireCjs('better-sqlite3') as new (file: string, options: { readonly: boolean; fileMustExist: boolean; timeout: number }) => IMessageDatabase;
     return new Database(path, { readonly: true, fileMustExist: true, timeout: busyTimeoutMs });
   };
@@ -564,32 +613,21 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
   };
 
   /**
-   * Whether a line is exactly the link code that is pending now, compared in
-   * constant time. Only that line is ever answered from a handle with no link.
+   * The delivered predicate for one row: a prompt counts only when its queue
+   * entry to this handle is delivered and this handle was sent it no later
+   * than the row was written, give or take a minute of clock skew. So a reply
+   * written earlier, such as one Messages in iCloud backfills late with a new
+   * row id, never answers a prompt sent after it, and the reply grammar picks
+   * among the prompts this row could have meant.
    */
-  const codeMatches = (line: string): boolean => {
-    const attempt = line.trim();
-    if (!/^[0-9]{6}$/.test(attempt)) return false;
-    const links = readLinks(options.stateRoot, options.identity);
-    if (!links.ok) throw new Error(`${links.reason}: ${links.detail ?? ''}`);
-    const pending = links.value.codes.imessage;
-    if (pending === undefined || Date.parse(pending.expiresAt) <= now().getTime()) return false;
-    const expected = Buffer.from(pending.code);
-    const given = Buffer.from(attempt);
-    return expected.length === given.length && timingSafeEqual(expected, given);
-  };
-
-  /**
-   * Whether a prompt this handle holds went out at or before the row, so a
-   * reply written earlier, such as one Messages in iCloud backfills late with
-   * a new row id, never answers a prompt sent after it.
-   */
-  const promptSentBefore = (row: MessageRow): boolean => {
+  const deliveredBefore = (row: MessageRow): ((itemId: string) => boolean) => {
     const index = readApprovalIndex(options.stateRoot, options.identity, now());
     if (!index.ok) throw new Error(`${index.reason}: ${index.detail ?? ''}`);
-    return Object.values(index.value.index.prompts).some(
-      (prompt) => prompt.channel === CHANNEL && prompt.conversation === row.handle && Date.parse(prompt.sentAt) <= row.timestampUnixMs,
-    );
+    const delivered = deliveredOn(row.handle);
+    return (itemId) => {
+      const holder = index.value.index.prompts[itemId]?.holders.find((entry) => entry.channel === CHANNEL && entry.conversation === row.handle);
+      return holder !== undefined && Date.parse(holder.sentAt) - IMESSAGE_CLOCK_SKEW_MS <= row.timestampUnixMs && delivered(itemId);
+    };
   };
 
   /**
@@ -607,8 +645,11 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
       if (link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
 
       // Anyone may text the operator, so a handle with no link hears nothing and leaves no record unless it sends the exact code a pending link waits for.
-      // A handle a reply could never be sent to is never linked either.
-      if (!IMESSAGE_HANDLE_PATTERN.test(row.handle) || !codeMatches(row.text)) return;
+      // A wrong six-digit guess spends one of the pending code's own attempts, silently. A handle a reply could never be sent to is never linked either.
+      if (!IMESSAGE_HANDLE_PATTERN.test(row.handle)) return;
+      const attempt = spendPendingCode(options.stateRoot, options.identity, CHANNEL, row.text, now());
+      if (!attempt.ok) throw new Error(`${attempt.reason}: ${attempt.detail ?? ''}`);
+      if (attempt.value !== 'match') return;
       const pair = pairChat({
         stateRoot: options.stateRoot,
         identity: options.identity,
@@ -631,8 +672,8 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
 
     const actor = link.value.actor;
     const conversation = { id: row.handle, isGroup: false };
-    // Only a bare choice number reaches the answer path, and only for a prompt sent before it; every other line is the person's own chat.
-    const outcome = BARE_CHOICE.test(row.text) && promptSentBefore(row)
+    // Only a bare choice number reaches the answer path, and it only answers a prompt sent before it; every other line is the person's own chat.
+    const outcome = BARE_CHOICE.test(row.text)
       ? answerFromChat({
           stateRoot: options.stateRoot,
           identity: options.identity,
@@ -641,7 +682,7 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
           actor,
           actionId: null,
           text: row.text,
-          delivered: deliveredOn(row.handle),
+          delivered: deliveredBefore(row),
           answer: answerAs(actor),
           now: now(),
         })
@@ -681,6 +722,8 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
 
   /** The refusal one open or read error is, by whether the next poll can outlast it. */
   const databaseFailure = (error: unknown): IMessageDatabaseFailure => {
+    // The test runner guard is never folded into a refusal, so a test that reached for a real path fails at once.
+    if (error instanceof Error && error.message.startsWith(IMESSAGE_REAL_IO_REFUSED)) throw error;
     if (isLockError(error)) return { ok: false, kind: 'locked', detail: `${databasePath} is locked; the next poll tries again` };
     if (errorCodeOf(error) === 'SQLITE_ERROR') {
       return {

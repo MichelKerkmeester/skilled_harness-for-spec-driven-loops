@@ -127,7 +127,7 @@ Built in worktree `715-r021-014` on branch `worktrees/715-r021-014`, fast-forwar
 | Check | Result |
 |-------|--------|
 | Baseline on `c236a8f2da6` | 14 files, 639 tests. The first run overlapped the first edit (3 failures naming `imessage`); a clean copy of `BASE` reran those two files at 40 passed, exit 0 |
-| `tests/channel-imessage.vitest.ts` | PASS, 23 passed after the review fixes (19 before) |
+| `tests/channel-imessage.vitest.ts` | PASS, 27 passed after the re-check fixes (19 at build, 23 after the first review) |
 | `tests/channel-imessage.vitest.ts -t gate` | PASS, 4 passed |
 | `tests/channel-imessage.vitest.ts -t "no start"` | PASS, 1 passed |
 | `tests/channel-imessage.vitest.ts -t answer` | PASS, 3 passed |
@@ -160,12 +160,30 @@ The review in `review/review.md` found four P1 and seven P2 items, all closed in
 ---
 
 <!-- ANCHOR:limitations -->
+### Re-check fixes
+
+The re-check found one P1 and four P2 items, all closed:
+
+- **Temp-only databases under a test runner.** The open-time check was an exact match on one path, which a symlink, a relative path, `//`, `/./`, another letter case or a moved `HOME` slipped past. Now, under any test marker, the opener makes the path absolute, resolves its parent folder and any existing file through every symlink, and refuses before the open anything that does not land inside the system temp folder. A refusal is thrown, never folded into a health flag.
+- **Every spawned CLI child carries the marker,** through `isolatedEnv`.
+- **Wrong codes count again.** A wrong six-digit guess spends one of the pending code's five attempts, silently and with no record per stranger, so after five guesses from anyone the code is gone.
+- **A refused Messages I/O skips only iMessage** in `channel drain` and `channel send`; its entries stay queued with `no transport`.
+- **A late reply answers only a prompt this handle was sent before it,** read from the handle's own holder entry with a minute of clock skew.
+
+| Check | Result |
+|-------|--------|
+| The five named files: iMessage, conformance, channel, link, cli-channel | PASS, 159 passed, exit 0 |
+| The 13 files that call `isolatedEnv` directly | PASS, 589 passed, exit 0 |
+| `npm run typecheck` | PASS, exit 0 |
+
 ## Known Limitations
 
 1. **No live check ran, by design.** Operator action OA-5 holds it: read Apple's terms, sign in to Messages on the Mac, grant Full Disk Access to the node binary, run `bots channel setup imessage`, link a second handle and answer a parked prompt with `1`. Four facts wait on that run and are INFERRED until then: the AppleScript `send ... to participant ... of account whose service type = iMessage` form; the archived attributed string layout the text fallback reads; chat style 43 meaning a group; and macOS asking once for permission to control Messages.
 2. **The whole suite was not run here.** The builder brief keeps the whole vitest suite for the coordinator's merge gate, so this build ran the 15 files that touch or import the changed modules.
 3. **NFR-P01 is measured on an idle poll.** An idle poll over 10,000 rows takes under 100 ms. A poll that takes 10,000 new rows from strangers runs in the same test with no time bound, because it writes nothing per row.
 4. **The receipt id is the transport's own.** Messages returns no id for a post, so a receipt carries `imessage-<16 hex>`. Nothing reads it back.
+5. **Strangers can spend a pending link code.** Five wrong guesses from anyone drop the code, so the operator starts a new link. That is a nuisance, and it is the price of a bounded guess count with no record kept per stranger.
+6. **The temp-folder check stats before it decides.** Under a test marker it resolves the folder of whatever path it is handed, so a test naming a path elsewhere has that folder looked up, never a database opened there. Every test in this child names only paths under the temp folder or a missing folder beside it.
 
 ### Seams for the merge
 
