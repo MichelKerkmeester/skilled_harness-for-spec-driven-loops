@@ -143,8 +143,17 @@ function completedRecord(runFolder: string, runId: string): RunRecord {
   };
 }
 
-// A world holding one completed run of manual-ok and the skill proposal that run produced.
-function skillProposal(world: BotWorld, name = 'report'): { runId: string; actor: string } {
+/** Where a confirmed proposal of one name installs in a world's Skilled tree. */
+function botSkillFolder(world: BotWorld, name: string): string {
+  return join(world.skilledTree, '.skilled', 'bot-skills', name);
+}
+
+/**
+ * A world holding one completed run of manual-ok and the skill proposal that run produced. The
+ * draft's placeholder description is rewritten, the edit an operator makes before a confirm can
+ * install it, unless the test keeps it.
+ */
+function skillProposal(world: BotWorld, name = 'report', rewrite = true): { runId: string; actor: string } {
   const runId = newRunId();
   const written = writeRunRecord(world.stateRoot, completedRecord(tempDir('bots-run-'), runId));
   if (!written.ok) throw new Error(written.reason);
@@ -160,6 +169,10 @@ function skillProposal(world: BotWorld, name = 'report'): { runId: string; actor
   });
   expect(proposed.ok).toBe(true);
   if (!proposed.ok) throw new Error(proposed.reason);
+  if (rewrite) {
+    const draft = readFileSync(proposed.value.draftPath, 'utf8');
+    writeFileSync(proposed.value.draftPath, draft.replace(/^description: .*$/m, 'description: "Writes the report the way manual-ok did."'));
+  }
   return { runId, actor: userInfo().username };
 }
 
@@ -864,7 +877,7 @@ describe('bots answer', () => {
   it('refuses a stale proposal and leaves the item open', () => {
     const world = botWorld();
     const { runId, actor } = skillProposal(world);
-    const target = join(world.skilledTree, '.skilled', 'skills', 'report', 'SKILL.md');
+    const target = join(botSkillFolder(world, 'report'), 'SKILL.md');
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, '---\nname: report\n---\n');
 
@@ -1169,7 +1182,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
   it('installs the reviewed draft where the loader reads it', () => {
     const world = botWorld();
     const { runId, actor } = skillProposal(world);
-    const target = join(world.skilledTree, '.skilled', 'skills', 'report', 'SKILL.md');
+    const target = join(botSkillFolder(world, 'report'), 'SKILL.md');
     const draft = readFileSync(proposalFile(world.stateRoot, IDENTITY, runId, 'draft'));
 
     const answered = answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'confirm', env: world.env, surface: 'terminal', actor });
@@ -1191,7 +1204,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
   it('names the installed skill on bots answer, and the same confirm again names it unchanged', () => {
     const world = botWorld();
     const { runId } = skillProposal(world);
-    const target = join(world.skilledTree, '.skilled', 'skills', 'report', 'SKILL.md');
+    const target = join(botSkillFolder(world, 'report'), 'SKILL.md');
 
     const answered = runCli(world, ['answer', runId, 'confirm']);
     expect(answered.status).toBe(0);
@@ -1207,7 +1220,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
 
     // The usage says what a confirm now does, so nobody moves the draft by hand.
     const usage = runCli(world, ['help', 'all']).stdout;
-    expect(usage).toContain('confirm installs the draft as .skilled/skills/<name>/SKILL.md');
+    expect(usage).toContain('confirm installs the draft as .skilled/bot-skills/<name>/SKILL.md');
     expect(usage).not.toContain('yourself');
   }, 60_000);
 
@@ -1241,7 +1254,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     await terminal.handleLine('1');
 
     expect(printed).not.toContain('skill-exists');
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'sk-code', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(botSkillFolder(world, 'sk-code'), 'SKILL.md'))).toBe(true);
     expect(readNeedsYouItem(world.stateRoot, IDENTITY, runId)).toMatchObject({ ok: true, value: { answer: { text: 'confirm' } } });
   }, 60_000);
 
@@ -1265,7 +1278,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     if (!answered.ok) throw new Error(answered.reason);
     expect(answered.value.status).toBe('reviewed');
     expect(answered.value.installedSkill).toBeUndefined();
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+    expect(existsSync(botSkillFolder(world, 'report'))).toBe(false);
   }, 60_000);
 
   it('refuses an over-budget draft by name and leaves the item open', () => {
@@ -1280,7 +1293,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     if (!stored.ok) throw new Error(stored.reason);
     expect(stored.value.answer).toBeNull();
     expect(existsSync(proposalFile(world.stateRoot, IDENTITY, runId, 'answer'))).toBe(false);
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+    expect(existsSync(botSkillFolder(world, 'report'))).toBe(false);
   }, 60_000);
 
   it('lets the operator reject an over-budget draft', () => {
@@ -1297,18 +1310,19 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     if (!stored.ok) throw new Error(stored.reason);
     if (stored.value.answer === null) throw new Error('expected a stored answer');
     expect(stored.value.answer.text).toBe('reject');
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+    expect(existsSync(botSkillFolder(world, 'report'))).toBe(false);
   }, 60_000);
 
   it('refuses a failed install and installs when the same confirm is sent again', () => {
     const world = botWorld();
     const { runId, actor } = skillProposal(world);
-    const skills = join(world.skilledTree, '.skilled', 'skills');
+    const skills = join(world.skilledTree, '.skilled', 'bot-skills');
+    mkdirSync(skills);
     const folder = join(skills, 'report');
     const target = join(folder, 'SKILL.md');
     const draft = readFileSync(proposalFile(world.stateRoot, IDENTITY, runId, 'draft'));
 
-    // A read-only skills folder, so the install cannot make the skill folder inside it.
+    // A read-only bots-owned folder, so the install cannot make the skill folder inside it.
     try {
       chmodSync(skills, 0o555);
       // The answer is written before the install runs, so a failed install refuses rather than throwing past the answer.
@@ -1332,7 +1346,8 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
   it('refuses a symlinked skill folder before the answer is written', () => {
     const world = botWorld();
     const outside = tempDir('bots-outside-');
-    symlinkSync(outside, join(world.skilledTree, '.skilled', 'skills', 'evil'));
+    mkdirSync(join(world.skilledTree, '.skilled', 'bot-skills'));
+    symlinkSync(outside, botSkillFolder(world, 'evil'));
     const { runId, actor } = skillProposal(world, 'evil');
 
     const refused = answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'confirm', env: world.env, surface: 'terminal', actor });
@@ -1344,11 +1359,40 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     expect(readdirSync(outside)).toEqual([]);
   }, 60_000);
 
+  it('refuses a symlinked bots-owned folder before the answer is written', () => {
+    const world = botWorld();
+    const outside = tempDir('bots-outside-');
+    symlinkSync(outside, join(world.skilledTree, '.skilled', 'bot-skills'));
+    const { runId, actor } = skillProposal(world);
+
+    const refused = answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'confirm', env: world.env, surface: 'terminal', actor });
+    expect(refused).toEqual({ ok: false, reason: 'skill-target-unsafe', detail: 'report' });
+    expect(readdirSync(outside)).toEqual([]);
+  }, 60_000);
+
+  it('refuses a confirm while the placeholder description remains, and a reject still closes the item', () => {
+    const world = botWorld();
+    const { runId, actor } = skillProposal(world, 'report', false);
+
+    const refused = answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'confirm', env: world.env, surface: 'terminal', actor });
+    expect(refused).toEqual({ ok: false, reason: 'proposal-placeholder', detail: 'report' });
+    const cli = runCli(world, ['answer', runId, 'confirm']);
+    expect(cli.status).toBe(4);
+    expect(cli.stderr).toBe('bots: proposal-placeholder: report\n');
+    const open = readNeedsYouItem(world.stateRoot, IDENTITY, runId);
+    if (!open.ok) throw new Error(open.reason);
+    expect(open.value.answer).toBeNull();
+    expect(existsSync(join(world.skilledTree, '.skilled', 'bot-skills'))).toBe(false);
+
+    const rejected = answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'reject', env: world.env, surface: 'terminal', actor });
+    expect(rejected).toMatchObject({ ok: true, value: { status: 'reviewed', kind: 'skill-proposal' } });
+  }, 60_000);
+
   it('refuses a symlinked SKILL.md before the answer is written', () => {
     const world = botWorld();
     const outside = tempDir('bots-outside-');
-    const folder = join(world.skilledTree, '.skilled', 'skills', 'report');
-    mkdirSync(folder);
+    const folder = botSkillFolder(world, 'report');
+    mkdirSync(folder, { recursive: true });
     symlinkSync(join(outside, 'SKILL.md'), join(folder, 'SKILL.md'));
     const { runId, actor } = skillProposal(world);
 
@@ -1363,7 +1407,8 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
 
   it('refuses a file where the skill folder belongs before the answer is written', () => {
     const world = botWorld();
-    writeFileSync(join(world.skilledTree, '.skilled', 'skills', 'report'), 'not a folder');
+    mkdirSync(join(world.skilledTree, '.skilled', 'bot-skills'));
+    writeFileSync(botSkillFolder(world, 'report'), 'not a folder');
     const { runId, actor } = skillProposal(world);
 
     const refused = answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'confirm', env: world.env, surface: 'terminal', actor });
@@ -1399,7 +1444,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
   it('refuses a repeat confirm after the installed skill was edited', () => {
     const world = botWorld();
     const { runId, actor } = skillProposal(world);
-    const target = join(world.skilledTree, '.skilled', 'skills', 'report', 'SKILL.md');
+    const target = join(botSkillFolder(world, 'report'), 'SKILL.md');
 
     const answered = answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'confirm', env: world.env, surface: 'terminal', actor });
     if (!answered.ok) throw new Error(answered.reason);
@@ -1424,7 +1469,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     const stored = readNeedsYouItem(world.stateRoot, IDENTITY, runId);
     if (!stored.ok) throw new Error(stored.reason);
     expect(stored.value.answer).toBeNull();
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+    expect(existsSync(botSkillFolder(world, 'report'))).toBe(false);
   }, 60_000);
 
   it('refuses a draft that gained a secret after the proposal', () => {
@@ -1441,7 +1486,7 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     const stored = readNeedsYouItem(world.stateRoot, IDENTITY, runId);
     if (!stored.ok) throw new Error(stored.reason);
     expect(stored.value.answer).toBeNull();
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+    expect(existsSync(botSkillFolder(world, 'report'))).toBe(false);
   }, 60_000);
 });
 

@@ -35,13 +35,13 @@ The transport opens the Gateway with the DM and mention intents, keeps the sessi
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phases 001, 002 and 003 are merged
-- [ ] The baseline pass count is recorded in `goal.md`
+- [x] Phases 001, 002 and 003 are merged
+- [x] The baseline pass count is recorded in `goal.md`
 
 ### Definition of Done
-- [ ] Every acceptance row is Met
+- [x] Every acceptance row is Met
 - [ ] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
-- [ ] The install guide and channel reference describe Discord setup and the identify guard
+- [x] The install guide and channel reference describe Discord setup and the identify guard
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -19,7 +19,7 @@ import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync }
 import { join } from 'node:path';
 
 import { CHANNEL_OFFLINE } from './channel-errors.js';
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels, pruneSeenRecords } from './channel.js';
+import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, drawnButtonLabels, pruneSeenRecords } from './channel.js';
 import { needsYouState, readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
@@ -125,10 +125,12 @@ export type PromptForm = 'buttons' | 'text';
  * The form is chosen per prompt so one entry holds exactly what its transport
  * sends, and a Slack prompt whose drawn label is longer goes out in the text
  * form with no refusal. The cap is measured against the drawn label, because
- * the number and its two spaces are part of what the transport sends.
+ * the number and its two spaces are part of what the transport sends. A prompt
+ * with more choices than the channel draws buttons for goes out as text too.
  */
 export function promptForm(channel: ChannelName, choices: readonly string[]): PromptForm {
   if (CAPABILITY_MATRIX[channel].buttons !== true) return 'text';
+  if (choices.length > (BUTTON_COUNT_MAX[channel] ?? Infinity)) return 'text';
   const cap = BUTTON_LABEL_MAX[channel] ?? Infinity;
   return drawnButtonLabels(choices).every((label) => [...label].length <= cap) ? 'buttons' : 'text';
 }

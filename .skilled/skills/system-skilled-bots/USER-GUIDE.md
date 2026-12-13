@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.88.0
+version: 1.2.90.0
 ---
 
 # Skilled Bots User Guide
@@ -428,7 +428,7 @@ A `shared` bot that declares no `apps` still reaches every server, so `apps` onl
 FAIL: definition.memory-invalid: bots/digest/BOT.md: memory-invalid (expected true or false)
 ```
 
-`skills` names skill folders under `.skilled/skills/` of the Skilled tree. Each one's `SKILL.md` reaches the prompt whole, inside its own labelled block. One body over 16,384 bytes refuses the run `skill-too-large`, and a list whose bodies pass 20,480 bytes refuses it `skills-over-budget`, so in practice a bot carries one skill. A repeated name is refused:
+`skills` names skill folders under `.skilled/skills/` of the Skilled tree, or a confirmed skill proposal under `.skilled/bot-skills/` when no Skilled skill holds the name. Each one's `SKILL.md` reaches the prompt whole, inside its own labelled block. One body over 16,384 bytes refuses the run `skill-too-large`, and a list whose bodies pass 20,480 bytes refuses it `skills-over-budget`, so in practice a bot carries one skill. A repeated name is refused:
 
 ```text
 FAIL: definition.skills-duplicate: bots/digest/BOT.md: skills-duplicate (sk-doc)
@@ -2658,7 +2658,7 @@ The rest of the group:
 
 ### 9.3 Skills
 
-`skills:` names skill folders under `.skilled/skills/` of the Skilled tree. Each named `SKILL.md` reaches the prompt whole, inside its own labelled block, and the block names the skill's folder so a relative path in the body resolves against it.
+`skills:` names skill folders under `.skilled/skills/` of the Skilled tree, or a confirmed skill proposal under `.skilled/bot-skills/` when no Skilled skill holds the name. Each named `SKILL.md` reaches the prompt whole, inside its own labelled block, and the block names the skill's folder so a relative path in the body resolves against it.
 
 Two byte caps refuse a body by name rather than cut it:
 
@@ -2684,9 +2684,9 @@ bots: skill <name> installed at <path>
 
 The draft and the record of what it read land in the state root's proposals folder, never in a checkout, because unreviewed content must not land in the repository. The item asks `Propose skill <name>?` and offers `confirm` and `reject`.
 
-A confirm installs the draft at `.skilled/skills/<name>/SKILL.md`. The file is written at `0644` in a folder made at `0755`, and the body is read back through the loader, so a body the loader would refuse never lands. The line reads `bots: skill <name> installed at <path>`, or `bots: skill <name> unchanged at <path>` when the bytes already match.
+A confirm installs the draft at `.skilled/bot-skills/<name>/SKILL.md`. That folder belongs to bots: the bots loader reads it and the advisor never scans it, so a draft written from one run never routes another session's prompt. The file is written at `0644` in a folder made at `0755`, and the body is read back through the loader, so a body the loader would refuse never lands. The line reads `bots: skill <name> installed at <path>`, or `bots: skill <name> unchanged at <path>` when the bytes already match, in `.skilled/bot-skills/` or, for a skill installed before installs moved, in `.skilled/skills/`.
 
-The draft is a starting point, not a finished skill. Its frontmatter carries `name`, `description`, `allowed-tools: ["Read"]` and `version: 1.0.0.0`. Its `description` reads `Proposed from run <run-id> of bot <bot-id>. Rewrite this line before the skill goes live.` Its body holds `## WHEN TO USE`, `## SMART ROUTING`, `## HOW IT WORKS`, `## RULES` and `## REFERENCES`. Rewrite the description and the tools before you use it.
+The draft is a starting point, not a finished skill. Its frontmatter carries `name`, `description`, `allowed-tools: ["Read"]` and `version: 1.0.0.0`. Its `description` reads `Proposed from run <run-id> of bot <bot-id>. Rewrite this line before the skill goes live.` A confirm refuses while that sentence is still in the description, so edit the draft in the proposals folder first. Its body holds `## WHEN TO USE`, `## SMART ROUTING`, `## HOW IT WORKS`, `## RULES` and `## REFERENCES`, and it names the run by id with `bots show <bot-id>` as the place the operator finds it, never by the run's absolute folder. A draft written before that change still names the folder, and a confirm refuses it until you edit the folder out. Rewrite the description and the tools before you use it.
 
 The refusals on this path:
 
@@ -2702,7 +2702,9 @@ The refusals on this path:
 - `bots: proposal-hidden-character: <code> at line <n>` when the draft holds a character a terminal does not show.
 - `bots: proposal-stale: <name>` when you answer an item whose target changed since the proposal read it. The item stays open.
 - `bots: proposal-draft-missing: <name>` when the draft file is gone.
-- `bots: skill-exists: <name>` when the target existed when the proposal was written.
+- `bots: proposal-placeholder: <name>` when the draft's description still holds the placeholder sentence. The item stays open, and a reject still closes it.
+- `bots: proposal-run-folder: <name>` when a draft written before drafts named the run by id still holds the run's absolute folder. The item stays open.
+- `bots: skill-exists: <name>` when the target existed when the proposal was written, or a skill under `.skilled/skills/` holds the name.
 - `bots: skill-target-unsafe: <name> (<detail>)` when a link would carry the write out of the tree.
 - `bots: skill-unwritten: <detail>` when the write failed.
 - `bots: item-unanswered: <item-id>` when the item holds no answer.

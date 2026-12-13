@@ -72,8 +72,9 @@ import {
 import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, needsYouText, readConversationAtDispatch, renderDispatchBlock, replyText } from './conversation.js';
 import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
+import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
+import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
@@ -180,8 +181,11 @@ function botRetriesTimeout(checkoutRoot: string, botId: string): boolean {
   return definition.ok && definition.value.retryTimeout === true;
 }
 
-/** Refusals that would hit every request alike, so the pass stops instead of quarantining. */
-const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'run-folder-refused']);
+/**
+ * Refusals that would hit every request alike, so the pass stops instead of quarantining. A run
+ * refused because its process was told to end goes back too, for the next drain to run.
+ */
+const ENVIRONMENT_CAUSES = new Set(['identity-unknown', 'identity-mismatch', 'run-folder-refused', PROCESS_STOPPING]);
 
 /**
  * Refusals that say "not now" rather than "never". The request goes back with a not-before time
@@ -195,11 +199,13 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * Failures a second dispatch cannot mend. A run whose result event went unrecorded already
  * ran, and its work is on disk, so dispatching it again would do that work twice. So did a run
  * whose postcheck failed: it finished and its work stays for the operator to look at. A run an
- * operator stopped was ended on purpose, so it is not started again behind their back. An empty
- * decision marker is the definition's own error and repeats on every attempt. Both are
- * quarantined at once under their own reason, so they stay visible.
+ * operator stopped was ended on purpose, so it is not started again behind their back. A run
+ * whose own process was signalled may have done part of its work before its child was ended, and
+ * the signal came from a reinstall, a bootout or a logout that may come again, so it is not
+ * started again either. An empty decision marker is the definition's own error and repeats on
+ * every attempt. All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same
@@ -705,6 +711,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
   const conversations = new Map(listed.map((name) => [name, requestConversation(folders.inbox, name)]));
   /** Handle one entry of the listing. Null lets the pass go on; a result ends the pass with it. */
   const handle = async (name: string): Promise<Result<DrainReport> | null> => {
+    // A process told to end claims nothing more, so every request not yet started stays in the inbox for the next drain.
+    const stopping = processStopping();
+    if (stopping !== null) return { ok: false, reason: 'drain-stopped', detail: `${PROCESS_STOPPING}: ${stopping}` };
     if (wanted !== null && !wanted.has(name.replace(/\.json$/, ''))) return null;
     const conversationId = conversations.get(name) ?? null;
     if (conversationId !== null && held.has(conversationId)) return null;
@@ -786,7 +795,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     switch (route.kind) {
       case 'stop': {
         // A chat request is never put back, because a second dispatch would answer the conversation twice.
-        if (request.source === CHAT_SOURCE) {
+        // A run refused because its process was told to end never started, so even a chat request goes back.
+        const neverStarted = outcome?.kind === 'refused' && outcome.cause === PROCESS_STOPPING;
+        if (request.source === CHAT_SOURCE && !neverStarted) {
           const quarantine: Route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
           const moved = quarantineRequest(folders, name, request.id, quarantine.reason, quarantine.detail, now());
           if (!moved.ok) return moved;
