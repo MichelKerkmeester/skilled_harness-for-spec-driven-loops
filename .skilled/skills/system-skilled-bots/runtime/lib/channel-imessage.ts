@@ -44,7 +44,7 @@ import { basename, dirname, join, resolve, sep } from 'node:path';
 import { answerItem } from './answer.js';
 import { answerFromChat, readApprovalIndex } from './channel-approval.js';
 import { errorCodeOf, SEND_TIMEOUT_MS } from './channel-errors.js';
-import { mayStartFromChat, pairChat, readLinks, resolveLink, spendPendingCode } from './channel-link.js';
+import { linkKey, mayStartFromChat, pairChat, readLinks, resolveLink, spendPendingCode } from './channel-link.js';
 import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import {
   CAPABILITY_MATRIX,
@@ -665,14 +665,15 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
    * snapshot that is out of date costs time and never drops a linked handle's
    * row or a code.
    */
-  let knownLinks: { handles: ReadonlySet<string>; codeWaiting: boolean } | null = null;
+  let knownLinks: { keys: ReadonlySet<string>; codeWaiting: boolean } | null = null;
 
   const readKnownLinks = (): void => {
     const links = readLinks(options.stateRoot, options.identity);
     if (!links.ok) throw new Error(`${links.reason}: ${links.detail ?? ''}`);
-    const handles = new Set(Object.values(links.value.links).filter((link) => link.channel === CHANNEL).map((link) => link.chatId));
+    // The keys are the ones resolveLink looks a row up by, so the snapshot and the full path can never disagree about a link.
+    const keys = new Set(Object.keys(links.value.links));
     const pending = links.value.codes[CHANNEL];
-    knownLinks = { handles, codeWaiting: pending !== undefined && Date.parse(pending.expiresAt) > now().getTime() };
+    knownLinks = { keys, codeWaiting: pending !== undefined && Date.parse(pending.expiresAt) > now().getTime() };
   };
   let sink: ChannelSink = { push: () => {} };
   // Only a stop sets this, and it is never cleared, so a transport instance runs one loop and no second one.
@@ -777,7 +778,7 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
   const takeRow = (row: MessageRow): void => {
     // A stranger's row that cannot be a link code is dropped here, before any file is read.
     const known = knownLinks;
-    if (known !== null && !known.handles.has(row.handle) && !(known.codeWaiting && /^[0-9]{6}$/.test(row.text.trim()))) return;
+    if (known !== null && !known.keys.has(linkKey(CHANNEL, row.handle)) && !(known.codeWaiting && /^[0-9]{6}$/.test(row.text.trim()))) return;
 
     if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, row.guid) !== null) return;
 

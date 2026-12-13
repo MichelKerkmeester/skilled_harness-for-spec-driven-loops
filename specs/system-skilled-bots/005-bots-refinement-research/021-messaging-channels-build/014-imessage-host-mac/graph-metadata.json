@@ -197,7 +197,7 @@
     ],
     "causal_summary": "There is no iMessage channel and no public API for one",
     "created_at": "2026-12-12T19:17:02Z",
-    "last_save_at": "2026-12-13T04:40:41.962Z",
+    "last_save_at": "2026-12-13T04:47:00.978Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +208,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:860211f167b1124959c1a45bbeaa686c15a8b59ca0d5f766be3b552d287156ae",
+    "source_fingerprint": "sha256:d893f397d5a4f794c4113c902770d8123e72f5ae478940de4220839dda3eba17",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "501c50aad1a743bfd36a742fbfa98f9321e678c8a0e8527720450a491f21f385",
       "plan.md": "5476f79753c0de67495a294909fb7c701069b5e6780f06e858bd966542c8c1bd",
-      "tasks.md": "70ebf0149e4e151376417e74eba77ee8ec47e6864a28c6683ebb9fd9aabb9f93",
-      "implementation-summary.md": "9a68172fa129afd423b2fae24fb9b1b256c8fd6f9c9b0efc7bf789b131375247"
+      "tasks.md": "7b9377da3f9fa5877340103e45bf8a8cd8bc3e6c308e5ca43756574d9eb426c7",
+      "implementation-summary.md": "2a73b3efb9f6b43b402d59719d806f57054d07b31d30e16861f89bc0c4358530"
     },
     "last_active_at": null
   }

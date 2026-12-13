@@ -191,13 +191,15 @@ The second re-check was clean of P0 and P1 and named three P2 items, all closed 
 
 ### Catch-up cost
 
-A catch-up test over 10,000 strangers' rows hit its 120 s timeout in a full suite run. Timed apart, the fixture insert took 100 ms and the poll 2,373 ms, so the cost was the transport's, and it matters in real use: every one of the operator's ordinary conversations is a stranger's row. The poll read a seen record, the whole links file and the links lock for every stranger's row; it now reads the links once per page and drops a stranger's row that cannot be a link code before any file is read (629 ms). Its chat-style lookup was a subquery per row, which scans the whole join table per row where `message_id` has no index of its own; the page's styles now come from one ranged query per page (14 ms). A snapshot that is out of date only sends a row down the full path, which reads the current state again.
+A catch-up test over 10,000 strangers' rows hit its 120 s timeout in a full suite run. Timed apart, the fixture insert took 100 ms and the poll 2,373 ms, so the cost was the transport's, and it matters in real use: every one of the operator's ordinary conversations is a stranger's row. The poll read a seen record, the whole links file and the links lock for every stranger's row; it now reads the links once per page and drops a stranger's row that cannot be a link code before any file is read (629 ms). Its chat-style lookup was a subquery per row, which scans the whole join table per row where `message_id` has no index of its own; the page's styles now come from one ranged query per page (14 ms). A snapshot that is out of date only sends a row down the full path, which reads the current state again. The snapshot is the set of `links.json` keys, looked up with the same key `resolveLink` uses, so the two cannot disagree about a link.
 
 | Check | Result |
 |-------|--------|
 | Catch-up poll over 10,000 strangers' rows | 2,373 ms before, 629 ms with the link snapshot, 14 ms with the per-page styles query |
 | `fixture.addMany(10_000)` | about 100 ms before and after, already one transaction |
 | `-t "takes thousands"` alone | PASS, 1.3 s |
+| Snapshot cases: mid-page link, page boundary at rows 500 and 501, chat joins | PASS, 3 tests; removing the re-read after a link fails the mid-page case |
+| `channel-imessage`, `channel-conformance`, `channel-link` | PASS, 127 passed, exit 0 |
 | `channel-imessage.vitest.ts` plus `channel-conformance.vitest.ts` | PASS, 109 passed, exit 0 |
 | `npm run typecheck` | PASS, exit 0 |
 
