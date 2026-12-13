@@ -44,7 +44,7 @@ import { basename, dirname, join, resolve, sep } from 'node:path';
 import { answerItem } from './answer.js';
 import { answerFromChat, readApprovalIndex } from './channel-approval.js';
 import { errorCodeOf, SEND_TIMEOUT_MS } from './channel-errors.js';
-import { mayStartFromChat, pairChat, resolveLink, spendPendingCode } from './channel-link.js';
+import { linkKey, mayStartFromChat, pairChat, readLinks, resolveLink, spendPendingCode } from './channel-link.js';
 import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import {
   CAPABILITY_MATRIX,
@@ -171,13 +171,24 @@ const IMESSAGE_SERVICE = 'iMessage';
 /** The rows one poll reads: every message after the cursor, the sender's handle and whether its chat is a group. */
 const ROWS_SQL = `
 SELECT m.ROWID AS rowId, m.guid AS guid, m.text AS text, m.attributedBody AS body, m.date AS date,
-       m.is_from_me AS fromMe, m.cache_roomnames AS roomNames, h.id AS handle,
-       (SELECT c.style FROM chat_message_join j JOIN chat c ON c.ROWID = j.chat_id WHERE j.message_id = m.ROWID LIMIT 1) AS chatStyle
+       m.is_from_me AS fromMe, m.cache_roomnames AS roomNames, h.id AS handle
 FROM message m
 LEFT JOIN handle h ON h.ROWID = m.handle_id
 WHERE m.ROWID > ? AND m.service = '${IMESSAGE_SERVICE}'
 ORDER BY m.ROWID
 LIMIT ?`;
+
+/**
+ * The chat styles of one page of rows, read in one query per page. A lookup
+ * per row would scan the whole join table for every row wherever it has no
+ * index on message_id alone, which makes a catch-up after a long absence
+ * quadratic; a ranged query scans it at most once per page.
+ */
+const STYLES_SQL = `
+SELECT j.message_id AS messageId, c.style AS style
+FROM chat_message_join j
+JOIN chat c ON c.ROWID = j.chat_id
+WHERE j.message_id BETWEEN ? AND ?`;
 
 /** The newest row, which a first poll starts after, so nothing already in the database is ever answered. */
 const NEWEST_SQL = 'SELECT MAX(ROWID) AS rowId FROM message';
@@ -644,6 +655,26 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
   let health: IMessageHealth = { state: 'ok' };
   // The row a failing pipeline last stopped on, so a wedged row is logged once and not every poll.
   let lastFailedRow: number | null = null;
+
+  /**
+   * The handles this channel has linked and whether a link code is waiting,
+   * read once per page. On iMessage every one of the operator's ordinary
+   * conversations is a stranger's row, so a catch-up after a long absence
+   * must drop those rows without touching a file. The snapshot only ever lets
+   * a row through to the full path, which reads the current state again, so a
+   * snapshot that is out of date costs time and never drops a linked handle's
+   * row or a code.
+   */
+  let knownLinks: { keys: ReadonlySet<string>; codeWaiting: boolean } | null = null;
+
+  const readKnownLinks = (): void => {
+    const links = readLinks(options.stateRoot, options.identity);
+    if (!links.ok) throw new Error(`${links.reason}: ${links.detail ?? ''}`);
+    // The keys are the ones resolveLink looks a row up by, so the snapshot and the full path can never disagree about a link.
+    const keys = new Set(Object.keys(links.value.links));
+    const pending = links.value.codes[CHANNEL];
+    knownLinks = { keys, codeWaiting: pending !== undefined && Date.parse(pending.expiresAt) > now().getTime() };
+  };
   let sink: ChannelSink = { push: () => {} };
   // Only a stop sets this, and it is never cleared, so a transport instance runs one loop and no second one.
   let stopped = false;
@@ -745,6 +776,10 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
    * so the next poll takes it again.
    */
   const takeRow = (row: MessageRow): void => {
+    // A stranger's row that cannot be a link code is dropped here, before any file is read.
+    const known = knownLinks;
+    if (known !== null && !known.keys.has(linkKey(CHANNEL, row.handle)) && !(known.codeWaiting && /^[0-9]{6}$/.test(row.text.trim()))) return;
+
     if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, row.guid) !== null) return;
 
     const link = resolveLink(options.stateRoot, options.identity, CHANNEL, row.handle, row.handle);
@@ -775,6 +810,8 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
       else if (pair.value.kind === 'locked') pairReply = REPLIES.M13({ seconds: pair.value.secondsLeft });
       markSeen(row.guid);
       queueReply(pairReply, row);
+      // A new link must reach the rest of this page, so the snapshot is read again.
+      readKnownLinks();
       return;
     }
 
@@ -873,8 +910,21 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
         return { ok: true, rows: 0, taken: 0 };
       }
       const statement = db.prepare(ROWS_SQL);
+      const styles = db.prepare(STYLES_SQL);
       for (;;) {
         const page = statement.all(last, IMESSAGE_PAGE_ROWS);
+        readKnownLinks();
+        // The rows in a joined group chat on this page. A row in any group chat counts as a group row, so it is never read further.
+        const inGroup = new Set<number>();
+        const firstRow = wholeNumber(asRecord(page[0])?.rowId);
+        const lastRow = wholeNumber(asRecord(page[page.length - 1])?.rowId);
+        if (firstRow !== null && lastRow !== null) {
+          for (const joined of styles.all(firstRow, lastRow)) {
+            const entry = asRecord(joined);
+            const messageId = wholeNumber(entry?.messageId);
+            if (messageId !== null && wholeNumber(entry?.style) === GROUP_CHAT_STYLE) inGroup.add(messageId);
+          }
+        }
         for (const raw of page) {
           const fields = asRecord(raw);
           const rowId = wholeNumber(fields?.rowId);
@@ -882,7 +932,7 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
           rows += 1;
           const handle = fields.handle;
           const text = messageText(fields.text, fields.body);
-          const group = (typeof fields.roomNames === 'string' && fields.roomNames !== '') || wholeNumber(fields.chatStyle) === GROUP_CHAT_STYLE;
+          const group = (typeof fields.roomNames === 'string' && fields.roomNames !== '') || inGroup.has(rowId);
           // The operator's own posts, the bot's among them, a row with no handle, and every group are never read further.
           const fromOther = wholeNumber(fields.fromMe) !== 1 && !group && typeof handle === 'string' && handle !== '' && typeof fields.guid === 'string';
           // A row from another handle whose text cannot be read is counted, so a wrong archive layout shows in the log instead of passing in silence.
@@ -930,8 +980,9 @@ export function createIMessageTransport(options: IMessageTransportOptions): IMes
     }
     try {
       db.prepare(NEWEST_SQL).get();
-      // Preparing the row query proves every column the poll reads is there, so a changed schema is named before the loop starts.
+      // Preparing the two poll queries proves every column the poll reads is there, so a changed schema is named before the loop starts.
       db.prepare(ROWS_SQL);
+      db.prepare(STYLES_SQL);
       return { ok: true, name: 'this Mac' };
     } catch (error: unknown) {
       const failure = databaseFailure(error);

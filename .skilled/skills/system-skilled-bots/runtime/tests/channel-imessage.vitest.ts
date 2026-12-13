@@ -26,6 +26,7 @@ import {
   IMESSAGE_DATABASE_SCHEMA,
   IMESSAGE_DATABASE_UNREADABLE,
   IMESSAGE_GATE_REFUSED,
+  IMESSAGE_PAGE_ROWS,
   IMESSAGE_REAL_IO_REFUSED,
   IMESSAGE_SEND_SCRIPT,
   imessageGate,
@@ -94,10 +95,14 @@ interface FixtureRow {
   body?: Buffer | null;
   fromMe?: boolean;
   group?: boolean;
+  /** Whether a group row also carries a room name. Defaults to true; false leaves only the chat's style to say it is a group. */
+  roomName?: boolean;
   /** The row's service. Defaults to iMessage; a forwarded text message reads SMS. */
   service?: string;
   /** When the row was written, in Unix milliseconds. Defaults to now. */
   dateMs?: number;
+  /** The styles of the chats the row is joined to, one chat each. Defaults to one chat, a group when group is set; empty joins none. */
+  chats?: number[];
 }
 
 /** A fixture database in a temp folder, and the call that adds a row the way Messages would. */
@@ -127,11 +132,13 @@ function fixtureDatabase(schema: string = FIXTURE_SCHEMA): Fixture {
     const messageId = Number(
       db
         .prepare('INSERT INTO message (guid, text, attributedBody, handle_id, date, is_from_me, cache_roomnames, service) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(`fixture-guid-${guidCounter}`, row.text === undefined ? null : row.text, row.body ?? null, handleId, stamp(row.dateMs), row.fromMe === true ? 1 : 0, row.group === true ? 'chat-room-1' : null, row.service ?? 'iMessage')
+        .run(`fixture-guid-${guidCounter}`, row.text === undefined ? null : row.text, row.body ?? null, handleId, stamp(row.dateMs), row.fromMe === true ? 1 : 0, row.group === true && row.roomName !== false ? 'chat-room-1' : null, row.service ?? 'iMessage')
         .lastInsertRowid,
     );
-    const chatId = Number(db.prepare('INSERT INTO chat (guid, style, chat_identifier) VALUES (?, ?, ?)').run(`chat-${guidCounter}`, row.group === true ? 43 : 45, row.handle).lastInsertRowid);
-    db.prepare('INSERT INTO chat_message_join (chat_id, message_id) VALUES (?, ?)').run(chatId, messageId);
+    for (const [index, style] of (row.chats ?? [row.group === true ? 43 : 45]).entries()) {
+      const chatId = Number(db.prepare('INSERT INTO chat (guid, style, chat_identifier) VALUES (?, ?, ?)').run(`chat-${guidCounter}-${index}`, style, row.handle).lastInsertRowid);
+      db.prepare('INSERT INTO chat_message_join (chat_id, message_id) VALUES (?, ?)').run(chatId, messageId);
+    }
     return `fixture-guid-${guidCounter}`;
   };
 
@@ -506,6 +513,8 @@ describe('the poll', () => {
 
     fixture.add({ handle: LINKED, text: '@digest from me', fromMe: true });
     fixture.add({ handle: LINKED, text: '@digest in a group', group: true });
+    // A group row with no room name is known only by its chat's style.
+    fixture.add({ handle: LINKED, text: '@digest in a group by style', group: true, roomName: false });
     fixture.add({ handle: LINKED, text: null });
     // A forwarded text message from the same number is not an iMessage row, so the query never returns it.
     fixture.add({ handle: LINKED, text: '@digest by text message', service: 'SMS' });
@@ -514,7 +523,7 @@ describe('the poll', () => {
     fixture.add({ handle: LINKED, text: null, body: archived });
     expect(messageText(null, archived)).toBe('@digest go');
 
-    expect(transport.pollOnce()).toEqual({ ok: true, rows: 4, taken: 1 });
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 5, taken: 1 });
     // Only the archived line reached the bot path, and it was refused the start.
     expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' }), verbRefusedReply({ channel: 'imessage', verb: 'start' })]);
     // The row whose text could not be read is counted in the log, and no message text is.
@@ -537,6 +546,64 @@ describe('the poll', () => {
     expect(transport.pollOnce()).toEqual({ ok: true, rows: 0, taken: 0 });
     expect(performance.now() - started).toBeLessThan(100);
   }, 120_000);
+
+  it('takes the next row of a handle that links in the middle of a page, in the same poll', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'imessage', actor: 'ada' });
+    if (!started.ok) throw new Error(started.reason);
+
+    // The code and the handle's next line arrive on one page, so the page's link snapshot was read before the link existed.
+    fixture.add({ handle: LINKED, text: started.value.code });
+    fixture.add({ handle: LINKED, text: '@digest right after linking' });
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 2, taken: 2 });
+    expect(repliesTo(world, LINKED).sort()).toEqual([REPLIES.M10({ actor: 'ada' }), verbRefusedReply({ channel: 'imessage', verb: 'start' })].sort());
+  });
+
+  it('takes linked rows on both sides of a page boundary, and a second poll replays nothing', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    linkHandle(world, fixture, transport);
+
+    // 499 strangers' rows, then the linked handle's rows at positions 500 and 501, the last of one page and the first of the next.
+    fixture.addMany(IMESSAGE_PAGE_ROWS - 1, STRANGER);
+    fixture.add({ handle: LINKED, text: '@digest last of the page' });
+    fixture.add({ handle: LINKED, text: '@digest first of the next' });
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: IMESSAGE_PAGE_ROWS + 1, taken: IMESSAGE_PAGE_ROWS + 1 });
+    const refusal = verbRefusedReply({ channel: 'imessage', verb: 'start' });
+    expect(repliesTo(world, LINKED).filter((text) => text === refusal)).toHaveLength(2);
+
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 0, taken: 0 });
+    expect(repliesTo(world, LINKED).filter((text) => text === refusal)).toHaveLength(2);
+  });
+
+  it('takes a row with no chat join or in two one-to-one chats, and drops a row that is also in a group chat', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    linkHandle(world, fixture, transport);
+
+    const unjoined = fixture.add({ handle: LINKED, text: '@digest with no chat', chats: [] });
+    const twice = fixture.add({ handle: LINKED, text: '@digest in two direct chats', chats: [45, 45] });
+    const mixed = fixture.add({ handle: LINKED, text: '@digest also in a group', chats: [45, 43] });
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 3, taken: 2 });
+    expect(readSeenRecord(world.stateRoot, world.identity, 'imessage', unjoined)).not.toBeNull();
+    expect(readSeenRecord(world.stateRoot, world.identity, 'imessage', twice)).not.toBeNull();
+    expect(readSeenRecord(world.stateRoot, world.identity, 'imessage', mixed)).toBeNull();
+    const refusal = verbRefusedReply({ channel: 'imessage', verb: 'start' });
+    expect(repliesTo(world, LINKED).filter((text) => text === refusal)).toHaveLength(2);
+  });
 
   it('retries a locked database on the next poll and loses nothing, because the cursor stays put', () => {
     const world = temporaryStateRoot();
