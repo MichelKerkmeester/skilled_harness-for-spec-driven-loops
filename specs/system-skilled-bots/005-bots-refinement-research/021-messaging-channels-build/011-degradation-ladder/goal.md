@@ -8,9 +8,9 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder"
-    last_updated_at: "2026-12-13T06:00:00Z"
+    last_updated_at: "2026-12-13T07:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built the phase and ran the targeted gates"
+    recent_action: "Fixed the ten review findings and reran the gates"
     next_safe_action: "Coordinator reviews and merges into the integration branch"
     blockers: []
     key_files: []
@@ -76,6 +76,7 @@ and findings belong here.
 | Measured behavior | Done | measured: re-run 2026-12-13 on `BASE`. `parse_mode` still absent from `channel-telegram.ts` (exit 1). Line drift in `channel.ts`: `ChannelIntentKind` 55 to 70, the capability type 114 to 201, `CAPABILITY_KEYS` 150 to 235, `INTENT_CAPABILITY` 217 to 457. `file` was still false for every transport |
 | Build | Done | `channel-format.ts`, the `rich` field and part `form` in the queue, the ladder walk and outright-refusal fallback in the drain, Telegram HTML parse mode with a plain retry, Telegram and Slack uploads, `threadModel` on every descriptor |
 | Final gates | Done | the 14 baseline files plus `channel-format.vitest.ts`, 584 passed, exit 0, no failure. Delta +32 over the 552 baseline, all new cases: 14 in `channel-format`, 7 in `channel-queue`, 8 in `channel-transports`, 1 in `channel-approval`, 2 in `channel-conformance` (its two file cells moved from refused to declared, net 0) |
+| Review fixes | Done | ten findings fixed. 18 targeted files 685 passed, exit 0, in groups of 451 and 234, `channel-setup` included. `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 
@@ -85,4 +86,6 @@ and findings belong here.
 | Telegram dialect | HTML parse mode rather than MarkdownV2, the dialect the research named, with three reserved characters instead of eighteen |
 | Signal and WhatsApp transports | Named in the spec's file list but unchanged: the drain sends them the fallback text on the `numbered`, `plain` and `link` rungs, and their thread model lives in the descriptor in `channel.ts` |
 | Producers | No run, reply or CLI verb emits a Markdown or file part yet. Only the buttons ladder runs in use today |
+| D2 after the review | An entry with a landed part no longer falls back when a later part is refused: it ends `failed` with its landed parts on record, so the chat never shows content twice. An upload that may have landed ends `unknown` and its link follows as a separate message. Both follow the coordinator's review fix list |
+| Discord and Teams | Not in the spec's file list. Each now names the one answer that refuses a form, because the fallback fires only on a listed answer and both draw buttons |
 <!-- /ANCHOR:log -->

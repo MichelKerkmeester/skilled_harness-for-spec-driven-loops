@@ -1477,7 +1477,7 @@ describe('every rich part carries a fallback', () => {
   const choicesHook = (choices: string[]): DrainHooks => ({ beforeSend: () => ({ ok: true, value: { choices } }) });
 
   /** A refusal that names nothing landed and no retry, the platform saying no outright. */
-  const refused = (kind: string): ChannelSendResult => ({ ok: false, error: { kind, message: `${kind} by the platform`, unsupported: false, retryable: false, sentBeforeError: false } });
+  const refused = (kind: string): ChannelSendResult => ({ ok: false, error: { kind, message: `${kind} by the platform`, unsupported: false, retryable: false, sentBeforeError: false, formRefused: true } });
 
   it('fallback: refuses a buttons part with no fallback, an empty one, or one that answers no item, and queues nothing', () => {
     const world = temporaryStateRoot();
@@ -1528,6 +1528,67 @@ describe('every rich part carries a fallback', () => {
     expect(sends(fake)).toHaveLength(1);
     const entry = readQueueEntry(world.stateRoot, world.identity, 'notice-fallback-maybe');
     expect(entry.ok && entry.value.state).toBe('unknown');
+  });
+
+  it('fallback: a server error, a timeout, a rate limit or a refusal the transport did not name a form refusal each make exactly one send', async () => {
+    const world = temporaryStateRoot();
+    const error = (kind: string, retryable: boolean, sentBeforeError: boolean): ChannelSendResult => ({ ok: false, error: { kind, message: kind, unsupported: false, retryable, sentBeforeError } });
+    const cases: Array<[string, ChannelSendResult, string]> = [
+      ['server', error('server-error', false, true), 'unknown'],
+      ['timeout', error('transport-error', false, true), 'unknown'],
+      ['limited', error('rate-limited', true, false), 'queued'],
+      ['unlisted', error('rejected', false, false), 'failed'],
+    ];
+    for (const [name, sent, state] of cases) {
+      const key = `notice-one-send-${name}`;
+      enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: key, text: 'Deploy?', itemId: `ny-${key}`, rich: { kind: 'buttons', fallback: 'Deploy? Reply YES or NO.' } });
+      const fake = fakeTransport({ sends: [sent] });
+      await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake }, hooks: choicesHook(['YES', 'NO']), only: key });
+      expect(sends(fake), name).toHaveLength(1);
+      const entry = readQueueEntry(world.stateRoot, world.identity, key);
+      expect(entry.ok && entry.value.state, name).toBe(state);
+    }
+  });
+
+  it('fallback: the fallback is on record as posting before it posts, so a stop mid-send leaves a receipt that names it', async () => {
+    const world = temporaryStateRoot();
+    const fallback = 'Deploy?\n\nReply with a number:\n1  now\n2  later';
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-fallback-record', channel: 'telegram', conversationId: '81234567', text: 'Deploy?\n\nPress a button to answer.', itemId: 'ny-fallback-record', rich: { kind: 'buttons', fallback } });
+    const fake = fakeTransport({ sends: [refused('rejected')] });
+    const seen: unknown[] = [];
+    const watching: ChannelAdapter = {
+      ...fake,
+      send: async (intent, cursor) => {
+        const onDisk = readQueueEntry(world.stateRoot, world.identity, 'notice-fallback-record');
+        seen.push(onDisk.ok ? onDisk.value.parts.map((part) => [part.form ?? null, part.state, part.text]) : onDisk.reason);
+        return fake.send(intent, cursor);
+      },
+    };
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: watching }, hooks: choicesHook(['now', 'later']) });
+    expect(seen).toEqual([
+      [['buttons', 'sending', 'Deploy?\n\nPress a button to answer.']],
+      [['numbered', 'sending', fallback]],
+    ]);
+  });
+
+  it('fallback: once a part landed, a later part refused outright ends the entry failed and sends no fallback, so nothing shows twice', async () => {
+    const world = temporaryStateRoot();
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-fallback-landed', channel: 'telegram', conversationId: '81234567', text: '**one**', rich: { kind: 'markdown', fallback: 'one' } });
+    const fake = fakeTransport();
+    const landedThenRefused: ChannelAdapter = {
+      ...fake,
+      send: async (intent, cursor) => {
+        fake.calls.push({ op: 'send', intent });
+        cursor?.plan(['**one**', '**two**']);
+        cursor?.landed(0, 'm-1', 'markdown');
+        return refused('rejected');
+      },
+    };
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: landedThenRefused } });
+    expect(report.lines.map((line) => line.state)).toEqual(['failed']);
+    expect(sends(fake)).toHaveLength(1);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'send-fallback-landed');
+    expect(entry.ok && entry.value.parts.map((part) => [part.form, part.state, part.platformMessageIds])).toEqual([['markdown', 'delivered', ['m-1']], ['markdown', 'queued', []]]);
   });
 
   it('fallback: a parked run queues its buttons prompt with the text form as the fallback, and a text channel with none', async () => {

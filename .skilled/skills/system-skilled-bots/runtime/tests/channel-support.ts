@@ -20,6 +20,7 @@ import { Readable } from 'node:stream';
 
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
 import { createDiscordTransport } from '../lib/channel-discord.js';
+import { attachmentsFolder } from '../lib/channel-format.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
@@ -730,7 +731,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
 
 /** Write the file a file case uploads, inside the world's state root where a send may read it. */
 export function conformanceFile(world: ConformanceWorld): string {
-  const folder = join(world.stateRoot, 'conformance-files');
+  const folder = attachmentsFolder(world.stateRoot, world.identity);
   mkdirSync(folder, { recursive: true });
   const path = join(folder, 'conformance.txt');
   writeFileSync(path, 'Conformance file.\n');

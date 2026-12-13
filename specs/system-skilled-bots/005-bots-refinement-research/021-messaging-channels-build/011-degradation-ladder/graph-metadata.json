@@ -44,6 +44,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "review/review.md",
       "runtime/lib/README.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
@@ -84,6 +85,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -187,17 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Telegram sends every chunk as plain text with no parse mode, and no transport can send a file, so rich output either loses its structure or fails",
     "created_at": "2026-12-12T19:16:54Z",
-    "last_save_at": "2026-12-13T04:46:54.437Z",
+    "last_save_at": "2026-12-13T05:47:44.463Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ee866cad81ecc7bdaf9caa018d288ada05e9cc145c57035cc820f6b115ab07ab",
+    "source_fingerprint": "sha256:298e22a04db6f4ebad00779327af41ea2c5e2e6048c6c9974de88900708d1c28",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d1e4114e4405195562db3d276360ee7b35a65e9229058c5ec9527cfa5950ec89",
       "plan.md": "4283db98b2ba73900f193aea73d3d95b8d4663cd627006e294222920dda4b3d1",
-      "tasks.md": "cde3073e9f11eeb0df3098bc3071daeb661f5d1d196fd1ddafc8a796e719dbd6",
-      "implementation-summary.md": "0b939f169b25c20ef09ef74af1d4bcec2efe13b71a7813dcc4592258f7fff9ca"
+      "tasks.md": "a0c1bef6ce30bc0e3899c048ee0adcfa88f2e2ad36d313a75f73eeb8082dd4f1",
+      "implementation-summary.md": "8010c37cdd615fab49ec9c8906d8ed02ed6f4d8e05f9d8c5016550c998946d2b"
     },
     "last_active_at": null
   }

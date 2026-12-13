@@ -115,7 +115,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 
 - [x] CHK-010 [P0] The type check passes. Verify: `npm run typecheck` exits 0 in `$R`. Evidence: exit 0 on the final state.
 - [x] CHK-011 [P0] No comment carries a spec path, phase number or task id. Verify: `git diff -U0 "$BASE" | rg -n '^\+.*(021-|[Pp]hase [0-9]|T0[0-9]{2}|REQ-0)'` prints nothing. Evidence: no match, exit 1, new files included.
-- [x] CHK-012 [P1] Every new failure path returns one of the transport's typed send errors and has a test. Verify: code review of the diff names no new error path without a test. Evidence: the file refusals (`file-path-refused`, `file-too-large`, `file-missing`, `file-not-regular`) return send errors with both flags false, tested at `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5191`, `:5101` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:123`. A refused upload and a refused parse each have a case (`:5101`, `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:186`). Slack's pre-share failures reuse the shared classifier with `sentBeforeError` forced false, which no case drives: recorded as a judgment, not a test.
+- [x] CHK-012 [P1] Every new failure path returns one of the transport's typed send errors and has a test. Verify: code review of the diff names no new error path without a test. Evidence: the file refusals (`file-path-refused`, `file-too-large`, `file-missing`, `file-not-regular`) return send errors with both flags false, tested at `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5191`, `:5101` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:123`. A refused upload and a refused parse each have a case (`:5101`, `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:186`). After the review, Slack's pre-share failures send the link at once (`.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5345`), and each listed and unlisted refusal has a case (`:5295`, `:5324`).
 - [x] CHK-013 [P1] The channel contract still holds for every transport. Verify: `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0. Evidence: 77 passed, exit 0, with `telegram file` and `slack file` now R3 R4 R5.
 <!-- /ANCHOR:code-quality -->
 
@@ -125,7 +125,7 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met. Verify: every row of `acceptance-criteria.md` reads `Met`. Evidence: AC-001 to AC-005 read `Met`.
-- [x] CHK-021 [P0] The whole runtime suite passes. Verify: `npx vitest run --no-coverage` exits 0. Evidence: deviation. The builder brief keeps the whole suite for the coordinator's merge gate. The 15 targeted files pass: the 14 baseline files plus `channel-format.vitest.ts`, 584 passed, exit 0, no failure. Delta +32 over the 552 baseline, all new cases: 14 in `channel-format`, 7 in `channel-queue`, 8 in `channel-transports`, 1 in `channel-approval`, 2 in `channel-conformance` (its two file cells moved from refused to declared, net 0) (see T010).
+- [x] CHK-021 [P0] The whole runtime suite passes. Verify: `npx vitest run --no-coverage` exits 0. Evidence: deviation. The builder brief keeps the whole suite for the coordinator's merge gate. The 15 targeted files pass: the 14 baseline files plus `channel-format.vitest.ts`, 584 passed, exit 0, no failure. Delta +32 over the 552 baseline, all new cases: 14 in `channel-format`, 7 in `channel-queue`, 8 in `channel-transports`, 1 in `channel-approval`, 2 in `channel-conformance` (its two file cells moved from refused to declared, net 0) (see T010). After the review fixes, 18 targeted files (adding `channel-setup`, `channel-link` and `approval-ladder`) pass 685, exit 0, in two groups of 451 and 234.
 - [x] CHK-022 [P1] Telegram escaping holds for random input. Verify: `npx vitest run --no-coverage tests/channel-format.vitest.ts -t property` exits 0. Evidence: 2 passed, exit 0.
 <!-- /ANCHOR:testing -->
 
@@ -134,7 +134,20 @@ A `[B]` task names its blocker, and the phase cannot close until that blocker cl
 <!-- ANCHOR:fix-completeness -->
 ## FIX ADDENDUM: FIX COMPLETENESS
 
-N/A: this phase adds behaviour and fixes no reported defect.
+The review in `review/review.md` asked for changes: four P1 findings and six P2 findings. Each is fixed in the follow-up commit, and each fix has a test that fails without it.
+
+| Finding | Fix | Test |
+|---------|-----|------|
+| F1 Slack uploads lacked a scope | `files:write` in the shipped manifest, its README row and the setup scope row in the channel reference. The setup test maps both upload methods to that scope | `.skilled/skills/system-skilled-bots/runtime/tests/channel-setup.vitest.ts:350` |
+| F2 an ambiguous error took the fallback | The send error gains `formRefused`, set only from each transport's list of answers that prove nothing posted. The drain falls back on nothing else. Slack's `internal_error`, `fatal_error`, `request_timeout`, `service_unavailable` and every unknown code now read as may-have-landed. Telegram's plain retry fires only on a parse-error description. Discord lists a 400 with code 50035 and Teams a readable 400 | `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5284` (the reviewer's two-post probe), `:5295`, `:5324`, `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1533`, plus a case each in `channel-discord.vitest.ts` and `channel-teams.vitest.ts` |
+| F3 the vault could be sent | A file part must lie in `<identity>/channels/attachments/` or a caller root that is outside the state root. The path itself may not be a link | `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:189`, `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5207` |
+| F4 a slow upload was lost | Uploads get the send timeout plus one second per 256 KiB. A Slack failure before the share sends the link at once. A Telegram upload or Slack share that may have landed ends `unknown`, and its link follows under `uploadlink-<key>` with a line saying the file may already be there | `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5345`, `:5362`, `:5380`, `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:223` |
+| F5 check and read were apart | `readSendableFile` opens once with `O_NOFOLLOW`, checks that the opened file is the checked one, checks the cap on that descriptor and reads at most that many bytes, with no copy | `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:209` |
+| F6 a `..name` file was refused | The inside check compares path segments | `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:166` |
+| F7 no record before the fallback | The fallback part is written as posting, with its form, before the fallback send. The first send's form is written before it posts | `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1553` |
+| F8 the fallback repeated landed content | Only an entry none of whose parts landed falls back. Otherwise the entry ends `failed` with its landed parts on record | `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1574`, `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:318` |
+| F9 property gaps | A property that cuts with the transport's own split and then renders, over long lines and entity-like input, with an oracle for Telegram's nesting rules. The renderer keeps code out of other spans and links out of links. A multi-chunk retry case | `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:94`, `:111`, `:302` |
+| F10 the caption cut and the Slack receipt | Text past the 1,024-character caption follows as messages. A Slack file receipt is the share's message ts where Slack names one | `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5413`, `:5138` |
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -143,7 +156,7 @@ N/A: this phase adds behaviour and fixes no reported defect.
 ## Security
 
 - [x] CHK-030 [P0] No hardcoded secrets. Verify: `git diff "$BASE" | rg -n -i '^\+.*(token|secret|password|apikey)\s*[:=]\s*[\x27"][A-Za-z0-9_-]{12,}'` prints nothing. Evidence: no match, exit 1. The tests store made-up values through the existing conformance secrets.
-- [x] CHK-031 [P0] A file part naming a path outside the allowed roots is refused. Verify: `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t "file path"` exits 0. Evidence: 1 passed, exit 0. The transport refuses with `file-path-refused` and makes no upload call, and the queue refuses with `queue-file-refused`. Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5191`.
+- [x] CHK-031 [P0] A file part naming a path outside the allowed roots is refused. Verify: `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t "file path"` exits 0. Evidence: 1 passed, exit 0. The transport refuses with `file-path-refused` and makes no upload call, and the queue refuses with `queue-file-refused`. Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts:5193`, and after the review the secret vault is refused at enqueue and in the transport, `:5207` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-format.vitest.ts:189`.
 - [x] CHK-032 [P1] Auth/authz: N/A, formatting changes no approval or roster check.
 <!-- /ANCHOR:security -->
 

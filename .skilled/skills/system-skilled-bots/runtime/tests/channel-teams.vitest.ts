@@ -741,6 +741,10 @@ describe('the Teams send', () => {
     expect(errorOf(await sendWorld([{ status: 502 }]).transport.send(hello()))).toMatchObject({ kind: 'server-error', retryable: false, sentBeforeError: true });
     expect(errorOf(await sendWorld([{ status: 201, body: {} }]).transport.send(hello()))).toMatchObject({ kind: 'unreadable-response', sentBeforeError: true });
     expect(errorOf(await sendWorld([{ throws: new DOMException('timed out', 'TimeoutError') }]).transport.send(hello()))).toMatchObject({ kind: 'transport-error', sentBeforeError: true });
+    // Only a readable 400 refuses the activity itself, so only that one may send the part's fallback.
+    expect(errorOf(await sendWorld([{ status: 400, body: { error: { code: 'BadArgument', message: 'bad card' } } }]).transport.send(hello()))).toMatchObject({ kind: 'rejected', sentBeforeError: false, formRefused: true });
+    expect(errorOf(await sendWorld([{ status: 502 }]).transport.send(hello())).formRefused).toBeUndefined();
+    expect(errorOf(await sendWorld([{ status: 404, body: { error: { code: 'NotFound', message: 'gone' } } }]).transport.send(hello())).formRefused).toBeUndefined();
 
     // A conversation that never wrote has no service address, so nothing is sent.
     const unknown = sendWorld([]);

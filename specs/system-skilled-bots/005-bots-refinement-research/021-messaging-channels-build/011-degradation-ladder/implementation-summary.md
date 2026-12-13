@@ -8,9 +8,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/011-degradation-ladder"
-    last_updated_at: "2026-12-13T06:00:00Z"
+    last_updated_at: "2026-12-13T07:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built the ladder, dialects, uploads and thread models"
+    recent_action: "Fixed the ten review findings and reran the gates"
     next_safe_action: "Coordinator reviews and merges into the integration branch, then runs the whole suite there"
     blockers: []
     key_files:
@@ -62,6 +62,12 @@ Telegram renders a Markdown part chunk by chunk in its HTML parse mode, escaping
 
 Every descriptor declares one `threadModel`: Slack `native-thread`, Telegram `forum-topic`, every other channel `none`. The queue's list of threaded channels is derived from it, so the model decides where a delivery target names a thread.
 
+### After the review
+
+The review in `review/review.md` found four P1 and six P2 issues, and a follow-up commit fixes all ten. The fallback now fires only when a transport says so. A send error gains `formRefused`, set only from each transport's own list of answers that prove nothing posted: on Telegram a 400 whose description names the markup, the keyboard or the length, and any refused upload; on Slack codes such as `invalid_blocks`, `invalid_arguments`, `too_many_attachments`, `msg_too_long` and `missing_scope`; on Discord a 400 with code 50035; on Teams a readable 400. Slack's `internal_error`, `fatal_error`, `request_timeout`, `service_unavailable` and every code the transport does not know now read as sends that may have landed. A 5xx, a timeout, a reset and a rate limit never take the fallback either. Only an entry none of whose parts landed falls back, and the fallback is written as posting before it posts.
+
+A file part must now lie in the identity's attachments folder, `<identity>/channels/attachments/`, or in a caller root outside the state root, so the secret vault is never sent. The path itself may not be a link. The transport opens it once without following a link, checks that the opened file is the one it checked, and checks the cap on that descriptor. An upload gets the send timeout plus one second per 256 KiB. A Slack failure before the share sends the link at once. A Telegram upload or a Slack share that may have landed ends `unknown` and is never uploaded again, and its link follows as a message of its own, keyed `uploadlink-<key>`, that says the file may already be in the chat. Text past Telegram's 1,024-character caption follows as messages, and a Slack file receipt is the share's message ts. The shipped Slack manifest grants `files:write`. The Telegram renderer no longer puts code inside another span or a link inside a link, which Telegram's nesting rules forbid.
+
 ### Files Changed
 
 | File | Action | Purpose |
@@ -73,6 +79,10 @@ Every descriptor declares one `threadModel`: Slack `native-thread`, Telegram `fo
 | `runtime/lib/channel-approval.ts` | Modified | `takesTypedReply` reads the ladder, an escalation target's fallback, the rewrite from the form that went out |
 | `runtime/lib/delivery.ts` | Modified | A buttons prompt carries its text form as the fallback |
 | `runtime/lib/README.md` | Modified | The module row |
+| `assets/channels/slack-app-manifest.yaml`, `assets/channels/README.md` | Modified | The `files:write` bot scope |
+| `runtime/tests/channel-setup.vitest.ts` | Modified | The two upload methods map to `files:write` |
+| `runtime/lib/channel-discord.ts`, `channel-teams.ts` | Modified | Each names the one answer that refuses a form, so a buttons part there still falls back |
+| `runtime/tests/channel-discord.vitest.ts`, `channel-teams.vitest.ts` | Modified | Only the listed answer sets `formRefused` |
 | `skilled-bot-execution/references/messaging-channels.md` | Modified | The ladder table and the thread table |
 | `runtime/tests/channel-format.vitest.ts` | Created | 14 cases: dialects, two fast-check properties, the ladder walk, the file check, Telegram's parse mode end to end |
 | `runtime/tests/channel-queue.vitest.ts`, `channel-transports.vitest.ts`, `channel-approval.vitest.ts`, `channel-conformance.vitest.ts` | Modified | 7, 8, 1 and 2 new cases, plus the file cells of the conformance matrix |
@@ -96,12 +106,13 @@ The worktree was fast-forwarded to `4507185e285` (already there), and 14 targete
 |----------|-----------|
 | Telegram uses the HTML parse mode, not MarkdownV2 | The research named `telegram-html`. HTML reserves three characters and MarkdownV2 eighteen, so an escaping slip is far less likely, and every tag the renderer emits wraps text it rendered itself, so its output is well formed for any input. A property test checks that over 500 random inputs |
 | Each Telegram chunk is rendered on its own | A tag never spans two messages, and the visible text of a chunk is never longer than its source, so the byte cut still holds |
-| The drain falls back only on an outright refusal | A send that may have landed must never post again, which the at-most-once rule requires. A rate limit and an offline send already retry the rich form later |
-| The fallback is posted whole after any landed parts | Re-cutting the fallback at the landed prefix could pass the chunk cap. Posting it whole may repeat a long prompt's body in the rare case where an early part landed and the buttons were refused, but nothing is lost and the rewrite of the answered prompt rebuilds the same last message |
+| The drain falls back only on an answer a transport lists as a refusal of the form | A send that may have landed must never post again, which the at-most-once rule requires. A final-looking answer is not proof: Slack documents that an internal error may have done part of the work. Each transport therefore names the answers that prove nothing posted, and anything off that list reads as may-have-landed |
+| No fallback once a part landed | Posting the fallback after landed parts would show the chat the same content twice. The entry ends `failed` with the landed parts on record instead. This narrows D2 for the multi-part case, which the coordinator accepted in the review fix list |
+| An upload that may have landed gets its link as a separate message | Uploading again could post the file twice, and ending `unknown` with nothing more would lose it. A new message with the link and a line saying the file may already be there keeps both rules. The upload timeout is scaled to the file's size rather than capped, so a large file on a slow link is not cut off at 30 seconds |
 | A resumed message keeps the rung its parts planned | A message that fell to its fallback finishes as the fallback, and never mixes forms across parts |
 | A YES or NO prompt on a text channel records `numbered` | Its fallback reads `Reply YES or NO.`, and a typed 1 or 2 answers it too, so the numbered rung is the honest name for what a chat may send back. The wording is unchanged |
 | Upload calls are injected apart from the JSON fetch | The JSON fetch's body type stays a string, so no existing test fake changes. Slack's first upload step is form-encoded, as its method requires |
-| A file part is checked at enqueue and again in the transport | The queue refuses a path outside the allowed roots before it is stored, and the transport re-resolves the path, so a symbolic link swapped in later is still refused |
+| A file part comes only from the attachments folder or a caller root outside the state root | The state root holds the secret vault, so a root that covers it can send a token. The queue checks at enqueue, and the transport checks again and reads through one descriptor, so a link swapped in later is refused |
 | No caller emits Markdown or file parts yet | The queue, drain and transports take them, but run notices stay plain text. Turning a run's message into Markdown changes how every notice reads, which is a product choice this phase does not make |
 <!-- /ANCHOR:decisions -->
 
@@ -121,6 +132,8 @@ The worktree was fast-forwarded to `4507185e285` (already there), and 14 targete
 | `quality-gate.cjs` on the eight changed code files | `NO_BLOCKER_FOUND`, 0 findings |
 | Comment hygiene and the secret-literal pattern on the diff, new files included | no match, exit 1 |
 | Whole suite | Not run here. The builder brief keeps it for the coordinator's merge gate |
+| After the review fixes, 18 targeted files | The 15 files above plus `channel-setup`, `channel-link` and `approval-ladder`, run in two groups with a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME`: 15 files 451 passed, exit 0, and `channel-transports`, `cli-channel`, `runner` 234 passed, exit 0. 685 in all, no failure. `channel-setup`'s scope test, red in the review, now passes. `npm run typecheck` exit 0 |
+| `quality-gate.cjs --worktree` on the fix | `NO_BLOCKER_FOUND`, 0 findings |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED, after `repair-derived.cjs --apply` re-derived the graph metadata |
 <!-- /ANCHOR:verification -->
 

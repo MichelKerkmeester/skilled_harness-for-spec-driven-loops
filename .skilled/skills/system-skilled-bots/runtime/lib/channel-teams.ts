@@ -1317,7 +1317,10 @@ export function createTeamsTransport(options: TeamsTransportOptions): TeamsTrans
     }
     // A refused app token is dropped, so the next send asks for a fresh one.
     if (result.status === 401 || result.status === 403) appToken = null;
-    return failed('rejected', result.detail === null ? rejected : `${rejected}: ${result.detail}`, false, landed);
+    const refusal = failed('rejected', result.detail === null ? rejected : `${rejected}: ${result.detail}`, false, landed);
+    // Only a 400 the Bot Connector explains refuses the activity itself, its card or its text, and posts nothing, so only that one lets the part fall to its fallback.
+    if (!landed && result.status === 400) refusal.formRefused = true;
+    return refusal;
   };
 
   const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {

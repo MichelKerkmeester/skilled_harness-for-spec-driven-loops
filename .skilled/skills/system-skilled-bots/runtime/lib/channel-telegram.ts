@@ -32,14 +32,12 @@
 // A Markdown part goes out in the HTML parse mode, each chunk rendered on its
 // own so no tag spans two messages, and a chunk the provider cannot parse goes
 // out once more as plain text. A file part is uploaded with sendDocument after
-// the file passes the allowed-roots check.
-
-import { readFileSync } from 'node:fs';
+// the file passes the attachments check.
 
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
-import { FILE_SIZE_MAX, renderMarkdown, sendableFile, stripMarkdown } from './channel-format.js';
+import { FILE_SIZE_MAX, readSendableFile, renderMarkdown, stripMarkdown, uploadTimeoutMs } from './channel-format.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
@@ -90,6 +88,12 @@ export const TELEGRAM_CHUNK_BYTES = 4096;
 
 /** The most characters a document caption may carry. */
 export const TELEGRAM_CAPTION_CHARS = 1024;
+
+/** The descriptions of a 400 that refuse a message's markup, so its chunk may go out once more as plain text. */
+const TELEGRAM_PARSE_REFUSAL = /can't parse entities|can't find end of the entity|unsupported start tag|unexpected end tag/i;
+
+/** The descriptions of a 400 that refuse a message's rich form and post nothing: its markup, its keyboard or its length. */
+const TELEGRAM_FORM_REFUSAL = /can't parse entities|can't find end of the entity|unsupported start tag|unexpected end tag|BUTTON_DATA_INVALID|BUTTON_URL_INVALID|reply markup|REPLY_MARKUP|message is too long|MESSAGE_TOO_LONG/i;
 
 /**
  * The line a chat is sent when it names no bot this host runs. It names
@@ -147,7 +151,7 @@ export interface TelegramTransportOptions {
   fetch?: FetchLike;
   /** The multipart call a file upload makes. Defaults to the global fetch. */
   upload?: UploadLike;
-  /** Roots beside the state root a file part may be read from. */
+  /** Roots beside the identity's attachments folder a file part may be read from. None opens the rest of the state root. */
   fileRoots?: readonly string[];
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
@@ -978,7 +982,24 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       };
     }
 
-    return rejected('rejected', result.status, false, landed);
+    const refusal = rejected('rejected', result.status, false, landed);
+    // Only an answer on the list proves the form itself was refused and nothing posted, so only that one may send the part's fallback.
+    if (!landed && formRefusal(result, method)) refusal.formRefused = true;
+    return refusal;
+  };
+
+  /**
+   * Whether a refusal proves the rich form was refused and nothing posted. A
+   * message post is all or nothing, so a JSON 400 whose description names the
+   * markup, the keyboard or the length is such a refusal. A document upload
+   * refused with a JSON 400 or 413 sent no document. Every other answer is
+   * off the list.
+   */
+  const formRefusal = (result: CallFailure, method: string): boolean => {
+    if (result.kind !== 'refused') return false;
+    if (method === 'sendDocument') return isStatus(result, 400) || isStatus(result, 413);
+    if (method !== 'sendMessage' || !isStatus(result, 400)) return false;
+    return typeof result.body.description === 'string' && TELEGRAM_FORM_REFUSAL.test(result.body.description);
   };
 
   const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
@@ -1052,7 +1073,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       let result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
       let form: PartForm | undefined = markdown ? 'markdown' : undefined;
       // A chunk the provider cannot parse was refused whole and nothing of it landed, so it goes out once more as plain text and the message is never lost to its markup.
-      if (markdown && result.kind === 'refused' && isStatus(result, 400)) {
+      if (markdown && result.kind === 'refused' && isStatus(result, 400) && typeof result.body.description === 'string' && TELEGRAM_PARSE_REFUSAL.test(result.body.description)) {
         delete payload.parse_mode;
         payload.text = stripMarkdown(chunks[index]);
         form = 'plain';
@@ -1072,43 +1093,58 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   /** A refusal of a file before any byte left the host, which the queue answers with the part's link. */
   const fileRefused = (kind: string, message: string): ChannelSendResult => ({
     ok: false,
-    error: { kind, message, unsupported: false, retryable: false, sentBeforeError: false },
+    error: { kind, message, unsupported: false, retryable: false, sentBeforeError: false, formRefused: true },
   });
 
   /**
-   * Upload one file as a document, with the part's text as its caption.
+   * Upload one file as a document, with the start of the part's text as its
+   * caption and any text past the caption cap as messages after it.
    *
-   * The file must pass the allowed-roots check and fit the provider's cap
-   * before a byte is read, and the one message the upload makes is the part's
-   * one receipt.
+   * The file must pass the attachments check and fit the provider's cap, and
+   * it is read through one descriptor before the upload. The upload gets time
+   * scaled to its size. A refusal that proves nothing was sent lets the part
+   * fall to its link, and any answer that may mean the document arrived
+   * reads as one that may have landed, so it is never uploaded twice.
    */
   const sendFile = async (intent: ChannelOutboundIntent, token: string, cursor: SendCursor | undefined): Promise<ChannelSendResult> => {
-    const file = sendableFile(intent.filePath ?? '', [options.stateRoot, ...(options.fileRoots ?? [])]);
-    if (!file.ok) return fileRefused(file.reason, `Telegram sendDocument refused the file: ${file.detail ?? file.reason}`);
-    const cap = FILE_SIZE_MAX.telegram ?? 0;
-    if (file.value.size > cap) return fileRefused('file-too-large', `Telegram sendDocument takes at most ${cap} bytes, and ${file.value.name} has ${file.value.size}`);
-    let bytes: Uint8Array<ArrayBuffer>;
-    try {
-      bytes = new Uint8Array(readFileSync(file.value.path));
-    } catch {
-      return fileRefused('file-missing', `Telegram sendDocument could not read ${file.value.name}`);
+    const points = [...intent.text];
+    const caption = points.slice(0, TELEGRAM_CAPTION_CHARS).join('');
+    const rest = points.slice(TELEGRAM_CAPTION_CHARS).join('');
+    // The first part is the caption the document carries, and the text past the cap follows as its own parts.
+    const { parts, fromPart } = cursorParts(() => [caption, ...(rest === '' ? [] : splitUtf8Bytes(rest, TELEGRAM_CHUNK_BYTES))], cursor);
+
+    const platformMessageIds: string[] = [];
+    if (fromPart === 0) {
+      const policy = { stateRoot: options.stateRoot, identity: options.identity, extraRoots: options.fileRoots };
+      const file = readSendableFile(intent.filePath ?? '', policy, FILE_SIZE_MAX.telegram ?? 0);
+      if (!file.ok) return fileRefused(file.reason, `Telegram sendDocument refused the file: ${file.detail ?? file.reason}`);
+
+      const form = new FormData();
+      form.set('chat_id', intent.conversationId);
+      form.set('document', new Blob([file.value.bytes]), file.value.name);
+      if (parts[0] !== '') form.set('caption', parts[0]);
+      if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') form.set('message_thread_id', intent.chatThreadId);
+
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+      const result = await uploadCall('sendDocument', token, form, AbortSignal.timeout(uploadTimeoutMs(file.value.bytes.byteLength, sendTimeoutMs)));
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, false, 'sendDocument') };
+      const messageId = String(asRecord(result.body.result)?.message_id);
+      platformMessageIds.push(messageId);
+      cursor?.landed(0, messageId);
     }
 
-    // A file is one part, so the cut is the caption alone.
-    cursorParts(() => [intent.text], cursor);
-    const form = new FormData();
-    form.set('chat_id', intent.conversationId);
-    form.set('document', new Blob([bytes]), file.value.name);
-    const caption = [...intent.text].slice(0, TELEGRAM_CAPTION_CHARS).join('');
-    if (caption !== '') form.set('caption', caption);
-    if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') form.set('message_thread_id', intent.chatThreadId);
+    for (let index = Math.max(1, fromPart); index < parts.length; index += 1) {
+      const payload: Record<string, unknown> = { chat_id: intent.conversationId, text: parts[index] };
+      if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') payload.message_thread_id = Number(intent.chatThreadId);
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
+      const result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, landedUnrecorded(cursor, platformMessageIds.length)) };
+      const messageId = String(asRecord(result.body.result)?.message_id);
+      platformMessageIds.push(messageId);
+      cursor?.landed(index, messageId, 'plain');
+    }
 
-    await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
-    const result = await uploadCall('sendDocument', token, form, AbortSignal.timeout(sendTimeoutMs));
-    if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, false, 'sendDocument') };
-    const messageId = String(asRecord(result.body.result)?.message_id);
-    cursor?.landed(0, messageId);
-    return { ok: true, receipt: { platformMessageIds: [messageId], primaryPlatformMessageId: messageId } };
+    return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] ?? '' } };
   };
 
   // ─── the loop ───

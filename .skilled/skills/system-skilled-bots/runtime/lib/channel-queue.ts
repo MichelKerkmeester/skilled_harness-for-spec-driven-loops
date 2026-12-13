@@ -23,7 +23,7 @@ import { join } from 'node:path';
 
 import { CHANNEL_OFFLINE } from './channel-errors.js';
 import { BUTTON_LABEL_MAX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, pruneSeenRecords } from './channel.js';
-import { fileRung, markdownRung, PART_FORMS, promptFallbackRung, promptRung, RICH_KINDS, sendableFile, textCodeLine } from './channel-format.js';
+import { fileRung, markdownRung, PART_FORMS, promptFallbackRung, promptRung, RICH_KINDS, sendableFile, textCodeLine, UPLOAD_MAY_HAVE_LANDED_LINE } from './channel-format.js';
 import { pruneConversationsReport } from './conversation.js';
 import { needsYouState, readNeedsYouItem } from './needs-you.js';
 import { readRepoConfig } from './repo-config.js';
@@ -484,7 +484,7 @@ export interface EnqueueInput {
   editForm?: PromptForm | null;
   /** Set on a rich part: its kind, its fallback text and, on a file part, the file. The fallback is mandatory, so the part can always go out. */
   rich?: { kind: RichKind; fallback: string; path?: string } | null;
-  /** Roots beside the state root a file part may name. A file anywhere else is refused. */
+  /** Roots beside the identity's attachments folder a file part may name. None of them opens the rest of the state root. */
   fileRoots?: readonly string[];
   now?: Date;
 }
@@ -494,8 +494,9 @@ export interface EnqueueInput {
  *
  * A rich part with no fallback text is refused, because its ladder would end
  * on nothing. Buttons answer an item, so a buttons part names one. A file part
- * names a regular file inside the state root or a root the caller passed, so
- * the queue never holds a path a send must not read.
+ * names a regular file inside the attachments folder or a root the caller
+ * passed, never elsewhere in the state root, so the queue never holds a path
+ * a send must not read, such as a secret in the vault.
  */
 function checkRich(input: EnqueueInput, rich: NonNullable<EnqueueInput['rich']>): ChannelResult<QueueRich> {
   if (!(RICH_KINDS as readonly string[]).includes(rich.kind)) return { ok: false, reason: 'queue-rich-invalid', detail: String(rich.kind) };
@@ -508,7 +509,7 @@ function checkRich(input: EnqueueInput, rich: NonNullable<EnqueueInput['rich']>)
     return { ok: true, value: { kind: rich.kind, fallback: rich.fallback } };
   }
   if (typeof rich.path !== 'string') return { ok: false, reason: 'queue-rich-invalid', detail: 'a file part names its file' };
-  const file = sendableFile(rich.path, [input.stateRoot, ...(input.fileRoots ?? [])]);
+  const file = sendableFile(rich.path, { stateRoot: input.stateRoot, identity: input.identity, extraRoots: input.fileRoots });
   if (!file.ok) return { ok: false, reason: 'queue-file-refused', detail: file.detail === undefined ? file.reason : `${file.reason}: ${file.detail}` };
   return { ok: true, value: { kind: 'file', fallback: rich.fallback, path: file.value.path } };
 }
@@ -1062,9 +1063,41 @@ export function promptSent(entry: QueueEntry): { text: string; form: PromptForm 
   return { text: planFor(entry, last.form).text, form: 'text' };
 }
 
-/** Whether a send error is a definite refusal: nothing landed, no retry is due and the transport was reached. */
+/** The key of the link that follows an upload which may have landed, one per entry. */
+export function uploadLinkKey(key: string): string {
+  return `uploadlink-${key}`;
+}
+
+/**
+ * Queue the link of a file part whose upload may have landed. It is a new
+ * message, never a second upload, so the at-most-once rule holds for the
+ * file, and its text says the file may already be in the chat. It threads
+ * where the upload would have, and its key makes a second call queue nothing.
+ */
+function queueUploadLink(stateRoot: string, identity: string, entry: QueueEntry, now: Date): void {
+  const fallback = entry.rich?.fallback;
+  if (fallback === undefined) return;
+  enqueueChannel({
+    stateRoot,
+    identity,
+    key: uploadLinkKey(entry.idempotencyKey),
+    channel: entry.channel,
+    conversationId: entry.conversationId,
+    text: `${UPLOAD_MAY_HAVE_LANDED_LINE}\n${fallback}`,
+    threadRunId: entry.runId ?? entry.threadRunId,
+    chatThreadId: entry.chatThreadId ?? null,
+    now,
+  });
+}
+
+/**
+ * Whether a send error lets the part fall to its fallback: the transport named
+ * it a refusal of the form that proves nothing was posted, and nothing in the
+ * error says it may have landed or should be tried again. An error a transport
+ * did not mark that way never sends a second message, however final it looks.
+ */
 function refusedOutright(error: ChannelSendError): boolean {
-  return !error.sentBeforeError && !error.retryable && !DRAIN_REFUSALS.includes(error.kind);
+  return error.formRefused === true && !error.sentBeforeError && !error.retryable && !DRAIN_REFUSALS.includes(error.kind);
 }
 
 /**
@@ -1232,17 +1265,21 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: entry.error.message });
         continue;
       }
-      const before = entry.attempts;
-      advance(entry, 'sending');
-      entry.attempts = before + 1;
-      if (from !== -1) entry.parts[from].state = 'sending';
-      write(entry);
-
       const edit = entry.editMessageId !== null;
       // A message whose parts an earlier send planned keeps the rung it planned, so a resumed send finishes in the form it started in.
       let form: PartForm = (from === -1 ? undefined : entry.parts[from].form) ?? ladderForm(entry, choices);
       // Buttons need the choices the hook hands over, so a prompt the hook gave none falls to its text rung.
       if (form === 'buttons' && choices === null) form = fallbackFormOf(entry) ?? 'plain';
+
+      const before = entry.attempts;
+      advance(entry, 'sending');
+      entry.attempts = before + 1;
+      if (from !== -1) {
+        entry.parts[from].state = 'sending';
+        // The form is on record before the post, so a drain that stops mid-send leaves a receipt that names the rung it was posting.
+        entry.parts[from].form ??= form;
+      }
+      write(entry);
 
       const intentFor = (plan: SendPlan): ChannelOutboundIntent => ({
         kind: plan.kind,
@@ -1283,6 +1320,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
               ...entry.parts.slice(0, offset),
               ...texts.map((text, at): QueuePart => ({ text, state: at === 0 ? 'sending' : 'queued', platformMessageIds: [], form: partForm })),
             ];
+            // A fallback's parts are written before its first post, so a drain that stops there leaves a receipt naming the fallback, not the refused form.
+            if (base !== null) recordParts(entry);
           },
           landed: (part, platformMessageId, landedForm) => {
             const landedPart = entry.parts[offset + part];
@@ -1336,13 +1375,18 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         : await runSend(intentFor(planFor(entry, form)), cursorFor(form, null));
 
       // A rich form the platform refused outright goes out once more as its fallback in the same pass, so a message is never lost to its form.
+      // Only a message none of whose parts landed falls back: once one landed, the fallback would show the chat that content twice, so the refusal stands and the landed parts stay on record.
       const lower = fallbackFormOf(entry);
-      if (!result.ok && lower !== null && lower !== form && RICH_FORMS.includes(form) && refusedOutright(result.error)) {
-        const open = entry.parts.findIndex((part) => part.state !== 'delivered');
-        sendFrom = open === -1 ? entry.parts.length : open;
+      const noneLanded = !entry.parts.some((part) => part.state === 'delivered');
+      if (!result.ok && lower !== null && lower !== form && noneLanded && RICH_FORMS.includes(form) && refusedOutright(result.error)) {
+        sendFrom = 0;
         landedInSend = 0;
         form = lower;
-        result = await runSend(intentFor(planFor(entry, form)), cursorFor(form, sendFrom));
+        const plan = planFor(entry, form);
+        // The fallback is on record as posting before it posts, so a drain that stops here leaves a receipt that names the fallback, never the refused form.
+        entry.parts = [{ text: plan.text, state: 'sending', platformMessageIds: [], form }];
+        recordParts(entry);
+        result = await runSend(intentFor(plan), cursorFor(form, 0));
       }
 
       // A platform can report one chunk failed while a later chunk is still posting, so the entry on disk is read again before the send's own result is written.
@@ -1421,6 +1465,9 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       }
 
       write(entry);
+      // An upload that may have landed is never sent again, so its link follows as a message of its own that says the file may already be there.
+      // A file that landed needs no link, even when text after its caption did not.
+      if (entry.state === 'unknown' && form === 'upload' && entry.rich?.kind === 'file' && entry.parts[0]?.state !== 'delivered') queueUploadLink(input.stateRoot, input.identity, entry, now);
       if (entry.state === 'delivered' || entry.state === 'failed' || entry.state === 'unknown') {
         if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
       }

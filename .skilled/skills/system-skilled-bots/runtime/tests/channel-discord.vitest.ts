@@ -1295,6 +1295,23 @@ describe('sends', () => {
     if (result.ok) expect(result.receipt.platformMessageIds).toEqual(landed.map(([, id]) => id));
   });
 
+  it('names only an invalid form body a refusal of the form, so only that one may send the fallback', async () => {
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    const answers: Array<[string, RestAnswer, boolean]> = [
+      ['form body', { status: 400, body: { message: 'Invalid Form Body', code: 50035 } }, true],
+      ['missing access', { status: 403, body: { message: 'Missing Access', code: 50001 } }, false],
+      ['other 400', { status: 400, body: { message: 'Cannot send an empty message', code: 50006 } }, false],
+      ['server', { status: 502 }, false],
+    ];
+    for (const [name, answer, formRefused] of answers) {
+      const wire = scriptedFetch((call) => (call.method === 'POST' && call.path.startsWith('/channels/') ? answer : null));
+      const result = await scriptedTransport(world, world.identity, wire.fetch).send({ kind: 'text', idempotencyKey: `send-form-${name}`, conversationId: DM_CHAT, text: 'hello', itemId: null, choices: null });
+      expect(result.ok, name).toBe(false);
+      if (!result.ok) expect(result.error.formRefused === true, name).toBe(formRefused);
+    }
+  });
+
   it('refuses a chat id that is not a snowflake before any secret or call', async () => {
     const world = temporaryStateRoot();
     const wire = scriptedFetch();

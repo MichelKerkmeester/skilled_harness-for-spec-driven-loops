@@ -33,12 +33,10 @@
 // there, then share the file in the chat. Only the last step makes anything
 // visible, so a failure before it leaves nothing that could have landed.
 
-import { readFileSync } from 'node:fs';
-
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
-import { FILE_SIZE_MAX, renderMarkdown, sendableFile } from './channel-format.js';
+import { FILE_SIZE_MAX, readSendableFile, renderMarkdown, uploadTimeoutMs } from './channel-format.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, postedOutsideThread, replyKey } from './channel-queue.js';
 import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, createListenerHealthWriter, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
@@ -152,7 +150,7 @@ export interface SlackTransportOptions {
   fetch?: FetchLike;
   /** The call that posts a file's bytes to its upload address. Defaults to the global fetch. */
   upload?: UploadLike;
-  /** Roots beside the state root a file part may be read from. */
+  /** Roots beside the identity's attachments folder a file part may be read from. None opens the rest of the state root. */
   fileRoots?: readonly string[];
   socket?: SocketFactory;
   sleep?: (ms: number) => Promise<void>;
@@ -205,7 +203,48 @@ interface SlackBody {
   user_id?: unknown;
   upload_url?: unknown;
   file_id?: unknown;
+  files?: unknown;
 }
+
+/**
+ * The ok-false codes that refuse a post's form and post nothing, so the part
+ * may go out once more as its fallback: bad blocks or arguments, a message too
+ * long, too many attachments, and a token without the scope a file needs.
+ */
+const SLACK_FORM_REFUSALS: ReadonlySet<string> = new Set([
+  'invalid_blocks',
+  'invalid_blocks_format',
+  'invalid_arguments',
+  'invalid_attachments',
+  'too_many_attachments',
+  'msg_too_long',
+  'no_text',
+  'missing_scope',
+  'file_not_found',
+]);
+
+/**
+ * The ok-false codes that refuse a post for a reason its fallback would meet
+ * too, and post nothing: the chat, the token or the account is not usable.
+ */
+const SLACK_NOT_POSTED: ReadonlySet<string> = new Set([
+  'channel_not_found',
+  'not_in_channel',
+  'is_archived',
+  'invalid_auth',
+  'not_authed',
+  'account_inactive',
+  'token_revoked',
+  'token_expired',
+  'no_permission',
+  'restricted_action',
+  'team_access_not_granted',
+  'ekm_access_denied',
+  'not_allowed_token_type',
+  'message_not_found',
+  'cant_update_message',
+  'edit_window_closed',
+]);
 
 /**
  * What one call returned. A body that reads is either ok or refused, and a
@@ -1048,7 +1087,14 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       return { kind: 'unreadable-response', message, unsupported: false, retryable: false, sentBeforeError: true };
     }
 
-    return { kind: 'rejected', message, unsupported: false, retryable: false, sentBeforeError: landed };
+    // A 200 that answers ok false names its error. Only a code on one of the two lists proves nothing was posted. Slack says an internal or fatal error may have done part of the work, and a code this module does not know may too, so every other code reads as one that may have landed.
+    const code = result.kind === 'refused' && typeof result.body.error === 'string' ? result.body.error : null;
+    if (result.status === 200 && (code === null || (!SLACK_FORM_REFUSALS.has(code) && !SLACK_NOT_POSTED.has(code)))) {
+      return { kind: 'provider-error', message, unsupported: false, retryable: false, sentBeforeError: true };
+    }
+    const refusal: SendErrorWithWait = { kind: 'rejected', message, unsupported: false, retryable: false, sentBeforeError: landed };
+    if (!landed && code !== null && SLACK_FORM_REFUSALS.has(code)) refusal.formRefused = true;
+    return refusal;
   };
 
   const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
@@ -1152,40 +1198,51 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
   };
 
-  /** A failure before the share step, when nothing is visible in the chat yet. */
-  const notShared = (kind: string, message: string, retryable = false): ChannelSendResult => ({
+  /** A failure before the share step, when nothing is visible in the chat yet, so the part may fall to its link. */
+  const notShared = (kind: string, message: string): ChannelSendResult => ({
     ok: false,
-    error: { kind, message, unsupported: false, retryable, sentBeforeError: false },
+    error: { kind, message, unsupported: false, retryable: false, sentBeforeError: false, formRefused: true },
   });
 
-  /** The error of a call before the share step. Nothing is shared yet, so a dropped connection is safe to try again. */
+  /**
+   * The error of a call before the share step. Nothing is shared yet, so a
+   * timeout, a dropped connection, a server error or any refusal sends the
+   * part's link rather than spending its attempts on an upload. A host that is
+   * offline keeps the entry queued, and a rate limit waits its turn.
+   */
   const beforeShare = (result: CallResult, token: string, method: string): ChannelSendResult => {
-    if (result.kind === 'transport' && !isPreConnectCode(result.code)) {
-      return notShared('transport-error', redactToken(sendFailure(result, method), token), true);
-    }
     const error = sendError(result, token, false, method);
-    return { ok: false, error: { ...error, sentBeforeError: false } };
+    if (error.kind === CHANNEL_OFFLINE || error.retryable) return { ok: false, error: { ...error, sentBeforeError: false } };
+    return notShared(error.kind, error.message);
+  };
+
+  /** The message ts the share made in this chat, read from the files the share answers with, or null when it names none. */
+  const shareTs = (body: SlackBody, channel: string): string | null => {
+    const files = Array.isArray(body.files) ? body.files : [];
+    const shares = asRecord(asRecord(files[0])?.shares);
+    for (const scope of ['public', 'private']) {
+      const posts = asRecord(shares?.[scope])?.[channel];
+      const ts = Array.isArray(posts) ? asRecord(posts[0])?.ts : undefined;
+      if (typeof ts === 'string' && ts !== '') return ts;
+    }
+    return null;
   };
 
   /**
    * Upload one file and share it in the chat, with the part's text as its comment.
    *
-   * The file must pass the allowed-roots check and fit the provider's cap
-   * before a byte is read. The share step is the one that makes the file
-   * visible, so only its failure may read as one that landed, and the file's
-   * id is the part's one receipt.
+   * The file must pass the attachments check and fit the provider's cap, and
+   * it is read through one descriptor before the first call. The bytes get
+   * time scaled to their size. The share step is the one that makes the file
+   * visible, so only its failure may read as one that landed. The receipt is
+   * the share's message ts where Slack names one, so a later reply can thread
+   * under it, and the file id otherwise.
    */
   const sendFile = async (intent: ChannelOutboundIntent, bot: string, cursor: SendCursor | undefined): Promise<ChannelSendResult> => {
-    const file = sendableFile(intent.filePath ?? '', [options.stateRoot, ...(options.fileRoots ?? [])]);
+    const policy = { stateRoot: options.stateRoot, identity: options.identity, extraRoots: options.fileRoots };
+    const file = readSendableFile(intent.filePath ?? '', policy, FILE_SIZE_MAX.slack ?? 0);
     if (!file.ok) return notShared(file.reason, `Slack refused the file: ${file.detail ?? file.reason}`);
-    const cap = FILE_SIZE_MAX.slack ?? 0;
-    if (file.value.size > cap) return notShared('file-too-large', `Slack takes a file of at most ${cap} bytes, and ${file.value.name} has ${file.value.size}`);
-    let bytes: Uint8Array<ArrayBuffer>;
-    try {
-      bytes = new Uint8Array(readFileSync(file.value.path));
-    } catch {
-      return notShared('file-missing', `Slack could not read ${file.value.name}`);
-    }
+    const bytes = file.value.bytes;
 
     // A file is one part, so the cut is the comment alone.
     cursorParts(() => [intent.text], cursor);
@@ -1201,7 +1258,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
 
     let posted: FetchResponseLike;
     try {
-      posted = await uploadImpl(uploadUrl, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: bytes, signal: AbortSignal.timeout(sendTimeoutMs) });
+      posted = await uploadImpl(uploadUrl, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: bytes, signal: AbortSignal.timeout(uploadTimeoutMs(bytes.byteLength, sendTimeoutMs)) });
     } catch (error: unknown) {
       const transport: CallResult = { kind: 'transport', message: error instanceof Error ? error.message : String(error), code: errorCodeOf(error) };
       return beforeShare(transport, bot, 'file upload');
@@ -1214,8 +1271,9 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     if (intent.text !== '') share.initial_comment = escapeSlackText(intent.text);
     const done = await call('files.completeUploadExternal', bot, share, AbortSignal.timeout(sendTimeoutMs));
     if (done.kind !== 'ok') return { ok: false, error: sendError(done, bot, false, 'files.completeUploadExternal') };
-    cursor?.landed(0, fileId);
-    return { ok: true, receipt: { platformMessageIds: [fileId], primaryPlatformMessageId: fileId } };
+    const id = shareTs(done.body, intent.conversationId) ?? fileId;
+    cursor?.landed(0, id);
+    return { ok: true, receipt: { platformMessageIds: [id], primaryPlatformMessageId: id } };
   };
 
   return {

@@ -110,6 +110,14 @@ export interface ChannelSendError {
   unsupported: boolean;
   retryable: boolean;
   sentBeforeError: boolean;
+  /**
+   * Set only where the provider's answer proves nothing was posted, for a
+   * reason the rich form can cause, so the part may go out once more as its
+   * fallback. Each transport sets it from its own list of such answers, and
+   * an answer off that list, however final it looks, never sets it. Read by
+   * the drain and never stored.
+   */
+  formRefused?: boolean;
 }
 
 /** A send either produced a receipt or a named error. */

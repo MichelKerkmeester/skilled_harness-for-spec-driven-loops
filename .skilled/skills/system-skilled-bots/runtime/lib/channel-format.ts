@@ -8,12 +8,14 @@
 // upload, then a link or a host path. Every rich part carries a fallback text,
 // so the bottom rung always has something to send, and the part receipt names
 // the rung that went out. This module owns the ladder, the Markdown dialects
-// and the file check. It imports only the channel contract, so it has no cycle.
+// and the file check. It imports only the channel contract and the state
+// layout, so it has no cycle.
 
-import { realpathSync, statSync } from 'node:fs';
-import { basename, isAbsolute, relative } from 'node:path';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, realpathSync } from 'node:fs';
+import { basename, isAbsolute, join, relative, sep } from 'node:path';
 
 import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, drawnButtonLabels } from './channel.js';
+import { channelFolder } from './state-root.js';
 
 import type { ChannelName, ChannelResult } from './channel.js';
 
@@ -127,15 +129,54 @@ export interface SendableFile {
   size: number;
 }
 
+/** A file read for an upload: its name and the bytes read through one descriptor. */
+export interface ReadFile {
+  name: string;
+  bytes: Uint8Array<ArrayBuffer>;
+}
+
+/** Where a file part may come from: the identity's attachments folder, plus roots a caller names. */
+export interface FilePolicy {
+  stateRoot: string;
+  identity: string;
+  /** Roots beside the attachments folder. A root never opens any of the state root beyond the attachments folder. */
+  extraRoots?: readonly string[];
+}
+
 /**
- * Check that one path names a regular file inside one of the allowed roots.
- *
- * Both sides are resolved through every symbolic link first, so a link inside
- * a root that points outside it is refused, and a relative path is refused
- * because its meaning depends on where the process runs. A file send reads
- * nothing this check did not pass.
+ * The one folder of the state root a file part may name. Everything else the
+ * state root holds, the secret vault, the queue, the approval index and the
+ * run records, is never sent as a file.
  */
-export function sendableFile(path: string, roots: readonly string[]): ChannelResult<SendableFile> {
+export function attachmentsFolder(stateRoot: string, identity: string): string {
+  return join(channelFolder(stateRoot, identity), 'attachments');
+}
+
+/** Whether `inner` lies strictly inside `base`, compared by whole path segments. */
+function isWithin(base: string, inner: string): boolean {
+  const rest = relative(base, inner);
+  return rest !== '' && rest !== '..' && !rest.startsWith(`..${sep}`) && !isAbsolute(rest);
+}
+
+/** A folder resolved through its links, or null when it does not exist. */
+function realFolder(path: string): string | null {
+  try {
+    return realpathSync(path);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Check that one path names a regular file a file part may send.
+ *
+ * The path must be absolute and must not itself be a symbolic link. It is
+ * resolved through every link along it, and the resolved path must lie inside
+ * the attachments folder, or inside a root the caller names, and never
+ * anywhere else in the state root, which holds the secret vault. A file send
+ * reads nothing this check did not pass.
+ */
+export function sendableFile(path: string, policy: FilePolicy): ChannelResult<SendableFile> {
   if (!isAbsolute(path)) return { ok: false, reason: 'file-path-refused', detail: 'not an absolute path' };
   let real: string;
   try {
@@ -143,20 +184,25 @@ export function sendableFile(path: string, roots: readonly string[]): ChannelRes
   } catch {
     return { ok: false, reason: 'file-missing', detail: basename(path) };
   }
-  const inside = roots.some((root) => {
-    let base: string;
-    try {
-      base = realpathSync(root);
-    } catch {
-      return false;
-    }
-    const rest = relative(base, real);
-    return rest !== '' && !rest.startsWith('..') && !isAbsolute(rest);
+  try {
+    if (lstatSync(path).isSymbolicLink()) return { ok: false, reason: 'file-path-refused', detail: 'the path is a symbolic link' };
+  } catch {
+    return { ok: false, reason: 'file-missing', detail: basename(path) };
+  }
+
+  const attachments = realFolder(attachmentsFolder(policy.stateRoot, policy.identity));
+  const state = realFolder(policy.stateRoot);
+  const inAttachments = attachments !== null && isWithin(attachments, real);
+  const inExtra = (policy.extraRoots ?? []).some((root) => {
+    const base = realFolder(root);
+    return base !== null && isWithin(base, real);
   });
-  if (!inside) return { ok: false, reason: 'file-path-refused', detail: 'outside the allowed roots' };
+  const inState = state !== null && isWithin(state, real);
+  if (!inAttachments && (!inExtra || inState)) return { ok: false, reason: 'file-path-refused', detail: 'outside the attachments folder' };
+
   let size: number;
   try {
-    const stat = statSync(real);
+    const stat = lstatSync(real);
     if (!stat.isFile()) return { ok: false, reason: 'file-not-regular', detail: basename(real) };
     size = stat.size;
   } catch {
@@ -164,6 +210,65 @@ export function sendableFile(path: string, roots: readonly string[]): ChannelRes
   }
   return { ok: true, value: { path: real, name: basename(real), size } };
 }
+
+/**
+ * Check one file part's file and read it through one descriptor.
+ *
+ * The file is opened without following a final link, the opened file must
+ * still be the one at the checked path, and the regular-file check and the
+ * size cap run on that descriptor, so nothing swapped in after the path check
+ * is read. At most the size the descriptor reported is read,
+ * and a file that grew past it while being read is refused rather than cut.
+ */
+export function readSendableFile(path: string, policy: FilePolicy, capBytes: number): ChannelResult<ReadFile> {
+  const checked = sendableFile(path, policy);
+  if (!checked.ok) return checked;
+  let fd: number;
+  try {
+    fd = openSync(checked.value.path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch {
+    return { ok: false, reason: 'file-missing', detail: checked.value.name };
+  }
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) return { ok: false, reason: 'file-not-regular', detail: checked.value.name };
+    // The file opened is the one the check passed: its path still resolves to itself and names the same file, so a folder swapped for a link after the check is refused.
+    const now = lstatSync(checked.value.path);
+    if (realpathSync(checked.value.path) !== checked.value.path || now.ino !== stat.ino || now.dev !== stat.dev) {
+      return { ok: false, reason: 'file-path-refused', detail: `${checked.value.name} changed after the check` };
+    }
+    if (stat.size > capBytes) return { ok: false, reason: 'file-too-large', detail: `${checked.value.name} has ${stat.size} bytes, over ${capBytes}` };
+    const buffer = new Uint8Array(stat.size);
+    let total = 0;
+    while (total < buffer.length) {
+      const read = readSync(fd, buffer, total, buffer.length - total, null);
+      if (read === 0) break;
+      total += read;
+    }
+    if (readSync(fd, new Uint8Array(1), 0, 1, null) > 0) return { ok: false, reason: 'file-changed', detail: `${checked.value.name} grew while it was read` };
+    return { ok: true, value: { name: checked.value.name, bytes: total === buffer.length ? buffer : buffer.slice(0, total) } };
+  } catch {
+    return { ok: false, reason: 'file-missing', detail: checked.value.name };
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** The pace an upload is given time for: 256 KiB a second, about 2 Mbit/s, a slow uplink. */
+export const UPLOAD_FLOOR_BYTES_PER_S = 256 * 1024;
+
+/**
+ * How long one upload may take: the send timeout plus one second for every
+ * 256 KiB, so a file near a channel's cap has time on a slow uplink rather
+ * than the 30 seconds a text post gets. A 50 MB Telegram document gets about
+ * 230 seconds and a 1 GB Slack file about 68 minutes.
+ */
+export function uploadTimeoutMs(sizeBytes: number, baseMs: number): number {
+  return baseMs + Math.ceil(Math.max(0, sizeBytes) / UPLOAD_FLOOR_BYTES_PER_S) * 1000;
+}
+
+/** The line a file part's link follows when its upload may have landed, so the chat knows the two may both be there. */
+export const UPLOAD_MAY_HAVE_LANDED_LINE = 'The upload of this file may have landed above. If it did not, here is its link:';
 
 // ───────────────────────────────────────────────────────────────────
 // 3. MARKDOWN
@@ -268,6 +373,14 @@ function emphasisClose(src: string, marker: '*' | '_', from: number): number {
   return -1;
 }
 
+/** Where an inline span sits: inside how many other spans, and whether inside a link. */
+interface InlineContext {
+  depth: number;
+  inLink: boolean;
+}
+
+const TOP: InlineContext = { depth: 0, inLink: false };
+
 /**
  * Render one line of inline Markdown.
  *
@@ -275,9 +388,12 @@ function emphasisClose(src: string, marker: '*' | '_', from: number): number {
  * the input, each tag a dialect opens is closed in order, and every character
  * outside the markup passes through the dialect's escape. A marker with no
  * partner is kept as text, so a cut through the middle of a span never leaves
- * an open tag.
+ * an open tag. Code goes out as code only at the top of a line and a link never
+ * holds another, because Telegram lets no entity sit around code or inside a
+ * link's text, so inside another span both stay plain text.
  */
-function renderInline(src: string, writer: DialectWriter): string {
+function renderInline(src: string, writer: DialectWriter, ctx: InlineContext = TOP): string {
+  const inner: InlineContext = { depth: ctx.depth + 1, inLink: ctx.inLink };
   let out = '';
   let pending = '';
   const flush = (): void => {
@@ -301,6 +417,11 @@ function renderInline(src: string, writer: DialectWriter): string {
     if (char === '`') {
       const close = src.indexOf('`', at + 1);
       if (close > at + 1) {
+        if (ctx.depth > 0) {
+          pending += src.slice(at + 1, close);
+          at = close + 1;
+          continue;
+        }
         flush();
         out += writer.code(src.slice(at + 1, close));
         at = close + 1;
@@ -313,8 +434,8 @@ function renderInline(src: string, writer: DialectWriter): string {
       const close = src.indexOf(marker, at + 2);
       if (close > at + 2 && !isSpace(src[at + 2]) && !isSpace(src[close - 1])) {
         flush();
-        const inner = renderInline(src.slice(at + 2, close), writer);
-        out += marker === '**' ? writer.bold(inner) : writer.strike(inner);
+        const body = renderInline(src.slice(at + 2, close), writer, inner);
+        out += marker === '**' ? writer.bold(body) : writer.strike(body);
         at = close + 2;
         continue;
       }
@@ -326,18 +447,18 @@ function renderInline(src: string, writer: DialectWriter): string {
       if (close === -1 && failed === undefined) noCloserFrom[char] = at + 1;
       if (close !== -1) {
         flush();
-        out += writer.italic(renderInline(src.slice(at + 1, close), writer));
+        out += writer.italic(renderInline(src.slice(at + 1, close), writer, inner));
         at = close + 1;
         continue;
       }
     }
 
-    if (char === '[') {
+    if (char === '[' && !ctx.inLink) {
       LINK.lastIndex = at;
       const link = LINK.exec(src);
       if (link !== null) {
         flush();
-        out += writer.link(renderInline(link[1], writer), link[2]);
+        out += writer.link(renderInline(link[1], writer, { depth: inner.depth, inLink: true }), link[2]);
         at += link[0].length;
         continue;
       }
@@ -378,7 +499,7 @@ function renderWith(src: string, writer: DialectWriter): string {
       }
     }
     const heading = HEADING.exec(line);
-    out.push(heading !== null ? writer.bold(renderInline(heading[1], writer)) : renderInline(line, writer));
+    out.push(heading !== null ? writer.bold(renderInline(heading[1], writer, { depth: 1, inLink: false })) : renderInline(line, writer));
     at += 1;
   }
   return out.join('\n');
