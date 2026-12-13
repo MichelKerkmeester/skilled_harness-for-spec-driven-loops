@@ -236,7 +236,7 @@ describe('bindCitations', () => {
     }]);
   });
 
-  it('hashes a long range in full but searches its quote in the first 200 lines', () => {
+  it('searches the whole cited range for its quote, past the first 200 lines', () => {
     const lines = Array.from({ length: 250 }, (_, index) => `line ${index + 1} of the cited range`);
     writeSource(lines);
     const rows = [{
@@ -250,7 +250,7 @@ describe('bindCitations', () => {
 
     const citations = bindCitations(rows, { repoRoot: root });
     expect(citations[0].status).toBe('bound');
-    expect(citations[1].status).toBe('quote_not_found');
+    expect(citations[1].status).toBe('bound');
     expect(citations[0].excerptSha256).toBe(sha256(lines.join('\n')));
   });
 
@@ -372,6 +372,65 @@ describe('snapshot', () => {
     expect(entry).toEqual({ status: 'unverifiable' });
     expect(fs.readFileSync(outside, 'utf8')).toBe(`token ${PLANTED_KEY}`);
   });
+
+  it('refuses a symlinked snapshot and leaves its target untouched', () => {
+    const target = path.join(base, 'config.json');
+    // The planted key makes the write observable: a rewrite would mask it and move the
+    // target's bytes, so the untouched assertion proves the refusal, not a no-op mask.
+    const original = `{"name":"outside-the-artifact","token":"${PLANTED_KEY}"}\n`;
+    fs.writeFileSync(target, original);
+    fs.symlinkSync(target, snapshotPath);
+
+    const [entry] = bindCitations([{
+      type: 'finding',
+      findingId: 'f-symlink',
+      citations: [{
+        ref: 'https://example.test/page',
+        quote: 'outside-the-artifact',
+        snapshot: 'page.html',
+      }],
+    }], {
+      repoRoot: artifactDir,
+      artifactDir,
+      iteration: 1,
+      redact: redactKey,
+    });
+
+    expect(entry).toEqual({
+      findingId: 'f-symlink',
+      ref: 'https://example.test/page',
+      status: 'unverifiable',
+    });
+    expect(fs.readFileSync(target, 'utf8')).toBe(original);
+    expect(fs.readlinkSync(snapshotPath)).toBe(target);
+  });
+
+  it('refuses a snapshot reached through a symlinked folder and leaves its target untouched', () => {
+    const outsideDir = path.join(base, 'outside');
+    const target = path.join(outsideDir, 'page.html');
+    const original = 'outside the iteration folder\n';
+    fs.mkdirSync(outsideDir, { recursive: true });
+    fs.writeFileSync(target, original);
+    fs.symlinkSync(outsideDir, path.join(path.dirname(snapshotPath), 'linked'));
+
+    const [entry] = bindCitations([{
+      type: 'finding',
+      findingId: 'f-symlink-dir',
+      citations: [{
+        ref: 'https://example.test/page',
+        quote: 'outside the iteration folder',
+        snapshot: 'linked/page.html',
+      }],
+    }], {
+      repoRoot: artifactDir,
+      artifactDir,
+      iteration: 1,
+      redact: redactKey,
+    });
+
+    expect(entry.status).toBe('unverifiable');
+    expect(fs.readFileSync(target, 'utf8')).toBe(original);
+  });
 });
 
 describe('narrative mask', () => {
@@ -415,6 +474,22 @@ describe('narrative mask', () => {
     expect(sha256File(narrativePath)).toBe(sha256(maskedText));
     const sidecar = JSON.parse(fs.readFileSync(path.join(dir, 'evidence', 'iter-001.json'), 'utf8'));
     expect(sidecar.seal.files.narrative).toBe(sha256(maskedText));
+  });
+
+  it('replaces the narrative whole and keeps its file mode', () => {
+    fs.chmodSync(narrativePath, 0o640);
+    const originalInode = fs.statSync(narrativePath).ino;
+    const maskedText = '# Iteration 1\n\nThe pass printed <token> while reading the API docs.\n';
+
+    expect(maskNarrative(dir, 1, { redactSecrets: redactToken })).toEqual({ masked: true });
+
+    const replaced = fs.statSync(narrativePath);
+    // A rename publishes a new inode, while an in-place rewrite keeps the old one and
+    // could leave a truncated narrative if the write stops early.
+    expect(replaced.ino).not.toBe(originalInode);
+    expect(replaced.mode & 0o777).toBe(0o640);
+    expect(fs.readFileSync(narrativePath, 'utf8')).toBe(maskedText);
+    expect(fs.readdirSync(path.dirname(narrativePath))).toEqual(['iteration-001.md']);
   });
 
   it('leaves an already masked narrative byte-identical on a rerun', () => {
@@ -564,6 +639,30 @@ describe('read coverage', () => {
 
     expect(coverage.uncertain).toBe(true);
     expect(coverage.unreadCitations).toEqual(['src/read.ts:1']);
+  });
+
+  it('marks a citation under a searched folder uncertain instead of unread', () => {
+    // A grep or glob names only the folder it searched, so a citation under it was
+    // neither opened nor provably skipped, while one outside every root stays a miss.
+    writeClaudeLog([
+      { name: 'Grep', input: { path: path.join(dir, 'src'), pattern: 'marker' } },
+      { name: 'Glob', input: { path: path.join(dir, 'other'), pattern: '**/*.ts' } },
+    ]);
+
+    const coverage = readCoverage({
+      artifactDir: dir,
+      iteration: 1,
+      citations: [
+        { findingId: 'f-grep', ref: 'src/found.ts:4' },
+        { findingId: 'f-glob', ref: 'other/matched.ts:1' },
+        { findingId: 'f-outside', ref: 'outside/missed.ts:2' },
+      ],
+      executorKind: 'cli-claude-code',
+      repoRoot: dir,
+    });
+
+    expect(coverage.uncertain).toBe(true);
+    expect(coverage.unreadCitations).toEqual(['outside/missed.ts:2']);
   });
 
   it('records dsh-json and text logs as unsupported', () => {

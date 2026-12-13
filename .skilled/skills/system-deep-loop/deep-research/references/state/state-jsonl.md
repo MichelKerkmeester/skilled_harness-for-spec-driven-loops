@@ -10,7 +10,7 @@ trigger_phrases:
   - "research event records"
 importance_tier: normal
 contextType: implementation
-version: 1.14.7.0
+version: 1.14.8.0
 ---
 
 # Deep Research JSONL State Reference
@@ -454,7 +454,7 @@ A delta file, `deltas/iter-NNN.jsonl`, holds the iteration's own records: the it
 | `evidence_sidecar_malformed` | The sidecar does not parse or misses a required field |
 | `evidence_use_malformed` | `evidenceUse` is not an object of two booleans and one string |
 
-The fan-out merge re-derives each lineage's seal and marks that pass's findings untrusted with the reason `evidence_seal_mismatch:<n>`, where `<n>` is the number of mismatched files for the pass.
+The fan-out merge re-derives each lineage's seal and marks a finding untrusted with the reason `evidence_seal_mismatch:<n>` when the pass that first reported it is one whose seal failed, where `<n>` is that pass's iteration number.
 
 ### Seal Limits
 

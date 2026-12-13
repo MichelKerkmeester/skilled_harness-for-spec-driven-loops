@@ -844,20 +844,29 @@ function normalizeEvidenceTrustTier(value, allowStrong) {
 
 // One merged row per sidecar finding, so a reader can open the pass that reported it and
 // see which lineage produced it. A row naming no finding id names nothing to open, and an
-// unreadable tier is listed as unrated rather than dropped.
+// unreadable tier is listed as unrated rather than dropped. A tier only describes what
+// capture could prove, so a rejected lineage, a flagged pass or a seal that no longer
+// derives makes the evidence unverifiable: the row reads unrated and carries the same
+// untrust reason its key or open finding carries instead of a tier synthesis would rank.
 function evidenceFindingRow(entry, lineage, iteration, allowStrong) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
   const findingId = typeof entry.findingId === 'string' ? entry.findingId.trim() : '';
   if (!findingId) return null;
   const ownIteration = Number(entry.iteration);
   const oracleKind = typeof entry.oracleKind === 'string' ? entry.oracleKind.trim() : '';
-  return {
+  const row = {
     findingId,
     iteration: Number.isFinite(ownIteration) ? ownIteration : iteration,
     oracleKind: oracleKind || 'unspecified',
     trustTier: normalizeEvidenceTrustTier(entry.trustTier, allowStrong),
-    lineage,
+    lineage: lineage.label,
   };
+  const untrustReason = findingUntrustReason(lineage, row.iteration);
+  if (untrustReason) {
+    row.trustTier = 'unrated';
+    row._untrusted = [{ lineage: row.lineage, reason: untrustReason }];
+  }
+  return row;
 }
 
 function sortEvidenceFindings(findings) {
@@ -877,11 +886,144 @@ function collectResearchEvidenceFindings(lineageData) {
       ? lineage.registry.evidenceIntegrity.findings
       : [];
     for (const entry of entries) {
-      const row = evidenceFindingRow(entry, lineage.label, 0, false);
+      const row = evidenceFindingRow(entry, lineage, 0, false);
       if (row) findings.push(row);
     }
   }
   return sortEvidenceFindings(findings);
+}
+
+// The citation and contamination lists drive synthesis warnings of their own, so the
+// merged block carries them too instead of leaving synthesis to read a list the fan-out
+// never fills. Every row keeps its lineage label because each lineage numbers its own
+// iterations, which makes two rows from different lineages incomparable without it.
+function evidenceRowObject(entry) {
+  return entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : null;
+}
+
+// A row is identified by everything a reader sees plus its lineage, so a registry read
+// twice in one merge cannot list the same warning twice.
+function uniqueEvidenceRows(rows) {
+  const byKey = new Map();
+  for (const row of rows) byKey.set(JSON.stringify(row), row);
+  return [...byKey.values()];
+}
+
+function researchCitationRow(entry, lineage) {
+  const row = evidenceRowObject(entry);
+  if (!row) return null;
+  const iteration = Number(row.iteration);
+  if (!Number.isFinite(iteration)) return null;
+  const ref = typeof row.ref === 'string' ? row.ref.trim() : '';
+  const status = typeof row.status === 'string' ? row.status.trim() : '';
+  // A row naming neither a ref nor a status is a warning with nothing to act on.
+  if (!ref && !status) return null;
+  const findingId = typeof row.findingId === 'string' ? row.findingId.trim() : '';
+  return {
+    iteration,
+    ...(findingId ? { findingId } : {}),
+    ref,
+    status,
+    lineage,
+  };
+}
+
+function researchContaminationRow(entry, lineage) {
+  const row = evidenceRowObject(entry);
+  if (!row) return null;
+  const iteration = Number(row.iteration);
+  if (!Number.isFinite(iteration)) return null;
+  const benchmarkGold = row.benchmarkGold === true;
+  const privateData = row.privateData === true;
+  // Only an explicit flag is a declaration, which is the same reading the reducer makes.
+  if (!benchmarkGold && !privateData) return null;
+  const note = typeof row.note === 'string' ? row.note.trim() : '';
+  return {
+    iteration,
+    benchmarkGold,
+    privateData,
+    ...(note ? { note } : {}),
+    lineage,
+  };
+}
+
+function researchMalformedRow(entry, lineage) {
+  const row = evidenceRowObject(entry);
+  if (!row) return null;
+  const iteration = Number(row.iteration);
+  if (!Number.isFinite(iteration)) return null;
+  const file = typeof row.file === 'string' ? row.file.trim() : '';
+  return {
+    iteration,
+    ...(file ? { file } : {}),
+    lineage,
+  };
+}
+
+function collectResearchEvidenceCitations(lineageData) {
+  const rows = [];
+  for (const lineage of lineagesByLabel(lineageData)) {
+    const entries = Array.isArray(lineage.registry?.evidenceIntegrity?.citations)
+      ? lineage.registry.evidenceIntegrity.citations
+      : [];
+    for (const entry of entries) {
+      const row = researchCitationRow(entry, lineage.label);
+      if (row) rows.push(row);
+    }
+  }
+  return uniqueEvidenceRows(rows).sort((left, right) =>
+    compareText(left.lineage, right.lineage)
+    || left.iteration - right.iteration
+    || compareText(left.ref, right.ref)
+    || compareText(left.findingId ?? '', right.findingId ?? '')
+    || compareText(left.status, right.status));
+}
+
+function collectResearchEvidenceContamination(lineageData) {
+  const rows = [];
+  for (const lineage of lineagesByLabel(lineageData)) {
+    const entries = Array.isArray(lineage.registry?.evidenceIntegrity?.contaminatedIterations)
+      ? lineage.registry.evidenceIntegrity.contaminatedIterations
+      : [];
+    for (const entry of entries) {
+      const row = researchContaminationRow(entry, lineage.label);
+      if (row) rows.push(row);
+    }
+  }
+  return uniqueEvidenceRows(rows).sort((left, right) =>
+    compareText(left.lineage, right.lineage)
+    || left.iteration - right.iteration);
+}
+
+function collectResearchEvidenceMalformed(lineageData) {
+  const rows = [];
+  for (const lineage of lineagesByLabel(lineageData)) {
+    const entries = Array.isArray(lineage.registry?.evidenceIntegrity?.malformed)
+      ? lineage.registry.evidenceIntegrity.malformed
+      : [];
+    for (const entry of entries) {
+      const row = researchMalformedRow(entry, lineage.label);
+      if (row) rows.push(row);
+    }
+  }
+  return uniqueEvidenceRows(rows).sort((left, right) =>
+    compareText(left.lineage, right.lineage)
+    || left.iteration - right.iteration
+    || compareText(left.file ?? '', right.file ?? ''));
+}
+
+function collectResearchEvidenceIntegrity(lineageData) {
+  const citations = collectResearchEvidenceCitations(lineageData);
+  const findings = collectResearchEvidenceFindings(lineageData);
+  const contaminatedIterations = collectResearchEvidenceContamination(lineageData);
+  const malformed = collectResearchEvidenceMalformed(lineageData);
+  const block = {
+    ...(citations.length > 0 ? { citations } : {}),
+    ...(findings.length > 0 ? { findings } : {}),
+    ...(contaminatedIterations.length > 0 ? { contaminatedIterations } : {}),
+    ...(malformed.length > 0 ? { malformed } : {}),
+  };
+  return Object.keys(block).length > 0 ? block : null;
 }
 
 /**
@@ -925,7 +1067,7 @@ function mergeResearchRegistries(lineageData, options = {}) {
     ? flattenFindingBucketIndex(findingById, 'id', ['id', 'title'])
     : flattenFindingBuckets(findingById, 'id', ['id', 'title']);
   labelUntrustedFindings(mergedFindings, lineageData, untrustByLineage, 'id');
-  const evidenceFindings = collectResearchEvidenceFindings(lineageData);
+  const evidenceIntegrity = collectResearchEvidenceIntegrity(lineageData);
   const untrustedLineages = listUntrustedLineages(lineageData);
   const readCoverage = listReadCoverage(lineageData);
   const openQuestionsById = new Map();
@@ -992,7 +1134,7 @@ function mergeResearchRegistries(lineageData, options = {}) {
     resolvedQuestions: sortByContentThenId([...resolvedQuestionsById.values()], ['id', 'question', 'text']),
     keyFindings: mergedFindings,
     ruledOutDirections: sortByContentThenId([...ruledOutById.values()], ['id', 'direction']),
-    ...(evidenceFindings.length > 0 ? { evidenceIntegrity: { findings: evidenceFindings } } : {}),
+    ...(evidenceIntegrity ? { evidenceIntegrity } : {}),
     metrics: {
       iterationsCompleted: totalIters,
       openQuestions: openQuestionsById.size,
@@ -1355,16 +1497,23 @@ function readLineageUnreadCitations(lineageDir) {
 
 // The adversarial self-check that runs after the last capture is the only writer of a
 // claim's second opinion, so the merge is the first reader that can see another executor
-// confirmed a finding this lineage reported. A row missing either field proves no second
-// opinion and leaves the sidecar's tier standing.
+// confirmed a finding this lineage reported. A resumed run appends later passes to the same
+// log, and the reducer reads only the last row per claim, so a confirmation a later pass
+// refuted no longer stands. A row missing either field proves no second opinion and leaves
+// the sidecar's tier standing.
 function confirmedCrossExecutorFindings(lineage) {
-  const confirmed = new Set();
+  const lastAdjudicationByFinding = new Map();
   for (const record of Array.isArray(lineage?.stateRecords) ? lineage.stateRecords : []) {
     if (!record || typeof record !== 'object') continue;
     if (record.type !== 'event' || record.event !== 'claim_adjudication') continue;
-    if (record.verifierRelation !== 'cross-executor' || record.checkStatus !== 'confirmed') continue;
     const findingId = typeof record.findingId === 'string' ? record.findingId.trim() : '';
-    if (findingId) confirmed.add(findingId);
+    if (findingId) lastAdjudicationByFinding.set(findingId, record);
+  }
+  const confirmed = new Set();
+  for (const [findingId, record] of lastAdjudicationByFinding) {
+    if (record.verifierRelation === 'cross-executor' && record.checkStatus === 'confirmed') {
+      confirmed.add(findingId);
+    }
   }
   return confirmed;
 }
@@ -1395,11 +1544,12 @@ function readReviewEvidenceFindings(lineage) {
     }
     if (!sidecar || typeof sidecar !== 'object' || Array.isArray(sidecar)) continue;
     for (const entry of Array.isArray(sidecar.findings) ? sidecar.findings : []) {
-      const row = evidenceFindingRow(entry, lineage.label, iteration, false);
+      const row = evidenceFindingRow(entry, lineage, iteration, false);
       if (!row) continue;
       // Capture runs before the self-check, so only this read can lift a tier, and only
-      // the lineage that reported the finding may lift it.
-      if (confirmed.has(row.findingId)) row.trustTier = 'strong';
+      // the lineage that reported the finding may lift it. A pass that lost trust keeps
+      // its row unrated, because the confirmation cannot vouch for unverifiable evidence.
+      if (!row._untrusted && confirmed.has(row.findingId)) row.trustTier = 'strong';
       findings.push(row);
     }
   }

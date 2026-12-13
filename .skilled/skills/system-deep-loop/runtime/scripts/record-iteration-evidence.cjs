@@ -66,7 +66,7 @@ if (require.main === module && !isTsxLoaded) {
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
+const { createHash, randomBytes } = require('node:crypto');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. CONSTANTS
@@ -74,9 +74,10 @@ const { createHash } = require('node:crypto');
 
 const LOOP_TYPES = ['research', 'review'];
 
-// A quote is a short phrase from the cited lines, so searching a longer range buys
-// nothing and one pathological citation should not scan a whole file.
-const QUOTE_SEARCH_LINE_LIMIT = 200;
+// A quote is checked against the whole cited range, because a verbatim phrase can sit
+// anywhere inside it. The character cap bounds a pathologically large range, such as a
+// generated file cited by line, so one citation cannot collapse and scan a whole file.
+const QUOTE_SEARCH_MAX_CHARS = 1024 * 1024;
 
 const FILE_REF_PATTERN = /^(.*):(\d+)(?:-(\d+))?$/;
 
@@ -115,6 +116,11 @@ const LOG_FORMAT_BY_EXECUTOR = Object.freeze({
 // A shell call can read a file without naming it in a path field, so the tool name is
 // what separates a shell read from the file tools whose target is directly readable.
 const SHELL_TOOL_NAMES = new Set(['bash', 'shell']);
+
+// A search tool names the folder it searched, not each file it opened, so its path is a
+// root rather than a read. Keeping roots apart lets a miss under one read as uncertain
+// instead of proven: the tool may have matched the cited file without naming it.
+const SEARCH_TOOL_NAMES = new Set(['grep', 'glob', 'list', 'ls']);
 
 // The leaf declares how a finding was reached, and the runner decides what that
 // declaration is worth. Only these kinds are recognised; a missing or misspelled one
@@ -194,6 +200,23 @@ function resolveInsideRepo(repoRoot, refPath) {
     return null;
   }
   return absolute;
+}
+
+// Lexical containment cannot see a symlink, and both the read and the rewrite follow
+// one. The resolved path must still sit inside the folder it was chosen from, so a
+// linked snapshot can never hash or overwrite a file the iteration does not own.
+function resolveInsideRealParent(parentDir, candidatePath) {
+  try {
+    const parent = fs.realpathSync(parentDir);
+    const candidate = fs.realpathSync(candidatePath);
+    const relative = path.relative(parent, candidate);
+    if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+      return null;
+    }
+    return candidate;
+  } catch {
+    return null;
+  }
 }
 
 // A citation is repo-relative while an executor may report an absolute path or one
@@ -291,12 +314,18 @@ function readDeltaRows(artifactDir, iteration) {
 // the sidecar, never the page text.
 function bindSnapshot(artifactDir, iteration, citation, options = {}) {
   const root = path.resolve(artifactDir);
+  const folder = snapshotDirFor(root, iteration);
   const name = typeof citation.snapshot === 'string' ? citation.snapshot.trim() : '';
-  const absolute = name ? resolveInsideRepo(snapshotDirFor(root, iteration), name) : null;
+  const absolute = name ? resolveInsideRepo(folder, name) : null;
   if (!absolute) return { status: 'unverifiable' };
 
   let buffer;
   try {
+    // Only a regular file can be pinned: lstat refuses a symlink, FIFO or device, and
+    // the real path must still sit in the iteration's own folder because a segment
+    // above the leaf can be a link. Either would let the rewrite leave the artifact.
+    if (!fs.lstatSync(absolute).isFile()) return { status: 'unverifiable' };
+    if (!resolveInsideRealParent(folder, absolute)) return { status: 'unverifiable' };
     buffer = fs.readFileSync(absolute);
   } catch {
     return { status: 'unverifiable' };
@@ -387,7 +416,7 @@ function bindCitations(rows, options = {}) {
       const citedLines = lines.slice(start - 1, end);
       entry.excerptSha256 = createHash('sha256').update(citedLines.join('\n')).digest('hex');
       const collapsedQuote = collapseWhitespace(typeof citation.quote === 'string' ? citation.quote : '');
-      const searchText = collapseWhitespace(citedLines.slice(0, QUOTE_SEARCH_LINE_LIMIT).join('\n'));
+      const searchText = collapseWhitespace(citedLines.join('\n').slice(0, QUOTE_SEARCH_MAX_CHARS));
       if (!collapsedQuote) {
         entry.status = 'unbound';
       } else {
@@ -461,6 +490,7 @@ function readCoverage(options = {}) {
   const timed = Array.isArray(events) ? events : [];
   let shellRead = false;
   const readPaths = new Set();
+  const searchRoots = new Set();
   for (const event of timed) {
     if (!isSourceRead(event)) continue;
     const named = readPathsFromToolEvent(event);
@@ -468,14 +498,19 @@ function readCoverage(options = {}) {
       shellRead = true;
       continue;
     }
+    const searched = SEARCH_TOOL_NAMES.has(String(event.tool).toLowerCase());
     for (const value of named) {
       const normalized = normalizeRepoPath(repoRoot, value);
-      if (normalized) readPaths.add(normalized);
+      if (!normalized) continue;
+      readPaths.add(normalized);
+      if (searched) searchRoots.add(normalized);
     }
   }
+  const roots = [...searchRoots];
 
   const unreadCitations = [];
   const unchecked = [];
+  let searchMiss = false;
   for (const citation of Array.isArray(options.citations) ? options.citations : []) {
     const ref = citation && typeof citation.ref === 'string' ? citation.ref.trim() : '';
     if (!ref) continue;
@@ -484,7 +519,14 @@ function readCoverage(options = {}) {
       continue;
     }
     const cited = normalizeRepoPath(repoRoot, citationFilePath(ref));
-    if (!cited || !readPaths.has(cited)) unreadCitations.push(ref);
+    if (cited && readPaths.has(cited)) continue;
+    // A citation under a searched folder was neither opened nor provably skipped, so it
+    // is reported as uncertain the way a shell read is, not as an unread citation.
+    if (cited && roots.some((root) => cited.startsWith(`${root}/`))) {
+      searchMiss = true;
+      continue;
+    }
+    unreadCitations.push(ref);
   }
 
   return {
@@ -492,7 +534,7 @@ function readCoverage(options = {}) {
     logFormat,
     unreadCitations,
     unchecked,
-    uncertain: shellRead || !Array.isArray(events) || timed.length === 0,
+    uncertain: shellRead || searchMiss || !Array.isArray(events) || timed.length === 0,
   };
 }
 
@@ -582,6 +624,27 @@ function resolveNarrativeRedactor(redactSecrets) {
   return null;
 }
 
+// The seal pins the narrative's bytes, so a reader must never see a half-written mask.
+// The masked text goes to a sibling temporary file that keeps the narrative's mode and
+// is renamed over it, so a crash or a full disk leaves the previous complete file.
+function writeNarrativeAtomic(narrativePath, text) {
+  const temporary = path.join(
+    path.dirname(narrativePath),
+    `.${path.basename(narrativePath)}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`,
+  );
+  const mode = fs.statSync(narrativePath).mode & 0o777;
+
+  try {
+    fs.writeFileSync(temporary, text, { encoding: 'utf8', mode });
+    // The umask strips bits from the create mode, so restore the file's own bits.
+    fs.chmodSync(temporary, mode);
+    fs.renameSync(temporary, narrativePath);
+  } catch (error) {
+    fs.rmSync(temporary, { force: true });
+    throw error;
+  }
+}
+
 // The seal pins the narrative's bytes, so a credential that reached the narrative would
 // be pinned with it. Masking before the seal keeps the digest over the bytes on disk,
 // and writing only a changed result keeps a rerun on an already masked narrative from
@@ -602,7 +665,7 @@ function maskNarrative(artifactDir, iteration, options = {}) {
   const masked = redactor(text);
   if (typeof masked !== 'string' || masked === text) return { masked: false };
 
-  fs.writeFileSync(narrativePath, masked);
+  writeNarrativeAtomic(narrativePath, masked);
   return { masked: true };
 }
 
