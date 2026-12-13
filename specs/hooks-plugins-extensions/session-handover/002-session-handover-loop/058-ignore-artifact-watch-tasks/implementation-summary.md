@@ -8,28 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks"
-    last_updated_at: "2026-12-13T08:02:27Z"
+    last_updated_at: "2026-12-13T08:14:27Z"
     last_updated_by: "generate-context"
-    recent_action: "Docs corrected to the monitor watch shape and matcher checks pinned"
-    next_safe_action: "Verify a live hop past a running watch, then tick T009"
+    recent_action: "Live hop past a running artifact watch verified, T009 ticked, packet closed"
+    next_safe_action: "None, packet complete"
     packet_purpose: "Purpose: The Stop arm skips artifact subscription tasks, still waits for every other background task, and names the task types in its deferral notice and log line."
-    blockers:
-      - "Live hop past a running watch not yet observed"
+    blockers: []
     key_files:
       - ".skilled/hooks/session-handover/claude/handover-stop-arm.mjs"
       - ".skilled/hooks/session-handover/tests/claude-adapters.test.cjs"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:ba32a458d4a2feea0dd20c8e7f71684fc0f5d8c90084882acfb3b4eb43e4aee7"
       session_id: "scaffold-058-ignore-artifact-watch-tasks"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "7a32176a-243e-41ac-b7e8-e244e9623e16"
+      sessionId: "4be10227-6279-47eb-ac53-8332091624a6"
       workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-13T08:02:27Z"
+      savedAt: "2026-12-13T08:14:27Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -114,7 +113,7 @@ The stall was traced first. `relaunch.log` showed every hand-over of the affecte
 | `node --test .skilled/hooks/session-handover/tests/*.test.cjs` | 1094 of 1095. The one failure is the killer timing test `leaves a takeover directory a contender replaced`, which passes alone twice. The failing test varies between runs among the killer timing tests, and this change touches no killer code |
 | Review rounds, first fix | Round 1: five P2, all fixed. Round 2: no findings |
 | Review rounds, corrected matcher | Round 1: one P2. Round 2: two P2. All three closed by tests |
-| Live hand-over past a running watch | Pending: the hop at 2026-12-13T07:39:01Z went ahead with its watch already stopped, so it does not count |
+| Live hand-over past a running watch | PASS. With watch `bb3a7f21` armed and a background shell running, the Stop logged `deferred-background-tasks loopId=49046 ... tasks=1 types=shell` at 2026-12-13T08:11:20Z. After the shell ended, it logged `subscription-tasks ... tasks=1 types=monitor` at 08:12:03Z and `relaunch loopId=49046 reason=ready` at 08:12:07Z. The earlier hop at 07:39:01Z does not count, because its watch had already stopped |
 <!-- /ANCHOR:verification -->
 
 ---

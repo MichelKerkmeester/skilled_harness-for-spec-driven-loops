@@ -53,7 +53,7 @@ contextType: "general"
 - [x] T006 Run the Claude adapter tests (`.skilled/hooks/session-handover/tests/claude-adapters.test.cjs`). Verify: `node --test` prints `fail 0`. Result: 78 of 78 pass.
 - [x] T007 Run the full session-handover Node suite (`.skilled/hooks/session-handover/tests/*.test.cjs`). Verify: no failure beyond the baseline's. Result: 1094 of 1095. The one failure is a killer timing test, `leaves a takeover directory a contender replaced`, that passes alone twice. The change touches no killer code, and the failing test varies between runs among the killer timing tests.
 - [x] T008 Review the change with a fresh reviewer until a round finds nothing new (`scratch/`). Verify: the last round reports no P0 or P1. Result: first fix, round 1 five P2, all fixed, round 2 none. Corrected matcher, round 1 one P2 (server and tool checks not pinned apart), round 2 two P2 (type and description checks not pinned). All three closed by tests that fail when that one check is removed. The count rose in round 2, so the loop stopped there.
-- [ ] T009 Hand over a Claude session that holds a running comment watch, after the merge to main (`relaunch.log`). Verify: the log shows `subscription-tasks` and `relaunch` for that loop. The 2026-12-13T07:39:01Z relaunch does not count: the transcript records that session's watch as stopped from 07:14:26Z, and the log has no `subscription-tasks` line before it.
+- [x] T009 Hand over a Claude session that holds a running comment watch, after the merge to main (`relaunch.log`). Verify: the log shows `subscription-tasks` and `relaunch` for that loop. The 2026-12-13T07:39:01Z relaunch does not count: the transcript records that session's watch as stopped from 07:14:26Z, and the log has no `subscription-tasks` line before it. Result: session 7a32176a held the armed watch `bb3a7f21` and a background shell. Its Stop at `2026-12-13T08:11:20.194Z` logged `deferred-background-tasks loopId=49046 ... tasks=1 types=shell`, so the watch did not count. After the shell ended, the Stop at `08:12:03.337Z` logged `subscription-tasks loopId=49046 ... tasks=1 types=monitor`, then `08:12:07.816Z relaunch loopId=49046 reason=ready`. The transcript's last `artifact-comment-monitor` record still shows the watch `armed`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -61,9 +61,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed
 <!-- /ANCHOR:completion -->
 
 ---

@@ -160,7 +160,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 54 | 054-handover-review-remediation/ | The deep review's four P2 fixes: one withdraw-on-prompt helper that logs its failures, called by all five adapters, and three hook docs corrected | Complete |
 | 55 | 055-cross-checkout-root-pinning/ | One hand-over root per loop when a session runs another checkout's CLI: the wrapper pins `SESSION_HANDOVER_REPO_ROOT`, printed commands name the CLI by absolute path, an outside note is named with a pinned claim command, and two shims keep both checkouts trusted | Complete |
 | 56 | 056-worktree-goal-carry/ | A Claude goal whose packet lives only in a linked worktree the session log names is carried: the note records the worktree as `goal_root`, and the relaunched session starts on `/goal` read from it | Complete |
-| 58 | 058-ignore-artifact-watch-tasks/ | A Claude session that published an artifact page can hand over again: the Stop arm skips artifact comment watches, rooms and data watches, still waits for other background tasks and names their types in its notice and log | In Progress |
+| 58 | 058-ignore-artifact-watch-tasks/ | A Claude session that published an artifact page can hand over again: the Stop arm skips the comment watch Claude arms on every published page, still waits for other background tasks and names their types in its notice and log | Complete |
 
 ### Phase Transition Rules
 

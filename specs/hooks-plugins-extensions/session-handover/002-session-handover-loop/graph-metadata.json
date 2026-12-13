@@ -265,7 +265,7 @@
     ],
     "causal_summary": "A session near the context limit needs to write a handoff note, end and restart in the same terminal",
     "created_at": "2026-10-16T20:16:19Z",
-    "last_save_at": "2026-12-13T08:02:27.365Z",
+    "last_save_at": "2026-12-13T08:18:26.248Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -274,14 +274,14 @@
       "decision-record.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:828e8e41e0562c67983793353c1ef8c4486106df99c492061cbd8940a0b8f761",
+    "source_fingerprint": "sha256:915a0b2164182a4f96e617d71caf4bcf058fb814c111c9393ac19fcfcbc5400a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5fd62c4b0cdf0c6ffb8c671853cf40bfd175afd7ba6cff94588db182f3ba1309",
+      "spec.md": "79d1aa606c40b7e83d45bb38c3787e24e8d15203076a2ffdefc78b08508904ba",
       "decision-record.md": "2074cb7ca1ccbf3f48d0b2ee7bcf99ee60dd455fce0f5c81d129b0c9a2c9fc35",
       "research/research.md": "cd715f66fe738274ad12d39730f4c477ce7e636d424fd5c75d0c9ad949f3d338"
     },
     "last_active_child_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks",
-    "last_active_at": "2026-12-13T08:02:27.365Z"
+    "last_active_at": "2026-12-13T08:14:27.166Z"
   }
 }
