@@ -1,5 +1,5 @@
 {
-  "manifestHash": "db6472adaf60cc7c128c35e4146c7c80f33f8e3ccdf2eb4af57d3fbf1c9f8950",
+  "manifestHash": "577d1d6db6c28f8cdb8ff082057cfc9e57d3e1e78d3ca80a176b955a1f26a134",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -128033,6 +128033,9 @@
     ],
     "spec gate mutation notice": [
       "spec gate mutation notice"
+    ],
+    "spec gate open gap fixes": [
+      "spec-gate open-gap fixes"
     ],
     "spec gate open gaps fix plan": [
       "spec gate open gaps fix plan"
