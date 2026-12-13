@@ -39,7 +39,7 @@
       "plan"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -202,7 +202,7 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
+        "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The live review found that a verified record can contain a caller-supplied success code and can bypass item readiness or another open writer",
     "created_at": "2026-12-12T16:08:43Z",
-    "last_save_at": "2026-12-12T17:50:02.732Z",
+    "last_save_at": "2026-12-13T02:09:58.237Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1cd20fd04c327bdcb848cb33f02a9519793aab54da2a2e0f4b0a718c8a36a4a1",
+    "source_fingerprint": "sha256:65ebc779072407e89822b78dda4d14068381e1498e4be89e37fbe127c6e969e8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "342a08de8f8d99596ede39d9a7d4bbcefcf89be54de3de5beae1523ac8c05415",
+      "spec.md": "661d969dee8fee5ea226f71c11e11aa0e8f6141efb1a77a7280415041857bf0a",
       "plan.md": "418ba6a37a61e936a16205c0220e8363b503c9f3d6115392cc6f9d3aa04de017",
-      "tasks.md": "d133b935da38da598c0e920930be5e1feed0919f98c370bb1536e6733e805806",
-      "decision-record.md": "a9a49b770dad6b1c170bf8d6183aadddd0165928e70037bfd97b7a5fd12c5f30",
-      "implementation-summary.md": "502919f9b9da7181d8175a6dafc3ff58743d017d96b155d5fa2d5db31ebc7b4b"
+      "tasks.md": "1dc8fc8c0a553dc7063b7d0013ae8b930289ad0bd00857e31ecf9001251f4e43",
+      "decision-record.md": "b58293a9d1da59ca194c22f25d087800892224b56a0c1adcce62ef5dafae1cf4",
+      "implementation-summary.md": "e111351fd9e4776b324269aaf5be562a70d8f5d9ea32ad97eeb435194d9859e0"
     },
     "last_active_at": null
   }

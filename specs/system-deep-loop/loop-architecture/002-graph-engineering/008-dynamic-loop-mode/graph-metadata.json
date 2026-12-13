@@ -50,7 +50,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -207,7 +207,7 @@
     ],
     "causal_summary": "`system-deep-loop` offers two fixed loop modes, `research` and `review`, each with a large pre-defined workflow (`.skilled/commands/deep/assets/deep-research.yaml` alone runs to 2,322 lines)",
     "created_at": "2026-12-10T17:26:48Z",
-    "last_save_at": "2026-12-13T01:20:17.530Z",
+    "last_save_at": "2026-12-13T02:10:50.188Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,10 +215,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:8833cbb5a5f834d893eccfbbb36048246cd10987ddfdd59549230c51244b5f31",
+    "source_fingerprint": "sha256:7b0b5598c2ba3dff14cbdd30674d9147d3eda1eef31fa72dacc1c5793e2128c6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "aedf79f5300b0d6320aa6fc3362fd49e4fbec854d997e7dd50eda389c6b55f74",
+      "spec.md": "9df7fc8d0e11be96ae3635457ef04ef86279d79baeff47ebbea2b8cee48eebe1",
       "decision-record.md": "cc3d3757f33e8c1aa3573e9522b9a5d6cfa60097ba52f6bdf724956460f4f9c1"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/011-loop-mode-improvement-research",

@@ -101,7 +101,7 @@ Each child owns its file list. The research phase writes only inside `001-resear
 | 9 | 009-review-remediation/ | Close every finding three read-only checks raised against /deep:loop, so its runner, routing, mirrors and docs agree | Complete |
 | 10 | 010-integration-polish/ | Finish /deep:loop integration: command presentation and input gate, changelogs, loop.md frontmatter and the spec kit docs | Complete |
 | 11 | 011-loop-mode-improvement-research/ | Five-iteration deep research into the /deep:loop runner, integration, automation and UX, returning cited, prioritized improvements | Complete |
-| 12 | 012-loop-runner-hardening/ | Enforce runner verification and contract guards, repair command resume and ask behavior, then validate isolated scenarios with three live runs per conversation | Pending |
+| 12 | 012-loop-runner-hardening/ | Enforce runner verification and contract guards, repair command resume and ask behavior, then validate isolated scenarios with three live runs per conversation | Complete |
 | 13 | 013-verify-integrity/ | Pin protected files into the contract digest, refuse a verify swap or an always-true verify, baseline a mutating verify before its first run and cap failures per unit, with the docs and command flow following | Complete |
 
 ### Phase Transition Rules

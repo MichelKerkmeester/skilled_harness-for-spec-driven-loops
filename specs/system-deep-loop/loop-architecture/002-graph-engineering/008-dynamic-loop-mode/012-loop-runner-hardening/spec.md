@@ -23,14 +23,14 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | worktrees/673-dynamic-loop-mode |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 12 of 12 |
 | **Predecessor** | 011-loop-mode-improvement-research |
 | **Successor** | None |
-| **Handoff Criteria** | All six work packages meet their acceptance criteria, strict validation passes and all 14 conversation scenarios have three recorded runs |
+| **Handoff Criteria** | All six work packages meet their acceptance criteria, strict validation passes and all 15 conversation scenarios have three recorded runs. DLM-023 was added to the original set. |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -50,7 +50,7 @@ This is phase 12 of the dynamic loop mode phase parent.
 - Runner-enforced verification, contract binding and recording guards.
 - Corrected Vibe setup and command flow with scenario evidence.
 - A clarified advisor brief and a stronger scenario package.
-- Three live Vibe results for each of the 14 conversation scenarios.
+- Three live Vibe results for each of the 15 conversation scenarios. DLM-023 was added to the original set.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -68,7 +68,12 @@ Make the loop runner observe verification itself, make approval and resume behav
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-N/A: this packet describes planned changes. The implementation and live scenario runs have not started. The operator-provided review and the phase 011 synthesis record the current failures.
+```text
+$ node --test .skilled/skills/system-deep-loop/deep-loop/scripts/tests/*.test.cjs
+ℹ tests 113
+ℹ pass 113
+ℹ fail 0
+```
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -96,7 +101,7 @@ N/A: this packet describes planned changes. The implementation and live scenario
 | .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs | Modify | Run verification, pin approval and enforce record guards and status counts |
 | .skilled/skills/system-deep-loop/deep-loop/references/loop-contract.md | Modify | Define verified records and fixed finding counts |
 | .skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs | Modify | Prove runner verification, contract binding and record guards |
-| .skilled/skills/system-deep-loop/deep-loop/scripts/tests/manual-testing-playbook-pristine.test.cjs | Create | Check that every mutating scenario verify fails on its untouched seed |
+| .skilled/skills/system-deep-loop/deep-loop/scripts/tests/manual-testing-playbook-pristine.test.cjs | Superseded | The runner baseline in sibling phase 013-verify-integrity checks mutating verifies before writers. See ADR-012-001. |
 | .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/run-conversation-scenario.cjs | Modify | Handle the Vibe update dialog, scratch exclusions and TMPDIR |
 | .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/tests/run-conversation-scenario.test.cjs | Modify | Cover Vibe restart and scratch environment behavior |
 | .skilled/commands/deep/loop.md | Modify | Treat unreadable situation references as missing input |
@@ -135,7 +140,7 @@ N/A: this packet describes planned changes. The implementation and live scenario
 | REQ-004 | The Vibe adapter continues with the current version at its release dialog and sets TMPDIR inside the scratch project. |
 | REQ-005 | The command treats unreadable situation references as missing. When goal.md, loop.md and loop-state.jsonl exist and the goal and loop digests match, it resumes with next. It distinguishes contract refusal from item failure and stops a failing :auto contract check after three attempts. |
 | REQ-006 | The advisor brief says ask means offer and wait without starting. Scenario checks hide the grader, require real improvement and reject verifies that pass on the untouched seed. |
-| REQ-007 | All 14 conversation scenarios run live on Vibe with deepseek-flash and max thinking three times each. record-playbook-run.cjs stores each scenario's k/3 result with its evidence. |
+| REQ-007 | All 15 conversation scenarios, DLM-009 to DLM-023, run live on Vibe with deepseek-flash and max thinking three times each. DLM-023 was added to the original set. record-playbook-run.cjs stores each round's outcome, and the three reports provide each scenario's k/3 result. |
 
 > Acceptance criteria for these requirements live in acceptance-criteria.md,
 > which is the document that decides whether this packet may close.
@@ -148,7 +153,7 @@ N/A: this packet describes planned changes. The implementation and live scenario
 
 - **SC-001**: A verified state row contains the exit code observed by the runner and a bounded output tail. A failed or timed out verify never creates a verified row.
 - **SC-002**: The command resumes existing matching state with next and presents contract refusal separately from item failure.
-- **SC-003**: The scenario package hides its grader and records three live results for each of the 14 conversation scenarios.
+- **SC-003**: The scenario package hides its grader and records three live results for each of the 15 conversation scenarios. DLM-023 was added to the original set.
 
 <!-- /ANCHOR:success-criteria -->
 
