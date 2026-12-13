@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.24.0
+version: 1.1.25.0
 ---
 
 # Skilled Bots Install Guide
@@ -109,6 +109,7 @@ channel:slack missing: secret:slack: missing
 channel:signal missing: tool:signal-cli: missing
 channel:whatsapp missing: secret:whatsapp: missing
 channel:ntfy missing: secret:ntfy: missing
+channel:webpush missing: secret:webpush: missing
 ```
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A row reads `<id> <state>` or `<id> <state>: <detail>`. The states are `done`, `missing`, `manual`, `skipped`, `failed` and `unavailable`. `--json` prints the same rows as one document.
@@ -151,6 +152,7 @@ The thirteen steps, in the order the run walks them:
 | `channel:signal` | `Set up signal now? yes, no or later [later]: ` | Hands the yes to `bots channel setup signal` | `no` records `skipped: operator said no`. `later` records `skipped: later` |
 | `channel:whatsapp` | `Set up whatsapp now? yes, no or later [later]: ` | Hands the yes to `bots channel setup whatsapp` | `no` records `skipped: operator said no`. `later` records `skipped: later` |
 | `channel:ntfy` | `Set up ntfy now? yes, no or later [later]: ` | Hands the yes to `bots channel setup ntfy` | `no` records `skipped: operator said no`. `later` records `skipped: later` |
+| `channel:webpush` | `Set up webpush now? yes, no or later [later]: ` | Hands the yes to `bots channel setup webpush` | `no` records `skipped: operator said no`. `later` records `skipped: later` |
 
 The `font` step offers JetBrainsMono Nerd Font, the font the screen's own window opens in. It reads the two macOS font folders, so off macOS it reads `unavailable: the font is read from the macOS font folders only`.
 
@@ -463,11 +465,12 @@ channel:slack missing: secret:slack: missing
 channel:signal missing: tool:signal-cli: missing
 channel:whatsapp missing: secret:whatsapp: missing
 channel:ntfy missing: secret:ntfy: missing
+channel:webpush missing: secret:webpush: missing
 ```
 
 On a host with `cargo` on `PATH` the row reads `tool:cargo done`. In a tree with no `.skilled/skills/system-skilled-bots/runtime/bots-tui` the two rows read `tool:cargo skipped: no crate to build in <path>` and `screen unavailable: no .skilled/skills/system-skilled-bots/runtime/bots-tui in <path>`. A built screen reads `screen done`.
 
-Each line is `<id> <state>` or `<id> <state>: <detail>`. The fourteen rows come in the order a setup run walks them. The state word is one of six:
+Each line is `<id> <state>` or `<id> <state>: <detail>`. The fifteen rows come in the order a setup run walks them. The state word is one of six:
 
 | State | What it means |
 |---|---|
@@ -483,7 +486,7 @@ The check exits 0 only when every row is `done`, `skipped` or `unavailable`. Any
 In the same state `bots setup --check --json` prints the same report as one object:
 
 ```json
-{"version":1,"scope":"first-run","steps":[{"id":"state","state":"done","by":"found","detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"bot","state":"done","by":"found","detail":"found digest"},{"id":"commit-trigger","state":"skipped","by":null,"detail":"no bot has a git-hook trigger"},{"id":"checker","state":"done","by":"found","detail":null},{"id":"job:drain","state":"missing","by":null,"detail":null},{"id":"tool:cargo","state":"missing","by":null,"detail":null},{"id":"screen","state":"missing","by":null,"detail":null},{"id":"font","state":"missing","by":null,"detail":"brew install --cask font-jetbrains-mono-nerd-font"},{"id":"channel:telegram","state":"missing","by":null,"detail":"secret:telegram: missing"},{"id":"channel:slack","state":"missing","by":null,"detail":"secret:slack: missing"},{"id":"channel:signal","state":"missing","by":null,"detail":"tool:signal-cli: missing"},{"id":"channel:whatsapp","state":"missing","by":null,"detail":"secret:whatsapp: missing"},{"id":"channel:ntfy","state":"missing","by":null,"detail":"secret:ntfy: missing"}],"next":"bots setup"}
+{"version":1,"scope":"first-run","steps":[{"id":"state","state":"done","by":"found","detail":null},{"id":"config","state":"missing","by":null,"detail":null},{"id":"bot","state":"done","by":"found","detail":"found digest"},{"id":"commit-trigger","state":"skipped","by":null,"detail":"no bot has a git-hook trigger"},{"id":"checker","state":"done","by":"found","detail":null},{"id":"job:drain","state":"missing","by":null,"detail":null},{"id":"tool:cargo","state":"missing","by":null,"detail":null},{"id":"screen","state":"missing","by":null,"detail":null},{"id":"font","state":"missing","by":null,"detail":"brew install --cask font-jetbrains-mono-nerd-font"},{"id":"channel:telegram","state":"missing","by":null,"detail":"secret:telegram: missing"},{"id":"channel:slack","state":"missing","by":null,"detail":"secret:slack: missing"},{"id":"channel:signal","state":"missing","by":null,"detail":"tool:signal-cli: missing"},{"id":"channel:whatsapp","state":"missing","by":null,"detail":"secret:whatsapp: missing"},{"id":"channel:ntfy","state":"missing","by":null,"detail":"secret:ntfy: missing"},{"id":"channel:webpush","state":"missing","by":null,"detail":"secret:webpush: missing"}],"next":"bots setup"}
 ```
 
 `scope` is `first-run`. Each step carries `id`, `state`, `by` and `detail`. `by` names the source of the row: `setup` when a setup run did the step, `found` when a live check found it in place with no setup run behind it and `null` when nobody did. A `bots setup` run that created the state folders makes the `state` row read `setup`. `next` is `bots setup` while any row is left, then `null`.

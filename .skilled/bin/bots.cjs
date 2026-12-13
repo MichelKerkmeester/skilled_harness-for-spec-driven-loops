@@ -152,7 +152,7 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy or terminal',
+  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, webpush or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1894,6 +1894,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   signal: Object.freeze({ module: 'channel-signal', create: 'createSignalTransport', private: true }),
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
   ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
+  webpush: Object.freeze({ module: 'channel-webpush', create: 'createWebPushTransport' }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -2008,7 +2009,9 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     const [name, conversation, text] = parsed.args.slice(1);
     // A send-only channel can hold no link, so the unlinked refusal below would name a command that is refused too.
     if (channel.CAPABILITY_MATRIX[name]?.receiveText !== true) {
-      io.stderr.write(`bots: channel-send-only: ${name} takes no link, so bots channel send cannot reach it; a bot's delivery target does\n`);
+      // A page channel links each device by its own id while a target names the group, so no link names the conversation a send would take.
+      const why = channel.CAPABILITY_MATRIX[name]?.buttons === true ? 'links devices, not the group a send names' : 'takes no link';
+      io.stderr.write(`bots: channel-send-only: ${name} ${why}, so bots channel send cannot reach it; a bot's delivery target does\n`);
       return refused;
     }
     const links = link.readLinks(stateRoot, identity);
@@ -2058,8 +2061,9 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     return listenVerb(rt, { stateRoot, identity, checkoutRoot, resolveEnv, name: first, channel, queue, approval }, io);
   }
   if (sub === 'link') {
-    // A send-only channel never carries a code back, so a link on it would wait forever.
-    if (channel.CAPABILITY_MATRIX[first]?.receiveText !== true) {
+    // A send-only channel never carries a code back, so a link on it would wait forever. A channel
+    // that draws buttons on a page of its own takes the code there, so it links too.
+    if (channel.CAPABILITY_MATRIX[first]?.receiveText !== true && channel.CAPABILITY_MATRIX[first]?.buttons !== true) {
       io.stderr.write(`bots: channel-send-only: ${first} takes no link, because nothing comes back on it\n`);
       return refused;
     }

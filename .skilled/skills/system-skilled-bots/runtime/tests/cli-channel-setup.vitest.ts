@@ -19,7 +19,9 @@ import { join, relative } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { osActor } from '../lib/actor.js';
 import { readChannelConfig } from '../lib/channel.js';
+import { readLinks, rosterAdd } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
@@ -570,5 +572,53 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
     expect(sent.stderr).toBe("bots: channel-send-only: ntfy takes no link, so bots channel send cannot reach it; a bot's delivery target does\n");
     expect(sent.stderr).not.toContain('bots channel link');
     expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 8. WEB PUSH: THE HOST MAKES ITS KEYS, THE PAGE TAKES THE LINK CODE
+// ───────────────────────────────────────────────────────────────────
+
+/** Store the three web push values, so a run reads them and asks for nothing. The VAPID key is the published example's throwaway key. */
+function storeWebPush(world: TemporaryStateRoot): void {
+  for (const [name, value] of [['webpush', 'test-cli-webpush-token-key-0123456789'], ['webpush-vapid', 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'], ['webpush-origin', 'https://push.example.com']]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('web push setup and link', () => {
+  it('webpush: probes the stored values with no network and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    storeWebPush(world);
+
+    const run = await channelRun(world, ['channel', 'setup', 'webpush'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+    expect(run.fetch).not.toHaveBeenCalled();
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.webpush).toEqual({ secret: 'webpush', enabled: true });
+    expect(`${run.stdout}${run.stderr}`).not.toContain('test-cli-webpush-token-key');
+  }, 120_000);
+
+  it('webpush: mints a link code the page takes, where ntfy is still refused one', async () => {
+    const world = temporaryStateRoot();
+    // The link verb names the operator who runs it, the OS user here, so that user owns the roster.
+    const operator = osActor() as string;
+    expect(rosterAdd(world.stateRoot, world.identity, operator, 'owner').ok).toBe(true);
+
+    const linked = await channelRun(world, ['channel', 'link', 'webpush']);
+
+    expect(linked.stderr).toBe("");
+    expect(linked.code).toBe(0);
+    expect(linked.stdout).toMatch(/^bots: webpush link code [0-9]{6}, valid for 5 minutes\n$/);
+    const links = readLinks(world.stateRoot, world.identity);
+    expect(links.ok && links.value.codes.webpush?.actor).toBe(operator);
+    expect((await channelRun(world, ['channel', 'link', 'ntfy'])).code).toBe(4);
+    // A send names a group while a link names a device, so the test send is still refused, with the reason.
+    const sent = await channelRun(world, ['channel', 'send', 'webpush', 'phone', 'hello']);
+    expect(sent.code).toBe(4);
+    expect(sent.stderr).toBe("bots: channel-send-only: webpush links devices, not the group a send names, so bots channel send cannot reach it; a bot's delivery target does\n");
   }, 120_000);
 });

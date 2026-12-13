@@ -8,9 +8,10 @@ trigger_phrases:
   - "slack socket mode channel"
   - "signal-cli daemon channel"
   - "whatsapp webhook channel"
+  - "web push channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -25,7 +26,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp or ntfy is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy or webpush is refused `listen-channel-invalid`.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -123,10 +124,10 @@ What a chat may do also depends on how well its channel proves who sent a messag
 | a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal | answer, start, chat |
 | b | A signed webhook | WhatsApp | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
-| d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today) | answer only |
+| d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today), web push (answers on its own page) | answer only |
 | e | A handle that can be spoofed or recycled, such as a phone number | none yet | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -146,12 +147,15 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `whatsapp` | `<secret>-app-secret` | The Meta app secret, the key of `X-Hub-Signature-256` | the webhook check |
 | `whatsapp` | `<secret>-verify-token` | The verify token of the subscription handshake | the `GET` handshake |
 | `whatsapp` | `<secret>-phone-number-id` | The sending number's id | the send URL and the inbound binding |
+| `webpush` | `<secret>` | The token key that signs each single-use answer token, made on the host | every push of a prompt and every answer |
+| `webpush` | `<secret>-vapid` | The VAPID private key, made on the host | every push |
+| `webpush` | `<secret>-origin` | The page's https origin | every push's link |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
 **The length bound.** A derived name must stay within the 64 characters of the secret-name grammar. The longest suffix is `-phone-number-id`, 16 characters, so a `whatsapp` entry's `secret` is at most 48 characters. `bots channel link whatsapp --secret <name>` refuses a name longer than 48 characters with `secret-name-invalid` and exit 4, before it writes the entry, so the bound is checked where the name is chosen rather than discovered at the first `listen`. A name that reaches the vault anyway derives a name the vault cannot hold: `bots secret set` refuses it `secret-name-invalid`, and `bots channel listen whatsapp` then refuses `secret-unknown`.
 
-**The fixed addresses.** Two addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080` and the WhatsApp webhook listener at `127.0.0.1:8787`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
+**The fixed addresses.** Two addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080`, the WhatsApp webhook listener at `127.0.0.1:8787` and the web push page server at `127.0.0.1:8788`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
 
 ---
 
@@ -294,7 +298,38 @@ bots: ntfy ready as ada at ntfy.example.com
 
 ---
 
-## 9. WHEN SOMETHING FAILS
+## 9. WEB PUSH
+
+Web push reaches the phone through a small page this host serves and the phone keeps on its home screen, with no chat account and no store app. A notice carries a title and a link and nothing else. A prompt's link opens the page on that prompt, which shows its choices as buttons, and each button posts a single-use token. The VAPID signature and the payload encryption are written on `node:crypto` and checked against the published RFC 8291 vectors, so the channel adds no package.
+
+| Item | Detail |
+|------|--------|
+| Credentials | None from a provider. Setup makes the token key and the VAPID key on the host and asks only for the page's https origin |
+| The address | The page server binds `127.0.0.1:8788` only. Give it an https hostname through the VM's named tunnel or TLS proxy, because a service worker runs only on https. Setting up that hostname is an operator step |
+| What a notice carries | A title and a link, encrypted for the subscribed browser, so the push service relays bytes it cannot read. The title is the first line of the queued notice, cut to 80 characters. The link is the page origin, and for a prompt it ends in a random reference after `#`. Never the question, the choices, the item id or a token |
+| Answers | The page reads the prompt's choices through the reference and posts the item, the choice and that choice's token. The token is an HMAC over the item and the choice, so it answers only that pair. The first answer burns every token of the item on every device, so a replay is refused `webpush-token-replayed` and a forged token `webpush-token-forged`. The answer is made as the roster actor the device was linked to, through the tier check, the roster and the per-item lock |
+| Devices | A device subscribes on the page with a group name and the code `bots channel link webpush` prints, so only a device you linked gets notices. A bot names the group in its delivery targets, for example `webpush:phone`, and every linked device in the group gets one push. A push service that answers 404 or 410 has dropped the subscription, so the device is removed and the line says so |
+| The page | Serves its own script, style, manifest and service worker under a strict content security policy: no inline code, no frames and no other origin. The answer and prompt endpoints take a JSON body of at most 1 KB |
+| iOS | Push works only after the page is added to the home screen. Whether a notice's action buttons work on iOS is UNKNOWN, so a notice carries none and the answer buttons are on the page the link opens |
+
+```text
+$ bots channel setup webpush
+$ bots channel listen webpush
+bots: webpush ready as push.example.com
+bots: webpush page listening on 127.0.0.1:8788
+```
+
+`bots channel setup webpush` stores the three values, probes them with no network call, adds the roster owner, installs the `listen:webpush` job, which serves the page and sends the queued notices on its tick, and prints the link code the page takes. `bots channel send webpush` is refused `channel-send-only`, because a device is linked by its own id and the delivery target names the group.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `webpush`, `webpush-vapid` and `webpush-origin` are listed |
+| Health | `listen webpush` reads the three values, then binds the page server | The first stderr line reads `bots: webpush ready as <host>`, then `bots: webpush page listening on 127.0.0.1:8788` |
+| Rotation | Forget `webpush-vapid` and run setup again | Every device must subscribe again, because push services know the host by its VAPID key |
+
+---
+
+## 10. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|

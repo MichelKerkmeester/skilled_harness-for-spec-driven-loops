@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Skilled bots</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Skilled bots</h1>
+    <section id="prompt" hidden>
+      <h2 id="prompt-title"></h2>
+      <div id="choices"></div>
+    </section>
+    <section id="subscribe">
+      <p>Add this page to your home screen, then turn on notices with the code <code>bots channel link webpush</code> prints on the host.</p>
+      <label>Group <input id="conversation" value="phone" autocomplete="off" pattern="[-_A-Za-z0-9]{1,64}"></label>
+      <label>Code <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <button id="enable" type="button">Turn on notices</button>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

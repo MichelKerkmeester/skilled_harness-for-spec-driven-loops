@@ -20,6 +20,7 @@ import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './cha
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
 import { createTelegramTransport } from './channel-telegram.js';
+import { createWebPushTransport, WEBPUSH_ORIGIN_SUFFIX, WEBPUSH_VAPID_SUFFIX } from './channel-webpush.js';
 import {
   createWhatsAppTransport,
   WHATSAPP_APP_SECRET_SUFFIX,
@@ -41,12 +42,14 @@ import {
   updateSetupScope,
 } from './setup-steps.js';
 import { identityStatePaths } from './state-root.js';
+import { generateVapidPrivateKey } from './webpush-crypto.js';
 
 import type { ChannelConfig, ConfiguredChannel } from './channel.js';
 import type { LinksFile } from './channel-link.js';
 import type { NtfyProbeResult } from './channel-ntfy.js';
 import type { ProbeResult as SignalProbeResult } from './channel-signal.js';
 import type { ProbeResult as TelegramProbeResult } from './channel-telegram.js';
+import type { WebPushProbeResult } from './channel-webpush.js';
 import type { HostTool } from './host-tools.js';
 import type { InstallerSeams, TunnelSpec } from './installer.js';
 import type { Result } from './repo-config.js';
@@ -167,7 +170,7 @@ interface ProbedName {
  * and a missing secret, then differs in how it names a failure, so the failure
  * line reads this union instead of one transport's own set.
  */
-type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult;
+type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | WebPushProbeResult;
 
 /** The probe answers a failure prints a line for, because a passing probe already returned. */
 type ProbeFailure = Extract<ProbeAnswer, { ok: false }>;
@@ -301,6 +304,27 @@ function verifyTokenStep(options: ChannelSetupOptions, name: string): SetupStep 
       const stored = storeSecret(options, name, value);
       if (!stored.ok) return { state: 'failed', detail: stored.reason };
       options.io.out(`bots: whatsapp verify token, enter it in the Meta panel now, it is not shown again: ${value}`);
+      return { state: 'done', detail: null, undo: { kind: 'secret', name } };
+    },
+  };
+}
+
+/**
+ * A key the host makes for itself, stored without ever being shown.
+ *
+ * Nobody types it and nobody reads it: the web push token key and VAPID key
+ * are made here and read only by the transport, so no line, log or command
+ * line ever holds them.
+ */
+function generatedSecretStep(options: ChannelSetupOptions, name: string, make: () => string): SetupStep {
+  const asked = secretStep(options, name);
+  return {
+    id: `secret:${name}`,
+    commands: () => [],
+    check: asked.check,
+    apply: async () => {
+      const stored = storeSecret(options, name, make());
+      if (!stored.ok) return { state: 'failed', detail: stored.reason };
       return { state: 'done', detail: null, undo: { kind: 'secret', name } };
     },
   };
@@ -755,6 +779,9 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (!started.ok) return { state: 'failed', detail: started.reason };
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
+      if (options.channel === 'webpush') {
+        options.io.out('bots: open the web push page on the phone, add it to the home screen, and enter the code below there');
+      }
       options.io.out(`bots: send this code to the bot within five minutes: ${started.value.code}`);
       const handle = probed.name === null ? null : probed.name.replace(/^@/, '');
       if (options.channel === 'telegram' && handle !== null && handle !== '') {
@@ -848,6 +875,17 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'webpush') {
+    return createWebPushTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   throw new Error(`probe not wired yet for ${options.channel}`);
 }
 
@@ -922,7 +960,9 @@ export function channelScope(channel: ConfiguredChannel): string {
  * from the record, so a rerun and a check walk the tunnel the first run
  * installed. ntfy is send-only, so it stores its three values, probes the
  * server before it writes the config and installs the listener that drains
- * its queue, and has no roster step and no link step.
+ * its queue, and has no roster step and no link step. Web push makes its
+token key and its VAPID key on the host, asks only for the page's https
+origin, and links a device by the code the page takes when it subscribes.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -934,7 +974,8 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'slack' &&
     options.channel !== 'signal' &&
     options.channel !== 'whatsapp' &&
-    options.channel !== 'ntfy'
+    options.channel !== 'ntfy' &&
+    options.channel !== 'webpush'
   ) {
     return [];
   }
@@ -973,6 +1014,18 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       configStep(filled, base),
       jobStep(filled, 'listen:ntfy'),
+    ];
+  }
+  if (filled.channel === 'webpush') {
+    return [
+      generatedSecretStep(filled, base, () => filled.host.randomHex(32)),
+      generatedSecretStep(filled, `${base}${WEBPUSH_VAPID_SUFFIX}`, generateVapidPrivateKey),
+      secretStep(filled, `${base}${WEBPUSH_ORIGIN_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:webpush'),
+      linkStep(filled, base, probed),
     ];
   }
   if (filled.channel === 'whatsapp') {
@@ -1227,6 +1280,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'telegram') return ['bots: delete the bot with /deletebot in BotFather if you no longer need it'];
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
+  if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 

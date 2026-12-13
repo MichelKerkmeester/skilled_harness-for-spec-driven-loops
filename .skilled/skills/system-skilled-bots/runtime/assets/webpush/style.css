@@ -1,0 +1,6 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #111; color: #eee; }
+main { max-width: 32rem; margin: 0 auto; padding: 1rem; }
+label { display: block; margin: 0.75rem 0; }
+input { font-size: 1rem; padding: 0.4rem; width: 100%; box-sizing: border-box; background: #222; color: #eee; border: 1px solid #444; }
+button { font-size: 1.1rem; padding: 0.7rem 1rem; margin: 0.4rem 0; width: 100%; background: #2a5; color: #fff; border: 0; border-radius: 0.4rem; }
+#status { min-height: 1.5rem; }

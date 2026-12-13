@@ -60,6 +60,9 @@ export const QUICK_TUNNEL_WARNING =
 /** The port the listener binds when its caller names none. */
 export const WHATSAPP_LISTEN_PORT = 8787;
 
+/** The loopback port the web push page server binds, which the HTTPS ingress forwards to. */
+export const WEBPUSH_LISTEN_PORT = 8788;
+
 /** A named tunnel's name: a letter or digit, then up to 62 letters, digits, underscores or hyphens. */
 export const TUNNEL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/;
 
