@@ -6,7 +6,7 @@ trigger_phrases:
   - "dynamic loop mode"
   - "bounded verified loop"
   - "/deep:loop"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # deep-loop
@@ -35,14 +35,14 @@ The `loop` mode builds a bounded work plan in the packet, phase child or goal th
 ## 2. QUICK START
 
 1. Add one `Loop:` row to the `Decisions` table in the owning `goal.md` with its shape, loop cap and no-progress exit.
-2. Create `loop.md` beside `goal.md` using the six columns in [the loop contract](./references/loop-contract.md). Optionally add `protected: <path>, <path>`, `baseline: skip <id> because <reason>` or `failure cap: <n>`. Keep each `verify` able to fail, and keep a repaired `new_cmd` equal to the declared `verify`.
+2. Create `loop.md` beside `goal.md` using the six columns in [the loop contract](./references/loop-contract.md). Optionally add `protected: <path>, <path>`, `baseline: skip <id> because <reason>`, `failure cap: <n>` or `final verify: <command>`. Keep each `verify` able to fail, and keep a repaired `new_cmd` equal to the declared `verify`.
 3. Check the packet:
 
 ```bash
 node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs check --packet <packet-dir>
 ```
 
-4. Repeat `next`, assistant dispatch, `record --run` and `status` until a stop status is returned. `next` baselines a mutating item before offering it. A passing baseline blocks a later `verified` row unless that item has a reasoned skip, and the per-item failure cap ends in `no_progress`.
+4. Repeat `next`, assistant dispatch, `record --run` and `status` until a stop status is returned. Run `loop.cjs start --packet <packet-dir> --item <id>` before dispatching an item, so an interrupted unit shows as in flight instead of untouched. `next` baselines a mutating item before offering it. A passing baseline blocks a later `verified` row unless that item has a reasoned skip, and the per-item failure cap ends in `no_progress`. With a `final verify:` line, `next` runs it before `done`. `loop.cjs rollback --packet <packet-dir> --line <n> --reason <text>` reopens a verified row and returns the loop to `continue`.
 
 ---
 
@@ -83,7 +83,7 @@ The verdict is `pass` only when every mutating item appears once with three yes 
 | [`SKILL.md`](./SKILL.md) | Mode workflow and operating rules |
 | [`ROUTER.md`](./ROUTER.md) | Packet-local resource router |
 | [`references/loop-contract.md`](./references/loop-contract.md) | Goal row, table, state and command contract |
-| [`scripts/loop.cjs`](./scripts/loop.cjs) | `check`, `next`, `record`, `status`, `rebind` and the `review-prompt` and `review` pair |
+| [`scripts/loop.cjs`](./scripts/loop.cjs) | `check`, `next`, `start`, `record`, `status`, `rollback`, `rebind` and the `review-prompt` and `review` pair |
 
 ---
 

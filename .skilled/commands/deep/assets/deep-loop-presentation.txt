@@ -64,7 +64,17 @@ Approve the updated loop contract and rebind? A) approve  B) edit the contract  
 
 ### Resume
 
-A packet that still matches its recorded contract resumes without the setup prompt and without the approval display. Print the round line from the first `next` call and continue, and say once that the run resumed the recorded loop instead of drafting a new one.
+A packet that still matches its recorded contract resumes without the setup prompt and without the approval display. Print the In Flight display below, then the round line from the first `next` call and continue, and say once that the run resumed the recorded loop instead of drafting a new one.
+
+### In Flight Display
+
+Use this on resume, before the round line, when `status` printed one or more `in_flight` entries. Each entry names a unit that was started and never recorded.
+
+```text
+In Flight: <item id>  Area: <area or none>  Owner: <owner or none>
+Started: <started_at>  Lease: <lease_ms> ms  Lease expired: <lease_expired>
+Report: started, not recorded
+```
 
 ### Round Line
 
@@ -72,6 +82,14 @@ After each `loop.cjs next`, print one line with the values it returned:
 
 ```text
 Round <round>: <count of ready items> ready, stop=<stop>
+```
+
+### Stall Line
+
+Print one line for each entry in `stalls` after the round line. A stall means the unit's last two failed rows carry the same normalized output, so the retry is repeating itself. The line is advisory: the stop and reason stay exactly as printed.
+
+```text
+Stall: <item id>  Signature: <failure_signature>
 ```
 
 ## 3. RESULTS DISPLAY
@@ -104,9 +122,22 @@ Repair: If the untouched state already meets the evidence bar, add `baseline: sk
 STATUS=FAIL ERROR="verified is refused because the baseline already passed for <item>"
 ```
 
+### Final Verify Failed
+
+Use this before the Failure Cap Stop when `reason` is `final verify failed` or names the final verify, including `the final verify failed <n> times, reaching the failure cap of <cap>`. The whole-loop command is the only open gate, so every item is verified and no item row explains the stop.
+
+```text
+Deep loop final verify failed
+Stop: <stop>  Reason: <reason>
+Items: <items_done>/<items_total>  Open items: <open_items>
+Findings: <findings>
+Repair: <fix what the final command checks, then run next again. Rolling back a verified row reopens that item and returns the loop to continue>
+STATUS=FAIL ERROR="<reason>"
+```
+
 ### Failure Cap Stop
 
-Use this first when `stop` is `no_progress` and `reason` contains `reaching the failure cap`. It applies to list, graph and rotation loops. The cap counts `failed` rows per item, or per item and area for repeat work. `repaired` rows do not count.
+Use this first when `stop` is `no_progress`, `reason` contains `reaching the failure cap` and it does not name the final verify. It applies to list, graph and rotation loops. The cap counts `failed` rows per item, or per item and area for repeat work. `repaired` rows do not count.
 
 ```text
 Deep loop stopped at the failure cap

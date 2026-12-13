@@ -12,6 +12,7 @@ const { LOOP_EXIT_PATTERN, findLoopCap } = require('./loop-patterns.cjs');
 const EXPECTED_COLUMNS = ['id', 'after', 'executor', 'mutates', 'evidence bar', 'verify'];
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const DEFAULT_FAILURE_CAP = 3;
+const DEFAULT_LEASE_MS = 600000;
 
 // A review is answered by a second executor, so only the cli modes that can
 // dispatch one are accepted. The list is kept here rather than read from the
@@ -154,6 +155,11 @@ function collectPipeBlocks(text) {
   const blocks = [];
   let current = [];
   for (const line of text.split(/\r?\n/)) {
+    // A scope or final verify line carries free text rather than table cells, so
+    // a pipe in one is not a column boundary; keep it out of the table scan.
+    if (/^\s*(?:scope|final\s+verify)\s*:/i.test(line)) {
+      continue;
+    }
     if (line.includes('|')) {
       current.push(line);
     } else if (current.length > 0) {
@@ -420,6 +426,73 @@ function parseFailureCap(loopText, errors) {
   return cap;
 }
 
+// The final verify runs once after the loop's done condition holds, so it is
+// declared apart from the per-item cells and must be a command that can fail.
+function parseFinalVerify(loopText, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*final\s+verify\s*:/i.test(line));
+  if (lines.length > 1) {
+    addError(errors, 'loop.md may contain only one final verify line');
+  }
+  if (lines.length === 0) return null;
+
+  const value = lines[0].replace(/^\s*final\s+verify\s*:/i, '').trim();
+  if (value.length === 0) {
+    addError(errors, 'loop.md final verify must include a non-empty command');
+    return null;
+  }
+  if (verifyAlwaysSucceeds(value)) {
+    addError(errors, 'loop.md final verify command "' + value + '" is always true');
+    return null;
+  }
+  return value;
+}
+
+// A scope line names the files an item owns, relative to the project root, so
+// staleness can be judged from content instead of a whole-tree diff. The table
+// already fixes the item set, so a scope may only narrow it.
+function parseScopes(loopText, items, errors) {
+  const lines = loopText.split(/\r?\n/).filter((line) => /^\s*scope\s*:/i.test(line));
+  if (lines.length === 0) return null;
+
+  const itemIds = new Set(items.map((item) => item.id));
+  const scopes = {};
+  for (const line of lines) {
+    const value = line.replace(/^\s*scope\s*:/i, '').trim();
+    if (value.includes('|')) {
+      addError(errors, 'loop.md scope line must not contain a pipe');
+      continue;
+    }
+
+    const match = /^([a-z0-9][a-z0-9-]*)\s+(.+)$/i.exec(value);
+    if (!match) {
+      addError(errors, 'loop.md scope line must use "scope: <id> <path>, <path>" with at least one path');
+      continue;
+    }
+
+    const [, itemId, pathList] = match;
+    if (!itemIds.has(itemId)) {
+      addError(errors, 'loop.md scope line names unknown item id "' + itemId + '"');
+    }
+    if (Object.prototype.hasOwnProperty.call(scopes, itemId)) {
+      addError(errors, 'loop.md scope line names item id "' + itemId + '" more than once');
+      continue;
+    }
+
+    const paths = pathList.split(',').map((file) => file.trim());
+    if (paths.some((file) => file.length === 0)) {
+      addError(errors, 'loop.md scope line must not contain an empty path');
+    }
+    for (const file of paths) {
+      if (file.length === 0) continue;
+      if (path.isAbsolute(file)) {
+        addError(errors, 'scope path "' + file + '" must be relative to the project root');
+      }
+    }
+    scopes[itemId] = paths.filter((file) => file.length > 0);
+  }
+  return scopes;
+}
+
 function parseLoop(loopText) {
   const errors = [];
   const tableBlocks = collectPipeBlocks(loopText);
@@ -432,6 +505,8 @@ function parseLoop(loopText) {
       protectedFiles: parseProtectedFiles(loopText, errors),
       baselineSkips: {},
       failureCap: parseFailureCap(loopText, errors),
+      finalVerify: parseFinalVerify(loopText, errors),
+      scopes: null,
       errors,
     };
   }
@@ -538,7 +613,9 @@ function parseLoop(loopText) {
   const protectedFiles = parseProtectedFiles(loopText, errors);
   const baselineSkips = parseBaselineSkips(loopText, items, errors);
   const failureCap = parseFailureCap(loopText, errors);
-  return { items, repeat, hasRepeatLine, protectedFiles, baselineSkips, failureCap, errors };
+  const finalVerify = parseFinalVerify(loopText, errors);
+  const scopes = parseScopes(loopText, items, errors);
+  return { items, repeat, hasRepeatLine, protectedFiles, baselineSkips, failureCap, finalVerify, scopes, errors };
 }
 
 function checkPacket(packetDir, projectRoot) {
@@ -622,6 +699,8 @@ function checkPacket(packetDir, projectRoot) {
   if (loop.protectedFiles.length > 0) result.protectedFiles = loop.protectedFiles;
   if (Object.keys(loop.baselineSkips).length > 0) result.baselineSkips = loop.baselineSkips;
   if (loop.failureCap !== DEFAULT_FAILURE_CAP) result.failureCap = loop.failureCap;
+  if (loop.finalVerify !== null) result.finalVerify = loop.finalVerify;
+  if (loop.scopes !== null) result.scopes = loop.scopes;
   return result;
 }
 
@@ -757,6 +836,107 @@ function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
+// A scoped fingerprint answers which content a verify passed against, so a
+// later status can name an item whose files changed. Only the declared paths
+// are listed, so an edit elsewhere in the tree never marks an item stale.
+function gitHead(projectRoot) {
+  try {
+    const head = childProcess.execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: path.resolve(projectRoot),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return head.length > 0 ? head : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function listScopeFiles(root, scopePaths) {
+  const files = new Set();
+  const visit = (relativePath) => {
+    const absolutePath = path.join(root, relativePath);
+    let stat;
+    try {
+      stat = fs.lstatSync(absolutePath);
+    } catch (error) {
+      // A path that was recorded before and is gone now still moves the hash.
+      files.add(relativePath);
+      return;
+    }
+    if (stat.isDirectory()) {
+      let children = [];
+      try {
+        children = fs.readdirSync(absolutePath);
+      } catch (error) {
+        children = [];
+      }
+      for (const child of children) {
+        visit(path.posix.normalize(relativePath + '/' + child));
+      }
+      return;
+    }
+    if (stat.isFile() || stat.isSymbolicLink()) {
+      files.add(relativePath);
+    }
+  };
+
+  for (const scopePath of scopePaths) {
+    const normalized = path.posix.normalize(String(scopePath).replace(/\\/g, '/'));
+    if (normalized.length === 0) continue;
+    visit(normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized);
+  }
+  return [...files];
+}
+
+// Tracked and untracked files are both listed, because a scoped item often
+// owns a file its first pass created and never added to the index.
+function scopeSha256(projectRoot, scopePaths) {
+  if (!Array.isArray(scopePaths) || scopePaths.length === 0) return null;
+  const root = path.resolve(projectRoot);
+  let files;
+  try {
+    files = childProcess.execFileSync(
+      'git',
+      ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...scopePaths],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        maxBuffer: 8 * 1024 * 1024,
+      },
+    ).split('\0').filter((file) => file.length > 0);
+  } catch (error) {
+    files = listScopeFiles(root, scopePaths);
+  }
+
+  const digest = crypto.createHash('sha256');
+  for (const file of [...new Set(files)].sort()) {
+    digest.update(file);
+    digest.update('\0');
+    let content = null;
+    try {
+      content = fs.readFileSync(path.join(root, file));
+    } catch (error) {
+      content = null;
+    }
+    if (content === null) {
+      digest.update('\0deleted\0');
+    } else {
+      digest.update(content);
+      digest.update('\0');
+    }
+  }
+  return digest.digest('hex');
+}
+
+function treeFingerprint(projectRoot, paths) {
+  return {
+    head: gitHead(projectRoot),
+    scope_sha256: scopeSha256(projectRoot, paths),
+  };
+}
+
 function contractDigests(packetDir, contract, projectRoot) {
   const resolvedDir = path.resolve(packetDir);
   const digests = {
@@ -882,9 +1062,13 @@ function parseRunnerArgs(command, argv) {
       ? ' --item <id> (--run | --status <failed|repaired>) [options]'
       : command === 'review'
         ? ' --executor <kind> [--model <name>] (--output <file> | --unavailable --reason <text>)'
-        : command === 'rebind'
-          ? ' [--require-review | --no-review]'
-          : ''
+        : command === 'start'
+          ? ' --item <id> [--area <name>] [--owner <text>] [--lease-ms <n>]'
+          : command === 'rollback'
+            ? ' --line <n> --reason <text>'
+            : command === 'rebind'
+              ? ' [--require-review | --no-review]'
+              : ''
   );
   if (command === 'record') {
     for (const flag of ['--item', '--status', '--run', '--area', '--verify-cmd', '--exit', '--p0', '--p1', '--fixed', '--old-cmd', '--reason', '--new-cmd', '--note']) {
@@ -897,6 +1081,17 @@ function parseRunnerArgs(command, argv) {
       allowed.add(flag);
     }
     required.push('executor');
+  }
+  if (command === 'start') {
+    for (const flag of ['--item', '--area', '--owner', '--lease-ms']) {
+      allowed.add(flag);
+    }
+    required.push('item');
+  }
+  if (command === 'rollback') {
+    for (const flag of ['--line', '--reason']) {
+      allowed.add(flag);
+    }
   }
   if (command === 'rebind') {
     allowed.add('--require-review');
@@ -940,6 +1135,8 @@ function parseRunnerArgs(command, argv) {
     note: values['--note'] === undefined ? null : values['--note'],
     executor: values['--executor'] || null,
     model: values['--model'],
+    owner: values['--owner'] === undefined ? null : values['--owner'],
+    leaseMs: undefined,
     output: values['--output'],
     unavailable: switches.has('--unavailable'),
     requireReview: switches.has('--require-review'),
@@ -991,6 +1188,40 @@ function parseRunnerArgs(command, argv) {
     }
   }
 
+  if (command === 'start') {
+    options.leaseMs = DEFAULT_LEASE_MS;
+    if (values['--lease-ms'] !== undefined) {
+      const leaseMs = Number(values['--lease-ms']);
+      if (!/^\d+$/.test(values['--lease-ms']) || !Number.isSafeInteger(leaseMs) || leaseMs <= 0) {
+        throw new UsageError('--lease-ms must be a positive integer');
+      }
+      options.leaseMs = leaseMs;
+    }
+  }
+
+  // A rollback is addressed by one physical line of the append-only log, so the
+  // line is a positive integer and the reason must say why the row is taken back.
+  if (command === 'rollback') {
+    if (values['--line'] === undefined) {
+      throw new UsageError('missing --line value');
+    }
+    if (!/^\d+$/.test(values['--line'])) {
+      throw new UsageError('--line must be a positive integer');
+    }
+    const line = Number(values['--line']);
+    if (!Number.isSafeInteger(line) || line <= 0) {
+      throw new UsageError('--line must be a positive integer');
+    }
+    if (values['--reason'] === undefined) {
+      throw new UsageError('missing --reason value');
+    }
+    if (values['--reason'].trim().length === 0) {
+      throw new UsageError('--reason must not be empty');
+    }
+    options.line = line;
+    options.reason = values['--reason'];
+  }
+
   return options;
 }
 
@@ -1040,6 +1271,53 @@ function assertRegularStateFile(statePath) {
   }
 }
 
+// A rollback row names the line it takes back, so every parsed row keeps its
+// own 1-based line number. The map stays outside the row objects so the JSON
+// written to loop-state.jsonl never changes.
+const rowLineNumbers = new WeakMap();
+let supersededLines = new Set();
+let supersededRollbacks = new Map();
+
+// A rollback row pins the text of the line it takes back with a sha256, so a
+// hand-edited log must be refused instead of read as if the row were still
+// work. The rollback row's own line and the superseded line are both named so
+// the edit is easy to find.
+function assertSupersededLineHash(lines, row, rowLine) {
+  if (row.kind !== 'rollback' || !Number.isSafeInteger(row.supersedes_line)) return;
+  const lineText = lines[row.supersedes_line - 1];
+  const actualSha256 = lineText === undefined
+    ? null
+    : crypto.createHash('sha256').update(lineText).digest('hex');
+  if (actualSha256 === row.supersedes_sha256) return;
+  throw new RefusalError('loop-state.jsonl line ' + rowLine + ' rolls back line ' + row.supersedes_line
+    + (lineText === undefined ? ', which is missing' : ', whose text no longer matches its recorded sha256'));
+}
+
+// `check` validates the contract without reading the state log, so it runs this
+// narrower pass to keep the same refusal a state-reading command gives.
+function assertStateSupersededLineHashes(packetDir) {
+  const statePath = path.join(path.resolve(packetDir), 'loop-state.jsonl');
+  if (!fs.existsSync(statePath)) return;
+  assertRegularStateFile(statePath);
+  let contents = '';
+  try {
+    contents = fs.readFileSync(statePath, 'utf8');
+  } catch (error) {
+    throw new RefusalError('unable to read loop-state.jsonl');
+  }
+  const lines = contents.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    if (lines[index].trim().length === 0) continue;
+    let row;
+    try {
+      row = JSON.parse(lines[index]);
+    } catch (error) {
+      throw new RefusalError('loop-state.jsonl contains invalid JSON on line ' + (index + 1));
+    }
+    assertSupersededLineHash(lines, row, index + 1);
+  }
+}
+
 function readState(packetDir, binding, options = {}) {
   const statePath = path.join(path.resolve(packetDir), 'loop-state.jsonl');
   assertRegularStateFile(statePath);
@@ -1066,6 +1344,19 @@ function readState(packetDir, binding, options = {}) {
       throw new RefusalError('loop-state.jsonl is bound to a different packet or worktree');
     }
     rows.push(row);
+    rowLineNumbers.set(row, index + 1);
+  }
+
+  // A rollback row takes back one earlier line, so every reader must treat the
+  // named line as no work. Without a rollback row the set stays empty.
+  supersededLines = new Set();
+  supersededRollbacks = new Map();
+  for (const row of rows) {
+    if (row.kind === 'rollback' && Number.isSafeInteger(row.supersedes_line)) {
+      assertSupersededLineHash(lines, row, rowLineNumbers.get(row));
+      supersededLines.add(row.supersedes_line);
+      supersededRollbacks.set(row.supersedes_line, row);
+    }
   }
 
   if (options.anyBinding) {
@@ -1089,6 +1380,20 @@ function readState(packetDir, binding, options = {}) {
   return { rows, statePath };
 }
 
+// A record row names the approved line its verify came from, so a later reader
+// can tell a loop.md verify from one the repair path recorded.
+function latestRebindLine(rows) {
+  let latest = null;
+  for (const row of rows) {
+    if (row.kind === 'rebind') {
+      latest = row;
+    }
+  }
+  if (latest === null) return null;
+  const line = rowLineNumbers.get(latest);
+  return line === undefined ? null : line;
+}
+
 // A hand-edited or copied state file can end without a newline; appending then
 // merges two JSON objects into one invalid line.
 function ensureTrailingNewline(statePath) {
@@ -1100,16 +1405,29 @@ function ensureTrailingNewline(statePath) {
 }
 
 // A row that carries a kind is bookkeeping, not an item's work, so it must never
-// move progress, readiness or the failure count.
+// move progress, readiness or the failure count. A rollback row takes back the
+// line it names, so that line likewise stops counting as work.
 function isWorkRow(row) {
-  return row.kind === undefined || row.kind === null;
+  if (row.kind !== undefined && row.kind !== null) return false;
+  const lineNumber = rowLineNumbers.get(row);
+  return lineNumber === undefined || !supersededLines.has(lineNumber);
+}
+
+// A rollback row stands in for the line it supersedes as that unit's latest
+// row, so an earlier failure or verify no longer decides the unit's state. The
+// superseded line keeps its own row and still counts toward the failure cap.
+function latestCandidate(row) {
+  const lineNumber = rowLineNumbers.get(row);
+  if (lineNumber === undefined) return row;
+  const rollback = supersededRollbacks.get(lineNumber);
+  return rollback === undefined ? row : rollback;
 }
 
 function latestRowsByItem(rows) {
   const latest = new Map();
   for (const row of rows) {
-    if (!isWorkRow(row)) continue;
-    latest.set(row.item, row);
+    if (row.kind !== undefined && row.kind !== null) continue;
+    latest.set(row.item, latestCandidate(row));
   }
   return latest;
 }
@@ -1117,9 +1435,9 @@ function latestRowsByItem(rows) {
 function latestUnitRow(rows, itemId, area, round) {
   let latest = null;
   for (const row of rows) {
-    if (!isWorkRow(row)) continue;
+    if (row.kind !== undefined && row.kind !== null) continue;
     if (row.item === itemId && row.area === area && (round === undefined || row.round === round)) {
-      latest = row;
+      latest = latestCandidate(row);
     }
   }
   return latest;
@@ -1161,7 +1479,9 @@ function roundFindings(contract, rows, round) {
   let p1 = 0;
   let fixed = 0;
   const repeatSet = repeatItemSet(contract);
-  const latestNonRepeatRows = latestRowsByItem(rows.filter((row) => isWorkRow(row) && row.round === round));
+  const latestNonRepeatRows = latestRowsByItem(rows.filter((row) => (
+    (row.kind === undefined || row.kind === null) && row.round === round
+  )));
   const rowsToCount = [];
   for (const itemId of contract.repeat.items) {
     for (const area of contract.repeat.areas) {
@@ -1210,7 +1530,122 @@ function isNonRepeatDone(latestByItem, itemId) {
   return Boolean(row && row.status === 'verified');
 }
 
-function getStatus(contract, rows) {
+// A verified item is stale only when its row recorded a scoped fingerprint and
+// the current content no longer matches it. An unscoped item and a row written
+// before fingerprints existed have nothing to compare, so they cost no read.
+function staleItems(contract, latestByItem, projectRoot) {
+  const scopes = contract.scopes;
+  if (!scopes || typeof projectRoot !== 'string') return [];
+  const stale = [];
+  for (const item of contract.items) {
+    const scopePaths = scopes[item.id];
+    if (!Array.isArray(scopePaths) || scopePaths.length === 0) continue;
+    const row = latestByItem.get(item.id);
+    if (!row || row.status !== 'verified') continue;
+    const recorded = row.tree && row.tree.scope_sha256;
+    if (typeof recorded !== 'string') continue;
+    if (scopeSha256(projectRoot, scopePaths) === recorded) continue;
+    const line = rowLineNumbers.get(row);
+    stale.push({ item: item.id, line: line === undefined ? null : line });
+  }
+  return stale;
+}
+
+// A unit that fails twice with the same normalized output is not making
+// progress, so status names the unit and the shared signature. The list is
+// advisory: it changes no stop value and refuses no record, because only the
+// failure cap may end a loop.
+function stalledUnits(contract, rows) {
+  const repeatSet = repeatItemSet(contract);
+  const stalls = [];
+  for (const item of contract.items) {
+    const areas = repeatSet.has(item.id) ? contract.repeat.areas : [null];
+    for (const area of areas) {
+      const failedRows = rows.filter((row) => isWorkRow(row)
+        && row.item === item.id
+        && unitArea(row) === area
+        && row.status === 'failed');
+      if (failedRows.length < 2) continue;
+      const previousSignature = failedRows[failedRows.length - 2].verify
+        && failedRows[failedRows.length - 2].verify.failure_signature;
+      const latestSignature = failedRows[failedRows.length - 1].verify
+        && failedRows[failedRows.length - 1].verify.failure_signature;
+      if (typeof previousSignature !== 'string' || previousSignature.length === 0) continue;
+      if (previousSignature !== latestSignature) continue;
+      stalls.push({ item: item.id, area, failure_signature: latestSignature });
+    }
+  }
+  return stalls;
+}
+
+// A started row names a unit the runner believes is being worked on. The lease is
+// advisory: an expired lease is reported so a resume can take over, and it never
+// blocks the record that closes the entry.
+function inFlightUnits(contract, rows, now = Date.now()) {
+  const repeatSet = repeatItemSet(contract);
+  const inFlight = [];
+  for (const item of contract.items) {
+    const areas = repeatSet.has(item.id) ? contract.repeat.areas : [null];
+    for (const area of areas) {
+      const open = latestOpenStart(rows, item.id, area);
+      if (open === null) continue;
+      const leaseMs = Number.isSafeInteger(open.row.lease_ms) ? open.row.lease_ms : DEFAULT_LEASE_MS;
+      const startedAt = Date.parse(open.row.started_at);
+      inFlight.push({
+        item: item.id,
+        area,
+        owner: open.row.owner === undefined ? null : open.row.owner,
+        started_at: open.row.started_at === undefined ? null : open.row.started_at,
+        lease_ms: leaseMs,
+        lease_expired: Number.isFinite(startedAt) && now - startedAt > leaseMs,
+      });
+    }
+  }
+  return inFlight;
+}
+
+// The final verify covers the whole loop, so it decides `done` only once every
+// unit is finished. A final row written before the latest work row describes a
+// tree that has changed since, and a rollback takes a final row back with the
+// line it names, so neither can hold `done`. Repeated failures count under the
+// same cap as unit failures.
+function finalVerifyGate(rows, failureCap) {
+  let latestWorkLine = 0;
+  for (const row of rows) {
+    if (!isWorkRow(row)) continue;
+    const line = rowLineNumbers.get(row);
+    if (line !== undefined && line > latestWorkLine) latestWorkLine = line;
+  }
+
+  let latestFinal = null;
+  let failedFinals = 0;
+  for (const row of rows) {
+    if (row.kind !== 'final') continue;
+    const line = rowLineNumbers.get(row);
+    if (line === undefined || supersededLines.has(line)) continue;
+    if (row.status === 'failed') failedFinals += 1;
+    if (line > latestWorkLine && (latestFinal === null || line > latestFinal.line)) {
+      latestFinal = { line, row };
+    }
+  }
+
+  if (latestFinal === null) {
+    return { stop: 'continue', reason: 'the final verify has not passed' };
+  }
+  if (failedFinals >= failureCap) {
+    return {
+      stop: 'no_progress',
+      reason: 'the final verify failed ' + failedFinals + ' times, reaching the failure cap of ' + failureCap,
+    };
+  }
+  if (latestFinal.row.status === 'failed') {
+    return { stop: 'blocked', reason: 'final verify failed' };
+  }
+  if (latestFinal.row.status === 'passed') return null;
+  return { stop: 'continue', reason: 'the final verify has not passed' };
+}
+
+function getStatus(contract, rows, projectRoot) {
   const latestByItem = latestRowsByItem(rows);
   const repeatSet = repeatItemSet(contract);
   const failedItem = contract.items.find((item) => {
@@ -1271,6 +1706,19 @@ function getStatus(contract, rows) {
     reason = 'every item is verified';
   }
 
+  // A done branch means the whole loop is finished, so a declared final verify
+  // has the last word on it. Without the line the check costs nothing. The
+  // runner reports the gate so `next` can tell an open final verify from a unit
+  // stop without repeating the done branch.
+  let finalGate = null;
+  if (stop === 'done' && contract.finalVerify) {
+    finalGate = finalVerifyGate(rows, failureCap);
+    if (finalGate !== null) {
+      stop = finalGate.stop;
+      reason = finalGate.reason;
+    }
+  }
+
   const totalUnits = contract.shape === 'rotation'
     ? contract.items.filter((item) => !repeatSet.has(item.id)).length + contract.repeat.items.length * contract.repeat.areas.length
     : contract.items.length;
@@ -1307,7 +1755,11 @@ function getStatus(contract, rows) {
     findings: reportedFindings,
     stop,
     reason,
+    final_gate: finalGate,
     completedRounds: completed,
+    stalls: stalledUnits(contract, rows),
+    in_flight: inFlightUnits(contract, rows),
+    stale: staleItems(contract, latestByItem, projectRoot),
   };
 }
 
@@ -1323,6 +1775,10 @@ function dependencyIsDone(contract, rows, dependencyId, round, area) {
 // read-only unit apart from a writer that has to wait its turn.
 function collectReadyItems(contract, rows, status) {
   if (status.stop !== 'continue') return [];
+  // A declared final verify is the loop's last gate, so no unit is offered while
+  // it is still open. Without this, a clean rotation would start its next round
+  // before the whole-loop command had a chance to run.
+  if (status.final_gate) return [];
   const latestByItem = latestRowsByItem(rows);
   const repeatSet = repeatItemSet(contract);
   const completed = status.completedRounds;
@@ -1387,10 +1843,29 @@ function outputTail(text) {
   return trimmed.length > OUTPUT_TAIL_LIMIT ? trimmed.slice(trimmed.length - OUTPUT_TAIL_LIMIT) : trimmed;
 }
 
+// Addresses, digests and commit hashes change between runs, and so do line and
+// count numbers, so a repeat failure must hash the same after they are
+// normalised. A timeout killed the command before it could print its reason, so
+// its signature carries a different marker and never matches a plain failure.
+function failureSignature(tail, timedOut) {
+  if (typeof tail !== 'string') return null;
+  const normalized = tail
+    .toLowerCase()
+    .replace(/\b0x[0-9a-f]+\b/g, '<hex>')
+    .replace(/\b[0-9a-f]{8,}\b/g, '<hex>')
+    .replace(/\b\d+\b/g, '<n>')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (normalized.length === 0) return null;
+  return crypto.createHash('sha256').update((timedOut ? 'timeout:' : 'failure:') + normalized).digest('hex').slice(0, 16);
+}
+
 // The verify runs in the project root rather than the packet, because loop
 // commands address the work the project owns. A killed or timed out command has
-// no exit code, so the row stores null and marks the timeout.
+// no exit code, so the row stores null and marks the timeout. The start time is
+// read before the spawn so the row records how long the verify held the loop.
 function runVerify(command, projectRoot) {
+  const startedAtMs = Date.now();
   const result = childProcess.spawnSync(command, {
     cwd: projectRoot,
     shell: true,
@@ -1405,6 +1880,7 @@ function runVerify(command, projectRoot) {
     exit: timedOut || !Number.isInteger(result.status) ? null : result.status,
     timed_out: timedOut,
     output_tail: outputTail([result.stdout, result.stderr].filter(Boolean).join('')),
+    duration_ms: Math.max(0, Date.now() - startedAtMs),
   };
 }
 
@@ -1440,6 +1916,7 @@ function captureBaselineIfNeeded(contract, rows, unit, round, statePath, binding
       exit: observed.exit,
       timed_out: observed.timed_out,
       output_tail: observed.output_tail,
+      duration_ms: observed.duration_ms,
     },
     contract: digests,
   };
@@ -1451,6 +1928,41 @@ function captureBaselineIfNeeded(contract, rows, unit, round, statePath, binding
   return row;
 }
 
+// The final verify covers the whole loop, so the runner runs it and stores its
+// own observation rather than a caller's verdict. A failed final row stays under
+// the unit failure cap and can be taken back by a rollback, so the loop is never
+// closed by a command that only passed once.
+function appendFinalVerifyRow(contract, rows, statePath, binding, digests) {
+  const command = contract.finalVerify;
+  const observed = runVerify(command, binding.project_root);
+  const row = {
+    ts: new Date().toISOString(),
+    packet_path: binding.packet_path,
+    worktree: binding.worktree,
+    kind: 'final',
+    status: observed.exit === 0 && !observed.timed_out ? 'passed' : 'failed',
+    verify: {
+      cmd: command,
+      exit: observed.exit,
+      timed_out: observed.timed_out,
+      output_tail: observed.output_tail,
+      duration_ms: observed.duration_ms,
+    },
+    contract: digests,
+  };
+
+  assertRegularStateFile(statePath);
+  ensureTrailingNewline(statePath);
+  const existing = fs.existsSync(statePath) ? fs.readFileSync(statePath, 'utf8') : '';
+  const lineNumber = existing.split(/\r?\n/).length;
+  fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
+  // The caller recomputes status from these rows, and the final gate finds a
+  // final row only through its line, so the appended line must be known now.
+  rowLineNumbers.set(row, lineNumber);
+  rows.push(row);
+  return row;
+}
+
 function unitArea(row) {
   return row.area === undefined ? null : row.area;
 }
@@ -1458,11 +1970,36 @@ function unitArea(row) {
 function latestUnitRowFor(rows, itemId, area) {
   let latest = null;
   for (const row of rows) {
-    if (!isWorkRow(row)) continue;
+    if (row.kind !== undefined && row.kind !== null) continue;
     if (row.item !== itemId || unitArea(row) !== area) continue;
-    latest = row;
+    latest = latestCandidate(row);
   }
   return latest;
+}
+
+// A start stands in for the earlier start of the same unit only while that start
+// has no work row after it; once an attempt is recorded the start is spent.
+function latestOpenStart(rows, itemId, area) {
+  let latestStart = null;
+  for (const row of rows) {
+    if (row.kind === 'started' && row.item === itemId && unitArea(row) === area) {
+      latestStart = row;
+    }
+  }
+  if (latestStart === null) return null;
+  const startLine = rowLineNumbers.get(latestStart);
+  if (startLine === undefined) return null;
+  for (const row of rows) {
+    const line = rowLineNumbers.get(row);
+    if (line === undefined || line <= startLine) continue;
+    if (isWorkRow(row) && row.item === itemId && unitArea(row) === area) return null;
+  }
+  return { row: latestStart, line: startLine };
+}
+
+function latestOpenStartLine(rows, itemId, area) {
+  const open = latestOpenStart(rows, itemId, area);
+  return open === null ? null : open.line;
 }
 
 function unitLabel(itemId, area) {
@@ -1487,13 +2024,13 @@ function effectiveVerifyCommand(item, rows, area) {
   return command;
 }
 
-// A record is accepted only for work the runner offers now, or for the unit whose
-// latest row is failed or repaired. A ready item that has not been recorded is
-// the state model's form of a dispatched writer, so a mutating item is refused
-// while an earlier ready writer is still open.
-function assertRecordAllowed(contract, rows, status, item, area) {
+// A record or start is accepted only for work the runner offers now, or for the
+// unit whose latest row is failed or repaired. A ready item that has not been
+// recorded is the state model's form of a dispatched writer, so a mutating item
+// is refused while an earlier ready writer is still open.
+function assertRecordAllowed(contract, rows, status, item, area, verb = 'record') {
   if (['done', 'capped', 'no_progress'].includes(status.stop)) {
-    throw new RefusalError('record is refused while the loop stop is ' + status.stop + ' (' + status.reason + ')');
+    throw new RefusalError(verb + ' is refused while the loop stop is ' + status.stop + ' (' + status.reason + ')');
   }
 
   const ready = collectReadyItems(contract, rows, status);
@@ -1502,7 +2039,7 @@ function assertRecordAllowed(contract, rows, status, item, area) {
     const firstWriter = ready.find((unit) => unit.mutates);
     if (item.mutates && firstWriter && (firstWriter.id !== item.id || firstWriter.area !== area)) {
       throw new RefusalError(
-        'record is refused for mutating item ' + unitLabel(item.id, area)
+        verb + ' is refused for mutating item ' + unitLabel(item.id, area)
         + ' while ' + unitLabel(firstWriter.id, firstWriter.area) + ' is the open writer',
       );
     }
@@ -1513,10 +2050,10 @@ function assertRecordAllowed(contract, rows, status, item, area) {
   const offeredNow = ready.length > 0
     ? 'ready now: ' + ready.map((unit) => unitLabel(unit.id, unit.area)).join(', ')
     : 'nothing is ready now';
-  throw new RefusalError('record requires a ready item; ' + unitLabel(item.id, area) + ' is not ready, ' + offeredNow);
+  throw new RefusalError(verb + ' requires a ready item; ' + unitLabel(item.id, area) + ' is not ready, ' + offeredNow);
 }
 
-function validateRecordOptions(contract, rows, options) {
+function validateUnitOptions(contract, options) {
   const item = contract.items.find((candidate) => candidate.id === options.item);
   if (!item) {
     throw new RefusalError('unknown loop item: ' + options.item);
@@ -1533,6 +2070,12 @@ function validateRecordOptions(contract, rows, options) {
   } else if (options.area !== undefined) {
     throw new RefusalError('non-repeat item does not accept --area');
   }
+
+  return { item, isRepeat };
+}
+
+function validateRecordOptions(contract, rows, options) {
+  const { item, isRepeat } = validateUnitOptions(contract, options);
 
   // A caller-supplied exit code cannot establish that the item is verified.
   if (options.status === 'verified') {
@@ -1649,17 +2192,24 @@ function runRunner(command, argv) {
     }
 
     if (command === 'status') {
-      const { completedRounds: completed, ...status } = getStatus(contract, rows);
+      const { completedRounds: completed, final_gate: finalGate, ...status } = getStatus(contract, rows, binding.project_root);
       printResult(status);
       return 0;
     }
     if (command === 'next') {
-      const status = getStatus(contract, rows);
+      let status = getStatus(contract, rows, binding.project_root);
       const ready = getReadyItems(contract, rows, status);
       if (ready.length > 0 && ready[0].mutates) {
         captureBaselineIfNeeded(contract, rows, ready[0], status.round, statePath, binding, digests);
+      } else if (ready.length === 0 && status.final_gate !== null
+        && (status.final_gate.stop === 'continue' || status.final_gate.stop === 'blocked')) {
+        // The final verify is the only open gate, so this run decides it. Its row
+        // carries no work status, and the recomputed status is what the caller
+        // reads: done only when the command passed.
+        appendFinalVerifyRow(contract, rows, statePath, binding, digests);
+        status = getStatus(contract, rows, binding.project_root);
       }
-      printResult({ round: status.round, ready, stop: status.stop });
+      printResult({ round: status.round, ready, stop: status.stop, in_flight: status.in_flight });
       return 0;
     }
     if (command === 'rebind') {
@@ -1712,16 +2262,95 @@ function runRunner(command, argv) {
       return 0;
     }
 
+    // A start names work the runner is about to dispatch, so it accepts exactly
+    // what a record would and never writes a work row of its own.
+    if (command === 'start') {
+      const { item } = validateUnitOptions(contract, options);
+      const status = getStatus(contract, rows, binding.project_root);
+      const area = options.area === undefined ? null : options.area;
+      assertRecordAllowed(contract, rows, status, item, area, 'start');
+      const row = {
+        started_at: new Date().toISOString(),
+        packet_path: binding.packet_path,
+        worktree: binding.worktree,
+        kind: 'started',
+        item: item.id,
+        area,
+        owner: options.owner,
+        lease_ms: options.leaseMs,
+        takes_over: latestOpenStartLine(rows, item.id, area),
+        contract: digests,
+      };
+      assertRegularStateFile(statePath);
+      ensureTrailingNewline(statePath);
+      fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
+      printResult(row);
+      return 0;
+    }
+
+    // A rollback rewrites the log's reading and never the worktree, so it is
+    // allowed at any stop, including done. Only a verified run row or a passed
+    // final row may be taken back, because a failed or baseline row is what the
+    // failure cap and the vacuity guard count.
+    if (command === 'rollback') {
+      const contents = fs.existsSync(statePath) ? fs.readFileSync(statePath, 'utf8') : '';
+      const lineTexts = contents.split(/\r?\n/);
+      const lineText = lineTexts[options.line - 1];
+      const target = rows.find((row) => rowLineNumbers.get(row) === options.line);
+      const refuse = (why) => new RefusalError('rollback refuses line ' + options.line + ': ' + why);
+      if (target === undefined) {
+        throw refuse('it is past the end of loop-state.jsonl');
+      }
+      if (lineText === undefined || lineText.trim().length === 0) {
+        throw refuse('the line is blank');
+      }
+      if (supersededLines.has(options.line)) {
+        throw refuse('a rollback row already supersedes it');
+      }
+      if (target.kind === 'final') {
+        if (target.status !== 'passed') {
+          throw refuse('a ' + (target.status || 'unpassed') + ' final row cannot be rolled back');
+        }
+      } else if (target.kind !== undefined && target.kind !== null) {
+        throw refuse('a ' + target.kind + ' row cannot be rolled back');
+      } else if (target.status !== 'verified') {
+        throw refuse('only a verified run row or a passed final row can be rolled back; this row is ' + (target.status || 'not verified'));
+      }
+      const row = {
+        ts: new Date().toISOString(),
+        packet_path: binding.packet_path,
+        worktree: binding.worktree,
+        kind: 'rollback',
+        supersedes_line: options.line,
+        supersedes_sha256: crypto.createHash('sha256').update(lineText).digest('hex'),
+        item: target.item,
+        area: unitArea(target),
+        reason: options.reason,
+        contract: digests,
+      };
+      assertRegularStateFile(statePath);
+      ensureTrailingNewline(statePath);
+      fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
+      printResult(row);
+      return 0;
+    }
+
     const { item, isRepeat } = validateRecordOptions(contract, rows, options);
-    const status = getStatus(contract, rows);
+    const status = getStatus(contract, rows, binding.project_root);
     const area = options.area === undefined ? null : options.area;
     assertRecordAllowed(contract, rows, status, item, area);
 
     let recordedStatus = options.status;
+    const verifySource = {
+      from: options.status === 'repaired' ? 'repair' : 'loop.md',
+      approved_line: latestRebindLine(rows),
+    };
     let verify = {
       cmd: options.verifyCmd === undefined ? null : options.verifyCmd,
       exit: options.exit === undefined ? null : options.exit,
+      source: verifySource,
     };
+    let tree = null;
     if (options.run) {
       if (item.mutates) {
         captureBaselineIfNeeded(contract, rows, { id: item.id, area, mutates: item.mutates }, status.round, statePath, binding, digests);
@@ -1734,7 +2363,18 @@ function runRunner(command, argv) {
         exit: observed.exit,
         timed_out: observed.timed_out,
         output_tail: observed.output_tail,
+        duration_ms: observed.duration_ms,
+        source: verifySource,
       };
+      // Only a failed run can repeat, so only that row stores the signature a
+      // later status compares. A verified row has nothing to compare.
+      if (recordedStatus === 'failed') {
+        verify.failure_signature = failureSignature(observed.output_tail, observed.timed_out);
+      }
+      // The fingerprint is taken after the verify, so it names the content the
+      // observed result actually covered rather than the tree it started on.
+      const scopePaths = contract.scopes && contract.scopes[item.id] ? contract.scopes[item.id] : [];
+      tree = treeFingerprint(binding.project_root, scopePaths);
     }
 
     if (recordedStatus === 'verified' && item.mutates
@@ -1762,6 +2402,10 @@ function runRunner(command, argv) {
       area,
       status: recordedStatus,
       verify,
+      producer: {
+        executor: item.executor,
+        model: null,
+      },
       findings: findingsProvided ? {
         p0: options.p0 === undefined ? 0 : options.p0,
         p1: options.p1 === undefined ? 0 : options.p1,
@@ -1775,6 +2419,9 @@ function runRunner(command, argv) {
       note: options.note,
       contract: digests,
     };
+    if (options.run) {
+      row.tree = tree;
+    }
 
     assertRegularStateFile(statePath);
     ensureTrailingNewline(statePath);
@@ -1797,23 +2444,28 @@ function runRunner(command, argv) {
 
 function main(args) {
   const argv = Array.isArray(args) ? args : process.argv.slice(2);
-  if (['next', 'record', 'status', 'rebind', 'review', 'review-prompt'].includes(argv[0])) {
+  if (['next', 'record', 'status', 'start', 'rollback', 'rebind', 'review', 'review-prompt'].includes(argv[0])) {
     return runRunner(argv[0], argv.slice(1));
   }
   if (argv[0] !== 'check') {
-    printResult({ ok: false, errors: ['unknown subcommand. usage: next, record, status, rebind, review, review-prompt or check --packet <dir>'] });
+    printResult({ ok: false, errors: ['unknown subcommand. usage: next, record, status, start, rollback, rebind, review, review-prompt or check --packet <dir>'] });
     return 2;
   }
 
   try {
     const options = parseRunnerArgs('check', argv.slice(1));
     const result = checkPacket(options.packet);
+    if (result.ok) assertStateSupersededLineHashes(options.packet);
     printResult(result);
     return result.ok ? 0 : 1;
   } catch (error) {
     if (error instanceof UsageError) {
       printResult({ ok: false, errors: [error.message] });
       return 2;
+    }
+    if (error instanceof RefusalError) {
+      printResult({ ok: false, errors: [error.message] });
+      return 1;
     }
     printResult({ ok: false, errors: ['unable to check packet: ' + (error && error.message ? error.message : String(error))] });
     return 1;

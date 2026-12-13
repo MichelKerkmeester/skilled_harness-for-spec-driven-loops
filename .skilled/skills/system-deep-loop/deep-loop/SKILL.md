@@ -56,13 +56,13 @@ If the request does not establish a loop intent or owner, use its `UNKNOWN_FALLB
 
 After the check passes, run this cycle:
 
-1. Run `next --packet <dir>` and read the returned `round`, `ready` items and `stop` value. Before offering a ready mutating item, the runner executes its `verify` against the untouched state and appends a row with `kind: "baseline"` and `status: "baseline"`.
+1. Run `next --packet <dir>` and read the returned `round`, `ready` items and `stop` value. Before offering a ready mutating item, the runner executes its `verify` against the untouched state and appends a row with `kind: "baseline"` and `status: "baseline"`. When every item is verified and `loop.md` carries a `final verify:` line, `next` runs that command and appends a `final` row before it reports `done`, so `done` means the whole loop passed rather than each item alone.
 2. Continue only when `stop` is `continue`. On `blocked`, repair the failed item as step 5 describes, then return to step 1. Any other value leaves the cycle for the close.
-3. Dispatch the ready items to assistants. The script never spawns them. It returns at most one ready mutating item so only one writer changes the worktree at a time.
+3. Run `start --packet <dir> --item <id>` before dispatching each item, adding `--area <name>` for repeated work; `--owner` and `--lease-ms` are optional. A started unit that is never recorded shows in `status.in_flight`, so an interrupted dispatch does not read as untouched ready work. Then dispatch the ready items to assistants. The script never spawns them. It returns at most one ready mutating item so only one writer changes the worktree at a time.
 4. Record each result with `record --run` from the project root. The runner executes the item's declared `verify` under a 120-second timeout, then appends a `verified` row on exit zero or a `failed` row with the exit code it observed and a short output tail. A repaired row's `new_cmd` must match the declared `verify`. Read the diff for changes before moving on.
 5. Read the row the runner printed. Report it as `Item failed` when its status is `failed`, including a verify that hit the timeout. Repair a `blocked` item with `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`, then record the rerun. If the repair needs a different verify command, edit the `verify` cell in `loop.md` and run `rebind` first; the review of the edited contract runs before that re-approval. A mismatch prints `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
 6. Return to step 1.
-7. At the close, run `status` once. It prints `stop`, `reason`, `open_items` and `findings`, and the orchestrator reports them as printed.
+7. At the close, run `status` once. It prints `stop`, `reason`, `open_items` and `findings`, and the orchestrator reports them as printed. When a verified row turns out wrong, including after a failed final verify, reopen it with `rollback --packet <dir> --line <n> --reason <text>`. The rollback row supersedes that line, the loop returns to `continue`, and `next` offers the unit again.
 
 `loop.cjs` never dispatches assistants. It runs the verification itself and refuses a record for work that is not ready, for a second mutating item while another writer is open, and at a `done`, `capped` or `no_progress` stop. It appends state to `loop-state.jsonl` and refuses rows bound to another packet or worktree.
 
@@ -108,7 +108,7 @@ For every exact integrity refusal from `check`, `record`, `next` or `status`, se
 ## 5. REFERENCES
 
 - [`references/loop-contract.md`](./references/loop-contract.md) defines loop files, shapes, commands, state fields and stop conditions.
-- [`scripts/loop.cjs`](./scripts/loop.cjs) implements `check`, `next`, `record`, `status`, `rebind`, `review-prompt` and `review`. `rebind` re-approves an edited contract or a moved packet after operator approval, `rebind --require-review` demands a passing review of the current contract, `rebind --no-review` records an explicit opt-out and the `step_verify_review` workflow step runs the `review-prompt` and `review` pair.
+- [`scripts/loop.cjs`](./scripts/loop.cjs) implements `check`, `next`, `start`, `record`, `status`, `rollback`, `rebind`, `review-prompt` and `review`. `rebind` re-approves an edited contract or a moved packet after operator approval, `rebind --require-review` demands a passing review of the current contract, `rebind --no-review` records an explicit opt-out and the `step_verify_review` workflow step runs the `review-prompt` and `review` pair.
 - `/deep:loop` is the command surface for the `loop` mode.
 
 ---
