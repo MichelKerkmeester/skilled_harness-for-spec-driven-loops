@@ -613,5 +613,51 @@ pub const SHELL_ROWS: &[Row] = &[
     },
 ];
 
+/// The stacked panel's `Enter`, which comes before every other table so it wins over the pane's
+/// own: `Enter` on a bot in the panel opens its page over the panel's rows.
+pub const STACK_ROWS: &[Row] = &[
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::Enter),
+        when: &[When::StackedPanel],
+        action: Action::ExpandPage,
+        label: "Enter expand",
+        description: "Give the shown bot's page the rows of the bots list above it",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Inbox,
+        key: KeyMatch::Exact(Key::Enter),
+        when: &[When::StackedPanel],
+        action: Action::ExpandPage,
+        label: "Enter expand",
+        description: "Give the shown bot's page the rows of the bots list above it",
+        line: FooterLine::One,
+    },
+];
+
+/// The expanded page's `Esc`, which gives the list back. It comes after the shell's rows, so a
+/// pending drill returns first and the list comes back on the next press.
+pub const STACK_BACK_ROWS: &[Row] = &[
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[When::Expanded],
+        action: Action::CollapsePage,
+        label: "Esc list",
+        description: "Give the bots list its rows back above the page",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Inbox,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[When::Expanded],
+        action: Action::CollapsePage,
+        label: "Esc list",
+        description: "Give the bots list its rows back above the page",
+        line: FooterLine::One,
+    },
+];
+
 /// The SHELL_ROWS rows that come before the chat rows: the main context's tab and palette keys, ahead of its two quit keys.
 pub(super) const SHELL_SPLIT: usize = 11;

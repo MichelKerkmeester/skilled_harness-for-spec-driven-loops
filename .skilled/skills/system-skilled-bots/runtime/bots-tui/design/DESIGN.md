@@ -119,7 +119,7 @@ The dark sheet sets `structure: Structure::Ruled`. The rules below follow from i
 - **The header line** reads `bots`, then `? N need you`, `◐ N working` and `✗ N failed`, each segment only while its count is above zero and split by a faint `·`, with the read age or a flag at its right edge. It draws no tabs.
 - **The bots panel** lists every bot once, under the heading of its most urgent group: Needs you, Failed and Working stand open, Scheduled, Done and Idle fold to a `▸` heading with a count until opened. A bot takes two lines: its group's glyph, its name and an age, then its group's word and what it asks for now.
 - **The composer** stands between two plain rules with `❯` in front of the draft. The top rule names the bot.
-- **The operator's line** opens on a grey `❯` and its words stand on the `#373737` band across the pane's text width. A reply opens on a `⏺`.
+- **The operator's line** opens on a grey `❯` and its words stand on the `#373737` band across the pane's text width. A reply opens on a `●`.
 - **Prompts** keep the panel layout: a rule across the panel with the bold title on it, then the content, with dashed `╌` rules around the asked text and the options under it.
 - **Mono** drops every colour and every fill and keeps the glyphs, the rules and the weights, the selected row in reverse video.
 

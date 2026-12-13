@@ -1,7 +1,7 @@
 ---
 title: "BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works"
-description: "This scenario proves that a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the turn `✗ failed: disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands `⏺ stub done` while the file after exit holds four messages."
-version: 1.0.5.0
+description: "This scenario proves that a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the turn `✗ failed: disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands `● stub done` while the file after exit holds four messages."
+version: 1.0.6.0
 ---
 
 # BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works
@@ -28,7 +28,7 @@ A disabled bot is the state an operator creates on purpose and then forgets, and
 - Real user request: `Send my bot a message while it is disabled, show me the refusal on the screen, then enable it and show me the next message gets through.`
 - Prompt: `Send my bot a message while it is disabled, show me the refusal on the screen, then enable it and show me the next message gets through.`
 - Expected execution process: build the binary, make the world with one chat bot, disable the bot after the enable, open the screen at 80 columns by 24 rows with the composer holding the keys, type `are you there` and press `Enter`, read the refused run's turn, the line back in the draft and the notice row, clear the draft with `Ctrl+U`, enable the bot from a second shell, press `Esc` and `r`, type `still there?` and send it, watch the reply land, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` on the pane's first row while the send is out. The refused run's turn `✗ failed: disabled` with the facts line `  pb-chat · now` under the pane's title `pb-chat · are you there · 2 messages`. The notice row `✗ bots: chat --message exited 1 · Enter sends it again`. The sent line back in the draft as `❯ are you there`, then the composer's words `❯   Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same two turns redrawn after `r`. The reply `⏺ stub done` with `  pb-chat · now` under the pane's title `pb-chat · are you there · 4 messages` and the refused send's notice row cleared to a blank row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
+- Expected signals: the working line `⠋ pb-chat · working… 0s · Esc to stop` and the pane's title `pb-chat · 0 messages · working` on the pane's first row while the send is out. The refused run's turn `✗ failed: disabled` with the facts line `  pb-chat · now` under the pane's title `pb-chat · are you there · 2 messages`. The notice row `✗ bots: chat --message exited 1 · Enter sends it again`. The sent line back in the draft as `❯ are you there`, then the composer's words `❯   Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same two turns redrawn after `r`. The reply `● stub done` with `  pb-chat · now` under the pane's title `pb-chat · are you there · 4 messages` and the refused send's notice row cleared to a blank row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 - Desired user-visible outcome: the operator sees the disabled bot's refusal as a turn that names the reason and a row that names the send's own exit, enables the bot from a second shell, and finds the next message answered.
 - Pass/fail: PASS if the refused run's turn, the notice row with the exit line and `Enter sends it again`, the redraw after the enable and the landed reply all draw as named here, and the read after exit holds the four messages. FAIL if the turn is missing or names another reason word, the notice row is missing or names another line or key, the enable fails, the reply is missing or the file holds another count, order or text.
 
@@ -167,7 +167,7 @@ pb-chat · are you there · 2 messages · working
 ⠋ pb-chat · working… 0s · Esc to stop
 ```
 
-- Expected: this run is not refused, because the switch is gone. The stub answers `stub done`, the drain appends one bot message for the answer, and the turn draws under the reply mark `⏺` with its facts line, under the pane's title `pb-chat · are you there · 4 messages`.
+- Expected: this run is not refused, because the switch is gone. The stub answers `stub done`, the drain appends one bot message for the answer, and the turn draws under the reply mark `●` with its facts line, under the pane's title `pb-chat · are you there · 4 messages`.
 
 ```text
 pb-chat · are you there · 4 messages
@@ -180,7 +180,7 @@ pb-chat · are you there · 4 messages
 ❯ still there?
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 ```
 
@@ -212,7 +212,7 @@ The block above is the four messages reduced to the two keys this scenario reads
 - The notice row `✗ bots: chat --message exited 1 · Enter sends it again` on the last body row above the composer's top rule.
 - The sent line back in the draft as `❯ are you there`, then `Ctrl+U` clearing it to `❯   Message pb-chat` and the row dropping its key to `bots: chat --message exited 1`.
 - `bots: pb-chat no longer disabled` with `exit=0` from the second shell, then the same two turns redrawn after `Esc` and `r`, with the row's key back as `Enter type` at rest.
-- The reply `⏺ stub done` with `  pb-chat · now` under the pane's title `pb-chat · are you there · 4 messages`, with the refused send's notice row cleared to a blank last body row.
+- The reply `● stub done` with `  pb-chat · now` under the pane's title `pb-chat · are you there · 4 messages`, with the refused send's notice row cleared to a blank last body row.
 - `Second Ctrl+D quits` at the status bar's right end on the first press, the shell prompt after the second, and `exit=0` with four messages in the order human, bot, human, bot, whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 
 ### Evidence
@@ -221,7 +221,7 @@ Copy the first landed frame with the pane's caption on its first row and the com
 
 ### Pass / Fail
 
-- **Pass**: the refused send draws its turn `✗ failed: disabled` and its notice row with the exit line and `Enter sends it again`, the sent line comes back in the draft and `Ctrl+U` clears it to `❯   Message pb-chat`, the enable prints `bots: pb-chat no longer disabled`, the refresh redraws the same turns, the next send lands `⏺ stub done` on a blank notice row, and the read after exit prints `exit=0` with four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
+- **Pass**: the refused send draws its turn `✗ failed: disabled` and its notice row with the exit line and `Enter sends it again`, the sent line comes back in the draft and `Ctrl+U` clears it to `❯   Message pb-chat`, the enable prints `bots: pb-chat no longer disabled`, the refresh redraws the same turns, the next send lands `● stub done` on a blank notice row, and the read after exit prints `exit=0` with four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 - **Fail**: the turn is missing or names another reason word, the notice row is missing or names another line or key, the line does not come back in the draft, the enable fails or prints another word, the reply is missing, a notice row still stands after the reply, or the file holds another count, another order or another text.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 

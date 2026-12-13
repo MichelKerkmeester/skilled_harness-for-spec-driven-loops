@@ -15,7 +15,7 @@ use bots_tui::Options;
 
 /// The Activity pane with every fixture group landed and the first row selected.
 fn landed(cols: u16, rows: u16) -> bots_tui::state::State {
-    let mut state = base(cols, rows, Tab::Activity);
+    let mut state = opened(base(cols, rows, Tab::Activity));
     land(&mut state, Payload::Inbox(inbox_fixture()));
     land(&mut state, Payload::Activity(activity_fixture()));
     state
@@ -42,8 +42,9 @@ fn has(lines: &[String], text: &str) -> bool {
 /// ask something of the reader keep their rows.
 #[test]
 fn the_quiet_groups_draw_folded() {
-    let state = landed(80, 34);
-    let drawn = lines(&state, 80, 34, boxed());
+    // Three rows over the old 34 hold the strip and its rule the stacked panel keeps.
+    let state = landed(80, 37);
+    let drawn = lines(&state, 80, 37, boxed());
     for heading in [
         "\u{25b8} Scheduled 2",
         "\u{25b8} Done 1",
@@ -70,7 +71,7 @@ fn the_quiet_groups_draw_folded() {
 /// Failed rows with reasons count their second line when the quiet groups decide whether to fold.
 #[test]
 fn failed_reason_lines_fold_the_quiet_groups_before_the_tail_is_clipped() {
-    let mut state = base(60, 28, Tab::Activity);
+    let mut state = opened(base(60, 28, Tab::Activity));
     land(
         &mut state,
         Payload::Inbox(vec![InboxItem {
@@ -178,7 +179,8 @@ fn a_selected_heading_opens_its_group() {
 fn a_click_on_a_folded_heading_opens_it() {
     let mut state = landed(80, 34);
     state.mouse = true;
-    let (drawn, _) = draw_body(&state, 80, 34, boxed());
+    // The click lands where the whole frame draws the heading, under the stacked panel's strip.
+    let drawn = draw_frame(&state, 80, 34, boxed());
     let row = drawn
         .iter()
         .position(|line| text(line).trim_end() == "\u{25b8} Done 1")

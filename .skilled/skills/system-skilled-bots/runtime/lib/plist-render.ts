@@ -48,8 +48,31 @@ export const SIGNAL_DAEMON_ADDRESS = '127.0.0.1:8080';
 /** The loopback URL the WhatsApp listener serves, the one a quick tunnel forwards to. */
 export const WHATSAPP_LOCAL_URL = 'http://127.0.0.1:8787';
 
+/**
+ * The line an install of a kept-alive quick tunnel prints. A quick tunnel gets
+ * a new hostname on every start, so it cannot back the fixed callback URL Meta
+ * posts to, and only a named tunnel keeps one. The install still goes ahead,
+ * so a setup that already runs one keeps working.
+ */
+export const QUICK_TUNNEL_WARNING =
+  'bots: warning: a quick tunnel gets a new hostname on every start, so the Meta callback URL breaks after a restart; a named tunnel keeps it';
+
 /** The port the listener binds when its caller names none. */
 export const WHATSAPP_LISTEN_PORT = 8787;
+
+/** The loopback port the SMS listener binds. Each listener owns one port, so no two of these may be equal. */
+export const SMS_LISTEN_PORT = 8788;
+
+/** The loopback port the web push page server binds, which the HTTPS ingress forwards to. */
+export const WEBPUSH_LISTEN_PORT = 8789;
+
+/**
+ * The loopback port the Teams listener binds when its caller names none, one
+ * of the run of ports the webhook listeners take from WhatsApp's 8787 up, so
+ * no two listeners on one host clash. The host's own ingress, a named tunnel
+ * or a TLS proxy, forwards the bot's public messaging endpoint to it.
+ */
+export const TEAMS_LISTEN_PORT = 8790;
 
 /** A named tunnel's name: a letter or digit, then up to 62 letters, digits, underscores or hyphens. */
 export const TUNNEL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$/;
@@ -440,9 +463,11 @@ export function renderDrainPlist(input: DrainPlistInput): Result<string> {
 /**
  * Render the kept-alive job of one channel listener. RunAtLoad starts it
  * whenever the job loads, at login among others, and KeepAlive starts it
- * again after any exit, so a listener outlives a crash and a reboot. The
- * installer still holds a first install disabled, so nothing starts until
- * the operator enables it.
+ * again only after an exit that is not 0, so a listener outlives a crash and
+ * a reboot while one that stopped on purpose stays stopped. A listener exits 0
+ * when the provider rejects its credential, and restarting it would only meet
+ * the same rejection once a minute. The installer still holds a first install
+ * disabled, so nothing starts until the operator enables it.
  *
  * @returns The property-list text, or `path-not-absolute` naming the field or `throttle-invalid`.
  */
@@ -467,7 +492,7 @@ export function renderListenPlist(input: ListenPlistInput): Result<string> {
     ProgramArguments: listenProgramArguments(input),
     WorkingDirectory: input.checkoutRoot,
     RunAtLoad: true,
-    KeepAlive: true,
+    KeepAlive: { SuccessfulExit: false },
   };
   const environment = environmentValue(input.stateHome, input.pinned, false);
   if (environment !== null) top.EnvironmentVariables = environment;

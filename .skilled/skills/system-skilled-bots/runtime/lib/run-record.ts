@@ -62,11 +62,19 @@ export const STOPPED_BY_OPERATOR = 'stopped-by-operator';
 export const STALLED = 'stalled';
 
 /**
- * Failed exits that say nothing about the bot itself: an operator ended the run
- * or its child went silent. The failure streak passes over them, so neither can
- * switch a routine off.
+ * The exit of a run whose own process was told to end, by SIGTERM or SIGHUP, while it worked:
+ * a schedule reinstall, a job bootout, a logout or a service stop. The run ends its child's
+ * process group, writes this record and frees its lease before the process goes. A SIGKILL
+ * cannot be caught, so a run ended that way is still closed as `unknown` by the next run.
  */
-export const STREAK_EXEMPT_REASONS: ReadonlySet<string> = new Set([STOPPED_BY_OPERATOR, STALLED]);
+export const RUNNER_KILLED = 'runner-killed';
+
+/**
+ * Failed exits that say nothing about the bot itself: an operator ended the run,
+ * its child went silent, or its own process was told to end. The failure streak
+ * passes over them, so none can switch a routine off.
+ */
+export const STREAK_EXEMPT_REASONS: ReadonlySet<string> = new Set([STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED]);
 
 /**
  * Whether a failed run stays out of the failure streak. A provider outage does
@@ -232,6 +240,43 @@ export interface EvidenceLocations {
   branch: string | null;
   /** What became of the bot worktree; present only for a run that made one. */
   worktree?: WorktreeEvidence | null;
+  /** What the pull request step did; present only for a bot that declares `deliver: pull-request`. */
+  pullRequest?: PullRequestEvidence;
+}
+
+/** The ends a pull request step can reach. */
+export const PULL_REQUEST_STATES = ['opened', 'updated', 'none', 'skipped', 'refused', 'failed'] as const;
+
+/** One of the ends a pull request step can reach. */
+export type PullRequestState = (typeof PULL_REQUEST_STATES)[number];
+
+/**
+ * What the pull request step did for one run: opened one, found the open one its push updated,
+ * had nothing to push, was skipped by a process that is ending, refused to push, or failed. A
+ * failure never changes the run's own exit, and the commits stay on the local branch.
+ */
+export interface PullRequestEvidence {
+  state: PullRequestState;
+  /** The named cause of a none, skipped, refused or failed end; null when a pull request was opened or updated. */
+  reason: string | null;
+  detail: string | null;
+  branch: string | null;
+  base: string;
+  /** Whether the branch reached the remote, so a failed API call still says the push landed. */
+  pushed: boolean;
+  number: number | null;
+  url: string | null;
+}
+
+/**
+ * The one line a record's pull request step reads as, in the record's own words, such as
+ * `pr: opened #3 <url>`, `pr: none (no commits)` or `pr-failed: push-failed: <git's line>`.
+ */
+export function pullRequestLine(pull: PullRequestEvidence): string {
+  const cause = `${pull.reason ?? 'unknown'}${pull.detail !== null && pull.detail !== '' ? `: ${pull.detail}` : ''}`;
+  if (pull.state === 'opened' || pull.state === 'updated') return `pr: ${pull.state} #${pull.number ?? '?'} ${pull.url ?? ''}`.trimEnd();
+  if (pull.state === 'none') return `pr: none (${(pull.reason ?? 'nothing to push').replace(/-/g, ' ')})`;
+  return `pr-${pull.state}: ${cause}`;
 }
 
 /** Where a bot worktree stands: still in use by its run, removed, or kept for the operator. */
@@ -277,7 +322,7 @@ export interface UntilObservation {
 }
 
 /** The post-run causes this runtime records. Each names a finding after the child ran, so the run keeps its own exit. */
-export const POST_RUN_CAUSES = ['memory-proposal-secret', 'remember-type-invalid', 'remember-fact-too-long', 'secret-in-output'] as const;
+export const POST_RUN_CAUSES = ['memory-proposal-full', 'memory-proposal-secret', 'remember-type-invalid', 'remember-fact-too-long', 'secret-in-output'] as const;
 
 /** One finding after the child ran. names lists secret names or known-secret keys, never a value. */
 export interface PostRunCause {
@@ -546,6 +591,23 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
     }
     if (typeof record.evidence.worktreePath !== 'string' || typeof record.evidence.branch !== 'string') {
       return { ok: false, reason: 'record-field-missing', detail: 'evidence.worktreePath' };
+    }
+  }
+
+  const pull = record.evidence.pullRequest as unknown;
+  if (pull !== undefined) {
+    if (
+      !isPlainObject(pull)
+      || !PULL_REQUEST_STATES.includes(pull.state as PullRequestState)
+      || !isNullableString(pull.reason)
+      || !isNullableString(pull.detail)
+      || !isNullableString(pull.branch)
+      || typeof pull.base !== 'string'
+      || typeof pull.pushed !== 'boolean'
+      || !(pull.number === null || (Number.isInteger(pull.number) && (pull.number as number) > 0))
+      || !isNullableString(pull.url)
+    ) {
+      return { ok: false, reason: 'record-field-invalid', detail: 'evidence.pullRequest' };
     }
   }
 

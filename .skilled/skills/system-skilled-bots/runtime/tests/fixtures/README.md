@@ -30,6 +30,7 @@ fixtures/
 ├── naming-stub/               # Stand-ins for sk-git's worktree numbering script
 ├── chat-standin.ts           # Feeds a typed line through a network transport's inbound path
 ├── drain-race-driver.cjs
+├── queue-v1-entry.json        # A channel queue entry in the schema written before parts
 ├── launchctl-intercept.cjs
 ├── osascript-stub.sh          # Stand-in for the desktop notice binary
 ├── run-bot-child.ts
@@ -39,7 +40,8 @@ fixtures/
 ├── missing-trigger.md
 ├── queued-event.md
 ├── scheduled-deep-review.md
-└── unknown-key.md
+├── unknown-key.md
+└── approval-index-v1.json    # An approvals.json from before prompts had several holders
 ```
 
 ---
@@ -59,6 +61,12 @@ fixtures/
 | `unknown-key.md` | A misspelled frontmatter key that must not pass silently. |
 
 `definition.vitest.ts` is the suite that reads these files.
+
+### State Files
+
+| File | Responsibility |
+|---|---|
+| `approval-index-v1.json` | An `approvals.json` written before a prompt could have several holders: one prompt naming one chat and no holder list. `channel-approval.vitest.ts` copies it into a temp state root to prove it reads as one holder and stays unchanged until a write. |
 
 ### Runner Scenarios
 
@@ -92,6 +100,10 @@ fixtures/
 | `slack-` | Seven files: `auth.test`, `apps.connections.open`, Socket Mode frames, `chat.postMessage`, `channel_not_found`, `invalid_auth` and `ratelimited`. |
 | `telegram-` | Ten files: `getMe`, `getUpdates` with and without updates, `sendMessage`, `answerCallbackQuery`, `deleteWebhook`, bad request, conflict, too many requests and unauthorized. |
 | `whatsapp-` | Seven files: the Graph API send, a bad request, a rate limit and four webhook bodies for text, statuses, a failed status and another number. |
+
+### Queue Entry
+
+`queue-v1-entry.json` is one channel queue entry in the schema the queue wrote before entries held parts. `channel-queue.vitest.ts` copies it into a temp queue folder to check that it reads as one part, is left as written until its state moves and drains with the same receipt.
 
 ### Setup Recordings
 

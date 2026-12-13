@@ -909,6 +909,9 @@ mod tests {
             last_ok_at: Some(0),
             ..Remote::default()
         };
+        // A narrow terminal stacks the bots panel above the page, so these tests read the page
+        // as it stands once a bot is opened there: expanded, under the shown bot's strip.
+        state.page_expanded = true;
         let area = body_rect(&state);
         (state, area)
     }
@@ -944,7 +947,7 @@ mod tests {
         assert_eq!(drawn[top + 1], "  ada → hello · now");
         assert_eq!(
             drawn[top + 3],
-            "⏺ Three merges: the lint fix, the changelog and the CI cache bump."
+            "● Three merges: the lint fix, the changelog and the CI cache bump."
         );
         let band = look.role(|roles| roles.turn_band);
         assert_eq!(
@@ -982,7 +985,10 @@ mod tests {
         let buffer = terminal.backend().buffer();
         let row = |y: u16| -> String { (0..80).map(|x| buffer[(x, y)].symbol()).collect() };
         assert_eq!(row(1), "─".repeat(80), "the rule under the tab strip");
-        assert_eq!(row(2).trim(), "hello · 2 messages", "the caption row");
+        // The page's caption stands on its own row under the shown bot's strip and its rule.
+        let caption = body_rect(&state).y;
+        assert_eq!(row(caption - 1), "─".repeat(80), "the rule under the strip");
+        assert_eq!(row(caption).trim(), "hello · 2 messages", "the caption row");
         // The pane's box stood on columns 1 and 78, the input's own frame stands inside them.
         for y in 1..23 {
             let drawn: Vec<char> = row(y).chars().collect();
@@ -1173,7 +1179,7 @@ mod tests {
         assert_eq!(drawn[25], "  ada → hello · now");
         assert_eq!(
             drawn[27],
-            "⏺ Three merges: the lint fix, the changelog and the CI cache bump."
+            "● Three merges: the lint fix, the changelog and the CI cache bump."
         );
         assert_eq!(drawn[28], "  hello · now");
         assert_eq!(drawn[30], "? hello asks: Ship the release? · Alt+2 → inbox");
@@ -1186,13 +1192,15 @@ mod tests {
         let (state, area) = state_at(80, 24);
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        for (at, row) in drawn.iter().enumerate().take(9) {
+        // The expanded page under the shown bot's strip leaves the composer twelve rows.
+        assert_eq!(body.lines.len(), 12, "the rows the composer leaves");
+        let first = drawn.len() - 6;
+        for (at, row) in drawn.iter().enumerate().take(first) {
             assert_eq!(row, "", "the empty row at {at}");
         }
-        assert_eq!(drawn[9], "❯ what changed on main since yesterday?");
-        assert_eq!(drawn[13], "  hello · now");
-        assert_eq!(drawn[14], "", "the blank row above the composer");
-        assert_eq!(body.lines.len(), 15, "the rows the composer leaves");
+        assert_eq!(drawn[first], "❯ what changed on main since yesterday?");
+        assert_eq!(drawn[first + 4], "  hello · now");
+        assert_eq!(drawn[first + 5], "", "the blank row above the composer");
     }
 
     /// The folded ask draws on the row above the composer's rule, and only where the status row

@@ -32,6 +32,10 @@ import {
   installSchedule,
   JOB_ENV_DIVERGES,
   jobEnv,
+  launchdEnvironment,
+  METERED_KEY_IN_UNIT,
+  METERED_KEYS,
+  meteredKeysInJob,
   LAUNCHD_PATH,
   launchdJobEnv,
   LISTEN_THROTTLE_SECONDS,
@@ -42,11 +46,14 @@ import {
   resolveSkilledTree,
   scheduledDrain,
   scheduledRunEnv,
+  SCHEDULER_ENV_UNREADABLE,
   SERVICE_THROTTLE_SECONDS,
   uninstallSchedule,
 } from '../lib/installer.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
-import { FULL_ACCESS_ENV, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
+import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
+import { parsePlistXml, renderSystemdUnits } from '../lib/systemd-render.js';
+import { systemdSeams } from '../lib/systemd-seams.js';
 import { lineageCommandBuilder } from '../lib/dispatch.js';
 import { drainQueue } from '../lib/request-drain.js';
 import { resolveBotContext } from '../lib/runner.js';
@@ -1214,6 +1221,39 @@ describe('the CLI from a shell with another state home', () => {
     return { world, cli, calls, otherHome, label: labelOf(IDENTITY, 'digest') };
   }
 
+  it('bots schedule install prints the quick tunnel warning on stderr and keeps its own stdout lines', () => {
+    const world = botWorld();
+    symlinkSync(resolve(BOTS_CLI, '..', '..'), join(world.checkoutRoot, '.skilled'));
+    const toolDir = tempDir('bots-tool-');
+    const tool = join(toolDir, 'cloudflared');
+    writeFileSync(tool, '#!/bin/sh\nexit 0\n');
+    chmodSync(tool, 0o755);
+    // The first install records the quick kind, so the CLI reinstall below reads it back the way a plain reinstall does.
+    const first = installSchedule({
+      checkoutRoot: world.checkoutRoot,
+      skilledTree: world.skilledTree,
+      botId: 'tunnel:whatsapp',
+      env: world.env,
+      toolPath: tool,
+      tunnel: { kind: 'quick' },
+      seams: { agentsDir: join(world.home, 'Library', 'LaunchAgents'), accountHome: world.home, domain: DOMAIN, launchctl: new FakeScheduler().launchctl, plutil: realPlutil([]), checker: () => ({ exitCode: 0, lines: [] }) },
+    });
+    if (!first.ok) throw new Error(`${first.reason}: ${first.detail ?? ''}`);
+
+    const log = join(tempDir('bots-launchctl-log-'), 'calls.jsonl');
+    const run = spawnSync(process.execPath, ['--require', INTERCEPT, BOTS_CLI, 'schedule', 'install', 'tunnel:whatsapp', '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+      cwd: world.checkoutRoot,
+      env: { ...world.env, PATH: `${toolDir}:${world.env.PATH ?? ''}`, BOTS_TEST_LAUNCHCTL_LOG: log, BOTS_TEST_ACCOUNT_HOME: world.home },
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stderr.split('\n').filter((line) => line === QUICK_TUNNEL_WARNING)).toHaveLength(1);
+    expect(run.stdout).toContain('bots: installed ');
+    expect(run.stdout).toContain('bots: check: ');
+    expect(run.stdout).not.toContain('warning');
+  }, 60_000);
+
   it('bots disable writes the switch under the job\'s state root and disables the label', () => {
     const { world, cli, calls, otherHome, label } = cliWorld();
     const run = cli(['disable', 'digest']);
@@ -1527,6 +1567,27 @@ describe('a job installed before the checkout\'s identity changed', () => {
   }, 60_000);
 });
 
+describe('a listener job on the old restart rule', () => {
+  it('reports needs-reinstall with restart-rule-changed for a listener still kept alive after any exit, and nothing once reinstalled', () => {
+    const world = installWorld();
+    const report = mustInstall(world, 'listen:telegram');
+    const plistPath = report.plistPaths[0] as string;
+    const fresh = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const freshRow = fresh.ok ? fresh.value.find((row) => row.botId === 'listen:telegram') : undefined;
+    expect(freshRow?.reasons ?? []).not.toContain('restart-rule-changed');
+
+    // The job file an install before the rule wrote: KeepAlive true.
+    const text = readFileSync(plistPath, 'utf8');
+    const old = text.replace(/<key>KeepAlive<\/key>\s*<dict>[\s\S]*?<\/dict>/, '<key>KeepAlive</key>\n\t<true/>');
+    expect(old).not.toBe(text);
+    writeFileSync(plistPath, old);
+    const checked = checkInstallsFor({ checkoutRoot: world.checkoutRoot, env: world.env, seams: world.seams });
+    const row = checked.ok ? checked.value.find((candidate) => candidate.botId === 'listen:telegram') : undefined;
+    expect(row).toMatchObject({ status: 'needs-reinstall' });
+    expect(row?.reasons).toContain('restart-rule-changed');
+  });
+});
+
 describe('a job installed for another state root', () => {
   it('refuses a reinstall after the config adds a stateRoot, because the drain job watches the old inbox, and the check says so', () => {
     const world = installWorld();
@@ -1782,7 +1843,7 @@ describe('IO-05 skilled tree resolution', () => {
 });
 
 describe('IO-13 a channel listener installs as a kept-alive job', () => {
-  it('renders a held job that runs channel listen and is kept alive, records it under its own key, and uninstall removes it', () => {
+  it('renders a held job that runs channel listen and is kept alive after a failed exit only, records it under its own key, and uninstall removes it', () => {
     const world = installWorld();
     const label = buildListenLabel(IDENTITY, 'telegram');
     if (!label.ok) throw new Error(label.reason);
@@ -1794,7 +1855,8 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
 
     const job = plistJson(report.plistPaths[0] as string);
     expect(job.Label).toBe(label.value);
-    expect(job.KeepAlive).toBe(true);
+    // A listener that exits 0 stopped on purpose, a rejected credential among others, so only a failed exit restarts it.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
     expect(job.RunAtLoad).toBe(true);
     expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
     expect(LISTEN_THROTTLE_SECONDS).toBe(60);
@@ -1814,6 +1876,29 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(removed.value.removed).toEqual([label.value]);
     expect(existsSync(report.plistPaths[0] as string)).toBe(false);
     expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:telegram')).toBeNull();
+  });
+
+  it('installs listen:discord as a kept-alive job relaunched at most once a minute, under launchd and under systemd', () => {
+    // The Discord identify guard counts on this: a listener relaunched at most once a minute starts at most 1,440 times a day.
+    const label = buildListenLabel(IDENTITY, 'discord');
+    if (!label.ok) throw new Error(label.reason);
+
+    const report = mustInstall(installWorld(), 'listen:discord');
+    const job = plistJson(report.plistPaths[0] as string);
+    expect(job.Label).toBe(label.value);
+    // Every listener job restarts after a failed exit only, so a deliberate exit 0 stays stopped.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
+    expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
+    expect((job.ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'discord']);
+
+    // The systemd backend renders its unit from the same job document, so the Linux host keeps the same floor.
+    const parsed = parsePlistXml(readFileSync(report.plistPaths[0] as string, 'utf8'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const units = renderSystemdUnits(parsed.value);
+    if (!units.ok) throw new Error(units.reason);
+    expect(units.value.service).toContain('Restart=on-failure');
+    expect(units.value.service).toContain(`RestartSec=${LISTEN_THROTTLE_SECONDS}`);
+    expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "discord" /m);
   });
 
   it('names its check row by its id, and its job pins only the state home, state root, identity and operator', () => {
@@ -1871,6 +1956,24 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     const refused = installSchedule(world.input('listen:terminal'));
     expect(refused).toMatchObject({ ok: false, reason: 'listen-channel-invalid' });
     expect(readdirSync(world.agentsDir)).toEqual([]);
+  });
+
+  it('installs listen:imessage as a launchd job and refuses it under systemd, writing no unit', () => {
+    const launchd = mustInstall(installWorld(), 'listen:imessage');
+    expect((plistJson(launchd.plistPaths[0] as string).ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'imessage']);
+
+    // A systemctl that answers every verb, so the systemd seams are reached without a real systemd.
+    const home = tempDir('bots-linux-home-');
+    const systemctl = (args: string[]): CommandResult => (args[0] === 'is-enabled' ? { status: 1, stdout: 'disabled\n', stderr: '' } : { status: 0, stdout: '', stderr: '' });
+    const seams: InstallerSeams = { ...systemdSeams({ accountHome: home, configHome: join(home, '.config'), systemctl }), checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }) };
+    const world = installWorld();
+    const refused = installSchedule(world.input('listen:imessage', { seams }));
+    expect(refused).toMatchObject({ ok: false, reason: 'listen-platform-refused' });
+    expect(!refused.ok && refused.detail).toContain('never on a Linux host');
+    expect(existsSync(join(home, '.config', 'systemd', 'user'))).toBe(false);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:imessage')).toBeNull();
+    // Telegram still installs through the same systemd seams, so only iMessage is refused.
+    expect(installSchedule(installWorld().input('listen:telegram', { seams })).ok).toBe(true);
   });
 });
 
@@ -1946,6 +2049,35 @@ describe('CS-08 the listener, daemon and tunnel jobs install as kept-alive jobs'
     const label = buildTunnelLabel(IDENTITY, 'whatsapp');
     if (!label.ok) throw new Error(label.reason);
     expect(quick.labels).toEqual([label.value]);
+  });
+
+  it('warns once on a kept-alive quick tunnel and still installs it, through launchd and through systemd, and never on a named one', () => {
+    // A systemctl that answers every verb, so the systemd seams install without reaching a real systemd.
+    const linuxSeams = (): InstallerSeams => {
+      const home = tempDir('bots-linux-home-');
+      const systemctl = (args: string[]): CommandResult => (args[0] === 'is-enabled' ? { status: 1, stdout: 'disabled\n', stderr: '' } : { status: 0, stdout: '', stderr: '' });
+      return { ...systemdSeams({ accountHome: home, configHome: join(home, '.config'), systemctl }), checker: () => ({ exitCode: 0, lines: ['PASS: stub: checker stubbed'] }) };
+    };
+
+    for (const backend of ['launchd', 'systemd'] as const) {
+      const extra: Partial<InstallInput> = backend === 'systemd' ? { seams: linuxSeams() } : {};
+
+      const quickWorld = installWorld();
+      const quick = mustInstall(quickWorld, 'tunnel:whatsapp', { toolPath: fakeTool('cloudflared'), tunnel: { kind: 'quick' }, ...extra });
+      expect(quick.warnings, backend).toEqual([QUICK_TUNNEL_WARNING]);
+      expect(QUICK_TUNNEL_WARNING.split('\n')).toHaveLength(1);
+      expect(existsSync(quick.plistPaths[0] as string), backend).toBe(true);
+      // The systemd seams keep the job document beside the units, so the path proves which backend installed it.
+      expect((quick.plistPaths[0] as string).includes(join('.config', 'skilled-bots', 'jobs')), backend).toBe(backend === 'systemd');
+      expect(readInstallRecord(quickWorld.stateRoot, IDENTITY, 'tunnel:whatsapp')?.tunnel, backend).toEqual({ kind: 'quick' });
+
+      const namedWorld = installWorld();
+      const named = mustInstall(namedWorld, 'tunnel:whatsapp', { toolPath: fakeTool('cloudflared'), tunnel: { kind: 'named', name: 'skilled-bots' }, ...extra });
+      expect(named.warnings, backend).toEqual([]);
+    }
+
+    // Any other job installs with no warning.
+    expect(mustInstall(installWorld(), 'listen:telegram').warnings).toEqual([]);
   });
 
   it('refuses a service job with no tool path or no valid tunnel and writes no job file', () => {
@@ -2447,5 +2579,68 @@ describe('WF-17 the clickup intake records the team it polls', () => {
 
     expect(renderIntakePlist({ ...input, team: '9001' }).ok).toBe(true);
     expect(renderIntakePlist({ ...input, team: '12;x' })).toMatchObject({ ok: false, reason: 'intake-poll-team-invalid' });
+  });
+});
+
+describe('a metered provider key never reaches a job unless the install chose it', () => {
+  /** A value no refusal may print. */
+  const NEVER_READ = 'value-never-read';
+
+  it('refuses metered-key-in-unit for each metered name, writes no job file and tells the scheduler nothing', () => {
+    for (const name of METERED_KEYS) {
+      const world = installWorld();
+      const seams = { ...world.seams, schedulerEnvironment: () => ({ PATH: '/usr/bin', [name]: 'value-never-read' }) };
+      const refused = installSchedule(world.input('digest', { seams }));
+      expect(refused, name).toMatchObject({ ok: false, reason: METERED_KEY_IN_UNIT });
+      expect(!refused.ok && refused.detail, name).toContain(name);
+      expect(!refused.ok && refused.detail, name).toContain('--metered');
+      expect(!refused.ok && refused.detail, name).not.toContain('value-never-read');
+      expect(filesUnder(world.agentsDir), name).toEqual([]);
+      expect(world.scheduler.verbs(), name).toEqual([]);
+      expect(readInstallRecord(world.stateRoot, IDENTITY, 'digest'), name).toBeNull();
+    }
+  });
+
+  it('names both credentials that move Claude and Codex off the plan', () => {
+    expect(METERED_KEYS).toEqual(expect.arrayContaining(['ANTHROPIC_AUTH_TOKEN', 'CODEX_API_KEY']));
+  });
+
+  it('installs the same job once the install says --metered', () => {
+    const world = installWorld();
+    const seams = { ...world.seams, schedulerEnvironment: () => ({ OPENAI_API_KEY: NEVER_READ }) };
+    const report = mustInstall(world, 'digest', { seams, metered: true });
+    expect(existsSync(report.plistPaths[0] as string)).toBe(true);
+  });
+
+  it('refuses scheduler-env-unreadable when the scheduler environment cannot be read, unless --metered', () => {
+    const world = installWorld();
+    const seams = { ...world.seams, schedulerEnvironment: () => null };
+    expect(installSchedule(world.input('digest', { seams }))).toMatchObject({ ok: false, reason: SCHEDULER_ENV_UNREADABLE });
+    expect(filesUnder(world.agentsDir)).toEqual([]);
+    expect(mustInstall(world, 'digest', { seams, metered: true }).loaded).toBe(false);
+  });
+
+  it('reads launchd one metered name at a time and treats a failed read as unreadable', () => {
+    const asked: string[][] = [];
+    const set = launchdEnvironment((args) => {
+      asked.push(args);
+      return { status: 0, stdout: args[1] === 'CODEX_API_KEY' ? 'value-never-read\n' : '\n', stderr: '' };
+    });
+    expect(asked).toEqual(METERED_KEYS.map((name) => ['getenv', name]));
+    expect(Object.keys(set ?? {})).toEqual(['CODEX_API_KEY']);
+    expect(launchdEnvironment(() => ({ status: 1, stdout: '', stderr: 'failed' }))).toBeNull();
+  });
+
+  it('reads the names a job file sets as well as the scheduler\'s', () => {
+    const plist = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+      '<plist version="1.0"><dict><key>Label</key><string>x</string>',
+      '<key>EnvironmentVariables</key><dict><key>MISTRAL_API_KEY</key><string>value-never-read</string></dict>',
+      '</dict></plist>',
+    ].join('\n');
+    expect(meteredKeysInJob(plist, {})).toEqual(['MISTRAL_API_KEY']);
+    expect(meteredKeysInJob(plist, { ANTHROPIC_AUTH_TOKEN: 'x', HOME: '/home' })).toEqual(['ANTHROPIC_AUTH_TOKEN', 'MISTRAL_API_KEY']);
+    expect(meteredKeysInJob(plist.replace('MISTRAL_API_KEY', 'XDG_STATE_HOME'), {})).toEqual([]);
   });
 });

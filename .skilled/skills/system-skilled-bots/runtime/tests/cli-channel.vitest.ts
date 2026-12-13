@@ -5,20 +5,21 @@
 // bots channel link, unlink and roster: the pairing code, the link record and
 // the operators.json roster.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { answeredPromptLine, listenLeaseFile, readChannelConfig, recordLastInbound, writeChannelConfig } from '../lib/channel.js';
-import { countNotApprover, writePromptEntry } from '../lib/channel-approval.js';
+import { answeredPromptLine, listenHealthFile, listenLeaseFile, readChannelConfig, recordLastInbound, writeChannelConfig } from '../lib/channel.js';
+import { countNotApprover, readApprovalIndex, writeEscalation, writePromptEntry } from '../lib/channel-approval.js';
 import { pairChat, readLinks, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
-import { enqueueChannel, listQueueEntries, readQueueEntry, sendKey } from '../lib/channel-queue.js';
-import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
+import { enqueueChannel, listQueueEntries, noticeKey, readQueueEntry, sendKey } from '../lib/channel-queue.js';
+import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
+import { setSecret } from '../lib/secrets.js';
 import { newRunId } from '../lib/runner.js';
-import { identityStatePaths, operatorsFile } from '../lib/state-root.js';
+import { channelFolder, identityStatePaths, operatorsFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp } from './support.js';
 
@@ -215,7 +216,7 @@ describe('bots channel link', () => {
       detail: 'no link',
     });
 
-    expect(runBots(world, ['channel', 'unlink', 'discord']).status).toBe(2);
+    expect(runBots(world, ['channel', 'unlink', 'irc']).status).toBe(2);
   }, 120_000);
 });
 
@@ -432,8 +433,8 @@ describe('bots channel list', () => {
     expect(JSON.parse(json.stdout)).toEqual({
       version: 1,
       channels: [
-        { name: 'slack', enabled: false, secret: 'slack-app-token', linkedChats: 0, queueDepth: 0, held: 0, listener: 'down', listenerSince: null },
-        { name: 'telegram', enabled: true, secret: 'telegram', linkedChats: 1, queueDepth: 1, held: 0, listener: 'down', listenerSince: null },
+        { name: 'slack', enabled: false, secret: 'slack-app-token', linkedChats: 0, queueDepth: 0, held: 0, listener: 'down', listenerSince: null, listenerReason: null, listenerResumesAt: null },
+        { name: 'telegram', enabled: true, secret: 'telegram', linkedChats: 1, queueDepth: 1, held: 0, listener: 'down', listenerSince: null, listenerReason: null, listenerResumesAt: null },
       ],
       notApprover: [{ actor: 'mallory', failures: 2, lastAttemptAt: expect.any(String) }],
       windows: [],
@@ -651,6 +652,52 @@ describe('IO-13 channel list shows each listener', () => {
     const up = await verb(world, ['list']);
     expect(up.code).toBe(0);
     expect(up.stdout.split('\n')).toContain(`listener telegram up since ${startedAt}`);
+
+    // Three failed polls in a row written by the live listener read degraded, still since its lease start.
+    writeFileSync(listenHealthFile(world.stateRoot, world.identity, 'telegram'), `${JSON.stringify({ schemaVersion: 1, pid: process.pid, lastResult: 'failed', lastAt: startedAt, consecutiveFailures: 3 })}\n`);
+    const degradedJson = await verb(world, ['list', '--json']);
+    expect(JSON.parse(degradedJson.stdout).channels[0]).toMatchObject({ listener: 'degraded', listenerSince: startedAt });
+
+    // A listener that stopped on a rejected credential reads credential-rejected once its lease is gone.
+    writeFileSync(listenHealthFile(world.stateRoot, world.identity, 'telegram'), `${JSON.stringify({ schemaVersion: 1, pid: process.pid, lastResult: 'credential-rejected', lastAt: startedAt, consecutiveFailures: 0 })}\n`);
+    writeFileSync(leaseFile, '');
+    const rejected = await verb(world, ['list']);
+    expect(rejected.stdout.split('\n')).toContain('listener telegram credential-rejected');
+  }, 120_000);
+
+  /** Every folder and file under a root with its bytes, so two reads of a tree can be compared whole. */
+  function treeOf(root: string): Record<string, string> {
+    const out: Record<string, string> = {};
+    const walk = (folder: string): void => {
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        const path = `${folder}/${entry.name}`;
+        if (entry.isDirectory()) {
+          out[`${path}/`] = '';
+          walk(path);
+        } else {
+          out[path] = readFileSync(path).toString('base64');
+        }
+      }
+    };
+    walk(root);
+    return out;
+  }
+
+  it('reads the listeners for the doctor without writing: no folder, no lock, and an expired prompt kept on disk', async () => {
+    const world = temporaryStateRoot();
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { telegram: { secret: 'telegram', enabled: true } } });
+    // A config written by hand leaves the queue and seen folders uncreated, the state of a machine no listener ran on.
+    const channels = channelFolder(world.stateRoot, world.identity);
+    rmSync(join(channels, 'queue'), { recursive: true, force: true });
+    rmSync(join(channels, 'seen'), { recursive: true, force: true });
+    const expired = { channel: 'telegram', conversation: 'tg-1', choices: ['yes', 'no'], expiresAt: '2026-01-01T00:00:00.000Z', sentAt: '2025-12-31T00:00:00.000Z' };
+    writeFileSync(join(channels, 'approvals.json'), `${JSON.stringify({ schemaVersion: 1, prompts: { 'item-old': expired }, notApprover: {} })}\n`);
+    const before = treeOf(world.stateRoot);
+
+    const listed = await verb(world, ['list', '--json']);
+    expect(listed.code).toBe(0);
+    expect(JSON.parse(listed.stdout).channels[0]).toMatchObject({ name: 'telegram', held: 0, listener: 'down' });
+    expect(treeOf(world.stateRoot)).toEqual(before);
   }, 120_000);
 
   it('routes enable and disable of a listener id to its job, and names the install when none is installed', () => {
@@ -742,6 +789,85 @@ describe('IO-10 channel list counts the prompts a chat holds', () => {
     const quietText = await verb(quiet, ['list']);
     expect(quietText.code).toBe(0);
     expect(quietText.stdout.split('\n').filter((line) => line.startsWith('held '))).toEqual([]);
+  }, 120_000);
+});
+
+describe('a failed send drops only its own holder', () => {
+  /** An item whose telegram prompt went out 11 minutes ago, so its escalation to a signal chat is already due. */
+  function escalatedPrompt(world: TemporaryStateRoot): NeedsYouItem {
+    const item = writeOpenItem(world);
+    const sent = writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: item.id, channel: 'telegram', conversation: '81234567', now: new Date(Date.now() - 11 * 60_000) });
+    if (!sent.ok) throw new Error(sent.reason);
+    const queued = enqueueChannel({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      key: noticeKey(item.runId, 'telegram'),
+      channel: 'telegram',
+      conversationId: '81234567',
+      text: 'Merge or open a PR?',
+      itemId: item.id,
+      runId: item.runId,
+    });
+    if (!queued.ok) throw new Error(queued.reason);
+    const recorded = writeEscalation({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      itemId: item.id,
+      runId: item.runId,
+      afterMs: 10 * 60_000,
+      targets: [{ channel: 'signal', conversation: '+15550001', chatThreadId: null, text: 'Merge or open a PR?\n\nReply with a number:\n1  merge\n2  open a PR', notifyOnly: false }],
+      first: { channel: 'telegram', conversation: '81234567' },
+      now: new Date(Date.now() - 11 * 60_000),
+    });
+    if (!recorded.ok) throw new Error(recorded.reason);
+    return item;
+  }
+
+  const refusal = { ok: false as const, error: { kind: 'bad-request', message: 'unknown recipient', unsupported: false, retryable: false, sentBeforeError: false } };
+
+  function holders(world: TemporaryStateRoot, itemId: string): string[] {
+    const read = readApprovalIndex(world.stateRoot, world.identity);
+    if (!read.ok) throw new Error(read.reason);
+    return (read.value.index.prompts[itemId]?.holders ?? []).map((holder) => `${holder.channel}:${holder.conversation}`);
+  }
+
+  it('keeps the first holder when the escalated chat\'s send fails', async () => {
+    const world = temporaryStateRoot();
+    const item = escalatedPrompt(world);
+
+    const run = await verb(world, ['drain'], { telegram: fakeTransport(), signal: fakeTransport({ name: 'signal', sends: [refusal] }) });
+    expect(run.stdout).toContain(`bots: channel telegram: ${noticeKey(item.runId, 'telegram')} delivered`);
+    expect(run.stdout).toContain(`bots: channel signal: ${noticeKey(item.runId, 'signal')} failed`);
+    expect(holders(world, item.id)).toEqual(['telegram:81234567']);
+  }, 120_000);
+
+  it('counts a prompt once in each holder\'s held line of channel list', async () => {
+    const world = temporaryStateRoot();
+    const item = escalatedPrompt(world);
+    await verb(world, ['drain'], { telegram: fakeTransport(), signal: fakeTransport({ name: 'signal' }) });
+    expect(holders(world, item.id)).toEqual(['telegram:81234567', 'signal:+15550001']);
+    writeChannelConfig(world.stateRoot, world.identity, {
+      schemaVersion: 1,
+      channels: { signal: { secret: 'signal', enabled: true }, telegram: { secret: 'telegram', enabled: true } },
+    });
+
+    const text = await verb(world, ['list']);
+    expect(text.code).toBe(0);
+    expect(text.stdout.split('\n').filter((line) => line.startsWith('held '))).toEqual(['held signal +15550001 1', 'held telegram 81234567 1']);
+    const json = await verb(world, ['list', '--json']);
+    expect(JSON.parse(json.stdout).channels.map((row: { name: string; held: number }) => [row.name, row.held])).toEqual([['signal', 1], ['telegram', 1]]);
+  }, 120_000);
+
+  it('leaves no holder when every holder\'s send fails, and the item stays open to answer on the host', async () => {
+    const world = temporaryStateRoot();
+    const item = escalatedPrompt(world);
+
+    const run = await verb(world, ['drain'], { telegram: fakeTransport({ sends: [refusal] }), signal: fakeTransport({ name: 'signal', sends: [refusal] }) });
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain(`bots: channel telegram: ${noticeKey(item.runId, 'telegram')} failed`);
+    expect(run.stdout).toContain(`bots: channel signal: ${noticeKey(item.runId, 'signal')} failed`);
+    expect(holders(world, item.id)).toEqual([]);
+    expect(listNeedsYouItems(world.stateRoot, world.identity).items.find((listing) => listing.item.id === item.id)).toMatchObject({ state: 'open' });
   }, 120_000);
 });
 
@@ -839,5 +965,94 @@ describe('IO-27 the drain verb rewrites a prompt answered on the host', () => {
     // The rewrite is keyed by the item and the chat, so a third pass sends no second edit.
     await verb(world, ['drain'], { telegram: fake });
     expect(fake.calls.filter((call) => call.op === 'send' && call.intent?.kind === 'edit')).toHaveLength(1);
+  }, 120_000);
+});
+
+describe('bots channel listen after a rejected credential', () => {
+  /** One provider answer a scripted wire repeats for its method. */
+  type WireReply = { status: number; body: unknown };
+
+  /** One listen run over a scripted wire, so the provider is never reached and no real token is used. */
+  async function listenOver(world: TemporaryStateRoot, routes: Record<string, WireReply>): Promise<VerbRun> {
+    let stdout = '';
+    let stderr = '';
+    const fetch = async (url: string) => {
+      const reply = routes[url.slice(url.lastIndexOf('/') + 1)];
+      if (reply === undefined) throw new Error(`no route for ${url}`);
+      const raw = JSON.stringify(reply.body);
+      return { status: reply.status, headers: { get: () => null }, text: async () => raw };
+    };
+    const listen = runChannelVerb as unknown as (argv: string[], transports: Record<string, unknown>, io: Record<string, unknown>) => Promise<number>;
+    const code = await listen(['channel', 'listen', 'telegram', '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: { write: (text: string): void => { stdout += text; } },
+      stderr: { write: (text: string): void => { stderr += text; } },
+      fetch,
+      sleep: async () => {},
+      tickMs: 3_600_000,
+      signal: new AbortController().signal,
+    });
+    return { code, stdout, stderr };
+  }
+
+  const UNAUTHORIZED: WireReply = { status: 401, body: { ok: false, error_code: 401, description: 'Unauthorized' } };
+
+  it('prints one line naming the channel and the notice when the token is rejected mid-loop, and on the restart probe', async () => {
+    const world = temporaryStateRoot();
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-rejected-2', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+
+    const running = await listenOver(world, {
+      deleteWebhook: { status: 200, body: { ok: true, result: true } },
+      getMe: { status: 200, body: { ok: true, result: { id: 1, is_bot: true, username: 'acme_bot' } } },
+      getUpdates: UNAUTHORIZED,
+    });
+    expect(running.code).toBe(0);
+    const notices = listNeedsYouItems(world.stateRoot, world.identity).items.filter((listing) => listing.item.botId === 'listen:telegram');
+    expect(notices).toHaveLength(1);
+    const itemId = notices[0].item.id;
+    const lines = running.stderr.split('\n').filter((line) => line !== '');
+    expect(lines).toEqual([
+      'bots: telegram ready as @acme_bot',
+      `bots: telegram rejected the credential: set a new one with bots secret set telegram; needs-you item ${itemId}`,
+    ]);
+    expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
+
+    // A kept-alive job restarted with the same token meets the rejection on its probe and reuses the open notice.
+    const restarted = await listenOver(world, { deleteWebhook: UNAUTHORIZED });
+    expect(restarted.code).toBe(0);
+    expect(restarted.stderr.trim()).toBe(`bots: telegram rejected the credential: set a new one with bots secret set telegram; needs-you item ${itemId}`);
+    expect(listNeedsYouItems(world.stateRoot, world.identity).items.filter((listing) => listing.item.botId === 'listen:telegram')).toHaveLength(1);
+  }, 120_000);
+
+  it('reads credential-rejected, not down, after a probe rejection on a listener that never polled', async () => {
+    const world = temporaryStateRoot();
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { telegram: { secret: 'telegram', enabled: true } } });
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-rejected-4', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+
+    // A start after a reboot meets the revoked token on its probe, before any poll runs.
+    const run = await listenOver(world, { deleteWebhook: UNAUTHORIZED });
+    expect(run.code).toBe(0);
+    expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
+    const listed = await verb(world, ['list', '--json']);
+    expect(JSON.parse(listed.stdout).channels[0]).toMatchObject({ name: 'telegram', listener: 'credential-rejected', listenerSince: null });
+  }, 120_000);
+
+  it('exits 1 and says so when the rejected credential notice cannot be written', async () => {
+    const world = temporaryStateRoot();
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-rejected-3', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+    // A file where the needs-you folder belongs, so no notice can be written there.
+    const folder = identityStatePaths(world.stateRoot, world.identity).needsYou;
+    mkdirSync(dirname(folder), { recursive: true });
+    writeFileSync(folder, 'not a folder\n');
+
+    const run = await listenOver(world, { deleteWebhook: UNAUTHORIZED });
+    expect(run.code).toBe(1);
+    const lines = run.stderr.split('\n').filter((line) => line !== '');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^bots: telegram rejected the credential: set a new one with bots secret set telegram; no needs-you item was written: /);
+    expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
   }, 120_000);
 });

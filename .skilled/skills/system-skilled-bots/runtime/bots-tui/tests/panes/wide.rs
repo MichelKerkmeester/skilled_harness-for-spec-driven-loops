@@ -227,9 +227,10 @@ fn bot_lines(drawn: &[String]) -> (String, String) {
 }
 
 /// The column of bots arrives at the width the key logic measures, so a frame one column narrower
-/// keeps its pane whole while a wider one gives up its left columns to the bots. The column takes
-/// no key of its own, and a status read that names no bot leaves the body whole, so a screen that
-/// never heard of a bot draws exactly the frame it drew before the column existed.
+/// stacks the bots above the page across the whole width while a wider one gives up its left
+/// columns to them. The column takes no key of its own, and a status read that names no bot leaves
+/// the body whole, so a screen that never heard of a bot draws exactly the frame it drew before
+/// the column existed.
 #[test]
 fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
     let bots = status_fixture()
@@ -239,14 +240,19 @@ fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
         .count();
     assert_eq!(bots, 4, "the status fixture lists four bots");
 
-    // One column below the width the state measures at, the pane keeps every column of the body.
+    // One column below the width the state measures at, the bots stack above the page: the
+    // count stands on the body's first row across the whole width and no divider runs down it.
     let below = RULED_SIDEBAR_FROM - 1;
     let narrow = frame_state("Shell, Activity tab, rows", below, 40);
     assert!(!narrow.sidebar(), "{below} columns draws no column of bots");
+    assert!(
+        narrow.stacked(),
+        "{below} columns stacks the bots above the page"
+    );
     let drawn = draw_frame(&narrow, below, 40, boxed());
     assert!(
-        !drawn[TITLE].contains(" Bots "),
-        "{below} columns draws the count: {:?}",
+        drawn[TITLE].trim() == format!("Bots {bots}"),
+        "{below} columns does not name the stacked bots: {:?}",
         drawn[TITLE]
     );
     for (y, row) in body_rows(&drawn, LAST_WIDE) {
@@ -277,8 +283,8 @@ fn vr_14_sidebar_draws_from_100_columns_and_takes_no_key() {
         }
     }
 
-    // A Down press acts on the main pane alone, so it selects the row it selected while the pane
-    // still held the whole body.
+    // A Down press acts on the main pane alone, so the stacked bots above it and the column
+    // beside it leave it the row it selects.
     let mut plain = frame_state("Shell, Activity tab, rows", below, 40);
     press(&mut plain, Key::Down);
     let selected = plain.activity_view.selected.clone();

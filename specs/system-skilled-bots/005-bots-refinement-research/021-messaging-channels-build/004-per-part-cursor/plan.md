@@ -114,7 +114,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: A v1 entry fails to drain, a part is sent twice in any test, or the suite fails.
-- **Procedure**: Revert the phase merge commit before any v2 entry is written in production state; a v2 entry left on disk is read by the reverted code as unknown fields, so stop the drain jobs first and let the operator decide on any v2 files.
+- **Procedure**: Stop the drain and listener jobs, then revert the phase merge commit. The reverted reader refuses an entry with `schemaVersion: 2` as `queue-entry-invalid`, so a v2 entry left on disk is neither sent nor pruned. It is also invisible to the old head-of-line gate and thread lookup, so a later message of its chat can overtake it and its run's thread can break. The operator decides each leftover v2 file: one whose parts are all `queued` can be resent, and one with any `delivered` part must not be.
 <!-- /ANCHOR:rollback -->
 
 ---

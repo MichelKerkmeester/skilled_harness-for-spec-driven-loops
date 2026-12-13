@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "prompts": {
+    "20261212T190000Z-a1b2c3d4": {
+      "channel": "telegram",
+      "conversation": "81234567",
+      "choices": [
+        "merge",
+        "open a PR"
+      ],
+      "expiresAt": "2099-12-31T00:00:00.000Z",
+      "sentAt": "2026-12-12T19:00:05.000Z"
+    }
+  },
+  "notApprover": {}
+}

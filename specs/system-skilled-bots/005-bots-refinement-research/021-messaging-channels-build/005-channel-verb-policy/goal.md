@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/005-channel-verb-policy"
     last_updated_at: "2026-12-12T20:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built and verified the channel verb policy"
+    next_safe_action: "Coordinator review and merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-005"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,10 +52,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel.vitest.ts -t tier` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
-- [ ] `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "answer only"` exits 0.
-- [ ] `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "tier e"` exits 0.
-- [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel.vitest.ts -t tier` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "answer only"` exits 0.
+- [x] `npx vitest run --no-coverage tests/channel-link.vitest.ts -t "tier e"` exits 0.
+- [x] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,16 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Setup | Done | BASE `e7c3f6813d3`. Baseline `npx vitest run --no-coverage`: 2054 passed of 2054 (108 files), exit 0. Measured behavior re-run 2026-12-13: no drift |
+| Build | Done | Tier on every descriptor, `TIER_VERBS`, `channelVerbCheck`, `mayStartFromChat` with channel and verb, answer and chat checks; final suite and type check in `implementation-summary.md` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Transport call sites | The four chat transports pass their descriptor and `start`, because the new `mayStartFromChat` signature needs them; they were not in the file list |
+| Refusal line | A standalone `verbRefusedReply`, not a new `M` id, because the `M` table is pinned to golden files in another packet |
+| Review | Approved, p0 0, p1 0. P2 fixes: doc comment marker, passed tier narrows only (`narrowTier`), ARCHITECTURE and catalog lines, two limitations recorded |
+| Answer check | With today's table no tier refuses `answer` to a linked chat, so the answer path's refusal branch guards a future table change and the tests show tiers c and e still answer |
 <!-- /ANCHOR:log -->

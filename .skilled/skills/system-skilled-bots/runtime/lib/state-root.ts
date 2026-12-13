@@ -17,7 +17,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, constants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
@@ -654,13 +654,217 @@ export function drainBackoffFile(stateRoot: string, identity: string): string {
   return join(identityStatePaths(stateRoot, identity).base, 'drain-backoff.json');
 }
 
+/** The folder that holds every job log of one identity, the one the status retention pass caps. Creates nothing. */
+export function agentLogFolder(stateRoot: string, identity: string): string {
+  return join(identityStatePaths(stateRoot, identity).base, 'agent-logs');
+}
+
 /**
  * Where the scheduler writes a job's own stdout and stderr, so a job that dies
  * before the runner writes a record still leaves a trace. Creates nothing.
  * Throws `label-invalid` on an unsafe label.
  */
 export function agentLogFile(stateRoot: string, identity: string, label: string): string {
-  return join(identityStatePaths(stateRoot, identity).base, 'agent-logs', `${segmentOrThrow('label', label)}.log`);
+  return join(agentLogFolder(stateRoot, identity), `${segmentOrThrow('label', label)}.log`);
+}
+
+/**
+ * The size a job log is cut back to. A day of a listener's normal lines fits
+ * many times over, while a listener retrying a dead credential every two
+ * seconds no longer fills the disk.
+ */
+export const AGENT_LOG_CAP_BYTES = 1024 * 1024;
+
+/** The job logs of one identity that are plain files over the cap. A link is never followed or trimmed. */
+export function agentLogsOverCap(stateRoot: string, identity: string, capBytes: number): string[] {
+  const folder = agentLogFolder(stateRoot, identity);
+  let names: string[];
+  try {
+    names = readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.log'))
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
+  const over: string[] = [];
+  for (const name of names.sort()) {
+    const path = join(folder, name);
+    try {
+      const stat = lstatSync(path);
+      if (stat.isFile() && !stat.isSymbolicLink() && stat.size > capBytes) over.push(path);
+    } catch {
+      // A log removed between the listing and the check has nothing left to trim.
+    }
+  }
+  return over;
+}
+
+/** How old a trim lock must be before a later trim takes it over: far longer than any trim runs. */
+export const AGENT_LOG_TRIM_LOCK_STALE_MS = 60_000;
+
+/** A trim lock this process holds: its path and the token written into it. */
+interface TrimLock {
+  path: string;
+  token: string;
+}
+
+/**
+ * Take the trim lock of one log: a file beside it created exclusively and
+ * holding a token unique to this trim, so two processes never hold it at
+ * once. A lock older than the stale age was left by a trim that died. It is
+ * taken over by reading its token, renaming it aside and reading the moved
+ * file's token again. Tokens tell locks apart where an inode number cannot,
+ * because a file system may give a freed inode number to the next file. When
+ * the moved file carries another token, another trim had replaced the dead
+ * lock in between: the moved lock is dropped rather than put back, because a
+ * put-back could land after its owner released and leave it behind. That
+ * owner reads its token before it truncates and gives the log up when the
+ * token is gone, so neither trim cuts the log and the next sweep does.
+ *
+ * @returns The lock to release when the trim ends, or null while another trim holds it.
+ */
+function takeTrimLock(path: string, hooks: TrimHooks = {}): TrimLock | null {
+  const lock = `${path}.trim.lock`;
+  const token = `${process.pid}.${randomBytes(8).toString('hex')}`;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const fd = openSync(lock, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | constants.O_NOFOLLOW, STATE_FILE_MODE);
+      try {
+        writeSync(fd, token);
+      } finally {
+        closeSync(fd);
+      }
+      return { path: lock, token };
+    } catch (error: unknown) {
+      if ((error as NodeJS.ErrnoException | null)?.code !== 'EEXIST') throw error;
+    }
+    let judgedToken: string;
+    try {
+      if (Date.now() - lstatSync(lock).mtimeMs < AGENT_LOG_TRIM_LOCK_STALE_MS) return null;
+      judgedToken = readFileSync(lock, 'utf8');
+    } catch {
+      // The holder released it between the calls, so the next attempt takes it.
+      continue;
+    }
+    hooks.afterStaleJudged?.();
+    const aside = `${lock}.${token}.stale`;
+    try {
+      renameSync(lock, aside);
+    } catch {
+      // Another trim moved it first, so the next attempt decides again.
+      continue;
+    }
+    let movedToken: string | null;
+    try {
+      movedToken = readFileSync(aside, 'utf8');
+    } catch {
+      movedToken = null;
+    }
+    rmSync(aside, { force: true });
+    if (movedToken !== judgedToken) return null;
+  }
+  return null;
+}
+
+/** Whether the lock file still carries this trim's token. */
+function holdsTrimLock(lock: TrimLock): boolean {
+  try {
+    return readFileSync(lock.path, 'utf8') === lock.token;
+  } catch {
+    return false;
+  }
+}
+
+/** Release a trim lock, only while the file still carries this trim's token. */
+function releaseTrimLock(lock: TrimLock): void {
+  if (holdsTrimLock(lock)) rmSync(lock.path, { force: true });
+}
+
+
+/** A test's window into one trim, so an overlapping trim can be placed exactly where a race would put it. */
+export interface TrimHooks {
+  /** Runs once the trim knows the log's size and before it reads the tail. */
+  afterSizeRead?: () => void;
+  /** Runs once the trim has judged the lock stale and before it takes the lock over. */
+  afterStaleJudged?: () => void;
+}
+
+/**
+ * Cut one job log down to its newest bytes, whole lines only, in place.
+ *
+ * Only the tail is read, so a log of any size costs one cap of memory. The
+ * file is truncated and rewritten rather than replaced, because launchd and
+ * systemd hold it open for append: a new file would leave the job writing to
+ * the old one. Trimming a file in use can lose lines in two windows: a line
+ * the job appends between the read and the truncate, and one it appends
+ * between the truncate and the rewrite, which the rewrite at offset 0 then
+ * covers. Both are a few microseconds wide, and the lines in them are lost
+ * whole, never torn. The cut bytes are dropped, never copied anywhere.
+ *
+ * @returns True when the file was trimmed, false when it was at or under the cap or not a plain file.
+ */
+export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTES, hooks: TrimHooks = {}): boolean {
+  let stat;
+  try {
+    stat = lstatSync(path);
+  } catch {
+    return false;
+  }
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size <= capBytes) return false;
+  // Every listener of an identity and the rebuild trim the same logs. Two trims that overlap would
+  // each read the other's half-done file, so one trim at a time holds the log, and a log another
+  // trim holds is left to it.
+  const lock = takeTrimLock(path, hooks);
+  if (lock === null) return false;
+  try {
+    const fd = openSync(path, constants.O_RDWR | constants.O_NOFOLLOW);
+    try {
+      // The size is read again under the lock, because a trim that just finished has already cut it.
+      const size = fstatSync(fd).size;
+      if (size <= capBytes) return false;
+      hooks.afterSizeRead?.();
+      const start = size - capBytes;
+      const tail = Buffer.alloc(capBytes);
+      const read = readSync(fd, tail, 0, capBytes, start);
+      // The byte before the tail tells whether the tail starts a line or ends one cut in half.
+      const before = Buffer.alloc(1);
+      readSync(fd, before, 0, 1, start - 1);
+      let kept = tail.subarray(0, read);
+      if (before[0] !== 0x0a) {
+        const newline = kept.indexOf(0x0a);
+        kept = newline < 0 ? kept.subarray(kept.length) : kept.subarray(newline + 1);
+      }
+      // A takeover that moved this trim's lock aside leaves its token gone, so the trim gives the log up before it cuts anything.
+      if (!holdsTrimLock(lock)) return false;
+      ftruncateSync(fd, 0);
+      if (kept.length > 0) {
+        const written = writeSync(fd, kept, 0, kept.length, 0);
+        if (written !== kept.length) throw new Error(`job log rewrite stopped at ${written} of ${kept.length} bytes: ${path}`);
+      }
+    } finally {
+      closeSync(fd);
+    }
+  } finally {
+    releaseTrimLock(lock);
+  }
+  return true;
+}
+
+/**
+ * Trim every job log of one identity that is over the cap.
+ *
+ * @returns The paths trimmed. A log that cannot be opened now is skipped and tried again by the next pass.
+ */
+export function trimAgentLogs(stateRoot: string, identity: string, capBytes: number = AGENT_LOG_CAP_BYTES): string[] {
+  const trimmed: string[] = [];
+  for (const path of agentLogsOverCap(stateRoot, identity, capBytes)) {
+    try {
+      if (trimAgentLog(path, capBytes)) trimmed.push(path);
+    } catch {
+      // The next pass tries this log again; one log that fails never stops the others.
+    }
+  }
+  return trimmed;
 }
 
 /**

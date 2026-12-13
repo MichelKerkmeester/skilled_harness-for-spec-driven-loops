@@ -25,20 +25,24 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 
 import { checkChannel, setupChannel } from './channel-setup.js';
 import { CONFIGURED_CHANNELS } from './channel.js';
 import { readDefinition } from './definition.js';
+import { probeExecutorLogin, READ_ONLY_UNCONFINED, withLoginToken } from './dispatch.js';
 import { findOnPath, HOST_TOOLS, installPlan, uninstallPlan } from './host-tools.js';
 import { resolveIdentity } from './identity.js';
-import { detectSkilledTree, DRAIN_ID } from './installer.js';
+import { accountHome, defaultSeams, detectSkilledTree, DRAIN_ID, launchdJobEnv, pinExecutor, SCHEDULER_ENV_UNREADABLE } from './installer.js';
+import { kindHonorsSandbox, validatePosture } from './posture.js';
 import { parseRepoConfig, readRepoConfig } from './repo-config.js';
 import {
   checkDocument,
   checkExit,
   checkSteps,
   deleteSetupScope,
+  EXECUTOR_LOGIN_STEP,
+  executorLoginStep,
   FIRST_RUN_SCOPE,
   isSettled,
   readSetupRecord,
@@ -47,6 +51,7 @@ import {
 } from './setup-steps.js';
 import { ensureIdentityState, identityStatePaths, REQUEST_FOLDERS } from './state-root.js';
 
+import type { ExecutorConfig, ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { ChannelSetupOptions, SetupHost, SetupIo, SetupJobs } from './channel-setup.js';
 import type { ConfiguredChannel } from './channel.js';
 import type { Result } from './repo-config.js';
@@ -54,6 +59,7 @@ import type { SecretBackend, SecretStoreOptions } from './secrets.js';
 import type {
   CheckDocument,
   CheckRow,
+  LoginProber,
   RunOutcome,
   ScopeRecord,
   SetupStep,
@@ -214,6 +220,10 @@ export interface FirstRunOptions {
   secretOptions?: SecretStoreOptions;
   /** The platform and the font folders the font step reads, so a test hands in a fake folder. */
   fonts?: { platform: NodeJS.Platform; folders: string[] };
+  /** The login probe for one executor kind, defaulting to one real round trip through the bot dispatch. */
+  loginProbe?: LoginProber;
+  /** The scheduler's own environment a scheduled run starts with, defaulting to the host scheduler's read. */
+  schedulerEnv?: () => Record<string, string> | null;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -491,6 +501,95 @@ export function gitHookBots(checkoutRoot: string): string[] {
     if (hooked) ids.push(id);
   }
   return ids;
+}
+
+/**
+ * The executor kinds the checkout's bots use, each once and sorted, with the
+ * native kind left out because it calls no executor.
+ *
+ * A definition that does not parse is left out, as the checker step reports it.
+ *
+ * @param checkoutRoot - The repository checkout that holds the bots/ folder.
+ * @returns The kinds in use.
+ */
+export function executorKindsInUse(checkoutRoot: string): string[] {
+  const kinds = new Set<string>();
+  for (const id of listBotIds(checkoutRoot)) {
+    const definition = readDefinition(join(checkoutRoot, 'bots', id, 'BOT.md'));
+    if (!definition.ok || definition.value.runtime.kind === 'native') continue;
+    kinds.add(definition.value.runtime.kind);
+  }
+  return [...kinds].sort();
+}
+
+/** The account variables launchd hands every user job on macOS, beside PATH and HOME. */
+const LAUNCHD_ACCOUNT_VARIABLES = ['USER', 'LOGNAME', 'SHELL', 'TMPDIR', '__CF_USER_TEXT_ENCODING'] as const;
+
+/**
+ * The environment a scheduled run of one kind starts from, so a probe proves the login a job
+ * will use rather than the one the setup shell happens to carry.
+ *
+ * A scheduled job starts with the scheduler's bare PATH, the account home and the scheduler's
+ * own environment, then the run puts the executor's folder and the interpreter's folder first on
+ * PATH and fills the login token from the vault. On macOS launchd also hands every user job the
+ * account's own variables, and a Keychain login reads `USER` and `LOGNAME`, so those come along.
+ * Nothing else the setup shell exports is kept.
+ *
+ * @returns The environment, or null when the scheduler's environment could not be read.
+ */
+export function scheduledProbeEnv(options: FirstRunOptions, kind: string, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv | null {
+  const read = options.schedulerEnv ?? defaultSeams().schedulerEnvironment ?? ((): Record<string, string> => ({}));
+  const scheduler = read();
+  if (scheduler === null) return null;
+  const home = options.host.env.HOME ?? accountHome();
+  const account: NodeJS.ProcessEnv = {};
+  if (platform === 'darwin') {
+    for (const name of LAUNCHD_ACCOUNT_VARIABLES) {
+      const value = options.host.env[name];
+      if (value !== undefined && value !== '') account[name] = value;
+    }
+  }
+  const base: NodeJS.ProcessEnv = { ...account, ...launchdJobEnv({ accountHome: home }), ...scheduler };
+  const pinned = pinExecutor(kind, options.host.env)?.path ?? null;
+  const first = [...new Set([...(pinned === null ? [] : [dirname(pinned)]), dirname(process.execPath)])];
+  const rest = String(base.PATH ?? '').split(delimiter).filter((entry) => entry !== '' && !first.includes(entry));
+  return withLoginToken(kind, { ...base, PATH: [...first, ...rest].join(delimiter) }, {
+    stateRoot: options.stateRoot,
+    identity: options.identity,
+    options: options.secretOptions ?? { env: options.host.env },
+  });
+}
+
+/**
+ * The real login probe: one kind's fixed prompt sent through the bot dispatch,
+ * from the environment a scheduled run starts with, with the executor config and
+ * the metered choice of the first bot of that kind.
+ *
+ * The probe needs no write access, so it runs read-only on a kind that honors
+ * that sandbox. An OpenCode config that leaves a write open refuses a read-only
+ * run before any child starts, so that kind then falls back to the bot's own posture.
+ */
+function dispatchLoginProbe(options: FirstRunOptions): LoginProber {
+  return async (kind) => {
+    const config = readRepoConfig(options.checkoutRoot);
+    if (!config.ok) return { kind, ok: false, detail: config.reason };
+    for (const id of listBotIds(options.checkoutRoot)) {
+      const definition = readDefinition(join(options.checkoutRoot, 'bots', id, 'BOT.md'));
+      if (!definition.ok || definition.value.runtime.kind !== kind) continue;
+      const posture = validatePosture(definition.value, config.value);
+      if (!posture.ok) return { kind, ok: false, detail: posture.reason };
+      const parentEnv = scheduledProbeEnv(options, kind);
+      if (parentEnv === null) return { kind, ok: false, detail: SCHEDULER_ENV_UNREADABLE };
+      const probe = (executor: ExecutorConfig) =>
+        probeExecutorLogin({ executor, cwd: options.checkoutRoot, parentEnv, metered: definition.value.metered });
+      const own = posture.value.executor;
+      const readOnly = kindHonorsSandbox(kind as ExecutorKind, 'read-only');
+      let result = await probe(readOnly ? { ...own, sandboxMode: 'read-only' } : own);
+      if (readOnly && result.detail === READ_ONLY_UNCONFINED) result = await probe(own);
+      return { kind, ok: result.ok, detail: result.detail };
+    }
+    return { kind, ok: false, detail: 'no bot uses this kind' };
+  };
 }
 
 /**
@@ -1124,8 +1223,9 @@ function channelStep(options: FirstRunOptions, channel: ConfiguredChannel): Setu
  * before the checker, because the checker fails a git-hook bot until the
  * repository sets the key that step offers. Later steps append to this
  * array, so the order here is the order a run and a plan both walk. The
- * channels come last, one offer each, because a chat is the one part of setup
- * an operator may leave for later.
+ * channels follow, one offer each, because a chat is the one part of setup
+ * an operator may leave for later. The executor login proof closes the table,
+ * because it is the only step that spends an executor call.
  *
  * @param options - The checkout, the identity, the terminal and the host.
  * @returns One step per unit of work, in the order a run walks them.
@@ -1141,7 +1241,16 @@ export function firstRunSteps(options: FirstRunOptions): SetupStep[] {
     cargoToolStep(options),
     screenStep(options),
     fontStep(options),
-    ...CONFIGURED_CHANNELS.map((channel) => channelStep(options, channel)),
+    // iMessage waits on the operator's own reading of Apple's terms, so a first run never offers it; bots channel setup imessage does.
+    ...CONFIGURED_CHANNELS.filter((channel) => channel !== 'imessage').map((channel) => channelStep(options, channel)),
+    // Last, because it is the one step that spends an executor call.
+    executorLoginStep({
+      kinds: () => executorKindsInUse(options.checkoutRoot),
+      probe: options.loginProbe ?? dispatchLoginProbe(options),
+      confirm: (commands) => options.io.confirm(commands),
+      out: (line) => options.io.out(line),
+      recorded: () => recordedStep(options, EXECUTOR_LOGIN_STEP),
+    }),
   ];
 }
 

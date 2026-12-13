@@ -1,7 +1,7 @@
 ---
 title: "BOT-083 -- Switching bots in the chat gives each bot its own conversation"
 description: "This scenario proves that `Esc` then `b` opens the bot picker over the chosen bot with the rows `❯ pb-chat` and `  pb-two` under the note `  The bot you pick is the default bot of its own conversation.`, that `Enter` on `pb-two` draws `pb-two · 0 messages` on the pane's first row with its own empty block and `❯   Message pb-two`, that choosing `pb-chat` again brings its `❯ hi one` turns back under `pb-chat · hi one · 2 messages`, that `Esc` and `Ctrl+C` in the picker keep the bot chosen before, that a typed draft crosses the switch, and that a line beginning `@pb-two` sent to `pb-chat` appends its two turns to `pb-chat`'s conversation under `pb-two`."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-083 -- Switching bots in the chat gives each bot its own conversation
@@ -26,7 +26,7 @@ One composer serves every bot, so the caption on the pane's first row, the trans
 - Real user request: `Show me each bot's own conversation when I switch between them, and tell me where a line that names another bot goes.`
 - Prompt: `Show me each bot's own conversation when I switch between them, and tell me where a line that names another bot goes.`
 - Expected execution process: build the release binary, make the world with two enabled chat bots, open the screen on the Chat tab with `pb-chat` chosen and the composer holding the keys, send `hi one`, leave typing and open the picker with `b`, walk to `pb-two` and choose it, send `hi two`, open the picker again and choose `pb-chat`, reopen the picker twice and close it with `Esc` and with `Ctrl+C` without choosing, type a draft and carry it through a switch, then send `@pb-two hi there` to `pb-chat`, leave with `Ctrl+D` twice and read both conversations as JSON.
-- Expected signals: at the open the pane's title reads `pb-chat · 0 messages` with the composer row `❯   Message pb-chat`. The picker draws the title `choose a bot`, the rows `❯ pb-chat` and `  pb-two` and the note `  The bot you pick is the default bot of its own conversation.` After the pick the pane's title reads `pb-two · 0 messages` with the block heading `pb-two · 2 bots ready`, the line `No run yet` and the send line `send to pb-two`, and the composer row reads `❯   Message pb-two` once it takes the keys back. The turns `❯ hi two` and `⏺ stub done` draw under `pb-two · hi two · 2 messages`, and `❯ hi one` comes back under `pb-chat · hi one · 2 messages` after the switch back. The same title survives `Esc` and `Ctrl+C` in the picker. The draft row `❯ draft kept` draws on `pb-two`, and the addressed turns `❯ @pb-two hi there` and `⏺ stub done` draw under `pb-chat · hi one · 4 messages` with their facts lines naming `pb-two`. Both transcript objects name `"botId"` `pb-chat` for the first two messages and `pb-two` for the addressed pair.
+- Expected signals: at the open the pane's title reads `pb-chat · 0 messages` with the composer row `❯   Message pb-chat`. The picker draws the title `choose a bot`, the rows `❯ pb-chat` and `  pb-two` and the note `  The bot you pick is the default bot of its own conversation.` After the pick the pane's title reads `pb-two · 0 messages` with the block heading `pb-two · 2 bots ready`, the line `No run yet` and the send line `send to pb-two`, and the composer row reads `❯   Message pb-two` once it takes the keys back. The turns `❯ hi two` and `● stub done` draw under `pb-two · hi two · 2 messages`, and `❯ hi one` comes back under `pb-chat · hi one · 2 messages` after the switch back. The same title survives `Esc` and `Ctrl+C` in the picker. The draft row `❯ draft kept` draws on `pb-two`, and the addressed turns `❯ @pb-two hi there` and `● stub done` draw under `pb-chat · hi one · 4 messages` with their facts lines naming `pb-two`. Both transcript objects name `"botId"` `pb-chat` for the first two messages and `pb-two` for the addressed pair.
 - Desired user-visible outcome: the operator watches the pane change bots in one key path and reads, from the pane's title, the facts lines and the two files, which conversation each line went into and which bot answered it.
 - Pass/fail: PASS if each bot draws its own caption on the pane's first row, its own transcript and its own empty state, the picker's close keys keep the bot chosen before, the draft is still held after a switch, the addressed turns carry `pb-two` in their facts lines and in the file while the conversation stays `pb-chat`'s, and both reads exit 0 with the message counts above. FAIL if a transcript survives a switch, a title names another bot than the transcript, a close key changes the bot or quits the screen, the draft is gone, or the addressed line reaches `pb-chat` instead of `pb-two`.
 
@@ -120,7 +120,7 @@ pb-chat · hi one · 2 messages
 ❯ hi one
   <account> → pb-chat · now
 
-⏺ stub done
+● stub done
   pb-chat · now
 ```
 
@@ -182,7 +182,7 @@ pb-two · hi two · 2 messages
 ❯ hi two
   <account> → pb-two · now
 
-⏺ stub done
+● stub done
   pb-two · now
 ```
 
@@ -213,7 +213,7 @@ pb-chat · hi one · 2 messages
 ❯ hi one
   <account> → pb-chat · <age>
 
-⏺ stub done
+● stub done
   pb-chat · <age>
 ```
 
@@ -262,7 +262,7 @@ pb-chat · hi one · 4 messages
 ❯ @pb-two hi there
   <account> → pb-two · now
 
-⏺ stub done
+● stub done
   pb-two · now
 ```
 
@@ -281,13 +281,13 @@ pb-chat · hi one · 4 messages
 
 ### Expected
 
-- The composer row `❯   Message pb-chat` with the pane's title `pb-chat · 0 messages` at the open, then the turns `❯ hi one` and `⏺ stub done` under `pb-chat · hi one · 2 messages`.
+- The composer row `❯   Message pb-chat` with the pane's title `pb-chat · 0 messages` at the open, then the turns `❯ hi one` and `● stub done` under `pb-chat · hi one · 2 messages`.
 - The picker's title `choose a bot`, the rows `❯ pb-chat` and `  pb-two`, and the note `  The bot you pick is the default bot of its own conversation.`
 - The pane's title `pb-two · 0 messages` with the block heading `pb-two · 2 bots ready`, the line `No run yet` and the send line `send to pb-two`, and the composer row `❯   Message pb-two` once it takes the keys back.
-- The turns `❯ hi two` and `⏺ stub done` under `pb-two · hi two · 2 messages`, then `❯ hi one` under `pb-chat · hi one · 2 messages` again after the switch back.
+- The turns `❯ hi two` and `● stub done` under `pb-two · hi two · 2 messages`, then `❯ hi one` under `pb-chat · hi one · 2 messages` again after the switch back.
 - The pane's title `pb-chat · hi one · 2 messages` after `Esc` and after `Ctrl+C` in the picker, with no exit hint at the status bar's right end on either.
 - The draft row `❯ draft kept` drawn on `pb-two` under its title `pb-two · hi two · 2 messages`, which is the source's kept-draft answer shown on screen.
-- The turns `❯ @pb-two hi there` and `⏺ stub done` under `pb-chat · hi one · 4 messages`, their facts lines naming `pb-two`.
+- The turns `❯ @pb-two hi there` and `● stub done` under `pb-chat · hi one · 4 messages`, their facts lines naming `pb-two`.
 - `Second Ctrl+D quits` on the first press, the shell prompt after the second, and both reads at `exit=0` with counts `4` and `2` and the `"botId"` values named above.
 
 ### Evidence

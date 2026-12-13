@@ -304,9 +304,10 @@ export async function settleRunChild(sidePath: string, now: Date = new Date(), g
  * Ends a recorded child's group the way a timeout does, SIGTERM then SIGKILL after the grace, and
  * says `ended` only once the group has no member left. A group that outlives SIGKILL, one that took
  * no signal from this user or a process in uninterruptible sleep, still works, so it is `working`
- * and whatever it holds stays held.
+ * and whatever it holds stays held. A run whose own process is signalled ends its live child this
+ * way too, so the child never outlives the run that started it.
  */
-async function endChildGroup(child: RunChild, graceMs: number): Promise<{ state: ChildState; child: RunChild }> {
+export async function endChildGroup(child: RunChild, graceMs: number): Promise<{ state: ChildState; child: RunChild }> {
   signalGroup(child.pgid, 'SIGTERM');
   if (await waitForGroupExit(child, graceMs)) return { state: 'ended', child };
   signalGroup(child.pgid, 'SIGKILL');

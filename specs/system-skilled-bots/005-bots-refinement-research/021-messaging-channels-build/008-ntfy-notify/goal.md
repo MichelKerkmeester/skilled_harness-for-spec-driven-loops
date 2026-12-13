@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/008-ntfy-notify"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T01:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built the send-only ntfy channel and ran the gates"
+    next_safe_action: "Review, then merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-008"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -52,9 +52,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel-ntfy.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
-- [ ] `npx vitest run --no-coverage tests/cli-channel-setup.vitest.ts -t ntfy` exits 0.
-- [ ] `rg -n "ntfy" .skilled/skills/system-skilled-bots/runtime/lib/channel.ts` prints the name list entry.
+- [x] `npx vitest run --no-coverage tests/channel-ntfy.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/cli-channel-setup.vitest.ts -t ntfy` exits 0.
+- [x] `rg -n "ntfy" .skilled/skills/system-skilled-bots/runtime/lib/channel.ts` prints the name list entry.
 - [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
@@ -71,11 +71,16 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| baseline | Done | BASE `e7c3f6813d3`: `npx vitest run --no-coverage` 2054 passed of 2054, 108 files, exit 0; `npm run typecheck` exit 0 |
+| measured | Done | Re-run 2026-12-13 against BASE, no drift: the three `ntfy` searches and the `lib` listing all exit 1 |
+| Build | Done | Send-only transport, name list row, notify-only delivery, setup table, listen row and link refusal; see implementation-summary.md |
+| Final gates | Partly | 18 affected files 743 passed, typecheck exit 0. The whole-suite criterion moves to the coordinator's merge run by its later rule, after two whole runs here failed on a full shared disk |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| No tier field on this base | The verb policy adds `tier` to the descriptor. ntfy takes `tier: 'd'` at that merge, recorded as a seam |
+| ntfy.sh refused | Its open default fails the deny-all probe. OA-2 lists it as an option, D2 rules it out, so the operator decides |
 <!-- /ANCHOR:log -->

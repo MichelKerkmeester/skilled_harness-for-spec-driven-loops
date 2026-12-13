@@ -515,3 +515,108 @@ export function removalPlan(scope: ScopeRecord, order: string[]): Array<{ id: st
   }
   return plan;
 }
+
+// ───────────────────────────────────────────────────────────────────
+// 5. EXECUTOR LOGIN STEP
+// ───────────────────────────────────────────────────────────────────
+
+/** The id of the step that proves each executor login with one model round trip. */
+export const EXECUTOR_LOGIN_STEP = 'executor-login';
+
+/** The detail the login step records when no bot names an executor. */
+export const NO_EXECUTORS = 'no executors in use';
+
+/** The detail the login step records when the operator said no to the probe, so the check stops counting it. */
+export const LOGIN_PROBE_NO = 'operator said no to the login probe';
+
+/** What one login probe found: a fixed word in `detail`, never executor output or a credential. */
+export interface LoginProbeOutcome {
+  kind: string;
+  ok: boolean;
+  detail: string;
+}
+
+/** Sends the fixed prompt to one executor kind and judges the answer. */
+export type LoginProber = (kind: string) => Promise<LoginProbeOutcome>;
+
+/** The line a probe prints for one kind. */
+export function loginLine(result: LoginProbeOutcome): string {
+  return `bots: login ${result.kind}: ${result.ok ? 'ok' : `failed (${result.detail})`}`;
+}
+
+/** The detail a passed probe records, naming the kinds it proved so a changed set is proved again. */
+export function provenDetail(kinds: string[]): string {
+  return `proven for ${kinds.join(', ')}`;
+}
+
+/**
+ * Probe every kind in turn, one line each.
+ *
+ * A failed or thrown probe never stops the others, so one run of setup names
+ * every login that needs the operator rather than the first.
+ *
+ * @param kinds - The executor kinds in use, in the order to probe them.
+ * @param probe - The probe for one kind.
+ * @param out - Prints one line.
+ * @returns One result per kind, in the order given.
+ */
+export async function probeLogins(kinds: string[], probe: LoginProber, out: (line: string) => void): Promise<LoginProbeOutcome[]> {
+  const results: LoginProbeOutcome[] = [];
+  for (const kind of kinds) {
+    let result: LoginProbeOutcome;
+    try {
+      result = await probe(kind);
+    } catch (error: unknown) {
+      result = { kind, ok: false, detail: error instanceof Error ? error.name : 'probe-threw' };
+    }
+    out(loginLine(result));
+    results.push(result);
+  }
+  return results;
+}
+
+/**
+ * The step that proves each executor a bot uses is logged in.
+ *
+ * A login is proved only by a model round trip, never by a status command, and
+ * a round trip spends an executor call, so the check makes none: it reads the
+ * proof the last apply recorded, and a changed set of kinds reads as missing.
+ * The apply asks once before it sends anything, and a no is recorded skipped so
+ * the check stops counting the step.
+ *
+ * @param input - The kinds in use, the probe, the terminal and the recorded entry.
+ * @returns The step.
+ */
+export function executorLoginStep(input: {
+  kinds: () => string[];
+  probe: LoginProber;
+  confirm: (commands: string[]) => Promise<boolean>;
+  out: (line: string) => void;
+  recorded: () => StepEntry | undefined;
+}): SetupStep {
+  const commands = (): string[] => input.kinds().map((kind) => `send one test prompt to ${kind}`);
+  return {
+    id: EXECUTOR_LOGIN_STEP,
+    commands,
+    check: async () => {
+      const kinds = input.kinds();
+      if (kinds.length === 0) return { state: 'skipped', detail: NO_EXECUTORS };
+      const entry = input.recorded();
+      if (entry?.state === 'done' && entry.detail === provenDetail(kinds)) return { state: 'done', detail: entry.detail };
+      if (entry?.state === 'skipped' && entry.detail === LOGIN_PROBE_NO) return { state: 'skipped', detail: LOGIN_PROBE_NO };
+      return { state: 'missing', detail: `not proven: ${kinds.join(', ')}` };
+    },
+    apply: async () => {
+      const kinds = input.kinds();
+      if (kinds.length === 0) {
+        input.out(`bots: ${NO_EXECUTORS}`);
+        return { state: 'skipped', detail: NO_EXECUTORS };
+      }
+      if (!(await input.confirm(commands()))) return { state: 'skipped', detail: LOGIN_PROBE_NO };
+      const results = await probeLogins(kinds, input.probe, input.out);
+      const failed = results.filter((result) => !result.ok);
+      if (failed.length === 0) return { state: 'done', detail: provenDetail(kinds), undo: null };
+      return { state: 'failed', detail: failed.map((result) => `${result.kind}: ${result.detail}`).join('; ') };
+    },
+  };
+}
