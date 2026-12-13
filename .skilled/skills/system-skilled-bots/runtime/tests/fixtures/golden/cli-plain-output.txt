@@ -170,6 +170,15 @@ verbs:
                  each configured channel with its linked chats, queued sends and listener,
                  then one held line per chat holding a prompt and one notApprover line
                  per actor a chat refused; --json prints one document
+  channel dead [--json]
+                 every send that may not have arrived: unknown or failed and not yet
+                 dismissed, with its key, channel, chat, age and the parts that landed
+  channel resend <key>
+                 after a typed yes, queue a dead letter again under a new key and close
+                 the old one; the whole message goes again, so a part that landed repeats
+  channel dismiss <key> | --older-than <age>
+                 close a dead letter without sending it again; --older-than <DUR> closes
+                 every one that last moved that long ago, after a typed yes
   channel send <channel> <conversation> <text>
                  queue one test message to a linked chat and send it now
   channel drain

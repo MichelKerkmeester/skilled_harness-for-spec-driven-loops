@@ -20,7 +20,8 @@
     "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac",
     "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa",
     "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/016-teams-channel",
-    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel"
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel",
+    "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment"
   ],
   "manual": {
     "depends_on": [],
@@ -210,7 +211,7 @@
     ],
     "causal_summary": "The bots runtime has a sound local-first channel layer with five transports, but its send queue misbehaves on an ordinary laptop day",
     "created_at": "2026-12-12T19:16:21Z",
-    "last_save_at": "2026-12-13T01:37:15.477Z",
+    "last_save_at": "2026-12-13T07:21:23.972Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,10 +219,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:e094447ed8ef70d0f86836f8cb08785b612b337536d31da97f287543b025f2d2",
+    "source_fingerprint": "sha256:ad4d6066f366c2576dfd551b51014f48914196d5e59647301231192723783079",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0519d3a8c6a69fadbb831cbd7c46e85071088926e7321d7b83d21b3be5e4cb08",
+      "spec.md": "b41faf79459c72cccbcebffd39e73adb92942887d7fbad998cdfed6ec3e00316",
       "decision-record.md": "49bcd29d008780cba06a80e635422793893772e43e7ac1d05e28d7c912b3a3b9"
     },
     "last_active_at": null

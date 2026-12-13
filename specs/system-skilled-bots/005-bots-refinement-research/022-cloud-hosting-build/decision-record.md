@@ -49,6 +49,7 @@ D001 to D007 are the operator's binding answers, which reached this packet throu
 | D011 | Ranks 10, 11 and 12 (wave 4) are planned and built in full but ship switched off; the operator's named trigger (OA8, OA9) turns each on. | The brief asks for every rank to be planned. The research says each wave 4 stage "starts only on its named trigger". Building it switched off keeps both: the trigger now governs turning a stage on, not building it. This is a deviation from the research's wording, recorded so the coordinator can cut 012 to 015 from the loop instead. | The research's "starts only on its named trigger" for building | specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/012-team-roles/spec.md, specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/013-shared-state-lease/spec.md, specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/014-executor-bridge/spec.md, specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/015-own-run-sandboxes/spec.md |
 | D012 | Every live check (a VM soak, a real GitHub App, a vendor account, a real token, any spend) is an operator action, not a loop item; every child builds and tests against stubs and fakes on the laptop. | The brief rules operator-only actions out of the loop. | None | spec.md, Operator Actions |
 | D013 | The loop is a graph with at most 3 rounds. Each child gets build, review and merge items; build and review write only the child's own worktree `*-r022-NNN`, the coordinator merges, and a final test-all item checks the whole result. | The brief's loop shape. | None | specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/goal.md, specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/loop.md |
+| D014 | The always-on Linux VM is an OVHcloud VPS, and the first live tests of the cloud capabilities run there. The plan and size are chosen with the coordinator once 004 and 005 are built, against OVHcloud's prices at that time. | The operator's answer on 2026-12-13. Nothing built here depends on the provider: every child still tests against stubs and fakes (D012). | The research's example host, a Hetzner CPX22 at about EUR 16.99 a month | spec.md, Operator Actions OA1 |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -98,5 +99,17 @@ the bots terminal screen is dark only (no light theme)
 
 ```text
 old CLI verbs keep their own output plus a one-line notice
+```
+### D014
+
+This entry is the operator's own wording, from two messages on 2026-12-13.
+
+```text
+i will want to test skilled bots cloud capabilities with ovhcloud vps, by the time thsts relevant help me
+Choose correct vos server setup and subscription from
+Ovh
+
+And record that for skilled bots cloud capabilities we will trat with ovhcloud as i mentioned earlier
+Test
 ```
 <!-- /ANCHOR:operator-answers-verbatim -->

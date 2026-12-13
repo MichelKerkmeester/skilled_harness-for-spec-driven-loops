@@ -1,0 +1,19 @@
+{
+  "specFolder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment",
+  "description": "Phase 18: channel-list-alignment",
+  "keywords": [
+    "phase",
+    "channel-list-alignment"
+  ],
+  "lastUpdated": "2026-12-13T07:16:27.655Z",
+  "specId": "018",
+  "folderSlug": "channel-list-alignment",
+  "parentChain": [
+    "system-skilled-bots",
+    "005-bots-refinement-research",
+    "021-messaging-channels-build"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

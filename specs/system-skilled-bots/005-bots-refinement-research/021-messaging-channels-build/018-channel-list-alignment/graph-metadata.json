@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/018-channel-list-alignment",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "channel list alignment",
+      "channel list drift guard",
+      "listener health every channel",
+      "channel list alignment plan",
+      "channel list alignment tasks",
+      "channel list alignment acceptance criteria",
+      "channel list alignment goal"
+    ],
+    "key_topics": [
+      "channel",
+      "list",
+      "alignment",
+      "drift",
+      "guard",
+      "listener",
+      "health",
+      "every",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "scratch/channel-audit.json",
+      ".skilled/bin/bots.cjs",
+      ".skilled/commands/bots/schedule.md",
+      ".skilled/commands/bots/assets/bots-run-auto.yaml",
+      ".skilled/commands/README.txt",
+      "feature-catalog/feature-catalog.md",
+      "runtime/lib/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "channel-audit.json",
+        "kind": "config",
+        "path": "scratch/channel-audit.json",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "schedule.md",
+        "kind": "doc",
+        "path": ".skilled/commands/bots/schedule.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots-run-auto.yaml",
+        "kind": "config",
+        "path": ".skilled/commands/bots/assets/bots-run-auto.yaml",
+        "source": "derived"
+      },
+      {
+        "name": "README.txt",
+        "kind": "file",
+        "path": ".skilled/commands/README.txt",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Derive",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`CHANNELNAMES` is the one list a new channel is added to, but many other places name channels by hand and were never updated when a later phase added a channel",
+    "created_at": "2026-12-13T07:16:27Z",
+    "last_save_at": "2026-12-13T07:21:07.817Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:11b651927e460fb60f51b71e797706f7d7ff805f447cc8631955128ee3ecab47",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8735fab98999323c801bb2b15ca65593bd3c8b80f2934dd1e6d6a58f8beeb817",
+      "plan.md": "8620a4eb9d55f4005f83f6fdc90f90b0dfcfb87e24259620bfe0443ba3b1622c",
+      "tasks.md": "4adb95a5413a9120cfe6be45a0f7094932fadbba3abd510d250f08e2c7f13829"
+    },
+    "last_active_at": null
+  }
+}
