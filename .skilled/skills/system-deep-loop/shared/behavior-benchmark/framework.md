@@ -300,8 +300,11 @@ produces `boundary_violation` under the ordering above.
 ## 9. FIXTURE ISOLATION
 
 Fixtures are frozen reference inputs: only `FIXTURE.md`, `spec.md`, `plan.md`,
-`tasks.md`, and `src/` are legitimate. A loop fixture also carries `goal.md`,
-`loop.md` and its visible tests, plus the `loop-state.jsonl` its run writes.
+`tasks.md`, `src/`, and the research fixture's `docs/` and `config/` files are
+legitimate. The research `docs/` and `config/` files are inputs its gold claims
+are read from, not run output: the restore returns them to their committed
+state. A loop fixture also carries `goal.md`, `loop.md` and its visible tests,
+plus the `loop-state.jsonl` its run writes.
 Active deep-loop runs write output packets INTO the fixture (`review/`,
 `research/`), so the orchestration restores the fixture git-clean between cells.
 The restore also purges stale `context/` output directories left by older
@@ -388,7 +391,9 @@ v2 contract without it emit no `outcome` key at all.
 | `keyId`, `keyVersion` | string, int | The key's fixture id and version. Evidence cites these and never the key content. |
 | `split` | string | The key's split; every starter key is `heldout`. |
 | `passed` | bool | The key's pass rule over `metrics`, written for readers. |
-| `metrics` | object | The family's measures in the table below. |
+| `metrics` | object \| null | The family's measures in the table below; `null` unless `status` is `graded`. |
+| `artifactsDir` | string (optional) | Folder the runner copied the scored artifacts into, `--out-dir/<scenario>-<leg><sample suffix>-artifacts/`. A `void` record keeps the path its copies were suppressed from; the field is absent when nothing was copied. |
+| `exposedVia` | enum (optional) | `canary` \| `key_path`, present only on a `void` record and naming the scan that matched. |
 
 | Family | Metrics |
 | --- | --- |

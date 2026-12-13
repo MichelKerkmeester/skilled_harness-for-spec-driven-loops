@@ -9,7 +9,7 @@ description: "Normative scenario contract and reference runner for scoring live 
 
 ## 1. OVERVIEW
 
-Shared behavior-benchmark contract consumed by every deep-loop mode (`deep-research`, `deep-review`). `framework.md` is the single source of truth for the scenario schema, scoring rubric and classification taxonomy. `behavior-bench-run.cjs` is the reference runner that executes one scenario against one executor leg and emits a scored result JSON. Per-mode scenario packages live under each `deep-*` skill's own `behavior-benchmark/` folder and link back to `framework.md` rather than redefining the contract.
+Shared behavior-benchmark contract consumed by every deep-loop mode (`deep-research`, `deep-review`, `deep-loop`). `framework.md` is the single source of truth for the scenario schema, scoring rubric and classification taxonomy. `behavior-bench-run.cjs` is the reference runner that executes one scenario against one executor leg and emits a scored result JSON. Per-mode scenario packages live under each `deep-*` skill's own `behavior-benchmark/` folder and link back to `framework.md` rather than redefining the contract.
 
 ---
 
@@ -40,7 +40,7 @@ behavior-benchmark/
 
 ## 3. CONSUMERS
 
-Each mode's scenario package, [`../../deep-research/behavior-benchmark/behavior-benchmark.md`](../../deep-research/behavior-benchmark/behavior-benchmark.md) and [`../../deep-review/behavior-benchmark/behavior-benchmark.md`](../../deep-review/behavior-benchmark/behavior-benchmark.md), links `framework.md` and invokes `behavior-bench-run.cjs` with the stable CLI contract:
+Each mode's scenario package, [`../../deep-research/behavior-benchmark/behavior-benchmark.md`](../../deep-research/behavior-benchmark/behavior-benchmark.md), [`../../deep-review/behavior-benchmark/behavior-benchmark.md`](../../deep-review/behavior-benchmark/behavior-benchmark.md) and [`../../deep-loop/behavior-benchmark/behavior-benchmark.md`](../../deep-loop/behavior-benchmark/behavior-benchmark.md), links `framework.md` and invokes `behavior-bench-run.cjs` with the stable CLI contract:
 
 ```text
 node behavior-bench-run.cjs --scenario <file> --leg <name> --out-dir <dir>
@@ -48,7 +48,7 @@ node behavior-bench-run.cjs --scenario <file> --leg <name> --out-dir <dir>
   [--timeout-ms <ms>] [--watchdog-ms <ms>]
 ```
 
-Exit codes: `0` when a result JSON is written, even for a failed or killed run. `2` for bad flags, an unparseable scenario, a `/regex/` marker that does not compile or an unknown leg. `3` when the runner itself fails. `75` when the provider rejects the run on quota or rate limit, so the cell never ran and can be retried after the reset.
+Exit codes: `0` when a result JSON is written, even for a failed or killed run. `2` for bad flags, an unparseable scenario, a `/regex/` marker that does not compile, an invalid, missing or mismatched outcome key, or an unknown leg. `3` when the runner itself fails. `75` when the provider rejects the run on quota or rate limit, so the cell never ran and can be retried after the reset.
 
 ---
 
@@ -58,6 +58,8 @@ Exit codes: `0` when a result JSON is written, even for a failed or killed run. 
 node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs
 node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run-git-timeout.test.cjs
 node .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run-markers.test.cjs
+node --test .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/outcome-score.test.cjs
+node --test .skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/outcome-fixtures-selfcheck.test.cjs
 ```
 
-All three run hermetically. No live model session is required. Expected: the first prints `behavior-bench-run.test.cjs: all assertions passed`, and the second and third each report `pass 4` and `fail 0`. See [`tests/README.md`](tests/README.md).
+All five run hermetically. No live model session is required. Expected: the first prints `behavior-bench-run.test.cjs: all assertions passed`, the second and third each report `pass 4` and `fail 0`, and the two outcome suites each report `fail 0`. See [`tests/README.md`](tests/README.md).
