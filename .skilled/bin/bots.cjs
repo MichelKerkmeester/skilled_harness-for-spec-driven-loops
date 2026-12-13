@@ -104,7 +104,7 @@ const USAGE = [
   '                 write a draft SKILL.md and a proposal.json from one finished run',
   '                 into the state root and raise one review item to answer with',
   '                 confirm or reject; --name defaults to the run\'s bot id, and a',
-  '                 confirm installs the draft as .skilled/skills/<name>/SKILL.md',
+  '                 confirm installs the draft as .skilled/bot-skills/<name>/SKILL.md',
   '  chat <id> [--message <text> | --transcript [--json] | --list [--json]] [--conversation <name>]',
   '                 talk to a bot: each message is one run, and its reply is the next',
   '                 line of the conversation file. With neither option it opens a loop',
