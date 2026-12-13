@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/748-spec-gate-open-gaps-fixes` |
 | **Parent Spec** | `../spec.md` |
@@ -104,13 +104,13 @@ Every gate binding comes from an operator choice, and the gate behaves the same 
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-trigger-turn-placement-cue/ | Gap 3: bind a quoted path on the trigger turn only with a placement cue | Pending |
-| 2 | 002-session-root-resolver/ | Gap 1: one session root for Stop, the gate hooks and the capture writer | Pending |
-| 3 | 003-question-destination-intent/ | Gap 4: bind a question-tool answer only for a destination question | Pending |
-| 4 | 004-detection-attempt-flag/ | Gap 2: run detection once per session, independent of the deferral marker | Pending |
-| 5 | 005-report-provenance-adapters/ | Gap 6: agent-report wrappers stripped by a named list, not one literal | Pending |
-| 6 | 006-windows-path-containment/ | Gap 7: separator-agnostic containment and absolute-path checks | Pending |
-| 7 | 007-stale-limitation-records/ | Gap 8: correct the stale registration-count record | Pending |
+| 1 | 001-trigger-turn-placement-cue/ | Gap 3: bind a quoted path on the trigger turn only with a placement cue | Complete |
+| 2 | 002-session-root-resolver/ | Gap 1: one session root for Stop, the gate hooks and the capture writer | Complete |
+| 3 | 003-question-destination-intent/ | Gap 4: bind a question-tool answer only for a destination question | Complete |
+| 4 | 004-detection-attempt-flag/ | Gap 2: run detection once per session, independent of the deferral marker | Complete |
+| 5 | 005-report-provenance-adapters/ | Gap 6: agent-report wrappers stripped by a named list, not one literal | Complete |
+| 6 | 006-windows-path-containment/ | Gap 7: separator-agnostic containment and absolute-path checks | Complete |
+| 7 | 007-stale-limitation-records/ | Gap 8: correct the stale registration-count record | Complete |
 
 ### Phase Transition Rules
 
