@@ -9,7 +9,10 @@
 // queued, then sending, then delivered or failed, and a send whose result is
 // uncertain is unknown and never retried. A platform's later failure report is
 // the one move out of delivered or sending, and the sent records map a platform
-// message id back to its key. This module is the only writer of the queue folder.
+// message id back to its key. A long message is a list of parts, each recorded
+// as it lands, so a send that stops part way resumes at the first part that did
+// not land and posts no part twice. This module is the only writer of the queue
+// folder.
 
 import { createHash, randomBytes } from 'node:crypto';
 import { linkSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,7 +24,7 @@ import { needsYouState, readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { channelFolder, ensureChannelState, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
 
-import type { ChannelAdapter, ChannelIntentKind, ChannelName, ChannelOutboundIntent, ChannelResult, ChannelSendError, ChannelSendResult } from './channel.js';
+import type { ChannelAdapter, ChannelIntentKind, ChannelName, ChannelOutboundIntent, ChannelResult, ChannelSendError, ChannelSendResult, SendCursor } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES AND CONSTANTS
@@ -49,12 +52,34 @@ export type QueueState = 'queued' | 'sending' | 'delivered' | 'failed' | 'unknow
 /** Every state an entry can hold, in the order it moves through them. */
 export const QUEUE_STATES: readonly QueueState[] = ['queued', 'sending', 'delivered', 'failed', 'unknown'];
 
+/** Where one part of a message stands. A part only says whether it landed, and the entry's state carries the outcome. */
+export type PartState = 'queued' | 'sending' | 'delivered' | 'unknown';
+
+/** Every state a part can hold. */
+export const PART_STATES: readonly PartState[] = ['queued', 'sending', 'delivered', 'unknown'];
+
+/** The schema an entry is written in. An entry written before parts existed reads as one part and is written in this schema at its next move. */
+export const QUEUE_SCHEMA_VERSION = 2;
+
+/**
+ * One part of a message: one post the transport makes. Until the transport
+ * cuts the message, the entry holds one part with the whole text. The first
+ * send replaces it with the transport's own cut, and a resumed send posts
+ * those parts as they are.
+ */
+export interface QueuePart {
+  text: string;
+  state: PartState;
+  /** The platform ids this part produced, written as it lands. One id, except for an entry read from the older schema, whose one part holds them all. */
+  platformMessageIds: string[];
+}
+
 /**
  * One outbound message, durable before it is sent. The idempotency key is the
  * file name, so the key and the entry can never disagree.
  */
 export interface QueueEntry {
-  schemaVersion: 1;
+  schemaVersion: 2;
   idempotencyKey: string;
   channel: ChannelName;
   conversationId: string;
@@ -73,7 +98,9 @@ export interface QueueEntry {
   editSuffix: string | null;
   /** Set on an edit entry: the form the prompt went out in, buttons or text. Null on every other entry. */
   editForm: PromptForm | null;
-  /** The platform ids the send produced, written when the entry goes delivered and empty until then. */
+  /** The parts of the message, in posting order, never empty. */
+  parts: QueuePart[];
+  /** Every platform id the parts produced, in order: a view derived from the parts, kept for the readers that look an id up. */
   platformMessageIds: string[];
   state: QueueState;
   attempts: number;
@@ -221,12 +248,49 @@ function isSendError(value: unknown): value is ChannelSendError {
     && typeof fields.sentBeforeError === 'boolean';
 }
 
+/** Every platform id one list of parts produced, in posting order. */
+function partIds(parts: readonly QueuePart[]): string[] {
+  return parts.flatMap((part) => part.platformMessageIds);
+}
+
+/**
+ * Read the parts of an entry written in the current schema, or null when the
+ * list is missing, empty or holds a part that is not whole, so a torn list is
+ * refused rather than read short.
+ */
+function readParts(value: unknown): QueuePart[] | null {
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const parts: QueuePart[] = [];
+  for (const element of value as unknown[]) {
+    if (typeof element !== 'object' || element === null || Array.isArray(element)) return null;
+    const fields = element as Record<string, unknown>;
+    if (typeof fields.text !== 'string') return null;
+    if (typeof fields.state !== 'string' || !(PART_STATES as readonly string[]).includes(fields.state)) return null;
+    if (!isStringArray(fields.platformMessageIds)) return null;
+    parts.push({ text: fields.text, state: fields.state as PartState, platformMessageIds: [...fields.platformMessageIds] });
+  }
+  return parts;
+}
+
+/**
+ * The one part an entry written before parts existed reads as. Such an entry
+ * covered every chunk at once and wrote its ids only on delivery, so the part
+ * carries the entry's state and every id. A failed entry's part reads as
+ * delivered when the platform had answered with ids, else as never posted.
+ */
+function partOfOlderEntry(text: string, state: QueueState, platformMessageIds: string[]): QueuePart {
+  const partState: PartState = state === 'failed' ? (platformMessageIds.length > 0 ? 'delivered' : 'queued') : state;
+  return { text, state: partState, platformMessageIds: [...platformMessageIds] };
+}
+
 /**
  * Read one queue entry.
  *
  * A missing file is a named unknown, because a caller that cannot tell a
  * missing entry from a damaged one would resend. Every other failure is
- * invalid, so a damaged entry is never read as a fresh one.
+ * invalid, so a damaged entry is never read as a fresh one. An entry written
+ * before parts existed is read as one part and left on disk as it is, so only
+ * its next move writes it in the current schema.
  */
 export function readQueueEntry(stateRoot: string, identity: string, key: string): ChannelResult<QueueEntry> {
   let text: string;
@@ -248,7 +312,8 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return invalidEntry(key);
 
   const file = parsed as Record<string, unknown>;
-  if (file.schemaVersion !== undefined && file.schemaVersion !== 1) return invalidEntry(key);
+  const older = file.schemaVersion === undefined || file.schemaVersion === 1;
+  if (!older && file.schemaVersion !== QUEUE_SCHEMA_VERSION) return invalidEntry(key);
 
   const { idempotencyKey, conversationId, text: body, enqueuedAt, updatedAt } = file;
   if (typeof idempotencyKey !== 'string'
@@ -288,10 +353,14 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
   const error = file.error === undefined ? null : file.error;
   if (error !== null && !isSendError(error)) return invalidEntry(key);
 
+  // The ids an entry holds are derived from its parts, so a stored list in the current schema is never trusted over them.
+  const parts = older ? [partOfOlderEntry(body, state as QueueState, platformMessageIds)] : readParts(file.parts);
+  if (parts === null) return invalidEntry(key);
+
   return {
     ok: true,
     value: {
-      schemaVersion: 1,
+      schemaVersion: 2,
       idempotencyKey,
       channel: channel as ChannelName,
       conversationId,
@@ -303,7 +372,8 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
       editMessageId,
       editSuffix,
       editForm: editForm as PromptForm | null,
-      platformMessageIds,
+      parts,
+      platformMessageIds: partIds(parts),
       state: state as QueueState,
       attempts,
       nextAttemptAt,
@@ -391,7 +461,7 @@ export function enqueueChannel(input: EnqueueInput): ChannelResult<{ created: bo
   mkdirSync(queueFolder(input.stateRoot, input.identity), { recursive: true, mode: STATE_DIR_MODE });
 
   const entry: QueueEntry = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     idempotencyKey: input.key,
     channel: input.channel,
     conversationId: input.conversationId,
@@ -404,6 +474,8 @@ export function enqueueChannel(input: EnqueueInput): ChannelResult<{ created: bo
     editMessageId: input.editMessageId ?? null,
     editSuffix: input.editSuffix ?? null,
     editForm: input.editForm ?? null,
+    // One part holds the whole text until the transport's first send cuts it.
+    parts: [{ text: input.text, state: 'queued', platformMessageIds: [] }],
     platformMessageIds: [],
     state: 'queued',
     attempts: 0,
@@ -798,6 +870,21 @@ function passEntries(listed: readonly QueueEntry[], only: string | undefined): Q
 }
 
 /**
+ * Spread one receipt over the parts a send posted, for a transport that
+ * reports no part on its own. One id per part when the counts agree, else the
+ * first part holds every id, as an entry did before parts existed.
+ */
+function receiptToParts(parts: readonly QueuePart[], ids: readonly string[]): void {
+  if (parts.length === 0) return;
+  if (parts.length === ids.length) {
+    parts.forEach((part, at) => { part.platformMessageIds = [ids[at]]; });
+    return;
+  }
+  parts[0].platformMessageIds = [...ids];
+  for (const part of parts.slice(1)) part.platformMessageIds = [];
+}
+
+/**
  * Send every due entry once, in queue order.
  *
  * An entry is written as sending before the transport is called and its
@@ -833,7 +920,16 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
 
   const write = (entry: QueueEntry): void => {
     entry.updatedAt = now.toISOString();
+    entry.platformMessageIds = partIds(entry.parts);
     writeStateFile(queueEntryFile(input.stateRoot, input.identity, entry.idempotencyKey), entry);
+  };
+
+  // A part that lands is written at once onto the file as it stands, so a platform's own failure report written meanwhile is kept.
+  const recordParts = (entry: QueueEntry): void => {
+    const onDisk = readQueueEntry(input.stateRoot, input.identity, entry.idempotencyKey);
+    const target = onDisk.ok ? onDisk.value : entry;
+    target.parts = entry.parts.map((part) => ({ ...part, platformMessageIds: [...part.platformMessageIds] }));
+    write(target);
   };
 
   // The whole queue is listed, so a drain of one key still finds the first message of its run.
@@ -849,10 +945,16 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
     if (!takeClaim(input.stateRoot, input.identity, entry.idempotencyKey, wallClock)) continue;
     try {
       const swept = readQueueEntry(input.stateRoot, input.identity, entry.idempotencyKey);
-      if (!swept.ok || swept.value.state !== 'sending') continue;
+      if (!swept.ok || swept.value.state !== 'sending') {
+        // The listed copy follows the file, so a chat this entry no longer holds is not left waiting behind it.
+        if (swept.ok) Object.assign(entry, swept.value);
+        continue;
+      }
       const stopped = swept.value;
       advance(stopped, 'unknown');
       stopped.nextAttemptAt = null;
+      // The part that was posting may have landed, so it is unknown too, and every part recorded as landed stays on record.
+      for (const part of stopped.parts) if (part.state === 'sending') part.state = 'unknown';
       write(stopped);
       // The listed copy follows the file, so the chat this entry headed is no longer held behind it.
       Object.assign(entry, stopped);
@@ -906,6 +1008,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         });
         continue;
       }
+      // Another drain may have landed parts of this entry since the list, so the send starts from the file, never from the listed copy.
+      Object.assign(entry, claimed.value);
 
       let choices: string[] | null = null;
       if (entry.itemId !== null && hooks.beforeSend !== undefined) {
@@ -923,9 +1027,32 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         choices = held.value.choices;
       }
 
+      // The send starts at the first part that has not landed. A part recorded as landed is never posted again.
+      const from = entry.parts.findIndex((part) => part.state !== 'delivered');
+      const opening = from === -1 ? null : entry.parts[from];
+      if (opening !== null && opening.state !== 'queued') {
+        // A part that may already have gone out is never posted again, so the entry ends unknown without a send.
+        advance(entry, 'sending');
+        advance(entry, 'unknown');
+        opening.state = 'unknown';
+        entry.nextAttemptAt = null;
+        entry.error = {
+          kind: 'part-uncertain',
+          message: `part ${from + 1} of ${entry.parts.length} may have landed, so it is not posted again`,
+          unsupported: false,
+          retryable: false,
+          sentBeforeError: true,
+        };
+        write(entry);
+        if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
+        report.unknown.push(entry);
+        report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: entry.error.message });
+        continue;
+      }
       const before = entry.attempts;
       advance(entry, 'sending');
       entry.attempts = before + 1;
+      if (from !== -1) entry.parts[from].state = 'sending';
       write(entry);
 
       const edit = entry.editMessageId !== null;
@@ -944,6 +1071,31 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         chatThreadId: edit ? null : entry.chatThreadId ?? null,
       };
 
+      // Once a part landed the cut is fixed, so a resumed send posts the stored parts from the first open one. Before that the transport cuts the text itself.
+      const fixed = entry.parts.some((part) => part.state === 'delivered');
+      let landedInSend = 0;
+      const cursor: SendCursor = {
+        parts: fixed ? entry.parts.map((part) => part.text) : null,
+        fromPart: fixed ? from : 0,
+        plan: (texts) => {
+          if (fixed || texts.length === 0) return;
+          entry.parts = texts.map((text, at) => ({ text, state: at === 0 ? 'sending' : 'queued', platformMessageIds: [] }));
+        },
+        landed: (part, platformMessageId) => {
+          const landedPart = entry.parts[part];
+          if (landedPart === undefined) return;
+          landedPart.state = 'delivered';
+          landedPart.platformMessageIds = [platformMessageId];
+          landedInSend += 1;
+          const next = entry.parts[part + 1];
+          // The last part's receipt is written with the outcome a moment later, so a one-part message costs no extra write.
+          if (next === undefined) return;
+          // The next part is marked posting in the same write, so a drain that stops before its outcome never posts it again.
+          next.state = 'sending';
+          recordParts(entry);
+        },
+      };
+
       let result: ChannelSendResult;
       // A long message keeps its claim fresh while it sends, so no other drain reads it as stopped.
       const keepAlive = setInterval(() => {
@@ -955,7 +1107,10 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       }, CLAIM_REFRESH_MS);
       keepAlive.unref();
       try {
-        result = await transport.send(intent);
+        // Every part already landed, so there is nothing left to post.
+        result = from === -1
+          ? { ok: true, receipt: { platformMessageIds: [], primaryPlatformMessageId: '' } }
+          : await transport.send(intent, cursor);
       } catch (error: unknown) {
         // A send that threw may already have reached the platform.
         result = {
@@ -976,19 +1131,32 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       const settled = readQueueEntry(input.stateRoot, input.identity, entry.idempotencyKey);
       const onDisk = settled.ok ? settled.value : null;
       if (onDisk !== null && onDisk.state === 'failed' && onDisk.error?.kind === 'platform-failed') {
-        // The platform's own report is the outcome, so the send's result never overwrites it.
+        // The platform's own report is the outcome, so the send's result never overwrites it, while the parts that landed stay on record.
+        // The part the send stopped at is closed as the normal outcome would close it, so no part reads as still posting.
+        if (result.ok) {
+          if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(from), result.receipt.platformMessageIds);
+          for (const part of entry.parts) part.state = 'delivered';
+        } else {
+          const open = entry.parts.find((part) => part.state === 'sending');
+          if (open !== undefined) open.state = result.error.sentBeforeError ? 'unknown' : 'queued';
+        }
+        onDisk.parts = entry.parts;
+        write(onDisk);
         Object.assign(entry, onDisk);
         report.lines.push({ key: onDisk.idempotencyKey, channel: onDisk.channel, state: 'failed', note: onDisk.error?.message ?? null });
         report.failed += 1;
         continue;
       }
 
+      // The part the send stopped at, the first that has not landed.
+      const stoppedAt = entry.parts.find((part) => part.state !== 'delivered');
       if (result.ok) {
         advance(entry, 'delivered');
         entry.error = null;
         entry.nextAttemptAt = null;
         // The ids are kept so a later message of the run threads under them and an answer can rewrite the prompt in place.
-        entry.platformMessageIds = [...result.receipt.platformMessageIds];
+        if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(from), result.receipt.platformMessageIds);
+        for (const part of entry.parts) part.state = 'delivered';
       } else {
         const error = result.error;
         // The stored error is the five fields alone, so a provider wait is read and never written.
@@ -999,8 +1167,10 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           retryable: error.retryable,
           sentBeforeError: error.sentBeforeError,
         };
+        // A part that may have landed is unknown. Every other failure left the part unposted, so it waits for the next send.
+        if (stoppedAt !== undefined) stoppedAt.state = error.sentBeforeError ? 'unknown' : 'queued';
         if (error.sentBeforeError) {
-          // One entry covers every chunk, so a retry would send a landed chunk twice.
+          // The part that failed may have landed, so a retry could post it twice. The parts before it stay on record as landed.
           advance(entry, 'unknown');
           entry.nextAttemptAt = null;
           report.unknown.push(entry);

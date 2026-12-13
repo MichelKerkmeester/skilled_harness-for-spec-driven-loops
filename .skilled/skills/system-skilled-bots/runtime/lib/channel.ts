@@ -111,6 +111,52 @@ export type ChannelSendResult =
   | { ok: true; receipt: ChannelReceipt }
   | { ok: false; error: ChannelSendError };
 
+/**
+ * Where one send of a long message starts and how it reports each part, so
+ * the caller can record every part as it lands and a later send resumes at
+ * the first part that did not land rather than posting a landed part again.
+ *
+ * With a cursor, the error a send reports describes the part that failed and
+ * nothing before it: an earlier part that landed is already on the caller's
+ * record, so it never turns a later failure into one that may have landed.
+ * A send with no cursor keeps the whole-message rule.
+ */
+export interface SendCursor {
+  /** The parts an earlier send fixed, posted as they are, or null when no part has landed yet, so the transport cuts the text itself. */
+  parts: readonly string[] | null;
+  /** The first part to post. Zero when parts is null. */
+  fromPart: number;
+  /** Told the cut once, before the first post, when parts is null. */
+  plan(parts: readonly string[]): void;
+  /** Told each part as it lands, with the platform id it produced, before the next part is posted. */
+  landed(part: number, platformMessageId: string): void;
+}
+
+/**
+ * The parts one send posts and the part it starts at.
+ *
+ * A send with no fixed parts cuts the text with the transport's own cut and
+ * reports that cut, so a resumed send posts exactly the parts the first send
+ * planned even when the cut has changed since.
+ */
+export function cursorParts(cut: () => string[], cursor: SendCursor | undefined): { parts: string[]; fromPart: number } {
+  if (cursor === undefined || cursor.parts === null) {
+    const parts = cut();
+    cursor?.plan(parts);
+    return { parts, fromPart: 0 };
+  }
+  return { parts: [...cursor.parts], fromPart: Math.max(0, Math.min(cursor.fromPart, cursor.parts.length)) };
+}
+
+/**
+ * Whether a part landed earlier in this send that no caller recorded. Only
+ * then does a later failure have to read as one that may have landed, because
+ * a caller with no record of that part would post it again.
+ */
+export function landedUnrecorded(cursor: SendCursor | undefined, landedInThisSend: number): boolean {
+  return cursor === undefined && landedInThisSend > 0;
+}
+
 /** Where a running adapter delivers what it receives. */
 export interface ChannelSink {
   push(message: ChannelInbound): void;
@@ -168,7 +214,8 @@ export interface ChannelAdapter {
   declaredCapabilities(): ChannelCapabilities;
   start(sink: ChannelSink): Promise<void>;
   stop(): Promise<void>;
-  send(intent: ChannelOutboundIntent): Promise<ChannelSendResult>;
+  /** Post one intent. A cursor makes a long message resumable part by part. An edit is always one part and ignores it. */
+  send(intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult>;
   status(): ChannelStatus;
 }
 

@@ -50,7 +50,7 @@ import type { SlackTransport, SocketFactory, SocketLike } from '../lib/channel-s
 import type { TelegramTransport, FetchLike } from '../lib/channel-telegram.js';
 import type { TerminalPrompt } from '../lib/channel-terminal.js';
 import type { WhatsAppTransport, WhatsAppTransportOptions } from '../lib/channel-whatsapp.js';
-import type { ChannelSendError, ChannelSendResult } from '../lib/channel.js';
+import type { ChannelSendError, ChannelSendResult, SendCursor } from '../lib/channel.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { QueuedRequest } from '../lib/request-record.js';
 import type { RunBotInput, RunOutcome } from '../lib/runner.js';
@@ -4887,5 +4887,102 @@ describe('WhatsApp classifies a refusal by its error code', () => {
     expect(entry.state).toBe('queued');
     expect(entry.attempts).toBe(1);
     expect(Date.parse(entry.nextAttemptAt ?? '')).toBeGreaterThan(now.getTime());
+  });
+});
+
+describe('a network transport sends from part k and reports each part', () => {
+  /** A cursor that records what the transport planned and which parts landed. */
+  function recordingCursor(parts: readonly string[] | null, fromPart: number): SendCursor & { planned: string[][]; landedParts: Array<[number, string]> } {
+    const cursor = {
+      parts,
+      fromPart,
+      planned: [] as string[][],
+      landedParts: [] as Array<[number, string]>,
+      plan: (texts: readonly string[]) => {
+        cursor.planned.push([...texts]);
+      },
+      landed: (part: number, platformMessageId: string) => {
+        cursor.landedParts.push([part, platformMessageId]);
+      },
+    };
+    return cursor;
+  }
+
+  /** The text one cloud post carried, read from the payload each provider takes. */
+  function postedText(payload: Record<string, unknown>): string {
+    if (typeof payload.text === 'string') return payload.text;
+    return String((payload.text as { body?: unknown } | undefined)?.body);
+  }
+
+  /** A fetch that answers every cloud post with a fresh id and records the text each carried, or fails the posts a test names. */
+  function cloudWire(failAt: number | null = null): { fetch: FetchLike; texts: string[] } {
+    const texts: string[] = [];
+    let n = 0;
+    const fetch: FetchLike = async (url, init) => {
+      n += 1;
+      if (failAt !== null && n === failAt) throw fetchFailed('ECONNREFUSED');
+      texts.push(postedText(JSON.parse(init.body) as Record<string, unknown>));
+      const body = url.includes('telegram') || url.includes('/bot')
+        ? { ok: true, result: { message_id: 100 + n } }
+        : url.includes('slack')
+          ? { ok: true, ts: `1764104800.0001${String(n).padStart(2, '0')}` }
+          : { messages: [{ id: `wamid.TEST.part.${n}` }] };
+      return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify(body) };
+    };
+    return { fetch, texts };
+  }
+
+  it('posts only the stored parts from part 2 on telegram, slack and whatsapp, and reports each as it lands', async () => {
+    const world = tokenWorld();
+    for (const name of ['telegram', 'slack', 'whatsapp']) {
+      const wire = cloudWire();
+      const transport = cloudTransports(world, world.identity, wire.fetch, undefined).find((held) => held.name === name);
+      if (transport === undefined) throw new Error(`no ${name} transport`);
+      const cursor = recordingCursor(['part one', 'part two', 'part three'], 1);
+      const result = await transport.send({ ...hello(transport.conversationId, `from-part-${name}`), text: 'ignored once the parts are fixed' }, cursor);
+      expect(result.ok, name).toBe(true);
+      expect(wire.texts, name).toEqual(['part two', 'part three']);
+      expect(cursor.planned, name).toEqual([]);
+      expect(cursor.landedParts.map(([part]) => part), name).toEqual([1, 2]);
+      if (result.ok) expect(result.receipt.platformMessageIds, name).toEqual(cursor.landedParts.map(([, id]) => id));
+    }
+  });
+
+  it('plans its own cut from part 0 and reads a later offline part as offline once the cursor holds the landed part', async () => {
+    const world = tokenWorld();
+    const long = 'a'.repeat(5000);
+    for (const name of ['telegram', 'slack', 'whatsapp']) {
+      const wire = cloudWire(2);
+      const transport = cloudTransports(world, world.identity, wire.fetch, undefined).find((held) => held.name === name);
+      if (transport === undefined) throw new Error(`no ${name} transport`);
+      const cursor = recordingCursor(null, 0);
+      const error = errorOf(await transport.send({ ...hello(transport.conversationId, `from-part-plan-${name}`), text: long }, cursor));
+      expect(cursor.planned, name).toHaveLength(1);
+      expect(cursor.planned[0]?.length, name).toBeGreaterThan(1);
+      expect(cursor.planned[0]?.join(''), name).toBe(long);
+      expect(cursor.landedParts.map(([part]) => part), name).toEqual([0]);
+      expect(error.kind, name).toBe(CHANNEL_OFFLINE);
+      expect(error.sentBeforeError, name).toBe(false);
+    }
+  });
+
+  it('posts only the stored parts from part 2 on signal, and reads a refused daemon on a resumed part as unreachable', async () => {
+    const world = botWorld();
+    storeSecret(world.stateRoot, IDENTITY, 'signal', SIGNAL_ACCOUNT);
+    const daemon = await fakeDaemon();
+    daemon.rpcReplies.push(
+      { status: 200, body: { jsonrpc: '2.0', result: { timestamp: 1764104702001 }, id: 'x' } },
+      { status: 200, body: { jsonrpc: '2.0', result: { timestamp: 1764104702002 }, id: 'y' } },
+    );
+    const cursor = recordingCursor(['part one', 'part two', 'part three'], 1);
+    const result = await signalTransport(world, daemon.url, []).send({ ...hello(SIGNAL_SENDER, 'from-part-signal'), text: 'ignored' }, cursor);
+    expect(result.ok).toBe(true);
+    expect(daemon.rpc.map((call) => (call.params as { message: string }).message)).toEqual(['part two', 'part three']);
+    expect(cursor.landedParts).toEqual([[1, '1764104702001'], [2, '1764104702002']]);
+
+    const refused = recordingCursor(['part one', 'part two'], 1);
+    const offline = errorOf(await signalTransport(world, `http://127.0.0.1:${await closedPort()}`, []).send(hello(SIGNAL_SENDER, 'from-part-signal-2'), refused));
+    expect(offline.kind).toBe('channel-daemon-unreachable');
+    expect(offline.sentBeforeError).toBe(false);
   });
 });
