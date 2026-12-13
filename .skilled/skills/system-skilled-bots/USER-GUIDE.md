@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.93.0
+version: 1.2.98.0
 ---
 
 # Skilled Bots User Guide
@@ -2716,7 +2716,7 @@ The refusals on this path:
 
 A bot reaches GitHub as a GitHub App you install, never with your own token. The runtime signs a short JWT with the App's private key and trades it for an installation token. That token reaches one repository, the run's own, and expires after an hour. Git reads it through `bots git-credential`, so it never lands in the clone's `.git/config`, a remote URL, the environment, a run record or run output.
 
-This release mints the token and serves it to git. No run step pushes with it yet.
+A bot that declares `deliver: pull-request` pushes with this token at the end of a completed run, as section 9.5 describes. The wiring example at the end of this section is for a push you make by hand.
 
 Name the App in `bots/config.json`:
 
@@ -2768,6 +2768,59 @@ GIT_TERMINAL_PROMPT=0 SKILLED_BOTS_STATE_ROOT=<state-root> SKILLED_BOTS_IDENTITY
 The helper reads the state root and the identity only from `SKILLED_BOTS_STATE_ROOT` and `SKILLED_BOTS_IDENTITY`. It never reads `bots/config.json`, because a bot can edit that file in its own worktree. When either variable is unset it answers nothing and prints `bots: git-credential: git-credential-unpinned`.
 
 The helper never mints. It refuses a token in its last five minutes with `run-token-expiring`, and a spent one with `run-token-expired`. A push that may start late asks for a fresh token just before it runs.
+
+### 9.5 Deliver a run as a pull request
+
+A bot that edits code can end each completed run with one pull request, opened by the GitHub App from section 9.4. You review it and merge it, in GitHub or GitHub Mobile. The bot never merges, never force-pushes and never pushes the branch you merge into.
+
+Opt in with two keys in BOT.md:
+
+```yaml
+isolation: worktree
+deliver: pull-request
+base: main
+```
+
+`deliver` takes one value, `pull-request`. `base` names the branch the pull request targets and is required. The run pushes its own worktree branch, so the bot needs `isolation: worktree`, and `bots/config.json` needs the `github` block from section 9.4. The checker fails a bot that opts in without that block as `deliver-github-unconfigured`. The approval digest covers the whole BOT.md, so adding or changing either key needs a fresh `bots enable` before an unattended run uses it.
+
+After a completed run, bots checks whether the run's branch moved past the commit its tree started at:
+
+- No new commit: nothing is pushed and the record says `pr: none (no commits)`.
+- New commits: bots mints the token, pushes the branch to `https://github.com/<owner>/<name>.git` and asks GitHub for an open pull request from that branch into `base`. It opens one when there is none and records `pr: opened #<number> <url>`. When one is already open, the push has updated it and the record says `pr: updated #<number> <url>`. A pull request from the same branch into another base is left alone.
+
+The record keeps the number and URL under `evidence.pullRequest`, and the run's message carries the same line, so a chat-linked bot sends you the link. A failed run, or one that parked a question, pushes nothing and records `pr: none (run not completed)`.
+
+The push trusts nothing the bot could have changed in its checkout. A bot tree is a linked worktree, so it shares your checkout's git config. When bots makes the tree, before the bot runs, it takes a baseline of that config and of the tree's own worktree config. It keeps the baseline in the run's state, outside the tree. Keys you had before the run, such as `speckit.worktreeBase` or `core.fsmonitor`, are yours and pass.
+
+After the run, bots compares your repository's shared config with that baseline. When a key there was added or changed during the run, bots raises one inbox item that names the keys and the run. It does not undo the change, so look at your `.git/config` and remove what you did not set. Keys are shown as section and name, with any part the bot chose replaced by `*`, such as `http.*.proxy`. The upstream a bot set for the run's own branch is left out: its `branch.<branch>.merge` key, and its `branch.<branch>.remote` key when it names a remote your config already had, such as `origin`. A remote given as a URL, a `pushRemote`, a `rebase` setting or any other key of that branch is told, and so is a key of another branch, such as `branch.main.pushRemote`. The item's id is the run id followed by `.config-changed`, so a local-only bot's first-failure notice for the same run still appears beside it. A run that parked a question is told when its resume ends, against the same baseline. Only a bot that opts in takes a baseline and is compared; a bot without `deliver: pull-request` runs as it did before. Whether the push may still go is the check below, not this comparison.
+
+A baseline only says what the shared config held when the tree was made, and an earlier run may have written it. So it never vouches for a key that steers where the push and its credential go: any `http.*` key, scoped by URL or not, `url.*`, `credential.*`, `protocol.*`, `remote.*`, `core.sshCommand`, `core.gitProxy` and `core.askPass`. On every run, the only such keys that pass are `remote.origin.url` naming the run's own repository on GitHub and `remote.origin.fetch` in the form a clone writes. Any other one refuses the step, even one you set yourself, so keep settings such as `http.postBuffer` or a second remote out of a checkout whose bots open pull requests.
+
+Before it mints anything, bots reads the config again and checks every key the run added or changed. A key added to the worktree config is refused. Any other added or changed key must be on a short inert list:
+
+- `core.repositoryformatversion`, `core.filemode`, `core.bare`, `core.logallrefupdates`, `core.ignorecase`, `core.precomposeunicode` and `core.symlinks`, which `git init` writes.
+- `extensions.worktreeconfig` and `extensions.objectformat`.
+- `user.name`, `user.email`, and `branch.<name>.remote` and `branch.<name>.merge`.
+
+Any other added or changed key fails the step as `pr-refused: push-config-refused: <key>`. An `include.path` or `includeIf` key fails it even when it was there before the run, because the file it names can change after the baseline. A resumed run uses the baseline its first run kept. Where none was kept, every key must be on the inert list.
+
+Every git command the step runs also fixes the risky keys on its command line, which outranks the checkout. Git reads no system or global config, hooks and fsmonitor are off, no ssh, askpass or signature program runs, and only the https transport is allowed. The push names one refspec, the bot's branch, and passes `--no-recurse-submodules`, `--no-follow-tags` and `--no-signed`, so no submodule, tag or signature rides along. The commit subject that becomes the pull request title is read with `git cat-file` before the token exists. The helper list is cleared before the bots helper is named, and the bot's markers are kept out of git's environment. The URL comes from the run's identity, never from a remote, and the remote config is never written.
+
+Before the token exists, bots also ends what the run left running: the child's process group and the postcheck's, each only when its start time was read, so a reused group number is never signalled. On Linux it also ends every process whose environment still carries the run's marker, which finds one that left the group with `setsid`. On macOS no process's environment can be read without a tool that prints it, so such a process is out of reach there. Any other process of your user can still read the token file while the push runs, so give this opt-in only to a bot whose work you would run as yourself.
+
+A refused or failed step never changes the run's own outcome, and the commits stay on the local branch:
+
+| Record line | What happened | What to do |
+|-------------|---------------|------------|
+| `pr-refused: push-protected-branch` | The run's branch is the base, `main`, `master` or the remote's default branch | Point the bot at work that lands on its own branch |
+| `pr-refused: push-config-refused: <key>` | The checkout's git config holds a key that could reroute the push | Remove the key from the checkout's config, then push by hand or rerun |
+| `pr-refused: deliver-needs-worktree` | The run had no tree of its own | Declare `isolation: worktree` |
+| `pr-skipped: stopping: the process is ending, so no token was minted` | The process was told to end by SIGTERM or SIGHUP before the step began, so nothing was minted or pushed | Push the branch by hand, or rerun the bot |
+| `pr-failed: push-failed: <git's reason>` | Git refused the push, such as a branch that moved on the remote | Merge or rebase the branch yourself, then push. Bots never forces it |
+| `pr-failed: pr-api-failed: HTTP <status>: <message>` | The branch is pushed but GitHub refused the pull request call | Open the pull request from the pushed branch, or fix the App's access |
+| `pr-failed: github-unconfigured` | `bots/config.json` has no `github` block | Add the block from section 9.4 |
+| `pr-failed: github-app-key-missing` and the other mint causes | No token could be minted | See the mint causes in section 9.4 |
+| `pr-failed: pr-step-threw: <message>` | The step itself broke, such as a token file that could not be written | Read the message. The run's own outcome stands |
 
 ---
 

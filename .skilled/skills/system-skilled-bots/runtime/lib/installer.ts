@@ -91,7 +91,7 @@ import {
 } from './state-root.js';
 import { readSwitch } from './switches.js';
 import { parsePlistXml } from './systemd-render.js';
-import { runSystemctl, systemdSeams } from './systemd-seams.js';
+import { runSystemctl, SYSTEMD_DOMAIN, systemdSeams } from './systemd-seams.js';
 
 import type { Translation } from './cron-translator.js';
 import type { BotDefinition } from './definition.js';
@@ -813,6 +813,10 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   if (agent === 'listen') {
     const label = buildListenLabel(identity.value.identity, listenChannel(input.botId) ?? '');
     if (!label.ok) return label;
+    // Messages exists only on a Mac, so an iMessage listener is a launchd job and never a systemd unit.
+    if (listenChannel(input.botId) === 'imessage' && seams.domain === SYSTEMD_DOMAIN) {
+      return { ok: false, reason: 'listen-platform-refused', detail: 'listen:imessage runs only under launchd on a Mac signed in to Messages, never on a Linux host. Nothing changed' };
+    }
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
   if (agent === 'intake') {

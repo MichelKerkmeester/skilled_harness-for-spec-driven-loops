@@ -125,8 +125,18 @@ export interface BotDefinition {
   stallMinutes: number | null;
   /** Spec folder bound before dispatch. */
   specFolder: string | null;
+  /** The pull request a completed run's commits are delivered as. Absent for a bot that does not opt in. */
+  pullRequest?: PullRequestDelivery;
   body: string;
 }
+
+/** Where an opted-in bot's pull request points: the branch a person merges it into. */
+export interface PullRequestDelivery {
+  base: string;
+}
+
+/** The one value the `deliver` key takes. */
+export const DELIVER_PULL_REQUEST = 'pull-request';
 
 /** The literal that sends nothing anywhere. */
 export const LOCAL_ONLY = 'local-only';
@@ -173,6 +183,11 @@ const DOC_VERSION_PATTERN = /^\d+\.\d+\.\d+\.\d+$/;
 const EVENT_TYPE_MAX_LENGTH = 128;
 const EVENT_TYPE_PATTERN = /^[A-Za-z][A-Za-z0-9_.:-]*$/;
 const EVENT_EQUALS_MAX_LENGTH = 256;
+/**
+ * A branch name git accepts and no command line can read as an option: no leading dash or slash,
+ * no `..`, no trailing slash, dot or `.lock`.
+ */
+export const BRANCH_NAME_PATTERN = /^(?![-/.])(?!.*\.\.)(?!.*\/\/)(?!.*(?:\/|\.|\.lock)$)[A-Za-z0-9._/-]{1,200}$/;
 
 const FRONTMATTER_KEYS = new Set([
   'id',
@@ -197,6 +212,8 @@ const FRONTMATTER_KEYS = new Set([
   'postcheck',
   'stall_minutes',
   'spec_folder',
+  'deliver',
+  'base',
   // The document edition sk-doc stamps on every authored asset, the template
   // included. It describes the file, not the bot, so it is checked and dropped.
   'version',
@@ -553,6 +570,9 @@ export function parseDefinition(text: string): Result<BotDefinition> {
   const skills = parseSkillEntries(raw.skills);
   if (!skills.ok) return skills;
 
+  const pullRequest = parsePullRequestDelivery(raw);
+  if (!pullRequest.ok) return pullRequest;
+
   return {
     ok: true,
     value: {
@@ -581,9 +601,33 @@ export function parseDefinition(text: string): Result<BotDefinition> {
       postcheck: strings.postcheck ?? null,
       stallMinutes: typeof stall === 'number' ? stall : null,
       specFolder: strings.spec_folder ?? null,
+      ...(pullRequest.value !== null ? { pullRequest: pullRequest.value } : {}),
       body,
     },
   };
+}
+
+// A pull request is pushed from the run's own branch, which only a worktree run has: a shared run's
+// branch is whatever the operator's checkout is on. The base is named, never guessed, because it
+// is the branch a person merges the work into.
+function parsePullRequestDelivery(raw: Record<string, unknown>): Result<PullRequestDelivery | null> {
+  if (raw.deliver === undefined || raw.deliver === null) {
+    if (raw.base !== undefined && raw.base !== null) {
+      return { ok: false, reason: 'base-needs-deliver', detail: `base names the branch a pull request targets, so it needs deliver: ${DELIVER_PULL_REQUEST}` };
+    }
+    return { ok: true, value: null };
+  }
+  if (raw.deliver !== DELIVER_PULL_REQUEST) return { ok: false, reason: 'deliver-invalid', detail: `expected ${DELIVER_PULL_REQUEST}` };
+  if (raw.base === undefined || raw.base === null) {
+    return { ok: false, reason: 'base-missing', detail: 'name the branch the pull request targets, such as base: main' };
+  }
+  if (typeof raw.base !== 'string' || !BRANCH_NAME_PATTERN.test(raw.base)) {
+    return { ok: false, reason: 'base-invalid', detail: 'expected a branch name: letters, digits, dot, slash, dash and underscore' };
+  }
+  if (raw.isolation === 'shared') {
+    return { ok: false, reason: 'deliver-needs-worktree', detail: 'a pull request is pushed from the run\'s own branch, so declare isolation: worktree' };
+  }
+  return { ok: true, value: { base: raw.base } };
 }
 
 /** Why a spec_folder value is not a plain checkout-relative path, or null when it is one. */

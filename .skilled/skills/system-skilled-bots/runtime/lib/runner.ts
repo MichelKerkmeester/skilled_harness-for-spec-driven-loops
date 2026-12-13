@@ -72,6 +72,7 @@ import {
   parseNoUpdateMarker,
   parseRememberMarker,
   READ_ONLY_UNCONFINED,
+  RUN_MARKER_ENV,
   runsOutsideCheckout,
   sessionIdFor,
   VIBE_METERED_KEY,
@@ -91,6 +92,7 @@ import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_T
 import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
+import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
 import { markProcessStopping, processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
@@ -100,7 +102,7 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } fro
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
-import { endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
+import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { createSecretMatcher } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
@@ -135,7 +137,7 @@ import type { MemoryType } from './memory.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
-import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
+import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, PullRequestEvidence, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
 import type { LoadedSkill, ResolvedSkillReference } from './skills.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -287,6 +289,10 @@ export interface RunBotInput {
   namingScript?: string;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
   senders?: DeliverySenders;
+  /** Replaces the pull request push URL built from the identity; only tests point it at a local bare repository. */
+  pushUrl?: string;
+  /** Awaited just before the result event is sent; only tests use it, to hold a run where a late signal lands. */
+  beforeResultEvent?: () => Promise<void>;
   /** Told the files a manual run approves anew because they changed since the last approval. Called only when some did. */
   onApprovalOverDrift?: (files: string[]) => void;
 }
@@ -727,6 +733,36 @@ function signalGroup(pid: number, signal: NodeJS.Signals): void {
     process.kill(-pid, signal);
   } catch {
     // ESRCH: every member has exited.
+  }
+}
+
+/**
+ * End what a run's own processes left running before a push token exists: the child's group and
+ * the postcheck's, each only when its start token was read, so a group number reused by another
+ * process is never signalled. On Linux, also every process whose environment still carries this
+ * run's marker, which finds one that left the group with setsid. Elsewhere no process's
+ * environment can be read without a tool that prints it, so such a process is out of reach.
+ */
+function endRunLeftovers(runId: string, groups: Array<RunChild | null>): void {
+  for (const group of groups) {
+    if (group !== null && group.startToken !== null && childGroupAlive(group)) signalGroup(group.pgid, 'SIGKILL');
+  }
+  if (process.platform !== 'linux') return;
+  const marker = Buffer.from(`\0${RUN_MARKER_ENV}=${runId}\0`);
+  let names: string[] = [];
+  try {
+    names = readdirSync('/proc');
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (!/^\d+$/.test(name) || Number(name) === process.pid) continue;
+    try {
+      const environ = Buffer.concat([Buffer.from('\0'), readFileSync(`/proc/${name}/environ`), Buffer.from('\0')]);
+      if (environ.includes(marker)) process.kill(Number(name), 'SIGKILL');
+    } catch {
+      // A process that ended meanwhile, or one of another user, is not this run's.
+    }
   }
 }
 
@@ -1461,6 +1497,7 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
   const context = resolved.value;
   // A push token left by a run that was killed or lost its host goes before any new run starts.
   sweepRunTokens(context.stateRoot, context.identity);
+  sweepConfigBaselines(context.stateRoot, context.identity);
   if (!isSafeSegment(input.botId)) {
     return { kind: 'refused', cause: 'definition-missing', detail: 'bot-id-invalid', runId: null, recordPath: null, itemId: null };
   }
@@ -1983,6 +2020,9 @@ async function runSeeded(
 
     // The tree is made after every refusal but the executor's own, which finishes it.
     let tree: BotWorktree | null = null;
+    // The checkout config as it stood before an opted-in bot ran, which the pull request step leaves
+    // to the operator and the run is compared with. A bot that does not opt in takes none.
+    let prBaseline: string[] | null = null;
     const wantsTree = posture.value.posture.isolation === 'worktree';
     const parkedTree = resumeItem !== null ? parkedTreeFor(context, resumeItem, wantsTree) : null;
     if (parkedTree !== null && !parkedTree.ok) {
@@ -2010,6 +2050,8 @@ async function runSeeded(
         return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', 'the parked prompt does not name the parked tree as its checkout', resumeItem?.id ?? null, nonce);
       }
       tree = parkedHandle;
+      // A resumed tree was in a bot's hands already, so only the baseline its first run kept counts.
+      if (definition.pullRequest !== undefined) prBaseline = readConfigBaseline(context.stateRoot, context.identity, tree);
       seed.evidence = {
         ...seed.evidence,
         worktreePath: tree.path,
@@ -2040,6 +2082,16 @@ async function runSeeded(
         return refusalRecord(context.stateRoot, seed, 'worktree-setup-failed', detail, null, nonce);
       }
       tree = made.value;
+      if (definition.pullRequest !== undefined) {
+        // Taken before the child starts, held in this process, and kept in state for a resumed run.
+        const taken = configBaseline(tree.path, env);
+        prBaseline = taken.ok ? taken.value : null;
+        try {
+          if (prBaseline !== null) writeConfigBaseline(context.stateRoot, context.identity, tree, prBaseline);
+        } catch (error: unknown) {
+          observe(seed, 'pull-request-baseline', 'unwritten', { detail: error instanceof Error ? error.message : String(error) });
+        }
+      }
       seed.evidence = { ...seed.evidence, worktreePath: tree.path, branch: tree.branch, worktree: activeTreeEvidence(tree, postureSource) };
       // A run killed from here on is closed by whoever reclaims the lease, so the side file must name the tree.
       writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
@@ -2175,6 +2227,8 @@ async function runSeeded(
     }, input.controlPollMs ?? CONTROL_POLL_MS);
     controlTimer.unref();
     let outcome: DispatchOutcome;
+    let runChild: RunChild | null = null;
+    let postcheckChild: RunChild | null = null;
     try {
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
@@ -2209,6 +2263,7 @@ async function runSeeded(
           watch.child({ pid, pgid: pid, startToken: null, deadline });
           const record = (startToken: string | null): void => {
             const child: RunChild = { pid, pgid: pid, startToken, deadline };
+            runChild = child;
             try {
               writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed, child } satisfies LeaseSideFile);
             } catch {
@@ -2390,7 +2445,10 @@ async function runSeeded(
       // the precheck's environment and bound. Only the exit code counts. A failed check is the bot's failure
       // and counts toward the streak; the work it did stays on disk, so its request is never run again.
       if (definition.postcheck !== null) {
-        const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
+        const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
+          watch.child(group);
+          if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
+        });
         const passed = checked === null || checked.cause === 'precheck-silent';
         if (!passed) {
           exit = { reason: POSTCHECK_FAILED, class: 'author', needsYouItemId: null, refusal: null, detail: checked.detail };
@@ -2424,6 +2482,7 @@ async function runSeeded(
       class: exit.class,
       needsYouItemId: exit.needsYouItemId,
     });
+    if (input.beforeResultEvent !== undefined) await input.beforeResultEvent();
     const sent = await sendResultEvent(resultLedger.value, event);
     let resultEventId: string | null = resultEventKey(runId);
     if (!sent.ok) {
@@ -2516,6 +2575,78 @@ async function runSeeded(
       if (skippedProposal !== null) observe(seed, 'remember', 'skipped', { reason: skippedProposal });
       else observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
     }
+    // The operator's own repository config is shared with the tree, so a key the run changed there
+    // is told to the operator, never reverted. The upstream keys of the run's own branch steer
+    // nothing the operator pushes or pulls, so they are not told. Only a baseline an opted-in bot
+    // took is compared; what may still be pushed is the step's own check.
+    const changed = tree !== null && prBaseline !== null ? sharedConfigChanges(tree.path, env, prBaseline, tree.branch) : null;
+    const changedKeys = changed !== null && changed.ok ? changed.value : [];
+    // An opted-in bot's completed work becomes a pull request before its tree is settled, because
+    // the push reads the tree's refs. Whatever the step meets, the run keeps its own exit.
+    const pullRequest = definition.pullRequest;
+    if (pullRequest !== undefined) {
+      const base = pullRequest.base;
+      let pull: PullRequestEvidence;
+      if (result.kind !== 'completed') {
+        pull = { state: 'none', reason: 'run-not-completed', detail: null, branch: tree?.branch ?? null, base, pushed: false, number: null, url: null };
+      } else if (tree === null) {
+        pull = { state: 'refused', reason: 'deliver-needs-worktree', detail: 'the run had no tree of its own to push from', branch: null, base, pushed: false, number: null, url: null };
+      } else if (stoppingAfterEvent || processStopping() !== null) {
+        // A process told to end starts no new work, and a push is new work that would hold the signal up.
+        pull = { state: 'skipped', reason: 'stopping', detail: 'the process is ending, so no token was minted', branch: tree.branch, base, pushed: false, number: null, url: null };
+      } else {
+        // The token file exists only from here on, so nothing the run left running may outlive it.
+        endRunLeftovers(runId, [runChild as RunChild | null, postcheckChild as RunChild | null]);
+        const steppedTree = tree;
+        pull = await deliverPullRequest({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          runId,
+          botId: input.botId,
+          workDir: steppedTree.path,
+          branch: steppedTree.branch,
+          baseCommit: steppedTree.baseCommit,
+          base,
+          github: context.config.github,
+          env,
+          configBaseline: prBaseline,
+          stopping: () => processStopping() !== null,
+          ...(input.pushUrl !== undefined ? { pushUrl: input.pushUrl } : {}),
+        }).catch((error: unknown): PullRequestEvidence => ({
+          // A throw inside the step, such as a token file that cannot be written, is the step's failure, never the run's.
+          state: 'failed',
+          reason: 'pr-step-threw',
+          detail: (error instanceof Error ? error.message : String(error)).slice(0, 300),
+          branch: steppedTree.branch,
+          base,
+          pushed: false,
+          number: null,
+          url: null,
+        }));
+      }
+      seed.evidence = { ...seed.evidence, pullRequest: pull };
+      observe(seed, 'pull-request', pull.state, { reason: pull.reason, number: pull.number });
+    }
+    // A parked run is told when its resume ends, which compares with the same kept baseline. The
+    // notice has an id of its own, so the run's failure notice is still raised beside it.
+    if (changedKeys.length > 0 && exit.needsYouItemId === null) {
+      const shown = changedKeys.length > 5 ? `${changedKeys.slice(0, 5).join(', ')} and ${changedKeys.length - 5} more` : changedKeys.join(', ');
+      const notice = raiseFailureNotice({
+        stateRoot: context.stateRoot,
+        identity: context.identity,
+        botId: input.botId,
+        runId,
+        noticeId: `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`,
+        reason: CONFIG_CHANGED,
+        question: `This repository's git config changed during run ${runId} of bot ${input.botId}: ${shown}. Nothing was undone. Reply dismiss once you have looked.`,
+        prompt,
+        expiryDays: context.config.needsYou.expiryDays,
+      });
+      if (notice.ok && notice.value !== null) writeGenerationStamp(context.stateRoot, context.identity);
+      observe(seed, 'config-changed', notice.ok ? 'raised' : 'refused', notice.ok ? { item: notice.value } : { reason: notice.reason });
+    }
+    // Only a tree that waits for an answer is worked in again, so only its baseline is kept.
+    if (tree !== null && exit.needsYouItemId === null) removeConfigBaseline(context.stateRoot, context.identity, tree);
     if (tree !== null && seed.evidence.worktree && exit.needsYouItemId !== null) {
       // The answer resumes this run in this same tree, so the tree waits with the item.
       seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };

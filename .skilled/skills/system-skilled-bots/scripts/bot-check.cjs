@@ -84,6 +84,7 @@ const HARD_INVARIANTS = Object.freeze([
   'definition.unknown-key',
   'trigger.git-hook-disabled',
   'spec-folder-missing',
+  'deliver-github-unconfigured',
 ]);
 
 /**
@@ -339,6 +340,13 @@ async function runCheck(checkoutRoot, options = {}) {
         if (shared.ok) pass('worktree-shared-paths', `${shown}: links ${shared.value.paths.length} shared paths from ${shared.value.source}`);
         else fail(shared.reason, describe(shown, shared));
       }
+    }
+
+    // A pull request is opened as the GitHub App, so a bot that asks for one in a repository that
+    // names no App would only ever record a failed step.
+    if (bot.pullRequest !== undefined && config.ok) {
+      if (config.value.github !== undefined) pass('deliver', `${shown}: completed runs open a pull request into ${bot.pullRequest.base}`);
+      else fail('deliver-github-unconfigured', `${shown}: deliver: pull-request needs the github block in bots/config.json, which names the App the pull request is opened as`);
     }
 
     // The queue's own gate: a commit enqueues a git-hook bot only when the repository sets

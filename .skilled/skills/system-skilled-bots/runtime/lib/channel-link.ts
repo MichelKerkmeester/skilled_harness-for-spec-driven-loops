@@ -444,7 +444,8 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
       if (!read.ok) return read;
       const name = secret ?? read.value.channels[input.channel]?.secret ?? input.channel;
       const channels = { ...read.value.channels };
-      channels[input.channel] = { secret: name, enabled: true };
+      // The rest of the entry, an operator's terms review among it, is kept, so a link never resets what setup recorded.
+      channels[input.channel] = { ...read.value.channels[input.channel], secret: name, enabled: true };
       writeChannelConfig(input.stateRoot, input.identity, { schemaVersion: 1, channels });
       return { ok: true, value: null };
     },
@@ -497,7 +498,7 @@ export function unlinkChannel(
     const entry = read.value.channels[channel];
     if (entry !== undefined) {
       const channels = { ...read.value.channels };
-      channels[channel] = { secret: entry.secret, enabled: false };
+      channels[channel] = { ...entry, enabled: false };
       writeChannelConfig(stateRoot, identity, { schemaVersion: 1, channels });
     }
     return { ok: true, value: null };
@@ -608,6 +609,50 @@ export interface PairInput {
   /** True when the code was sent from a group conversation. Absent reads as false. */
   isGroup?: boolean;
   now?: Date;
+}
+
+/** What one six-digit attempt against a channel's pending code did. */
+export type PendingCodeAttempt = 'match' | 'wrong' | 'none';
+
+/**
+ * Check one six-digit attempt against the channel's pending code, and spend
+ * one of the code's attempts when it is wrong.
+ *
+ * This is for a channel where anyone may write to the operator, so a wrong
+ * code gets no reply and leaves no per-chat lockout record: the only count
+ * kept is the pending code's own, and the code is dropped once that count
+ * reaches MAX_PAIR_ATTEMPTS, so guessing stops until the operator starts a
+ * new link. A match spends nothing; the caller then pairs through pairChat.
+ *
+ * @param stateRoot - The state root.
+ * @param identity - The repository identity.
+ * @param channel - The channel whose pending code is checked.
+ * @param text - The message text as the chat sent it.
+ * @param now - The clock. Defaults to now.
+ * @returns `match`, `wrong`, or `none` when no code is pending or the text is not six digits, or a named refusal.
+ */
+export function spendPendingCode(
+  stateRoot: string,
+  identity: string,
+  channel: ConfiguredChannel,
+  text: string,
+  now: Date = new Date(),
+): ChannelResult<PendingCodeAttempt> {
+  return withStateLock<ChannelResult<PendingCodeAttempt>>(channelLockFile(stateRoot, identity, 'links'), () => {
+    const attempt = text.trim();
+    if (!/^[0-9]{6}$/.test(attempt)) return { ok: true, value: 'none' };
+    const read = readLinks(stateRoot, identity);
+    if (!read.ok) return read;
+    const pending = read.value.codes[channel];
+    if (pending === undefined || Date.parse(pending.expiresAt) <= now.getTime()) return { ok: true, value: 'none' };
+    if (timingSafeEqual(Buffer.from(pending.code), Buffer.from(attempt))) return { ok: true, value: 'match' };
+    const codes = { ...read.value.codes };
+    const spent = pending.failures + 1;
+    if (spent >= MAX_PAIR_ATTEMPTS) delete codes[channel];
+    else codes[channel] = { ...pending, failures: spent };
+    writeLinks(stateRoot, identity, { schemaVersion: 1, links: read.value.links, codes, lockouts: read.value.lockouts });
+    return { ok: true, value: 'wrong' };
+  });
 }
 
 /**
