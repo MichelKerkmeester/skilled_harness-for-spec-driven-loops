@@ -25,6 +25,9 @@ const REPO = resolve(here, '..', '..', '..', '..', '..', '..');
 const SCRIPT = join(SKILL, 'runtime', 'scripts', 'check-documentation-drift.cjs');
 
 const EXECUTOR_CONFIG_REL = '.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts';
+const GATE_MAP_REL = '.skilled/skills/system-deep-loop/runtime/scripts/doc-gate-status.json';
+const CONVERGENCE_SCRIPT_REL = '.skilled/skills/system-deep-loop/runtime/scripts/convergence.cjs';
+const CONVERGENCE_DOC_REL = '.skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md';
 
 const SPAWN_TIMEOUT_MS = 120_000;
 
@@ -101,6 +104,31 @@ function withFixture(files: Record<string, string>, run: (root: string) => void)
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+}
+
+function gateStatusMap(status: 'live' | 'spec-only'): string {
+  return `${JSON.stringify({
+    gates: {
+      fixCompletenessReplayGate: {
+        doc: CONVERGENCE_DOC_REL,
+        marker: 'GATE STATUS',
+        status,
+      },
+    },
+  }, null, 2)}\n`;
+}
+
+function convergenceScript(gateIds: string[]): string {
+  return [
+    "'use strict';",
+    '',
+    'const gates = {',
+    ...gateIds.map((gateId) => `  ${gateId}: { pass: true },`),
+    '};',
+    '',
+    'module.exports = { gates };',
+    '',
+  ].join('\n');
 }
 
 describe('check-documentation-drift.cjs --facts', () => {
@@ -234,6 +262,60 @@ describe('check-documentation-drift.cjs --facts', () => {
     ].join('\n');
     withFixture(
       { '.skilled/commands/deep/research.md': research },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(0);
+        expect(factsErrors(result)).toEqual([]);
+      },
+    );
+  });
+
+  it('reports a doc that calls a present gate spec-only and names the doc and line', () => {
+    withFixture(
+      {
+        [GATE_MAP_REL]: gateStatusMap('spec-only'),
+        [CONVERGENCE_SCRIPT_REL]: convergenceScript(['fixCompletenessReplayGate']),
+        [CONVERGENCE_DOC_REL]:
+          '# Convergence\n\n> **GATE STATUS: SPEC ONLY.** `fixCompletenessReplayGate` is not applied yet.\n',
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(1);
+        expect(factsErrors(result)).toContain(
+          `facts: ${CONVERGENCE_DOC_REL}:3: calls fixCompletenessReplayGate spec-only, `
+            + 'but convergence.cjs defines the gate',
+        );
+      },
+    );
+  });
+
+  it('reports a doc that calls a missing gate live and names the doc and line', () => {
+    withFixture(
+      {
+        [GATE_MAP_REL]: gateStatusMap('live'),
+        [CONVERGENCE_SCRIPT_REL]: convergenceScript(['convergenceGate']),
+        [CONVERGENCE_DOC_REL]:
+          '# Convergence\n\n> **GATE STATUS: LIVE.** `fixCompletenessReplayGate` vetoes STOP.\n',
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(1);
+        expect(factsErrors(result)).toContain(
+          `facts: ${CONVERGENCE_DOC_REL}:3: calls fixCompletenessReplayGate live, `
+            + 'but convergence.cjs does not define the gate',
+        );
+      },
+    );
+  });
+
+  it('accepts a doc whose gate status matches the gate object', () => {
+    withFixture(
+      {
+        [GATE_MAP_REL]: gateStatusMap('live'),
+        [CONVERGENCE_SCRIPT_REL]: convergenceScript(['fixCompletenessReplayGate']),
+        [CONVERGENCE_DOC_REL]:
+          '# Convergence\n\n> **GATE STATUS: LIVE.** `fixCompletenessReplayGate` vetoes STOP.\n',
+      },
       (root) => {
         const result = runFacts(root);
         expect(result.status).toBe(0);

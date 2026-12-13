@@ -40,6 +40,17 @@ const REPOSITORY_ROOT = path.resolve(__dirname, '../../../../..');
 // An extension continues a completed run in place, so its lineage mode stays live.
 const LIVE_LINEAGE_MODES = new Set(['new', 'resume', 'restart', 'completed-continue']);
 
+// What a check by a second executor can conclude, and whether that checker was
+// the producer itself or another executor. The ledger refuses a value outside
+// these, so a lenient read drops one rather than reading it as a decision.
+const CLAIM_CHECK_STATUSES = new Set(['confirmed', 'refuted', 'abstained']);
+const VERIFIER_RELATIONS = new Set(['cross-executor', 'same-model']);
+
+// What one bounded refutation pass can produce. A pass whose outcome is missing
+// or outside this set did not record a result, so the registry must not read it
+// as a pass that came back clean.
+const REFUTATION_OUTCOMES = new Set(['none-found', 'finding-raised', 'skipped']);
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -126,6 +137,29 @@ function normalizeSeverity(value) {
 function normalizeLineageMode(value) {
   const normalized = normalizeText(value).toLowerCase();
   return LIVE_LINEAGE_MODES.has(normalized) ? normalized : null;
+}
+
+function normalizeCheckStatus(value) {
+  const normalized = normalizeText(value).toLowerCase();
+  return CLAIM_CHECK_STATUSES.has(normalized) ? normalized : null;
+}
+
+function normalizeVerifierRelation(value) {
+  const normalized = normalizeText(value).toLowerCase();
+  return VERIFIER_RELATIONS.has(normalized) ? normalized : null;
+}
+
+/**
+ * The identity a check was made by, as the same `{executor, model}` pair every
+ * row that names a checker uses. A side that names no executor proves no
+ * identity at all, so it is dropped rather than half-filled: a reader must not
+ * take an unknown checker for a known one.
+ */
+function normalizeReviewIdentity(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const executor = normalizeText(value.executor || '');
+  if (!executor) return null;
+  return { executor, model: normalizeText(value.model || '') || null };
 }
 
 function getNestedField(record, fieldName) {
@@ -519,10 +553,67 @@ function buildClaimAdjudicationByFinding(records) {
       reason: normalizeText(getNestedField(record, 'reason') || ''),
       run,
       timestamp: normalizeText(getNestedField(record, 'timestamp') || ''),
+      // A check by a second executor rides on the same row: what it concluded,
+      // who wrote the claim, who checked it and how the two differ. Every one
+      // of these stays optional, so a row written before the check existed
+      // reduces to the same adjudication it always did.
+      checkStatus: normalizeCheckStatus(getNestedField(record, 'checkStatus')),
+      producer: normalizeReviewIdentity(getNestedField(record, 'producer')),
+      verifier: normalizeReviewIdentity(getNestedField(record, 'verifier')),
+      verifierRelation: normalizeVerifierRelation(getNestedField(record, 'verifierRelation')),
+      adjudicationEvidenceId: normalizeText(getNestedField(record, 'adjudicationEvidenceId') || '') || null,
+      reproductionStatus: normalizeText(getNestedField(record, 'reproductionStatus') || '') || null,
+      reproductionObservedExit: isFiniteNumber(getNestedField(record, 'reproductionObservedExit'))
+        ? getNestedField(record, 'reproductionObservedExit')
+        : null,
+      reproductionTail: normalizeText(getNestedField(record, 'reproductionTail') || '') || null,
     });
   }
 
   return adjudicationByFinding;
+}
+
+/**
+ * The latest refutation pass the log recorded. A run resumes and extends onto
+ * the same log, so the last event is the pass the current verdict was derived
+ * from; an event that names no outcome is dropped rather than read as a clean
+ * pass.
+ */
+function buildRefutationPass(records) {
+  const latest = (Array.isArray(records) ? records : [])
+    .filter((record) => record?.type === 'event' && record?.event === 'refutation_pass')
+    .at(-1);
+  if (!latest) {
+    return null;
+  }
+  const outcome = normalizeText(getNestedField(latest, 'outcome')).toLowerCase();
+  if (!REFUTATION_OUTCOMES.has(outcome)) {
+    return null;
+  }
+  const findingIds = getNestedField(latest, 'findingIds');
+  return {
+    dimension: normalizeText(getNestedField(latest, 'dimension') || '') || null,
+    outcome,
+    findingIds: Array.isArray(findingIds)
+      ? [...new Set(findingIds.map((id) => normalizeText(id)).filter(Boolean))]
+      : [],
+    reason: normalizeText(getNestedField(latest, 'reason') || '') || null,
+  };
+}
+
+/**
+ * The iteration numbers a refutation pass ran as. A finding raised there is
+ * first seen in one of those runs; the `kind` marker is what distinguishes the
+ * pass from an ordinary iteration that happened to run at the same point.
+ */
+function refutationRaisedRuns(records) {
+  const runs = new Set();
+  for (const record of Array.isArray(records) ? records : []) {
+    if (record?.type !== 'iteration' || record?.kind !== 'refutation') continue;
+    const run = getIterationRun(record);
+    if (isFiniteNumber(run)) runs.add(run);
+  }
+  return runs;
 }
 
 function buildLineageState(config, records, terminalStop = null) {
@@ -1075,6 +1166,23 @@ function buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords = [
   // refinement check can compare them without adding a field to the entries.
   const declaredDimensionByKey = new Map();
   const claimAdjudicationByFinding = buildClaimAdjudicationByFinding(iterationRecords);
+  const refutationRuns = refutationRaisedRuns(iterationRecords);
+
+  // What the self-check concluded about a claim rides along with the severity it
+  // left the finding at, so a reader holding only the registry can still tell a
+  // claim confirmed from one nobody could decide. The fields appear only when a
+  // check concluded something: a run with no second opinion keeps the finding
+  // shape it had before they existed.
+  function selfCheckFields(claimAdjudication) {
+    if (!claimAdjudication?.checkStatus) return {};
+    const fields = { checkStatus: claimAdjudication.checkStatus };
+    if (claimAdjudication.producer) fields.producer = claimAdjudication.producer;
+    if (claimAdjudication.verifier) fields.verifier = claimAdjudication.verifier;
+    if (claimAdjudication.verifierRelation) {
+      fields.verifierRelation = claimAdjudication.verifierRelation;
+    }
+    return fields;
+  }
 
   function upsertFinding(finding, run, iteration, initialReason, adjustmentReason) {
     const claimAdjudication = claimAdjudicationByFinding.get(finding.findingId);
@@ -1126,6 +1234,11 @@ function buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords = [
       findingById.set(storageKey, {
         ...finding,
         severity: canonicalSeverity,
+        ...selfCheckFields(claimAdjudication),
+        // The pass that raised this finding is the one thing a reader needs to
+        // tell a deliberate hunt from the iteration that found it first, so the
+        // marker rides on the entry rather than only on the run-level event.
+        ...(refutationRuns.has(run) ? { refutationRaised: true } : {}),
         dimension: keepsDeclaredDimension
           ? finding.dimension
           : deriveDimension(
@@ -1158,6 +1271,7 @@ function buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords = [
       });
       existing.severity = canonicalSeverity;
     }
+    Object.assign(existing, selfCheckFields(claimAdjudication));
     if (claimAdjudication?.transitions?.length) {
       existing.transitions = mergeTransitions(existing.transitions, claimAdjudication.transitions);
     }
@@ -1302,7 +1416,23 @@ function buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords = [
   openFindings.sort(compareFindings);
   resolvedFindings.sort(compareFindings);
 
-  return { openFindings, resolvedFindings };
+  // An abstained check is a P0 or P1 no check could settle, so the count names
+  // the risk that looks handled and was never confirmed. It counts the open
+  // findings only: a retired claim is no work left to do, whatever its check
+  // concluded.
+  const abstained = { P0: 0, P1: 0 };
+  for (const finding of openFindings) {
+    if (finding.checkStatus !== 'abstained') continue;
+    if (finding.severity === 'P0') abstained.P0 += 1;
+    else if (finding.severity === 'P1') abstained.P1 += 1;
+  }
+
+  return {
+    openFindings,
+    resolvedFindings,
+    abstainedP0: abstained.P0,
+    abstainedP1: abstained.P1,
+  };
 }
 
 function compareFindings(left, right) {
@@ -1381,6 +1511,63 @@ function buildDimensionCoverage(iterationRecords, strategyDimensions, universe =
   }
 
   return covered;
+}
+
+/**
+ * The per-dimension account of what the review raised and what its checks made
+ * of it. A refuted check, an abstained check, a false positive and a finding the
+ * refutation pass had to raise are the ways a dimension shows it was under-read,
+ * so they sit beside the check outcomes rather than inside them. The block is
+ * advisory: it names where the next refutation pass should hunt, and no
+ * convergence weight, gate or verdict reads it.
+ */
+function buildDimensionYield(findings, universe = REQUIRED_DIMENSIONS) {
+  const yieldByDimension = {};
+  for (const dimension of universe) {
+    yieldByDimension[dimension] = {
+      raised: 0,
+      confirmed: 0,
+      refuted: 0,
+      abstained: 0,
+      falsePositive: 0,
+      refutationRaised: 0,
+      missRate: 0,
+      sampleSize: 0,
+    };
+  }
+
+  for (const finding of findings) {
+    // A P2 is advisory polish, so it never enters a dimension's yield: only a
+    // claim that can block a release says whether the pass read the dimension.
+    if (finding.severity !== 'P0' && finding.severity !== 'P1') continue;
+    const entry = yieldByDimension[finding.dimension];
+    if (!entry) continue;
+    entry.raised += 1;
+    entry.sampleSize += 1;
+    if (finding.checkStatus === 'confirmed') entry.confirmed += 1;
+    else if (finding.checkStatus === 'refuted') entry.refuted += 1;
+    else if (finding.checkStatus === 'abstained') entry.abstained += 1;
+    if (finding.resolution === 'false_positive') entry.falsePositive += 1;
+    if (finding.refutationRaised) entry.refutationRaised += 1;
+  }
+
+  // Ties fall to the canonical order, and so does a run with nothing to weigh:
+  // the first configured dimension is the one the review would sweep first. The
+  // focus is a block-level scalar beside the per-dimension entries, so a reader
+  // walks dimensions by name instead of treating every key as a yield entry.
+  let refutationFocus = universe[0] ?? null;
+  let highestShare = -1;
+  for (const dimension of universe) {
+    const entry = yieldByDimension[dimension];
+    entry.missRate = entry.refutationRaised / Math.max(1, entry.confirmed + entry.refutationRaised);
+    const share = (entry.refuted + entry.abstained) / Math.max(1, entry.raised);
+    if (share > highestShare) {
+      highestShare = share;
+      refutationFocus = dimension;
+    }
+  }
+
+  return { ...yieldByDimension, refutationFocus };
 }
 
 function buildFindingsBySeverity(openFindings) {
@@ -2247,10 +2434,12 @@ function validateReviewRecordFields(records) {
 
 function buildRegistry(strategyDimensions, iterationFiles, iterationRecords, config, corruptionWarnings = [], deltaRecords = [], eventRecords = iterationRecords, frontierStore = null) {
   const terminalStop = buildTerminalStopState(iterationRecords);
+  const refutationPass = buildRefutationPass(iterationRecords);
   const lineage = buildLineageState(config, iterationRecords, terminalStop);
   const dimensionUniverse = buildDimensionUniverse(config);
-  const { openFindings, resolvedFindings } = buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords, dimensionUniverse);
+  const { openFindings, resolvedFindings, abstainedP0, abstainedP1 } = buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords, dimensionUniverse);
   const dimensionCoverage = buildDimensionCoverage(iterationRecords, strategyDimensions, dimensionUniverse);
+  const dimensionYield = buildDimensionYield([...openFindings, ...resolvedFindings], dimensionUniverse);
   const findingsBySeverity = buildFindingsBySeverity(openFindings);
   const convergenceScore = computeConvergenceScore(iterationRecords);
   const graphConvergence = buildGraphConvergenceRollup(iterationRecords);
@@ -2310,10 +2499,17 @@ function buildRegistry(strategyDimensions, iterationFiles, iterationRecords, con
     persistentSameSeverity,
     severityChanged,
     repeatedFindings,
+    // A run with no refutation pass, including one that predates the step,
+    // keeps the registry shape it had before the field existed.
+    ...(refutationPass ? { refutationPass } : {}),
     dimensionCoverage,
+    dimensionYield,
     findingsBySeverity,
     openFindingsCount: openFindings.length,
     resolvedFindingsCount: resolvedFindings.length,
+    // A run whose checks all decided keeps the registry shape it had before the
+    // counts existed, so an artifact with no abstained check reads unchanged.
+    ...(abstainedP0 > 0 || abstainedP1 > 0 ? { abstainedP0, abstainedP1 } : {}),
     convergenceScore,
     graphConvergenceScore: graphConvergence.score,
     graphDecision: graphConvergence.decision,
@@ -2794,6 +2990,14 @@ function renderDashboard(config, registry, iterationRecords, iterationFiles) {
     })
     .join('\n');
 
+  const dimensionYieldRows = Object.keys(registry.dimensionCoverage)
+    .map((dimension) => {
+      const entry = registry.dimensionYield?.[dimension] || {};
+      const missRate = typeof entry.missRate === 'number' ? entry.missRate.toFixed(2) : '0.00';
+      return `| ${dimension} | ${entry.raised ?? 0} | ${entry.confirmed ?? 0} | ${entry.refuted ?? 0} | ${entry.abstained ?? 0} | ${entry.falsePositive ?? 0} | ${entry.refutationRaised ?? 0} | ${missRate} | ${entry.sampleSize ?? 0} |`;
+    })
+    .join('\n');
+
   return [
     '---',
     'title: Deep Review Dashboard',
@@ -2984,6 +3188,17 @@ function renderDashboard(config, registry, iterationRecords, iterationFiles) {
     })(),
     '',
     '<!-- /ANCHOR:active-risks -->',
+    '',
+    '<!-- ANCHOR:dimension-yield -->',
+    '## 13. DIMENSION YIELD',
+    `- Refutation focus: ${registry.dimensionYield?.refutationFocus ?? 'UNKNOWN'}`,
+    '- Advisory only: no convergence weight, gate or verdict reads this block.',
+    '',
+    '| Dimension | Raised | Confirmed | Refuted | Abstained | False positives | Refutation-raised | Miss rate | Sample size |',
+    '|-----------|-------:|----------:|--------:|----------:|----------------:|------------------:|----------:|------------:|',
+    dimensionYieldRows,
+    '',
+    '<!-- /ANCHOR:dimension-yield -->',
     '',
   ].join('\n');
 }

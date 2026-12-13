@@ -22,7 +22,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "08afd15cf2c55e5acd79ff095a24855fb2ecd11a00db8a5699d04c1257f04210",
+      "sha256": "562ce4038629669416bda1b943522917c01ff421d05a3d011b8113bc3fa015b2",
       "section": "full"
     },
     {
@@ -42,12 +42,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
-      "sha256": "edd7c4d995e20200c51f44a039e7e56e80567f8f787d598247185d66b1048968",
+      "sha256": "90227cc7754451502efd10131cab149eaf648e0f5f90f031c3adfb50763c3bd6",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/state/state-format.md",
-      "sha256": "d1eefce886afb7e370089a976fce5b6f1803b6f0d0914ecc650fb0d0ed6588dc",
+      "sha256": "06a432e69d0914f2e4ee0d5a3d6669457cbf26aa4a34d7ba491480a8cb8758e2",
       "section": "full"
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md",
-      "sha256": "1fd5f71277a68f1850f6cf2603b156515faa9a6db0c837d3bff7917f717a6320",
+      "sha256": "f2ddb8b00027abd8234467b1ae2b811a2b1a03f38642a748c3cea96d3965b254",
       "section": "full"
     },
     {

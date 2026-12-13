@@ -1405,11 +1405,20 @@ function iterationRecordNumber(row) {
   return declared !== null ? declared : finiteNumberOrNull(row.run);
 }
 
+// A refutation iteration is dispatched only to hunt for a reason the presumed
+// clean verdict is wrong, so its row covers no dimension and shows no progress.
+// Every reader of the iteration log leaves it out, or an extend or resume would
+// count the refutation pass as a low-novelty iteration and as a coverage claim.
+function isRefutationIteration(row) {
+  return isPlainObject(row) && row.type === 'iteration' && row.kind === 'refutation';
+}
+
 function orderedIterationRecords(stateRows) {
   const byNumber = new Map();
   const unnumbered = [];
   for (const row of stateRows) {
     if (!isPlainObject(row) || row.type !== 'iteration') continue;
+    if (isRefutationIteration(row)) continue;
     const number = iterationRecordNumber(row);
     if (number === null) {
       unnumbered.push(row);
@@ -1516,7 +1525,7 @@ function deriveLoopCounters(records, options) {
       if (run !== null) lastBlockedIndexByRun.set(run, index);
       continue;
     }
-    if (row.type !== 'iteration') continue;
+    if (row.type !== 'iteration' || isRefutationIteration(row)) continue;
     const number = iterationRecordNumber(row);
     if (number !== null) lastIndexByNumber.set(number, index);
   }
@@ -1542,7 +1551,7 @@ function deriveLoopCounters(records, options) {
       blockedKey = key;
       continue;
     }
-    if (row.type !== 'iteration') continue;
+    if (row.type !== 'iteration' || isRefutationIteration(row)) continue;
     const number = iterationRecordNumber(row);
     if (number !== null && lastIndexByNumber.get(number) !== index) continue;
     if (row.status === 'error' || row.status === 'timeout') {

@@ -7,7 +7,7 @@ trigger_phrases:
   - "disprove P0 finding"
   - "blocker validation"
   - "overcalling prevention"
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # Adversarial self-check
@@ -25,6 +25,8 @@ This control keeps the review loop from overcalling blockers. Before a P0 is tre
 The skill contract requires an adversarial self-check on every P0 finding. The guidance is simple but strict: re-read the cited code, actively try to disprove the blocker, and only keep the P0 label when the evidence still holds. This guard appears both in the loop rules and in the success criteria for final review completion.
 
 The adversarial re-check is separate from the typed claim-adjudication packet. Self-check focuses on whether the blocker is genuine at all, while adjudication records the evidence trail and the final accepted severity. Together they keep FAIL verdicts from depending on inference-only or weakly supported blockers. At synthesis on a single-executor run, each self-check call is written as a `claim_adjudication` row carrying `findingId` and `finalSeverity`, with `none` for a false positive. The reducer applies it before the verdict is derived, so a downgrade or a false positive lowers the counts the verdict, the report and the closeout use.
+
+On a run with a distinct verifier executor, the self-check runs through `runtime/scripts/adjudicate-claims.cjs`. That script passes each active P0 and P1 claim packet and its cited excerpts, never the iteration narrative, through the blinded-adjudication service with the verifier as judge, then maps the verdict to a check status. Each row records `producer` and `verifier` as `{executor, model}`, `verifierRelation: "cross-executor"` and the service verdict's evidence id. A stable verdict against the claim retires the finding as a false positive, while a confirmed or abstained result keeps its severity. Without a distinct verifier, or when the service throws, the Referee runs the same three roles in the producer's session: the row records `verifierRelation: "same-model"`, and a service failure records `checkStatus: "abstained"` with reason `adjudication-unavailable`, so the run continues without claiming a second opinion it did not get.
 
 ---
 

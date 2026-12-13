@@ -69,6 +69,7 @@ user_inputs:
   frontier_max_depth: "[FRONTIER_MAX_DEPTH] - Positive integer N from --frontier-max-depth=N, written to expansiveDepth.maxDepth: the deepest level the frontier may grow to. Only valid with --depth-mode=expansive. Default: unset, which keeps 3."
   frontier_max_nodes: "[FRONTIER_MAX_NODES] - Positive integer N from --frontier-max-nodes=N, written to expansiveDepth.maxFrontierNodes: the run-wide frontier node cap. Only valid with --depth-mode=expansive. Default: unset, which keeps null, so the cap derives as half the iteration budget."
   stop_policy: "[convergence|max-iterations] - Stop behavior. Default: convergence. max-iterations treats convergence as telemetry until the hard iteration ceiling."
+  no_refutation: "[NO_REFUTATION] - Boolean from --no-refutation. Skips the refutation pass that otherwise hunts one dimension for a new P0 or P1 on a PASS or CONDITIONAL provisional verdict, and appends a skipped event with its reason. Default: false."
   dry_run: "[DRY_RUN] - Boolean pre-flight flag. Default: false."
   lineage_timeout_hours: "[LINEAGE_TIMEOUT_HOURS] - Optional per-lineage wall-clock ceiling in hours for fan-out runs, at most 4. Default: unset, which keeps the 4 hour ceiling."
   config.fanout_lineage_artifact_dir: "[optional internal path] - Fan-out lineage artifact override for command-owned single-lineage execution."
@@ -1968,6 +1969,12 @@ workflow:
           on_failure:
             action: "emit schema_mismatch canonical conflict event"
             redispatch_once: "On the FIRST failure of the mechanical command check for this iteration, re-run step_dispatch_iteration exactly once for the same iteration number, then re-run the check. Skip this redispatch when the failure reason is executor_missing, findings_not_enumerated or ledger_backing_missing. Those reasons are returned only after the narrative, state record and delta all exist, so the iteration already landed and a second leaf would refuse to overwrite it: treat it as still failing without a second dispatch. If it still fails, record the iteration as error (per step_evaluate_results.on_missing_outputs) and continue. Never re-dispatch a given iteration more than once."
+        record_iteration_evidence:
+          description: "Write the evidence sidecar for the iteration validation accepted"
+          enabled_when: "post_dispatch_validate exited 0 for this iteration"
+          command: "node .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs --loop-type review --artifact-dir {artifact_dir} --iteration {current_iteration}"
+          working_directory: "{repo_root}"
+          on_failure: "Any non-zero exit is logged as a warning and does not stop the loop. Exit 2 means the capture threw, so this iteration keeps today's behavior with no sidecar and verify is untouched."
         record_executor_audit:
           skip_when: "config.executor.kind == 'native'"
           call: ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts#appendExecutorAuditToLastRecord"
@@ -2022,12 +2029,36 @@ workflow:
               exit "$RECORD_STATUS"
 
       step_post_iteration_claim_adjudication:
-        action: "Validate typed claim-adjudication packets for any new P0/P1 findings and persist the result to state.jsonl so the next iteration's claimAdjudicationGate can read it"
+        action: "Validate typed claim-adjudication packets and any optional reproduction for new P0/P1 findings, run each claimed reproduction in a scratch copy, and persist the result to state.jsonl so the next iteration's claimAdjudicationGate can read it"
         dry_run_boundary: "state-mutation"
         verify:
           - typed_packets_present: "Every new P0/P1 finding in review/iterations/iteration-{NNN}.md contains a claim-adjudication JSON block"
           - packet_fields: "Each packet includes claim, evidenceRefs, counterevidenceSought, alternativeExplanation, finalSeverity, confidence, downgradeTrigger"
-          - missing_packet_ids: "List of new P0/P1 finding IDs that are missing a typed packet or field; empty array when all packets validate"
+          - reproduction_object: "A `reproduction` object appears only on a correctness or security P0 packet, and all three of `command`, `expectedExit` and `observedExit` are present and non-empty when it does; an incomplete object fails the packet and an omitted object is valid"
+          - reproduction_result: "Every complete reproduction ran once through `run-reproduction.cjs` in a scratch copy under {artifact_dir}/repro, and the self-check row for that finding carries `reproductionStatus`, `reproductionObservedExit` and `reproductionTail`, which no finding without a reproduction carries"
+          - missing_packet_ids: "List of new P0/P1 finding IDs that are missing a typed packet, a required field, or a complete reproduction object; empty array when all packets validate"
+        instructions: |
+          A correctness or security P0 packet may carry an optional `reproduction`
+          object. When it is present, `command`, `expectedExit` and `observedExit` are
+          all required and non-empty, and an incomplete object fails the packet and the
+          next iteration's claimAdjudicationGate exactly as a missing packet field does.
+          An omitted object is valid and is never inferred, and the object is refused on
+          any other packet. Run each complete object once, in a scratch copy, never in
+          the tree under review:
+            node .skilled/skills/system-deep-loop/runtime/scripts/run-reproduction.cjs \
+              --artifact-dir "{artifact_dir}" \
+              --finding-id "<findingId>" \
+              --target "{repo_root}" \
+              --command "<command>" \
+              --expected-exit <expectedExit>
+          Its JSON line binds `reproductionStatus`, `reproductionObservedExit` and
+          `reproductionTail`, and the self-check row for that finding carries those three
+          fields; a finding whose packet carried no reproduction carries none of them.
+          `reproduced` confirms the exit assertion, `not-reproduced` is counterevidence
+          the Referee weighs against the claim, and `not-run` means no exit was observed,
+          so it is never evidence either way.
+        outputs:
+          - reproduction_results: "One `{findingId, reproductionStatus, reproductionObservedExit, reproductionTail}` object per complete reproduction, bound for the self-check row of that finding; empty when no packet carried one"
         on_pass:
           set:
             claim_adjudication_passed: true
@@ -2280,13 +2311,42 @@ workflow:
         action: "Final adversarial self-check on all P0 and P1 findings"
         dry_run_boundary: "state-mutation"
         algorithm: |
+          Resolve the verifier before the roles run: the `verifier_executor` and
+          `verifier_model` setup values when the setup bound them, else
+          `selfCheck.verifierExecutor` in {state_paths.config}. A verifier is distinct
+          when its executor is set and differs from `config.executor.kind`.
           For each active P0/P1 finding:
             1. Hunter: Re-verify finding against source code (re-read file:line)
             2. Skeptic: Challenge severity — is this really P0/P1? Could it be P2?
-            3. Referee: Final call — confirm, downgrade, or mark false_positive
-          Record one `<findingId> <finalSeverity>` pair for every call the Referee made
+          When the verifier is distinct, write every active P0/P1 claim packet and its
+          cited file excerpts to {artifact_dir}/self-check-claims.json before the Referee
+          runs, with the packet's claim, evidence refs, counterevidence sought,
+          alternative explanation and cited excerpts, never the iteration narrative and
+          never the producer's identity. Then run, once:
+            node .skilled/skills/system-deep-loop/runtime/scripts/adjudicate-claims.cjs \
+              --claims "{artifact_dir}/self-check-claims.json" \
+              --artifact-dir "{artifact_dir}/self-check-adjudication" \
+              --producer-executor "{self_check_producer_executor}" \
+              --producer-model "{self_check_producer_model}" \
+              --verifier-executor "{self_check_verifier_executor}" \
+              --verifier-model "{self_check_verifier_model}"
+          The service returns one row per claim with its checkStatus, both executor and
+          model identities and the verdict evidence id.
+          3. Referee: On a distinct verifier, apply that row. A `refuted` claim is written
+             as `none`, the false-positive severity, with both identities; a `confirmed` or
+             `abstained` claim keeps the severity the self-check settled on. Without a
+             distinct verifier, the Referee makes today's final call — confirm, downgrade,
+             or mark false_positive — and the row records `same-model` with the check
+             status that call settled on. When a distinct verifier cannot be reached, the
+             row records `same-model` and `abstained` rather than claim a second opinion
+             the run did not get.
+          Record one `<findingId> <finalSeverity> <checkStatus> <producer> <verifier>
+          <verifierRelation> <adjudicationEvidenceId>` line for every call the Referee made
           here: the severity it settled on, or `none` when it called the finding a false
-          positive. An empty list means the Referee changed nothing.
+          positive. The two identities are compact JSON objects with no spaces. On a
+          cross-executor check the evidence id is the service verdict's
+          `verdictEvidenceId`; on a same-model check it is `referee-check-<findingId>`. An
+          empty list means the Referee changed nothing.
           On a single-executor run, append one deep_review.claim_adjudication row per pair
           through the gateway, then refresh the registry once. The verdict step that
           follows reads the refreshed registry, so a downgrade or a false positive changes
@@ -2294,7 +2354,14 @@ workflow:
           On a fan-out root, record the pairs for the report only: the root has no state
           log before closeout, and the merged lineage counts are what that verdict reads.
         extract:
-          - selfcheck_adjudications: "One `<findingId> <finalSeverity>` pair per line, using the findingId exactly as it appears in openFindings of {state_paths.findings_registry}, empty when the Referee changed nothing"
+          - selfcheck_adjudications: "One `<findingId> <finalSeverity> <checkStatus> <producer> <verifier> <verifierRelation> <adjudicationEvidenceId>` line per Referee call, using the findingId exactly as it appears in openFindings of {state_paths.findings_registry}, with producer and verifier as compact JSON objects with no spaces, verifierRelation of `cross-executor` or `same-model`, and adjudicationEvidenceId set to the service verdict's verdictEvidenceId or `referee-check-<findingId>` on a same-model check; empty when the Referee changed nothing"
+          - self_check_producer_executor: "`config.executor.kind` in {state_paths.config}, else `native`"
+          - self_check_producer_model: "`config.executor.model` in {state_paths.config} when set, else empty"
+          - self_check_verifier_executor: "The `verifier_executor` setup value when bound, else `selfCheck.verifierExecutor.kind` in {state_paths.config}, else empty"
+          - self_check_verifier_model: "The `verifier_model` setup value when bound, else `selfCheck.verifierExecutor.model` in {state_paths.config}, else empty"
+          - self_check_verifier_relation: "`cross-executor` when self_check_verifier_executor is non-empty and differs from self_check_producer_executor, else `same-model`"
+          - self_check_producer_identity: "The config.executor block as a compact JSON object with no spaces holding its kind and model, else the native executor with a null model"
+          - self_check_verifier_identity: "The resolved verifier as a compact JSON object with no spaces holding its executor and model, or the producer identity when no distinct verifier is set"
           - adjudication_mode: "`mode` of the latest claim_adjudication gate row (the newest one without a findingId), else \"review\""
           - adjudication_run: "`run` of that gate row, else {highest_run}"
           - adjudication_passed: "`passed` of that gate row, else true"
@@ -2311,11 +2378,16 @@ workflow:
             GATEWAY=".skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs"
             [ -f "$GATEWAY" ] || GATEWAY="scripts/append-mode-event.cjs"
             RUN_DIR="$(dirname "{state_paths.state_log}")"
-            while read -r FINDING_ID FINAL_SEVERITY; do
+            while read -r FINDING_ID FINAL_SEVERITY CHECK_STATUS PRODUCER_JSON VERIFIER_JSON VERIFIER_RELATION EVIDENCE_ID; do
             [ -n "$FINDING_ID" ] || continue
+            if [ -z "$CHECK_STATUS" ]; then CHECK_STATUS="abstained"; fi
+            if [ -z "$PRODUCER_JSON" ]; then PRODUCER_JSON="{self_check_producer_identity}"; fi
+            if [ -z "$VERIFIER_JSON" ]; then VERIFIER_JSON="{self_check_verifier_identity}"; fi
+            if [ -z "$VERIFIER_RELATION" ]; then VERIFIER_RELATION="same-model"; fi
+            if [ -z "$EVIDENCE_ID" ]; then EVIDENCE_ID="referee-check-$FINDING_ID"; fi
             EVENT_FILE="$(mktemp "${TMPDIR:-/tmp}/deep-review-claim-adjudication.XXXXXX")"
             cat <<DEEP_LOOP_STATE_RECORD > "$EVENT_FILE"
-            {"stem":"deep_review.claim_adjudication","scope":{"runId":"{session_id}","sessionId":"{session_id}"},"data":{"mode":"{adjudication_mode}","run":{adjudication_run},"passed":{adjudication_passed},"activeP0P1":{adjudication_active_p0_p1},"missingPackets":{adjudication_missing_packets},"reason":{adjudication_reason},"sessionId":"{session_id}","generation":{generation},"findingId":"$FINDING_ID","finalSeverity":"$FINAL_SEVERITY"}}
+            {"stem":"deep_review.claim_adjudication","scope":{"runId":"{session_id}","sessionId":"{session_id}"},"data":{"mode":"{adjudication_mode}","run":{adjudication_run},"passed":{adjudication_passed},"activeP0P1":{adjudication_active_p0_p1},"missingPackets":{adjudication_missing_packets},"reason":{adjudication_reason},"sessionId":"{session_id}","generation":{generation},"findingId":"$FINDING_ID","finalSeverity":"$FINAL_SEVERITY","checkStatus":"$CHECK_STATUS","producer":$PRODUCER_JSON,"verifier":$VERIFIER_JSON,"verifierRelation":"$VERIFIER_RELATION","adjudicationEvidenceId":"$EVIDENCE_ID"}}
             DEEP_LOOP_STATE_RECORD
             node "$GATEWAY" --mode review --run-directory "$RUN_DIR" --event-json "$EVENT_FILE" </dev/null
             RECORD_STATUS=$?
@@ -2330,6 +2402,120 @@ workflow:
             halt: true
             release_lock: step_release_lock
           log: "Adversarial self-check adjudicated {selfcheck_adjudications}; the verdict reads the refreshed registry."
+
+      # A provisional PASS or CONDITIONAL is the verdict a missed blocking finding
+      # can still flip, so one bounded iteration hunts for a contradiction in the
+      # dimension the run read least convincingly before the verdict locks. The
+      # pass is recorded, never counted: its iteration row carries kind: refutation,
+      # so the stop math never reads it, and a pass that did not run says why.
+      step_refutation_pass:
+        action: "Dispatch one bounded refutation iteration before the verdict locks"
+        note: "A dry run halts at step_adversarial_selfcheck's state-mutation boundary before this step, so a dry run never reaches it and never dispatches a refutation iteration."
+        branch_on: "config.fanout"
+        if_present:
+          action: "Skip the pass and dispatch nothing. A fan-out root has no state log before closeout, so it appends no event; state the skip in the report only."
+          dispatch: "none"
+          report_only: true
+          bind:
+            refutation_report_line: "Refutation pass: skipped (a fan-out root has no state log before closeout)."
+        if_absent:
+          action: "Run the pass on a single-executor run"
+          refresh:
+            action: "Refresh the reducer so the provisional verdict reads the registry the self-check just wrote"
+            command: "node .skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs {spec_folder} {reducer_artifact_arg} --create-missing-anchors"
+            on_fail: "Halt with STATUS=FAIL through step_release_lock. A stale registry would give the pass a verdict the run did not earn."
+          provisional_verdict:
+            action: "Run review-verdict.cjs for the provisional verdict the pass branches on"
+            command: |
+              node .skilled/skills/system-deep-loop/runtime/scripts/review-verdict.cjs \
+                --registry-path "{state_paths.findings_registry}" \
+                --state-log "{state_paths.state_log}"
+            working_directory: "{repo_root}"
+            wait_for_completion: true
+            bind_from_output:
+              refutation_provisional_verdict: "verdict"
+            on_fail: "Halt with STATUS=FAIL through step_release_lock. Without a provisional verdict no branch may run and no iteration may be dispatched on a guess."
+          extract:
+            - refutation_enabled: "`false` when the setup bound `no_refutation` true from `--no-refutation`, else `true`"
+            - refutation_iteration_count: "Count of {state_paths.state_log} lines whose type is 'iteration' and whose kind is not 'refutation'; the pass's own row never counts toward its admission"
+            - refutation_dimension: "registry.dimensionYield.refutationFocus from {state_paths.findings_registry}, the dimension with the highest share of refuted plus abstained checks among its P0 and P1 claims, with ties broken by the canonical order; when the registry carries no yield or an empty focus, the first canonical dimension present in {review_dimensions}, in the order correctness, security, traceability, maintainability, else `correctness`, so a custom dimension never leads the pass"
+            - refutation_finding_ids: "The P0 and P1 finding ids the pass raised as a JSON array, [] when it raised none"
+          outputs:
+            - refutation_report_line: "One Executive Summary line naming what the pass did, or why it was skipped"
+          branch_on: "refutation_enabled == false"
+          if_disabled:
+            dispatch: "none"
+            bind:
+              refutation_skip_reason: "refutation-disabled: --no-refutation was requested, so no iteration was dispatched."
+          if_enabled:
+            branch_on: "refutation_iteration_count == 0"
+            if_zero_iterations:
+              dispatch: "none"
+              bind:
+                refutation_skip_reason: "zero-iteration stop: the review dispatched no iteration, so there is no clean verdict to refute."
+            if_iterations:
+              branch_on: "refutation_provisional_verdict"
+              if_clean:
+                verdict_in: [PASS, CONDITIONAL]
+                dispatch: "exactly one refutation iteration"
+                iteration_kind: "refutation"
+                timeout_seconds: "{config.executor.timeoutSeconds}"
+                dimension: "{refutation_dimension}"
+                instructions: |
+                  Render the iteration prompt from
+                  .skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl
+                  with `next_dimension` bound to {refutation_dimension}, and dispatch it once through
+                  step_dispatch_iteration's executor branch. Refresh the packet lock before and after
+                  the dispatch exactly as that step does. The pack's REFUTATION PASS section is the
+                  instruction: hunt for a P0 or P1 the earlier rounds ruled out too early, never open
+                  a new dimension and never widen the review target.
+                  The iteration row carries `kind: refutation`; an ordinary iteration omits kind.
+                  Use the same `--timeout-seconds "{config.executor.timeoutSeconds}"` as any iteration,
+                  and a pass that times out ends the pass, never the run.
+                  When the pass raised no P0 or P1, bind refutation_outcome to `none-found`.
+                  When it raised one or more, bind refutation_outcome to `finding-raised`, run the
+                  typed packet check of step_post_iteration_claim_adjudication and the check of
+                  step_adversarial_selfcheck on exactly those findings, then refresh the reducer
+                  again so step_derive_verdict reads a registry that holds them.
+                  An iteration that times out or fails writes no finding: bind
+                  refutation_skip_reason to `pass-failed: <cause>` and append the skipped event,
+                  never bind `none-found`, and never retry the pass.
+                after_dispatch:
+                  bind:
+                    refutation_outcome: "`finding-raised` when the pass raised a P0 or P1, else `none-found`"
+                    refutation_report_line: "`Refutation pass: none-found in {refutation_dimension}` or `Refutation pass: raised {refutation_finding_ids} in {refutation_dimension}`"
+                  command: |
+                    GATEWAY=".skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs"
+                    [ -f "$GATEWAY" ] || GATEWAY="scripts/append-mode-event.cjs"
+                    EVENT_FILE="$(mktemp "${TMPDIR:-/tmp}/deep-review-refutation-pass.XXXXXX")"
+                    cat <<'DEEP_LOOP_STATE_RECORD' > "$EVENT_FILE"
+                    {"stem":"deep_review.refutation_pass","scope":{"runId":"{session_id}","sessionId":"{session_id}"},"data":{"mode":"review","sessionId":"{session_id}","generation":{generation},"dimension":"{refutation_dimension}","outcome":"{refutation_outcome}","findingIds":{refutation_finding_ids},"reason":null}}
+                    DEEP_LOOP_STATE_RECORD
+                    node "$GATEWAY" --mode review --run-directory "$(dirname "{state_paths.state_log}")" --event-json "$EVENT_FILE"
+                    RECORD_STATUS=$?
+                    rm -f "$EVENT_FILE"
+                    exit "$RECORD_STATUS"
+              if_fail:
+                verdict_in: [FAIL]
+                dispatch: "none"
+                bind:
+                  refutation_skip_reason: "provisional-verdict-fail: a FAIL already blocks the release, so no clean verdict needs a refutation pass."
+        append_skipped_event:
+          when: "refutation_skip_reason is bound by a skipped branch above"
+          bind:
+            refutation_report_line: "Refutation pass: skipped ({refutation_skip_reason})"
+          command: |
+            GATEWAY=".skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs"
+            [ -f "$GATEWAY" ] || GATEWAY="scripts/append-mode-event.cjs"
+            EVENT_FILE="$(mktemp "${TMPDIR:-/tmp}/deep-review-refutation-skip.XXXXXX")"
+            cat <<'DEEP_LOOP_STATE_RECORD' > "$EVENT_FILE"
+            {"stem":"deep_review.refutation_pass","scope":{"runId":"{session_id}","sessionId":"{session_id}"},"data":{"mode":"review","sessionId":"{session_id}","generation":{generation},"dimension":null,"outcome":"skipped","findingIds":[],"reason":"{refutation_skip_reason}"}}
+            DEEP_LOOP_STATE_RECORD
+            node "$GATEWAY" --mode review --run-directory "$(dirname "{state_paths.state_log}")" --event-json "$EVENT_FILE"
+            RECORD_STATUS=$?
+            rm -f "$EVENT_FILE"
+            exit "$RECORD_STATUS"
+          on_fail: "Halt with STATUS=FAIL through step_release_lock. A skipped pass that leaves no row is read as a clean pass, so the verdict may not proceed."
 
       # H-1 verdict derivation: parse findings JSONL, map highest severity to verdict
       # - PASS: no P0 or P1 findings (P2-only or clean)
@@ -2405,7 +2591,7 @@ workflow:
         action: "Compile review/review-report.md with 9 core sections, a conditional Resource Map Coverage Gate section, and an embedded Planning Packet"
         dry_run_boundary: "state-mutation"
         instructions: |
-          **Zero-iteration stop:** When {state_paths.state_log} holds no line with type "iteration" (on a fan-out root, when none of the lineage state logs under {state_paths.packet_dir}/lineages/ holds one), the review did not run, and the report says so instead of reporting on work that never happened:
+          **Zero-iteration stop:** When {state_paths.state_log} holds no line with type "iteration" whose kind is not "refutation" (on a fan-out root, when none of the lineage state logs under {state_paths.packet_dir}/lineages/ holds one), the review did not run, and the report says so instead of reporting on work that never happened:
              - Executive Summary: open with `Review did not run`, state the stop reason and `0 iterations dispatched`, keep the verdict and hasAdvisories bound by step_derive_verdict unchanged, and state that the P0/P1/P2 counts mean not examined rather than clean.
              - Planning Trigger: state that `/speckit:plan` is not required, and set the Planning Packet to `triggered: false` and `reviewDidNotRun: true` with `remediationWorkstreams: []`, keeping every other required key from section 2 at an empty value.
              - Next step: name `/deep:review` again with a duration budget or iteration cap that allows at least one pass.
@@ -2418,6 +2604,10 @@ workflow:
              - hasAdvisories: true when PASS carries active P2 items
              - P0/P1/P2 counts: {active_p0}, {active_p1}, {active_p2}, the counts the verdict used, stated as such
              - Self-check outcomes: each finding the adversarial self-check confirmed, downgraded or called a false positive. On a single-executor run the counts above already reflect them, so list them for reference
+             - Abstained P0 checks: every active P0 in {state_paths.findings_registry} whose `checkStatus` is `abstained`, by id, title and dimension, so a P0 no check could settle is never read as confirmed; state `none` when the registry holds none
+             - Retired findings: every finding a `cross-executor` check retired, read from the `resolvedFindings` entries of {state_paths.findings_registry} whose `resolution` is `false_positive` and whose `verifierRelation` is `cross-executor`, with its id, title, `producer`, `verifier` and `verifierRelation`, so a reader sees who wrote the claim and who disproved it; state `none` when no finding was retired
+             - Dimension yield: the registry `dimensionYield` block as a table with one row per configured dimension and the columns raised, confirmed, refuted, abstained, falsePositive, refutationRaised, missRate and sampleSize, printing the sample size beside every rate because a per-run rate is noise until runs accumulate. The block is advisory: it picks the refutation dimension and no convergence weight, gate or verdict reads it
+             - Refutation pass: {refutation_report_line}; on a fan-out root state the report-only skip and append no event
              - Review scope summary
              - Operator review focus: config.reviewFocus verbatim, or omit this line when it is null
 
@@ -2426,10 +2616,12 @@ workflow:
              - Include a fenced `json` block labeled `Planning Packet`
              - The packet MUST include: `triggered`, `verdict`, `hasAdvisories`, `activeFindings`, `remediationWorkstreams`, `specSeed`, `planSeed`, `findingClasses`, `affectedSurfacesSeed`, `fixCompletenessRequired`
              - Build `activeFindings`, `findingClasses`, and `affectedSurfacesSeed` from reducer-owned state plus iteration JSONL `findingDetails`; if a field is missing, mark it `UNKNOWN` instead of inferring it from prose
+             - Carry a finding's `reproductionStatus`, `reproductionObservedExit` and `reproductionTail` from its self-check row into its `activeFindings` entry, and omit all three keys for a finding whose packet carried no reproduction
 
           3. **Active Finding Registry**
              - Unified registry for active P0/P1/P2 findings
              - For each: ID, severity, title, dimension, file:line, evidence, impact, fix recommendation, disposition, findingClass, scopeProof, affectedSurfaceHints
+             - On a re-review generation, a reproduction whose observed exit now differs from the packet's `observedExit` counts as the command evidence on that finding's replay row; name the command and both exits there, and never let it stand in for the file:line or producer/consumer/matrix coverage the row also needs
 
           4. **Remediation Workstreams**
              - Ordered action groups: P0 first, then P1, with P2 advisories separated

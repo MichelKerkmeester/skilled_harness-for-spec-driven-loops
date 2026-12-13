@@ -71,10 +71,17 @@ function isActiveFinding(finding) {
 function activeReviewSeverityCounts(registry) {
   const openFindings = Array.isArray(registry?.openFindings) ? registry.openFindings : [];
   const active = openFindings.filter(isActiveFinding);
+  const abstained = active.filter((finding) => finding?.checkStatus === 'abstained');
   return {
     P0: active.filter((finding) => finding?.severity === 'P0').length,
     P1: active.filter((finding) => finding?.severity === 'P1').length,
     P2: active.filter((finding) => finding?.severity === 'P2').length,
+    // An abstained check decided neither for nor against its claim, so the claim
+    // is still open work a reader must not take as settled. These count the
+    // active severities no check could confirm, so an abstained P0 stays a P0
+    // the verdict fails on rather than a count deducted from it.
+    abstainedP0: abstained.filter((finding) => finding?.severity === 'P0').length,
+    abstainedP1: abstained.filter((finding) => finding?.severity === 'P1').length,
   };
 }
 
@@ -191,6 +198,8 @@ function registryVerdictInputs(args) {
     activeP0: counts.P0,
     activeP1: counts.P1,
     activeP2: counts.P2,
+    abstainedP0: counts.abstainedP0,
+    abstainedP1: counts.abstainedP1,
     openSearchDebt: openSearchDebtCount(registry),
     failedRequiredGateIds: lineageFailedRequiredGateIds({
       registry,
@@ -218,6 +227,12 @@ function main(argv = process.argv.slice(2)) {
       active_p0: inputs.activeP0,
       active_p1: inputs.activeP1,
       active_p2: inputs.activeP2,
+      // Only a registry read counts abstentions; a merge binds its counts and
+      // never saw the checks, so a bound run omits the keys instead of
+      // reporting a zero it never measured.
+      ...(typeof inputs.abstainedP0 === 'number'
+        ? { abstained_p0: inputs.abstainedP0, abstained_p1: inputs.abstainedP1 }
+        : {}),
       search_debt: inputs.openSearchDebt,
       failed_required_gate_ids: normalizeGateIds(inputs.failedRequiredGateIds),
     });

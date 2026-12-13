@@ -996,6 +996,38 @@ describe('order', () => {
   });
 });
 
+// A refutation iteration hunts for a reason the presumed clean verdict is wrong,
+// so its row covers no dimension and shows no progress. A resume or an extend
+// rebuilds the counters from the log and must read them unchanged.
+describe('refutation rows', () => {
+  const graph = { nodes: [], edges: [] };
+  const files = (stateLogRows: Array<Record<string, unknown>>) => ({
+    config: { maxIterations: 10, stuckThreshold: 3 },
+    registry: {},
+    stateLogRows,
+  });
+  const lowNoveltyPass = {
+    type: 'iteration',
+    iteration: 2,
+    status: 'complete',
+    newFindingsRatio: 0.02,
+  };
+
+  it('leaves the stuck count and the failure count unchanged', () => {
+    const plain = buildStopDecisionInput({}, 'review', files([lowNoveltyPass]), graph);
+    const withRefutation = buildStopDecisionInput({}, 'review', files([
+      lowNoveltyPass,
+      { type: 'iteration', iteration: 3, status: 'complete', kind: 'refutation', newFindingsRatio: 0 },
+      { type: 'iteration', iteration: 4, status: 'error', kind: 'refutation' },
+    ]), graph);
+
+    expect(plain.stuckCount).toBe(1);
+    expect(plain.consecutiveFailureCount).toBe(0);
+    expect(withRefutation.stuckCount).toBe(plain.stuckCount);
+    expect(withRefutation.consecutiveFailureCount).toBe(plain.consecutiveFailureCount);
+  });
+});
+
 describe('inputs', () => {
   it('echoes the input unchanged', () => {
     const input = researchInput();

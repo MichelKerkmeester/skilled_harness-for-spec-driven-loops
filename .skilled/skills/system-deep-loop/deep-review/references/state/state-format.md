@@ -9,7 +9,7 @@ trigger_phrases:
   - "review iteration file structure"
 importance_tier: important
 contextType: implementation
-version: 1.11.20.0
+version: 1.11.21.0
 ---
 
 # Deep Review State Format
@@ -258,6 +258,12 @@ Reducer-owned JSON document regenerated after every iteration and lifecycle tran
     "traceability": false,
     "maintainability": false
   },
+  "dimensionYield": {
+    "correctness": { "raised": 3, "confirmed": 2, "refuted": 1, "abstained": 0, "falsePositive": 0, "refutationRaised": 0, "missRate": 0, "sampleSize": 3 },
+    "security": { "raised": 1, "confirmed": 1, "refuted": 0, "abstained": 0, "falsePositive": 0, "refutationRaised": 0, "missRate": 0, "sampleSize": 1 },
+    "traceability": { "raised": 0, "confirmed": 0, "refuted": 0, "abstained": 0, "falsePositive": 0, "refutationRaised": 0, "missRate": 0, "sampleSize": 0 },
+    "maintainability": { "raised": 0, "confirmed": 0, "refuted": 0, "abstained": 0, "falsePositive": 0, "refutationRaised": 0, "missRate": 0, "sampleSize": 0 }
+  },
   "findingsBySeverity": {
     "P0": 0,
     "P1": 1,
@@ -290,6 +296,23 @@ This file is machine-owned and must stay synchronized with the latest iteration 
 When no `graph_convergence` event has been recorded yet, defaults are `graphConvergenceScore: 0`, `graphDecision: null`, and `graphBlockers: []`.
 When no `blocked_stop` event has been recorded yet, `blockedStopHistory: []`.
 When JSONL parses cleanly, `corruptionWarnings: []`.
+
+### Dimension Yield (advisory)
+
+`dimensionYield` carries one entry per configured dimension, keyed by the dimension name, from the self-check rows and the refutation pass. It is advisory: it picks the refutation dimension and appears in the dashboard and the report, and no convergence weight, gate or verdict reads it.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `raised` | number | P0 and P1 claims the dimension raised during the loop |
+| `confirmed` | number | Claims whose self-check row recorded `checkStatus: "confirmed"` |
+| `refuted` | number | Claims whose self-check row recorded `checkStatus: "refuted"` |
+| `abstained` | number | Claims whose self-check row recorded `checkStatus: "abstained"` |
+| `falsePositive` | number | Claims retired as `finalSeverity: none`, including the ones no self-check row settled |
+| `refutationRaised` | number | Claims the refutation pass raised in this dimension |
+| `missRate` | number | `refutationRaised / max(1, confirmed + refutationRaised)` |
+| `sampleSize` | number | Number of claims the entry's counts are drawn from, so a reader can weigh the rate |
+
+The refutation pass reviews the dimension with the highest share of refuted plus abstained checks among its P0 and P1 claims, `(refuted + abstained) / max(1, raised)`. Ties and an empty yield fall back to the canonical dimension order. A run with no findings yields zeros in every dimension, `missRate` 0 and `sampleSize` 0, with no division error. `missRate` counts a miss only when the refutation pass raised the finding, so inside one run it is 0 in every dimension before the pass runs and cannot steer the pick; it becomes informative once refutation outcomes accumulate across runs.
 
 ### Fail-Closed Semantics (REQ-015, REQ-016)
 
@@ -359,6 +382,8 @@ Write-once files. One per iteration, zero-padded 3-digit naming.
 ```
 
 Every finding must include: unique ID (`F001`...), severity (`P0`/`P1`/`P2`), concrete `file:line` evidence, and dimension tag.
+
+A refutation pass iteration is the one extra dispatch a provisional PASS or CONDITIONAL gets before the verdict locks. It writes an ordinary iteration file, and its state-log row carries `kind: refutation`. An ordinary iteration omits `kind` entirely. `convergence.cjs` leaves a `kind: refutation` row out of `orderedIterationRecords`, the stuck count, the consecutive-failure count and the coverage signals, so the pass never reopens a finished run, never counts as a low-novelty iteration and never claims a dimension. The event that records the pass itself is in §9.
 
 ---
 
@@ -464,6 +489,14 @@ Embed the packet inside the iteration file for each new P0/P1 finding. The orche
 | `downgradeTrigger` | string | The concrete condition under which this finding should be downgraded in a future iteration |
 | `transitions` | object[] | Optional severity transition log, required when `finalSeverity` differs from the originally asserted severity |
 
+A correctness or security P0 packet may also carry an optional `reproduction` object. All three members are required when the object is present, and omitting the object is valid:
+
+```json
+{"reproduction": {"command": "node --test test/checkout.test.mjs", "expectedExit": 1, "observedExit": 1}}
+```
+
+`run-reproduction.cjs` copies the review target to `{artifact_dir}/repro/<findingId>` and runs `command` there under a timeout, never in the live tree. It refuses a working directory outside that scratch root and reports `reproductionStatus` of `reproduced`, `not-reproduced` or `not-run`; a timeout, a signal and a command that never started all report `not-run`. The self-check row for that finding carries `reproductionStatus`, `reproductionObservedExit` and `reproductionTail`, and a `not-reproduced` P0 reaches the Referee as counterevidence. On a re-review, a reproduction that now exits differently counts as command evidence for that finding's replay row.
+
 ### Validation Rules (enforced by `step_post_iteration_claim_adjudication`)
 
 1. A packet MUST exist for every new P0/P1 finding introduced in this iteration. Carried-forward findings reuse the previous packet unless severity transitioned.
@@ -471,6 +504,41 @@ Embed the packet inside the iteration file for each new P0/P1 finding. The orche
 3. Each `evidenceRefs` entry MUST contain a `:` separating the path from a line or range.
 4. `finalSeverity` MUST match the severity the finding is registered under in the iteration's `Findings` section and in `deep-review-findings-registry.json`.
 5. When any rule fails, the workflow appends `{"event":"claim_adjudication","passed":false,"missingPackets":[...]}` to the state log. The next `step_check_convergence` call reads that event and sets `claimAdjudicationGate` = `false`, producing a `blockedStop` event with `blockedBy: ["claimAdjudicationGate"]` until a follow-up iteration rewrites the packet.
+6. A `reproduction` object is allowed only on a correctness or security P0 packet. When present, all three members MUST be non-empty; an incomplete object fails the packet, while a missing one does not.
+
+### Cross-Executor Self-Check Row (optional fields)
+
+Before the verdict, `step_adversarial_selfcheck` checks every active P0 and P1 claim and writes one `claim_adjudication` row per finding. When a verifier executor is configured and differs from the producer executor, `adjudicate-claims.cjs` passes each claim packet and its cited file excerpts, never the iteration narrative, through the full `BlindedAdjudicationService` protocol with judge assignments dispatched to the verifier. Without a distinct verifier the step runs the same-model Referee path, and every row records `verifierRelation: "same-model"`.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `checkStatus` | `"confirmed"` \| `"refuted"` \| `"abstained"` | What the check concluded. A stable preference for the claim is `confirmed`, a stable preference against it is `refuted`, and an unstable or inconclusive result, a judge abstention, a verifier failure or a service error is `abstained`, never `confirmed` or `refuted` |
+| `producer` | `{executor, model}` | The executor and model that wrote the claim |
+| `verifier` | `{executor, model}` | The executor and model that checked it, from `selfCheck.verifierExecutor` or `--verifier-executor` with its `--verifier-model` |
+| `verifierRelation` | `"cross-executor"` \| `"same-model"` | Whether the check ran on a distinct executor or on the producer itself |
+| `adjudicationEvidenceId` | string | The service verdict's `verdictEvidenceId`, so the row points at the replayable adjudication evidence |
+| `reproductionStatus` | `"reproduced"` \| `"not-reproduced"` \| `"not-run"` | Optional, only for a finding whose packet carried a `reproduction` |
+| `reproductionObservedExit` | number \| null | Optional, the exit the scratch-copy run observed, null when it never ran |
+| `reproductionTail` | string \| null | Optional, a short redacted tail of the run's stdout and stderr |
+
+A `refuted` row is written as `finalSeverity: none`, so the existing false-positive path retires the finding. A `confirmed` or `abstained` row keeps the finding's severity: no check may raise a severity or change the verdict rule. The registry carries `checkStatus` and the identities onto the open finding, `review-verdict.cjs` prints `abstained_p0` and `abstained_p1` in registry mode, and the report lists every P0 whose check abstained along with both identities of every retired finding. Every field is optional, so a row written before the cross-executor check existed still validates and reduces to the adjudication it always carried. A run with no active P0 or P1 makes no verifier dispatch and writes no self-check row.
+
+### Refutation Pass Record
+
+A single-executor run whose provisional verdict is PASS or CONDITIONAL dispatches exactly one refutation iteration before `step_derive_verdict` locks the verdict, and records the pass as a `deep_review.refutation_pass` event:
+
+```json
+{"type":"event","event":"refutation_pass","dimension":"security","outcome":"finding-raised","findingIds":["F007"],"reason":null}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `dimension` | string \| null | The dimension the pass hunted in: the one with the highest share of refuted plus abstained checks among its P0 and P1 claims, ties and an empty yield broken by the canonical order. Null on a `skipped` pass |
+| `outcome` | `"none-found"` \| `"finding-raised"` \| `"skipped"` | What the pass produced. `none-found` is a valid clean result and needs no finding |
+| `findingIds` | string[] | The P0 and P1 findings the pass raised, empty otherwise |
+| `reason` | string \| null | Why the pass was skipped, null when it ran |
+
+A provisional FAIL, a zero-iteration stop or `--no-refutation` appends a `skipped` event with its reason and dispatches nothing. A fan-out root skips the step and states it in the report only, because the root has no state log before closeout, and a dry run never reaches the step. The refutation iteration's state-log row carries `kind: refutation` (§6), so the pass does not count as a loop iteration or a coverage claim on resume. Any new P0 or P1 raised here passes the packet check and the self-check before the verdict reads the refreshed registry.
 
 ### Severity Transition Rules
 
@@ -517,6 +585,7 @@ Each finding is tracked with a unique identifier enabling deduplication, severit
 | file | string | File path |
 | line | number | Line number (approximate) |
 | firstSeen / lastSeen | number | Iteration where first discovered / last referenced |
+| checkStatus / producer / verifier / verifierRelation | optional | Copied from the finding's latest self-check row when it concluded something: the status, the two `{executor, model}` identities and whether they differ. Absent when no row settled the claim |
 | transitions | array | Severity and status change history |
 
 ### Status Lifecycle

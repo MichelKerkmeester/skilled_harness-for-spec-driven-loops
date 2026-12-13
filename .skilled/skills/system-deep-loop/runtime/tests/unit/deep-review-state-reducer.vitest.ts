@@ -42,6 +42,17 @@ type FrontierProjection = {
   warnings?: Array<{ file: string; line: number; raw: string; error: string }>;
 };
 
+type DimensionYieldEntry = {
+  raised: number;
+  confirmed: number;
+  refuted: number;
+  abstained: number;
+  falsePositive: number;
+  refutationRaised: number;
+  missRate: number;
+  sampleSize: number;
+};
+
 const nodeRequire = createRequire(import.meta.url);
 const { reduceReviewState, parseIterationFile } = nodeRequire('../../scripts/reduce-state.cjs') as {
   reduceReviewState: (
@@ -63,7 +74,21 @@ const { reduceReviewState, parseIterationFile } = nodeRequire('../../scripts/red
         file: string | null;
         line?: number | null;
         lastSeen?: number;
+        refutationRaised?: boolean;
       }[];
+      refutationPass?: {
+        dimension: string | null;
+        outcome: string;
+        findingIds: string[];
+        reason: string | null;
+      };
+      dimensionYield: {
+        correctness: DimensionYieldEntry;
+        security: DimensionYieldEntry;
+        traceability: DimensionYieldEntry;
+        maintainability: DimensionYieldEntry;
+        refutationFocus: string;
+      };
       terminalStop: {
         stopReason: string | null;
         totalIterations: number | null;
@@ -95,6 +120,25 @@ const { reduceReviewState, parseIterationFile } = nodeRequire('../../scripts/red
     strategy: string;
   };
   parseIterationFile: (iterationPath: string) => { ruledOut: string[] };
+};
+
+const { activeReviewSeverityCounts, deriveReviewVerdict } = nodeRequire('../../scripts/review-verdict.cjs') as {
+  activeReviewSeverityCounts: (registry: {
+    openFindings?: { status?: string; disposition?: string; severity?: string; checkStatus?: string }[];
+  }) => {
+    P0: number;
+    P1: number;
+    P2: number;
+    abstainedP0: number;
+    abstainedP1: number;
+  };
+  deriveReviewVerdict: (inputs: {
+    activeP0?: number;
+    activeP1?: number;
+    activeP2?: number;
+    openSearchDebt?: number;
+    failedRequiredGateIds?: string[];
+  }) => { verdict: string; hasAdvisories: boolean };
 };
 
 const scratchDirs: string[] = [];
@@ -1813,5 +1857,225 @@ describe('reduceReviewState — exhausted approaches separate one-pass rulings f
     expect(blocked).toContain(`- What was tried: ${BLOCKED}`);
     expect(blocked).toContain(`- Why blocked: ${BLOCKED_REASON}`);
     expect(blocked).toContain(`- Do NOT retry: ${BLOCKED}`);
+  });
+});
+
+describe('reduceReviewState — refutation pass', () => {
+  const cleanIteration = {
+    type: 'iteration',
+    iteration: 1,
+    run: 1,
+    status: 'complete',
+    focus: 'correctness',
+    newFindingsRatio: 0,
+    findingsSummary: { P0: 0, P1: 0, P2: 0 },
+  };
+
+  const reduce = (
+    records: Record<string, unknown>[],
+    deltaRows: Record<string, unknown>[] = [],
+  ) => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'refutation-pass-proof' }));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
+    if (deltaRows.length > 0) {
+      mkdirSync(join(reviewDir, 'deltas'), { recursive: true });
+      writeFileSync(join(reviewDir, 'deltas', 'iter-001.jsonl'), `${deltaRows.map((row) => JSON.stringify(row)).join('\n')}\n`);
+    }
+    return reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+  };
+
+  const verdictOf = (registry: ReturnType<typeof reduceReviewState>['registry']) => {
+    const counts = activeReviewSeverityCounts(registry);
+    return deriveReviewVerdict({
+      activeP0: counts.P0,
+      activeP1: counts.P1,
+      activeP2: counts.P2,
+      openSearchDebt: Array.isArray(registry.searchDebt) ? registry.searchDebt.length : 0,
+    }).verdict;
+  };
+
+  it('keeps the raised finding and turns a provisional PASS into CONDITIONAL', () => {
+    const provisional = reduce([cleanIteration]);
+    expect(provisional.registry.openFindingsCount).toBe(0);
+    expect(provisional.registry.refutationPass).toBeUndefined();
+    expect(verdictOf(provisional.registry)).toBe('PASS');
+
+    const result = reduce([
+      cleanIteration,
+      {
+        type: 'event',
+        event: 'refutation_pass',
+        dimension: 'correctness',
+        outcome: 'finding-raised',
+        findingIds: ['F007'],
+        reason: null,
+      },
+      {
+        type: 'iteration',
+        iteration: 2,
+        run: 2,
+        kind: 'refutation',
+        status: 'complete',
+        focus: 'correctness',
+        newFindingsRatio: 1,
+        findingsSummary: { P0: 0, P1: 1, P2: 0 },
+      },
+    ], [{
+      type: 'finding',
+      id: 'F007',
+      iteration: 2,
+      severity: 'P1',
+      status: 'active',
+      title: 'Guard misses the encoded separator',
+      file: 'scripts/apply.cjs:12',
+    }]);
+
+    expect(result.registry.refutationPass).toEqual({
+      dimension: 'correctness',
+      outcome: 'finding-raised',
+      findingIds: ['F007'],
+      reason: null,
+    });
+    const raised = result.registry.openFindings.find((finding) => finding.findingId === 'F007');
+    expect(raised?.refutationRaised).toBe(true);
+    expect(result.registry.openFindings.filter((finding) => finding.refutationRaised)).toHaveLength(1);
+    expect(verdictOf(result.registry)).toBe('CONDITIONAL');
+  });
+
+  it('leaves the verdict PASS when the pass found nothing', () => {
+    const result = reduce([
+      cleanIteration,
+      {
+        type: 'event',
+        event: 'refutation_pass',
+        dimension: 'correctness',
+        outcome: 'none-found',
+        findingIds: [],
+        reason: null,
+      },
+    ]);
+
+    expect(result.registry.refutationPass).toEqual({
+      dimension: 'correctness',
+      outcome: 'none-found',
+      findingIds: [],
+      reason: null,
+    });
+    expect(result.registry.openFindingsCount).toBe(0);
+    expect(verdictOf(result.registry)).toBe('PASS');
+  });
+});
+
+describe('reduceReviewState — dimension yield', () => {
+  const reduce = (
+    records: Record<string, unknown>[],
+    deltaRowsByRun: Record<number, Record<string, unknown>[]> = {},
+  ) => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'dimension-yield-proof' }));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
+    const runs = Object.keys(deltaRowsByRun).map(Number).sort((left, right) => left - right);
+    if (runs.length > 0) {
+      mkdirSync(join(reviewDir, 'deltas'), { recursive: true });
+      for (const run of runs) {
+        writeFileSync(
+          join(reviewDir, 'deltas', `iter-${String(run).padStart(3, '0')}.jsonl`),
+          `${deltaRowsByRun[run].map((row) => JSON.stringify(row)).join('\n')}\n`,
+        );
+      }
+    }
+    return reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+  };
+
+  const zeroYield = {
+    raised: 0,
+    confirmed: 0,
+    refuted: 0,
+    abstained: 0,
+    falsePositive: 0,
+    refutationRaised: 0,
+    missRate: 0,
+    sampleSize: 0,
+  };
+
+  it('counts P0 and P1 outcomes per dimension and focuses the highest refuted or abstained share', () => {
+    const result = reduce(
+      [
+        {
+          type: 'iteration',
+          iteration: 1,
+          run: 1,
+          status: 'complete',
+          focus: 'correctness',
+          newFindingsRatio: 1,
+          findingsSummary: { P0: 0, P1: 2, P2: 1 },
+        },
+        { type: 'event', event: 'claim_adjudication', findingId: 'F001', finalSeverity: 'P1', checkStatus: 'confirmed', run: 1 },
+        { type: 'event', event: 'claim_adjudication', findingId: 'F003', finalSeverity: 'none', checkStatus: 'refuted', run: 1 },
+        { type: 'event', event: 'claim_adjudication', findingId: 'F005', finalSeverity: 'P0', checkStatus: 'abstained', run: 2 },
+        {
+          type: 'iteration',
+          iteration: 2,
+          run: 2,
+          kind: 'refutation',
+          status: 'complete',
+          focus: 'security',
+          newFindingsRatio: 1,
+          findingsSummary: { P0: 1, P1: 0, P2: 0 },
+        },
+      ],
+      {
+        1: [
+          { type: 'finding', id: 'F001', iteration: 1, severity: 'P1', status: 'active', title: 'correctness: stop reason dropped', file: 'src/stop.cjs:12' },
+          { type: 'finding', id: 'F002', iteration: 1, severity: 'P2', status: 'active', title: 'correctness: naming nit', file: 'src/naming.cjs:4' },
+          { type: 'finding', id: 'F003', iteration: 1, severity: 'P1', status: 'active', title: 'correctness: guard misses the separator', file: 'src/apply.cjs:12' },
+        ],
+        2: [
+          { type: 'finding', id: 'F005', iteration: 2, severity: 'P0', status: 'active', title: 'security: encoded separator bypass', file: 'src/encode.cjs:7' },
+        ],
+      },
+    );
+
+    // A P2 in correctness stays out of the yield, while the false positive and
+    // the refutation-raised claim prove both ways a dimension can be under-read.
+    expect(result.registry.dimensionYield).toEqual({
+      correctness: { ...zeroYield, raised: 2, confirmed: 1, refuted: 1, falsePositive: 1, sampleSize: 2 },
+      security: { ...zeroYield, raised: 1, abstained: 1, refutationRaised: 1, missRate: 1, sampleSize: 1 },
+      traceability: zeroYield,
+      maintainability: zeroYield,
+      refutationFocus: 'security',
+    });
+
+    const yieldSection = sectionAfter(result.dashboard, '## 13. DIMENSION YIELD', '<!--');
+    expect(yieldSection).toContain('- Refutation focus: security');
+    expect(yieldSection).toContain('| correctness | 2 | 1 | 1 | 0 | 1 | 0 | 0.00 | 2 |');
+    expect(yieldSection).toContain('| security | 1 | 0 | 0 | 1 | 0 | 1 | 1.00 | 1 |');
+  });
+
+  it('yields zeros and the canonical focus for a run with no findings', () => {
+    const result = reduce([
+      {
+        type: 'iteration',
+        iteration: 1,
+        run: 1,
+        status: 'complete',
+        focus: 'correctness',
+        newFindingsRatio: 0,
+        findingsSummary: { P0: 0, P1: 0, P2: 0 },
+      },
+    ]);
+
+    expect(result.registry.dimensionYield).toEqual({
+      correctness: zeroYield,
+      security: zeroYield,
+      traceability: zeroYield,
+      maintainability: zeroYield,
+      refutationFocus: 'correctness',
+    });
+
+    const yieldSection = sectionAfter(result.dashboard, '## 13. DIMENSION YIELD', '<!--');
+    expect(yieldSection).toContain('- Refutation focus: correctness');
+    expect(yieldSection).toContain('| correctness | 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 |');
   });
 });
