@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks",
+  "spec_folder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks",
+  "parent_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "ignore artifact watch tasks",
+      "handover waiting on background task",
+      "artifact comment watch blocks handover",
+      "ignore artifact watch tasks plan",
+      "ignore artifact watch tasks tasks",
+      "ignore artifact watch tasks implementation summary"
+    ],
+    "key_topics": [
+      "ignore",
+      "artifact",
+      "watch",
+      "tasks",
+      "handover",
+      "waiting",
+      "background",
+      "task",
+      "comment",
+      "blocks",
+      "plan",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/hooks/session-handover/claude/handover-stop-arm.mjs",
+      ".skilled/hooks/session-handover/tests/claude-adapters.test.cjs",
+      ".skilled/hooks/session-handover/handoff-protocol.md",
+      ".skilled/hooks/session-handover/troubleshooting.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "handover-stop-arm.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/claude/handover-stop-arm.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "claude-adapters.test.cjs",
+        "kind": "file",
+        "path": ".skilled/hooks/session-handover/tests/claude-adapters.test.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "handoff-protocol.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/session-handover/handoff-protocol.md",
+        "source": "derived"
+      },
+      {
+        "name": "troubleshooting.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/session-handover/troubleshooting.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Stop",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Claude Stop",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Other",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Stop",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A Claude session that publishes an artifact page gets a comment watch on that page, and Claude lists the watch among the session's background tasks as `artifact-auto-react`",
+    "created_at": "2026-12-13T06:29:52Z",
+    "last_save_at": "2026-12-13T06:37:08.077Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b46507ed442aae0419273fdf4e259dd91f54407e009d7e3fc4aeecbd46b42ba8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "30d881365ab56113bb42207df08ce5f49073c7363a12169407be590ba8dc585a",
+      "plan.md": "519c23941d7c963b0fb97e2abc830058dfc42807126188ecc1ca89307dcf90e5",
+      "tasks.md": "b65b6e92dd1d70e53eed184507b91db5f0f03ea7f5e784ea1cfdc6cd9b9f24ea",
+      "implementation-summary.md": "90a34efb7e2526f611768b029c9c2d3069f91093a018660860354f2ff8e4ea02"
+    },
+    "last_active_at": null
+  }
+}

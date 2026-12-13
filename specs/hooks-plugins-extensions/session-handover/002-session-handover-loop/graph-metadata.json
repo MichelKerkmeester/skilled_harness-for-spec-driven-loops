@@ -60,7 +60,8 @@
     "hooks-plugins-extensions/session-handover/002-session-handover-loop/054-handover-review-remediation",
     "hooks-plugins-extensions/session-handover/002-session-handover-loop/055-cross-checkout-root-pinning",
     "hooks-plugins-extensions/session-handover/002-session-handover-loop/056-worktree-goal-carry",
-    "hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon"
+    "hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon",
+    "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks"
   ],
   "manual": {
     "depends_on": [],
@@ -264,7 +265,7 @@
     ],
     "causal_summary": "A session near the context limit needs to write a handoff note, end and restart in the same terminal",
     "created_at": "2026-10-16T20:16:19Z",
-    "last_save_at": "2026-12-11T17:29:48.365Z",
+    "last_save_at": "2026-12-13T06:49:48.507Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -273,14 +274,14 @@
       "decision-record.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:fe194e17a5704210d5af2d69bf8874219edee45e58989700d64e58c75138143c",
+    "source_fingerprint": "sha256:828e8e41e0562c67983793353c1ef8c4486106df99c492061cbd8940a0b8f761",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5916beb4ce586fbf9299aec07efae82bac1fe51d9315831796278787a9938751",
+      "spec.md": "5fd62c4b0cdf0c6ffb8c671853cf40bfd175afd7ba6cff94588db182f3ba1309",
       "decision-record.md": "2074cb7ca1ccbf3f48d0b2ee7bcf99ee60dd455fce0f5c81d129b0c9a2c9fc35",
       "research/research.md": "cd715f66fe738274ad12d39730f4c477ce7e636d424fd5c75d0c9ad949f3d338"
     },
-    "last_active_child_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon",
-    "last_active_at": "2026-12-11T17:29:48.365Z"
+    "last_active_child_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks",
+    "last_active_at": "2026-12-13T06:37:08.146Z"
   }
 }
