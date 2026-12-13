@@ -7,7 +7,7 @@
 // reaches a mail server or uses a real credential. The raw replies are the
 // fixtures under fixtures/email, filled with the reference a prompt was sent.
 
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -60,11 +60,14 @@ const APP_CREDENTIAL = 'test-email-app-password-7c1e';
 /** The fixture folder. */
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'email');
 
-/** A world with ada on the roster, the five email values stored and ops@example.com linked to ada. */
+/** The made-up reference key, 256 bits as hex, the shape setup generates. */
+const REFERENCE_KEY = '5e'.repeat(32);
+
+/** A world with ada on the roster, the six email values stored and ops@example.com linked to ada. */
 function world(): BotWorld {
   const made = botWorld();
   expect(rosterAdd(made.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
-  for (const [name, value] of [['email', APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:465']]) {
+  for (const [name, value] of [['email', APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:465'], ['email-reference-key', REFERENCE_KEY]]) {
     const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
     if (!stored.ok) throw new Error(stored.reason);
   }
@@ -438,6 +441,47 @@ describe('the email notice', () => {
   }, 120_000);
 });
 
+describe('the reference key', () => {
+  it('reference key: references come from a random key of their own, so the store tests no password guess and only rotating that key voids open prompts', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const logs: string[] = [];
+    const first = item(made, ['merge', 'open a PR']);
+    const second = item(made, ['ship', 'hold']);
+    const one = await sendPrompt(made, mail, first);
+    const two = await sendPrompt(made, mail, second);
+    const transport = transportFor(made, mail, { logs });
+
+    // The stored digest is the reference keyed by the reference key, and keying it by the app password gives nothing the store holds.
+    const records = Object.entries(readEmailTokens(made.stateRoot, IDENTITY).tokens);
+    const [id, record] = records.find(([, entry]) => entry.itemId === first.id) ?? [];
+    if (id === undefined || record === undefined) throw new Error('expected the first prompt\'s record');
+    const keyed = (key: Buffer | string): string => createHmac('sha256', key).update(`email-prompt-reference\n${id}`).digest('hex').slice(0, 32);
+    expect(keyed(Buffer.from(REFERENCE_KEY, 'hex'))).toBe(one.token);
+    expect(digestOf(one.token)).toBe(record.digest);
+    expect(digestOf(keyed(APP_CREDENTIAL))).not.toBe(record.digest);
+
+    // A new app password leaves an open prompt answerable, because the password keys no reference.
+    storeValue(made, 'email', 'test-email-app-password-rotated-2b9d');
+    expect(transport.takeMail({ uid: 1, raw: fixture('genuine', { token: one.token, inReplyTo: one.messageId }) }, 7).pushed).toBe(true);
+    expect(answerOf(made, first.id)).toBe('open a PR');
+
+    // A new reference key leaves every open prompt unanswerable by mail: the reply is told so and nothing is recorded.
+    storeValue(made, 'email-reference-key', 'a7'.repeat(32));
+    expect(transport.takeMail({ uid: 2, raw: fixture('genuine', { token: two.token, inReplyTo: two.messageId }) }, 7).pushed).toBe(true);
+    expect(answerOf(made, second.id)).toBeNull();
+    expect(repliesTo(made, OPS).at(-1)).toBe(EMAIL_TOKEN_REFUSED_REPLY);
+    expect(logs.at(-1)).toBe('bots: email answer refused: email-token-key-rotated');
+
+    // A key that is not 64 hex digits stops a send before any mail is written.
+    storeValue(made, 'email-reference-key', 'not-a-key');
+    const before = mail.sent.length;
+    expect(await transport.send({ kind: 'text', idempotencyKey: 'k9', conversationId: OPS, text: 'hello', itemId: null, choices: null })).toMatchObject({ ok: false, error: { kind: 'email-reference-key-invalid', sentBeforeError: false } });
+    expect(mail.sent).toHaveLength(before);
+    expect(logs.join('\n')).not.toContain(REFERENCE_KEY);
+  }, 120_000);
+});
+
 describe('the email trust rule', () => {
   it('genuine: an authenticated reply with the reference answers its prompt once, and no log carries the reference, the address or the prompt', async () => {
     const made = world();
@@ -497,7 +541,7 @@ describe('the email trust rule', () => {
     expect(answerOf(made, asked.id)).toBe('open a PR');
   }, 120_000);
 
-  it('providers: Gmail\'s header.i stamp, a DMARC pass and Microsoft 365\'s stamp with no authserv-id are read, and every other shape is still refused', async () => {
+  it('providers: Gmail\'s header.i stamp and Microsoft 365\'s stamp with no authserv-id are read, a DMARC pass alone is not, and every other shape is refused', async () => {
     const made = world();
     const mail = fakeMail();
     const logs: string[] = [];
@@ -518,9 +562,11 @@ describe('the email trust rule', () => {
     const shapes: Array<[string, boolean]> = [
       ['mx.example.net; dkim=pass header.i=@example.com header.s=s1 header.b=AbC', true],
       ['mx.example.net; dkim=pass header.i=ops@example.com', true],
-      ['mx.example.net; dkim=none; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.com', true],
       ['mx.example.net;dkim=pass header.d=example.com', true],
       ['mx.example.net; dkim=fail reason="signature verification failed" header.d=other.test; dkim=pass header.d=example.com', true],
+      // DMARC passes on SPF alone or on a relaxed match with a sibling domain, so it is never proof on its own.
+      ['mx.example.net; dkim=fail header.d=example.com; spf=pass smtp.mailfrom=bounce.example.com; dmarc=pass header.from=example.com', false],
+      ['mx.example.net; dkim=none; dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.com', false],
       ['mx.example.net; dkim=pass header.i=@attacker.test', false],
       ['mx.example.net; dkim=pass header.d=attacker.test header.i=@example.com', false],
       ['mx.example.net; dkim=pass header.i=@sub.example.com', false],
@@ -532,7 +578,7 @@ describe('the email trust rule', () => {
     shapes.forEach(([auth, trusted], index) => {
       expect(transport.takeMail({ uid: 10 + index, raw: authenticMail({ body: '@manual-ok run', auth }) }, 7).pushed, auth).toBe(trusted);
     });
-    expect(logs.slice(-7)).toEqual([...Array(6).fill('bots: email message refused: email-dkim-unaligned'), 'bots: email message refused: email-authserv-mismatch']);
+    expect(logs.slice(-9)).toEqual([...Array(8).fill('bots: email message refused: email-dkim-unaligned'), 'bots: email message refused: email-authserv-mismatch']);
 
     // Microsoft 365 writes no authserv-id, comments and a semicolon with no space. It parses,
     // and it is trusted only once setup pinned that shape by storing the authserv-id as none.
@@ -649,6 +695,8 @@ describe('the email trust rule', () => {
       { extraHeaders: 'Precedence: bulk' },
       { extraHeaders: 'Precedence: list' },
       { extraHeaders: 'Precedence: junk' },
+      { extraHeaders: 'Precedence: auto_reply' },
+      { extraHeaders: 'X-Autoreply: yes' },
       { extraHeaders: 'List-Id: <ops.lists.example.com>' },
       { extraHeaders: 'List-Unsubscribe: <mailto:leave@lists.example.com>' },
       { extraHeaders: 'Return-Path: <>' },

@@ -16,7 +16,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { LINK_CODE_TTL_MS, linksFile, pairChat, readLinks } from '../lib/channel-link.js';
 import { acquireListenLease, readChannelConfig } from '../lib/channel.js';
-import { channelScope, checkChannel, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
+import { channelScope, checkChannel, EMAIL_AUTHSERV_NONE_WARNING, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
 import { buildTunnelLabel } from '../lib/label.js';
 import { readSecretsIndex, resolveSecret, setSecret } from '../lib/secrets.js';
 import { outcomeExit, readSetupRecord, SETUP_EXIT } from '../lib/setup-steps.js';
@@ -415,6 +415,26 @@ describe('CS-05 secrets walked through the vault', () => {
     writeFileSync(path, '#!/bin/sh\nexit 1\n');
     chmodSync(path, 0o755);
   }
+
+  it('email: makes the reference key itself, and warns only when the authserv-id is stored as none', async () => {
+    for (const [authserv, warned] of [['none', true], ['mx.example.net', false]] as const) {
+      const world = setupWorld('email');
+      world.answers.secrets = ['test-setup-email-credential-4d2e', 'bots@example.net', authserv, 'imap.example.net', 'smtp.example.net'];
+
+      const outcome = await setupChannel(world.options);
+
+      // No mail library is bound, so the run stops at the probe once every value is stored.
+      expect(outcome).toMatchObject({ step: 'probe' });
+      expect(world.prompts).toEqual(['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-smtp']);
+      expect(storedNames(world)).toEqual(['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-reference-key', 'email-smtp']);
+      const key = resolveSecret(world.stateRoot, world.options.identity, 'email-reference-key', world.options.secretOptions);
+      expect(key.ok && key.value).toMatch(/^[0-9a-f]{64}$/);
+      expect(world.out.join('\n')).not.toContain(key.ok ? key.value : 'unreachable');
+      expect(world.out.includes(EMAIL_AUTHSERV_NONE_WARNING), authserv).toBe(warned);
+    }
+    expect(EMAIL_AUTHSERV_NONE_WARNING).toContain('cloud-only Exchange Online mailbox');
+    expect(EMAIL_AUTHSERV_NONE_WARNING).toContain('no inbound connectors or hybrid routing');
+  });
 
   it('stores the Slack tokens from the prompt under the transport names', async () => {
     const world = setupWorld('slack');

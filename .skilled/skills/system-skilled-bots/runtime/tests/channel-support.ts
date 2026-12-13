@@ -369,6 +369,7 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['email-authserv-id', 'mx.example.net'],
   ['email-imap', '127.0.0.1:9'],
   ['email-smtp', '127.0.0.1:9'],
+  ['email-reference-key', 'c0'.repeat(32)],
 ] as const);
 
 /**

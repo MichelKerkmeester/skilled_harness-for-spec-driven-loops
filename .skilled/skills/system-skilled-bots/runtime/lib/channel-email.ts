@@ -8,14 +8,14 @@
 // mail is trusted only by the verdict the operator's own mail server wrote:
 // the topmost Authentication-Results header must carry the authserv-id the
 // operator named, and it must hold a `dkim=pass` whose signing domain is the
-// From domain, or a `dmarc=pass` for it. A conforming server deletes any
-// instance carrying its own id that arrived with the mail, so the topmost one
-// is the server's. Any other instance, above or below, is never read.
+// From domain. A conforming server deletes any instance carrying its own id
+// that arrived with the mail, so the topmost one is the server's. Any other
+// instance, above or below, is never read.
 //
 // Passing that check makes a mail authentic, not an answer. Email sits on the
 // mail tier, which may answer a prompt and never start a run or chat. An
-// answer must also carry the prompt's reference: 128 bits keyed by the app
-// password for one prompt sent to one address, kept on disk only as a digest
+// answer must also carry the prompt's reference: 128 bits keyed by a random
+// key of its own for one prompt sent to one address, kept on disk only as a digest
 // and only ever written out in the mail itself, found by a
 // constant-time compare and burnt only once the answer it carried is recorded
 // through the roster, the tier and the per-item lock. And only a strict bare
@@ -94,6 +94,16 @@ export const EMAIL_IMAP_SUFFIX = '-imap';
 /** The suffix the SMTP submission server, `host` or `host:port`, is stored under. */
 export const EMAIL_SMTP_SUFFIX = '-smtp';
 
+/**
+ * The suffix the reference key is stored under: 256 random bits as 64 hex
+ * digits, which setup makes and nobody types, used for nothing but prompt
+ * references. Rotating it leaves every open prompt's reference unanswerable.
+ */
+export const EMAIL_REFERENCE_KEY_SUFFIX = '-reference-key';
+
+/** A stored reference key: 32 bytes as hex. */
+const REFERENCE_KEY_PATTERN = /^[0-9a-fA-F]{64}$/;
+
 /** The ports a server value that names none takes: IMAP over TLS and SMTP submission over TLS. */
 export const EMAIL_IMAP_DEFAULT_PORT = 993;
 export const EMAIL_SMTP_DEFAULT_PORT = 465;
@@ -170,6 +180,8 @@ export interface EmailSettings {
   address: string;
   /** The app password. Handed to the client only. */
   password: string;
+  /** The reference key, 32 bytes. Keys prompt references and nothing else. */
+  referenceKey: Buffer;
   /** The authserv-id the operator's own mail server writes into Authentication-Results. */
   authservId: string;
   imap: EmailServer;
@@ -679,15 +691,16 @@ const SYSTEM_SENDERS = new Set(['mailer-daemon', 'postmaster']);
 
 /**
  * Whether a mail says, by any of the marks programs leave, that no person
- * wrote it: an Auto-Submitted value other than `no` (RFC 3834), a bulk, list
- * or junk Precedence, a mailing-list header, an empty Return-Path, or a
- * MAILER-DAEMON or postmaster sender.
+ * wrote it: an Auto-Submitted value other than `no` (RFC 3834), a bulk, list,
+ * junk or auto_reply Precedence, an X-Autoreply header, a mailing-list header,
+ * an empty Return-Path, or a MAILER-DAEMON or postmaster sender.
  */
 function isAutomatic(headers: ReadonlyArray<[string, string]>): boolean {
   const auto = headerValue(headers, 'auto-submitted');
   if (auto !== null && (stripComments(auto) ?? '').trim().split(/[\s;]+/)[0]?.toLowerCase() !== 'no') return true;
   const precedence = (headerValue(headers, 'precedence') ?? '').trim().toLowerCase();
-  if (precedence === 'bulk' || precedence === 'junk' || precedence === 'list') return true;
+  if (precedence === 'bulk' || precedence === 'junk' || precedence === 'list' || precedence === 'auto_reply') return true;
+  if (headerValue(headers, 'x-autoreply') !== null) return true;
   if (headerValue(headers, 'list-id') !== null || headerValue(headers, 'list-unsubscribe') !== null) return true;
   const returnPath = headerValue(headers, 'return-path');
   if (returnPath !== null && /^(?:<\s*>)?$/.test(returnPath.trim())) return true;
@@ -709,9 +722,8 @@ export const EMAIL_AUTHSERV_NONE = 'none';
  *
  * Only the topmost Authentication-Results header is read. It must carry the
  * operator's authserv-id, or carry none when the operator pinned that shape,
- * and it must hold a proof aligned with the domain of the one From address: a
- * `dkim=pass` whose signer, `header.d` or else the domain of `header.i`,
- * equals that domain, or a `dmarc=pass` whose `header.from` equals it. A
+ * and it must hold a `dkim=pass` whose signer, `header.d` or else the domain
+ * of `header.i`, equals the domain of the one From address. A
  * header lower down is never read, so an instance a sender forged into the
  * mail counts for nothing.
  *
@@ -732,10 +744,8 @@ export function trustEmail(mail: ParsedEmail, authservId: string): EmailTrust {
   const serverMatches = pinnedNone ? parsed.authservId === null : parsed.authservId !== null && parsed.authservId.toLowerCase() === authservId.toLowerCase();
   if (!serverMatches) return { ok: false, reason: 'email-authserv-mismatch' };
   const domain = address.slice(address.lastIndexOf('@') + 1);
-  const aligned = parsed.results.some((result) => result.result === 'pass' && (
-    (result.method === 'dkim' && dkimSigner(result.properties) === domain)
-    || (result.method === 'dmarc' && (result.properties['header.from'] ?? '').toLowerCase() === domain)
-  ));
+  // A DMARC pass is not read: it may rest on SPF alone or on a relaxed match with a sibling domain.
+  const aligned = parsed.results.some((result) => result.method === 'dkim' && result.result === 'pass' && dkimSigner(result.properties) === domain);
   return aligned ? { ok: true, address } : { ok: false, reason: 'email-dkim-unaligned' };
 }
 
@@ -794,12 +804,13 @@ const PLACEHOLDER_IN_TEXT = /\{prompt reference ([0-9a-f]{24})\}/g;
 
 /**
  * The reference one record stands for: an HMAC of the record id keyed by the
- * app password, cut to 128 bits. Nothing on disk but the digest of it is kept,
- * so only a holder of the app password, which opens the mailbox itself, can
- * rebuild it, and a resumed send rebuilds the same one.
+ * reference key, cut to 128 bits. Nothing on disk but the digest of it is
+ * kept, and the key is 256 random bits in the vault, so the store gives no
+ * way to rebuild a reference or to test a guess at any password. A resumed
+ * send rebuilds the same one.
  */
-function referenceFor(password: string, recordId: string): string {
-  return createHmac('sha256', password).update(`email-prompt-reference\n${recordId}`).digest('hex').slice(0, 32);
+function referenceFor(key: Buffer, recordId: string): string {
+  return createHmac('sha256', key).update(`email-prompt-reference\n${recordId}`).digest('hex').slice(0, 32);
 }
 
 /**
@@ -922,17 +933,17 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
     releaseStop = resolve;
   });
 
-  /** Read the five stored values, in vault order, or the refusal of the first that is missing or unusable. */
+  /** Read the six stored values, in vault order, or the refusal of the first that is missing or unusable. */
   const settings = (): { ok: true; value: EmailSettings } | { ok: false; kind: 'secret'; reason: string; detail?: string } | { ok: false; kind: 'invalid'; reason: string; detail: string } => {
     const values: string[] = [];
-    for (const suffix of ['', EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_SMTP_SUFFIX]) {
+    for (const suffix of ['', EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_SMTP_SUFFIX, EMAIL_REFERENCE_KEY_SUFFIX]) {
       const secret = resolveSecret(options.stateRoot, options.identity, `${options.secretName}${suffix}`, secretOptions);
       if (!secret.ok) {
         return secret.detail === undefined ? { ok: false, kind: 'secret', reason: secret.reason } : { ok: false, kind: 'secret', reason: secret.reason, detail: secret.detail };
       }
       values.push(secret.value);
     }
-    const [password, rawAddress, rawAuthserv, rawImap, rawSmtp] = values;
+    const [password, rawAddress, rawAuthserv, rawImap, rawSmtp, rawKey] = values;
     const address = rawAddress.trim().toLowerCase();
     if (!EMAIL_ADDRESS_PATTERN.test(address)) return { ok: false, kind: 'invalid', reason: 'email-address-invalid', detail: 'the stored mailbox address is not a plain address' };
     const authservId = rawAuthserv.trim();
@@ -941,7 +952,9 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
     if (imap === null) return { ok: false, kind: 'invalid', reason: 'email-server-invalid', detail: 'the stored IMAP server is not host or host:port' };
     const smtp = emailServer(rawSmtp, EMAIL_SMTP_DEFAULT_PORT);
     if (smtp === null) return { ok: false, kind: 'invalid', reason: 'email-server-invalid', detail: 'the stored SMTP server is not host or host:port' };
-    return { ok: true, value: { address, password, authservId, imap, smtp } };
+    const key = rawKey.trim();
+    if (!REFERENCE_KEY_PATTERN.test(key)) return { ok: false, kind: 'invalid', reason: 'email-reference-key-invalid', detail: 'the stored reference key is not 64 hex digits' };
+    return { ok: true, value: { address, password, referenceKey: Buffer.from(key, 'hex'), authservId, imap, smtp } };
   };
 
   const probe = async (): Promise<EmailProbeResult> => {
@@ -974,9 +987,9 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
    * Store one new reference for a prompt sent to one address, dropping every
    * expired one in the same write so the store stays bounded.
    */
-  const issueToken = (intent: ChannelOutboundIntent, messageId: string, password: string): { recordId: string; token: string } => {
+  const issueToken = (intent: ChannelOutboundIntent, messageId: string, key: Buffer): { recordId: string; token: string } => {
     const recordId = randomBytes(12).toString('hex');
-    const token = referenceFor(password, recordId);
+    const token = referenceFor(key, recordId);
     const at = now();
     withStateLock(tokensLock(options.stateRoot, options.identity), () => {
       const store = readEmailTokens(options.stateRoot, options.identity);
@@ -1002,16 +1015,16 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
   /**
    * The reference and notice id a resumed prompt carries on: the record its
    * stored parts name, when that record is still open for this prompt and
-   * this address and the app password still rebuilds its reference. Else null,
+   * this address and the reference key still rebuilds its reference. Else null,
    * and the send issues a new one.
    */
-  const recoverToken = (intent: ChannelOutboundIntent, parts: readonly string[], password: string): { token: string; messageId: string } | null => {
+  const recoverToken = (intent: ChannelOutboundIntent, parts: readonly string[], key: Buffer): { token: string; messageId: string } | null => {
     const named = [...parts.join('\n').matchAll(PLACEHOLDER_IN_TEXT)][0]?.[1];
     if (named === undefined) return null;
     const record = readEmailTokens(options.stateRoot, options.identity).tokens[named];
     if (record === undefined || record.used || record.itemId !== intent.itemId || record.conversation !== intent.conversationId) return null;
     if (Date.parse(record.expiresAt) <= now().getTime()) return null;
-    const token = referenceFor(password, named);
+    const token = referenceFor(key, named);
     const stored = Buffer.from(record.digest, 'hex');
     const digest = tokenDigest(token);
     if (stored.length !== digest.length || !timingSafeEqual(stored, digest)) return null;
@@ -1107,12 +1120,12 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
     if (intent.kind === 'buttons' && intent.itemId !== null) {
       try {
         // A resumed prompt carries on with the reference and the notice id its first send fixed, so a reply to either part still binds.
-        const recovered = cursor === undefined || cursor.parts === null ? null : recoverToken(intent, cursor.parts, read.value.password);
+        const recovered = cursor === undefined || cursor.parts === null ? null : recoverToken(intent, cursor.parts, read.value.referenceKey);
         if (recovered !== null) {
           token = recovered.token;
           noticeId = recovered.messageId;
         } else {
-          ({ recordId, token } = issueToken(intent, noticeId, read.value.password));
+          ({ recordId, token } = issueToken(intent, noticeId, read.value.referenceKey));
         }
       } catch (error: unknown) {
         // A store that cannot be read or written fails the entry before any further mail goes out.
@@ -1188,9 +1201,10 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
    * early, so the time a lookup takes says nothing about which digest is
    * close. A reply to one of the channel's notices must carry that notice's
    * reference, so a reference copied into a reply to another prompt answers
-   * nothing.
+   * nothing. The record must still be one the current reference key makes, so
+   * a rotated key leaves every open prompt unanswerable by mail.
    */
-  const checkToken = (token: string, address: string, replyTo: readonly string[]): { ok: true; id: string; record: EmailTokenRecord } | { ok: false; reason: string } => {
+  const checkToken = (token: string, address: string, replyTo: readonly string[], key: Buffer): { ok: true; id: string; record: EmailTokenRecord } | { ok: false; reason: string } => {
     const digest = tokenDigest(token);
     const store = readEmailTokens(options.stateRoot, options.identity);
     let found: [string, EmailTokenRecord] | null = null;
@@ -1201,6 +1215,9 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
     }
     if (found === null) return { ok: false, reason: 'email-token-unknown' };
     const [id, record] = found;
+    const rebuilt = tokenDigest(referenceFor(key, id));
+    const stored = Buffer.from(record.digest, 'hex');
+    if (stored.length !== rebuilt.length || !timingSafeEqual(stored, rebuilt)) return { ok: false, reason: 'email-token-key-rotated' };
     if (record.conversation !== address) return { ok: false, reason: 'email-token-other-address' };
     const answering = Object.values(store.tokens).filter((other) => replyTo.includes(other.messageId));
     if (answering.some((other) => other.digest !== record.digest)) return { ok: false, reason: 'email-token-other-prompt' };
@@ -1213,7 +1230,7 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
    * Answer one prompt from an authenticated, linked address, through the same
    * press path a chat button takes: the tier, the roster and the per-item lock.
    */
-  const answerMail = (mail: ParsedEmail, address: string, actor: string, line: string): string | null => {
+  const answerMail = (mail: ParsedEmail, address: string, actor: string, line: string, key: Buffer): string | null => {
     const tokens = findTokens(mail.subject, mail.text);
     if (tokens.size === 0) {
       log('bots: email answer refused: email-token-missing');
@@ -1223,7 +1240,7 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       log('bots: email answer refused: email-token-ambiguous');
       return EMAIL_TOKEN_REFUSED_REPLY;
     }
-    const checked = checkToken([...tokens][0], address, mail.replyTo);
+    const checked = checkToken([...tokens][0], address, mail.replyTo, key);
     if (!checked.ok) {
       log(`bots: email answer refused: ${checked.reason}`);
       return EMAIL_TOKEN_REFUSED_REPLY;
@@ -1348,7 +1365,7 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       const verdict = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS.email, 'start');
       replyText = verdict === 'roster-missing' ? REPLIES.M17() : verdict === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
     } else {
-      replyText = answerMail(parsed, address, actor, line);
+      replyText = answerMail(parsed, address, actor, line, read.value.referenceKey);
     }
 
     markSeen();

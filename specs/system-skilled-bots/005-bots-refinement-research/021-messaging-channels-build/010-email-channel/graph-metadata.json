@@ -198,7 +198,7 @@
     ],
     "causal_summary": "There is no email channel",
     "created_at": "2026-12-12T19:16:51Z",
-    "last_save_at": "2026-12-13T05:43:46.116Z",
+    "last_save_at": "2026-12-13T06:27:13.238Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:73a557fb7f097210716b05a3d338d2a4f3adffe3bb125ca82234a2067b3bb7f2",
+    "source_fingerprint": "sha256:c46c9e82ee2d2291306843db48ea0bfc0d671908d11f73be92fc19e96e0cf760",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5387ab533c50ebb632d5142441748afa4719542bd0dbeb5e2b8009d01386d62f",
       "plan.md": "c4a6772b4dd3236f63d89d8ebea546e04d91b08f3aa84f6667c3cf691e24e26f",
-      "tasks.md": "872c40423f991c4d28efe609d4ec74eaf5cee4dffe06cfdf9dfde7c7d141c9d7",
-      "implementation-summary.md": "c7643f53f95d39d724a768e9219c37acc4f3e255aea9e29add5e6e2f7c708b55"
+      "tasks.md": "a2873bdeea4a12504062d61fb827f89da0c535abbdec467685da1bf513c76a11",
+      "implementation-summary.md": "461937122b503bf62e2d13ed3b6582da4dcd0bba5a248fc05eb3523dfcb3748e"
     },
     "last_active_at": null
   }

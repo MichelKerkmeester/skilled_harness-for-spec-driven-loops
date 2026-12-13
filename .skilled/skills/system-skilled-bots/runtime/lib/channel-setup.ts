@@ -18,7 +18,7 @@ import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, 
 import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
-import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
+import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_NONE, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_REFERENCE_KEY_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
@@ -345,6 +345,29 @@ function generatedSecretStep(options: ChannelSetupOptions, name: string, make: (
     apply: async () => {
       const stored = storeSecret(options, name, make());
       if (!stored.ok) return { state: 'failed', detail: stored.reason };
+      return { state: 'done', detail: null, undo: { kind: 'secret', name } };
+    },
+  };
+}
+
+/** The warning setup prints when the email authserv-id is stored as `none`. */
+export const EMAIL_AUTHSERV_NONE_WARNING = 'bots: warning: an authserv-id of none trusts a topmost Authentication-Results header that names no server. Use it only for a cloud-only Exchange Online mailbox that receives mail straight from the internet, with no inbound connectors or hybrid routing: on any path that leaves a mail unstamped, only the prompt reference protects an answer.';
+
+/**
+ * The email authserv-id, asked like any stored value. Storing `none` pins a
+ * server that names itself nowhere, which is safe only where that server
+ * stamps every mail, so setup says so the moment the value is stored.
+ */
+function emailAuthservStep(options: ChannelSetupOptions, name: string): SetupStep {
+  const asked = secretStep(options, name);
+  return {
+    ...asked,
+    apply: async () => {
+      const value = await options.io.promptSecret(name);
+      if (value === null || value === '') return { state: 'waiting', detail: `no value entered for ${name}` };
+      const stored = storeSecret(options, name, value);
+      if (!stored.ok) return { state: 'failed', detail: stored.reason };
+      if (value.trim().toLowerCase() === EMAIL_AUTHSERV_NONE) options.io.out(EMAIL_AUTHSERV_NONE_WARNING);
       return { state: 'done', detail: null, undo: { kind: 'secret', name } };
     },
   };
@@ -992,7 +1015,7 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
     }).probe;
   }
   if (options.channel === 'email') {
-    // No mail library is bound yet, so this probe checks the five stored values and then names the missing client.
+    // No mail library is bound yet, so this probe checks the six stored values and then names the missing client.
     return createEmailTransport({
       stateRoot: options.stateRoot,
       identity: options.identity,
@@ -1119,8 +1142,8 @@ export function channelScope(channel: ConfiguredChannel): string {
  * iMessage stores no value: it checks the platform first and records the
  * operator's terms review before the config, so a host the gate refuses
  * never gets an entry or a job. Email stores the app password, the mailbox
- * address, the server's authserv-id and the two servers, and links the
- * address a code is mailed from.
+ * address, the server's authserv-id and the two servers, makes a reference
+ * key of its own, and links the address a code is mailed from.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -1195,9 +1218,10 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     return [
       secretStep(filled, base),
       secretStep(filled, `${base}${EMAIL_ADDRESS_SUFFIX}`),
-      secretStep(filled, `${base}${EMAIL_AUTHSERV_SUFFIX}`),
+      emailAuthservStep(filled, `${base}${EMAIL_AUTHSERV_SUFFIX}`),
       secretStep(filled, `${base}${EMAIL_IMAP_SUFFIX}`),
       secretStep(filled, `${base}${EMAIL_SMTP_SUFFIX}`),
+      generatedSecretStep(filled, `${base}${EMAIL_REFERENCE_KEY_SUFFIX}`, () => filled.host.randomHex(32)),
       configStep(filled, base),
       probeStep(filled, base, probed),
       rosterStep(filled),

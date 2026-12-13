@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 10: email-channel"
-description: "Email is now an answer-only channel at tier c. A mail is trusted only by the topmost Authentication-Results from the operator's authserv-id with an aligned dkim=pass or dmarc=pass, answers only with its prompt's single-use reference and a bare first line, and a forged or unlinked sender is never written to."
+description: "Email is now an answer-only channel at tier c. A mail is trusted only by the topmost Authentication-Results from the operator's authserv-id with an aligned dkim=pass, answers only with its prompt's single-use reference and a bare first line, and a forged or unlinked sender is never written to."
 trigger_phrases:
   - "email channel implementation summary"
 importance_tier: "normal"
@@ -54,13 +54,13 @@ _memory:
 
 `email` joins the one channel-name list at tier c, the mail tier, so it may answer a prompt and never start a run or chat. It declares text, buttons and numbered replies, and refuses an edit, a reaction or a file before any I/O. Its descriptor cuts at 64,000 code points and names no pacing interval, because no mail server publishes a per-recipient figure. A sent mail cannot be rewritten, so an answered prompt an address holds is told with the answered-via note from prompt escalation.
 
-The new `lib/channel-email.ts` talks to an injected mail client: SMTP submit, IMAP connect, fetch since a UID, IDLE and close. No mail library is approved yet (OA-3), so the only client is a test fake. On a real host the probe, setup and every send name `email-client-missing` instead of pretending. A send goes only to a linked, lowercase address. It waits its pacing turn, then submits under the shared 30 s limit and classifier: a pre-connect cause code before any part landed is `channel-offline`, SMTP 5xx is `rejected`, 4xx is `server-busy`, and a timeout or any other error is uncertain. The per-part cursor is honoured. Every notice carries `Auto-Submitted: auto-generated`. A prompt mail adds its numbered choices and a reference, `bots-` and 32 hex digits, in the subject and on the last line. The reference is an HMAC of a random record id keyed by the app password, cut to 128 bits. Nothing on disk holds it: `tokens.json` keeps its sha256 digest, and the parts the queue keeps carry a placeholder that names the record, filled in only for the mail. A send resumed after a crash rebuilds the same reference and reuses the notice id the record holds, so a reply to the resumed notice still binds.
+The new `lib/channel-email.ts` talks to an injected mail client: SMTP submit, IMAP connect, fetch since a UID, IDLE and close. No mail library is approved yet (OA-3), so the only client is a test fake. On a real host the probe, setup and every send name `email-client-missing` instead of pretending. A send goes only to a linked, lowercase address. It waits its pacing turn, then submits under the shared 30 s limit and classifier: a pre-connect cause code before any part landed is `channel-offline`, SMTP 5xx is `rejected`, 4xx is `server-busy`, and a timeout or any other error is uncertain. The per-part cursor is honoured. Every notice carries `Auto-Submitted: auto-generated`. A prompt mail adds its numbered choices and a reference, `bots-` and 32 hex digits, in the subject and on the last line. The reference is an HMAC of a random record id keyed by a reference key of its own, 256 random bits setup stores in the vault, cut to 128 bits. Nothing on disk outside the vault holds it: `tokens.json` keeps its sha256 digest, and the parts the queue keeps carry a placeholder that names the record, filled in only for the mail. A send resumed after a crash rebuilds the same reference and reuses the notice id the record holds, so a reply to the resumed notice still binds.
 
 Inbound, the listener reads the inbox over IDLE, issues it again every 29 minutes, and after a drop backs off from 5 s, reconnects and reads what it missed. It writes a listener health record on each outcome. Each mail then passes these checks in order:
 
 1. A seen record keyed by UIDVALIDITY and UID drops a mail read before.
 2. A mail over 256 KiB, or one that does not parse, is refused unread.
-3. The topmost `Authentication-Results` must carry the stored authserv-id, or none when setup pinned that shape with `none`, and hold a `dkim=pass` whose signer (`header.d`, else the domain of `header.i`) equals the domain of the one From address, or a `dmarc=pass` whose `header.from` does. No other instance of that header is ever read.
+3. The topmost `Authentication-Results` must carry the stored authserv-id, or none when setup pinned that shape with `none`, and hold a `dkim=pass` whose signer (`header.d`, else the domain of `header.i`) equals the domain of the one From address. A `dmarc=pass` is never proof on its own. No other instance of that header is ever read.
 4. An automatic mail is dropped, as is the channel's own address. Automatic means an `Auto-Submitted` value other than `no`, a bulk, list or junk `Precedence`, `List-Id` or `List-Unsubscribe`, an empty or `<>` `Return-Path`, or a `mailer-daemon` or `postmaster` sender.
 5. An unlinked address is told nothing, unless the mail carries six digits while a link code waits. A correct code links it and is confirmed. With no code waiting, nothing is written for the address.
 
@@ -75,12 +75,12 @@ For a linked address, a first line that is not a bare number, YES or NO gets the
 | `runtime/lib/channel-email.ts` | Created | Mail client interface, parser, trust rule, references, strict answer, IDLE listener, send |
 | `runtime/lib/channel.ts` | Modified | `email` in the name list, its capability row and its descriptor at tier c |
 | `runtime/lib/delivery.ts` | Modified | `email` acknowledges a send |
-| `runtime/lib/channel-setup.ts` | Modified | The email step table, probe, link line and removal line |
+| `runtime/lib/channel-setup.ts` | Modified | The email step table with its generated reference key and the warning on a `none` authserv-id, probe, link line and removal line |
 | `.skilled/bin/bots.cjs` | Modified | The `listen` transport row (private ready line) and the usage line |
 | `assets/channels/email.md`, `assets/channels/README.md` | Created, Modified | The sheet setup prints, with the authserv-id step |
 | `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 13 EMAIL, after 12 IMESSAGE from the integration branch, with the trust rule, the tier row, the secret rows and the listener list; the failure table becomes 14 |
 | `INSTALL-GUIDE.md`, `runtime/lib/README.md`, `feature-catalog/operator-loop/messaging-channels.md` | Modified | The eighteenth setup step and the email walk, the module row, the listener list |
-| `runtime/tests/channel-email.vitest.ts`, `runtime/tests/fixtures/email/` | Created | 15 cases over a fake mail client and a fake clock; six raw replies, Gmail's and Microsoft 365's stamps among them |
+| `runtime/tests/channel-email.vitest.ts`, `runtime/tests/fixtures/email/` | Created | 16 cases over a fake mail client and a fake clock; six raw replies, Gmail's and Microsoft 365's stamps among them |
 | `runtime/lib/channel-link.ts` | Modified | A run-out lock is dropped on the next pairing write, whichever chat makes it |
 | `review/review.md` | Created | The coordinator's review, committed unchanged with its fixes |
 | `runtime/tests/channel-support.ts`, `channel-conformance.vitest.ts` | Modified | Email in the conformance matrix through a fake SMTP client. Beside iMessage the counts are 55 cases, 34 undeclared and 21 declared |
@@ -110,9 +110,10 @@ The worktree was already at `4507185e285`, and the 11 targeted files ran there b
 | Never reply to a forged, unlinked or automatic sender | No backscatter, and no loop with an autoresponder. Linking sends only the confirmation of the link the mail's own code made, after the trust rule passed |
 | No listen port | IMAP IDLE and SMTP are outbound, so 8791 stays free and `SERVICE_PORTS` is unchanged |
 | A first connect starts at the server's next UID | Mail already in the box never answers anything, and a changed UIDVALIDITY resets the same way |
-| The signer falls back to `header.i`, and a `dmarc=pass` counts | Gmail writes `header.i=@domain` with no `header.d`, so a Gmail mailbox refused every answer. DMARC pass already proves alignment with `header.from`. Both come from the same trusted topmost header, with the same strict equality |
-| Microsoft 365 is pinned by `none` | Its topmost header names no server. Loosening topmost-only was ruled out, so the operator stores `none`, and a pinned host then reads only a topmost header with no authserv-id and refuses one that names any server |
-| The reference is keyed by the app password | The queue keeps the parts on disk, so the reference is filled in only at send time. Keying it by a vault value means a resumed send after a crash rebuilds the same reference, and only someone who already holds the mailbox's password could rebuild it |
+| The signer falls back to `header.i` | Gmail writes `header.i=@domain` with no `header.d`, so a Gmail mailbox refused every answer. The fallback is still an aligned `dkim=pass` from the topmost header with strict equality, so REQ-001 stands as written |
+| No DMARC path | A first fix accepted `dmarc=pass`. The re-check showed DMARC passes on SPF alone and on a relaxed match with a sibling subdomain, and neither provider fixture needs it, so it was dropped and its SPF-only probe is a refusal case |
+| Microsoft 365 is pinned by `none` | Its topmost header names no server. Loosening topmost-only was ruled out, so the operator stores `none`, and a pinned host then reads only a topmost header with no authserv-id and refuses one that names any server. Setup and the sheet warn that it suits only a cloud-only Exchange Online mailbox with no inbound connectors or hybrid routing |
+| The reference is keyed by a reference key of its own | The queue keeps the parts on disk, so the reference is filled in only at send time, and a vault key lets a resumed send rebuild it. Keying it by the app password let anyone with `tokens.json` test password guesses offline, so setup generates 256 random bits used for nothing else. The lookup also rebuilds the reference from the current key, so rotating the key voids every open prompt |
 | Email pairs only while a code waits | Each stranger's six digits wrote a lockout entry forever. With the gate, strangers add at most five entries per code the operator mints, and a run-out lock is dropped on the next write |
 <!-- /ANCHOR:decisions -->
 
@@ -137,6 +138,8 @@ The worktree was already at `4507185e285`, and the 11 targeted files ran there b
 | Review fixes: `channel-discord`, `channel-teams`, `channel-transports`, `cli-channel`, which reach `pairChat` | 4 files, 180 passed, exit 0. No pre-edit baseline was taken for these, and none of their tests changed |
 | Review fixes: `npm run typecheck` | exit 0 |
 | Merge of `worktrees/679-bots-claude-code-dark-match` (`ade17bc30d6`, iMessage and the push step) | 12 files conflicted, each resolved keeping both channels. The conformance total went to 55. After: 7 files (`channel`, `channel-link`, `channel-conformance`, `import-closure`, `delivery`, `channel-email`, `channel-imessage`) 233 passed; 8 files (`channel-setup`, `cli-channel-setup`, `cli-setup`, `first-run-setup`, `channel-approval`, `channel-webpush`, `cli-channel`, `installer`) 401 passed; `channel-discord`, `channel-teams`, `channel-transports` 149 passed; each exit 0, and `npm run typecheck` exit 0 |
+| Re-check fixes: baseline on `536c1807446`, the 12 re-check files | 454 passed |
+| Re-check fixes: the same 12 files after | 456 passed, exit 0. Delta +2: the `reference key` case and the setup case for the `none` warning. `npm run typecheck` exit 0 |
 | Whole suite | Not run here. The builder brief keeps it for the coordinator's merge gate |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED, after `repair-derived.cjs` refreshed the graph metadata |
 <!-- /ANCHOR:verification -->
@@ -150,8 +153,8 @@ The worktree was already at `4507185e285`, and the 11 targeted files ran there b
 2. **Plain text only.** An HTML-only reply has no plain part, so it answers nothing, and the linked address is told to answer in plain text. Rich parts and attachments wait for the degradation ladder.
 3. **Strict DKIM alignment.** A sender whose mail is signed only by a parent domain (`header.d=example.com` for `ops@mail.example.com`) is refused. Relaxed alignment needs a public suffix list.
 4. **Wrong link codes spend the pending code.** An attacker who passes DKIM for their own domain can send five wrong six-digit codes and void the operator's pending code. That is a denial of service only, and the operator mints a new code. The links file no longer grows with it: at most five entries per minted code.
-5. **The reference sits in the subject.** The operator's own mail server and client keep it, and anything that logs or previews subjects sees it, so anyone who reads that mailbox could answer. They still need DKIM for the linked address, which is the second factor. On disk, only someone holding the app password can rebuild it.
-6. **The `none` pin trusts the server to stamp every mail.** A host pinned with `none` reads a topmost header that names no server. Microsoft 365 stamps every mail it takes in. A server that does not would let a sender's own id-less header stand topmost, so the sheet says to store `none` only for such a server. No real provider header was captured: the Gmail and Microsoft 365 fixtures follow the shapes the review named.
+5. **The reference sits in the subject.** The operator's own mail server and client keep it, and anything that logs or previews subjects sees it, so anyone who reads that mailbox could answer. They still need DKIM for the linked address, which is the second factor. On disk, nothing outside the vault's reference key can rebuild it.
+6. **The `none` pin trusts the server to stamp every mail.** A host pinned with `none` reads a topmost header that names no server. Microsoft 365 stamps every mail it takes in. A server that does not would let a sender's own id-less header stand topmost, so setup and the sheet warn to store `none` only for a cloud-only Exchange Online mailbox with no inbound connectors or hybrid routing. No real provider header was captured: the Gmail and Microsoft 365 fixtures follow the shapes the review named.
 
 ### Seams for the merge
 

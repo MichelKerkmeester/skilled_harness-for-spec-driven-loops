@@ -77,6 +77,7 @@ and findings belong here.
 | Build | Done | `channel-email.ts` behind an injected mail client, `email` at tier c in the one list, the trust rule, the per-prompt reference, the strict bare answer, the IDLE listener with health records, setup steps, the CLI listen row, the step sheet, the reference section and the install guide rows |
 | Final gates | Done | Batch A, the 11 baseline files: 435 passed (+9), exit 0. `channel-email.vitest.ts`: 12 passed, exit 0. Batch B, 15 files that import the changed modules: 624 passed, exit 0. `npm run typecheck` exit 0 |
 | Review fixes | Done | `review/review.md` P1 F-001 and F-002, the Microsoft 365 shape, F-003 and the P2s F-004 to F-012. Baseline on `8b7e386f4f5`, 7 files: 234 passed. After: the same 7 files 237 passed (+3), exit 0; `channel-email.vitest.ts` 15 passed; the 4 other files that reach `pairChat` 180 passed, exit 0; `npm run typecheck` exit 0 |
+| Re-check fixes | Done | `review/review.md` re-check: F-013 drops the DMARC path, F-014 keys references by a generated reference key, F-015 warns on `none`, and `X-Autoreply` and `Precedence: auto_reply` read as automatic. Baseline on `536c1807446`, the 12 re-check files: 454 passed. After: see `implementation-summary.md` Verification |
 
 ### Deviations and findings
 
@@ -87,7 +88,6 @@ and findings belong here.
 | Mail client | No mail library is approved (OA-3), so the client is an interface with a test fake only. The probe, setup and a send say `email-client-missing` on a real host instead of pretending |
 | Reference placement | The spec says the body holds the token. A reply may carry it in the subject or anywhere in the body, because a mail client may drop the quoted body but keeps the subject. Only the answer line is strict |
 | Linking | An unlinked address is never written to, so linking by a mailed six-digit code sends only the confirmation of the link it made, after the mail passed the trust rule |
-| Aligned proof | REQ-001 names an aligned `dkim=pass`. The review fix, as the coordinator directed, also takes the signer from `header.i` when `header.d` is absent and accepts a `dmarc=pass` whose `header.from` is the From domain, both from the same trusted topmost header |
-| Microsoft 365 | Its topmost header carries no authserv-id. The parser reads that shape, and setup pins it by storing `none`: the topmost-only rule is unchanged, and a pinned host refuses any topmost header that names a server |
+| Microsoft 365 | Its topmost header carries no authserv-id. The parser reads that shape, and setup pins it by storing `none`: the topmost-only rule is unchanged, and a pinned host refuses any topmost header that names a server. Setup warns that `none` suits only a cloud-only Exchange Online mailbox with no inbound connectors or hybrid routing |
 | Docs past the spec list | `assets/channels/email.md` and its README row, `INSTALL-GUIDE.md`, `runtime/lib/README.md` and the feature catalog's listener sentence changed so setup prints a sheet and the guides list the eighteenth setup step |
 <!-- /ANCHOR:log -->
