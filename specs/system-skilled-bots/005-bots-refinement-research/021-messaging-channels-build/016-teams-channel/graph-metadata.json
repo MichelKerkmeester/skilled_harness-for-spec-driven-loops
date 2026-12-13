@@ -17,7 +17,8 @@
       "teams channel plan",
       "teams channel tasks",
       "teams channel acceptance criteria",
-      "teams channel goal"
+      "teams channel goal",
+      "teams channel implementation summary"
     ],
     "key_topics": [
       "teams",
@@ -41,7 +42,9 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      "runtime/lib/README.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
     ],
     "entities": [
@@ -76,9 +79,21 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
         "source": "derived"
       },
       {
@@ -176,23 +191,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Only Microsoft",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "There is no Teams channel",
     "created_at": "2026-12-12T19:17:07Z",
-    "last_save_at": "2026-12-12T19:38:57.793Z",
+    "last_save_at": "2026-12-13T02:45:32.831Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +203,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:138a0aaf8cb9fddaa5f4c746bb984ab4e634186c0d4999d3b102eae2ff2835e5",
+    "source_fingerprint": "sha256:e7f28a18f2c4679129d2ca11625568290c30bf20f106093c5154bb2d3cd36d00",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "19cade81f73440728af8312787c9c800c4d3b61144091234913a13498526c280",
       "plan.md": "d72a3da63c2c60d51d2af2423b43faf235c5265fd20a13f92c45409e4dc6cffe",
-      "tasks.md": "7538950312e0b5263bc9a9162fc612758d5241b2c41fb3b8424fc07815ffe72d"
+      "tasks.md": "6653e988e0464daadab3a68dadcb74b9b7aa16aef6a88fd4edefe3ade5dac4d9",
+      "implementation-summary.md": "690f0e880ccc58da71a980c1640dd5a3a505ce1965c99cb96ee4a0acd4643e01"
     },
     "last_active_at": null
   }

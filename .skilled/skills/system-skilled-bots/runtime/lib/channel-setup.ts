@@ -19,6 +19,7 @@ import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './ch
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
+import { createTeamsTransport, TEAMS_APP_ID_SUFFIX, TEAMS_LISTEN_HOST, TEAMS_LISTEN_PORT, TEAMS_TENANT_ID_SUFFIX, TEAMS_WEBHOOK_PATH } from './channel-teams.js';
 import { createTelegramTransport } from './channel-telegram.js';
 import {
   createWhatsAppTransport,
@@ -839,6 +840,18 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'teams') {
+    return createTeamsTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   if (options.channel === 'ntfy') {
     return createNtfyTransport({
       stateRoot: options.stateRoot,
@@ -922,7 +935,10 @@ export function channelScope(channel: ConfiguredChannel): string {
  * from the record, so a rerun and a check walk the tunnel the first run
  * installed. ntfy is send-only, so it stores its three values, probes the
  * server before it writes the config and installs the listener that drains
- * its queue, and has no roster step and no link step.
+ * its queue, and has no roster step and no link step. Teams stores the app
+ * password, the app id and the tenant id, and its listener step names the
+ * loopback address the host's own ingress must forward to, because setup
+ * builds no tunnel for it.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -934,7 +950,8 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'slack' &&
     options.channel !== 'signal' &&
     options.channel !== 'whatsapp' &&
-    options.channel !== 'ntfy'
+    options.channel !== 'ntfy' &&
+    options.channel !== 'teams'
   ) {
     return [];
   }
@@ -973,6 +990,19 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       configStep(filled, base),
       jobStep(filled, 'listen:ntfy'),
+    ];
+  }
+  if (filled.channel === 'teams') {
+    const ingress = `bots: note: Teams reaches this listener only through your HTTPS ingress; forward the bot's messaging endpoint https://<your host>${TEAMS_WEBHOOK_PATH} to http://${TEAMS_LISTEN_HOST}:${TEAMS_LISTEN_PORT}${TEAMS_WEBHOOK_PATH}`;
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${TEAMS_APP_ID_SUFFIX}`),
+      secretStep(filled, `${base}${TEAMS_TENANT_ID_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:teams', ingress),
+      linkStep(filled, base, probed),
     ];
   }
   if (filled.channel === 'whatsapp') {
@@ -1227,6 +1257,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'telegram') return ['bots: delete the bot with /deletebot in BotFather if you no longer need it'];
   if (channel === 'slack') return ['bots: delete the app at https://api.slack.com/apps if you no longer need it'];
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
+  if (channel === 'teams') return ['bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 

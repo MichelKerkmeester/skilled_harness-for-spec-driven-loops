@@ -24,7 +24,7 @@ import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, wri
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'teams'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -297,6 +297,17 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A prompt is an Adaptive Card whose buttons post back to the webhook, and an answered card is replaced in place.
+  teams: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: false,
+    groupKnown: true,
+    edit: true,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -323,6 +334,9 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b' }),
   // A notice is one post and ntfy publishes no per-topic figure, so it declares no interval.
   ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
+  // Teams allows a bot 7 posts a second and 60 in 30 seconds in one conversation, so half a second keeps the tighter window.
+  // Every inbound call carries a token Microsoft signed, the signed-webhook tier.
+  teams: Object.freeze({ name: 'teams', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 500, groupMinIntervalMs: 500, tier: 'b' }),
 });
 
 /**

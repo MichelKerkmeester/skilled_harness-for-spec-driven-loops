@@ -20,6 +20,7 @@ import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readChannelConfig } from '../lib/channel.js';
+import { rosterAdd } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
@@ -570,5 +571,33 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
     expect(sent.stderr).toBe("bots: channel-send-only: ntfy takes no link, so bots channel send cannot reach it; a bot's delivery target does\n");
     expect(sent.stderr).not.toContain('bots channel link');
     expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+});
+
+describe('teams setup walks to a loopback listener behind the host ingress', () => {
+  /** The app password the teams case stores, distinct so a leak into any printed line is found by a plain search. */
+  const TEAMS_APP_CREDENTIAL = 'test-clisetup-teams-password-5d1e';
+
+  it('probes the three values without the network and names the loopback address before the listener yes', async () => {
+    const world = temporaryStateRoot();
+    for (const [name, value] of [['teams', TEAMS_APP_CREDENTIAL], ['teams-app-id', '00000000-0000-4000-8000-00000000c501'], ['teams-tenant-id', '00000000-0000-4000-8000-00000000c502']]) {
+      const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+      expect(stored.ok).toBe(true);
+    }
+    // An owner already on the roster leaves the listener job as the first step that asks for a yes.
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+
+    const run = await channelRun(world, ['channel', 'setup', 'teams'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: job:listen:teams: setup-waiting');
+    expect(lines(run.stdout)).toContain('  bots schedule install listen:teams');
+    expect(`${run.stdout}${run.stderr}`).toContain("bots: note: Teams reaches this listener only through your HTTPS ingress; forward the bot's messaging endpoint https://<your host>/api/messages to http://127.0.0.1:8790/api/messages");
+    // The sheet's manual steps print first, the Azure registration among them.
+    expect(run.stdout).toContain('1. Create a single-tenant Azure Bot resource in your Azure tenant');
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(`${run.stdout}${run.stderr}`).not.toContain(TEAMS_APP_CREDENTIAL);
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.teams).toEqual({ secret: 'teams', enabled: true });
   }, 120_000);
 });

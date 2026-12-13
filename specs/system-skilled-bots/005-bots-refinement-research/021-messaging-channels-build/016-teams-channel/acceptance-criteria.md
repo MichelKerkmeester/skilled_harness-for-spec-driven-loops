@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 016-teams-channel
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001 | Given a token with a wrong issuer, audience, expiry or signature, When it is posted, Then the webhook answers 401 and nothing reaches the shared path | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t forged` exits 0 | Unmet | - |
-| AC-002 | REQ-002 | Given the webhook, When it starts, Then it listens on 127.0.0.1 only | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t loopback` exits 0 | Unmet | - |
-| AC-003 | REQ-003 | Given a card prompt, When a linked user submits a choice twice, Then the prompt resolves once | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t card` exits 0 | Unmet | - |
-| AC-004 | REQ-004 | Given an unknown key id, When two activities arrive in one minute, Then the key set is fetched at most once | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t "key refresh"` exits 0 | Unmet | - |
-| AC-005 | REQ-005 | Given the conformance table, When it includes Teams, Then every row passes | `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0 | Unmet | - |
+| AC-001 | REQ-001 | Given a token with a wrong issuer, audience, expiry or signature, When it is posted, Then the webhook answers 401 and nothing reaches the shared path | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t forged` exits 0. Observed 2026-12-13: 2 passed, exit 0. Wrong issuer, audience, expiry and signature, no header and a token for another service address each answer 401, the parser spy stays empty, and no seen record, queue entry or conversation record is written. Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:303` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:332` | Met | - |
+| AC-002 | REQ-002 | Given the webhook, When it starts, Then it listens on 127.0.0.1 only | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t loopback` exits 0. Observed 2026-12-13: 1 passed, exit 0. The bound host is 127.0.0.1, and a call to the machine's non-loopback IPv4 address on the same port is refused. Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:372` | Met | - |
+| AC-003 | REQ-003 | Given a card prompt, When a linked user submits a choice twice, Then the prompt resolves once | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t card` exits 0. Observed 2026-12-13: 2 passed, exit 0. Two submits of choice 1 record `email` once and queue M07 then M08, a redelivered submit is dropped, the answered card is replaced with no buttons, and an unlinked user's press answers nothing. Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:456` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:495` | Met | - |
+| AC-004 | REQ-004 | Given an unknown key id, When two activities arrive in one minute, Then the key set is fetched at most once | `npx vitest run --no-coverage tests/channel-teams.vitest.ts -t "key refresh"` exits 0. Observed 2026-12-13: 1 passed, exit 0. Two unknown key ids 29 seconds apart draw one key set read, and a rotated key published after a minute is fetched and accepted. Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-teams.vitest.ts:521` | Met | - |
+| AC-005 | REQ-005 | Given the conformance table, When it includes Teams, Then every row passes | `npx vitest run --no-coverage tests/channel-conformance.vitest.ts` exits 0. Observed 2026-12-13: 61 passed, exit 0, with `teams sendText`, `buttons` and `edit` R3 R4 R5 and `teams react` and `file` R1 R2 | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is met by a check that ran on the final state of the build worktree on 2026-12-13. The whole runtime suite is the coordinator's merge gate, per the builder brief, and is not one of these criteria. No live Teams check runs before operator action OA-7.
 <!-- /ANCHOR:closure -->

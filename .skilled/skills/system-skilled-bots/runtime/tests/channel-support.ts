@@ -22,6 +22,7 @@ import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } 
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
+import { createTeamsTransport, recordTeamsConversation } from '../lib/channel-teams.js';
 import { createTelegramTransport } from '../lib/channel-telegram.js';
 import { createTerminalTransport, terminalConversationId } from '../lib/channel-terminal.js';
 import { createWhatsAppTransport } from '../lib/channel-whatsapp.js';
@@ -283,6 +284,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
   });
 }
 
@@ -315,7 +317,11 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   signal: '+15550101',
   whatsapp: '15550102',
   ntfy: 'skilled-conformance',
+  teams: 'a:1conformance-teams',
 });
+
+/** The app token the fake Teams login endpoint hands out, a made-up value. */
+const CONFORMANCE_TEAMS_BEARER = 'test-teams-app-bearer-conformance';
 
 /** Every transport is pointed at a dead loopback port, so a call the fake does not catch fails on the host instead of leaving it. */
 const UNREACHABLE_BASE = 'http://127.0.0.1:9';
@@ -333,6 +339,9 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['ntfy', 'test-ntfy-token-conformance-1'],
   ['ntfy-server', UNREACHABLE_BASE],
   ['ntfy-link', 'https://bots.example.com/conformance'],
+  ['teams', 'test-teams-password-conformance-1'],
+  ['teams-app-id', '00000000-0000-4000-8000-00000000c0f1'],
+  ['teams-tenant-id', '00000000-0000-4000-8000-00000000c0f2'],
 ] as const);
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
@@ -466,6 +475,24 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'teams') {
+      // A send first asks the tenant's login endpoint for an app token, which is no message and so no observation.
+      if (path.endsWith('/oauth2/v2.0/token')) return json(200, { token_type: 'Bearer', expires_in: 3600, access_token: CONFORMANCE_TEAMS_BEARER });
+      const activity = /\/v3\/conversations\/([^/]+)\/activities(?:\/([^/]+))?$/.exec(path);
+      if (activity !== null) {
+        const conversation = decodeURIComponent(activity[1]);
+        if (init?.method === 'PUT' && activity[2] !== undefined) {
+          observe('edit', conversation);
+          return json(200, { id: decodeURIComponent(activity[2]) });
+        }
+        if (init?.method === 'POST' && activity[2] === undefined) {
+          observe(Array.isArray(payload.attachments) ? 'buttons' : 'sendText', conversation);
+          sent += 1;
+          return json(201, { id: `1764104700${String(sent).padStart(3, '0')}` });
+        }
+      }
+      return json(404, {});
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -564,6 +591,10 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
     case 'ntfy':
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
+    case 'teams':
+      // A reply goes to the service address the conversation last wrote through, so the world keeps one, pointed at the dead port.
+      recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CONFORMANCE_CONVERSATION.teams, serviceUrl: UNREACHABLE_BASE, isGroup: false, tenantId: null }, new Date());
+      return createTeamsTransport({ ...shared, secretName: 'teams', fetch: platform.fetch, loginBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {} });
   }
 }
 
@@ -587,6 +618,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   signal: '1764104700001',
   whatsapp: 'wamid.conformance-1',
   ntfy: 'ntfyconformance1',
+  teams: '1764104700001',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */
