@@ -54,7 +54,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-`discord` joins the one channel-name list at tier a, with `sendText`, `receiveText`, `buttons`, `groupKnown` and `edit` declared, a 2,000 code point cut, a 7-day seen window and an interval of 0 on both pacing fields, because Discord paces by route headers and names no per-chat figure. Its buttons are capped at 80 code points a label, so a longer choice goes out in the text form as on Slack.
+`discord` joins the one channel-name list at tier a, with `sendText`, `receiveText`, `buttons`, `groupKnown` and `edit` declared, a 2,000 code point cut, a 7-day seen window and an interval of 0 on both pacing fields, because Discord paces by route headers and names no per-chat figure. Its buttons are capped at 80 code points a label and 25 a prompt, five rows of five, so a longer choice or a longer list goes out in the text form, as a long label does on Slack. A long message is sent part by part through the shared cursor, so a later part that fails is retried from that part and no part that landed is posted again.
 
 The new `lib/channel-discord.ts` opens the Gateway with Node's own WebSocket and asks for the guild-message and direct-message intents only, never message content. A guild message is read only when it mentions the bot, and a guild chat is a group, so it can neither link nor approve. Sends and edits go over REST with `allowed_mentions` set to none, buttons in action rows of five, the shared 30-second timeout, and the pacing wait and the route wait ahead of that timeout. Every chat id and message id is checked as a snowflake before it reaches a URL.
 
@@ -73,6 +73,7 @@ A 401 on any bot-token call, or a Gateway close with 4004, raises the shared lis
 | `runtime/lib/channel-discord.ts` | Created | The transport, its probe, the session file, the identify counter, the health flag and the invalid-request guard |
 | `runtime/lib/channel.ts` | Modified | `discord` in the name list, its capability row, its descriptor and its 80 code point button cap |
 | `runtime/lib/delivery.ts` | Modified | `discord` acknowledges its sends |
+| `runtime/lib/channel-queue.ts`, `runtime/lib/channel-approval.ts` | Modified | `promptForm` and `takesTypedReply` read the new per-channel button count cap |
 | `runtime/lib/channel-setup.ts` | Modified | The Discord step table, probe, rejection line and removal line |
 | `.skilled/bin/bots.cjs` | Modified | The `listen` transport row, the usage lines and the stopped line for a transport that halted itself |
 | `runtime/lib/README.md` | Modified | A module row for `channel-discord.ts` and the setup edges |
@@ -81,6 +82,7 @@ A 401 on any bot-token call, or a Gateway close with 4004, raises the shared lis
 | `INSTALL-GUIDE.md` | Modified | The first-run row, check output and step counts gain `channel:discord`, and the removal lines name Discord |
 | `feature-catalog/operator-loop/messaging-channels.md`, `feature-catalog/scheduling/launchd-installer.md` | Modified | The listener channel lists name discord |
 | `runtime/tests/channel-discord.vitest.ts` | Created | A fake Gateway and REST server on one loopback port, and scripted-fetch cases |
+| `runtime/tests/channel-approval.vitest.ts` | Modified | A 26-choice Discord prompt goes out as text and takes a typed reply |
 | `runtime/tests/channel-support.ts`, `channel-conformance.vitest.ts` | Modified | Discord in the conformance matrix and in the receipt, link, surface, gate and thread checks |
 | `runtime/tests/cli-channel-setup.vitest.ts`, `installer.vitest.ts` | Modified | Discord setup and the `listen:discord` job on launchd and systemd |
 | `runtime/tests/channel.vitest.ts`, `channel-queue.vitest.ts`, `channel-setup.vitest.ts`, `import-closure.vitest.ts`, `cli-setup.vitest.ts`, `first-run-setup.vitest.ts`, `cli-channel.vitest.ts` | Modified | The one list, the capability, tier, interval and button-cap facts name `discord`, the sheet check covers it, its listener reaches no runner, `bots setup` offers a sixth channel, and the unknown-channel case uses `irc` |
@@ -130,6 +132,11 @@ The worktree was brought to the integration head `bf660fbff54` by a fast-forward
 | The ack case bites | With the acknowledgement moved after the answer path, the ack case fails |
 | Whole suite | Not run here: the builder brief reserves it for the coordinator's merge run on the integration branch |
 | Comment hygiene on the diff from the base, untracked files included | no match, exit 1 |
+| After merging the integration branch (`a12bc2ebb51`), 10 channel files | 372 passed, exit 0; typecheck exit 0 |
+| After the review fixes, the same 10 files | 379 passed, exit 0: +7, all new Discord cases |
+| After the review fixes, `channel-approval`, `cli-channel`, `cli-setup`, `first-run-setup`, `channel-link` | 180 passed, exit 0, including the new 26-choice case |
+| After the review fixes, `npm run typecheck` | exit 0 |
+| Each review fix bites | Undoing each fix in turn fails its case: F1, F3, F4, F5, F6 and F7 one case each, F2 both cursor cases |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -149,8 +156,23 @@ The worktree was brought to the integration head `bf660fbff54` by a fast-forward
 
 1. **Live resume after a full restart is UNKNOWN.** The fake Gateway takes the resume. Whether Discord takes one from a new process waits for OA-1. If it refuses, each relaunch identifies once and the stop line still holds.
 2. **The health flag is a file, not yet a `bots channel list` line.** The listener's stopped line reaches the job log, and the flag sits in `channels/discord-health.json`.
-3. **More than 25 choices** cannot all be drawn as buttons, because Discord caps a message at five rows of five. No prompt shape here comes close, so the form rule was not changed.
-4. **The invalid-request count lives in memory.** A process that restarts starts counting from zero, which the 60-second relaunch floor keeps far under Discord's limit.
+3. **The invalid-request count is kept per process.** The listener, each `bots channel drain` and each run's delivery build their own transport and count apart, and a restart counts from zero, while Discord's 10,000 in 10 minutes is per address. The guard sits a tenth below that limit, so only a refusal storm across many processes at once could pass it. The channel reference says so.
+4. **A deterministic event failure is replayed on every resume.** An event that fails the same way each time holds the kept sequence until a ready event starts a fresh session. Nothing is lost and nothing is answered twice, because the seen records drop what was taken.
+
+### Review fixes
+
+The review found three P1 and five P2 findings, all fixed after the integration branch with the per-part cursor was merged in.
+
+| Finding | Fix | Test that fails without it |
+|---------|-----|----------------------------|
+| F1 (P1) a zombie close waited forever for a close event Node's WebSocket never fires | A socket the transport closes, on a missed heartbeat, a reconnect or an invalid session, is settled after `DISCORD_CLOSE_WAIT_MS` (5 s) whether or not its close event comes, and a late event from it is ignored. `stop` uses the same path | `a silent Gateway` > `gives up on a socket whose heartbeat goes unanswered`, on fake timers with a socket that never reports its close |
+| F2 (P1) `send` ignored the per-part cursor | `send(intent, cursor?)` cuts through `cursorParts`, posts from `fromPart` with the buttons on the last part, reports each part with `cursor.landed` and reads an earlier landed part through `landedUnrecorded`, as the other four transports do | `cursor: a 429 on part 2 of 3` through `drainQueue`, and `cursor: a resumed buttons prompt` on the transport |
+| F3 (P1) more than 25 buttons drew a sixth row Discord refuses | `BUTTON_COUNT_MAX` (Discord 25) in `channel.ts`, read by `promptForm` and `takesTypedReply`, so a longer list goes out as text and a typed number answers it | `channel-approval.vitest.ts` > `sends a Discord prompt of 26 choices as text` |
+| F4 (P2) a failed event was skipped once a later one was kept | After a failed event no later sequence is kept until a ready or resumed event, so the next resume replays it | `an event that fails is replayed` |
+| F5 (P2) a press waited behind earlier events for its acknowledgement | The socket handler sends the type 6 callback when the dispatch arrives, after the seen-record read, and the queued take awaits that same call | `acknowledges a press the moment it arrives` |
+| F6 (P2) a fatal close spent an identify on every relaunch | A close with 4010 to 4014 writes a `gateway-closed` health flag. A start reads it and stops before connecting, and a passing `bots channel setup discord` probe clears it | `a Gateway closed for good`, plus the setup probe case in `cli-channel-setup.vitest.ts` |
+| F7 (P2) no test between 14 and 15 minutes | A case at 14.5 minutes asserts the bot-message edit | `edit boundary` fails with the edit window set to the full 15 minutes |
+| F8 (P2) the per-process invalid-request count was undocumented | Documented in the channel reference and in limitation 3 | Documentation only |
 <!-- /ANCHOR:limitations -->
 
 ---
@@ -165,6 +187,6 @@ The worktree was brought to the integration head `bf660fbff54` by a fast-forward
 
 ### Seams for the merge
 
-- None needed from another child: phases 001, 002, 003 and 005 are on the base.
-- Files likely to conflict with sibling channel children: `channel.ts` (the name list, the capability, descriptor and button cap rows), `channel-setup.ts` (`createProbe`, `channelSteps`, the failure and removal lines), `bots.cjs` (`LISTEN_TRANSPORTS`, the usage lines), `delivery.ts` (`CHANNEL_ACKNOWLEDGES`), `channel-support.ts` and `channel-conformance.vitest.ts` (matrix rows and counts), `first-run-setup.vitest.ts` and `cli-setup.vitest.ts` (the channel offer count), `INSTALL-GUIDE.md` (the first-run rows and step counts) and the section numbers of `messaging-channels.md`.
+- None left open. The first build said no seam was needed, which was wrong for the per-part cursor: it landed on the integration branch after this base. The integration branch was merged in and `send` now takes the cursor.
+- Files likely to conflict with sibling channel children: `channel.ts` (the name list, the capability, descriptor, button cap and button count rows), `channel-queue.ts` (`promptForm`), `channel-approval.ts` (`takesTypedReply`), `channel-setup.ts` (`createProbe`, `channelSteps`, the failure and removal lines), `bots.cjs` (`LISTEN_TRANSPORTS`, the usage lines), `delivery.ts` (`CHANNEL_ACKNOWLEDGES`), `channel-support.ts` and `channel-conformance.vitest.ts` (matrix rows and counts), `first-run-setup.vitest.ts` and `cli-setup.vitest.ts` (the channel offer count), `INSTALL-GUIDE.md` (the first-run rows and step counts) and the section numbers of `messaging-channels.md`.
 - No screen change, so no screenshots were retaken.

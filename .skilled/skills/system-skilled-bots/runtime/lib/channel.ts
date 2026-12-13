@@ -432,6 +432,9 @@ export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey
 /** The longest button label each channel draws, in code points. A channel with no row has no cap. Slack caps a button label at 75 and Discord at 80. */
 export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ slack: 75, discord: 80 });
 
+/** The most buttons one prompt draws on each channel. A channel with no row has no cap. Discord takes five rows of five buttons on one message and refuses a sixth row. */
+export const BUTTON_COUNT_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ discord: 25 });
+
 /**
  * The label of each button a prompt draws.
  *

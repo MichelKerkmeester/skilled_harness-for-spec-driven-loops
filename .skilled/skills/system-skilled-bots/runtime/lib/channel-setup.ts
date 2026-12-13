@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
-import { createDiscordTransport } from './channel-discord.js';
+import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
@@ -842,7 +842,7 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
   }
   if (options.channel === 'discord') {
     // The probe reads the bot's own user over REST and never opens the Gateway, so a setup run spends no identify.
-    return createDiscordTransport({
+    const transport = createDiscordTransport({
       stateRoot: options.stateRoot,
       identity: options.identity,
       checkoutRoot: options.checkoutRoot,
@@ -851,7 +851,13 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       resolveEnv: options.host.env,
       fetch: options.host.fetch,
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
-    }).probe;
+    });
+    return async () => {
+      const result = await transport.probe();
+      // A setup run whose probe passes is the operator's word that the bot is fixed, so a listener's Gateway flag no longer holds it back.
+      if (result.ok) clearDiscordHealth(options.stateRoot, options.identity);
+      return result;
+    };
   }
   if (options.channel === 'ntfy') {
     return createNtfyTransport({

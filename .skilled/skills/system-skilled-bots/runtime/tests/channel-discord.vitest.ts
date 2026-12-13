@@ -11,17 +11,20 @@
 // scripted fetch and a clock the test moves.
 
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { queueAnsweredPromptEdits, writePromptEntry } from '../lib/channel-approval.js';
 import {
+  clearDiscordHealth,
   createDiscordTransport,
   DISCORD_CLOSE_AUTH_FAILED,
+  DISCORD_CLOSE_WAIT_MS,
+  DISCORD_INTERACTION_EDIT_MS,
   DISCORD_IDENTIFY_STOP,
   DISCORD_IDENTIFY_WINDOW_MS,
   DISCORD_INTENTS,
@@ -31,7 +34,7 @@ import {
   readDiscordSession,
 } from '../lib/channel-discord.js';
 import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
-import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
+import { linksFile, pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from '../lib/channel-queue.js';
 import { answeredPromptLine, promptOpenElsewhereReply, readSeenRecord } from '../lib/channel.js';
 import { listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
@@ -44,7 +47,7 @@ import { cleanupTemp } from './support.js';
 import type { IncomingMessage, Server } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 import type { DrainHooks } from '../lib/channel-queue.js';
-import type { DiscordTransport, DiscordTransportOptions, FetchLike } from '../lib/channel-discord.js';
+import type { DiscordSocketLike, DiscordTransport, DiscordTransportOptions, FetchLike } from '../lib/channel-discord.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { TemporaryStateRoot } from './channel-support.js';
 import type { BotWorld } from './runner-support.js';
@@ -249,6 +252,51 @@ function scriptedTransport(world: { stateRoot: string; checkoutRoot: string; env
     ...extra,
   });
 }
+
+/**
+ * A socket with no network behind it, whose peer stays connected and answers
+ * nothing unless the case says so: a close call fires no close event, as with
+ * a Gateway that went silent.
+ */
+class SilentSocket implements DiscordSocketLike {
+  readonly sent: Array<{ op: number; d: unknown }> = [];
+  readonly closes: number[] = [];
+  private readonly listeners = new Map<string, Array<(event: { data?: unknown; code?: number }) => void>>();
+
+  constructor(readonly url: string) {}
+
+  send(data: string): void {
+    this.sent.push(JSON.parse(data) as { op: number; d: unknown });
+  }
+
+  close(code?: number): void {
+    this.closes.push(code ?? 1000);
+  }
+
+  addEventListener(type: string, listener: (event: { data?: unknown; code?: number }) => void): void {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+
+  /** Deliver one Gateway payload as a message event. */
+  deliver(payload: unknown): void {
+    for (const listener of this.listeners.get('message') ?? []) listener({ data: JSON.stringify(payload) });
+  }
+}
+
+/** A transport whose every connect opens a silent socket the case drives. */
+function silentTransport(world: { stateRoot: string; checkoutRoot: string; env: NodeJS.ProcessEnv }, identity: string, fetch: FetchLike, opened: SilentSocket[]): DiscordTransport {
+  return scriptedTransport(world, identity, fetch, {
+    socket: (url) => {
+      const socket = new SilentSocket(url);
+      opened.push(socket);
+      return socket;
+    },
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  });
+}
+
+/** A ready event for one silent socket, with the session a resume names. */
+const READY = { op: 0, s: 1, t: 'READY', d: { session_id: 'sess-silent', resume_gateway_url: 'wss://gateway-us-east1-b.discord.gg', user: { id: BOT_ID }, application: { id: APP_ID } } };
 
 // ───────────────────────────────────────────────────────────────────
 // 3. THE FAKE GATEWAY AND REST SERVER
@@ -629,6 +677,106 @@ describe('the resume address', () => {
   }, 60_000);
 });
 
+describe('a silent Gateway', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('gives up on a socket whose heartbeat goes unanswered once the close wait passes, and resumes on a new one', async () => {
+    vi.useFakeTimers();
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    const opened: SilentSocket[] = [];
+    const transport = silentTransport(world, world.identity, scriptedFetch().fetch, opened);
+    const running = transport.start({ push: () => {} });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(opened).toHaveLength(1);
+    const first = opened[0] as SilentSocket;
+    first.deliver({ op: 10, d: { heartbeat_interval: 1000 } });
+    first.deliver(READY);
+
+    // The first beat goes out inside one interval, and the next interval finds it unacknowledged.
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(first.sent.filter((payload) => payload.op === 1).length).toBeGreaterThan(0);
+    expect(first.closes).toEqual([4000]);
+    expect(opened).toHaveLength(1);
+
+    // The peer never answers the close, and the loop connects again all the same.
+    await vi.advanceTimersByTimeAsync(DISCORD_CLOSE_WAIT_MS + 60_000);
+    expect(opened).toHaveLength(2);
+    const second = opened[1] as SilentSocket;
+    expect(second.url).toContain('gateway-us-east1-b.discord.gg');
+    second.deliver({ op: 10, d: { heartbeat_interval: 60_000 } });
+    expect(second.sent.find((payload) => payload.op === 6)?.d).toMatchObject({ session_id: 'sess-silent', seq: 1 });
+
+    await transport.stop();
+    await vi.advanceTimersByTimeAsync(DISCORD_CLOSE_WAIT_MS);
+    await running;
+  });
+
+  it('acknowledges a press the moment it arrives, while an earlier press still waits on its own acknowledgement', async () => {
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    const opened: SilentSocket[] = [];
+    const callbacks: Array<{ path: string; at: number }> = [];
+    const wire = scriptedFetch();
+    const slow: FetchLike = async (url, init) => {
+      if (url.endsWith('/callback')) {
+        callbacks.push({ path: new URL(url).pathname, at: Date.now() });
+        if (callbacks.length === 1) await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      return wire.fetch(url, init);
+    };
+    const transport = silentTransport(world, world.identity, slow, opened);
+    const running = transport.start({ push: () => {} });
+    await waitFor(() => opened.length === 1);
+    const socket = opened[0] as SilentSocket;
+    socket.deliver({ op: 10, d: { heartbeat_interval: 60_000 } });
+    socket.deliver(READY);
+
+    const press = (id: string, s: number) => ({ ...JSON.parse(pressFrame({ id, chatId: DM_CHAT, senderId: ADA, customId: 'approval-v1:item:1', messageId: '1090000000000000590' })), s });
+    socket.deliver(press('1090000000000000811', 2));
+    socket.deliver(press('1090000000000000812', 3));
+    await waitFor(() => callbacks.length === 2);
+
+    // The second press did not wait out the first one's slow acknowledgement.
+    expect((callbacks[1]?.at ?? Infinity) - (callbacks[0]?.at ?? 0)).toBeLessThan(500);
+    await waitFor(() => readDiscordSession(world.stateRoot, world.identity).sequence === 3);
+    // Each press is acknowledged once, not again when the queue reaches it.
+    expect(callbacks).toHaveLength(2);
+
+    await transport.stop();
+    await running;
+  }, 60_000);
+});
+
+describe('an event that fails is replayed', () => {
+  it('keeps no later sequence after a failed event, so the next resume replays it, and a resumed event lets the sequence move again', async () => {
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    linkChat(world.stateRoot, world.identity, DM_CHAT, ADA);
+    const transport = scriptedTransport(world, world.identity, scriptedFetch().fetch);
+    const at = (frame: string, s: number): string => JSON.stringify({ ...(JSON.parse(frame) as Record<string, unknown>), s });
+    await transport.receive(JSON.stringify(READY));
+
+    // A damaged links file fails the event, and a later event that is taken does not move the kept sequence past it.
+    const links = readFileSync(linksFile(world.stateRoot, world.identity), 'utf8');
+    writeFileSync(linksFile(world.stateRoot, world.identity), '{ torn');
+    await transport.receive(at(messageFrame({ id: '1090000000000000721', chatId: DM_CHAT, senderId: ADA, content: 'hello' }), 2));
+    await transport.receive(at(messageFrame({ id: '1090000000000000722', chatId: GUILD_CHAT, senderId: EVE, content: 'hello all', guild: true }), 3));
+    expect(readDiscordSession(world.stateRoot, world.identity).sequence).toBe(1);
+    expect(readSeenRecord(world.stateRoot, world.identity, 'discord', 'message:1090000000000000721')).toBeNull();
+
+    // The resume replays the failed event, which is taken now, and the sequence moves on.
+    writeFileSync(linksFile(world.stateRoot, world.identity), links);
+    await transport.receive(JSON.stringify({ op: 0, s: 4, t: 'RESUMED', d: {} }));
+    await transport.receive(at(messageFrame({ id: '1090000000000000721', chatId: DM_CHAT, senderId: ADA, content: 'hello' }), 2));
+    await transport.receive(at(messageFrame({ id: '1090000000000000722', chatId: GUILD_CHAT, senderId: EVE, content: 'hello all', guild: true }), 3));
+    expect(readSeenRecord(world.stateRoot, world.identity, 'discord', 'message:1090000000000000721')).not.toBeNull();
+    expect(readDiscordSession(world.stateRoot, world.identity).sequence).toBe(4);
+  }, 60_000);
+});
+
 describe('the identify cap', () => {
   it('refuses a start at the stop line, raises the health flag and opens no socket', async () => {
     const world = temporaryStateRoot();
@@ -643,7 +791,7 @@ describe('the identify cap', () => {
     expect(transport.halted()).toContain('identify-cap');
     const health = readDiscordHealth(world.stateRoot, world.identity);
     expect(health).toMatchObject({ state: 'identify-cap', identifies: DISCORD_IDENTIFY_STOP, stopAt: DISCORD_IDENTIFY_STOP });
-    expect(Date.parse(health?.clearsAt ?? '')).toBeGreaterThan(Date.now());
+    expect(Date.parse(health?.state === 'identify-cap' ? health.clearsAt : '')).toBeGreaterThan(Date.now());
   }, 60_000);
 
   it('identifies one below the stop line and counts it, and an identify older than 24 hours no longer counts', async () => {
@@ -684,6 +832,38 @@ describe('the identify cap', () => {
 // ───────────────────────────────────────────────────────────────────
 // 6. A REJECTED TOKEN
 // ───────────────────────────────────────────────────────────────────
+
+describe('a Gateway closed for good', () => {
+  it('flags a fatal close so a relaunch opens no socket and spends no identify, until a setup probe clears the flag', async () => {
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    const fake = await fakeDiscord();
+    fake.script.identifyClose = 4014;
+
+    const first = liveTransport(world, world.identity, fake);
+    await first.start({ push: () => {} });
+    expect(first.halted()).toContain('gateway-closed');
+    expect(readDiscordHealth(world.stateRoot, world.identity)).toMatchObject({ state: 'gateway-closed', code: 4014 });
+    expect(fake.identifies()).toBe(1);
+
+    // The kept-alive job relaunches the listener, which stops before any connect.
+    const relaunched = liveTransport(world, world.identity, fake);
+    await relaunched.start({ push: () => {} });
+    expect(relaunched.halted()).toContain('bots channel setup discord');
+    expect(fake.connections).toHaveLength(1);
+    expect(fake.identifies()).toBe(1);
+
+    // Once the flag is cleared, the next start connects and identifies again.
+    clearDiscordHealth(world.stateRoot, world.identity);
+    fake.script.identifyClose = null;
+    const fixed = liveTransport(world, world.identity, fake);
+    const running = fixed.start({ push: () => {} });
+    await waitFor(() => readDiscordSession(world.stateRoot, world.identity).sessionId !== null);
+    expect(fake.identifies()).toBe(2);
+    await fixed.stop();
+    await running;
+  }, 60_000);
+});
 
 describe('a 401 is fatal', () => {
   it('stops the listener for good when the Gateway closes with 4004', async () => {
@@ -815,6 +995,28 @@ describe('a press is acknowledged first', () => {
     expect(edits[0]?.body.components).toEqual([]);
   }, 120_000);
 
+  it('edit boundary: 14 and a half minutes after its press, while the press token still lives, the rewrite already uses the bot-message edit', async () => {
+    const world = botWorld();
+    storeToken(world.stateRoot, IDENTITY);
+    linkChat(world.stateRoot, IDENTITY, DM_CHAT, ADA);
+    const itemId = await parked(world);
+    let clock = new Date();
+    const wire = scriptedFetch();
+    const transport = scriptedTransport(world, IDENTITY, wire.fetch, { now: () => clock });
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { discord: transport }, hooks: hooks(world), now: clock });
+    const promptId = listQueueEntries(world.stateRoot, IDENTITY).find((entry) => entry.itemId === itemId)?.platformMessageIds.at(-1) as string;
+
+    await transport.receive(pressFrame({ id: '1090000000000000807', chatId: DM_CHAT, senderId: ADA, customId: `approval-v1:${itemId}:2`, messageId: promptId }));
+    expect(itemOf(world, itemId).answer).toMatchObject({ text: 'chat', by: 'ada' });
+
+    clock = new Date(clock.getTime() + DISCORD_INTERACTION_EDIT_MS + 30_000);
+    expect(clock.getTime() - Date.now()).toBeLessThan(DISCORD_INTERACTION_TOKEN_MS);
+    await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { discord: transport }, hooks: hooks(world), now: clock });
+
+    const edits = wire.calls.filter((call) => call.method === 'PATCH');
+    expect(edits.map((call) => call.path)).toEqual([`/channels/${DM_CHAT}/messages/${promptId}`]);
+  }, 120_000);
+
   it('a press with an unknown custom id is acknowledged and answers nothing, and one for a prompt another chat holds gets the open-elsewhere reply', async () => {
     const world = botWorld();
     storeToken(world.stateRoot, IDENTITY);
@@ -940,6 +1142,56 @@ describe('sends', () => {
     expect(report.refusal?.detail).not.toContain(TOKEN);
     expect(readQueueEntry(world.stateRoot, IDENTITY, 'discord-offline-1')).toMatchObject({ ok: true, value: { state: 'queued', attempts: 0 } });
   }, 60_000);
+
+  it('cursor: a 429 on part 2 of 3 keeps part 1 on record, and the next drain posts parts 2 and 3 only', async () => {
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    let posts = 0;
+    const wire = scriptedFetch((call) => {
+      if (call.method !== 'POST') return null;
+      posts += 1;
+      return posts === 2 ? { status: 429, body: { message: 'You are being rate limited.', retry_after: 1, global: false } } : null;
+    });
+    const key = 'discord-parts-1';
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'discord', conversationId: DM_CHAT, text: `${'a'.repeat(2000)}${'b'.repeat(2000)}${'c'.repeat(10)}` });
+    if (!queued.ok) throw new Error(queued.reason);
+
+    const now = new Date();
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { discord: scriptedTransport(world, world.identity, wire.fetch) }, now });
+    const held = readQueueEntry(world.stateRoot, world.identity, key);
+    if (!held.ok) throw new Error(held.reason);
+    expect(held.value.state).toBe('queued');
+    expect(held.value.parts.map((part) => part.state)).toEqual(['delivered', 'queued', 'queued']);
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { discord: scriptedTransport(world, world.identity, wire.fetch) }, now: new Date(now.getTime() + 10 * 60_000) });
+    const done = readQueueEntry(world.stateRoot, world.identity, key);
+    if (!done.ok) throw new Error(done.reason);
+    expect(done.value.state).toBe('delivered');
+    expect(done.value.platformMessageIds).toHaveLength(3);
+    // Part 2 was refused once and then posted with part 3, and part 1 was never posted again.
+    expect(wire.calls.filter((call) => call.method === 'POST').map((call) => String(call.body.content)[0])).toEqual(['a', 'b', 'b', 'c']);
+  });
+
+  it('cursor: a resumed buttons prompt posts only the stored parts from the one given, with the buttons on the last part, and reports each', async () => {
+    const world = temporaryStateRoot();
+    storeToken(world.stateRoot, world.identity);
+    const wire = scriptedFetch();
+    const landed: Array<[number, string]> = [];
+    const planned: string[][] = [];
+    const cursor = {
+      parts: ['part one', 'part two', 'part three'],
+      fromPart: 1,
+      plan: (parts: readonly string[]) => planned.push([...parts]),
+      landed: (part: number, id: string) => landed.push([part, id]),
+    };
+    const result = await scriptedTransport(world, world.identity, wire.fetch).send({ kind: 'buttons', idempotencyKey: 'send-resumed', conversationId: DM_CHAT, text: 'ignored once the parts are fixed', itemId: 'item-1', choices: ['email', 'chat'] }, cursor);
+
+    expect(result.ok).toBe(true);
+    expect(wire.calls.map((call) => [call.body.content, call.body.components === undefined])).toEqual([['part two', true], ['part three', false]]);
+    expect(planned).toEqual([]);
+    expect(landed.map(([part]) => part)).toEqual([1, 2]);
+    if (result.ok) expect(result.receipt.platformMessageIds).toEqual(landed.map(([, id]) => id));
+  });
 
   it('refuses a chat id that is not a snowflake before any secret or call', async () => {
     const world = temporaryStateRoot();

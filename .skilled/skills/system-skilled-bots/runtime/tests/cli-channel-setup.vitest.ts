@@ -12,14 +12,15 @@
 // on a loopback port, and answer every yes with a no.
 
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readChannelConfig } from '../lib/channel.js';
+import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
@@ -614,10 +615,13 @@ describe('discord setup stores one token and installs the listen:discord job', (
     expect(snapshot(world.root)).toEqual(before);
   }, 120_000);
 
-  it('probes the token over REST alone, opening no Gateway, and stops at the roster yes a no declines', async () => {
+  it('probes the token over REST alone, opening no Gateway, clears a closed-Gateway flag, and stops at the roster yes a no declines', async () => {
     const world = temporaryStateRoot();
     storeDiscord(world);
     const wire = discordUserFetch(200);
+    // A listener that met a fatal Gateway close left this flag, and a passing setup probe is what clears it.
+    mkdirSync(dirname(discordHealthFile(world.stateRoot, world.identity)), { recursive: true });
+    writeFileSync(discordHealthFile(world.stateRoot, world.identity), `${JSON.stringify({ schemaVersion: 1, state: 'gateway-closed', code: 4014, flaggedAt: new Date().toISOString() })}\n`);
 
     const run = await channelRun(world, ['channel', 'setup', 'discord'], { tty: true, readLine: () => 'no', fetch: wire.fetch });
 
@@ -627,6 +631,7 @@ describe('discord setup stores one token and installs the listen:discord job', (
     expect(`${run.stdout}${run.stderr}`).not.toContain(DISCORD_TOKEN);
     const config = readChannelConfig(world.stateRoot, world.identity);
     expect(config.ok && config.value.channels.discord).toEqual({ secret: 'discord', enabled: true });
+    expect(readDiscordHealth(world.stateRoot, world.identity)).toBeNull();
   }, 120_000);
 
   it('names the secret to replace when discord rejects the token', async () => {

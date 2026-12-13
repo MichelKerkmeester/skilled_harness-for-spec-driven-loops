@@ -43,7 +43,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, drawnButtonLabels, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, drawnButtonLabels, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
@@ -64,6 +64,7 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  SendCursor,
 } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -111,6 +112,9 @@ export const DISCORD_INVALID_WINDOW_MS = 10 * 60 * 1000;
 
 /** The invalid requests in one window at which the transport stops calling, a tenth of the 10,000 that restrict the address. */
 export const DISCORD_INVALID_GUARD = 1_000;
+
+/** How long a socket this transport closed may take to report its close before the loop gives up on it and connects again. */
+export const DISCORD_CLOSE_WAIT_MS = 5_000;
 
 /** How long the loop waits before it connects again, inside the one to five seconds Discord asks for after an invalid session. */
 export const DISCORD_RECONNECT_MS = 2_000;
@@ -203,16 +207,24 @@ export interface DiscordSession {
 }
 
 /** The flag a listener raises when it stopped short of the identify limit. */
-export interface DiscordHealth {
-  schemaVersion: 1;
-  state: 'identify-cap';
-  /** The identifies counted in the window when the start refused. */
-  identifies: number;
-  stopAt: number;
-  /** When the oldest counted identify leaves the window, so a start after it may identify again. */
-  clearsAt: string;
-  flaggedAt: string;
-}
+export type DiscordHealth =
+  | {
+      schemaVersion: 1;
+      state: 'identify-cap';
+      /** The identifies counted in the window when the start refused. */
+      identifies: number;
+      stopAt: number;
+      /** When the oldest counted identify leaves the window, so a start after it may identify again. */
+      clearsAt: string;
+      flaggedAt: string;
+    }
+  | {
+      schemaVersion: 1;
+      /** The Gateway closed with a code no reconnect can fix. It stands until a setup run's probe clears it. */
+      state: 'gateway-closed';
+      code: number;
+      flaggedAt: string;
+    };
 
 /** Everything the transport reads from its caller, so it holds no path, no clock and no network of its own. */
 export interface DiscordTransportOptions {
@@ -373,8 +385,15 @@ export function readDiscordHealth(stateRoot: string, identity: string): DiscordH
     return null;
   }
   const file = asRecord(parsed);
-  if (file === null || file.state !== 'identify-cap' || typeof file.identifies !== 'number' || typeof file.clearsAt !== 'string') return null;
-  return file as unknown as DiscordHealth;
+  if (file === null) return null;
+  if (file.state === 'identify-cap' && typeof file.identifies === 'number' && typeof file.clearsAt === 'string') return file as unknown as DiscordHealth;
+  if (file.state === 'gateway-closed' && typeof file.code === 'number' && typeof file.flaggedAt === 'string') return file as unknown as DiscordHealth;
+  return null;
+}
+
+/** Remove the health flag, so the next start connects again. A setup run calls it once its probe passes. */
+export function clearDiscordHealth(stateRoot: string, identity: string): void {
+  rmSync(discordHealthFile(stateRoot, identity), { force: true });
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -453,7 +472,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
   let startedAt: string | null = null;
   // A frame before start has nowhere to deliver, so the field starts as a sink that drops and start replaces it.
   let sink: ChannelSink = { push: () => {} };
-  let socket: DiscordSocketLike | null = null;
+  // Closes the open socket and settles its connect, or null while no socket is open.
+  let closeSocket: (() => void) | null = null;
   let rejected: ListenerRejection | null = null;
   let halt: string | null = null;
   // The bot's own user id, learned from the probe, the session file or the ready event.
@@ -583,7 +603,7 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
       ? { itemId: raised.value.itemId, detail }
       : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` };
     running = false;
-    if (socket !== null) socket.close(RESUMABLE_CLOSE_CODE);
+    closeSocket?.();
   };
 
   // ─── the probe ───
@@ -937,6 +957,23 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
   };
 
   /**
+   * Acknowledge a press the moment its dispatch arrives, ahead of every
+   * dispatch still being taken, because Discord allows three seconds and the
+   * queue of earlier events may take longer. A press already taken, or a
+   * dispatch that is not a press, gets none.
+   *
+   * @returns The acknowledgement under way, or null when none was sent.
+   */
+  const acknowledgeEarly = (data: Record<string, unknown> | null): Promise<void> | null => {
+    if (data === null || data.type !== MESSAGE_COMPONENT) return null;
+    const id = stringOrNull(data.id);
+    const token = stringOrNull(data.token);
+    if (id === null || !SNOWFLAKE.test(id) || token === null || !INTERACTION_TOKEN.test(token)) return null;
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, `interaction:${id}`) !== null) return null;
+    return acknowledge(id, token);
+  };
+
+  /**
    * Take one interaction.
    *
    * Only a button press is an event. A press already taken is dropped before
@@ -944,7 +981,7 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
    * Discord already saw answered. The press's token is held in memory only,
    * so the rewrite of the pressed message can use it while it is fresh.
    */
-  const takeInteraction = async (data: Record<string, unknown>): Promise<void> => {
+  const takeInteraction = async (data: Record<string, unknown>, early?: Promise<void> | null): Promise<void> => {
     const id = stringOrNull(data.id);
     const token = stringOrNull(data.token);
     if (id === null || !SNOWFLAKE.test(id) || token === null || !INTERACTION_TOKEN.test(token)) return;
@@ -956,7 +993,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
     const messageId = `interaction:${id}`;
     if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, messageId) !== null) return;
 
-    await acknowledge(id, token);
+    // The socket loop may have sent the acknowledgement already, ahead of the dispatches queued before this one.
+    await (early ?? acknowledge(id, token));
 
     const pressed = stringOrNull(asRecord(data.message)?.id);
     const applicationId = stringOrNull(data.application_id);
@@ -981,22 +1019,24 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
     );
   };
 
+  // Set once an event fails to be taken, so no later sequence is kept and the next resume replays from the failed event. A ready or resumed event clears it.
+  let holdSequence = false;
+
   /** Record the sequence a dispatch carried once it is taken, so a relaunch resumes after it and a replay before it meets a seen record. */
   const keepSequence = (sequence: number): void => {
+    if (holdSequence) return;
     const session = readDiscordSession(options.stateRoot, options.identity);
     if (session.sequence !== null && session.sequence >= sequence) return;
     writeDiscordSession(options.stateRoot, options.identity, { ...session, sequence });
   };
 
   /** Clear the health flag once a session is live again. */
-  const clearHealth = (): void => {
-    rmSync(discordHealthFile(options.stateRoot, options.identity), { force: true });
-  };
+  const clearHealth = (): void => clearDiscordHealth(options.stateRoot, options.identity);
 
   /** Whether a session is live: set by a ready or a resumed event, so the loop can tell a working socket from one that fails at once. */
   let live = false;
 
-  const receive = async (frame: string): Promise<void> => {
+  const receive = async (frame: string, early?: Promise<void> | null): Promise<void> => {
     let parsed: unknown;
     try {
       parsed = JSON.parse(frame);
@@ -1020,23 +1060,27 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
           sequence,
           userId: botUserId,
         });
+        holdSequence = false;
         clearHealth();
         live = true;
         return;
       }
       if (payload.t === 'RESUMED') {
+        // The events replayed after a resume are kept again, the one that failed first among them.
+        holdSequence = false;
         clearHealth();
         live = true;
       } else if (payload.t === 'MESSAGE_CREATE') {
         takeMessage(data);
       } else if (payload.t === 'INTERACTION_CREATE') {
-        await takeInteraction(data);
+        await takeInteraction(data, early);
       }
     } catch (error: unknown) {
-      // The sequence is not kept, so a relaunch replays the event and the seen record decides again.
+      // No later sequence is kept either, so the next resume replays this event and the seen records drop what was taken after it.
+      holdSequence = true;
       const message = error instanceof Error ? error.message : String(error);
       const secret = readToken();
-      log(redactToken(`bots: discord event not taken: ${message}`, secret.ok ? secret.value : null));
+      log(redactToken(`bots: discord event not taken, kept for a replay on the next resume: ${message}`, secret.ok ? secret.value : null));
       return;
     }
     if (sequence !== null) keepSequence(sequence);
@@ -1114,10 +1158,10 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         resolve(SOCKET_UNOPENED);
         return;
       }
-      socket = opened;
       let lastSequence: number | null = resume?.sequence ?? null;
       let acked = true;
       let timer: ReturnType<typeof setTimeout> | null = null;
+      let closeTimer: ReturnType<typeof setTimeout> | null = null;
       let settled = false;
       let chain = Promise.resolve();
 
@@ -1133,15 +1177,34 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         if (settled) return;
         settled = true;
         if (timer !== null) clearTimeout(timer);
-        if (socket === opened) socket = null;
+        if (closeTimer !== null) clearTimeout(closeTimer);
+        if (closeSocket === abandon) closeSocket = null;
         // The dispatches already received finish first, so their sequence is kept before the loop decides.
         void chain.then(() => resolve(code));
       };
+      /**
+       * Close the socket and settle within a bounded wait, whether or not its
+       * close event comes. Node's WebSocket fires none when the peer stays
+       * connected and never answers the close frame, which is the zombie case
+       * the heartbeat check catches, so waiting on the event alone would hold
+       * the listener and its lease forever.
+       */
+      const abandon = (): void => {
+        if (settled || closeTimer !== null) return;
+        if (timer !== null) clearTimeout(timer);
+        try {
+          opened.close(RESUMABLE_CLOSE_CODE);
+        } catch {
+          // A socket that refuses to close is settled by the deadline all the same.
+        }
+        closeTimer = setTimeout(() => finish(RESUMABLE_CLOSE_CODE), DISCORD_CLOSE_WAIT_MS);
+      };
+      closeSocket = abandon;
       const schedule = (interval: number, first: boolean): void => {
         timer = setTimeout(() => {
           if (!acked) {
             // A zombie connection: close it, and the loop resumes on a fresh one.
-            opened.close(RESUMABLE_CLOSE_CODE);
+            abandon();
             return;
           }
           acked = false;
@@ -1152,6 +1215,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
       };
 
       opened.addEventListener('message', (event) => {
+        // A socket the loop has given up on delivers nothing more.
+        if (settled) return;
         let payload: Record<string, unknown> | null;
         try {
           payload = asRecord(JSON.parse(String(event.data)));
@@ -1179,16 +1244,17 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
             beat();
             return;
           case 7:
-            opened.close(RESUMABLE_CLOSE_CODE);
+            abandon();
             return;
           case 9:
             // A session Discord will not resume is forgotten, so the next connect identifies and that identify is counted.
             if (payload.d !== true) forgetSession();
-            opened.close(RESUMABLE_CLOSE_CODE);
+            abandon();
             return;
           case 0: {
             const frame = String(event.data);
-            chain = chain.then(() => receive(frame));
+            const early = payload.t === 'INTERACTION_CREATE' ? acknowledgeEarly(asRecord(payload.d)) : null;
+            chain = chain.then(() => receive(frame, early));
             return;
           }
           default:
@@ -1199,6 +1265,10 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
       opened.addEventListener('error', () => finish(null));
     });
 
+  /** The stopped line for a Gateway that closed for good, naming the one step that lets the listener connect again. */
+  const gatewayClosedHalt = (code: number): string =>
+    `gateway-closed: the Discord Gateway closed with ${code}, which no reconnect can fix; fix the bot's settings in the Discord developer portal, then run bots channel setup discord to clear the flag`;
+
   const start = async (next: ChannelSink): Promise<void> => {
     running = true;
     startedAt = now().toISOString();
@@ -1206,6 +1276,15 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
     const backoff = createListenerBackoff(DISCORD_RECONNECT_MS);
     const kept = readDiscordSession(options.stateRoot, options.identity).userId;
     if (botUserId === null && kept !== null && SNOWFLAKE.test(kept)) botUserId = kept;
+
+    // A Gateway that closed for good stays closed for every relaunch, so the kept-alive job spends no identify on it until a setup run clears the flag.
+    const flagged = readDiscordHealth(options.stateRoot, options.identity);
+    if (flagged !== null && flagged.state === 'gateway-closed') {
+      halt = gatewayClosedHalt(flagged.code);
+      log(`bots: discord ${halt}`);
+      running = false;
+      return;
+    }
 
     /** Wait out one failed connect, logging only the failure that opens a row. */
     const failed = async (line: string): Promise<void> => {
@@ -1248,7 +1327,9 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         break;
       }
       if (code !== null && DISCORD_FATAL_CLOSE_CODES.includes(code)) {
-        halt = `gateway-closed: the Discord Gateway closed with ${code}, which no reconnect can fix`;
+        const flag: DiscordHealth = { schemaVersion: 1, state: 'gateway-closed', code, flaggedAt: now().toISOString() };
+        writeStateFile(discordHealthFile(options.stateRoot, options.identity), flag);
+        halt = gatewayClosedHalt(code);
         log(`bots: discord ${halt}`);
         running = false;
         break;
@@ -1269,11 +1350,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
 
   const stop = async (): Promise<void> => {
     running = false;
-    if (socket !== null) {
-      // Any close code but 1000 and 1001 keeps the session resumable, so the next start resumes.
-      socket.close(RESUMABLE_CLOSE_CODE);
-      socket = null;
-    }
+    // Any close code but 1000 and 1001 keeps the session resumable, so the next start resumes.
+    closeSocket?.();
   };
 
   // ─── the send ───
@@ -1288,7 +1366,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
    * limit is retried after the wait the provider named. A 401 is a rejected
    * token and stops the listener. Every other refusal sets both flags false,
    * and an earlier chunk that landed makes sentBeforeError true whatever the
-   * later error is.
+   * later error is, unless the caller's cursor recorded it, which `landed`
+   * then reads false.
    */
   const sendError = (result: CallResult, tokens: ReadonlyArray<string | null>, landed: boolean, what: string): SendErrorWithWait => {
     const message = redactAll(describe(what, result), tokens);
@@ -1353,7 +1432,7 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
   /** Mentions in a sent message never notify anyone, so a bot's text cannot ping a guild. */
   const NO_MENTIONS = Object.freeze({ parse: [] as string[] });
 
-  const send = async (intent: ChannelOutboundIntent): Promise<ChannelSendResult> => {
+  const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
     const refused = checkDeclared('discord', CAPABILITY_MATRIX.discord, intent);
     if (refused !== null) return refused;
 
@@ -1401,24 +1480,26 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
     }
 
     // The text is sent as it was queued, never re-rendered, and the buttons ride the last chunk.
-    const chunks = splitDiscordText(intent.text, DISCORD_CHUNK_CHARS);
+    // A resumed send posts the parts the first send cut, from the first part that did not land.
+    const { parts: chunks, fromPart } = cursorParts(() => splitDiscordText(intent.text, DISCORD_CHUNK_CHARS), cursor);
     const rows = intent.kind === 'buttons' && intent.itemId !== null && intent.choices !== null ? buttonRows(intent.itemId, intent.choices) : null;
 
     const platformMessageIds: string[] = [];
-    for (let index = 0; index < chunks.length; index += 1) {
+    for (let index = fromPart; index < chunks.length; index += 1) {
       const payload: Record<string, unknown> = { content: chunks[index], allowed_mentions: NO_MENTIONS };
       if (rows !== null && index === chunks.length - 1) payload.components = rows;
 
       const result = await paced('POST', `/channels/${intent.conversationId}/messages`, `POST /channels/${intent.conversationId}/messages`, token, payload, intent.conversationId);
       if (result.kind !== 'ok') {
         if (result.kind === 'refused' && result.status === 401) stopOnRejection(redactToken(describe('message send', result), token));
-        return { ok: false, error: sendError(result, [token], platformMessageIds.length > 0, 'message send') };
+        return { ok: false, error: sendError(result, [token], landedUnrecorded(cursor, platformMessageIds.length), 'message send') };
       }
       const id = stringOrNull(result.body.id);
       if (id === null) {
         return { ok: false, error: { kind: 'unreadable-response', message: 'Discord message send returned no message id', unsupported: false, retryable: false, sentBeforeError: true } };
       }
       platformMessageIds.push(id);
+      cursor?.landed(index, id);
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] as string } };
