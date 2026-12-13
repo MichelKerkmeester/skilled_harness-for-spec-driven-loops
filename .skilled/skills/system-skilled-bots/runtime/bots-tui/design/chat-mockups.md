@@ -334,7 +334,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -410,7 +410,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -1018,7 +1018,7 @@ Each section names the state, then draws it at 80x24 and at 120x40.
 ```text
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    choose a bot

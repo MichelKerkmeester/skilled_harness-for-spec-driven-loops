@@ -16,7 +16,7 @@ use crate::model::{
     parse_utc, ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusRow,
 };
 
-use super::State;
+use super::{local_day, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -345,12 +345,6 @@ fn answered_at(state: &State, item: &InboxItem) -> Option<EpochMs> {
         .and_then(|answer| parse_utc(&answer.answered_at));
     // A record that names no time still counts as answered, dated by its question.
     at.or_else(|| parse_utc(&item.at))
-}
-
-/// The day number of an instant in the operator's own zone, so "today" turns at local midnight.
-fn local_day(state: &State, at: EpochMs) -> i64 {
-    let offset = (state.local_offset)(at).saturating_mul(1_000);
-    super::utc_day(at.saturating_add(offset))
 }
 
 /// The answered items of one bot that a filter keeps, the newest answer first.

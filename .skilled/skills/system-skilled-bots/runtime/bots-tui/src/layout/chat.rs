@@ -15,8 +15,8 @@ use crate::layout::overlay::{card_content, card_width};
 use crate::model::{InboxItem, ItemEntry, Role};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
-    page_item_at, page_items, page_schedule, page_unread, utc_day, ChatFailed, ChatMode, NoticeKey,
-    Overlay, PageItem, PaneState, Source, State, StatusLine,
+    local_day, page_item_at, page_items, page_schedule, page_unread, ChatFailed, ChatMode,
+    NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine,
 };
 use crate::style::metrics::{CHAT_ASK_ROWS, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS};
 use crate::text::draft::wrap_draft;
@@ -511,7 +511,7 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
     let mut day: Option<i64> = None;
     let mut last_was_run = false;
     for (at, item) in items.iter().enumerate() {
-        let item_day = page_item_at(state, item).map(utc_day);
+        let item_day = page_item_at(state, item).map(|at| local_day(state, at));
         if let (Some(before), Some(now)) = (day, item_day) {
             if now != before {
                 lines.push(ChatLine::Blank);
@@ -895,41 +895,104 @@ fn rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
     tail
 }
 
-/// The window a typed answer on the open card takes while the page stands where it moved to show
-/// the card, its window ending on the card's last line, the typed one.
+/// The line past the last one the card window draws, counted in the page's display lines.
 ///
-/// It draws one marker row over the card's lines and, when turns follow the card, one under them,
-/// with no blank beside either. The words being written are what the operator must see, and a
-/// short window keeps the question above them whenever both fit. The card's head comes back once
-/// the typing ends. Absent while no card takes typing, the page stands elsewhere, or the card
-/// stands too near the top to need the window.
-fn typing_window(
+/// A typed answer ends the window on the card's last line, the typed one. A cursor the page
+/// follows ends it there too while the question still fits above it, so the status line saying
+/// what `Enter` does stays in sight; on a card too tall for that, the window ends where it keeps
+/// the question and the cursor's reply both, or on the reply alone when even those two do not fit.
+/// Absent while no card on the page holds the keys, or the card neither takes typing nor follows
+/// its cursor.
+fn card_window_end(
     state: &State,
     lines: &[ChatLine],
+    width: usize,
     rows: usize,
-    scroll: usize,
-) -> Option<Vec<ChatLine>> {
+    follow: bool,
+) -> Option<usize> {
     let overlay = state.overlay.as_ref()?;
-    if !state.overlay_view.on_card || overlay.phase != crate::state::Phase::Typing {
+    let typing = overlay.phase == crate::state::Phase::Typing;
+    if !state.overlay_view.on_card || !(typing || follow) {
         return None;
     }
     let items = page_items(state);
     let at = items
         .iter()
         .position(|item| matches!(item, PageItem::Card(card) if card.id == overlay.item_id))?;
-    let end = lines
+    let head = lines
+        .iter()
+        .position(|line| matches!(line, ChatLine::Card(item, 0) if *item == at))?;
+    let card_end = lines
         .iter()
         .rposition(|line| matches!(line, ChatLine::Card(item, _) if *item == at))?
         + 1;
+    if typing {
+        return Some(card_end);
+    }
+    // The card's head is its line 0, so its content line `n` stands at `head + 1 + n`.
+    let content = card_content(state, overlay, card_width(width));
+    let question = head + 1 + content.question.0;
+    let reply_end = state
+        .overlay_view
+        .cursor
+        .and_then(|index| content.rows.get(index))
+        .map_or(head + 1 + content.question.1, |(_, end)| head + 1 + end);
+    let end_at = |room: usize| {
+        if card_end.saturating_sub(room) <= question {
+            card_end
+        } else {
+            (question + room).max(reply_end).min(card_end)
+        }
+    };
+    let below = card_end < lines.len();
+    let end = end_at(rows.saturating_sub(1 + usize::from(below)));
+    // A window that stops short of the card's end has lines under it, and their marker takes a row.
+    if end < lines.len() && !below {
+        return Some(end_at(rows.saturating_sub(2)));
+    }
+    Some(end)
+}
+
+/// The scroll that brings the reply under the open card's cursor into the card window, with the
+/// question above it wherever both fit. Absent while no card on the page holds the prompt.
+pub fn cursor_scroll(state: &State) -> Option<usize> {
+    let width = chat_width(state);
+    let lines = chat_lines(state, width);
+    let end = card_window_end(state, &lines, width, chat_window_rows(state), true)?;
+    Some(lines.len() - end)
+}
+
+/// The window the open card takes while it is typed into or follows its cursor, and the page
+/// stands where it moved to show the card: the card's lines down to the window's end.
+///
+/// It draws one marker row over the card's lines and, when lines follow the window, one under
+/// them, with no blank beside either. The words being written, or the reply an `Enter` would arm
+/// or send, are what the operator must see, and a short window keeps the question above them
+/// whenever both fit. The card's head comes back once the typing ends. Absent while no card takes
+/// typing or follows its cursor, the page stands elsewhere, or a typed card stands too near the
+/// top to need the window.
+fn card_window(
+    state: &State,
+    lines: &[ChatLine],
+    width: usize,
+    rows: usize,
+    scroll: usize,
+) -> Option<Vec<ChatLine>> {
+    let follow = state.overlay_view.follows_cursor;
+    let end = card_window_end(state, lines, width, rows, follow)?;
     if lines.len() - end != scroll {
         return None;
     }
     let below = scroll > 0;
     let room = rows - 1 - usize::from(below);
-    if end <= room {
+    let typing = state
+        .overlay
+        .as_ref()
+        .is_some_and(|overlay| overlay.phase == crate::state::Phase::Typing);
+    if end <= room && typing {
         return None;
     }
-    let start = end - room;
+    let start = end.saturating_sub(room);
     let above = lines[..start]
         .iter()
         .filter(|line| matches!(line, ChatLine::Meta(_)))
@@ -1000,7 +1063,7 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
         .min(scroll_limit(rows, len));
     if rows > 3 {
         if len > rows {
-            if let Some(window) = typing_window(state, &lines, rows, scroll) {
+            if let Some(window) = card_window(state, &lines, width, rows, scroll) {
                 return window;
             }
         }

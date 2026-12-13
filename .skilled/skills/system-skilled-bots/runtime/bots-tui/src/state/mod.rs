@@ -100,7 +100,7 @@ pub use palette::{
 pub(crate) use palette::palette_keys;
 
 pub use timeline::{
-    page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
+    local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale, page_unread,
     parked_item_id, shown_timeline, utc_day, PageItem, Shown, Timelines, Unread,
 };
 

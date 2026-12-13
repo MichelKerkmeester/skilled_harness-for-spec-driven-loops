@@ -182,6 +182,54 @@ fn runs_unavailable_keeps_a_stale_page_and_names_a_first_failure() {
     assert!(drawn.contains("what changed on main"), "{drawn}");
 }
 
+/// The day lines follow the operator's own day, not UTC's. West of UTC a run from the previous
+/// local evening falls on today's UTC date, yet it stands above the `Today` line, which comes only
+/// before the run after local midnight. The zone is a fixed offset, so the case reads the same on
+/// any machine.
+#[test]
+fn day_lines_follow_the_operators_own_day() {
+    let mut state = support::base(120, 36);
+    // 00:50 on 26 Nov in Los Angeles, which is 08:50 on 26 Nov in UTC.
+    state.now = bots_tui::model::parse_utc("2026-11-26T08:50:00.000Z").expect("a fixed clock");
+    state.local_offset = |_| -8 * 3_600;
+    land_chat(&mut state, "chat-empty.json");
+    let mut shown = timeline("show-hello.json");
+    shown.entries.retain(|entry| {
+        matches!(
+            entry,
+            bots_tui::model::TimelineEntry::Run(_) | bots_tui::model::TimelineEntry::Schedule(_)
+        )
+    });
+    // Noon and evening of 25 Nov in Los Angeles, either side of UTC midnight, then just after
+    // local midnight.
+    let times = [
+        ("2026-11-25T21:00:00.000Z", "noon push"),
+        ("2026-11-26T02:00:00.000Z", "evening push"),
+        ("2026-11-26T08:40:00.000Z", "night push"),
+    ];
+    let mut runs = times.iter();
+    for entry in &mut shown.entries {
+        if let bots_tui::model::TimelineEntry::Run(run) = entry {
+            let (at, reason) = runs.next().expect("the fixture holds three runs");
+            run.at = (*at).to_string();
+            run.state = "failed".to_string();
+            run.reason = Some((*reason).to_string());
+        }
+    }
+    land_show(&mut state, Ok(shown));
+    let frame = draw_frame(&state, 120, 36);
+    let drawn = frame.join("\n");
+    let noon = row_of(&frame, "noon push").unwrap_or_else(|| panic!("{drawn}"));
+    let evening = row_of(&frame, "evening push").unwrap_or_else(|| panic!("{drawn}"));
+    let night = row_of(&frame, "night push").unwrap_or_else(|| panic!("{drawn}"));
+    let today = row_of(&frame, " Today ").unwrap_or_else(|| panic!("{drawn}"));
+    assert_eq!(rows_with(&frame, " Today "), 1, "{drawn}");
+    assert!(
+        noon < evening && evening < today && today < night,
+        "{drawn}"
+    );
+}
+
 /// A bot with no turn yet but a run on its page draws the run, not the welcome block, under the
 /// schedule line.
 #[test]
@@ -193,6 +241,24 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
     assert!(drawn.contains("run failed"), "{drawn}");
     assert!(drawn.contains("run working"), "{drawn}");
     assert!(drawn.contains("every day at 09:00"), "{drawn}");
+}
+
+/// On a short screen the title stands on the page's top rule, and it is laid out at the width the
+/// rule leaves it, so its key draws whole and no word of it is cut.
+#[test]
+fn the_title_on_a_rule_keeps_its_key_whole() {
+    for (cols, rows) in [(70u16, 16u16), (60, 14)] {
+        let mut state = page(cols, rows);
+        state.page_expanded = true;
+        let frame = draw_frame(&state, cols, rows);
+        let row = row_of(&frame, "Needs you \u{b7} asked")
+            .unwrap_or_else(|| panic!("{cols}x{rows}:\n{}", frame.join("\n")));
+        let title = &frame[row];
+        assert!(
+            title.contains("Alt+N next waiting") && !title.contains('\u{2026}'),
+            "{cols}x{rows}: {title:?}"
+        );
+    }
 }
 
 /// The page title's key and the schedule line's keys end in one column, as the mockup draws the

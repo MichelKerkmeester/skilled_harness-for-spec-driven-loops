@@ -226,7 +226,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -302,7 +302,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -378,7 +378,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -454,7 +454,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed                      read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -530,7 +530,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 1 need you · ◐ 1 working · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
-    ✓ hello                                             2m ago  Esc all bots
+    ✓ hello                                                            2m ago
       Done
 ────────────────────────────────────────────────────────────────────────────────
    hello  Done · ran 2m ago                                Alt+N next waiting
@@ -606,7 +606,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
-    ? hello                                             2m ago  Esc all bots
+    ? hello                                                            2m ago
       Needs you · Ship the release?
 ────────────────────────────────────────────────────────────────────────────────
    hello  Needs you · asked 2m ago                         Alt+N next waiting
@@ -682,7 +682,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 ```text
  bots  ? 2 need you · ◐ 1 working · ✗ 1 failed
 ────────────────────────────────────────────────────────────────────────────────
-    ? digest                                            9m ago  Esc all bots
+    ? digest                                                           9m ago
       Needs you · Which channel?
 ────────────────────────────────────────────────────────────────────────────────
    digest  Needs you · asked 9m ago                        Alt+N next waiting

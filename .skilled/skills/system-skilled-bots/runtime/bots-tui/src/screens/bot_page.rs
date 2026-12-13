@@ -713,8 +713,16 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
         // where a ruled pane's top edge would stand, so it costs the timeline no row.
         match bot {
             // The title's key ends on the pane's last text column, the column the schedule
-            // line's keys and the composer's rule end on too.
-            Some(bot) => crate::components::sidebar::page_title_line(state, look, &bot.0, g.width),
+            // line's keys and the composer's rule end on too. Set into a rule, the title keeps a
+            // blank before the rule goes on, so it is laid out one column narrower and drops its
+            // key whole rather than lose the key's last letters.
+            Some(bot) => {
+                let width = match look.titles_rows() {
+                    true => g.width,
+                    false => g.width.saturating_sub(1),
+                };
+                crate::components::sidebar::page_title_line(state, look, &bot.0, width)
+            }
             None => Line::default(),
         }
     } else if area.height == 1 {
