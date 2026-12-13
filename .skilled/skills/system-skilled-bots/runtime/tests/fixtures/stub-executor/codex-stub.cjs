@@ -104,6 +104,16 @@ if (decide !== null) {
   for (const option of options) process.stdout.write(`[OPTION] ${option}\n`);
 }
 
+// STUB:commit=<file> writes a file in its working folder and commits it on the branch checked out
+// there, the way a coding bot leaves its work, so a step after the run has a commit to deliver.
+const commitFile = directive('commit');
+if (commitFile !== null) {
+  fs.writeFileSync(path.join(process.cwd(), commitFile), `work of ${runId}\n`);
+  const git = (args) => require('node:child_process').execFileSync('git', ['-c', 'user.email=stub@example.invalid', '-c', 'user.name=stub', ...args], { cwd: process.cwd(), stdio: 'ignore' });
+  git(['add', commitFile]);
+  git(['commit', '-q', '--no-verify', '-m', `stub work ${runId}`]);
+}
+
 // STUB:say=<line> prints one line of its own before the closing line, so a scenario can give the
 // answer a marker such as [NO-UPDATE]. STUB:stderr=<text> writes text to stderr, the way a CLI
 // reports a refused provider call, such as a usage limit.

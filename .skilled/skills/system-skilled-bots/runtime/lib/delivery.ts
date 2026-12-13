@@ -34,7 +34,7 @@ import { NETWORK_CHANNEL_NAMES } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
-import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, readRunRecord, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
 import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
 
 import type { NetworkChannelName } from './channel.js';
@@ -221,7 +221,8 @@ function outcomeWord(record: RunRecord): string {
 
 /**
  * Build the notice for one run: bot id, run id, outcome, evidence pointers,
- * a kept worktree's path and branch, and a parked run's question.
+ * a kept worktree's path and branch, a parked run's question, and the pull
+ * request a run opened, so a person can review and merge it from the message.
  */
 export function deliveryMessage(
   record: RunRecord,
@@ -239,6 +240,7 @@ export function deliveryMessage(
   if (tree?.disposition === 'kept' && record.evidence.worktreePath !== null) {
     lines.push(`Worktree kept (${tree.keptReason ?? 'unknown'}): ${pointer(record.evidence.worktreePath, stateRoot, home)} on ${record.evidence.branch ?? 'unknown branch'}`);
   }
+  if (record.evidence.pullRequest !== undefined) lines.push(pullRequestLine(record.evidence.pullRequest));
   lines.push(`Record: ${pointer(recordFile(stateRoot, record.identity.repository, record.identity.runId), stateRoot, home)}`);
   return { title: `Skilled bot ${record.identity.botId}`, body: lines.join('\n') };
 }

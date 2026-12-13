@@ -18,7 +18,8 @@
       "push and pr step plan",
       "push and pr step tasks",
       "push and pr step acceptance criteria",
-      "push and pr step goal"
+      "push and pr step goal",
+      "push and pr step implementation summary"
     ],
     "key_topics": [
       "push",
@@ -35,14 +36,26 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/bin/bots.cjs"
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/pull-request.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/support/fake-github.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/bin/bots.cjs",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -76,9 +89,81 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "pull-request.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts",
+        "source": "derived"
+      },
+      {
+        "name": "runner.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+        "source": "derived"
+      },
+      {
+        "name": "definition.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/definition.ts",
+        "source": "derived"
+      },
+      {
+        "name": "run-record.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-record.ts",
+        "source": "derived"
+      },
+      {
+        "name": "delivery.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/delivery.ts",
+        "source": "derived"
+      },
+      {
+        "name": "pull-request.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/pull-request.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "definition.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "fake-github.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/support/fake-github.ts",
+        "source": "derived"
+      },
+      {
+        "name": "codex-stub.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "USER-GUIDE.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -116,83 +201,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview When",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Run",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A bot run ends with commits on its sk-git branch in its worktree, and the runtime has no push or pull-request step at all",
     "created_at": "2026-12-12T19:16:27Z",
-    "last_save_at": "2026-12-12T19:37:48.889Z",
+    "last_save_at": "2026-12-13T01:22:43.515Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +213,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:59ddf94e0a69c5fa1a2fb41b137591a0ad3e7c9c9b14e23b1f13886d26a131fd",
+    "source_fingerprint": "sha256:482da6641437d9e2badbba1a753ad0b1e8461aeaaaf73844a1dc1ce5bac1b5a2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bfa5fabac76e50471475b8615911e211225565544ffcef9bbb1dddab3775ad8f",
+      "spec.md": "ca386d1ef37716374c974fb2f39e1a54e85460933b92b29ff8f6b53c3651eec4",
       "plan.md": "8f2365a377485f017d442150cfab0931ae23125f96a4753878609ce85a92382e",
-      "tasks.md": "248eddba78bcfa4c92738fe6e7834c7b8bce1709e8d7a22624bca006f305b3a9"
+      "tasks.md": "1420e5844d23d0a460b4ae5fe7ca5eb0569f5ad928eb768463725d87c73145ba",
+      "implementation-summary.md": "4d04981453e28cea6a25e298682e4f676bafc676443d7c3bf0909fd7cc074b9c"
     },
     "last_active_at": null
   }

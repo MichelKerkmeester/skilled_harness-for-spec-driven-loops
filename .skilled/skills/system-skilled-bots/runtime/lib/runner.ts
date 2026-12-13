@@ -91,6 +91,7 @@ import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_T
 import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
+import { deliverPullRequest } from './pull-request.js';
 import { readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
 import { buildRequest } from './request-record.js';
@@ -99,7 +100,7 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } fro
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
-import { readStopRequest, settleRunChild, stopFile } from './run-control.js';
+import { childGroupAlive, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { createSecretMatcher } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
@@ -134,7 +135,7 @@ import type { MemoryType } from './memory.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
-import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
+import type { EvidenceLocations, FailureClass, HarnessSession, HeldSlot, HonoredPosture, PostRunCause, PullRequestEvidence, RequestGrant, RunRecord, SkippedSlotSummary, UntilObservation, WorktreeEvidence } from './run-record.js';
 import type { LoadedSkill } from './skills.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -275,6 +276,8 @@ export interface RunBotInput {
   namingScript?: string;
   /** Replaces the real delivery channel senders; tests always pass stubs. */
   senders?: DeliverySenders;
+  /** Replaces the pull request push URL built from the identity; only tests point it at a local bare repository. */
+  pushUrl?: string;
   /** Told the files a manual run approves anew because they changed since the last approval. Called only when some did. */
   onApprovalOverDrift?: (files: string[]) => void;
 }
@@ -1893,6 +1896,7 @@ async function runSeeded(
     }, input.controlPollMs ?? CONTROL_POLL_MS);
     controlTimer.unref();
     let outcome: DispatchOutcome;
+    let runChild: RunChild | null = null;
     try {
       // A stop that landed before the child started ends the run here, with no child.
       outcome = ended !== null ? { clean: false, reason: null, detail: null, class: null, runnerExit: 0, stdout: '', stderr: '', elapsedMs: 0, dispatched: false } : await dispatchHeadless({
@@ -1925,6 +1929,7 @@ async function runSeeded(
           const deadline = new Date(Date.now() + boundSeconds * 1000 + DISPATCH_KILL_GRACE_MS).toISOString();
           const record = (startToken: string | null): void => {
             const child: RunChild = { pid, pgid: pid, startToken, deadline };
+            runChild = child;
             try {
               writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed, child } satisfies LeaseSideFile);
             } catch {
@@ -2214,6 +2219,38 @@ async function runSeeded(
       }
       if (skippedProposal !== null) observe(seed, 'remember', 'skipped', { reason: skippedProposal });
       else observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
+    }
+    // An opted-in bot's completed work becomes a pull request before its tree is settled, because
+    // the push reads the tree's refs. Whatever the step meets, the run keeps its own exit.
+    const pullRequest = definition.pullRequest;
+    if (pullRequest !== undefined) {
+      const base = pullRequest.base;
+      let pull: PullRequestEvidence;
+      if (result.kind !== 'completed') {
+        pull = { state: 'none', reason: 'run-not-completed', detail: null, branch: tree?.branch ?? null, base, pushed: false, number: null, url: null };
+      } else if (tree === null) {
+        pull = { state: 'refused', reason: 'deliver-needs-worktree', detail: 'the run had no tree of its own to push from', branch: null, base, pushed: false, number: null, url: null };
+      } else {
+        // The token file exists only from here on, so nothing left in the child's group may outlive
+        // it. The start token keeps a group whose number was reused by another process alive.
+        const child = runChild as RunChild | null;
+        if (child !== null && childGroupAlive(child)) signalGroup(child.pgid, 'SIGKILL');
+        pull = await deliverPullRequest({
+          stateRoot: context.stateRoot,
+          identity: context.identity,
+          runId,
+          botId: input.botId,
+          workDir: tree.path,
+          branch: tree.branch,
+          baseCommit: tree.baseCommit,
+          base,
+          github: context.config.github,
+          env,
+          ...(input.pushUrl !== undefined ? { pushUrl: input.pushUrl } : {}),
+        });
+      }
+      seed.evidence = { ...seed.evidence, pullRequest: pull };
+      observe(seed, 'pull-request', pull.state, { reason: pull.reason, number: pull.number });
     }
     if (tree !== null && seed.evidence.worktree && exit.needsYouItemId !== null) {
       // The answer resumes this run in this same tree, so the tree waits with the item.
