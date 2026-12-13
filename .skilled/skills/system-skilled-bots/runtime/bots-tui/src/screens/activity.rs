@@ -239,12 +239,12 @@ fn activity_listing(
 }
 
 /// Adds the column of bots under an empty activity page, in the two-line form the sidebar draws
-/// them in while every bot fits, so a pane too narrow for the sidebar still names its bots.
+/// them in while every bot fits, so a body that draws no bots panel still names its bots.
 ///
 /// The column is a list, so it reads from the pane's first text column, the column the page's
 /// words above it start in too.
 fn bots_under(state: &State, look: &Look, area: Rect, body: Body) -> Body {
-    if state.sidebar() {
+    if state.sidebar() || state.stacked() {
         return body;
     }
     let mut body = body;
@@ -595,12 +595,19 @@ mod tests {
         assert_eq!(caption(&look, &kept, ""), "1 row");
     }
 
-    /// An empty activity page carries the bots list under it below the width the sidebar draws
-    /// at, so a reader of a narrow frame still sees which bots are installed.
+    /// An empty activity page carries the bots list under it where the frame draws no bots
+    /// panel, a narrow terminal too short to stack one, so a reader still sees which bots are
+    /// installed; where the panel stacks above the page the page ends with its sentence.
     #[test]
     fn the_empty_activity_page_lists_the_bots_below_the_sidebar_width() {
         let look = look();
-        let narrow = state_at(99, 30, Vec::new());
+        let stacked = state_at(99, 30, Vec::new());
+        assert!(stacked.stacked());
+        let body = activity_pane(&stacked, &look, Rect::new(0, 0, 99, 25));
+        assert_eq!(body.lines.len(), 3, "the stacked panel names the bots");
+
+        let narrow = state_at(99, 13, Vec::new());
+        assert!(!narrow.stacked() && !narrow.sidebar());
         let body = activity_pane(&narrow, &look, Rect::new(0, 0, 99, 25));
         let drawn: Vec<String> = body.lines.iter().map(words).collect();
         // The words above the column of bots start in the pane's first text column, as the rows

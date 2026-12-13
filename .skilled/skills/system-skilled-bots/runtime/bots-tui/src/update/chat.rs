@@ -818,6 +818,11 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                     let Some(highlighted) = highlighted else {
                         return Vec::new();
                     };
+                    // A pick says the operator came to talk to that bot, so a narrow terminal
+                    // opens the page over the stacked panel as `Enter` on a bot in the panel does.
+                    if state.stacked() {
+                        state.page_expanded = true;
+                    }
                     match highlighted {
                         PickerRow::Bot(bot) => {
                             // A bot row always lands on the bot's own conversation, so a name kept
@@ -2121,9 +2126,12 @@ mod on_chat_action {
             Some(BotId("digest".to_string()))
         );
 
+        assert!(!state.page_expanded);
         let effects = update(&mut state, Msg::Key(Key::Enter));
         assert_eq!(state.chat_view.bot, Some(BotId("digest".to_string())));
         assert_eq!(state.chat_view.mode, ChatMode::Main);
+        // At 80 columns the bots panel stacks above the page, so the pick opens the page over it.
+        assert!(state.page_expanded);
         assert_eq!(
             effects,
             vec![
@@ -2138,6 +2146,17 @@ mod on_chat_action {
                 },
             ]
         );
+    }
+
+    /// From 100 columns the panel stands beside the page, so a pick leaves the page as it was.
+    #[test]
+    fn page_expanded_by_a_pick_only_where_the_panel_stacks() {
+        let mut state = state_on_chat();
+        state.size.cols = 100;
+        update(&mut state, Msg::Key(Key::Char('b')));
+        update(&mut state, Msg::Key(Key::Enter));
+        assert_eq!(state.chat_view.mode, ChatMode::Main);
+        assert!(!state.page_expanded);
     }
 
     /// The first visit opens the picker when several bots are listed and chooses the only one when one is.
@@ -2272,18 +2291,19 @@ mod on_chat_action {
         });
 
         // The read never landed, so the pane is loading, and a loading pane frames its composer
-        // as every other state with a bot does. Twenty-one terminal rows leave twelve for the
-        // transcript.
+        // as every other state with a bot does. Twenty-one terminal rows, less the stacked bots
+        // panel's strip over the expanded page, leave ten for the transcript.
         state.size.rows = 21;
+        state.page_expanded = true;
         let rows = chat_window_rows(&state);
-        assert_eq!(rows, 12);
+        assert_eq!(rows, 10);
         let window = chat_window(&state, chat_width(&state), rows);
-        assert_eq!(window[0], ChatLine::Earlier(2, 6));
+        assert_eq!(window[0], ChatLine::Earlier(3, 9));
         assert_eq!(window[1], ChatLine::Blank);
         assert!(
             matches!(
                 &window[2],
-                ChatLine::Text(TextLine { index: 2, line, first: true, .. }) if line == "m2"
+                ChatLine::Text(TextLine { index: 3, line, first: true, .. }) if line == "m3"
             ),
             "{:?}",
             window[2]
@@ -2302,10 +2322,19 @@ mod on_chat_action {
         let mut state = state_on_chat();
         state.chat.last_ok_at = Some(0);
         // Twenty-four terminal rows leave nineteen text rows inside the pane's inset once the
-        // rule under the tab strip takes its own row: the composer's four with its status line,
-        // the blank row above the composer and fourteen rows of transcript.
+        // rule under the tab strip takes its own row, where the bots panel stands beside the page:
+        // the composer's four with its status line, the blank row above the composer and fourteen
+        // rows of transcript.
+        state.size.cols = 120;
         assert_eq!(state.body_rows(), 19);
         assert_eq!(chat_window_rows(&state), 14);
+        // At 80 columns the panel stacks above the page and keeps eight rows over the rule under
+        // it, so the page keeps ten text rows: the composer's four with its status line, the
+        // blank row above it and five rows of transcript.
+        state.size.cols = 80;
+        assert_eq!(state.body_rows(), 10);
+        assert!(chat_composer_framed(&state));
+        assert_eq!(chat_window_rows(&state), 5);
 
         // A phone in landscape leaves seven body rows, which is under the height the rules need,
         // so the composer keeps one bare row and the transcript takes the rest.

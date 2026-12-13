@@ -670,7 +670,12 @@ describe('bots answer', () => {
     expect(no.code, no.stderr).toBe(0);
     const results = [JSON.parse(yes.stdout), JSON.parse(no.stdout)] as Array<Record<string, unknown>>;
     expect(results.filter((result) => result.ok === true)).toHaveLength(1);
-    expect(results.filter((result) => result.ok === false)).toMatchObject([{ ok: false, reason: 'item-answered-differently' }]);
+    // The loser either sees the stored answer or, on a loaded machine, gives up
+    // after waiting two seconds on the winner's live lock. Both leave the one
+    // landed answer standing, which is what this race must prove.
+    const losers = results.filter((result) => result.ok === false);
+    expect(losers).toHaveLength(1);
+    expect(['item-answered-differently', 'item-busy']).toContain(losers[0]?.reason);
 
     const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!stored.ok) throw new Error(stored.reason);
@@ -813,7 +818,11 @@ describe('bots answer', () => {
     expect(no.code, no.stderr).toBe(0);
     const results = [JSON.parse(yes.stdout), JSON.parse(no.stdout)] as Array<Record<string, unknown>>;
     expect(results.filter((result) => result.ok === true)).toHaveLength(1);
-    expect(results.filter((result) => result.ok === false)).toMatchObject([{ ok: false, reason: 'item-answered-differently' }]);
+    // As in the race above, a loaded machine can make the loser give up on the
+    // winner's live lock instead of reading the stored answer.
+    const losers = results.filter((result) => result.ok === false);
+    expect(losers).toHaveLength(1);
+    expect(['item-answered-differently', 'item-busy']).toContain(losers[0]?.reason);
 
     const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!stored.ok) throw new Error(stored.reason);

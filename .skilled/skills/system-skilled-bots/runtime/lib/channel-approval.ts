@@ -13,12 +13,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { enqueueChannel, listQueueEntries, promptEditKey, promptForm } from './channel-queue.js';
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, drawnButtonLabels, withStateLock } from './channel.js';
+import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
 import type { QueueEntry } from './channel-queue.js';
-import type { ChannelConversation, ChannelName, ChannelResult } from './channel.js';
+import type { ChannelConversation, ChannelName, ChannelResult, ChannelTier } from './channel.js';
 import type { NeedsYouItem } from './needs-you.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -494,6 +494,8 @@ export interface ChatAnswerInput {
   /** Whether the queue entry of an item's prompt on this channel is delivered. Only the reply grammar reads it. */
   delivered: (itemId: string) => boolean;
   answer: ChannelAnswerFn;
+  /** A tier to narrow the channel's declared tier to. It can only make the channel weaker, never stronger. */
+  tier?: ChannelTier;
   now?: Date;
 }
 
@@ -606,6 +608,18 @@ function settle(
   }
 }
 
+/**
+ * The refusal a chat gets when its channel's tier lacks the answer verb, or
+ * null when the tier grants it. The actor is the one the chat's link names, so
+ * the chat counts as linked. This runs before the answer call, and the roster
+ * check and the per-item lock inside that call still decide who may answer.
+ */
+function answerRefusal(input: ChatAnswerInput, itemId: string | null): ChannelResult<ChatAnswerOutcome> | null {
+  const tier = narrowTier(CHANNEL_DESCRIPTORS[input.channel].tier, input.tier);
+  if (channelVerbCheck({ tier }, 'answer', true) === 'allowed') return null;
+  return replyOutcome(verbRefusedReply({ channel: input.channel, verb: 'answer' }), itemId, 'channel-verb-refused');
+}
+
 /** Whether a prompt on this channel went out in the text form, the only form a typed reply answers. A buttons channel draws buttons except for a prompt whose drawn label is over the channel's cap. */
 function takesTypedReply(channel: ChannelName, choices: readonly string[]): boolean {
   if (CAPABILITY_MATRIX[channel].buttons !== true) return true;
@@ -631,6 +645,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
   if (input.actionId === null) {
     const line = parseReply(input.text);
     if (line.kind === 'chat') return { ok: true, value: { kind: 'chat' } };
+
+    const refusedTyped = answerRefusal(input, null);
+    if (refusedTyped !== null) return refusedTyped;
 
     if (input.conversation.isGroup) return replyOutcome(REPLIES.M16(), null, 'channel-group-approval');
 
@@ -690,6 +707,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
   if (parsed === null) return replyOutcome(null, null, 'action-invalid');
   const { itemId, index } = parsed;
 
+  const refusedPress = answerRefusal(input, itemId);
+  if (refusedPress !== null) return refusedPress;
+
   if (input.conversation.isGroup) return replyOutcome(REPLIES.M16(), itemId, 'channel-group-approval');
 
   const read = readApprovalIndex(input.stateRoot, input.identity, now);
@@ -703,8 +723,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
   }
 
   if (entry !== undefined && (entry.channel !== input.channel || entry.conversation !== input.conversation.id)) {
-    // The index holds one chat per item, so another chat's press answers nothing.
-    return replyOutcome(null, itemId, 'item-unknown');
+    // The index holds one chat per item, so another chat's press answers nothing and is told where the prompt is open.
+    const text = promptOpenElsewhereReply({ channel: entry.channel, sameChannel: entry.channel === input.channel });
+    return replyOutcome(text, itemId, 'item-open-elsewhere');
   }
 
   let choices: string[];

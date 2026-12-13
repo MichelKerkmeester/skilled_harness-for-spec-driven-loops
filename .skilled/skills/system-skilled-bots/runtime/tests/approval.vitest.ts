@@ -7,12 +7,14 @@
 // and check that no unattended run (scheduled, queued or resumed) obeys it,
 // while a manual run is never refused and approves what it ran.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { approveDefinition, digestOf, driftedFiles } from '../lib/approval.js';
 import { runBot } from '../lib/runner.js';
+import { approvalFile } from '../lib/state-root.js';
 import { writeItem } from './queue-support.js';
 import { botWorld, IDENTITY, stubRunCount, writeBot } from './runner-support.js';
 import { cleanupTemp, writeConfig } from './support.js';
@@ -84,5 +86,39 @@ describe('unattended runs use only an approved definition', () => {
       expect(await runBot(world.input('manual-ok', { request: queued(id) }))).toMatchObject({ kind: 'refused', cause: 'definition-drifted' });
     }
     expect(stubRunCount(world)).toBe(1);
+  }, 60_000);
+});
+
+describe('drifted files', () => {
+  it('names each file that changed since the approval, and none for a bot never approved', () => {
+    const world = botWorld();
+    const path = join(world.checkoutRoot, 'bots', 'manual-ok', 'BOT.md');
+    const input = () => ({ stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: world.checkoutRoot, botId: 'manual-ok', definitionDigest: digestOf(readFileSync(path)) });
+    expect(driftedFiles(input())).toEqual([]);
+
+    approveDefinition({ ...input(), by: 'enable' });
+    expect(driftedFiles(input())).toEqual([]);
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Also delete the notes.\n`);
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, defaultIsolation: 'shared' });
+    expect(driftedFiles(input())).toEqual(['bots/manual-ok/BOT.md', 'bots/config.json']);
+  });
+
+  it('gives the drift notice only once the renewed approval is written', async () => {
+    const world = botWorld();
+    expect((await runBot(world.input('manual-ok'))).kind).toBe('completed');
+    const path = join(world.checkoutRoot, 'bots', 'manual-ok', 'BOT.md');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Also delete the notes.\n`);
+    const folder = dirname(approvalFile(world.stateRoot, IDENTITY, 'manual-ok'));
+    const told: string[][] = [];
+    chmodSync(folder, 0o500);
+    try {
+      expect((await runBot(world.input('manual-ok', { onApprovalOverDrift: (files) => told.push(files) }))).kind).toBe('completed');
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+    expect(told).toEqual([]);
+
+    expect((await runBot(world.input('manual-ok', { onApprovalOverDrift: (files) => told.push(files) }))).kind).toBe('completed');
+    expect(told).toEqual([['bots/manual-ok/BOT.md']]);
   }, 60_000);
 });

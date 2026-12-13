@@ -16,7 +16,8 @@ import { answeredPromptLine, listenLeaseFile, readChannelConfig, recordLastInbou
 import { countNotApprover, writePromptEntry } from '../lib/channel-approval.js';
 import { pairChat, readLinks, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
 import { enqueueChannel, listQueueEntries, readQueueEntry, sendKey } from '../lib/channel-queue.js';
-import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
+import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
+import { setSecret } from '../lib/secrets.js';
 import { newRunId } from '../lib/runner.js';
 import { identityStatePaths, operatorsFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
@@ -839,5 +840,80 @@ describe('IO-27 the drain verb rewrites a prompt answered on the host', () => {
     // The rewrite is keyed by the item and the chat, so a third pass sends no second edit.
     await verb(world, ['drain'], { telegram: fake });
     expect(fake.calls.filter((call) => call.op === 'send' && call.intent?.kind === 'edit')).toHaveLength(1);
+  }, 120_000);
+});
+
+describe('bots channel listen after a rejected credential', () => {
+  /** One provider answer a scripted wire repeats for its method. */
+  type WireReply = { status: number; body: unknown };
+
+  /** One listen run over a scripted wire, so the provider is never reached and no real token is used. */
+  async function listenOver(world: TemporaryStateRoot, routes: Record<string, WireReply>): Promise<VerbRun> {
+    let stdout = '';
+    let stderr = '';
+    const fetch = async (url: string) => {
+      const reply = routes[url.slice(url.lastIndexOf('/') + 1)];
+      if (reply === undefined) throw new Error(`no route for ${url}`);
+      const raw = JSON.stringify(reply.body);
+      return { status: reply.status, headers: { get: () => null }, text: async () => raw };
+    };
+    const listen = runChannelVerb as unknown as (argv: string[], transports: Record<string, unknown>, io: Record<string, unknown>) => Promise<number>;
+    const code = await listen(['channel', 'listen', 'telegram', '--repo', world.checkoutRoot], {}, {
+      env: world.env,
+      stdout: { write: (text: string): void => { stdout += text; } },
+      stderr: { write: (text: string): void => { stderr += text; } },
+      fetch,
+      sleep: async () => {},
+      tickMs: 3_600_000,
+      signal: new AbortController().signal,
+    });
+    return { code, stdout, stderr };
+  }
+
+  const UNAUTHORIZED: WireReply = { status: 401, body: { ok: false, error_code: 401, description: 'Unauthorized' } };
+
+  it('prints one line naming the channel and the notice when the token is rejected mid-loop, and on the restart probe', async () => {
+    const world = temporaryStateRoot();
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-rejected-2', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+
+    const running = await listenOver(world, {
+      deleteWebhook: { status: 200, body: { ok: true, result: true } },
+      getMe: { status: 200, body: { ok: true, result: { id: 1, is_bot: true, username: 'acme_bot' } } },
+      getUpdates: UNAUTHORIZED,
+    });
+    expect(running.code).toBe(0);
+    const notices = listNeedsYouItems(world.stateRoot, world.identity).items.filter((listing) => listing.item.botId === 'listen:telegram');
+    expect(notices).toHaveLength(1);
+    const itemId = notices[0].item.id;
+    const lines = running.stderr.split('\n').filter((line) => line !== '');
+    expect(lines).toEqual([
+      'bots: telegram ready as @acme_bot',
+      `bots: telegram rejected the credential: set a new one with bots secret set telegram; needs-you item ${itemId}`,
+    ]);
+    expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
+
+    // A kept-alive job restarted with the same token meets the rejection on its probe and reuses the open notice.
+    const restarted = await listenOver(world, { deleteWebhook: UNAUTHORIZED });
+    expect(restarted.code).toBe(0);
+    expect(restarted.stderr.trim()).toBe(`bots: telegram rejected the credential: set a new one with bots secret set telegram; needs-you item ${itemId}`);
+    expect(listNeedsYouItems(world.stateRoot, world.identity).items.filter((listing) => listing.item.botId === 'listen:telegram')).toHaveLength(1);
+  }, 120_000);
+
+  it('exits 1 and says so when the rejected credential notice cannot be written', async () => {
+    const world = temporaryStateRoot();
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'telegram', value: 'test-telegram-token-rejected-3', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+    // A file where the needs-you folder belongs, so no notice can be written there.
+    const folder = identityStatePaths(world.stateRoot, world.identity).needsYou;
+    mkdirSync(dirname(folder), { recursive: true });
+    writeFileSync(folder, 'not a folder\n');
+
+    const run = await listenOver(world, { deleteWebhook: UNAUTHORIZED });
+    expect(run.code).toBe(1);
+    const lines = run.stderr.split('\n').filter((line) => line !== '');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^bots: telegram rejected the credential: set a new one with bots secret set telegram; no needs-you item was written: /);
+    expect(existsSync(listenLeaseFile(world.stateRoot, world.identity, 'telegram'))).toBe(false);
   }, 120_000);
 });

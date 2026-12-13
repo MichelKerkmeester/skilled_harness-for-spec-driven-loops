@@ -580,6 +580,12 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
                 }
                 return Vec::new();
             }
+            // The expanded page's strip gives the list its rows back, as `Esc` does there.
+            Some(Hit::List) => {
+                state.zone = Zone::Panel;
+                state.page_expanded = false;
+                return Vec::new();
+            }
             None => {}
         }
     }
@@ -603,8 +609,17 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
 /// panel's text, on its blanks, its open headings and its count lines. It reads the same rows the
 /// draw lays out, so a click lands on what the eye sees there.
 fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
-    let body = crate::layout::frame::state_bands(state).body;
-    let pane = crate::layout::frame::split_body(body, state.column_width()).sidebar?;
+    let split = crate::layout::frame::state_split(state);
+    let pane = split.sidebar?;
+    // An expanded page leaves the panel the shown bot's lines, its title row among them, and a
+    // click anywhere on them, the rule under them aside, brings the list back.
+    if split.stacked && state.page_over_panel() {
+        let strip =
+            ratatui::layout::Rect::new(pane.x, pane.y, pane.width, pane.height.saturating_sub(1));
+        return strip
+            .contains(ratatui::layout::Position::new(column, row))
+            .then_some(Hit::List);
+    }
     let rect = crate::layout::pane::inset(pane);
     if !rect.contains(ratatui::layout::Position::new(column, row)) {
         return None;
@@ -1001,10 +1016,26 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
                 Vec::new()
             }
         }
-        Action::NextNeedsYou => open_next_waiting(state),
+        Action::NextNeedsYou => {
+            // The walk hands the keys to the page to answer there, so a narrow terminal opens the
+            // page over the stacked panel as `Enter` on a bot does, and the card has rows to draw.
+            if state.stacked() {
+                state.page_expanded = true;
+            }
+            open_next_waiting(state)
+        }
         Action::AskFailed => draft_failed_run(state),
         Action::NextBot => show_bot_step(state, true),
         Action::PrevBot => show_bot_step(state, false),
+        Action::ExpandPage => {
+            state.page_expanded = true;
+            Vec::new()
+        }
+        Action::CollapsePage => {
+            state.page_expanded = false;
+            state.zone = Zone::Panel;
+            Vec::new()
+        }
         Action::OpenItem
         | Action::Deny
         | Action::ApproveOnce
@@ -1193,5 +1224,68 @@ mod tests {
         let effects = update(&mut state, Msg::Paste("y".to_string()));
         assert!(effects.is_empty());
         assert_eq!(state, before);
+    }
+
+    /// A state on the bot page at a size, with two bots in the status read and the panel holding
+    /// the keys.
+    fn on_panel(cols: u16, rows: u16) -> State {
+        let mut state = State {
+            size: crate::state::Size { cols, rows },
+            active_tab: crate::ids::Tab::Chat,
+            zone: crate::state::Zone::Panel,
+            ..State::default()
+        };
+        state.status.rows.rows = ["digest", "hello"]
+            .iter()
+            .map(|id| crate::model::StatusRow {
+                kind: "bot".to_string(),
+                bot_id: (*id).to_string(),
+                ..crate::model::StatusRow::default()
+            })
+            .collect();
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        state
+    }
+
+    /// Under 100 columns `Enter` on the stacked panel gives the page the panel's rows and the
+    /// keys, and `Esc` on the page gives both back, so the list returns where the operator left it.
+    #[test]
+    fn page_expanded_by_enter_and_given_back_by_esc() {
+        let mut state = on_panel(80, 24);
+        let rows = crate::layout::frame::body_rect(&state).height;
+        update(&mut state, Msg::Key(crate::keys::Key::Enter));
+        assert!(state.page_expanded);
+        assert_eq!(state.zone, crate::state::Zone::Pane);
+        assert!(crate::layout::frame::body_rect(&state).height > rows);
+        // A resize to a width that draws the column and back keeps the page expanded.
+        update(
+            &mut state,
+            Msg::Resize {
+                cols: 120,
+                rows: 24,
+            },
+        );
+        update(&mut state, Msg::Resize { cols: 80, rows: 24 });
+        assert!(state.page_expanded);
+        update(&mut state, Msg::Key(crate::keys::Key::Esc));
+        assert!(!state.page_expanded);
+        assert_eq!(state.zone, crate::state::Zone::Panel);
+        assert_eq!(crate::layout::frame::body_rect(&state).height, rows);
+    }
+
+    /// From 100 columns the panel stands beside the page, so `Enter` there expands nothing and
+    /// `Esc` takes no list back.
+    #[test]
+    fn page_expanded_only_where_the_panel_stacks() {
+        let mut state = on_panel(120, 24);
+        update(&mut state, Msg::Key(crate::keys::Key::Enter));
+        assert!(!state.page_expanded);
+        let mut state = on_panel(80, 24);
+        state.zone = crate::state::Zone::Pane;
+        update(&mut state, Msg::Key(crate::keys::Key::Enter));
+        assert!(
+            !state.page_expanded,
+            "Enter on the page itself expands nothing"
+        );
     }
 }

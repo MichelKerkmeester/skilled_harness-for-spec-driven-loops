@@ -10,7 +10,6 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -84,7 +83,8 @@ function claudeScript(opts: { answers: 'token' | 'never' | 'token-or-key' | 'ech
 
 /**
  * A fake codex that answers when its home holds a copied auth.json or an OpenAI key is set, and
- * echoes the credential on stderr to prove the probe never keeps output. It writes its arguments to `argvFile`.
+ * echoes the credential on stderr to prove the probe never keeps output. It writes its arguments to `argvFile`
+ * and its TMPDIR beside it.
  */
 function codexScript(argvFile: string): string {
   return [
@@ -93,6 +93,7 @@ function codexScript(argvFile: string): string {
     "const path = require('node:path');",
     "if (process.argv.includes('--version')) { process.stdout.write('codex-cli 0.0.0-fake\\n'); process.exit(0); }",
     `fs.writeFileSync(${JSON.stringify(argvFile)}, JSON.stringify(process.argv.slice(2)));`,
+    `fs.writeFileSync(${JSON.stringify(`${argvFile}.tmpdir`)}, String(process.env.TMPDIR));`,
     "const prompt = fs.readFileSync(0, 'utf8');",
     ANSWER_LINE,
     "const auth = path.join(process.env.CODEX_HOME || '/nonexistent', 'auth.json');",
@@ -179,7 +180,11 @@ function codexSetupWorld(input: {
     jobs: { installed: () => false, install: () => ({ ok: true, value: null }), enable: () => ({ ok: true, value: null }), uninstall: () => ({ ok: true, value: null }) },
     checker: () => ({ exitCode: 0, lines: [] }),
     fonts: { platform: 'linux', folders: [] },
-    schedulerEnv: () => input.scheduler(codexHome),
+    // The scheduler hands every job this world's TMPDIR, so the probe's private folder lands where the test can see it.
+    schedulerEnv: () => {
+      const scheduler = input.scheduler(codexHome);
+      return scheduler === null ? null : { TMPDIR: String(env.TMPDIR), ...scheduler };
+    },
   } as unknown as FirstRunOptions;
   return { checkoutRoot, stateRoot, lines, confirms, argvFile, options, env };
 }
@@ -393,10 +398,9 @@ describe('the executor-login step', () => {
     const step = loginStep(world.options);
     expect(firstRunSteps(world.options).at(-1)?.id).toBe(EXECUTOR_LOGIN_STEP);
     expect(await step.check()).toEqual({ state: 'missing', detail: 'not proven: cli-codex' });
-    // On macOS the probe keeps the account's TMPDIR, elsewhere it falls back to this process's.
-    const probeFolders = () =>
-      [tmpdir(), String(world.env.TMPDIR)].flatMap((folder) => readdirSync(folder).filter((name) => name.startsWith('skilled-bot-login-')));
-    const before = probeFolders();
+    // The world's own TMPDIR, which no other process shares.
+    const probeFolders = () => readdirSync(String(world.env.TMPDIR)).filter((name) => name.startsWith('skilled-bot-login-'));
+    expect(probeFolders()).toEqual([]);
 
     const outcome = await runSteps({ stateRoot: world.stateRoot, identity: IDENTITY, scope: 'first-run', steps: [step], now: () => new Date('2026-12-12T10:00:00Z') });
     expect(outcome).toEqual({ kind: 'done' });
@@ -406,6 +410,8 @@ describe('the executor-login step', () => {
     // The bot asks for workspace-write, and the probe still runs read-only.
     const argv = JSON.parse(readFileSync(world.argvFile, 'utf8')) as string[];
     expect(argv[argv.indexOf('--sandbox') + 1]).toBe('read-only');
+    // The child ran with the world's TMPDIR, so the folder checked below is the one the probe used.
+    expect(readFileSync(`${world.argvFile}.tmpdir`, 'utf8')).toBe(String(world.env.TMPDIR));
 
     // The fake printed the credential on stderr; nothing the walk wrote may hold it.
     for (const file of [...filesUnder(world.stateRoot), ...filesUnder(join(world.checkoutRoot, 'bots'))]) {
@@ -413,7 +419,7 @@ describe('the executor-login step', () => {
     }
     expect(world.lines.join('\n')).not.toContain(MARKER);
     // The probe's private folder, where the child's output landed, is gone once the probe returns.
-    expect(probeFolders()).toEqual(before);
+    expect(probeFolders()).toEqual([]);
   }, 60_000);
 
   it('never proves a login with a key only the setup shell exports', async () => {

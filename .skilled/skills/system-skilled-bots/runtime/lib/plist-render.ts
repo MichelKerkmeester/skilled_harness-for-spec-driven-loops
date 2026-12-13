@@ -48,6 +48,15 @@ export const SIGNAL_DAEMON_ADDRESS = '127.0.0.1:8080';
 /** The loopback URL the WhatsApp listener serves, the one a quick tunnel forwards to. */
 export const WHATSAPP_LOCAL_URL = 'http://127.0.0.1:8787';
 
+/**
+ * The line an install of a kept-alive quick tunnel prints. A quick tunnel gets
+ * a new hostname on every start, so it cannot back the fixed callback URL Meta
+ * posts to, and only a named tunnel keeps one. The install still goes ahead,
+ * so a setup that already runs one keeps working.
+ */
+export const QUICK_TUNNEL_WARNING =
+  'bots: warning: a quick tunnel gets a new hostname on every start, so the Meta callback URL breaks after a restart; a named tunnel keeps it';
+
 /** The port the listener binds when its caller names none. */
 export const WHATSAPP_LISTEN_PORT = 8787;
 

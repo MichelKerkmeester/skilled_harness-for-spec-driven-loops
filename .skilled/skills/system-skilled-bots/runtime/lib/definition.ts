@@ -97,6 +97,8 @@ export interface BotDefinition {
   recovery: boolean;
   /** Whether the operator chose metered billing for this bot, so a plain provider key may stand in for a plan sign-in. Absent reads as false. */
   metered: boolean;
+  /** Whether a queued run that timed out is dispatched again within the attempt bound. Absent reads as false, so a timeout is quarantined. */
+  retryTimeout: boolean;
   /** The skill folders whose SKILL.md this bot's prompt carries, in list order. Absent reads as none. */
   skills: string[];
   delivery: Delivery;
@@ -170,6 +172,7 @@ const FRONTMATTER_KEYS = new Set([
   'cursor',
   'recovery',
   'metered',
+  'retry_timeout',
   'delivery',
   'isolation',
   'sandbox',
@@ -453,6 +456,9 @@ export function parseDefinition(text: string): Result<BotDefinition> {
   if (raw.metered !== undefined && typeof raw.metered !== 'boolean') {
     return { ok: false, reason: 'metered-invalid', detail: 'expected true or false' };
   }
+  if (raw.retry_timeout !== undefined && typeof raw.retry_timeout !== 'boolean') {
+    return { ok: false, reason: 'retry_timeout-invalid', detail: 'expected true or false' };
+  }
   if (raw.cursor !== undefined && typeof raw.cursor !== 'boolean') {
     return { ok: false, reason: 'cursor-invalid', detail: 'expected true or false' };
   }
@@ -517,6 +523,7 @@ export function parseDefinition(text: string): Result<BotDefinition> {
       cursor: raw.cursor === true,
       recovery: raw.recovery === true,
       metered: raw.metered === true,
+      retryTimeout: raw.retry_timeout === true,
       skills: skills.value,
       delivery: resolvedDelivery,
       posture: {

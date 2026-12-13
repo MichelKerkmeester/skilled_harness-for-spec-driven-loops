@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot greets the Chat tab with `No bots in this repository yet.` and a list tab with the first run check page titled `Your AI teammate`, that a first visit with two enabled bots chooses one silently and keeps the picker closed, and that after a chat with the other bot the screen opens on the bot last chatted with."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -125,12 +125,12 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 ### Turn 6 -- hi goes to pb-two and the reply lands
 
-- Expected: after `Enter`, the composer hint names `Message pb-two`. Typing `h` and `i` draws the draft `hi` on the composer row. `Enter` sends: the working line names `pb-two · working…` where the reply will sit, the composer draws no hint while the send is out, and the pane title reads `pb-two · 0 messages · working`. When the send lands, the transcript read brings the conversation back: the turn `❯ hi` with its facts line, the reply `⏺ stub done` with its own, and the pane title `pb-two · 2 messages`.
+- Expected: after `Enter`, the composer hint names `Message pb-two`. Typing `h` and `i` draws the draft `hi` on the composer row. `Enter` sends: the working line names `pb-two · working…` where the reply will sit, the composer draws no hint while the send is out, and the pane title reads `pb-two · 0 messages · working`. When the send lands, the transcript read brings the conversation back: the turn `❯ hi` with its facts line, the reply `● stub done` with its own, and the pane title `pb-two · 2 messages`.
 - Expected: `Ctrl+D` twice leaves; the first press draws `Second Ctrl+D quits` on the status bar.
 
 ### Turn 7 -- the screen reopens on the bot last chatted with
 
-- Expected: the screen opens on Chat with no picker, and the composer takes the keys at start-up, so its one row reads `❯   Message pb-two` and the status bar names `Enter send` and `Esc leave`. Once the transcript read lands, the transcript draws the conversation `❯ hi` and `⏺ stub done`, and the pane title on the chat pane's first row names `pb-two` and `2 messages`, gaining the conversation's own title as `pb-two · hi · 2 messages` when the conversation list read lands, because the list read names the title a conversation takes from its first message. No welcome block draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
+- Expected: the screen opens on Chat with no picker, and the composer takes the keys at start-up, so its one row reads `❯   Message pb-two` and the status bar names `Enter send` and `Esc leave`. Once the transcript read lands, the transcript draws the conversation `❯ hi` and `● stub done`, and the pane title on the chat pane's first row names `pb-two` and `2 messages`, gaining the conversation's own title as `pb-two · hi · 2 messages` when the conversation list read lands, because the list read names the title a conversation takes from its first message. No welcome block draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
 - Expected: `Ctrl+D` twice leaves.
 
 ### Turn 8 -- the CLI reads the conversation the screen wrote
@@ -145,7 +145,7 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 - `exit=0` from both enables on turn 3.
 - The second visit names `pb-chat · 2 bots ready`, hints `Message pb-chat`, and opens no picker.
 - The pane title `choose a bot` while the picker is open, the picker's rows marked `pb-chat` then `pb-two`, and its note.
-- The working line, then `❯ hi` and `⏺ stub done` with the pane title `pb-two · 2 messages`.
+- The working line, then `❯ hi` and `● stub done` with the pane title `pb-two · 2 messages`.
 - The third visit names `pb-two` in the pane title and the composer hint, draws the conversation, and opens no picker.
 - The CLI transcript read names `pb-two` and holds `hi` and `stub done`.
 

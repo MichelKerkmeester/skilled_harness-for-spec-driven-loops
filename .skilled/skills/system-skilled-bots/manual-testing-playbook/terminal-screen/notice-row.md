@@ -1,7 +1,7 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
 description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft so `Enter` sends it again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `r retry`, or `Esc r retry` while typing, until the file is readable again."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-063 -- The notice row above the composer names a failed send and a failed read
@@ -105,9 +105,9 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 3 -- a send that succeeds clears the row though the audit note was written
 
 - Action: press `Ctrl+U` to clear the kept line, press `Ctrl+Z` to suspend the screen, run `rm "$W/bin/codex"` in the shell so the shipped stub answers next, run `fg` to resume the screen, then type `stub send` and press `Enter`.
-- Expected: the stub answers `stub done`, so the transcript gains a plain bot turn drawn under the record mark `⏺` with that text, and the send appends the reply, so the draft is empty.
+- Expected: the stub answers `stub done`, so the transcript gains a plain bot turn drawn under the reply mark `●` with that text, and the send appends the reply, so the draft is empty.
 - Expected: the notice row is gone, and the status bar's right side reads `✓ pb-chat done`. The CLI exited 0 and appended the reply, and the only line it wrote to stderr was the audit note for the stub's ten bytes, which this send's warning path drops because an audit note is never a warning.
-- Expected: this is the observed behaviour to check: a send that worked leaves no notice row, so the row's absence and the `✓ pb-chat done` status agree with the `⏺ stub done` reply. Read the transcript, not the row, to judge a send that exits 0.
+- Expected: this is the observed behaviour to check: a send that worked leaves no notice row, so the row's absence and the `✓ pb-chat done` status agree with the `● stub done` reply. Read the transcript, not the row, to judge a send that exits 0.
 
 ### Turn 4 -- a failed conversation read draws the row with `r retry`
 
@@ -136,7 +136,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - The failed send draws a bot turn under `✗` whose text begins `failed: `, the notice row reads `✗ bots: chat --message exited 1 · Enter sends it again`, and the sent line comes back in the draft as `❯ will fail`.
 - The recalled line sends again and draws a second failed turn with the same row.
-- The stub's send draws `stub done` under `⏺`, leaves no notice row, and puts `✓ pb-chat done` on the status bar.
+- The stub's send draws `stub done` under `●`, leaves no notice row, and puts `✓ pb-chat done` on the status bar.
 - The unreadable conversation draws `✗ bots: chat --transcript --json exited 1: ` and the runtime's error, ending `· r retry`, and `· Esc r retry` while the composer is typing.
 - The readable conversation leaves no notice row, the transcript keeps every turn, and the transcript read prints the whole conversation with `exit=0`.
 

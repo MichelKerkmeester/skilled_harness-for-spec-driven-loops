@@ -68,6 +68,10 @@ precheck: null
 # executor reads, such as ANTHROPIC_API_KEY or OPENAI_API_KEY, or off macOS a plain MISTRAL_API_KEY for
 # cli-mistral-vibe. Without it such a run is refused vibe-metered-key for Vibe and metered-key-in-run otherwise.
 # metered: true
+# Default: false. A queued run that hits its executor timeout is quarantined, since it may have edited files before
+# it stopped. true runs it again within the request's three attempts. A run that used its whole maxDurationMinutes
+# budget is never run again, whatever this says.
+# retry_timeout: true
 # Spec folder bound before dispatch: a checkout-relative folder under specs/ that holds spec.md. Default: none.
 spec_folder: null
 version: 1.0.0.0

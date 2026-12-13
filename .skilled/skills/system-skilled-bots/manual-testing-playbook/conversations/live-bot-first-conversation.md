@@ -1,7 +1,7 @@
 ---
 title: "BOT-087 -- The first live conversation through the screen"
 description: "This scenario proves that a first chat send from the composer to a real model draws the working line with a counting elapsed label, lands one non-empty bot turn under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, which carries the bot, the conversation's title and the count, cut where the 80 columns run out, and leaves a two message transcript and a dispatch receipt that names the route `llmgateway/glm-5.3-flash`."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-087 -- The first live conversation through the screen
@@ -28,7 +28,7 @@ Every other chat scenario in this group answers from the shipped stub executor, 
 - Real user request: `Talk to my bot for real from the screen, show me its answer, and show me the evidence that says which model it called.`
 - Prompt: `Talk to my bot for real from the screen, show me its answer, and show me the evidence that says which model it called.`
 - Expected execution process: build the binary, make the world with the live bot, run the three preconditions on the `pi` CLI, open the screen on the Chat tab with the composer holding the keys, type the question, press `Enter` once, watch the working line and then the reply land, leave with `Ctrl+D` twice, then read the transcript as JSON and the state of the world from the shell.
-- Expected signals: the composer row `❯   Message pb-live` between its two grey rules, under the pane's title `pb-live · 0 messages`. The pane's title `pb-live · 0 messages · working` and the working line `⠋ pb-live · working… <elapsed> · Esc to stop` while the call is out, with an elapsed count that grows. The operator's turn, then one bot turn opening on `⏺` with a non-empty first line and the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the title the list read takes from the question and the count, cut where the 80 columns run out. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `llmgateway/glm-5.3-flash` line from the route search.
+- Expected signals: the composer row `❯   Message pb-live` between its two grey rules, under the pane's title `pb-live · 0 messages`. The pane's title `pb-live · 0 messages · working` and the working line `⠋ pb-live · working… <elapsed> · Esc to stop` while the call is out, with an elapsed count that grows. The operator's turn, then one bot turn opening on `●` with a non-empty first line and the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the title the list read takes from the question and the count, cut where the 80 columns run out. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `llmgateway/glm-5.3-flash` line from the route search.
 - Desired user-visible outcome: the operator watches a real model answer without the screen going quiet, then reads the same exchange in the saved conversation and the route the run used, with their own bots state untouched.
 - Pass/fail: PASS if a non-empty bot reply lands in the pane with the pane's title counting two messages, the transcript read exits zero with two messages whose roles are `human` then `bot`, and the state under the world yields the route `llmgateway/glm-5.3-flash`. FAIL if no reply lands, the reply is empty, the pane's title or the transcript counts another number, the transcript holds another order or role, the route is absent from the world, or the conversation, record or receipt landed outside the world. The wording of the reply is not graded.
 
@@ -119,7 +119,7 @@ pb-live · 0 messages · working
 ```
 
 - Expected: when the call returns, the operator's turn draws first, opening on the grey `❯` with the question as typed and the facts line `  <account> → pb-live · now` under it, where `<account>` is the operator's own account name and the age reads `now` because a turn under a minute old never counts seconds.
-- Expected: one bot turn follows, opening on `⏺` with a non-empty text that answers the question in one or two sentences, and its facts line reads `  pb-live · now`, two leading columns then the bot and the age. A turn that opens on `✗` instead is a failed run, because a bot text beginning `failed: ` draws the failed mark.
+- Expected: one bot turn follows, opening on `●` with a non-empty text that answers the question in one or two sentences, and its facts line reads `  pb-live · now`, two leading columns then the bot and the age. A turn that opens on `✗` instead is a failed run, because a bot text beginning `failed: ` draws the failed mark.
 - Expected: the caption on the pane's first row reads `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…` once the re-read lands, so the count follows the conversation and not the pane. The question is this conversation's title, because the list read titles a conversation by its first human line and the pane draws that title between the bot and the count. The caption row holds 72 cells of title at 80 columns, so the caption ends on the pane's own `…` and the `2` in front of it is the count.
 
 ```text
@@ -128,7 +128,7 @@ pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…
 ❯ Reply with one short sentence: what is a terminal UI?
   <account> → pb-live · now
 
-⏺ <the model's one or two sentences>
+● <the model's one or two sentences>
   pb-live · now
 ```
 
@@ -149,7 +149,7 @@ pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…
 
 - The composer row `❯   Message pb-live` on the first landed frame, with the pane's title `pb-live · 0 messages` and the welcome send line naming `pb-live`.
 - The pane's title `pb-live · 0 messages · working` and the working line `⠋ pb-live · working… <elapsed> · Esc to stop` for the frames the call is out, with an elapsed count that reaches past `0s`.
-- The operator's turn, then one non-empty bot turn opening on `⏺` with the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the conversation's title and the count cut to the pane.
+- The operator's turn, then one non-empty bot turn opening on `●` with the facts line `  pb-live · now`, under the pane's title `pb-live · Reply with one short sentence: what is a terminal UI? · 2 mes…`, the bot, the conversation's title and the count cut to the pane.
 - The notice row standing empty after the landed send, with no line the executor wrote on it.
 - `Second Ctrl+D quits` on the first press, the shell prompt after the second, and `exit=0` with two messages, `human` then `bot`, from the transcript read.
 - `exit=0` from both state listings, with the identity folder `local%2Fbots-playbook` inside each, and one `llmgateway/glm-5.3-flash` line from the route search.
@@ -172,7 +172,7 @@ Copy the frame that catches the working line with its elapsed count and the work
 4. A refusal or a failed dispatch naming `cli-pi model ... is not in the enforced allowlist`, `executor-kind-not-allowed`, `posture-unhonorable` or `executor-config-invalid`: the bot's runtime or sandbox is refused before any model call. Read `$W/checkout/bots/pb-live/BOT.md` against the roster and the sandbox values the runtime accepts.
 5. The caption on the pane's first row stays `pb-live · 0 messages` and no turn draws: the send was refused or it failed before the append. Read the notice row, then the transcript read in the shell, and read the run folder's state log under `$W/skilled/.skilled/skills/.state/system-skilled-bots/`.
 6. The operator's turn draws and no reply follows it: the run failed or parked. Read the notice row, then the transcript, where a bot message beginning `failed: ` or `needs you: ` is the outcome the run wrote, and the record's `exit.reason` is the same fact.
-7. The reply draws on `✗` instead of `⏺`: the stored bot text begins `failed: `, so the run failed and the text is that failure. Read the record's `exit.class` and the run's state log rather than sending again.
+7. The reply draws on `✗` instead of `●`: the stored bot text begins `failed: `, so the run failed and the text is that failure. Read the record's `exit.class` and the run's state log rather than sending again.
 8. The notice row draws a line the executor wrote, such as `✗ [executor-audit] child stdout <N> bytes, not echoed` or pi's `Warning: No project session found with id '<id>'`, after a send that appended both messages: only the first line the bots CLI wrote itself, which starts `bots: `, may stand there, so an executor line is a failure of the send's notice path. Do not press `Enter` to send again, because the two messages are already there and the empty draft sends nothing. Report the row against the notice's warning path.
 9. The reply lands and the route search prints nothing: the search read another root, which almost always means `W` is unset or was reset in a second shell. Re-run `echo "$W"` and the route search in the shell that built the world, then read `PI_MODEL_PROVIDERS` in the fan-out command builder, because a model with no provider mapping is refused before dispatch and a landed reply cannot come from a refused model.
 10. The route is present and the run folder is missing from `$W/skilled/.skilled/skills/.state/system-skilled-bots`: the checkout's config did not name the world's skilled tree, so the run landed beside the checkout. Read the `skilledTree` key of `$W/checkout/bots/config.json`.

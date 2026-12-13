@@ -35,8 +35,8 @@ contextType: "implementation"
 
 The existing checks are reused, so the setup names where they live before any loop changes.
 
-- [ ] T001 Link every gitignored `node_modules` folder under `.skilled/` from the checkout into this worktree, then record the suite baselines in `goal.md` section 4 before any change (`$P/goal.md`). Verify: `npx vitest run --no-coverage` prints its pass count, and `rg -n 'baseline' $P/goal.md` prints that count.
-- [ ] T002 Locate the Telegram probe's 401 check and Slack's rejected-code test with file and line, in `$P/scratch/credential-checks.md` (`$L/channel-telegram.ts`, `$L/channel-slack.ts`). Verify: `rg -c 'channel-(telegram|slack).ts:[0-9]+' $P/scratch/credential-checks.md` prints a number above 1.
+- [x] T001 Link every gitignored `node_modules` folder under `.skilled/` from the checkout into this worktree, then record the suite baselines in `goal.md` section 4 before any change (`$P/goal.md`). Verify: `npx vitest run --no-coverage` prints its pass count, and `rg -n 'baseline' $P/goal.md` prints that count. Evidence: linked the four missing `node_modules` folders (spec-kit runtime, two hooks, doctor scripts); the others were already present. Base suite on `0b276ed2397`: see goal.md section 4.
+- [x] T002 Locate the Telegram probe's 401 check and Slack's rejected-code test with file and line, in `$P/scratch/credential-checks.md` (`$L/channel-telegram.ts`, `$L/channel-slack.ts`). Verify: `rg -c 'channel-(telegram|slack).ts:[0-9]+' $P/scratch/credential-checks.md` prints a number above 1. Evidence: `scratch/credential-checks.md` names `channel-telegram.ts:397` and `channel-slack.ts:323` and `:327`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -44,11 +44,11 @@ The existing checks are reused, so the setup names where they live before any lo
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Write rejected-token fixtures for both listeners and the backoff cap (`$R/tests/listener-credentials.vitest.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts` fails on the telegram and slack cases before the next task.
-- [ ] T004 End the Telegram loop on a 401 with one item (`$L/channel-telegram.ts`, `$L/needs-you.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t 'telegram'` prints 0 failed.
-- [ ] T005 End the Slack loop on a rejected code with one item (`$L/channel-slack.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t 'slack'` prints 0 failed.
-- [ ] T006 Extract the capped backoff and move all three listeners onto it (`$L/listener-backoff.ts`, `$L/channel-signal.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts tests/channel-transports.vitest.ts` prints 0 failed.
-- [ ] T007 Exit 0 from the listen verb after a rejection with one stderr line (`$B`). Verify: `npx vitest run --no-coverage tests/cli-channel.vitest.ts -t 'rejected'` prints 0 failed.
+- [x] T003 Write rejected-token fixtures for both listeners and the backoff cap (`$R/tests/listener-credentials.vitest.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts` fails on the telegram and slack cases before the next task. Evidence: with the base `channel-telegram.ts` and `channel-slack.ts` put back, the file printed `Tests  5 failed | 1 passed (6)`; each loop case timed out at 30 s polling or reconnecting forever. Only the backoff unit case passed.
+- [x] T004 End the Telegram loop on a 401 with one item (`$L/channel-telegram.ts`, `$L/needs-you.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t 'telegram'` prints 0 failed. Evidence: `-t telegram` printed `Tests  2 passed | 4 skipped (6)`. The item is the existing `failure-notice` kind, so `needs-you.ts` gained a raise helper and no new kind.
+- [x] T005 End the Slack loop on a rejected code with one item (`$L/channel-slack.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t 'slack'` prints 0 failed. Evidence: `-t slack` printed `Tests  2 passed | 4 skipped (6)`.
+- [x] T006 Extract the capped backoff and move all three listeners onto it (`$L/listener-backoff.ts`, `$L/channel-signal.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts tests/channel-transports.vitest.ts` prints 0 failed. Evidence: `tests/listener-credentials.vitest.ts tests/channel-transports.vitest.ts` printed `Tests  90 passed (90)`.
+- [x] T007 Exit 0 from the listen verb after a rejection with one stderr line (`$B`). Verify: `npx vitest run --no-coverage tests/cli-channel.vitest.ts -t 'rejected'` prints 0 failed. Evidence: `tests/cli-channel.vitest.ts -t rejected` printed `Tests  1 passed | 24 skipped (25)`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -56,11 +56,11 @@ The existing checks are reused, so the setup names where they live before any lo
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Confirm one log line per failure episode in the transient fixture (`$R/tests/listener-credentials.vitest.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t 'backoff'` prints 0 failed with a ten-failure episode that logs two lines.
-- [ ] T009 Run the whole gates for the suites this phase touches (`$R`). Verify: `npx vitest run --no-coverage` prints 0 failed and `npm run typecheck` exits 0.
-- [ ] T010 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing.
-- [ ] T011 Write `implementation-summary.md` in the shape of `.skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md`, naming every changed file and the commands that proved it (`$P/implementation-summary.md`). Verify: `rg -c '0 failed' $P/implementation-summary.md` prints a number above 0.
-- [ ] T012 Validate this phase folder (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict --quiet` prints `RESULT: PASSED`.
+- [x] T008 Confirm one log line per failure episode in the transient fixture (`$R/tests/listener-credentials.vitest.ts`). Verify: `npx vitest run --no-coverage tests/listener-credentials.vitest.ts -t 'backoff'` prints 0 failed with a ten-failure episode that logs two lines. Evidence: `-t backoff` printed `Tests  3 passed | 3 skipped (6)`; the ten-failure Telegram case asserts exactly two log lines.
+- [x] T009 Run the whole gates for the suites this phase touches (`$R`). Verify: `npx vitest run --no-coverage` prints 0 failed and `npm run typecheck` exits 0. Evidence: `npm run typecheck` exited 0; whole suite `Test Files  108 passed (108)`, `Tests  2009 passed (2009)`, 0 failed, after the review fixes.
+- [x] T010 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing. Evidence: every row in acceptance-criteria.md reads `Met`.
+- [x] T011 Write `implementation-summary.md` in the shape of `.skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md`, naming every changed file and the commands that proved it (`$P/implementation-summary.md`). Verify: `rg -c '0 failed' $P/implementation-summary.md` prints a number above 0. Evidence: implementation-summary.md written.
+- [x] T012 Validate this phase folder (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict --quiet` prints `RESULT: PASSED`. Evidence: `validate.sh --strict` printed `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -68,10 +68,10 @@ The existing checks are reused, so the setup names where they live before any lo
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] Both rejected-token fixtures end their loop with one item and the runtime suite prints 0 failed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed (no live token run: a real revoked token is an operator action, so the scripted fixtures stand in, as the spec's out-of-scope list says)
+- [x] Both rejected-token fixtures end their loop with one item and the runtime suite prints 0 failed
 <!-- /ANCHOR:completion -->
 
 ---
