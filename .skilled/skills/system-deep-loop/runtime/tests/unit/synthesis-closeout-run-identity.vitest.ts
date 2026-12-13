@@ -25,6 +25,25 @@ const RESEARCH_OUTPUT = '# Output\n\n## Supported Claims\n\n## Non-Claims\n';
 
 type LoopMode = 'research' | 'review';
 
+type CloseoutFixture = {
+  artifactDir: string;
+  eventDir: string;
+  runIndexPath: string;
+  result: ReturnType<typeof spawnSync>;
+};
+
+type RunIndexRow = {
+  run_id: string;
+  loop_type: string;
+  runner: string;
+  spec_folder: string;
+  status: string;
+  stop_reason: string | null;
+  cost_usd: number | null;
+  pid: number | null;
+  lock_path: string | null;
+};
+
 function createCloseoutFixture(
   root: string,
   mode: LoopMode,
@@ -33,9 +52,10 @@ function createCloseoutFixture(
   config?: Record<string, unknown>,
   outputContent?: string,
   outputMode?: number,
-): { artifactDir: string; eventDir: string; result: ReturnType<typeof spawnSync> } {
+): CloseoutFixture {
   const artifactDir = join(root, 'artifacts');
   const eventDir = join(root, 'events');
+  const runIndexPath = join(root, 'run-index.jsonl');
   fs.mkdirSync(artifactDir, { recursive: true });
   fs.mkdirSync(eventDir, { recursive: true });
 
@@ -71,9 +91,9 @@ function createCloseoutFixture(
     '--dashboard', dashboardPath,
     '--stop-reason', 'maxIterationsReached',
     ...modeArgs,
-  ], { encoding: 'utf8' });
+  ], { encoding: 'utf8', env: { ...process.env, DEEP_LOOP_RUN_INDEX: runIndexPath } });
 
-  return { artifactDir, eventDir, result };
+  return { artifactDir, eventDir, runIndexPath, result };
 }
 
 type GatewayReviewRun = {
@@ -210,7 +230,12 @@ function runCloseout(run: GatewayReviewRun): ReturnType<typeof spawnSync> {
     '--dimension-coverage', '1',
     '--verdict', 'PASS',
     '--release-readiness-state', 'ready',
-  ], { encoding: 'utf8' });
+  ], {
+    encoding: 'utf8',
+    // The gateway run writes its rows beside its own root, never to the checkout's
+    // index.
+    env: { ...process.env, DEEP_LOOP_RUN_INDEX: join(dirname(run.artifactDir), 'run-index.jsonl') },
+  });
 }
 
 function readStateRows(stateLogPath: string): Array<Record<string, unknown>> {
@@ -235,6 +260,14 @@ function readScope(event: Record<string, unknown>): Record<string, unknown> {
   return event.scope as Record<string, unknown>;
 }
 
+function readRunIndexRows(indexPath: string): RunIndexRow[] {
+  if (!fs.existsSync(indexPath)) return [];
+  return fs.readFileSync(indexPath, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as RunIndexRow);
+}
+
 describe('synthesis-closeout run identity', () => {
   it('scopes a review synthesis event by the config session id', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synthesis-closeout-review-identity-'));
@@ -248,6 +281,7 @@ describe('synthesis-closeout run identity', () => {
       }, {
         sessionId: 'session-review-001',
         parentSessionId: null,
+        specFolder: 'specs/delta/004-review-row',
       });
 
       expect(fixture.result.status, `${fixture.result.stdout}\n${fixture.result.stderr}`).toBe(0);
@@ -256,6 +290,10 @@ describe('synthesis-closeout run identity', () => {
       const scope = readScope(event);
       expect(scope.runId).toBe('session-review-001');
       expect(scope.sessionId).toBe('session-review-001');
+      const rows = readRunIndexRows(fixture.runIndexPath);
+      expect(rows).toHaveLength(1);
+      expect(rows[0].loop_type).toBe('review');
+      expect(rows[0].lock_path).toBe(join(fixture.artifactDir, '.deep-review.lock'));
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -387,6 +425,113 @@ describe('synthesis-closeout run identity', () => {
       expect(event.eventName).toBe('synthesis_incomplete');
       expect((event.data as Record<string, unknown>).invariantFailures)
         .toContain('missing_claim_sections');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('writes the finished row a single-executor research close-out ends with', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synthesis-closeout-finished-row-'));
+    try {
+      const fixture = createCloseoutFixture(root, 'research', [
+        { type: 'iteration', iteration: 1, findingsCount: 0 },
+      ], {
+        keyFindings: [],
+        metrics: { sourceFindings: 0, reconstructionGaps: 0 },
+      }, {
+        specFolder: 'specs/alpha/001-finished-row',
+        lineage: { sessionId: 'session-research-row', parentSessionId: null },
+      });
+
+      expect(fixture.result.status, `${fixture.result.stdout}\n${fixture.result.stderr}`).toBe(0);
+      expect(readSynthesisEvent(fixture.eventDir).eventName).toBe('synthesis_complete');
+      const rows = readRunIndexRows(fixture.runIndexPath);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toEqual({
+        run_id: 'session-research-row',
+        loop_type: 'research',
+        runner: 'single',
+        spec_folder: 'specs/alpha/001-finished-row',
+        status: 'finished',
+        stop_reason: 'maxIterationsReached',
+        cost_usd: null,
+        pid: null,
+        lock_path: join(fixture.artifactDir, '.deep-research.lock'),
+        at: expect.any(String),
+        trigger: { kind: 'operator' },
+      });
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('writes an incomplete row when the synthesis stages synthesis_incomplete', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synthesis-closeout-incomplete-row-'));
+    try {
+      const fixture = createCloseoutFixture(root, 'research', [
+        { type: 'iteration', iteration: 1, findingsCount: 0 },
+      ], {
+        keyFindings: [],
+        metrics: { sourceFindings: 0, reconstructionGaps: 0 },
+      }, {
+        specFolder: 'specs/beta/002-incomplete-row',
+        lineage: { sessionId: 'session-research-incomplete', parentSessionId: null },
+      }, '# Output\n\n## Supported Claims\n');
+
+      expect(fixture.result.status, `${fixture.result.stdout}\n${fixture.result.stderr}`).toBe(2);
+      expect(readSynthesisEvent(fixture.eventDir).eventName).toBe('synthesis_incomplete');
+      const rows = readRunIndexRows(fixture.runIndexPath);
+      expect(rows).toHaveLength(1);
+      expect(rows[0].run_id).toBe('session-research-incomplete');
+      expect(rows[0].status).toBe('incomplete');
+      expect(rows[0].stop_reason).toBe('maxIterationsReached');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('writes no row when the state log sits in a lineage folder', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'synthesis-closeout-lineage-skip-'));
+    try {
+      const artifactDir = join(root, 'artifacts');
+      const lineageDir = join(artifactDir, 'lineages', 'lineage-1');
+      const eventDir = join(root, 'events');
+      const runIndexPath = join(root, 'run-index.jsonl');
+      fs.mkdirSync(lineageDir, { recursive: true });
+      fs.mkdirSync(eventDir, { recursive: true });
+
+      const stateLog = join(lineageDir, 'deep-research-state.jsonl');
+      fs.writeFileSync(stateLog, `${JSON.stringify({ type: 'iteration', iteration: 1, findingsCount: 0 })}\n`);
+      fs.writeFileSync(join(lineageDir, 'deep-research-config.json'), JSON.stringify({
+        specFolder: 'specs/gamma/003-lineage-skip',
+        lineage: { sessionId: 'session-lineage-row', parentSessionId: null },
+      }));
+      const registryPath = join(lineageDir, 'findings-registry.json');
+      fs.writeFileSync(registryPath, JSON.stringify({
+        keyFindings: [],
+        metrics: { sourceFindings: 0, reconstructionGaps: 0 },
+      }));
+      const outputPath = join(lineageDir, 'research.md');
+      fs.writeFileSync(outputPath, RESEARCH_OUTPUT);
+      fs.writeFileSync(join(lineageDir, 'deep-research-dashboard.md'), '# Dashboard\n');
+
+      const result = spawnSync(process.execPath, [
+        closeoutScript,
+        '--mode', 'research',
+        '--event-dir', eventDir,
+        '--artifact-dir', artifactDir,
+        '--state-log', stateLog,
+        '--registry', registryPath,
+        '--output', outputPath,
+        '--dashboard', join(lineageDir, 'deep-research-dashboard.md'),
+        '--stop-reason', 'maxIterationsReached',
+        '--answered-count', '0',
+        '--total-questions', '0',
+      ], { encoding: 'utf8', env: { ...process.env, DEEP_LOOP_RUN_INDEX: runIndexPath } });
+
+      expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+      expect(readSynthesisEvent(eventDir).eventName).toBe('synthesis_complete');
+      expect(readRunIndexRows(runIndexPath)).toEqual([]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

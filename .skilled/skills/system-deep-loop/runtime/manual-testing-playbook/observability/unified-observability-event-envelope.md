@@ -1,7 +1,7 @@
 ---
 title: "DLR-049 -- Unified observability event envelope"
 description: "Manual validation scenario for Unified observability event envelope in the runtime/ skill."
-version: 1.4.2.0
+version: 1.4.3.0
 ---
 
 # DLR-049 -- Unified observability event envelope
@@ -103,6 +103,6 @@ Unified observability event envelope matches the documented current reality, the
 - Feature catalog entry: `feature-catalog/observability/unified-observability-event-envelope.md`
 - Scenario file path: `manual-testing-playbook/observability/unified-observability-event-envelope.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/006-ux-observability-automation/003-unified-observability-event-envelope`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/006-ux-observability-automation/003-unified-observability-event-envelope`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

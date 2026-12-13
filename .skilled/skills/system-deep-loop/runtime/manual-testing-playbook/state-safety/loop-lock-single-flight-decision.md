@@ -1,7 +1,7 @@
 ---
 title: "DLR-037 -- Loop-lock single-flight decision"
 description: "Manual validation scenario for Loop-lock single-flight decision in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-037 -- Loop-lock single-flight decision
@@ -93,6 +93,6 @@ Loop-lock single-flight decision matches the documented current reality, the sou
 - Feature catalog entry: `feature-catalog/state-safety/loop-lock-single-flight-decision.md`
 - Scenario file path: `manual-testing-playbook/state-safety/loop-lock-single-flight-decision.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//008-loop-lock-single-flight-decision`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/008-loop-lock-single-flight-decision`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

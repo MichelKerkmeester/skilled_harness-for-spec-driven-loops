@@ -61,6 +61,8 @@ const {
   summarizeProviderCost,
 } = require('./fanout-salvage.cjs');
 
+const { appendRunIndexRow } = require('./run-index.cjs');
+
 const {
   appendObservabilityEvent,
 } = require('../lib/deep-loop/observability-events.cjs');
@@ -815,6 +817,35 @@ function summarizeSnapshots(lineages, snapshots) {
       all_failed: lineages.length > 0 && failed === lineages.length,
     },
   };
+}
+
+/**
+ * Why a run ended, in the one word the run index stores beside the summary it writes.
+ * A stop, a run that lost every lineage, a run that lost some and an empty tick each
+ * name themselves, so a reader of the index can tell them apart without opening the
+ * packet.
+ *
+ * @param {Object} summary - The summary the runner is about to write.
+ * @returns {string} The stop reason stored with that summary.
+ */
+function runSummaryStopReason(summary) {
+  if (summary.stopped === true) return 'stopped';
+  if (summary.all_failed === true) return 'all_failed';
+  if (Number(summary.failed) > 0) return 'failed';
+  const convergenceReason = summary.convergence && summary.convergence.reason;
+  return typeof convergenceReason === 'string' && convergenceReason !== '' ? convergenceReason : 'done';
+}
+
+/**
+ * The provider cost a summary carries, or null when it carries none. Unknown spend is
+ * stored as null and never as 0, because a zero is summed as a free run.
+ *
+ * @param {Object} summary - The summary the runner is about to write.
+ * @returns {number|null} `provider_cost_usd.total`, or null.
+ */
+function runSummaryCostUsd(summary) {
+  const provider = summary.provider_cost_usd;
+  return provider && typeof provider.total === 'number' ? provider.total : null;
 }
 
 /**
@@ -5915,6 +5946,23 @@ async function main() {
     );
   }
 
+  // A fan-out run is one run in the index, and this process is its only writer: a lineage
+  // that wrote its own would show one run as several. The started row lands here, after
+  // every refusal and after the preview returned, so a run that dispatched nothing leaves
+  // no row, and before the first summary write, so no summary exists without it.
+  const appendFanoutRunRow = (status, stopReason = null, costUsd = null) => appendRunIndexRow({
+    run_id: runId,
+    loop_type: loopType,
+    runner: 'fanout',
+    spec_folder: specFolder,
+    status,
+    stop_reason: stopReason,
+    cost_usd: costUsd,
+    pid: process.pid,
+    lock_path: null,
+  });
+  appendFanoutRunRow('started');
+
   const progressHeartbeatMs = normalizeProgressHeartbeatMs(fanoutConfig.progressHeartbeatSeconds);
   const postExitGraceMs = normalizePostExitGraceMs(rawGuardConfig, progressHeartbeatMs);
   const slotIntervalMs = progressHeartbeatMs;
@@ -5976,6 +6024,7 @@ async function main() {
       total_cli_lineages: 0,
       ...summary,
     });
+    appendFanoutRunRow('finished', runSummaryStopReason(summary), runSummaryCostUsd(summary));
     jsonOut({ status: 'ok', message: 'no CLI lineages to spawn', run_id: runId, results: [], summary });
     return;
   }
@@ -6113,7 +6162,7 @@ async function main() {
       gauges,
       survivors,
     });
-    writeOrchestrationSummary(summaryPath, {
+    const stoppedSummary = {
       run_id: runId,
       loop_type: loopType,
       spec_folder: specFolder,
@@ -6131,7 +6180,9 @@ async function main() {
       gauges,
       survivors,
       results: partial.results,
-    });
+    };
+    writeOrchestrationSummary(summaryPath, stoppedSummary);
+    appendFanoutRunRow('finished', runSummaryStopReason(stoppedSummary), runSummaryCostUsd(stoppedSummary));
   };
 
   installFanoutSignalHandlers(writeStoppedSummary);
@@ -7067,6 +7118,7 @@ async function main() {
     orphaned_lineages: orphanedLineages,
     ...finalSummary,
   });
+  appendFanoutRunRow('finished', runSummaryStopReason(finalSummary), runSummaryCostUsd(finalSummary));
 
   const exitCode = finalSummary.all_failed ? 3 : finalSummary.failed > 0 ? 2 : 0;
   jsonOut({ status: exitCode === 0 ? 'ok' : 'partial', run_id: runId, results, summary: finalSummary });

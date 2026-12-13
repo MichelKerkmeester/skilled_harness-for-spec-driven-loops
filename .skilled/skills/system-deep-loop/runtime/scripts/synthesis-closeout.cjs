@@ -34,6 +34,7 @@ const {
   normalizeFindingKey,
 } = require('../lib/deep-loop/iteration-findings.cjs');
 const { activeReviewSeverityCounts } = require('./review-verdict.cjs');
+const { appendRunIndexRow } = require('./run-index.cjs');
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -51,6 +52,14 @@ const DISPATCH_RECEIPTS_DIRNAME = 'dispatch-receipts';
 // pair into.
 const DISPATCH_RECEIPT_FILE = /^dispatch-(.+?)\.(?:attempt-(\d+)\.)?(intent|completion)\.json$/;
 const READ_ONLY_SANDBOX_MODE = 'read-only';
+
+// The lock each workflow takes beside its own artifacts, named by the mode's
+// state_paths entry so a single-executor row points at the packet lock a reader
+// can probe for a stale heartbeat.
+const PACKET_LOCK_FILES = Object.freeze({
+  research: '.deep-research.lock',
+  review: '.deep-review.lock',
+});
 
 const FLAG_KEYS = Object.freeze({
   '--mode': 'mode',
@@ -392,13 +401,18 @@ function countOnlyFindings(records) {
   }, 0);
 }
 
+// A run's config is written beside the state log it opened, and it is the only
+// record of the session id, the packet and the fan-out role the run began with.
+function runConfig(mode, stateLog) {
+  const configName = mode === 'research' ? 'deep-research-config.json' : 'deep-review-config.json';
+  return readJson(join(dirname(stateLog), configName)) || {};
+}
+
 // A run scopes every row it appends by the session id it opened with, so the
 // close-out reads that id from the run config instead of the folder the
 // artifacts happened to land in. Research records the lineage it inherits
 // beside it, review its own session.
-function runScope(mode, stateLog) {
-  const configName = mode === 'research' ? 'deep-research-config.json' : 'deep-review-config.json';
-  const config = readJson(join(dirname(stateLog), configName)) || {};
+function runScope(mode, stateLog, config) {
   const lineage = config.lineage || config;
   const sessionId = lineage.sessionId;
   // A run whose config is missing or unreadable still needs a run-stable id, and
@@ -411,6 +425,41 @@ function runScope(mode, stateLog) {
     ? lineage.parentSessionId
     : runId;
   return { runId, lineageId: parentSessionId };
+}
+
+// The close-out is where a single-executor run ends, so it is the writer that
+// tells the cross-run index the run finished. A fan-out run is indexed by its
+// runner alone: its root and its lineages would report a run under an id the
+// runner never opened.
+function appendFinishedRunRow(args, config, status) {
+  const stateLogDir = dirname(resolve(args.stateLog));
+  if (basename(dirname(stateLogDir)) === 'lineages') return;
+  const lineageArtifactDir = config.fanout_lineage_artifact_dir;
+  if (typeof lineageArtifactDir === 'string' && lineageArtifactDir !== '') return;
+  if (config.fanout !== undefined && config.fanout !== null) return;
+  const sessionId = (config.lineage || config).sessionId;
+  // The row needs the session it ran under and the packet it ran for, so a config
+  // binding neither describes no run the index could list, and an id invented
+  // from the artifact folder would report a run nobody opened.
+  if (typeof sessionId !== 'string' || sessionId === '') return;
+  if (typeof config.specFolder !== 'string' || config.specFolder === '') return;
+  try {
+    appendRunIndexRow({
+      run_id: sessionId,
+      loop_type: args.mode,
+      runner: 'single',
+      spec_folder: config.specFolder,
+      status,
+      stop_reason: args.stopReason,
+      pid: null,
+      lock_path: join(args.artifactDir, PACKET_LOCK_FILES[args.mode]),
+    });
+  } catch (error) {
+    // The synthesis event is staged before this row, so a bookkeeping failure is
+    // reported and the close-out keeps the outcome it already recorded.
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`synthesis-closeout: run index row not written: ${message}\n`);
+  }
 }
 
 // The fan-out runner reads a review lineage's terminal_gates row as its stop and fails a
@@ -468,7 +517,8 @@ function stage(eventDir, scope, mode, eventRecord) {
 function closeOut(args) {
   const mode = args.mode;
   const fields = FINDING_FIELDS[mode];
-  const scope = runScope(mode, args.stateLog);
+  const config = runConfig(mode, args.stateLog);
+  const scope = runScope(mode, args.stateLog, config);
   const registry = readJson(args.registry);
   const evidence = registryEvidence(mode, registry);
   const reviewRegistryFindings = mode === 'review'
@@ -642,6 +692,7 @@ function closeOut(args) {
         stateParseFailureCount,
         writes,
       });
+      appendFinishedRunRow(args, config, 'incomplete');
       // Research incompleteness is an error the workflow must surface.
       process.stderr.write(
         `synthesis-closeout: research synthesis incomplete, invariant failed: ${invariantFailures.join(', ')}\n`,
@@ -657,6 +708,7 @@ function closeOut(args) {
       stopReason: args.stopReason,
       writes,
     });
+    appendFinishedRunRow(args, config, 'finished');
     return;
   }
 
@@ -691,6 +743,7 @@ function closeOut(args) {
       missingStructuredFindingCount,
       stateParseFailureCount,
     });
+    appendFinishedRunRow(args, config, 'incomplete');
     // Review incompleteness is a warning the workflow still records.
     return;
   }
@@ -706,6 +759,7 @@ function closeOut(args) {
     releaseReadinessState: args.releaseReadinessState,
     stopReason: args.stopReason,
   });
+  appendFinishedRunRow(args, config, 'finished');
 }
 
 // ───────────────────────────────────────────────────────────────────

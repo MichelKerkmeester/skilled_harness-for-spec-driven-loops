@@ -49,16 +49,18 @@
       "implementation-summary.md",
       "runtime/lib/README.md",
       "benchmark/reports/README.md",
+      "scratch/runtime-suite-baseline.txt",
       "runtime/tests/README.md",
       "runtime/scripts/README.md",
+      "scratch/named-path-before-fix.txt",
       ".skilled/commands/deep/assets/deep-research-presentation.txt",
       ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      ".skilled/commands/deep/assets/deep-loop.yaml",
-      ".skilled/commands/deep/assets/deep-research.yaml",
-      ".skilled/commands/deep/assets/deep-review.yaml",
-      ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
-      ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
-      ".skilled/skills/system-skilled-bots/USER-GUIDE.md"
+      ".skilled/skills/system-deep-loop/runtime/lib/README.md",
+      ".skilled/bin/tests/compiled-route-manifest.test.cjs",
+      ".skilled/skills/system-skilled-advisor/runtime/tests/parent-skill-check-fixtures.vitest.ts",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts",
+      ".skilled/skills/sk-doc/scripts/tests/test_validator.py",
+      ".skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts"
     ],
     "entities": [
       {
@@ -104,6 +106,18 @@
         "source": "derived"
       },
       {
+        "name": "runtime-suite-baseline.txt",
+        "kind": "file",
+        "path": "scratch/runtime-suite-baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "named-path-before-fix.txt",
+        "kind": "file",
+        "path": "scratch/named-path-before-fix.txt",
+        "source": "derived"
+      },
+      {
         "name": "deep-research-presentation.txt",
         "kind": "file",
         "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
@@ -116,33 +130,33 @@
         "source": "derived"
       },
       {
-        "name": "deep-loop.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-loop.yaml",
+        "name": "compiled-route-manifest.test.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/tests/compiled-route-manifest.test.cjs",
         "source": "derived"
       },
       {
-        "name": "deep-research.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-research.yaml",
-        "source": "derived"
-      },
-      {
-        "name": "deep-review.yaml",
-        "kind": "config",
-        "path": ".skilled/commands/deep/assets/deep-review.yaml",
-        "source": "derived"
-      },
-      {
-        "name": "recipe-gate.vitest.ts",
+        "name": "parent-skill-check-fixtures.vitest.ts",
         "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/tests/parent-skill-check-fixtures.vitest.ts",
         "source": "derived"
       },
       {
-        "name": "USER-GUIDE.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+        "name": "check-documentation-drift.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/check-documentation-drift.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "test_validator.py",
+        "kind": "file",
+        "path": ".skilled/skills/sk-doc/scripts/tests/test_validator.py",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-reduce-state.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts",
         "source": "derived"
       },
       {
@@ -192,23 +206,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Pattern One",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The runtime library index describes 40 domains with no wiring status [SOURCE: .skilled/skills/system-deep-loop/runtime/lib/README.md:67-71], and an import trace from the scripts reaches only 15 of them, so the docs credit 25 libraries that never load",
     "created_at": "2026-12-13T06:28:38Z",
-    "last_save_at": "2026-12-13T07:58:28.469Z",
+    "last_save_at": "2026-12-13T22:04:52.791Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,12 +221,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6493d646ed72f6df9121439cf5b027ad057c5f2ac2f56880b8d9f540a018ff6e",
+    "source_fingerprint": "sha256:150387436e0bae62f9e7fec7664acf4a8442c6fb99249bb1df51ea2245c62b01",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "154c97f9d7d2af6ffd379d83f326e64304b9ba0ee34e8ceed9d4fc025c7b956e",
       "plan.md": "16c32b4773c661d44f32537ac722a01383094b10ff3e1a43b777df58e912c8c9",
-      "tasks.md": "a8713ceec5715ee80186e54d38ccbf8991b671ffc2e01c1f68ce91b41d446790",
+      "tasks.md": "9659727b0558ae34317596625a6dab251d709d168416db0d079c4133c9d8c148",
       "decision-record.md": "c641c5791e29f44141a787b1a688b46242a2a89f36d666bff5128ce022a74f35",
       "implementation-summary.md": "e4e272b23816680cec265a05249f77114551db02ac2e125eff33ca74b54f204f"
     },

@@ -1,7 +1,7 @@
 ---
 title: "DLR-032 -- Atomic-state deferred writer"
 description: "Manual validation scenario for Atomic-state deferred writer in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-032 -- Atomic-state deferred writer
@@ -120,6 +120,6 @@ Atomic-state deferred writer matches the documented current reality, the source 
 - Feature catalog entry: `feature-catalog/state-safety/atomic-state-deferred-writer.md`
 - Scenario file path: `manual-testing-playbook/state-safety/atomic-state-deferred-writer.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//003-atomic-state-deferred-writer`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/003-atomic-state-deferred-writer`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

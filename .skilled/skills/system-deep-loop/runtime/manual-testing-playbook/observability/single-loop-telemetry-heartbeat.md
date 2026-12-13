@@ -1,7 +1,7 @@
 ---
 title: "DLR-048 -- Single-loop telemetry heartbeat"
 description: "Manual validation scenario for Single-loop telemetry heartbeat in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-048 -- Single-loop telemetry heartbeat
@@ -95,6 +95,6 @@ Single-loop telemetry heartbeat matches the documented current reality, the sour
 - Feature catalog entry: `feature-catalog/observability/single-loop-telemetry-heartbeat.md`
 - Scenario file path: `manual-testing-playbook/observability/single-loop-telemetry-heartbeat.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/006-ux-observability-automation/002-single-loop-telemetry-heartbeat`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/006-ux-observability-automation/002-single-loop-telemetry-heartbeat`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

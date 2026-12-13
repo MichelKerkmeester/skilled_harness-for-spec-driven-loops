@@ -8,7 +8,7 @@ trigger_phrases:
   - "coverage graph script exit codes"
 importance_tier: important
 contextType: implementation
-version: 1.4.9.0
+version: 1.4.10.0
 ---
 
 # Deep Loop Runtime Script Interface Contract
@@ -93,6 +93,7 @@ The matrix above is the `classifyExitCode` set in `scripts/lib/cli-guards.cjs`, 
 | `iteration-graph-upsert.cjs` | 64 for a usage error. 0 when the iteration has no graph events and no finding rows. Otherwise the exit status of `upsert.cjs`, with 1 when it has none. |
 | `loop-heartbeat.cjs` | 64 for a usage error. |
 | `run-now-sentinel.cjs` | 64 for a usage error. Otherwise the status of `append-mode-event.cjs` draining the staged events, raised to 1 when staging failed and the drain returned 0. |
+| `run-index.cjs` | 0 when the subcommand ran. 2 for a usage error, which is an unknown subcommand, an unknown flag, a flag the subcommand does not read, a repeated flag, a missing required flag, a `--limit` that is not a non-negative integer or a `--since` that is not an ISO-8601 timestamp. 2 also when the index cannot be read. |
 | `reduce-state.cjs` | 2 on state corruption. 3 on a bad argument, a missing spec folder, input validation or any other reducer failure. |
 | `workflow-steps.cjs` | 2 for an unknown subcommand, a failing step program and a gateway refusal during `replay-legacy-review`. 1 when `prior-lineage` cannot read an existing old config. See the source for each step's own paths. |
 | `verify-iteration.cjs` | 2 for a usage error, 1 when the iteration fails verification. |
@@ -102,7 +103,7 @@ The matrix above is the `classifyExitCode` set in `scripts/lib/cli-guards.cjs`, 
 | `state-log-index.cjs` | 0 for every status `check` reports and for a `record` it could not write, which prints a note instead of failing. 1 when the state log cannot be read. 2 for a usage error. |
 | `codex-dispatch.cjs` | 2 for an unknown option, 1 when the Codex dispatch returns a non-zero status. |
 | `check-contract-drift.cjs` | 2 when drift is found, 1 on a script error. |
-| `check-documentation-drift.cjs` | 1 when checks report errors. 2 for an unknown option or a fatal facts error. |
+| `check-documentation-drift.cjs` | 1 when checks report errors. 2 for an unknown option or a fatal facts error. The facts run also takes `--wiring`, which prints one entry per library domain with its first caller, `--claims`, which prints each marked count with its current value, and `--fix`, which rewrites a marked fence body from its source. |
 | `check-direct-append.cjs` | 2 when the legacy file is missing, the watermark is unreadable or a direct append is detected. 1 for a bad argument or a runtime error. A signal ends the re-exec with 130 for `SIGINT` and 143 for `SIGTERM`. |
 | `check-protocol-append-sites.cjs`, `check-projection-coverage.cjs` | 2 on violations or an unknown option, 1 on a script error. |
 | `check-ledger-stem-producers.cjs` | 2 on violations, 1 on a bad argument or a script error. |
@@ -165,6 +166,16 @@ Additional args: `--read-only`.
 Workflow-facing fields: `schemaVersion`, `rowCount`, counts, breakdowns, signals.
 
 Behavior: Reports clean empty state with null signals when no nodes exist.
+
+### run-index.cjs
+
+Source: `.skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs`
+
+Subcommands: `list [--since <iso>] [--spec-folder <path>] [--status <value>] [--limit <n>]` and `append --status <value> --loop-type <type> --runner <fanout|single|loop> --spec-folder <path> [--run-id <id>] [--stop-reason <reason>] [--cost-usd <amount>] [--pid <pid>] [--lock-path <path>]`. `append` takes the run id of a `loop` runner from the packet's first `loop-state.jsonl` timestamp when `--run-id` is absent, and refuses to run without it for the other two runners.
+
+Workflow-facing fields: `path`, `runs` and `skipped_lines` for `list`; `path`, `row` and `written` for `append`.
+
+Behavior: One row per run event, appended in a single write to `.skilled/skills/.state/deep-loop/run-index.jsonl` under the git toplevel, or to `DEEP_LOOP_RUN_INDEX` when set. `cost_usd` stays null when the spend is unknown, never 0, and `trigger` comes from `SKILLED_BOT_RUN_ID` when the run fires inside a bot. `list` folds by `run_id`, keeps the latest finished row, prints newest first and narrows the set with its four filters.
 
 ---
 

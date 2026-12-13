@@ -9,7 +9,7 @@ trigger_phrases:
   - "graphEvents"
 importance_tier: important
 contextType: implementation
-version: 1.4.4.0
+version: 1.4.5.0
 ---
 
 # Deep Loop Runtime State Format
@@ -70,11 +70,10 @@ Temp file naming:
 
 Source: `lib/deep-loop/jsonl-repair.ts`.
 
+<!-- include: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/jsonl-repair.ts#JsonlRepairResult -->
 ```typescript
-type JsonlRepairResult = {
+export type JsonlRepairResult = {
   repaired: boolean;
-  originalBytes: number;
-  keptBytes: number;
   droppedBytes: number;
 };
 ```
@@ -99,6 +98,7 @@ appendJsonlRecord(path: string, record: Record<string, unknown>): void
 
 Source: `lib/deep-loop/loop-lock.ts`.
 
+<!-- include: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/loop-lock.ts#LoopLockData -->
 ```typescript
 export interface LoopLockData {
   ownerPid: number;
@@ -107,7 +107,12 @@ export interface LoopLockData {
   lastHeartbeatIso: string;
   packetId: string;
   runtimeKind: ExecutorKind | 'main';
+  acquireNonce?: string;
+  ownerKind?: 'process' | 'transient';
+  /** Owner process start time as `ps -o lstart=` prints it, which tells the owner apart from a later process that reuses its pid. Absent on a lock written before tokens were recorded. */
   ownerStartToken?: string;
+  phase?: string;
+  lastActivityIso?: string;
 }
 ```
 
@@ -143,6 +148,7 @@ Refresh behavior:
 
 Source: `lib/deep-loop/post-dispatch-validate.ts`.
 
+<!-- include: .skilled/skills/system-deep-loop/runtime/lib/deep-loop/post-dispatch-validate.ts#PostDispatchValidateInput -->
 ```typescript
 export type PostDispatchValidateInput = {
   iterationFile: string;
@@ -150,12 +156,19 @@ export type PostDispatchValidateInput = {
   previousStateLogSize: number;
   requiredJsonlFields: string[];
   executorKind?: ExecutorKind;
-  /**
-   * Per-iteration delta file path (e.g. `deltas/iter-003.jsonl`). When supplied,
-   * the validator asserts the file exists and is non-empty.
-   */
   deltaFilePath?: string;
+  routeProof?: RouteProofExpectation;
   recipeConfig?: PostDispatchRecipeConfig;
+  // When set, the validator requires a structurally intact, intent-bound
+  // dispatch receipt pair (intent + completion) before accepting the
+  // state-log append; a mac that fails to cryptographically correlate is
+  // reported as a warning, not a blocking failure (see
+  // validateDispatchReceipt). Dispatches that did not opt into receipts omit
+  // it and keep legacy behavior.
+  dispatchReceipt?: DispatchReceiptExpectation;
+  // The run's session id. On a ledger-backed state log it scopes the
+  // verification_degraded row the validator hands the append gateway.
+  sessionId?: string;
 };
 ```
 

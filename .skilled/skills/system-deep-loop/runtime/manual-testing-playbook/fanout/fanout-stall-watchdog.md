@@ -1,7 +1,7 @@
 ---
 title: "DLR-046 -- Fan-out stall watchdog"
 description: "Manual validation scenario for Fan-out stall watchdog in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-046 -- Fan-out stall watchdog
@@ -93,6 +93,6 @@ Fan-out stall watchdog matches the documented current reality, the source anchor
 - Feature catalog entry: `feature-catalog/fanout/fanout-stall-watchdog.md`
 - Scenario file path: `manual-testing-playbook/fanout/fanout-stall-watchdog.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//017-fanout-stall-watchdog`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/017-fanout-stall-watchdog`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

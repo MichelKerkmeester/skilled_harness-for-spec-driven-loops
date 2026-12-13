@@ -8,7 +8,7 @@ trigger_phrases:
   - "release readiness"
   - "convergence detection"
   - "/deep:review"
-version: 1.11.32.0
+version: 1.11.33.0
 ---
 
 # deep-review
@@ -75,6 +75,7 @@ Expected result: one `iteration-NNN.md` file per pass and then `review-report.md
 
 **Step 3: Rebuild the derived state and read the summary.**
 
+<!-- verified-by: .skilled/skills/system-deep-loop/deep-review/scripts/tests/reduce-state-summary-fallback.test.cjs -->
 ```bash
 node .skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs <spec-folder>
 ```

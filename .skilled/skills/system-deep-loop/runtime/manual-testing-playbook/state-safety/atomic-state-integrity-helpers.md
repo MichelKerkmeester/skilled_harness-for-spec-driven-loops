@@ -1,7 +1,7 @@
 ---
 title: "DLR-031 -- Atomic-state integrity helpers"
 description: "Manual validation scenario for Atomic-state integrity helpers in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-031 -- Atomic-state integrity helpers
@@ -120,6 +120,6 @@ Atomic-state integrity helpers matches the documented current reality, the sourc
 - Feature catalog entry: `feature-catalog/state-safety/atomic-state-integrity-helpers.md`
 - Scenario file path: `manual-testing-playbook/state-safety/atomic-state-integrity-helpers.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//002-atomic-state-integrity-helpers`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/002-atomic-state-integrity-helpers`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

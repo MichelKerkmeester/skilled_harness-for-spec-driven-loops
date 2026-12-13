@@ -569,6 +569,7 @@ afterEach(() => {
 });
 
 const fanoutRunScript = resolve(runtimeRoot, 'scripts', 'fanout-run.cjs');
+const runIndexScript = resolve(runtimeRoot, 'scripts', 'run-index.cjs');
 const {
   withAgentPersona,
   buildLoopPrompt,
@@ -6114,6 +6115,153 @@ describe('fanout-run.cjs — aggregate budget cap', () => {
     // No 'started' event for any replica: the aggregate check fired before the pool
     // dispatched a single lineage.
     expect(ledgerEvents.some((event) => event.event === 'started')).toBe(false);
+  });
+});
+
+describe('fanout-run.cjs — run index rows', () => {
+  // Every row this runner writes lands in the file this variable names, so a case reads
+  // back exactly what the run indexed and never the checkout's own index.
+  function runIndexFile(testId: string): string {
+    return join(makeTempDir(`fanout-run-index-${testId}-`), 'run-index.jsonl');
+  }
+
+  function readRunIndexRows(file: string): Array<Record<string, unknown>> {
+    if (!existsSync(file)) return [];
+    return readFileSync(file, 'utf8').trim().split('\n').filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  }
+
+  function twoLineageConfig(): string {
+    return JSON.stringify({
+      executors: [
+        { label: 'alpha', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
+        { label: 'beta', kind: 'cli-opencode', model: 'llmgateway/deepseek-v4.1-flash-1017' },
+      ],
+      concurrency: 2,
+      maxRetries: 0,
+    });
+  }
+
+  async function spawnIndexedRun(
+    testId: string,
+    options: { config: string; indexFile: string; extraArgs?: string[]; bin?: string },
+  ): Promise<{ hermetic: HermeticEnv; result: SpawnCjsResult }> {
+    const binDir = makeTempDir(`fanout-run-index-${testId}-bin-`);
+    writeStubBinary(binDir, options.bin ?? 'opencode');
+    const hermetic = useHermeticEnv(`run-index-${testId}`);
+    const specFolder = `specs/test-fanout-run-index-${testId}`;
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder', specFolder,
+        '--loop-type', 'research',
+        '--fanout-config-json', options.config,
+        '--base-artifact-dir', baseDir,
+        ...(options.extraArgs ?? []),
+      ],
+      {
+        cwd: hermetic.tmpDir,
+        env: { ...envWithBin(hermetic, binDir), DEEP_LOOP_RUN_INDEX: options.indexFile },
+        timeoutMs: 60_000,
+      },
+    );
+    return { hermetic, result };
+  }
+
+  it('writes one started and one finished row for a run with two lineages, and the index lists one run', async () => {
+    const indexFile = runIndexFile('two-lineages');
+    const { hermetic, result } = await spawnIndexedRun('two-lineages', {
+      config: twoLineageConfig(),
+      indexFile,
+    });
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    const rows = readRunIndexRows(indexFile);
+    expect(rows).toHaveLength(2);
+    const [started, finished] = rows;
+    expect(started).toMatchObject({
+      loop_type: 'research',
+      runner: 'fanout',
+      status: 'started',
+      lock_path: null,
+    });
+    expect(started.spec_folder).toContain('test-fanout-run-index-two-lineages');
+    expect(started.pid).toBeGreaterThan(0);
+    // The finished row carries the run's unknown provider spend as null, never as 0.
+    expect(finished).toMatchObject({
+      run_id: started.run_id,
+      runner: 'fanout',
+      status: 'finished',
+      stop_reason: 'done',
+      cost_usd: null,
+      lock_path: null,
+    });
+    // Two lineages are one run: a lineage writing its own row would fold into two runs.
+    const listed = await spawnCjs(runIndexScript, ['list'], {
+      cwd: hermetic.tmpDir,
+      env: { ...hermetic.env, DEEP_LOOP_RUN_INDEX: indexFile },
+      timeoutMs: 30_000,
+    });
+    expect(listed.exitCode).toBe(0);
+    const payload = JSON.parse(listed.stdout.trim().split('\n').at(-1) ?? '{}') as {
+      runs?: Array<Record<string, unknown>>;
+      skipped_lines?: number;
+    };
+    expect(payload.runs).toHaveLength(1);
+    expect(payload.runs?.[0]).toMatchObject({
+      run_id: started.run_id,
+      status: 'finished',
+      stop_reason: 'done',
+      cost_usd: null,
+    });
+    expect(payload.skipped_lines).toBe(0);
+  });
+
+  it('writes no row for a --preview run', async () => {
+    const indexFile = runIndexFile('preview');
+    const { result } = await spawnIndexedRun('preview', {
+      config: twoLineageConfig(),
+      indexFile,
+      extraArgs: ['--preview'],
+    });
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(0);
+    expect(JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}')).toMatchObject({ status: 'preview' });
+    expect(existsSync(indexFile)).toBe(false);
+  });
+
+  it('writes no row for a run the aggregate budget refuses', async () => {
+    const indexFile = runIndexFile('aggregate-budget');
+    // Five replicas of 60 iterations exceed the 288 aggregate cap before any lineage spawns.
+    const { result } = await spawnIndexedRun('aggregate-budget', {
+      config: JSON.stringify({
+        executors: [{ label: 'expensive', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 5, iterations: 60 }],
+        concurrency: 1,
+      }),
+      indexFile,
+    });
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('fan-out aggregate budget exceeded');
+    expect(existsSync(indexFile)).toBe(false);
+  });
+
+  it('writes no row for a run the sandbox-widening policy refuses', async () => {
+    const indexFile = runIndexFile('sandbox-widening');
+    const { result } = await spawnIndexedRun('sandbox-widening', {
+      config: JSON.stringify({
+        executors: [{ label: 'pi-write', kind: 'cli-pi', count: 1 }],
+        concurrency: 1,
+      }),
+      indexFile,
+      extraArgs: ['--sandbox-widening', 'refuse'],
+      bin: 'pi',
+    });
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('fan-out refused (sandbox-widening refuse)');
+    expect(existsSync(indexFile)).toBe(false);
   });
 });
 

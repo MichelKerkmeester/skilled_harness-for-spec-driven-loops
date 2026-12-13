@@ -1,0 +1,12 @@
+---
+# Origin: recipe deep-loop-sweep 1.0.0.0 from the system-skilled-bots recipe gallery. This file is a copy made when the bot was created, so a later change to the recipe never reaches it.
+id: {{bot_id}}
+trigger: {kind: cron, expression: "{{schedule}}"}
+runtime: {kind: cli-codex}
+budget: {maxIterations: 4, timeoutSeconds: 3600}
+isolation: shared
+delivery: local-only
+spec_folder: "{{spec_folder}}"
+version: 1.0.0.0
+---
+Run `/deep:{{mode}}:auto {{topic_or_target}} --spec-folder={{spec_folder}} --restart --max-iterations={{max_iterations}}` from the repository root and wait for it to finish before you answer. Every fire starts a fresh run: `--restart` opens a new session and archives the packet the earlier run left behind, so the archive grows by one generation per fire. Never resume in place, never archive or delete a packet yourself, and keep the iteration cap small, because a run that holds an executor for hours keeps the next fire waiting. Answer with one line each for the session id, the stop reason and the folder the run wrote to. Change no file yourself.

@@ -1,7 +1,7 @@
 ---
 title: "DLR-047 -- Persisted-wait crash resume"
 description: "Manual validation scenario for Persisted-wait crash resume in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-047 -- Persisted-wait crash resume
@@ -95,6 +95,6 @@ Persisted-wait crash resume matches the documented current reality, the source a
 - Feature catalog entry: `feature-catalog/fanout/persisted-wait-crash-resume.md`
 - Scenario file path: `manual-testing-playbook/fanout/persisted-wait-crash-resume.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//018-persisted-wait-crash-resume`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/018-persisted-wait-crash-resume`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

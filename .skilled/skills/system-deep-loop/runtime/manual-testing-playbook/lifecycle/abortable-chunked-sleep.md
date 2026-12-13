@@ -1,7 +1,7 @@
 ---
 title: "DLR-033 -- Abortable chunked sleep"
 description: "Manual validation scenario for Abortable chunked sleep in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-033 -- Abortable chunked sleep
@@ -93,6 +93,6 @@ Abortable chunked sleep matches the documented current reality, the source ancho
 - Feature catalog entry: `feature-catalog/lifecycle/abortable-chunked-sleep.md`
 - Scenario file path: `manual-testing-playbook/lifecycle/abortable-chunked-sleep.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//004-abortable-chunked-sleep`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/004-abortable-chunked-sleep`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

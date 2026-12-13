@@ -52,11 +52,24 @@ function createPacket(t, goalText, loopText, options = {}) {
   return packetDir;
 }
 
+// A run that reaches a terminal stop appends to the run index, so every spawn
+// points at one throwaway file rather than the operator's own index.
+let runIndexFile = null;
+
+function testRunIndexFile() {
+  if (runIndexFile === null) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-run-index-'));
+    process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
+    runIndexFile = path.join(dir, 'run-index.jsonl');
+  }
+  return runIndexFile;
+}
+
 function runCli(args, options = {}) {
   return childProcess.spawnSync(process.execPath, [SCRIPT_PATH, ...args], {
     encoding: 'utf8',
     ...options,
-    env: { ...process.env, ...(options.env || {}) },
+    env: { ...process.env, DEEP_LOOP_RUN_INDEX: testRunIndexFile(), ...(options.env || {}) },
   });
 }
 
@@ -3237,6 +3250,72 @@ test('next runs the final verify and status reaches done', (t) => {
   // A passed final row holds done, so another next writes nothing.
   assert.equal(readJsonResult(runCli(['next', '--packet', packetDir])).stop, 'done');
   assert.equal(fs.readFileSync(statePath, 'utf8').trim().split('\n').length, 2);
+});
+
+test('next writes the finished run row when a passing final verify ends the loop', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'verified' })]);
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), 'process.exitCode = 0;\n', 'utf8');
+  const indexFile = path.join(packetDir, 'run-index.jsonl');
+  const env = { DEEP_LOOP_RUN_INDEX: indexFile, SKILLED_BOT_RUN_ID: '' };
+
+  const next = readJsonResult(runCli(['next', '--packet', packetDir], { env }));
+  assert.equal(next.stop, 'done');
+  assert.deepEqual(next.ready, []);
+
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const stateRows = fs.readFileSync(statePath, 'utf8').trim().split('\n').map(JSON.parse);
+  const rows = fs.readFileSync(indexFile, 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length, 1);
+  const row = rows[0];
+  assert.equal(row.run_id, path.basename(packetDir) + '-' + stateRows[0].ts);
+  assert.equal(row.loop_type, 'loop');
+  assert.equal(row.runner, 'loop');
+  assert.equal(row.status, 'finished');
+  assert.equal(row.stop_reason, 'every item is verified');
+  assert.equal(row.cost_usd, null);
+  assert.equal(row.pid, null);
+  assert.equal(row.lock_path, null);
+  assert.equal(row.spec_folder, '.');
+  assert.deepEqual(row.trigger, { kind: 'operator' });
+  assert.deepEqual(Object.keys(row).sort(), [
+    'at', 'cost_usd', 'lock_path', 'loop_type', 'pid', 'run_id', 'runner', 'spec_folder', 'status', 'stop_reason', 'trigger',
+  ]);
+
+  // A done loop appends no row, so a second next has no new stop to index.
+  assert.equal(readJsonResult(runCli(['next', '--packet', packetDir], { env })).stop, 'done');
+  assert.equal(fs.readFileSync(indexFile, 'utf8').trim().split('\n').length, 1);
+});
+
+test('record writes the finished run row and a reopened loop writes a later one', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ]);
+  const indexFile = path.join(packetDir, 'run-index.jsonl');
+  const env = { DEEP_LOOP_RUN_INDEX: indexFile, SKILLED_BOT_RUN_ID: '' };
+  fs.writeFileSync(path.join(packetDir, 'inspect.cjs'), 'process.exitCode = 0;\n', 'utf8');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'), { env });
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir], { env })).stop, 'done');
+  const first = fs.readFileSync(indexFile, 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(first.length, 1);
+  assert.equal(first[0].status, 'finished');
+  assert.equal(first[0].stop_reason, 'every item is verified');
+
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '1', '--reason', 'the verify no longer holds'], { env });
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir], { env })).stop, 'continue');
+
+  const rerecorded = runCli(runRecordArgs(packetDir, 'inspect'), { env });
+  assert.equal(rerecorded.status, 0, rerecorded.stderr);
+  const rows = fs.readFileSync(indexFile, 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows.map((row) => row.run_id), [first[0].run_id, first[0].run_id]);
+  assert.ok(rows.every((row) => row.status === 'finished'));
+  assert.ok(Date.parse(rows[1].at) >= Date.parse(rows[0].at));
 });
 
 test('after a failed final, rolling back an item returns continue and next offers the item', (t) => {

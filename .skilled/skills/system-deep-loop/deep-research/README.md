@@ -8,7 +8,7 @@ trigger_phrases:
   - "iterative research"
   - "autonomous research"
   - "/deep:research"
-version: 1.14.33.0
+version: 1.14.34.0
 ---
 
 # deep-research
@@ -65,6 +65,7 @@ Expected output: the loop stops at the six-round cap or when the legal-stop gate
 
 **Step 3: Rebuild the derived files.**
 
+<!-- verified-by: .skilled/skills/system-deep-loop/runtime/tests/unit/deep-research-reduce-state.vitest.ts -->
 ```bash
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs <spec-folder>
 ```

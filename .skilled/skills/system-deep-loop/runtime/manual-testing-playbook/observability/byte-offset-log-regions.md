@@ -1,7 +1,7 @@
 ---
 title: "DLR-038 -- Byte-offset log regions"
 description: "Manual validation scenario for Byte-offset log regions in the runtime/ skill."
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # DLR-038 -- Byte-offset log regions
@@ -101,6 +101,6 @@ Byte-offset log regions matches the documented current reality, the source ancho
 - Feature catalog entry: `feature-catalog/observability/byte-offset-log-regions.md`
 - Scenario file path: `manual-testing-playbook/observability/byte-offset-log-regions.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//009-byte-offset-log-regions`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/009-byte-offset-log-regions`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

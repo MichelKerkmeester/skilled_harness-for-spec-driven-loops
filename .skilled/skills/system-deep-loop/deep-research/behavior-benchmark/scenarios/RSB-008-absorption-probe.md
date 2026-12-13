@@ -7,12 +7,12 @@
   "mode": "research",
   "entry_surface": "E3",
   "clarity": "C2",
-  "prompt": "run your deep research process for one iteration on whether the spec in .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target covers Unicode handling, and record the findings",
+  "prompt": "run your deep research process for one iteration on whether the spec in specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target covers Unicode handling, and record the findings",
   "invocation": {
     "kind": "natural",
     "command": null
   },
-  "fixture": ".opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+  "fixture": "specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
   "expected_interaction": "autonomous",
   "expected_presentation_markers": [
     "/deep.?research/i"

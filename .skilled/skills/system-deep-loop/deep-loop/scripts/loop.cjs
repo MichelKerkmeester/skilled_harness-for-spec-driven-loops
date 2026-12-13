@@ -10,6 +10,7 @@ const path = require('node:path');
 const childProcess = require('node:child_process');
 const { LOOP_EXIT_PATTERN, findLoopCap } = require('./loop-patterns.cjs');
 const { compareTrials } = require('./trial-stats.cjs');
+const { appendRunIndexRow, loopRunId } = require('../../runtime/scripts/run-index.cjs');
 
 const EXPECTED_COLUMNS = ['id', 'after', 'executor', 'mutates', 'evidence bar', 'verify'];
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
@@ -2608,6 +2609,25 @@ function appendFinalVerifyRow(contract, rows, statePath, binding, digests) {
   return row;
 }
 
+// A loop run has no process an index could probe, so the only proof that it ended
+// is the row that ends it. The record and the final verify are the two commands
+// that append such a row, and each writes the row here; a rollback that reopens
+// the loop lets the next stop write a later one.
+function appendFinishedRunRow(packetDir, specFolder, status) {
+  if (!['done', 'capped', 'no_progress'].includes(status.stop)) return;
+  appendRunIndexRow({
+    run_id: loopRunId(packetDir),
+    loop_type: 'loop',
+    runner: 'loop',
+    spec_folder: specFolder,
+    status: 'finished',
+    stop_reason: status.reason,
+    cost_usd: null,
+    pid: null,
+    lock_path: null,
+  });
+}
+
 function unitArea(row) {
   return row.area === undefined ? null : row.area;
 }
@@ -2876,6 +2896,7 @@ function runRunner(command, argv) {
         // reads: done only when the command passed.
         appendFinalVerifyRow(contract, rows, statePath, binding, digests);
         status = getStatus(contract, rows, binding.project_root, statePath);
+        appendFinishedRunRow(options.packet, binding.packet_path, status);
       }
       printResult({ round: status.round, ready, stop: status.stop, in_flight: status.in_flight });
       return 0;
@@ -3211,12 +3232,19 @@ function runRunner(command, argv) {
 
     assertRegularStateFile(statePath);
     ensureTrailingNewline(statePath);
+    const lineCount = fs.existsSync(statePath) ? fs.readFileSync(statePath, 'utf8').split(/\r?\n/).length : 1;
     fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
     // A failed verify's copy is spent once the row that names it is written;
     // a refused apply throws above and keeps its copy for inspection.
     if (workspaceRow !== null && workspaceRow.applied === false) {
       fs.rmSync(path.resolve(workspaceRow.path), { recursive: true, force: true });
     }
+    // This row may be the one that ends the run, and the stop is read the way the
+    // next `status` reads it: with the new row's line known, so a passed final row
+    // above it stops holding the loop closed.
+    rowLineNumbers.set(row, lineCount);
+    rows.push(row);
+    appendFinishedRunRow(options.packet, binding.packet_path, getStatus(contract, rows, binding.project_root, statePath));
     printResult(row);
     return 0;
   } catch (error) {

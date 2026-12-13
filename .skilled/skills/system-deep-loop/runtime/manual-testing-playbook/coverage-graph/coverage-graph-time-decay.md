@@ -1,7 +1,7 @@
 ---
 title: "DLR-042 -- Coverage-graph time decay"
 description: "Manual validation scenario for Coverage-graph time decay in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-042 -- Coverage-graph time decay
@@ -93,6 +93,6 @@ Coverage-graph time decay matches the documented current reality, the source anc
 - Feature catalog entry: `feature-catalog/coverage-graph/coverage-graph-time-decay.md`
 - Scenario file path: `manual-testing-playbook/coverage-graph/coverage-graph-time-decay.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//013-coverage-graph-time-decay`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/013-coverage-graph-time-decay`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

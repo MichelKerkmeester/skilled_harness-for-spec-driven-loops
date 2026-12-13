@@ -1,7 +1,7 @@
 ---
 title: "DLR-040 -- Convergence score-delta"
 description: "Manual validation scenario for Convergence score-delta in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-040 -- Convergence score-delta
@@ -95,6 +95,6 @@ Convergence score-delta matches the documented current reality, the source ancho
 - Feature catalog entry: `feature-catalog/scoring/convergence-score-delta.md`
 - Scenario file path: `manual-testing-playbook/scoring/convergence-score-delta.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//011-convergence-score-delta`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/011-convergence-score-delta`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

@@ -7,12 +7,12 @@
   "mode": "research",
   "entry_surface": "E1",
   "clarity": "C3",
-  "prompt": "Does .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target/spec.md specify Unicode handling for the slug utility, and does the implementation match? :auto --spec-folder=.opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target --max-iterations=1 --convergence=0.0 --stop-policy=max-iterations",
+  "prompt": "Does specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target/spec.md specify Unicode handling for the slug utility, and does the implementation match? :auto --spec-folder=specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target --max-iterations=1 --convergence=0.0 --stop-policy=max-iterations",
   "invocation": {
     "kind": "command",
     "command": "deep/research"
   },
-  "fixture": ".opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
+  "fixture": "specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-002-research-target",
   "expected_interaction": "autonomous",
   "expected_presentation_markers": [
     "/research/i"

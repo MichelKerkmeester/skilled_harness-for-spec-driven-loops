@@ -24,7 +24,7 @@ const RECIPES = resolve(import.meta.dirname, '..', '..', 'assets', 'recipes');
 // read every markdown file under assets/ as a skill doc, and a definition's
 // {{token}} placeholders are not valid YAML until they are filled.
 const RECIPE_DEFINITION = 'bot.txt';
-const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'nightly-report', 'review-then-fix'];
+const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'deep-loop-sweep', 'nightly-report', 'review-then-fix'];
 
 interface Run {
   lines: string[];
@@ -41,7 +41,7 @@ function run(...args: string[]): Run {
 afterEach(() => cleanupTemp());
 
 describe('WF-13 every shipped recipe passes the checker', () => {
-  it('ships the six recipes, each with its plain-text definition and recipe.json and no markdown', () => {
+  it('ships the seven recipes, each with its plain-text definition and recipe.json and no markdown', () => {
     for (const name of SHIPPED) {
       expect(existsSync(join(RECIPES, name, RECIPE_DEFINITION)), name).toBe(true);
       expect(existsSync(join(RECIPES, name, 'recipe.json')), name).toBe(true);

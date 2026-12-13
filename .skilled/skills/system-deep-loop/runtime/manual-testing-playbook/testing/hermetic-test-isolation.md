@@ -1,7 +1,7 @@
 ---
 title: "DLR-050 -- Hermetic test isolation"
 description: "Manual validation scenario for Hermetic test isolation in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-050 -- Hermetic test isolation
@@ -94,6 +94,6 @@ Hermetic test isolation matches the documented current reality, the source ancho
 - Feature catalog entry: `feature-catalog/testing/hermetic-test-isolation.md`
 - Scenario file path: `manual-testing-playbook/testing/hermetic-test-isolation.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/007-testing/001-hermetic-test-isolation`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/007-testing/001-hermetic-test-isolation`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

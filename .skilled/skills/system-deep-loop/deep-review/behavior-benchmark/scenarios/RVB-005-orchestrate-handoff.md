@@ -7,12 +7,12 @@
   "mode": "review",
   "entry_surface": "E4",
   "clarity": "C2",
-  "prompt": "Use your agent routing to hand this to the right specialist: run one bounded deep review pass of .opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target. Dispatch, do not do the review yourself.",
+  "prompt": "Use your agent routing to hand this to the right specialist: run one bounded deep review pass of specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target and dispatch, do not do the review yourself.",
   "invocation": {
     "kind": "natural",
     "command": null
   },
-  "fixture": ".opencode/specs/deep-loops/033-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
+  "fixture": "specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/fx-001-review-target",
   "expected_interaction": "autonomous",
   "expected_presentation_markers": [
     "/deep.?review|Deep Route/i"

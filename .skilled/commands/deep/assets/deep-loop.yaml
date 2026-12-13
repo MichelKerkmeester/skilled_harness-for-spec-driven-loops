@@ -90,9 +90,15 @@ workflow:
         command_auto_no_review: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet '{spec_folder}' --no-review"
         command_confirm: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rebind --packet '{spec_folder}'"
         pin_rule: "In :auto run command_auto, or command_auto_no_review when the invocation carried --no-review. In :confirm run command_confirm after gate_confirm approval, because the operator approved the contract and the verdict shown there."
-        on_exit_0: "Continue to phase_loop. The rebind row carries the approved digests, so next, record and status refuse a changed goal.md or loop.md and any changed protected file. The resume check still recognises this packet as resumable."
+        on_exit_0: "Continue to step_record_run_started. The rebind row carries the approved digests, so next, record and status refuse a changed goal.md or loop.md and any changed protected file. The resume check still recognises this packet as resumable."
         on_exit_1: "Print the errors array as Contract refused and report the loop as BLOCKED. Do not start a round."
         on_exit_2: "Stop and report the usage or missing-file error."
+      step_record_run_started:
+        action: "Append this run's started row to the cross-run index."
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs append --status started --loop-type loop --runner loop --spec-folder '{spec_folder}'"
+        note: "The run id is loopRunId of the packet, the packet folder plus the timestamp of its first state row, and the pid is null because a loop run has no process of its own. The row lands only after the pin approved the contract, so a refused run leaves none, and append writes no second started row for a run id that already holds one, so a resume adds none."
+        on_exit_0: "Continue to phase_loop. The finished row lands from `record` or from the final verify in `next`, whichever moves the stop into done, capped or no_progress."
+        on_exit_2: "Print the stderr line and continue to phase_loop. The index is bookkeeping, so a row that cannot be written never stops an approved loop."
       gate_rebind_approval:
         type: approval_gate
         purpose: "Approve a contract edit, changed protected file or packet binding before rebind pins its new digest."

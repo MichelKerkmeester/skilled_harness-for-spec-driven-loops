@@ -1,7 +1,7 @@
 ---
 title: "DLR-030 -- Atomic-state serialize-diff"
 description: "Manual validation scenario for Atomic-state serialize-diff in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-030 -- Atomic-state serialize-diff
@@ -119,6 +119,6 @@ Atomic-state serialize-diff matches the documented current reality, the source a
 - Feature catalog entry: `feature-catalog/state-safety/atomic-state-serialize-diff.md`
 - Scenario file path: `manual-testing-playbook/state-safety/atomic-state-serialize-diff.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//001-atomic-state-serialize-diff`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/001-atomic-state-serialize-diff`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

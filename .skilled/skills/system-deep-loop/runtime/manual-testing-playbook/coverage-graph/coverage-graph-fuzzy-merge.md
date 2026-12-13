@@ -1,7 +1,7 @@
 ---
 title: "DLR-043 -- Coverage-graph fuzzy merge"
 description: "Manual validation scenario for Coverage-graph fuzzy merge in the runtime/ skill."
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # DLR-043 -- Coverage-graph fuzzy merge
@@ -93,6 +93,6 @@ Coverage-graph fuzzy merge matches the documented current reality, the source an
 - Feature catalog entry: `feature-catalog/coverage-graph/coverage-graph-fuzzy-merge.md`
 - Scenario file path: `manual-testing-playbook/coverage-graph/coverage-graph-fuzzy-merge.md`
 - Canonical root source: `manual-testing-playbook/manual-testing-playbook.md`
-- Source phase: `.opencode/specs/system-deep-loop/030-deep-loop-improved/002-runtime//014-coverage-graph-fuzzy-merge`
+- Source phase: `specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/014-coverage-graph-fuzzy-merge`
 - Expected verdict mode: GREEN when current tests and source anchors agree
 - Wall-time estimate: 5-15 min

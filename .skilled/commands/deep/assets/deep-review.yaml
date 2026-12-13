@@ -964,6 +964,18 @@ workflow:
           selfCheck.verifierExecutor: "The object {kind, model} when verifier_executor is bound: kind is {verifier_executor}, model is {verifier_model} when bound and null otherwise; null when verifier_executor is unbound."
         output: "{state_paths.config}"
 
+      step_record_run_started:
+        action: "Append this run's started row to the cross-run index"
+        dry_run_boundary: "state-mutation"
+        skip_when: "config.fanout_lineage_artifact_dir is present or {state_paths.state_log} sits under a lineages/ folder"
+        skip_reason: "A fan-out run is indexed by fanout-run.cjs alone, under the run id it mints: a lineage's own row would report one run as several, and the root never reaches this phase."
+        command: "node .skilled/skills/system-deep-loop/runtime/scripts/run-index.cjs append --status started --run-id {session_id_init} --loop-type review --runner single --spec-folder {spec_folder} --lock-path {state_paths.lock_file}"
+        working_directory: "{repo_root}"
+        outputs:
+          - run_index_row: "The JSON the command prints: path, row, and written, which is false when this run id already holds a started row"
+        note: "The row lands once the config holds the session id and the lock describes the packet, so the index names a run an operator can find and probe. It is bookkeeping, so the run continues when it cannot be written, and append writes no second started row for the same run id, so a resume adds none."
+        on_failure: "Print the command's stderr line and continue. An index that cannot be written says nothing about the review, so it never stops the run."
+
       step_frontier_scope:
         description: "Record the files a commit-range target touches before admission reads them"
         enabled_when: "depth_mode == 'expansive'"
