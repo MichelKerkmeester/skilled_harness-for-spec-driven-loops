@@ -31,8 +31,9 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
+import { readLinks } from './channel-link.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
-import { CAPABILITY_MATRIX, NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
@@ -69,6 +70,20 @@ function isChatChannel(channel: string): channel is ChatChannel {
 function isNotifyOnly(channel: ChatChannel): boolean {
   const capabilities = CAPABILITY_MATRIX[channel];
   return !capabilities.receiveText && !capabilities.buttons;
+}
+
+/**
+ * Whether a target may be sent to: always, except on a channel whose handle
+ * can be spoofed or recycled, a phone number, where the target must be a chat
+ * that linked itself with the host's code. Such a send costs a fee and a bot
+ * definition could otherwise name any number, so a link is the only proof the
+ * number is the operator's. A links file that does not read refuses the send.
+ */
+function targetLinkedWhereRequired(stateRoot: string, identity: string, channel: ChatChannel, conversation: string): boolean {
+  if (CHANNEL_DESCRIPTORS[channel].tier !== 'e') return true;
+  const links = readLinks(stateRoot, identity);
+  if (!links.ok) return false;
+  return Object.values(links.value.links).some((link) => link.channel === channel && link.chatId === conversation);
 }
 
 /** Whether a channel's sender can learn that its notice arrived. Only such a channel may record `delivered`. */
@@ -419,6 +434,9 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
         if (conversation === '') {
           entry.state = 'not-attempted';
           entry.evidence = 'channel-conversation-missing';
+        } else if (!targetLinkedWhereRequired(input.stateRoot, input.identity, entry.channel, conversation)) {
+          entry.state = 'not-attempted';
+          entry.evidence = `channel-not-linked: ${entry.channel} sends only to a chat linked with the host's code`;
         } else {
           const form = item !== null ? promptForm(entry.channel, choicesOf(item)) : 'text';
           const notifyOnly = isNotifyOnly(entry.channel);

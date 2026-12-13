@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
-import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
+import { channelSecretMax, readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
@@ -1113,6 +1113,21 @@ function hostnameRefusal(
 }
 
 /**
+ * The refusal a run earns before any step, or null when it may start: a
+ * `--hostname` it cannot fetch against, or a base secret name too long for
+ * the names derived from it. A base whose derived names the vault cannot hold
+ * would store the first value and then stop part way, so it is refused here,
+ * before anything is written.
+ */
+function startRefusal(options: ChannelSetupOptions): { ok: false; reason: 'hostname-invalid' | 'secret-name-invalid'; detail: string } | null {
+  const hostname = hostnameRefusal(options);
+  if (hostname !== null) return hostname;
+  const max = channelSecretMax(options.channel);
+  if (baseName(options).length <= max) return null;
+  return { ok: false, reason: 'secret-name-invalid', detail: `a ${options.channel} secret name is at most ${max} characters, nothing changed` };
+}
+
+/**
  * Take one channel from nothing to a linked chat.
  *
  * A `--hostname` this run cannot fetch against is refused first, so a typo
@@ -1126,10 +1141,10 @@ function hostnameRefusal(
  * @returns Done once every step settled, else the step that stopped the run.
  */
 export async function setupChannel(options: ChannelSetupOptions): Promise<RunOutcome> {
-  const refused = hostnameRefusal(options);
+  const refused = startRefusal(options);
   if (refused !== null) {
     options.io.out(`bots: ${refused.reason}: ${refused.detail}`);
-    return { kind: 'failed', step: 'hostname', detail: refused.reason };
+    return { kind: 'failed', step: refused.reason === 'hostname-invalid' ? 'hostname' : 'secret', detail: refused.reason };
   }
 
   const steps = channelSteps(options);
@@ -1171,8 +1186,8 @@ export async function setupChannel(options: ChannelSetupOptions): Promise<RunOut
 export async function checkChannel(
   options: ChannelSetupOptions,
 ): Promise<Result<{ rows: CheckRow[]; document: CheckDocument; exit: number }>> {
-  const refused = hostnameRefusal(options);
-  if (refused !== null) return refused;
+  const refused = startRefusal(options);
+  if (refused !== null) return { ok: false, reason: refused.reason, detail: refused.detail };
   const steps = channelSteps(options);
   const scope = channelScope(options.channel);
   const checked = await checkSteps({
@@ -1204,8 +1219,8 @@ export async function checkChannel(
  * @returns The commands, or the refusal that stopped the run.
  */
 export async function planChannel(options: ChannelSetupOptions): Promise<Result<string[]>> {
-  const refused = hostnameRefusal(options);
-  if (refused !== null) return refused;
+  const refused = startRefusal(options);
+  if (refused !== null) return { ok: false, reason: refused.reason, detail: refused.detail };
   const steps = channelSteps(options);
   const scope = channelScope(options.channel);
   const checked = await checkSteps({

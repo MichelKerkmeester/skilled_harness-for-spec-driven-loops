@@ -29,6 +29,7 @@ import {
   storeConformanceSecrets,
   telegramConformanceTransport,
   temporaryStateRoot,
+  CONFORMANCE_CONVERSATION,
   CONFORMANCE_SECRETS,
   CONFORMANCE_OPERATIONS,
 } from './channel-support.js';
@@ -66,6 +67,15 @@ async function runCase(name: string): Promise<void> {
   if (found === undefined) throw new Error(`the driver yields no case named ${name}`);
   const world = temporaryStateRoot();
   storeConformanceSecrets(world);
+  // SMS texts only a phone that linked itself, so its conversation is linked first, the way a real phone would be.
+  if (found.channel === 'sms') {
+    const phone = CONFORMANCE_CONVERSATION.sms;
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', actor: 'ada' });
+    if (!started.ok) throw new Error(started.reason);
+    const paired = pairChat({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', chatId: phone, senderId: phone, text: started.value.code });
+    if (!paired.ok || paired.value.kind !== 'linked') throw new Error('the conformance phone did not link');
+  }
   const platform = fakePlatform(found.channel);
   const transport = keyedAdapter(conformanceTransport(world, found.channel, platform), platform);
   const intent = conformanceIntent(found);

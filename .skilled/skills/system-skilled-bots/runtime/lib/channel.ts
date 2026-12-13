@@ -171,7 +171,7 @@ export interface ChannelDescriptor {
   /**
    * How long the provider may deliver one message again, in milliseconds, so a
    * seen record outlives every redelivery. Null on a transport that keeps no
-   * seen records.
+   * seen records, and on one whose seen records are never pruned.
    */
   redeliveryWindowMs: number | null;
   /** How well the transport proves who sent a message, which decides the verbs a chat on it may use. */
@@ -335,7 +335,8 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   // A notice is one post and ntfy publishes no per-topic figure, so it declares no interval.
   ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
   // Twilio joins a text of up to 1600 characters and a long code sends about one segment a second. A phone number can be spoofed or recycled, so SMS sits at tier e.
-  sms: Object.freeze({ name: 'sms', chunkLimit: 1600, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e' }),
+  // A Twilio signature carries no timestamp, so a replayed request is told apart only by its seen record, which is kept for good: a prompt can stay open longer than any window.
+  sms: Object.freeze({ name: 'sms', chunkLimit: 1600, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: null, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e' }),
 });
 
 /**
@@ -1155,7 +1156,7 @@ export const REPLIES = Object.freeze({
   M17: () => 'The host has no roster, so answers from a chat are refused. The operator runs bots channel roster add <name> --role owner.',
   M18: (f: { itemId: string; instant: string }) => `Item ${f.itemId} was already answered at ${f.instant} from another surface. Your answer was not recorded.`,
   M19: (f: { itemId: string }) => `Item ${f.itemId} is being answered elsewhere right now. Send your answer again in a few seconds.`,
-  M20: (f: { highest: number }) => `Reply with a number from 1 to ${f.highest}, or NO.`,
+  M20: (f: { highest: number; numbersOnly?: boolean }) => (f.numbersOnly === true ? `Reply with a number from 1 to ${f.highest}, or answer on the host.` : `Reply with a number from 1 to ${f.highest}, or NO.`),
   M24: (f: { actor: string }) => `${f.actor} is not an owner or member of this host's roster, so no run was started.`,
 });
 

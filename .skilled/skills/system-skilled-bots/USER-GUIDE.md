@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.87.0
+version: 1.2.88.0
 ---
 
 # Skilled Bots User Guide
@@ -2005,7 +2005,7 @@ Three answers, each on one line: a signed post, a bad signature and a health che
 
 A duplicate, a filtered event, an event no bot takes and a paused or disabled bot all answer 200, so a provider never retries them. A bad signature answers 401 so it may.
 
-**Keep it running** `bots schedule install intake:clickup` installs the listener as a kept-alive job. The job runs `bots intake listen clickup --port <n> --repo <checkout> --skilled-tree <tree>`, and `--port` there is a whole number from 1024 to 65535. Without `--port` the job keeps the port its last install recorded, else 47800. A port another installed intake holds is refused `intake-port-taken: port <n> is held by <holder>; pick another with --port; nothing changed`. The Signal daemon's 8080 and the WhatsApp listener's 8787 are reserved. A first install is held disabled and prints `bots: held disabled (first-install); nothing fires until: bots enable intake:clickup`.
+**Keep it running** `bots schedule install intake:clickup` installs the listener as a kept-alive job. The job runs `bots intake listen clickup --port <n> --repo <checkout> --skilled-tree <tree>`, and `--port` there is a whole number from 1024 to 65535. Without `--port` the job keeps the port its last install recorded, else 47800. A port another installed intake holds is refused `intake-port-taken: port <n> is held by <holder>; pick another with --port; nothing changed`. The Signal daemon's 8080, the WhatsApp listener's 8787 and the SMS listener's 8788 are reserved. A first install is held disabled and prints `bots: held disabled (first-install); nothing fires until: bots enable intake:clickup`.
 
 **The poll leg** `--team` adds a status poll beside the webhook, and only `intake:clickup` takes it. The job runs `bots intake listen clickup --port <n> --team <id>`, and the poll reads the ClickUp API with the `clickup-api` token from the vault. It runs one pass on each slot of the cron starts a bot holds beside its ClickUp event start, so a bot opts in by declaring both. A bot whose cron starts break the 15-minute floor is left out, and the listener names it once: `bots: intake clickup poll leaves out <bot-id>: <reason>`. A pass logs `bots: intake clickup poll found <n> and queued <n>`. `bots schedule install intake:clickup` refuses without `--team` when a bot holds a poll start: `bots: intake-poll-team-invalid: a bot holds a cron start beside its clickup event start, so the intake needs --team <id> to poll; nothing changed`. Documented, not run here.
 

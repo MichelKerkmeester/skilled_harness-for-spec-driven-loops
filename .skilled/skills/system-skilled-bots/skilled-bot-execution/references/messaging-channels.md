@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -306,12 +306,13 @@ SMS reaches any phone through Twilio. A phone number can be spoofed or handed to
 |------|--------|
 | Credentials | The Twilio auth token, the account SID, the Twilio number and the public webhook address |
 | Public URL | A hostname on the VM's ingress, a named tunnel or a TLS proxy, forwarding to the listener at `127.0.0.1:8788`. Set it as the number's incoming message webhook, method POST, and store the same address as `sms-webhook-url`. Setup installs no tunnel |
-| The signature | Every request must carry `X-Twilio-Signature`: HMAC-SHA1 under the auth token over the stored address followed by each form field's name and value, sorted by name. A missing or wrong signature answers 403 before any field is read, and a form that does not decode answers 400 |
-| Answers | Only a number at the start of a text answers, so a yes or no prompt asks for 1 or 2. STOP, START, HELP and every other word answer nothing, because the carrier acts on those words itself and a word answer could opt the phone out by accident |
-| Replies | A reply goes only to a linked phone, plus the one link confirmation a phone earns by sending the code the host printed. A stranger, a wrong code or a stray word gets no reply, so a forged sender cannot make the host text a number of its choosing |
-| Redelivery | Twilio posting the same text again is dropped by its `MessageSid` seen record |
+| The signature | Every request must carry `X-Twilio-Signature`: HMAC-SHA1 under the auth token over the stored address followed by each form field's name and value, sorted by name. A missing or wrong signature answers 403 before any field is read, and a form that does not decode answers 400. A signature over the same https address with `:443` written out, or left out, is taken too, as Twilio's own libraries take it |
+| Answers | Only a text that is one bare number answers, so a yes or no prompt asks for 1 or 2. STOP, START, HELP, every other word and a number with anything beside it, such as `1st`, `1.5` or `1, wait`, answer nothing, because the carrier acts on its keywords itself and a misread `1` would approve a yes or no prompt. An out-of-range number gets `Reply with a number from 1 to N, or answer on the host.` A prompt with its own options has no decline by number unless one of its options is one, so decline it on the host with `bots answer` |
+| Replies | A reply goes only to a linked phone, plus the one link confirmation a phone earns by sending the code the host printed. A stranger, a wrong code or a stray word gets no reply, so a forged sender cannot make the host text a number of its choosing. A linked phone gets at most 3 refusal replies an hour and none after, so a sender spoofing it cannot turn each text into a paid one. The line confirming a recorded answer is never held back |
+| Outbound | A bot's `sms:` target must be a linked phone. Delivery to any other number ends `not-attempted` with evidence `channel-not-linked`, and the transport refuses such a send `sms-not-linked` before any call, so no path texts a number that did not link itself |
+| Redelivery | Twilio posting the same text again is dropped by its `MessageSid` seen record. A Twilio signature carries no timestamp, so SMS seen records are never pruned: a replayed signed request can never answer a later prompt, however long it stays open |
 | The token | Read from the vault at every request and every send. It travels in the `Authorization: Basic` header only, never in a URL, an error or a log line, and no log line carries a message body |
-| Pacing | One text a second to one phone, the rate a long code sends at. A text longer than 1600 characters goes out in parts |
+| Pacing | Twilio limits the sending number, not the recipient: a US long code sends about one segment a second, and one 1600-character part is up to 11 GSM-7 or 24 UCS-2 segments. The transport spaces its calls from one sending number a second apart and Twilio queues the excess on its side. The listener and `bots channel drain` each pace their own calls, so they are not spaced against each other. A text longer than 1600 characters goes out in parts |
 
 ```text
 $ printf '%s\n' "$TWILIO_AUTH_TOKEN" | bots secret set sms
@@ -322,7 +323,7 @@ $ bots channel listen sms
 bots: sms listening on 127.0.0.1:8788
 ```
 
-`bots channel setup sms` does the same, adds the roster owner, installs the `listen:sms` job and prints the link code you text to the Twilio number. A bot names the phone in its delivery targets, for example `delivery.targets: ["sms:+15550123"]`. A recipient who texted STOP fails its entry with `sms-opted-out`, and only a START from that phone undoes it.
+`bots channel setup sms` does the same, adds the roster owner, installs the `listen:sms` job and prints the link code you text to the Twilio number. A bot names a linked phone in its delivery targets, for example `delivery.targets: ["sms:+15550123"]`. A base secret name is at most 52 characters, because `-account-sid` and `-webhook-url` add 12, and `bots channel link sms --secret` and `bots channel setup sms` refuse a longer one before they write anything. A recipient who texted STOP fails its entry with `sms-opted-out`, and only a START from that phone undoes it.
 
 | Check | How | Pass |
 |-------|-----|------|

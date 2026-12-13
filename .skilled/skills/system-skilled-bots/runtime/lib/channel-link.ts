@@ -245,6 +245,16 @@ export const SECRET_NAME_MAX = 64;
 /** The longest whatsapp secret name, because its longest derived suffix, -phone-number-id, adds 16 characters. */
 export const WHATSAPP_SECRET_MAX = 48;
 
+/** The longest sms secret name, because its longest derived suffixes, -account-sid and -webhook-url, add 12 characters. */
+export const SMS_SECRET_MAX = 52;
+
+/** The longest base secret name a channel takes, so every name derived from it stays inside the vault's grammar. */
+export function channelSecretMax(channel: ConfiguredChannel): number {
+  if (channel === 'whatsapp') return WHATSAPP_SECRET_MAX;
+  if (channel === 'sms') return SMS_SECRET_MAX;
+  return SECRET_NAME_MAX;
+}
+
 /** One chat bound to the person who ran the link verb and to the sender who sent the code. */
 export interface LinkRecord { channel: ConfiguredChannel; chatId: string; senderId: string; actor: string; linkedAt: string; }
 
@@ -429,7 +439,7 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
     if (!/^[a-z0-9][a-z0-9-]*$/.test(secret)) {
       return { ok: false, reason: 'secret-name-invalid', detail: 'a secret name takes lowercase letters, digits and hyphens' };
     }
-    const limit = input.channel === 'whatsapp' ? WHATSAPP_SECRET_MAX : SECRET_NAME_MAX;
+    const limit = channelSecretMax(input.channel);
     if (secret.length > limit) {
       return { ok: false, reason: 'secret-name-invalid', detail: `a ${input.channel} secret name is at most ${limit} characters` };
     }

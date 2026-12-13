@@ -23,13 +23,17 @@ import {
   EMPTY_TWIML,
   parseTwilioForm,
   SMS_LISTEN_HOST,
+  signedUrlForms,
+  SMS_NOT_LINKED,
+  SMS_REFUSAL_REPLIES_MAX,
   smsChoiceNumber,
   twilioSignature,
   twilioSignatureOk,
 } from '../lib/channel-sms.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, readSeenRecord, REPLIES, verbRefusedReply } from '../lib/channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, pruneSeenRecords, readSeenRecord, REPLIES, verbRefusedReply } from '../lib/channel.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
+import { readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { botWorld, IDENTITY, waitFor, writeBot } from './runner-support.js';
@@ -61,8 +65,14 @@ const WEBHOOK_URL = 'https://sms.example.test/sms?host=one';
 /** The operator's linked phone. */
 const PHONE = '+15550123';
 
+/** A second linked phone, for the pacing case. */
+const SECOND_PHONE = '+15550124';
+
 /** A number no link names. */
 const STRANGER = '+15550199';
+
+/** Texts that hold a number but are not one, each of which must answer nothing. */
+const NOT_A_NUMBER: readonly string[] = ['1st thing tomorrow', '1st let me check', '2nd thoughts: no', '1.5', '1-800 call me', '1, wait no', '2 because the chat option is quicker', '1 sec'];
 
 /** The question a parked run asks, with two options, so a prompt carries a choice block. */
 const PARK = 'STUB:decide=Which channel?\nSTUB:option=email\nSTUB:option=chat\n';
@@ -194,12 +204,17 @@ async function postText(
   return { status: response.status, text: await response.text() };
 }
 
-/** Run a bot that parks on a question with the given delivery, two options unless a test names other stub lines, and hand back its item. */
-async function parked(world: BotWorld, id: string, delivery: string, stub = PARK): Promise<string> {
+/** Run a bot that parks on a question with the given delivery, two options unless a test names other stub lines, and hand back its run and item. */
+async function parkedRun(world: BotWorld, id: string, delivery: string, stub = PARK): Promise<{ runId: string; itemId: string }> {
   writeBot(world, id, `---\nid: ${id}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: ${delivery}\n---\nReport on the notes folder.\n${stub}`);
   const outcome = await runBot(world.input(id));
   if (outcome.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${outcome.kind}`);
-  return outcome.itemId;
+  return { runId: outcome.runId, itemId: outcome.itemId };
+}
+
+/** The item a parked run left, for a test that needs only that. */
+async function parked(world: BotWorld, id: string, delivery: string, stub = PARK): Promise<string> {
+  return (await parkedRun(world, id, delivery, stub)).itemId;
 }
 
 /** The drain hooks a real caller binds: the approval index entry is written before the entry goes sending. */
@@ -274,13 +289,12 @@ describe('the signature check cost', () => {
 
 describe('the keyword rule', () => {
   it('keyword: only a leading choice number counts, never a word', () => {
-    for (const word of ['STOP', 'START', 'HELP', 'UNSUBSCRIBE', 'yes', 'no', 'Y', 'N', 'stop 2', '', '  ', '0', '012345', '123456']) {
+    for (const word of ['STOP', 'START', 'HELP', 'UNSUBSCRIBE', 'yes', 'no', 'Y', 'N', 'stop 2', '', '  ', '0', '012345', '123456', ...NOT_A_NUMBER]) {
       expect(smsChoiceNumber(word), word).toBeNull();
     }
     expect(smsChoiceNumber('2')).toBe(2);
     expect(smsChoiceNumber(' 2 ')).toBe(2);
-    // A long reply counts only by the number it starts with.
-    expect(smsChoiceNumber(`2 because the chat option is quicker ${'and more '.repeat(40)}`)).toBe(2);
+    expect(smsChoiceNumber('2\n')).toBe(2);
   });
 
   it('malformed: a broken escape or bytes that are not UTF-8 make the whole form malformed', () => {
@@ -310,9 +324,9 @@ describe('the sms webhook', () => {
     const world = botWorld();
     storeSmsSecrets(world);
     const twilio = await fakeTwilio();
+    linkPhone(world);
     const itemId = await parked(world, 'ask-sms', `{targets: [sms:${PHONE}]}`);
     await deliverPrompts(world, twilio.base);
-    linkPhone(world);
     const linksBefore = JSON.stringify(readLinks(world.stateRoot, IDENTITY));
     const queueBefore = listQueueEntries(world.stateRoot, IDENTITY).length;
 
@@ -364,9 +378,9 @@ describe('the sms webhook', () => {
     const world = botWorld();
     storeSmsSecrets(world);
     const twilio = await fakeTwilio();
+    linkPhone(world);
     const itemId = await parked(world, 'ask-sms', `{targets: [sms:${PHONE}]}`);
     await deliverPrompts(world, twilio.base);
-    linkPhone(world);
 
     // The prompt went out as numbered text, so the person reads the number a reply sends.
     const prompt = twilio.calls.find((call) => call.form.Body?.includes('Which channel?'));
@@ -397,9 +411,9 @@ describe('the sms webhook', () => {
     const world = botWorld();
     storeSmsSecrets(world);
     const twilio = await fakeTwilio();
+    linkPhone(world);
     const itemId = await parked(world, 'ask-yes-no', `{targets: [sms:${PHONE}]}`, 'STUB:decide=Ship the fix tonight?\n');
     await deliverPrompts(world, twilio.base);
-    linkPhone(world);
 
     const prompt = twilio.calls.find((call) => call.form.Body?.includes('Ship the fix tonight?'));
     expect(prompt?.form.Body?.endsWith('Reply 1 for YES or 2 for NO.')).toBe(true);
@@ -418,19 +432,22 @@ describe('the sms webhook', () => {
     await twilio.close();
   }, 120_000);
 
-  it('keyword: STOP, START, HELP and yes from a linked number answer nothing and get no reply', async () => {
+  it('keyword: STOP, START, HELP, yes and a number glued to other text answer nothing and get no reply', async () => {
     const world = botWorld();
     storeSmsSecrets(world);
     const twilio = await fakeTwilio();
-    const itemId = await parked(world, 'ask-sms', `{targets: [sms:${PHONE}]}`);
-    await deliverPrompts(world, twilio.base);
     linkPhone(world);
+    // A yes or no prompt held by this phone, so a text misread as 1 would approve it.
+    const itemId = await parked(world, 'ask-yes-no', `{targets: [sms:${PHONE}]}`, 'STUB:decide=Ship the fix tonight?\n');
+    await deliverPrompts(world, twilio.base);
+    const held = readApprovalIndex(world.stateRoot, IDENTITY);
+    expect(held.ok && held.value.index.prompts[itemId]?.channel).toBe('sms');
 
     const transport = smsTransport(world);
     const { base, done } = await listening(transport);
-    const words = ['STOP', 'START', 'HELP', 'yes', 'no', ''];
+    const words = ['STOP', 'START', 'HELP', 'yes', 'no', '', ...NOT_A_NUMBER];
     for (const [at, word] of words.entries()) {
-      const sid = `SMkeyword00000000000000000000000${at}`;
+      const sid = `SMkeyword${String(at).padStart(24, '0')}`;
       expect((await postText(base, inboundForm(sid, PHONE, word))).status).toBe(200);
       expect(readSeenRecord(world.stateRoot, IDENTITY, 'sms', sid), word).not.toBeNull();
     }
@@ -473,18 +490,120 @@ describe('the sms webhook', () => {
     await done;
   }, 120_000);
 
-  it('not linked: a number with no link cannot answer and is never texted, until it sends the host code', async () => {
+  it('signature: a signature over the address with the default port written out is taken, both ways round', async () => {
+    expect(signedUrlForms('https://sms.example.test/sms?host=one')).toEqual(['https://sms.example.test/sms?host=one', 'https://sms.example.test:443/sms?host=one']);
+    expect(signedUrlForms('https://sms.example.test:443/sms')).toEqual(['https://sms.example.test:443/sms', 'https://sms.example.test/sms']);
+    // Another port or host is never a twin, so the check stays bound to the stored address.
+    expect(signedUrlForms('https://sms.example.test:8443/sms')).toEqual(['https://sms.example.test:8443/sms']);
+
+    for (const [stored, signedOver] of [[WEBHOOK_URL, 'https://sms.example.test:443/sms?host=one'], ['https://sms.example.test:443/sms?host=one', 'https://sms.example.test/sms?host=one']]) {
+      const world = botWorld();
+      storeSmsSecrets(world);
+      expect(setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'sms-webhook-url', value: stored, store: 'file', setBy: null }).ok).toBe(true);
+      linkPhone(world);
+      const transport = smsTransport(world);
+      const { base, done } = await listening(transport);
+      const params = inboundForm('SMport00000000000000000000000001', PHONE, 'STOP');
+      expect((await postText(base, params, twilioSignature(FAKE_AUTH, signedOver, params))).status, stored).toBe(200);
+      expect(readSeenRecord(world.stateRoot, IDENTITY, 'sms', 'SMport00000000000000000000000001'), stored).not.toBeNull();
+      // A signature over another port is still refused.
+      const other = inboundForm('SMport00000000000000000000000002', PHONE, 'STOP');
+      expect((await postText(base, other, twilioSignature(FAKE_AUTH, 'https://sms.example.test:8443/sms?host=one', other))).status, stored).toBe(403);
+      await transport.stop();
+      await done;
+    }
+  }, 120_000);
+
+  it('signature: a replayed signed request never answers a later prompt, even past the old seven-day prune', async () => {
     const world = botWorld();
     storeSmsSecrets(world);
     const twilio = await fakeTwilio();
-    const itemId = await parked(world, 'ask-sms', `{targets: [sms:${STRANGER}]}`);
+    linkPhone(world);
+    const first = await parked(world, 'ask-first', `{targets: [sms:${PHONE}]}`);
+    await deliverPrompts(world, twilio.base);
+    const transport = smsTransport(world);
+    const { base, done } = await listening(transport);
+
+    const captured = inboundForm('SMreplay000000000000000000000001', PHONE, '2');
+    expect((await postText(base, captured)).status).toBe(200);
+    expect(answerOf(world, first)).toBe('chat');
+
+    // A sweep with the clock eight days on removes nothing, because SMS seen records are kept for good.
+    expect(pruneSeenRecords(world.stateRoot, IDENTITY, 'sms', new Date(Date.now() + 8 * 24 * 60 * 60 * 1000))).toBe(0);
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'sms', 'SMreplay000000000000000000000001')).not.toBeNull();
+
+    const later = await parked(world, 'ask-later', `{targets: [sms:${PHONE}]}`);
+    await deliverPrompts(world, twilio.base);
+    expect((await postText(base, captured)).status).toBe(200);
+    expect(answerOf(world, later)).toBeNull();
+
+    await transport.stop();
+    await done;
+    await twilio.close();
+  }, 120_000);
+
+  it('answer: an out-of-range number gets a hint that names no word, and refusal replies stop after the cap', async () => {
+    const world = botWorld();
+    storeSmsSecrets(world);
+    const twilio = await fakeTwilio();
+    linkPhone(world);
+    const itemId = await parked(world, 'ask-sms', `{targets: [sms:${PHONE}]}`);
+    await deliverPrompts(world, twilio.base);
+    let clock = new Date('2026-12-13T10:00:00Z');
+    const transport = smsTransport(world, { now: () => clock });
+    const { base, done } = await listening(transport);
+
+    const hint = REPLIES.M20({ highest: 2, numbersOnly: true });
+    expect(hint).toBe('Reply with a number from 1 to 2, or answer on the host.');
+    for (let at = 0; at < SMS_REFUSAL_REPLIES_MAX + 2; at += 1) {
+      expect((await postText(base, inboundForm(`SMcap${String(at).padStart(27, '0')}`, PHONE, '3'))).status).toBe(200);
+    }
+    // Only the first three refusals are texted back, so a spoofed sender cannot turn each text into a paid one.
+    expect(replies(world)).toEqual(Array.from({ length: SMS_REFUSAL_REPLIES_MAX }, () => hint));
+    expect(answerOf(world, itemId)).toBeNull();
+
+    // An hour on, the phone is told again.
+    clock = new Date(clock.getTime() + 60 * 60 * 1000 + 1);
+    expect((await postText(base, inboundForm('SMcap1000000000000000000000000001', PHONE, '3'))).status).toBe(200);
+    expect(replies(world)).toHaveLength(SMS_REFUSAL_REPLIES_MAX + 1);
+
+    // A real answer is confirmed whatever the cap holds.
+    expect((await postText(base, inboundForm('SMcap2000000000000000000000000001', PHONE, '2'))).status).toBe(200);
+    expect(answerOf(world, itemId)).toBe('chat');
+    expect(replies(world)).toHaveLength(SMS_REFUSAL_REPLIES_MAX + 2);
+    expect(replies(world)).toContain(REPLIES.M07({ choice: '2', itemId, actor: 'ada' }));
+
+    await transport.stop();
+    await done;
+    await twilio.close();
+  }, 120_000);
+
+  it('not linked: a number with no link is never sent a prompt, cannot answer and is never texted, until it sends the host code', async () => {
+    const world = botWorld();
+    storeSmsSecrets(world);
+    const twilio = await fakeTwilio();
+    const { itemId, runId } = await parkedRun(world, 'ask-sms', `{targets: [sms:${STRANGER}]}`);
     await deliverPrompts(world, twilio.base);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
+
+    // Delivery refuses the unlinked number with a named reason, so no prompt is queued and nothing is posted.
+    const record = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!record.ok) throw new Error(record.reason);
+    const row = record.value.record.delivery.find((entry) => entry.channel === 'sms');
+    expect(row?.state).toBe('not-attempted');
+    expect(row?.evidence).toContain('channel-not-linked');
+    expect(listQueueEntries(world.stateRoot, IDENTITY).filter((entry) => entry.channel === 'sms')).toEqual([]);
+    expect(twilio.calls).toEqual([]);
+
+    // The transport refuses the number too, so no other path can text it.
+    const direct = await smsTransport(world, { apiBase: twilio.base }).send({ kind: 'text', idempotencyKey: 'sms-stranger', conversationId: STRANGER, text: 'hello', itemId: null, choices: null });
+    expect(direct.ok === false && direct.error).toMatchObject({ kind: SMS_NOT_LINKED, retryable: false, sentBeforeError: false });
+    expect(twilio.calls).toEqual([]);
 
     const transport = smsTransport(world);
     const { base, done } = await listening(transport);
 
-    // The prompt reached this number, yet with no link its 2 answers nothing and a wrong code is not answered either.
+    // With no link its 2 answers nothing and a wrong code is not answered either.
     expect((await postText(base, inboundForm('SMstranger0000000000000000000001', STRANGER, '2'))).status).toBe(200);
     expect((await postText(base, inboundForm('SMstranger0000000000000000000002', STRANGER, '000000'))).status).toBe(200);
     expect(answerOf(world, itemId)).toBeNull();
@@ -513,6 +632,8 @@ describe('the sms send', () => {
     const twilio = await fakeTwilio();
     const waits: number[] = [];
     const fixed = new Date('2026-12-13T10:00:00Z');
+    linkPhone(world);
+    linkPhone(world, SECOND_PHONE);
     const transport = smsTransport(world, { apiBase: twilio.base, now: () => fixed, sleep: async (ms) => { waits.push(ms); } });
 
     const result = await transport.send({ kind: 'text', idempotencyKey: 'sms-long', conversationId: PHONE, text: 'a'.repeat(1700), itemId: null, choices: null });
@@ -529,12 +650,18 @@ describe('the sms send', () => {
     // The first part goes at once and the second waits the descriptor's interval.
     expect(waits).toEqual([CHANNEL_DESCRIPTORS.sms.minIntervalMs]);
     expect(result.ok && result.receipt.platformMessageIds).toHaveLength(2);
+
+    // The wait is the sending number's, because Twilio limits the number and not the recipient, so a text to another phone queues behind the first.
+    const other = await transport.send({ kind: 'text', idempotencyKey: 'sms-other', conversationId: SECOND_PHONE, text: 'hello', itemId: null, choices: null });
+    expect(other.ok).toBe(true);
+    expect(waits).toEqual([CHANNEL_DESCRIPTORS.sms.minIntervalMs, 2 * CHANNEL_DESCRIPTORS.sms.minIntervalMs]);
     await twilio.close();
   }, 120_000);
 
   it('send: classifies a throttle, an opt-out, a server error and an unreachable host, and never shows the token', async () => {
     const world = botWorld();
     storeSmsSecrets(world);
+    linkPhone(world);
     const cases: Array<{ reply: TwilioReply; kind: string; retryable: boolean; sentBeforeError: boolean; retryAfterMs?: number }> = [
       { reply: { status: 429, body: JSON.stringify({ code: 20429, message: 'Too Many Requests' }), headers: { 'retry-after': '3' } }, kind: 'rate-limited', retryable: true, sentBeforeError: false, retryAfterMs: 3000 },
       { reply: { status: 400, body: JSON.stringify({ code: 21610, message: 'Attempt to send to unsubscribed recipient' }) }, kind: 'sms-opted-out', retryable: false, sentBeforeError: false },
@@ -580,6 +707,7 @@ describe('the sms send', () => {
   it('send: refuses an undeclared operation and a missing secret before any call', async () => {
     const world = botWorld();
     storeSmsSecrets(world, 'sms-from');
+    linkPhone(world);
     const twilio = await fakeTwilio();
     const transport = smsTransport(world, { apiBase: twilio.base });
     const buttons = await transport.send({ kind: 'buttons', idempotencyKey: 'sms-buttons', conversationId: PHONE, text: 'pick', itemId: 'x', choices: ['YES', 'NO'] });

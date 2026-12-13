@@ -74,6 +74,8 @@ A yes or no prompt delivered by SMS asks `Reply 1 for YES or 2 for NO.`, because
 | `runtime/tests/channel.vitest.ts`, `channel-link.vitest.ts`, `channel-setup.vitest.ts`, `cli-channel-setup.vitest.ts`, `import-closure.vitest.ts`, `cli-setup.vitest.ts`, `first-run-setup.vitest.ts` | Modified | The one list, tier and interval rows, the step sheet, three setup cases, the listener closure, and one more first-run channel offer |
 | `assets/channels/sms.md`, `assets/channels/README.md` | Created, Modified | The sheet setup prints and its row |
 | `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 9 SMS (fees, keyword rule, signature), tier e row, secret names, fixed address; the failure section is now 10 |
+| `runtime/lib/channel-link.ts`, `runtime/lib/channel-approval.ts` | Modified (review) | `SMS_SECRET_MAX` and `channelSecretMax`; the numbers-only out-of-range hint |
+| `runtime/tests/event-intake.vitest.ts`, `USER-GUIDE.md`, `skilled-bot-scheduling/references/schedule-lifecycle.md`, `feature-catalog/scheduling/launchd-installer.md` | Modified (review) | Port 8788 reserved and tested; the listener list names sms |
 | `INSTALL-GUIDE.md`, `feature-catalog/operator-loop/messaging-channels.md`, `runtime/lib/README.md` | Modified | The first-run rows gain `channel:sms`, the listener list names sms, one module row |
 <!-- /ANCHOR:what-built -->
 
@@ -116,6 +118,8 @@ The baseline ran on the targeted files before the first change to an existing fi
 | Comment hygiene over `git diff -U0 8a897d1341d` | no match, exit 1 |
 | Hardcoded secret search | no match after renaming two fixture constants |
 | Whole suite | Not run here: the coordinator brief bars it in a builder worktree and runs it once on the integration branch at merge |
+| After the review fixes: `npm run typecheck` | exit 0 |
+| After the review fixes: the 17 gate files plus `event-intake.vitest.ts` | 18 files, 789 passed, exit 0. `channel-sms.vitest.ts` holds 20 cases (+3: the `:443` twin, the replay past eight days, the hint and the reply cap) |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED after `repair-derived.cjs --apply` re-derived the graph metadata |
 <!-- /ANCHOR:verification -->
 
@@ -124,9 +128,9 @@ The baseline ran on the targeted files before the first change to an existing fi
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **No live check.** Every case runs against a fake. The live text waits for the operator's Twilio account, number, A2P 10DLC registration and fees (OA-8).
-2. **The pacer is per phone, Twilio's limit is per sending number.** Texts to two phones at once are not spaced against each other.
-3. **Secret base length.** The longest derived suffix is 12 characters, so a base over 52 characters derives names the vault refuses; unlike WhatsApp, `channel link sms --secret` does not check that bound up front.
+1. **Review fixes.** F-001: only a text that is one bare number answers, so `1st`, `1.5`, `1-800`, `1, wait` and `1 sec` answer nothing (the keyword case now holds a delivered yes or no prompt and every one of these texts). F-002: SMS seen records are never pruned (`redeliveryWindowMs: null`), so a replayed signed request cannot answer a later prompt; tested with the prune clock eight days on. F-003: an out-of-range number on SMS gets `Reply with a number from 1 to N, or answer on the host.`, and the docs say a custom-option prompt is declined on the host. F-004: `SMS_SECRET_MAX` 52 is checked by `startLink` and before any setup step. F-005: the intake reserved-port test covers 8788 and three docs name it. F-006: the pacer is keyed by the sending number and the reference describes Twilio's per-number, per-segment limit. F-007: a linked phone gets at most 3 refusal replies an hour; the answer confirmation is never held. F-008: delivery refuses an `sms:` target no link names (`not-attempted`, evidence `channel-not-linked`) and the transport refuses such a send `sms-not-linked`. F-009: a signature over the stored https address with `:443` written out or left out is taken.
+2. **No live check.** Every case runs against a fake. The live text waits for the operator's Twilio account, number, A2P 10DLC registration and fees (OA-8).
+3. **Pacing is per process.** The listener and `bots channel drain` each pace their own calls, so two processes sending at once are not spaced against each other, and the pacer counts calls, not segments.
 4. **The signature cost check** asserts under 2 ms per check over 2000 runs on this host, not a production bound.
 
 ### Seams for the merge

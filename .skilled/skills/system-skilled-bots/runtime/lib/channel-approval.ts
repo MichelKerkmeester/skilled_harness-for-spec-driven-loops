@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { enqueueChannel, listQueueEntries, promptEditKey, promptForm } from './channel-queue.js';
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
+import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, NUMBERED_ANSWERS_ONLY, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
@@ -679,9 +679,9 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     const choices = prompt.choices;
     const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
 
-    if (line.kind === 'not-a-choice') return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+    if (line.kind === 'not-a-choice') return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
     if (line.kind === 'number' && line.value > choices.length) {
-      return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+      return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
     }
 
     let text: string;
@@ -690,7 +690,7 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
       text = yesNo ? (line.value === 1 ? 'yes' : 'no') : choices[line.value - 1];
       label = yesNo ? (line.value === 1 ? 'YES' : 'NO') : String(line.value);
     } else if (line.kind === 'yes') {
-      if (!yesNo) return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+      if (!yesNo) return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
       text = 'yes';
       label = 'YES';
     } else {
@@ -741,7 +741,7 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     expiresAt = item.value.expiresAt;
   }
 
-  if (index > choices.length) return replyOutcome(REPLIES.M20({ highest: choices.length }), itemId, null);
+  if (index > choices.length) return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
 
   const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
   const text = yesNo ? (index === 1 ? 'yes' : 'no') : choices[index - 1];

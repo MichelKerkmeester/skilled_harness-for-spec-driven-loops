@@ -20,6 +20,7 @@ import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readChannelConfig } from '../lib/channel.js';
+import { rosterAdd, startLink } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
@@ -613,6 +614,24 @@ describe('sms setup stores four values and walks the chat order', () => {
     expect(config.ok && config.value.channels.sms).toEqual({ secret: 'sms', enabled: true });
     expect(`${run.stdout}${run.stderr}`).not.toContain(SMS_FAKE_AUTH);
     expect(`${run.stdout}${run.stderr}`).not.toContain('reached the network');
+  }, 120_000);
+
+  it('sms: refuses a base secret name over 52 characters before anything is written, at setup and at link', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+    const long = `s${'a'.repeat(52)}`;
+    const setup = await channelRun(world, ['channel', 'setup', 'sms', '--secret', long], { tty: true, readLine: () => 'yes' });
+    expect(setup.code).not.toBe(0);
+    expect(setup.stdout).toContain('bots: secret-name-invalid: a sms secret name is at most 52 characters, nothing changed');
+    expect(setup.stderr).not.toContain('Type yes to run them');
+    expect(snapshot(world.root)).toEqual(before);
+
+    // The link verb takes the same bound, checked after the roster and before the config is written.
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const rostered = snapshot(world.root);
+    const linked = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'sms', actor: 'ada', secret: long });
+    expect(linked).toMatchObject({ ok: false, reason: 'secret-name-invalid', detail: 'a sms secret name is at most 52 characters' });
+    expect(snapshot(world.root)).toEqual(rostered);
   }, 120_000);
 
   it('sms: refuses a webhook URL that is not https at the probe', async () => {

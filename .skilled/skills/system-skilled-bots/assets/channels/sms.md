@@ -7,7 +7,7 @@ trigger_phrases:
   - "twilio sms webhook"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # SMS channel setup
@@ -31,8 +31,10 @@ This is the sheet `bots channel setup sms` prints, and it lists the steps only t
 ## Answers by number only
 
 - A prompt sent by SMS lists numbered choices, and a yes or no prompt asks for 1 or 2.
-- Only a number at the start of a text answers. STOP, START, HELP and every other word answer nothing, because the carrier acts on those words itself.
-- A number with no link, a wrong code or a stray word gets no reply, so a forged sender cannot make the host text someone.
+- Only a text that is one bare number answers. STOP, START, HELP, every other word and a number with anything beside it, such as `1st` or `1.5`, answer nothing.
+- To decline a prompt whose options have no decline, answer it on the host with `bots answer`.
+- A number with no link, a wrong code or a stray word gets no reply, and a linked phone gets at most 3 refusal replies an hour.
+- A bot's `sms:` target must be a linked phone. Setup texts nothing else, and delivery to any other number is refused.
 
 ## Vault names
 

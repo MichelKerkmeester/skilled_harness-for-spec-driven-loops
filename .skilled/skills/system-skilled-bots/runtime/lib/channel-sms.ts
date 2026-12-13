@@ -13,7 +13,7 @@
 // after a link. The signature proves Twilio sent the request; the link, the
 // roster and the per-item lock still decide whether the answer counts.
 //
-// Only a leading choice number answers. Carriers act on words such as STOP,
+// Only a text that is one bare choice number answers. Carriers act on words such as STOP,
 // START and HELP themselves, so an answer vocabulary of words could opt the
 // operator out by accident, and a word never reaches the answer path here.
 //
@@ -28,8 +28,10 @@
 // Authorization header only, never in a URL, an error or a log line. No line
 // this module logs carries a message body.
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { join } from 'node:path';
 
 import { answerItem } from './answer.js';
 import { answerFromChat } from './channel-approval.js';
@@ -39,6 +41,7 @@ import { enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
 import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, createChatPacer, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { SMS_LISTEN_PORT } from './plist-render.js';
 import { resolveSecret } from './secrets.js';
+import { channelFolder, ensureChannelState, writeStateFile } from './state-root.js';
 
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { SendErrorWithWait } from './channel-queue.js';
@@ -93,8 +96,17 @@ export const TWILIO_RATE_LIMIT_CODE = 20429;
 /** The Twilio error code for a recipient who texted STOP. The carrier holds the opt-out, so a resend only fails again. */
 export const TWILIO_OPTED_OUT_CODE = 21610;
 
+/** The send error kind for a number no link names. Nothing was sent, and nothing will be until the phone links itself. */
+export const SMS_NOT_LINKED = 'sms-not-linked';
+
 /** The empty TwiML document every taken request is answered with, so Twilio itself texts nothing back. */
 export const EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>';
+
+/** The most refusal replies one phone gets in SMS_REPLY_WINDOW_MS. A sender spoofing the linked phone cannot turn its texts into paid texts beyond this. */
+export const SMS_REFUSAL_REPLIES_MAX = 3;
+
+/** The window SMS_REFUSAL_REPLIES_MAX counts over. */
+export const SMS_REPLY_WINDOW_MS = 60 * 60 * 1000;
 
 /** The highest choice a text can name. A longer run of digits, a link code among them, is no choice. */
 const MAX_CHOICE_DIGITS = 3;
@@ -265,19 +277,37 @@ export function twilioSignatureOk(
 }
 
 /**
- * The choice one text names: a number from 1 to 999 at its very start, and
- * nothing else.
+ * The choice one text names: a number from 1 to 999 that is the whole text,
+ * with nothing but whitespace around it.
  *
  * A word never counts, so STOP, START, HELP, YES and every other keyword a
- * carrier or a person might send is no answer. A longer text counts only by
- * the number it starts with, so a reply that runs on is still read the same.
+ * carrier or a person might send is no answer. A number with anything beside
+ * it counts neither, because `1st let me check`, `1.5` or `1, wait no` would
+ * otherwise approve a yes or no prompt the person meant to put off.
  *
  * @param body - The text as Twilio delivered it.
- * @returns The choice number, or null when the text does not start with one.
+ * @returns The choice number, or null when the text is not one bare number.
  */
 export function smsChoiceNumber(body: string): number | null {
-  const match = new RegExp(`^\\s*([1-9][0-9]{0,${MAX_CHOICE_DIGITS - 1}})(?![0-9])`).exec(body);
+  const match = new RegExp(`^\\s*([1-9][0-9]{0,${MAX_CHOICE_DIGITS - 1}})\\s*$`).exec(body);
   return match === null ? null : Number(match[1]);
+}
+
+/**
+ * The addresses a signature may be made over: the stored one and, for an https
+ * address with no port, the same address with the default port written out,
+ * and the other way round. Twilio does not always sign the form it was given,
+ * and its own libraries accept either. Both name the operator's own host, so
+ * the check is as strong as before.
+ *
+ * @param stored - The public address the vault holds.
+ */
+export function signedUrlForms(stored: string): string[] {
+  const match = /^(https:\/\/[^/?#:@]+)(:443)?([/?#].*)?$/i.exec(stored);
+  if (match === null) return [stored];
+  const rest = match[3] ?? '';
+  const forms = [stored, `${match[1]}${rest}`, `${match[1]}:443${rest}`];
+  return forms.filter((form, index) => forms.indexOf(form) === index);
 }
 
 /**
@@ -406,6 +436,35 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
   };
 
   /**
+   * Claim one refusal reply to one phone, so a phone is told at most
+   * SMS_REFUSAL_REPLIES_MAX times an hour and silent after. Every reply costs a
+   * fee and a spoofed sender could otherwise make the host text the operator
+   * once per message it sends. The phone is hashed, so no number reaches a path.
+   *
+   * @returns True when this reply may be queued.
+   */
+  const claimRefusalReply = (phone: string): boolean => {
+    ensureChannelState(options.stateRoot, options.identity);
+    const file = join(channelFolder(options.stateRoot, options.identity), 'sms-replies', `${createHash('sha256').update(phone).digest('hex')}.json`);
+    const at = now().getTime();
+    let windowStart = at;
+    let count = 0;
+    try {
+      const held = JSON.parse(readFileSync(file, 'utf8')) as { windowStartedAt?: unknown; count?: unknown };
+      const started = typeof held.windowStartedAt === 'string' ? Date.parse(held.windowStartedAt) : Number.NaN;
+      if (Number.isFinite(started) && at - started < SMS_REPLY_WINDOW_MS && typeof held.count === 'number') {
+        windowStart = started;
+        count = held.count;
+      }
+    } catch {
+      // No record, or one that does not read, starts a new window.
+    }
+    if (count >= SMS_REFUSAL_REPLIES_MAX) return false;
+    writeStateFile(file, { schemaVersion: 1, windowStartedAt: new Date(windowStart).toISOString(), count: count + 1 });
+    return true;
+  };
+
+  /**
    * Take one inbound text.
    *
    * Every call it makes is synchronous, so Twilio is answered only after it
@@ -446,6 +505,8 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
     const actor = link.value.actor;
     const choice = smsChoiceNumber(inbound.body);
     let replyText: string | null = null;
+    // Only the line that confirms a recorded answer is never capped, because it follows a real answer and a prompt is answered once.
+    let confirmsAnswer = false;
 
     if (choice === null) {
       // A text addressed to a bot asks to start a run, which this channel's tier never grants, so the number is told why.
@@ -494,12 +555,16 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
       });
       if (!outcome.ok) throw new Error(`${outcome.reason}: ${outcome.detail ?? ''}`);
       // A number with no prompt open answers nothing, and the chat path it would take is one this channel lacks, so it gets no reply.
-      if (outcome.value.kind === 'reply') replyText = outcome.value.text;
+      if (outcome.value.kind === 'reply') {
+        replyText = outcome.value.text;
+        const itemId = outcome.value.itemId;
+        confirmsAnswer = itemId !== null && [String(choice), 'YES', 'NO'].some((label) => replyText === REPLIES.M07({ choice: label, itemId, actor }));
+      }
     }
 
     // S5. The seen record is written before Twilio is told the text was taken.
     markSeen(inbound.messageId);
-    queueReply(replyText, inbound);
+    if (replyText !== null && (confirmsAnswer || claimRefusalReply(inbound.from))) queueReply(replyText, inbound);
 
     const event: ChannelInbound = {
       channel: CHANNEL,
@@ -568,7 +633,8 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
     }
 
     // No field of the form is read before this check passed.
-    if (!twilioSignatureOk(header, authToken.value, webhookUrl.value.trim(), params)) {
+    const signedOk = signedUrlForms(webhookUrl.value.trim()).some((url) => twilioSignatureOk(header, authToken.value, url, params));
+    if (!signedOk) {
       log('bots: sms channel-signature');
       answer(response, 403);
       return;
@@ -755,6 +821,13 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
     const refused = checkDeclared(CHANNEL, CAPABILITY_MATRIX.sms, intent);
     if (refused !== null) return refused;
 
+    // Every text costs a fee and a number can be anyone's, so only a phone that linked itself with the host's code is ever texted.
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, intent.conversationId, intent.conversationId);
+    if (!link.ok) {
+      const kind = link.reason === 'channel-unlinked' ? SMS_NOT_LINKED : link.reason;
+      return { ok: false, error: sendError(kind, `SMS sends only to a linked phone: ${link.reason}`, false, false, null) };
+    }
+
     const reads = [secret(''), secret(SMS_ACCOUNT_SID_SUFFIX), secret(SMS_FROM_SUFFIX)];
     for (const read of reads) {
       if (!read.ok) {
@@ -770,8 +843,8 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
     const { parts, fromPart } = cursorParts(() => chunkText(intent.text), cursor);
 
     for (let index = fromPart; index < parts.length; index += 1) {
-      // The wait comes before the call, so no number receives texts faster than the descriptor allows.
-      await pacer.wait(intent.conversationId, false);
+      // The wait comes before the call and is keyed by the sending number, because Twilio's long-code limit is the sending number's.
+      await pacer.wait(from, false);
       const result = await postPart(credential, accountSid, from, intent.conversationId, parts[index]);
       if (result.kind !== 'ok') {
         const error = postError(result, token, landedUnrecorded(cursor, platformMessageIds.length));

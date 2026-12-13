@@ -706,9 +706,9 @@ describe('WF-09 intake job installs kept alive and never holds the secret', () =
     if (!again.ok) throw new Error(`${again.reason}: ${again.detail ?? ''}`);
   });
 
-  it('refuses the ports the Signal daemon and the WhatsApp listener bind, writing nothing', () => {
+  it('refuses the ports the Signal daemon, the WhatsApp listener and the SMS listener bind, writing nothing', () => {
     const w = intakeInstallWorld();
-    const reserved: Array<[number, string]> = [[8080, 'the Signal daemon'], [8787, 'the WhatsApp listener']];
+    const reserved: Array<[number, string]> = [[8080, 'the Signal daemon'], [8787, 'the WhatsApp listener'], [8788, 'the SMS listener']];
     for (const [port, holder] of reserved) {
       const result = installSchedule({ ...w.input('intake:clickup'), port });
       expect(result.ok).toBe(false);
