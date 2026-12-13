@@ -453,6 +453,8 @@ describe('routeOutcome', () => {
     { reason: 'error', route: 'retry' },
     { reason: 'result-event-unrecorded', route: 'quarantine' },
     { reason: 'runner-error', route: 'retry' },
+    // A run whose own process was signalled may have done part of its work, so it is never started again.
+    { reason: 'runner-killed', route: 'quarantine' },
   ];
 
   it.each(FAILED_ROUTES)('routes a failed run on $reason (retryTimeout $retryTimeout) to $route', ({ reason, retryTimeout, route }) => {

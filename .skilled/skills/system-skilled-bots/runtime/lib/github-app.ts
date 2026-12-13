@@ -144,6 +144,11 @@ const TEMP_FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*\.json\.(\d+)\.[0-9a-f]+\.
 // removes a file another still works with.
 const holders = new Map<string, number>();
 
+// The signal listeners token holds add. A run's own signal handler leaves the signal to a listener
+// the process added for itself, and a hold's listener is not one: it removes its file and lets
+// the signal go on to whoever ends the process.
+const tokenListeners = new WeakSet<object>();
+
 // This process's own start time, read once.
 let ownStart: string | null | undefined;
 
@@ -492,6 +497,14 @@ async function mintFromVault(input: RunTokenInput, now: Date): Promise<Result<In
 }
 
 /**
+ * Whether a process signal listener is one a token hold added, so a reader of the process's
+ * listeners can tell a hold's cleanup from a listener that ends the process its own way.
+ */
+export function isRunTokenListener(listener: object): boolean {
+  return tokenListeners.has(listener);
+}
+
+/**
  * Hold a token for the length of one piece of run work, and remove its file when the work ends,
  * whether it returned or threw. Holds of one run in this process are counted, so the file goes
  * when the last of them ends. While a hold lasts, SIGTERM, SIGINT and SIGHUP remove the file
@@ -527,6 +540,7 @@ export async function withRunToken<T>(input: RunTokenInput, work: (token: RunTok
       if (process.listenerCount(signal) === 0) process.kill(process.pid, signal);
     };
     listeners.set(signal, listener);
+    tokenListeners.add(listener);
     process.on(signal, listener);
   }
   const release = (): void => {

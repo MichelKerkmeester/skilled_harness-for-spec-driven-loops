@@ -73,7 +73,7 @@ import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, n
 import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { buildRequest } from './request-record.js';
-import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
+import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
@@ -195,11 +195,13 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * Failures a second dispatch cannot mend. A run whose result event went unrecorded already
  * ran, and its work is on disk, so dispatching it again would do that work twice. So did a run
  * whose postcheck failed: it finished and its work stays for the operator to look at. A run an
- * operator stopped was ended on purpose, so it is not started again behind their back. An empty
- * decision marker is the definition's own error and repeats on every attempt. Both are
- * quarantined at once under their own reason, so they stay visible.
+ * operator stopped was ended on purpose, so it is not started again behind their back. A run
+ * whose own process was signalled may have done part of its work before its child was ended, and
+ * the signal came from a reinstall, a bootout or a logout that may come again, so it is not
+ * started again either. An empty decision marker is the definition's own error and repeats on
+ * every attempt. All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same

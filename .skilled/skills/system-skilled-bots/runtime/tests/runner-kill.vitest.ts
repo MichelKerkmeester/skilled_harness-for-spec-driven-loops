@@ -2,20 +2,27 @@
 // MODULE: Runner Kill Tests
 // ───────────────────────────────────────────────────────────────────
 //
-// A run killed mid-dispatch holds its lease while it is alive, and so does the
-// executor child it left working. Once both are gone the next run reclaims the
-// lease and closes the killed run as unknown.
+// A run killed outright, by SIGKILL, holds its lease while it is alive, and so
+// does the executor child it left working. Once both are gone the next run
+// reclaims the lease and closes the killed run as unknown. A run whose process
+// is sent SIGTERM or SIGHUP ends its child's group itself, records itself as
+// runner-killed and frees its lease before the signal ends the process.
 
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { runBot } from '../lib/runner.js';
-import { readRunRecord } from '../lib/run-record.js';
+import { DISPATCH_KILL_GRACE_MS } from '../lib/dispatch.js';
+import { runBot, RUNNER_SIGNALS } from '../lib/runner.js';
+import { readRunRecord, RUNNER_KILLED } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { cleanupTemp } from './support.js';
-import { botWorld, IDENTITY, startCli, stubReceipt, waitFor } from './runner-support.js';
+import { botWorld, commitAll, IDENTITY, startCli, stubReceipt, waitFor, writeBot } from './runner-support.js';
+
+import type { ChildProcess } from 'node:child_process';
+
+import type { BotWorld } from './runner-support.js';
 
 const orphans: number[] = [];
 
@@ -29,6 +36,34 @@ afterEach(() => {
   }
   cleanupTemp();
 });
+
+/** The id of the one run the stub has seen start, once it has. */
+async function firstStubRun(world: BotWorld): Promise<string> {
+  const receipts = join(world.home, 'stub-receipts');
+  await waitFor(() => {
+    try {
+      return readdirSync(receipts).filter((name) => name.endsWith('.json')).length === 1;
+    } catch {
+      return false;
+    }
+  });
+  return (readdirSync(receipts).filter((name) => name.endsWith('.json'))[0] as string).replace(/\.json$/, '');
+}
+
+/** Whether any process of a group is still alive. */
+function groupAlive(pgid: number): boolean {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** How a started CLI process ended. */
+function exitOf(cli: ChildProcess): Promise<{ code: number | null; signal: NodeJS.Signals | null }> {
+  return new Promise((done) => cli.once('exit', (code, signal) => done({ code, signal })));
+}
 
 describe('a run killed mid-dispatch', () => {
   it('holds its lease while it or its child is alive, then is reclaimed and closed as unknown once both are gone', async () => {
@@ -88,5 +123,90 @@ describe('a run killed mid-dispatch', () => {
     if (!killed.ok) throw new Error(killed.reason);
     expect(killed.value.record.exit).toMatchObject({ reason: 'unknown', class: 'environment' });
     expect(readdirSync(leases)).toEqual([]);
+  }, 60_000);
+});
+
+describe('a run whose process is signalled', () => {
+  it.each(['SIGTERM', 'SIGHUP'] as const)('records %s as runner-killed, leaves no child group and frees the lease for the next run', async (signal) => {
+    const world = botWorld();
+    const leases = identityStatePaths(world.stateRoot, IDENTITY).leases;
+
+    const cli = startCli(world, ['run', 'slow']);
+    const runId = await firstStubRun(world);
+    const stubPid = stubReceipt(world, runId)?.pid;
+    if (stubPid === undefined) throw new Error('the stub wrote no pid');
+    orphans.push(stubPid);
+
+    const exited = exitOf(cli);
+    cli.kill(signal);
+    // The signal goes on once the run is closed, so the process ends with the signal's own status.
+    expect(await exited).toEqual({ code: null, signal });
+
+    const killed = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!killed.ok) throw new Error(killed.reason);
+    expect(killed.value.record.exit).toMatchObject({ reason: RUNNER_KILLED, class: 'environment', detail: signal });
+    expect(groupAlive(stubPid)).toBe(false);
+    // No lock and no side file is left, so the next run takes a free lease rather than reclaiming a stale one.
+    expect(readdirSync(leases)).toEqual([]);
+
+    writeFileSync(join(world.home, 'fast-flag'), '');
+    const next = await runBot(world.input('slow'));
+    expect(next.kind).toBe('completed');
+    const after = readRunRecord(world.stateRoot, IDENTITY, runId);
+    expect(after.ok && after.value.record.exit.reason).toBe(RUNNER_KILLED);
+  }, 60_000);
+
+  it('ends a child group that ignores SIGTERM with SIGKILL once the grace has passed, whatever a second signal does', async () => {
+    const world = botWorld();
+    writeBot(world, 'stubborn', ['---', 'id: stubborn', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Keep working through SIGTERM.', 'STUB:ignore-term', 'STUB:sleep=60', ''].join('\n'));
+    commitAll(world.checkoutRoot);
+
+    const cli = startCli(world, ['run', 'stubborn']);
+    const runId = await firstStubRun(world);
+    const stubPid = stubReceipt(world, runId)?.pid;
+    if (stubPid === undefined) throw new Error('the stub wrote no pid');
+    orphans.push(stubPid);
+
+    const exited = exitOf(cli);
+    const sentAt = Date.now();
+    cli.kill('SIGTERM');
+    // A second signal inside the grace, as an impatient supervisor may send, neither ends the
+    // process before the child is gone nor starts a second ending.
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    cli.kill('SIGTERM');
+    expect(await exited).toEqual({ code: null, signal: 'SIGTERM' });
+    // The child outlived SIGTERM, so it took the grace and SIGKILL to end it, and the process waited for that.
+    expect(Date.now() - sentAt).toBeGreaterThanOrEqual(DISPATCH_KILL_GRACE_MS - 500);
+    expect(groupAlive(stubPid)).toBe(false);
+    const killed = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!killed.ok) throw new Error(killed.reason);
+    expect(killed.value.record.exit).toMatchObject({ reason: RUNNER_KILLED, class: 'environment' });
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).leases)).toEqual([]);
+  }, 60_000);
+
+  it('leaves a signal to a listener the process added itself, and has its handler removed when the run ends', async () => {
+    const world = botWorld();
+    const before = RUNNER_SIGNALS.map((signal) => process.listeners(signal));
+    // A chat send adds its own SIGTERM listener, which asks the run to stop rather than kill it.
+    const own = (): void => {};
+    process.on('SIGTERM', own);
+    try {
+      const running = runBot(world.input('slow'));
+      await firstStubRun(world);
+      // One handler per signal while the run lives.
+      const added = RUNNER_SIGNALS.map((signal, index) => process.listeners(signal).filter((listener) => listener !== own && !(before[index] as unknown[]).includes(listener)));
+      expect(added.map((listeners) => listeners.length)).toEqual([1, 1]);
+      // The run's handler is called directly, so no real signal reaches the test worker, and it leaves the signal alone.
+      for (const listener of added[0] as Array<() => void>) listener();
+
+      writeFileSync(join(world.home, 'fast-flag'), '');
+      const outcome = await running;
+      expect(outcome.kind).toBe('completed');
+      RUNNER_SIGNALS.forEach((signal, index) => {
+        expect(process.listeners(signal).filter((listener) => listener !== own)).toEqual(before[index]);
+      });
+    } finally {
+      process.removeListener('SIGTERM', own);
+    }
   }, 60_000);
 });

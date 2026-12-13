@@ -62,6 +62,14 @@ export const STOPPED_BY_OPERATOR = 'stopped-by-operator';
 export const STALLED = 'stalled';
 
 /**
+ * The exit of a run whose own process was told to end, by SIGTERM or SIGHUP, while it worked:
+ * a schedule reinstall, a job bootout, a logout or a service stop. The run ends its child's
+ * process group, writes this record and frees its lease before the process goes. A SIGKILL
+ * cannot be caught, so a run ended that way is still closed as `unknown` by the next run.
+ */
+export const RUNNER_KILLED = 'runner-killed';
+
+/**
  * Failed exits that say nothing about the bot itself: an operator ended the run
  * or its child went silent. The failure streak passes over them, so neither can
  * switch a routine off.

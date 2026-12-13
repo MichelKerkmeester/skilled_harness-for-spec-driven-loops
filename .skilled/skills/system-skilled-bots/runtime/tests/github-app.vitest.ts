@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answerCredentialRequest, parseCredentialRequest, pinnedHelperContext } from '../lib/git-credential.js';
 import {
   ensureRunToken,
+  isRunTokenListener,
   mintInstallationToken,
   REMINT_MARGIN_MS,
   runTokenFile,
@@ -560,6 +561,16 @@ describe('run end', () => {
     expect(await second).toEqual({ ok: true, value: true });
     expect(existsSync(file)).toBe(false);
     expect(api.tokens).toHaveLength(1);
+  });
+
+  it('marks the signal listeners a hold adds, so a run handler can tell them from a listener of the process', async () => {
+    const api = await fake();
+    const stateRoot = stateWithKey();
+    const input = { stateRoot, identity: IDENTITY, runId: RUN_ID, repository: IDENTITY, github: github(api.apiBase), ...FILE_VAULT };
+    const before = new Set(process.listeners('SIGTERM'));
+    const marked = await withRunToken(input, async () => process.listeners('SIGTERM').filter((listener) => !before.has(listener)).map((listener) => isRunTokenListener(listener)));
+    expect(marked).toEqual({ ok: true, value: [true] });
+    expect(isRunTokenListener(() => {})).toBe(false);
   });
 });
 

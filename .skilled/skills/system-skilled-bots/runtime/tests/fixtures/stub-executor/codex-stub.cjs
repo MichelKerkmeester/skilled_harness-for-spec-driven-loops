@@ -71,6 +71,10 @@ if (grandchild !== null) {
   child.unref();
 }
 
+// STUB:ignore-term keeps working through SIGTERM, the way a CLI deep in a tool call may, so a
+// check can see whether SIGKILL follows once the grace has passed.
+if (directive('ignore-term') !== null) process.on('SIGTERM', () => {});
+
 const sleep = directive('sleep');
 if (sleep !== null) sleepSeconds(Number(sleep), false);
 const sleepUnlessFlag = directive('sleep-unless-flag');
