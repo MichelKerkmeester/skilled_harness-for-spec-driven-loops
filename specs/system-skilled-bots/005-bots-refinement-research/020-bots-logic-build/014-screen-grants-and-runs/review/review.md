@@ -43,3 +43,27 @@ UI review of `git diff 6113862f93b..HEAD` in worktree `733-r020-014` (HEAD `046d
 - **Acceptance criteria.** AC-001, AC-002, AC-004 and AC-005 hold on what I ran. AC-003 holds for the sheet, which draws nothing cut at all three sizes. F1 is about the menu entry that opens it, not the sheet.
 
 COUNTS p0=0 p1=1
+
+## Re-check of the fix
+
+Re-check of `240399765fb` in the same worktree, judged on the bar the brief set for F1: fixed at 80, 70 and 60 columns with no clipping mid-word anywhere in the menu.
+
+| ID | Severity | Status | What I saw |
+|----|----------|--------|------------|
+| F1 | P1 | Partly fixed | The run entry now reads `run detail aa11bb22 failed (git push rejected) 18d ago` and draws whole in the filtered menu at 80x24, 70x24, 70x16 and 60x14, so the id is never the part cut. The new cut is at a character, not at a word, so mid-word cuts remain elsewhere in the menu (below). |
+| F1-R | P1 | Open | At 70 columns six unfiltered rows end mid-word, such as `Clear the terminal and draw the whole screen…` and `Open the conversation's fields under the tra…`. At 60 columns most rows with a sentence do, such as `write this conversation to the she…`, `read another of hello's conversati…`, `run detail aa11bb22 failed (git push rejected…` and the revoke entry `hello: send without asking until 2…`, which cuts the grant's end time down to one digit. The filtered menu at 60x14 shows the same for `d detail` (`under the t…`), `p pause` (`after a confi…`) and `is:answered` (`answered qu…`). Each cut now ends on the ellipsis, where the old code ran into the edge, so this is no regression, but the menu still clips mid-word at 70 and 60. Fix: in `entry_line`, clip at the last blank that fits before the ellipsis, and keep the character cut only for a single word longer than the room, such as the long bot id in the golden rows. |
+| F2 | P2 | Fixed | `on_grants_listed` keeps the highlighted entry, matched by grant id for a revoke row and by command for the others. |
+| F5 | P2 | Fixed | `an_open_question_joins_the_group_when_the_clock_passes_its_expiry` moves `now` past an open item's expiry and checks the count rises and the card leaves. |
+| F3, F4, F6, F7, F8 | P2 | Not in this commit | Unchanged. |
+
+How I checked:
+
+- **Frames.** 31 headless shots through the `004-open-items-fixes` `capture.sh --set desktop --no-window` with my own `BC_SHOTS` and `BC_OUT`, run with `HOME` and `SKILLED_BOTS_STATE_ROOT` under a fresh `$TMPDIR` folder, from the release build of this HEAD. Payloads `show-hello.json` and `grants.json`, the page opened with Alt+N. I read the text frames: the menu unfiltered and filtered by `detail`, `revoke`, `run`, `pause`, `answer` and `expired` at 80x24, 70x24, 70x16 and 60x14, plus the whole 38-entry menu at 80x70, 70x70 and 60x70. At 80 columns no menu row is cut. The PNG render step failed (no PIL); text frames were enough.
+- **Short id.** `short_run_id` keeps the tail after the stamp. Real ids are `<stamp>-<8 hex>` (`runner.ts:468`), so the tail is 32 random bits and tells a page's runs apart; an id with no `-` stays whole.
+- **Golden rows.** The five changed rows in `tests/golden/panels.txt` are the long-bot-id `pause` confirm rows, which now end on `…` (or `...` in ascii) at the panel edge. They are the intended effect of the ellipsis and nothing else in the file moved.
+- **New tests on the old code.** I copied the crate, reverted only the three `src` files of the commit and ran the new tests. `run_detail_entry_names_its_run_and_fits_the_menu` failed (`80 columns: the entry does not name its run: "... 10m ago: 20261125T2104  "`) and `a_grants_read_landing_before_enter_keeps_the_highlighted_grant` failed on its `assert_eq`. `an_open_question_joins_the_group_when_the_clock_passes_its_expiry` passed on the old code, as F5 expected: it pins behaviour that already held. The run entry test accepts any cut that ends on `…`, so it does not catch F1-R.
+- **Tests.** `cargo test --locked --no-fail-fast`: 1155 passed, 1 failed, exit 101. The failure was `tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up` (`the screen never drew ... within` its limit), a pty test with a time limit. Rerun alone (`--test pty_smoke -- tx_15`) three times: 2 passed, 0 failed each time. I read it as a load flake.
+- **Clippy.** `cargo clippy --locked --all-targets -- -D warnings`: exit 0, no warning.
+- **Regressions.** Beyond the golden rows above, no frame I took shows a change outside the menu's detail column.
+
+COUNTS p0=0 p1=1
