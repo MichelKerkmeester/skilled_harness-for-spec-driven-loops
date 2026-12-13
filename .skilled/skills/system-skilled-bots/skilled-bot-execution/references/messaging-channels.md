@@ -13,7 +13,7 @@ trigger_phrases:
   - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.27.0
+version: 1.0.28.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -28,7 +28,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams or webpush is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush or imessage is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -143,9 +143,9 @@ What a chat may do also depends on how well its channel proves who sent a messag
 | b | A signed webhook | WhatsApp, Microsoft Teams | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
 | d | A shared secret in a request from the phone | ntfy (answers through its reply topic once linked), web push (answers on its own page) | answer only |
-| e | A handle that can be spoofed or recycled, such as a phone number | none yet | answer only after a link, never start |
+| e | A handle that can be spoofed or recycled, such as a phone number | iMessage | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d: a press on its reply topic answers a prompt and nothing else, and passes the tier check, the roster and the per-item lock. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d: a press on its reply topic answers a prompt and nothing else, and passes the tier check, the roster and the per-item lock. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -454,7 +454,45 @@ bots: webpush page listening on 127.0.0.1:8789
 
 ---
 
-## 12. WHEN SOMETHING FAILS
+## 12. IMESSAGE
+
+iMessage has no bot API. On a Mac signed in to Messages the listener reads the Messages database read-only and posts through `osascript`, so every post goes out as your own Apple ID. It is off by default and stays off until two conditions hold, and every listen, poll and send checks both again:
+
+1. The host is a Mac (`darwin`). It never runs on the Linux host: the listener, a send and setup all refuse there.
+2. The `imessage` entry in the channel config holds `termsReviewed: true`. Whether Apple's terms allow automating Messages is UNKNOWN. Read the Apple Media Services and macOS terms and decide for yourself. `bots channel setup imessage` prints this caveat and records `termsReviewed: true` only after you type yes. Setting it back to false stops a running listener at its next poll.
+
+A refusal names both conditions, for example `bots: imessage-gate-refused: iMessage runs only on macOS (darwin) with termsReviewed: true in its channel config; this host is linux, so the transport stays off`, and `listen` exits 4.
+
+| Item | Detail |
+|------|--------|
+| Credentials | None. Messages holds the account. The config entry's secret name is kept for the shape of the file and is never read |
+| Full Disk Access | The listener reads `~/Library/Messages/chat.db`, so the node binary that runs it needs Full Disk Access in System Settings, Privacy & Security. Without it `listen imessage` exits 4 with `bots: imessage-database-unreadable: cannot read ... grant Full Disk Access to <node path>`, and a listener that loses access stops with the same line. Posting also asks macOS once to let the job control Messages |
+| What it answers | Only a linked handle's bare choice number, such as `1`, for a prompt it was sent, through the same roster check and per-item lock as every channel. The prompt lands in that person's ordinary thread with you, so a word answers nothing: `yes`, `no`, `1st`, `1.5` and `1 sec` are that person's own chat. A yes or no prompt therefore reads `Reply 1 for YES or 2 for NO.` A number answers only a prompt sent to that handle before the number was written, give or take a minute of clock skew, so a reply Messages in iCloud backfills late never answers a newer prompt. A line starting with `@` or `/reset` is refused with `This imessage chat lacks the start verb, so no run was started.` Any other line gets no answer |
+| Who hears from it | Only linked handles. Anyone else who texts you is read and dropped in silence, with no reply and no record. The one exception is the exact link code while that code is pending, compared in constant time. Any other six-digit number gets silence too and leaves no record of the sender, but it spends one of the pending code's five attempts; after five wrong guesses from anyone the code is dropped, so start a new link with `bots channel link imessage` |
+| What it skips | Your own posts, the bot's among them, every group chat, every row whose service is not iMessage (a forwarded text message from the same number is cheap to spoof), and any row with no text. A row from another handle whose text cannot be read is counted in a log line that holds no text. A first poll starts after the newest row, so nothing already in the database answers a prompt. The last row taken is kept in `channels/imessage/cursor.json`, so a locked database is read again on the next poll, a restart replays nothing, and nothing is lost |
+| Message text | Never logged. A post reaches `osascript` only as an argument to a fixed script, after `--`, never as part of the script, so quotes, AppleScript or a leading hyphen in a message cannot run |
+| Schema | A database that opens but lacks a column the poll reads, as a macOS update could cause, stops the listener with `bots: imessage-database-schema: ...`, which says access is not the problem |
+| Pacing | Apple names no rate, so posts to one handle keep one a second. A long message is cut at 4,000 characters per post. A post that runs past 30 seconds ends `unknown`, because Messages may have taken it |
+| Public URL | None. Nothing leaves the Mac except through Messages |
+
+```text
+$ bots channel setup imessage
+$ bots channel link imessage
+bots: imessage link code 731406, valid for 5 minutes
+```
+
+Send `731406` from the phone or account you want to link, a handle other than the Apple ID this Mac posts as. A bot names the handle in its delivery targets, for example `delivery.targets: ["imessage:+15550190"]`, a `+` number or an email address. First run never offers iMessage.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots channel setup imessage --check` | `platform done` and `terms done` |
+| Health | `bots channel listen imessage` | The first stderr line reads `bots: imessage ready` |
+| First post | After linking, `bots channel send imessage <handle> <text>` from a terminal | macOS asks once whether the listener may control Messages; answer it while you are there, because an unanswered prompt makes every later post end `unknown` after 30 seconds |
+| Live check | On your Mac, after the terms review: link a second handle, park a bot on a question, answer `1` from that handle, and send a post whose text is `-e beep` | The item resolves, the handle receives the answered line, and `-e beep` arrives as that literal text. This check is yours to run; no test reaches Messages |
+
+---
+
+## 13. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|
