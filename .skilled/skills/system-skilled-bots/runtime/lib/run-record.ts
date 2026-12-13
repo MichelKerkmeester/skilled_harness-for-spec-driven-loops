@@ -65,6 +65,13 @@ export const STALLED = 'stalled';
 export const STUCK_REPEATING_ERROR = 'stuck-repeating-error';
 
 /**
+ * The exit of a run whose stdout log reached the ceiling its bot set with `max_output_mib`. The
+ * bot chose that limit, so the run counts in the failure streak as a spent budget does: a bot that
+ * keeps hitting it is its author's to fix. No answer is decoded from a stream cut at the ceiling.
+ */
+export const OUTPUT_CAPPED = 'output-capped';
+
+/**
  * The exit of a run whose own process was told to end, by SIGTERM or SIGHUP, while it worked:
  * a schedule reinstall, a job bootout, a logout or a service stop. The run ends its child's
  * process group, writes this record and frees its lease before the process goes. A SIGKILL

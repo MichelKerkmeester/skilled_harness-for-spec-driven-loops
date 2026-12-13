@@ -54,6 +54,9 @@ export const RUN_MARKER_ENV = 'SKILLED_BOT_RUN_ID';
 /** The line a child prints to park the run for a person. */
 export const DECISION_MARKER = '[NEEDS-DECISION] ';
 
+/** The start of the one line that tells a run when it will be killed. */
+export const RUN_END_PREFIX = 'Your run ends at ';
+
 /** An optional choice line after the decision marker. */
 export const OPTION_MARKER = '[OPTION] ';
 
@@ -595,6 +598,17 @@ export function workingPlaceLine(place: WorkingPlace): string {
 export const SCHEDULED_RUN_LINE = 'This run was started by its schedule. Do the work now. Do not create or change a schedule.';
 
 /**
+ * The prompt line that tells a run when it will be killed. Built in one place,
+ * from an absolute time the runner computed, so a resumed run can find the
+ * parked line by its prefix and swap it rather than carry two. The minute count
+ * is what the child needs to plan, and the absolute time is what it can check:
+ * a count alone drifts from the moment the child reads it.
+ */
+export function runEndLine(endsAt: string, boundMinutes: number): string {
+  return `${RUN_END_PREFIX}${endsAt} (${boundMinutes} minutes from when this prompt was written; the time is UTC, so check it with \`date -u\` when you can). Finish before then with what you have: print your partial answer, or one ${DECISION_MARKER.trim()} line if the rest needs a person.`;
+}
+
+/**
  * Apply the one cut the budget allows: a conversation request gives way from its oldest message, and any other prompt comes back unchanged. A conversation inside a request block is found after the block's opening tag and label, and goes with its wrapper.
  */
 function fitConversation(prompt: string, conversation: boolean): string {
@@ -674,9 +688,9 @@ export function skillReferenceLine(ref: string, path: string): string {
  * stops to ask and exits 0 would otherwise read as a clean run.
  *
  * The blocks land in one order: the exemption, the spec folder, the packet goal, the working
- * place, the checkout, the memory, the skills, the skill references, the decision marker, the
- * commit trailer line, the recovery line, the bot's AGENTS.md, the body and the request prompt. The
- * AGENTS.md text is authored and committed like the body, so it sits beside
+ * place, the checkout, the memory, the skills, the skill references, the decision marker, the run
+ * end line, the commit trailer line, the recovery line, the bot's AGENTS.md, the body and the
+ * request prompt. The AGENTS.md text is authored and committed like the body, so it sits beside
  * the body under a fixed header line rather than in a data block, and the
  * protocol lines above it still outrank it. The request prompt of every request whose source is
  * not answer sits inside a request block that carries the untrusted label, so
@@ -720,6 +734,12 @@ export function buildBotPrompt(input: {
   goal?: GoalSlice | null;
   /** True for a run whose environment carries the commit trailer, so the prompt asks the child to pass it to git commit. */
   commitTrailer?: boolean;
+  /**
+   * The absolute time the run is killed, ISO UTC, and the bound it was given in whole minutes. The
+   * two travel together: a caller that passes neither gets the prompt it always did.
+   */
+  endsAt?: string | null;
+  boundMinutes?: number | null;
 }): Result<string> {
   const blocks: Array<{ name: string; lines: string[] }> = [
     {
@@ -755,6 +775,13 @@ export function buildBotPrompt(input: {
       lines: [
         `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess.`,
       ],
+    },
+    {
+      name: 'run-end',
+      lines:
+        input.endsAt !== undefined && input.endsAt !== null
+          ? [runEndLine(input.endsAt, input.boundMinutes ?? 0)]
+          : [],
     },
     { name: 'commit-trailer', lines: input.commitTrailer === true ? [COMMIT_TRAILER_LINE] : [] },
     {

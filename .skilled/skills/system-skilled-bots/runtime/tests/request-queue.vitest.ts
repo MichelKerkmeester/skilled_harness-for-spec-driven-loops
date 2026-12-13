@@ -448,6 +448,8 @@ describe('routeOutcome', () => {
     { reason: 'stopped-by-operator', route: 'quarantine' },
     // A run ended for repeating one tool error would loop on it again.
     { reason: 'stuck-repeating-error', route: 'quarantine' },
+    // A ceiling the bot chose ended it, and a second run would write the same output again.
+    { reason: 'output-capped', route: 'quarantine' },
     { reason: 'action-kind-invalid', route: 'retry' },
     { reason: 'needs-you-item-refused:item-unwritable', route: 'retry' },
     { reason: 'decision-marker-empty', route: 'quarantine' },

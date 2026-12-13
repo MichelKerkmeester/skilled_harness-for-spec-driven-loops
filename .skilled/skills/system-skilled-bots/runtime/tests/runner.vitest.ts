@@ -18,12 +18,14 @@ import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-
 import { classifyAction } from '../lib/action-kind.js';
 import { answerItem } from '../lib/answer.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage } from '../lib/conversation.js';
+import { DEFAULT_BUDGET } from '../lib/definition.js';
 import {
   escapeRequestTags,
   REQUEST_BLOCK_CLOSE,
   REQUEST_BLOCK_OPEN,
   REQUEST_PROMPT_HEADER,
   REQUEST_UNTRUSTED_LABEL,
+  RUN_END_PREFIX,
   RUN_MARKER_ENV,
   WORKING_PLACE_PREFIX,
   workingPlaceLine,
@@ -1460,6 +1462,26 @@ describe('working place', () => {
     const written = JSON.parse(readFileSync(recordFile(world.stateRoot, IDENTITY, outcome.runId as string), 'utf8')) as RunRecord;
     expect(written.exit.reason).toBe('resume-item-invalid');
   });
+});
+
+describe('run end line', () => {
+  it('tells the child its end time, never later than the kill', async () => {
+    const world = botWorld();
+    const before = Date.now();
+    const outcome = await runBot(world.input('manual-ok'));
+    expect(outcome.kind).toBe('completed');
+    const prompt = stubReceipt(world, outcome.runId as string)?.prompt ?? '';
+    const end = prompt.split('\n').filter((line) => line.startsWith(RUN_END_PREFIX));
+    expect(end).toHaveLength(1);
+    const endsAt = Date.parse(new RegExp(`^${RUN_END_PREFIX}(\\S+)`).exec(end[0] as string)?.[1] ?? '');
+    expect(Number.isNaN(endsAt)).toBe(false);
+    // A bot with no budget block runs to the executor timeout, so that is the bound the line states.
+    const boundMs = DEFAULT_BUDGET.timeoutSeconds * 1000;
+    expect(endsAt).toBeGreaterThanOrEqual(before + boundMs);
+    // The child's deadline is its spawn plus the bound plus the kill grace, and the spawn follows the
+    // dispatch stamp, so this upper bound is no looser than the deadline the side file carries.
+    expect(endsAt).toBeLessThanOrEqual(Date.parse(record(world, outcome).dispatch.dispatchedAt) + boundMs);
+  }, 60_000);
 });
 
 describe('memory in a run', () => {
