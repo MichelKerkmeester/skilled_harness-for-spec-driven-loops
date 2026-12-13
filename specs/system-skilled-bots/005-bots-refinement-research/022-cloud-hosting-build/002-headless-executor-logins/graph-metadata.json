@@ -18,7 +18,8 @@
       "headless executor logins plan",
       "headless executor logins tasks",
       "headless executor logins acceptance criteria",
-      "headless executor logins goal"
+      "headless executor logins goal",
+      "headless executor logins implementation summary"
     ],
     "key_topics": [
       "headless",
@@ -35,16 +36,22 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".pi/custom-providers.md",
+      ".skilled/bin/bots.cjs",
+      "runtime/tests/README.md",
+      ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json",
+      "specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/013-live-activation/activation/system-cli-orchestration/manifest.json",
+      ".skilled/bin/compiled-route-guard.cjs",
       ".pi/models.json",
-      ".skilled/bin/bots.cjs"
+      "tests/README.md"
     ],
     "entities": [
       {
@@ -78,15 +85,15 @@
         "source": "derived"
       },
       {
-        "name": "custom-providers.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": ".pi/custom-providers.md",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "models.json",
-        "kind": "config",
-        "path": ".pi/models.json",
+        "name": "custom-providers.md",
+        "kind": "doc",
+        "path": ".pi/custom-providers.md",
         "source": "derived"
       },
       {
@@ -96,7 +103,37 @@
         "source": "derived"
       },
       {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/tests/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "manifest.json",
+        "kind": "config",
+        "path": ".skilled/bin/lib/compiled-routing/013-live-activation/activation/system-cli-orchestration/manifest.json",
+        "source": "derived"
+      },
+      {
+        "name": "compiled-route-guard.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/compiled-route-guard.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "models.json",
+        "kind": "config",
+        "path": ".pi/models.json",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Review",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -121,12 +158,6 @@
       },
       {
         "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement On",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -166,35 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "On a Linux host three executor logins break or change billing: the child env allowlist keeps `USER` and `LOGNAME` for the claude OAuth Keychain lookup, pi's repo providers read keys with a `!security` Keychain command, and Vibe's sign-in key read returns null off macOS, so Vibe falls back to a plain Mistral key that bills the API budget",
     "created_at": "2026-12-12T19:16:16Z",
-    "last_save_at": "2026-12-12T19:37:48.961Z",
+    "last_save_at": "2026-12-13T00:47:26.537Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,14 +209,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:dfa875401dbe866c39c64943bb768ea57d646a82bf73d2cf49aac09cad5a249f",
+    "source_fingerprint": "sha256:ad16c0ac0e0a3de403fd9bb60e17c7ded247bc6f481c7678ee8d3e602d182b43",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2bb0efd8a45fb48bb59775b928ba3a0df54b19d20e45c231a2d58044ae1ccd36",
+      "spec.md": "74d5947f9520a3c537f00fa6e7192054d25f7569b393b4804031706177d64f80",
       "plan.md": "cd0c9d191b081c95e3e700947b044aa942446bdf9403c4df806a4949e0bacd89",
-      "tasks.md": "a0bcb2977475457e1447bba4743bff4d7883b78ca358e7d0ff055fc715c65c8b"
+      "tasks.md": "45eb54e126135b6471f46bedf14b55b4a003e4d08e5ce33b88d87582b68d3a2e",
+      "implementation-summary.md": "e379e67583c58dd9f8966ab1dc89c8c3a05b8e0c034cdf75e0de169a7f2b19af"
     },
     "last_active_at": null
   }

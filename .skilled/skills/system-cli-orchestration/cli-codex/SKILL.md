@@ -58,7 +58,13 @@ When nothing matches, report `UNKNOWN_FALLBACK` with the checklist from the mach
 ### Prerequisites
 
 Install with `npm i -g @openai/codex`, or with `brew install --cask codex`.
-cli-codex authenticates through **ChatGPT OAuth only**. Run `codex login` and complete the browser flow, which requires a ChatGPT Plus/Pro/Business/Edu/Enterprise account. The skill does not use an OpenAI API key.
+cli-codex authenticates through **ChatGPT OAuth** by default. Run `codex login` and complete the browser flow, which requires a ChatGPT Plus/Pro/Business/Edu/Enterprise account. A host with no browser, such as an always-on Linux VM, has three ways in:
+
+- **A copied `auth.json`**: log in on a machine with a browser, then copy `~/.codex/auth.json` to the host's Codex home (`$CODEX_HOME`, else `~/.codex`) with mode 0600.
+- **Device-code login**: run `codex login --device-auth` on the host and finish the sign-in from any browser.
+- **An OpenAI API key**: on a shared host several people use, give the child an `OPENAI_API_KEY` or `CODEX_API_KEY` instead of one person's ChatGPT login. A key bills the API budget, not a plan, so use it only where metered billing is the choice.
+
+On a host one operator runs, prefer the copied `auth.json` or the device code, so runs stay on the plan.
 The ALWAYS-loaded [cli-reference.md](./references/cli-reference.md) holds the full install, auth, flag, sandbox, session and troubleshooting tables. This section keeps only the routing decisions and dispatch-critical gotchas.
 
 ### Execution Ownership

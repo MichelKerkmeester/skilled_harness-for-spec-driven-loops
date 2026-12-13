@@ -342,7 +342,7 @@ describe('per-chat send interval', () => {
   it('declares the interval each provider documents', () => {
     expect(CHANNEL_DESCRIPTORS.telegram).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 3000 });
     expect(CHANNEL_DESCRIPTORS.slack).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 1000 });
-    for (const name of ['terminal', 'signal', 'whatsapp'] as const) {
+    for (const name of ['terminal', 'signal', 'whatsapp', 'ntfy'] as const) {
       expect(CHANNEL_DESCRIPTORS[name]).toMatchObject({ minIntervalMs: 0, groupMinIntervalMs: 0 });
     }
   });
@@ -415,7 +415,7 @@ describe('the channel names come from one list', () => {
     // The one list in the channel module is the only one allowed.
     const files = [...readdirSync(LIB).filter((file) => file.endsWith('.ts')).map((file) => join(LIB, file)), CLI];
     const lists = files.flatMap((file) => channelLists(readFileSync(file, 'utf8')).map((list) => `${file.slice(file.lastIndexOf('/') + 1)}: ${list}`));
-    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp']"]);
+    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy']"]);
   });
 
   it('the drift check sees a list written over several lines and a union type', () => {
@@ -426,7 +426,7 @@ describe('the channel names come from one list', () => {
 });
 
 describe('the channel trust tier', () => {
-  it('declares a tier on every channel descriptor, with the existing channels at a and b', () => {
+  it('declares a tier on every channel descriptor: the chat channels at a and b, send-only ntfy at d', () => {
     for (const name of CHANNEL_NAMES) {
       expect(Object.keys(TIER_VERBS), name).toContain(CHANNEL_DESCRIPTORS[name].tier);
     }
@@ -436,6 +436,7 @@ describe('the channel trust tier', () => {
       slack: 'a',
       signal: 'a',
       whatsapp: 'b',
+      ntfy: 'd',
     });
   });
 

@@ -161,6 +161,8 @@ describe('systemd unit rendering', () => {
 class FakeSystemctl {
   calls: string[][] = [];
   enabled = new Set<string>();
+  /** What the user manager's environment holds, one NAME=value per line, or null when the read fails. */
+  environment: string | null = 'HOME=/home/bots\nPATH=/usr/bin:/bin\n';
   run = (args: string[]): CommandResult => {
     this.calls.push(args);
     const [verb = '', ...rest] = args;
@@ -178,6 +180,8 @@ class FakeSystemctl {
         return this.enabled.has(unit) ? { status: 0, stdout: 'enabled\n', stderr: '' } : { status: 1, stdout: 'disabled\n', stderr: '' };
       case 'show':
         return { status: 0, stdout: 'ActiveState=inactive\nExecMainStartTimestampMonotonic=0\nExecMainStatus=0\n', stderr: '' };
+      case 'show-environment':
+        return this.environment === null ? { status: 1, stdout: '', stderr: 'Failed to connect to bus' } : { status: 0, stdout: this.environment, stderr: '' };
       default:
         return { status: 64, stdout: '', stderr: `unknown verb ${verb}` };
     }
@@ -235,7 +239,30 @@ describe('the installer through systemd seams', () => {
     expect(existsSync(join(world.unitDir, `${label}.timer`))).toBe(false);
     expect(existsSync(installed.plistPaths[0] as string)).toBe(false);
     // Every systemctl call is a user-manager call, so no step ever needs root.
-    expect(world.systemctl.calls.every((call) => ['daemon-reload', 'enable', 'disable', 'is-enabled', 'show'].includes(call[0] as string))).toBe(true);
+    expect(world.systemctl.calls.every((call) => ['daemon-reload', 'enable', 'disable', 'is-enabled', 'show', 'show-environment'].includes(call[0] as string))).toBe(true);
+  });
+
+  it('refuses a job the user manager would start with a metered key, and installs it under --metered', () => {
+    const world = linuxWorld();
+    world.systemctl.environment = 'HOME=/home/bots\nOPENAI_API_KEY=value-never-read\n';
+    const refused = installSchedule(world.input());
+    expect(refused).toMatchObject({ ok: false, reason: 'metered-key-in-unit' });
+    expect(!refused.ok && refused.detail).toContain('OPENAI_API_KEY');
+    expect(!refused.ok && refused.detail).not.toContain('value-never-read');
+    // Refused before the move, so neither a job document nor a unit was written.
+    expect(existsSync(world.unitDir) ? readdirSync(world.unitDir) : []).toEqual([]);
+    const jobs = join(world.home, '.config', 'skilled-bots', 'jobs');
+    expect(existsSync(jobs) ? readdirSync(jobs).filter((name) => name.endsWith('.plist')) : []).toEqual([]);
+
+    const installed = must(installSchedule(world.input({ metered: true })));
+    expect(existsSync(installed.plistPaths[0] as string)).toBe(true);
+  });
+
+  it('refuses scheduler-env-unreadable when the user manager environment cannot be read', () => {
+    const world = linuxWorld();
+    world.systemctl.environment = null;
+    expect(installSchedule(world.input())).toMatchObject({ ok: false, reason: 'scheduler-env-unreadable' });
+    expect(existsSync(world.unitDir) ? readdirSync(world.unitDir) : []).toEqual([]);
   });
 
   it('picks systemd on Linux and launchd on macOS, and builds the Linux seams without calling systemctl', () => {
