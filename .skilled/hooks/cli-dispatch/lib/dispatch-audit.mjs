@@ -870,6 +870,14 @@ function shellSegments(command) {
       continue;
     }
     if (ch === '"' || ch === "'") { quote = ch; buf += ch; continue; }
+    // A backslash-newline is a shell line continuation: the shell deletes both characters, so
+    // the lines join with nothing between them. Only an unescaped backslash continues a line;
+    // in an even run the last backslash is escaped, and the newline still ends the command.
+    if (ch === '\\' && command[i + 1] === '\n') {
+      let run = 1;
+      while (i - run >= 0 && command[i - run] === '\\') run += 1;
+      if (run % 2 === 1) { i += 1; continue; }
+    }
     if (ch === '\n' || ch === ';') { segments.push(buf); buf = ''; continue; }
     if ((ch === '&' || ch === '|') && command[i + 1] === ch) { segments.push(buf); buf = ''; i += 1; continue; }
     if (ch === '|') { segments.push(buf); buf = ''; continue; }

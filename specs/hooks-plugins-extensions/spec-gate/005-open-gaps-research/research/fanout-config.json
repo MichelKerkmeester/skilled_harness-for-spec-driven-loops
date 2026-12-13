@@ -1,0 +1,1 @@
+{"executors":[{"kind":"cli-codex","model":"gpt-6-luna","reasoningEffort":"max","serviceTier":"fast","label":"luna","iterations":5,"count":1},{"kind":"cli-mistral-vibe","model":"deepseek-flash","label":"vibe-deepseek","iterations":5,"count":1}],"concurrency":2}

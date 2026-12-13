@@ -1,0 +1,30 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name",
+  "description": "Let stdin-redirect-required catch a missing redirect when a line continuation splits the CLI name or opencode run",
+  "keywords": [
+    "let",
+    "stdin-redirect-required",
+    "catch",
+    "missing",
+    "redirect",
+    "line",
+    "continuation",
+    "splits",
+    "cli",
+    "name",
+    "opencode",
+    "run"
+  ],
+  "lastUpdated": "2026-12-13T11:44:05.036Z",
+  "specId": "003",
+  "folderSlug": "dispatch-split-cli-name",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "cli-dispatch"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_12-44__stdin-redirect-required-now-reads-continuation.md"
+  ]
+}
