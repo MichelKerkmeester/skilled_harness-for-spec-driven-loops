@@ -17,8 +17,9 @@ use ratatui::Frame;
 use crate::components::panel;
 use crate::layout::overlay::rule_rows;
 use crate::layout::palette::health;
-use crate::state::{HealthRow, State};
+use crate::state::{Health, HealthRow, State};
 use crate::style::look::Look;
+use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -29,6 +30,9 @@ pub const TITLE: &str = "Health";
 
 /// The title of the same sheet while it shows the screen's settings.
 pub const SETTINGS_TITLE: &str = "Settings";
+
+/// The word in front of the run id on the same sheet while it shows one run's detail.
+pub const RUN_TITLE: &str = "Run";
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
@@ -87,9 +91,12 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         frame.render_widget(Paragraph::new(panel::rule_line(look, rect.width)), edge);
     }
     let mut lines: Vec<Line<'static>> = Vec::with_capacity(end - start + 1);
-    let title = match state.health.as_ref().is_some_and(|open| open.settings) {
-        true => SETTINGS_TITLE,
-        false => TITLE,
+    let title = match state.health.as_ref() {
+        Some(Health {
+            run: Some(read), ..
+        }) => format!("{RUN_TITLE} {}", printable(&read.run_id)),
+        Some(open) if open.settings => SETTINGS_TITLE.to_string(),
+        _ => TITLE.to_string(),
     };
     lines.push(Line::styled(title, raised.role(|roles| roles.pane_title)));
     lines.extend(
@@ -134,7 +141,7 @@ mod tests {
             },
             health: Some(Health {
                 scroll,
-                settings: false,
+                ..Health::default()
             }),
             status: Remote {
                 rows: StatusPayload {

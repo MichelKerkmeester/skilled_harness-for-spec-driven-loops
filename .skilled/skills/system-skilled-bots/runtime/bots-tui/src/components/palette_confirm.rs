@@ -23,15 +23,13 @@ use crate::state::Verb;
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The confirm line's rows at one width, the menu's label included, wrapped so the command it
-/// names is read whole before the next key sends it.
-pub fn lines(
-    confirm: &(Verb, BotId),
-    name: &str,
-    width: usize,
-    style: Style,
-) -> Vec<Line<'static>> {
-    rows(confirm, name, true, width, style)
+/// A confirm line's rows at one width, wrapped so the command it names is read whole before the
+/// next key acts on it. The text comes whole, its label included, from the menu's layout.
+pub fn text_lines(text: &str, width: usize, style: Style) -> Vec<Line<'static>> {
+    crate::text::wrap(text, width.max(1))
+        .into_iter()
+        .map(|row| Line::styled(row, style))
+        .collect()
 }
 
 /// Draws the confirm line alone over the view it covers, with no frame and no label.

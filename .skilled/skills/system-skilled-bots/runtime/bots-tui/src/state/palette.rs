@@ -10,6 +10,7 @@
 
 use crate::ids::{BotId, ItemId};
 use crate::keys::{self, Action, Context, KeyMatch};
+use crate::model::{parse_utc, until_label, StandingGrant};
 use crate::text::printable;
 
 use super::attention::{waiting_items, PanelFilter};
@@ -33,6 +34,8 @@ pub struct Palette {
     pub scroll: usize,
     /// The verb and bot the confirm line names, absent while the list holds the keys.
     pub confirm: Option<(Verb, BotId)>,
+    /// The grant the revoke confirm line names, absent while the list holds the keys.
+    pub revoke: Option<StandingGrant>,
     /// An arrow armed the first row while no entry matched at a word start.
     pub armed_by_move: bool,
     /// Why the last command refused to run, drawn in the menu until the filter changes.
@@ -62,6 +65,12 @@ pub enum Command {
     /// Show the waiting item with this id on its bot's card, as the next-waiting key lands on an
     /// item, sending nothing.
     Answer(ItemId),
+    /// Revoke this standing grant after a confirm line, so its bot asks again.
+    Revoke(StandingGrant),
+    /// Open the detail of the run with this id, one of the shown page's runs.
+    RunDetail(String),
+    /// Open or fold the shown page's expired questions.
+    Expired,
 }
 
 /// One entry the menu draws: its command and the line beside the command's name.
@@ -90,9 +99,22 @@ impl Command {
             Command::Ask => "ask",
             Command::Print => "print",
             Command::Answer(_) => "answer",
+            Command::Revoke(_) => "revoke",
+            Command::RunDetail(_) => "run detail",
+            Command::Expired => "expired",
         }
     }
 }
+
+impl Palette {
+    /// Whether a confirm line holds the menu: a verb's or a revoke's.
+    pub fn confirming(&self) -> bool {
+        self.confirm.is_some() || self.revoke.is_some()
+    }
+}
+
+/// The most runs of the shown page the menu offers to open, newest first.
+const RUN_ENTRIES: usize = 10;
 
 /// The bot the menu acts on: the bot the page shows.
 pub fn menu_bot(state: &State) -> Option<BotId> {
@@ -182,6 +204,26 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         if chat_bots(state).contains(bot) {
             entries.extend(conversation_entries(state, bot));
         }
+        // The page's runs are read from the timeline, so each one the page shows can be opened
+        // whole, newest first, the run a reader most likely wants on top.
+        for run in page_runs(state).into_iter().take(RUN_ENTRIES) {
+            entries.push(run);
+        }
+        let expired = expired_count(state);
+        if expired > 0 {
+            let open = state.timelines.expired_open.contains(&bot.0);
+            let noun = match expired {
+                1 => "question".to_string(),
+                _ => "questions".to_string(),
+            };
+            entries.push(MenuEntry {
+                command: Command::Expired,
+                detail: match open {
+                    true => format!("fold the {expired} expired {noun} again"),
+                    false => format!("show the {expired} expired {noun} on this page"),
+                },
+            });
+        }
     }
     entries.push(MenuEntry {
         command: Command::Health,
@@ -198,6 +240,22 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
                 "{}: {}",
                 bot_name(state, &item.bot_id),
                 item.question
+            )),
+        });
+    }
+    // A standing grant lets a bot act without asking, so each live one can be undone here,
+    // behind a confirm line, without a second terminal.
+    for grant in &state.grants.rows {
+        let until = parse_utc(&grant.expires_at).map_or_else(
+            || grant.expires_at.clone(),
+            |until| until_label(state.now, until),
+        );
+        entries.push(MenuEntry {
+            command: Command::Revoke(grant.clone()),
+            detail: printable(&format!(
+                "{}: {} without asking until {until}",
+                bot_name(state, &grant.bot_id),
+                grant.kind
             )),
         });
     }
@@ -258,6 +316,60 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
                 .filter(|entry| initials_at(entry.command.name(), &needle).is_some()),
         )
         .collect()
+}
+
+/// The menu entries for the shown bot's runs that carry an id, newest first. A run that wrote a
+/// reply folds into that reply on the page, so the runs come from the timeline read itself.
+fn page_runs(state: &State) -> Vec<MenuEntry> {
+    let entries = super::shown_timeline(state)
+        .and_then(|shown| shown.payload.as_ref())
+        .map_or(&[][..], |payload| payload.entries.as_slice());
+    let mut runs: Vec<MenuEntry> = entries
+        .iter()
+        .filter_map(|entry| match entry {
+            crate::model::TimelineEntry::Run(run) => run.run_id.as_ref().map(|id| (run, id)),
+            _ => None,
+        })
+        .map(|(run, id)| {
+            let reason = run
+                .reason
+                .as_deref()
+                .map_or_else(String::new, |reason| format!(" ({reason})"));
+            // The id leads in its short form, so the part that tells two runs apart is never the
+            // part a narrow menu cuts; the sheet the entry opens names the whole id.
+            MenuEntry {
+                command: Command::RunDetail(id.clone()),
+                detail: printable(&format!(
+                    "{} {}{reason} {}",
+                    short_run_id(id),
+                    run.state,
+                    crate::text::age::age(state.now, &run.at)
+                )),
+            }
+        })
+        .collect();
+    runs.reverse();
+    runs
+}
+
+/// A run id's short form: the tail after its time stamp, which tells a bot's runs apart while the
+/// entry's age already says when the run started. An id with no such tail stays whole.
+fn short_run_id(id: &str) -> &str {
+    match id.rsplit_once('-') {
+        Some((stamp, tail)) if !stamp.is_empty() && !tail.is_empty() => tail,
+        _ => id,
+    }
+}
+
+/// How many expired questions the shown page folds into its one group.
+pub fn expired_count(state: &State) -> usize {
+    super::page_items(state)
+        .iter()
+        .map(|item| match item {
+            super::PageItem::Expired(items) => items.len(),
+            _ => 0,
+        })
+        .sum()
 }
 
 /// The bots and the text an `ask` line names: `ask @a @b <text>` asks each bot once, by its id or

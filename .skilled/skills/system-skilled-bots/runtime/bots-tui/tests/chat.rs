@@ -804,11 +804,15 @@ fn io_33_the_menu_lists_and_reads_a_conversation() {
     state.chat_view.bot = Some(BotId("hello".to_string()));
 
     let effects = update(&mut state, Msg::Key(Key::Ctrl('p')));
+    // The grants the menu offers to revoke are read on the same open.
     assert_eq!(
         effects,
-        vec![Effect::ListConversations {
-            bot: BotId("hello".to_string()),
-        }]
+        vec![
+            Effect::FetchGrants { generation: 1 },
+            Effect::ListConversations {
+                bot: BotId("hello".to_string()),
+            },
+        ]
     );
     land_conversations(
         &mut state,

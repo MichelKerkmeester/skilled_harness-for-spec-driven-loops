@@ -32,7 +32,7 @@ update/
 ├── lists.rs           # showing a bot, the next waiting question and the card
 ├── overlay.rs         # the answer panel's keys, paging and reply
 ├── reads.rs           # refresh, fetch replies, generations and identity
-├── shell.rs           # the focus, the palette, the help panel, the health page and quit
+├── shell.rs           # the focus, the palette, the help panel, the health page, the grants and run reads and quit
 ├── test_support.rs    # fixtures the reducer tests share, under cfg(test)
 ├── attention_tests.rs # the keys and clicks that take the operator to what needs them, under cfg(test)
 └── README.md
@@ -50,7 +50,7 @@ update/
 | `lists.rs` | `open_next_waiting`, `show_bot`, `show_bot_step`, `refresh_now` |
 | `overlay.rs` | `on_overlay_action`, `pick_row`, `max_top`, `row_shown`, `range_shown`, `reveal_row`, `open_grant_confirm`, `move_toward_shown`, `move_range_toward_shown`, `page_view`, `reconcile_overlay`, `overlay_on_answered`, `overlay_on_paste` |
 | `reads.rs` | `refresh`, `merge_refresh`, `on_fetched`, `RowsSnapshot`, `rows_snapshot`, `rows_changed`, `seed_history`, `generation_of`, `set_in_flight`, `store_read`, `mark_read_failed`, `issue_fetch`, `issue_chat_fetch`, `keep_answered_rows`, `trim_slash`, `own_identity`, `scoped`, `learn_identity`, `keep_own_rows` |
-| `shell.rs` | `arm_first_row`, `scroll_help`, `on_shell_action` |
+| `shell.rs` | `arm_first_row`, `scroll_help`, `on_shell_action`, `issue_grants_fetch`, `on_grants_listed`, `on_revoked`, `on_run_shown` |
 | `test_support.rs` | `item`, `inbox_read`, `unchanged`, `overlay`, `activity_row`, `status_payload`, `inbox_payload`, `activity_payload`, `deliver`, `phase_of`, `answers` |
 | `attention_tests.rs` | `alt_n_opens_the_next_waiting_item_from_anywhere`, `a_landed_answer_moves_on_only_after_the_next_key`, `the_bots_column_sorts_by_attention`, `a_click_or_alt_j_k_selects_a_bot`, `alt_j_on_a_list_passes_a_bot_with_no_row`, `an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown`, `the_footer_leads_with_the_selected_rows_action`, `the_finish_line_draws_on_the_chat_tab`, `a_finished_send_holds_its_window_once`, `a_finished_send_is_named_once_when_the_read_lands_late`, `a_send_leaves_another_run_of_its_bot_to_finish_on_its_own`, `alt_j_keeps_its_order_across_a_status_read`, `alt_j_walks_past_an_unseen_bot_without_skipping`, `alt_n_keeps_a_half_typed_answer`, `the_menu_lists_each_waiting_item_oldest_first`, `a_menu_answer_lands_where_alt_n_would`, `a_failed_row_becomes_an_unsent_chat_draft`, `the_shown_bots_failed_run_becomes_a_draft_from_another_tab`, `the_failure_draft_sets_a_typed_draft_aside` |
 

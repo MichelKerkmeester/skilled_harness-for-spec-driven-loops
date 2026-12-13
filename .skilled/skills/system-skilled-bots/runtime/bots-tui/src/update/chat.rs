@@ -2514,11 +2514,15 @@ mod named_conversation_tests {
     fn the_menu_lists_the_conversations_and_reads_the_one_run() {
         let mut state = state_with_listed(None);
         let effects = update(&mut state, Msg::Key(Key::Ctrl('p')));
+        // The grants the menu offers to revoke are read on the same open.
         assert_eq!(
             effects,
-            vec![Effect::ListConversations {
-                bot: BotId("hello".to_string()),
-            }]
+            vec![
+                Effect::FetchGrants { generation: 1 },
+                Effect::ListConversations {
+                    bot: BotId("hello".to_string()),
+                },
+            ]
         );
         assert_eq!(
             menu_conversations(&state),

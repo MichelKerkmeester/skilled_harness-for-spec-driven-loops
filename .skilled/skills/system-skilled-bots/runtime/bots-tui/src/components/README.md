@@ -74,7 +74,7 @@ src/components/
 ├── health_page.rs      # the health page: the rule it docks under, its title and a block per bot that needs a look, paged
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
 ├── markdown.rs         # one rendered line of a reply, each run in the role its meaning names
-├── palette_confirm.rs  # the confirm rows a menu draws under its entries and the lone line a frame shows without one
+├── palette_confirm.rs  # the confirm rows a menu draws under its entries, a verb's or a revoke's, and the lone line a frame shows without one
 ├── palette_panel.rs    # the command menu: its rule, title line, filter line, rows and confirm text
 ├── pane_frame.rs       # one pane's rule and title, its lines, the composer, the fills, the OSC 8 cells and the paint call
 ├── panel.rs            # the bold rule every docked panel draws, the raised rows under it and the bordered box a frame may still use
@@ -86,7 +86,7 @@ src/components/
 ├── sidebar.rs          # the bots pane's lines: each bot's glyph, name and age, then its group's word and what it asks
 ├── status_line.rs      # the status bar's right end: the exit hint, a toast, the failure, the unplaced flag or a run that just finished
 ├── status_mark.rs      # the marker glyph one run state draws and the style it draws in
-├── timeline_event.rs   # one run or message line of the page's timeline and the split line that sets a right part on the last column
+├── timeline_event.rs   # one run or message line of the page's timeline, the expired questions' group line and the split line that sets a right part on the last column
 ├── too_small.rs        # the one line drawn below the size floor
 ├── turn.rs             # one transcript turn: its mark, its text and the muted facts under it, the lines the chat pane raises as one exchange
 ├── welcome.rs          # the Chat block centred while a conversation holds no turn: its forms and its key lines
@@ -116,7 +116,7 @@ src/components/
 | `sidebar.rs` | `sidebar_lines`, `sidebar_lines_with_tiles` | The column of bots, two lines per bot in a tall column and one line each in a short one, each name followed by its state mark, the bot the main pane draws in the periwinkle accent. |
 | `markdown.rs` | `md_spans` | The spans of one rendered reply line: the sheet's list mark in place of the typed marker and each block run in its kind's role while highlighting is on. |
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
-| `health_page.rs` | `row_line`, `draw_health` | The health page's rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
+| `health_page.rs` | `row_line`, `draw_health` | The sheet the health page, the settings and one run's detail share, titled `Health`, `Settings` or `Run <run-id>`, its rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
 | `status_mark.rs` | `marker`, `state_color` | The one place a `RunState` becomes a character and the one place it becomes a style, so a state reads the same in every list. |
 | `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_ERROR_NOTE`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
 | `first_run.rs` | `first_run_body` | The page drawn while the repository holds no bot, naming the setup command and the one gap the reader can close. |

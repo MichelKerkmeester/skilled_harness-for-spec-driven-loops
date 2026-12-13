@@ -76,6 +76,8 @@ pub enum ChatLine {
     Card(usize, usize),
     /// The receipt the last answer given on a card left on this bot's page.
     Receipt,
+    /// The one line of the expired questions' group at this index of the page's items.
+    Expired(usize),
     /// An empty line.
     Blank,
 }
@@ -508,8 +510,16 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
     let mut lines = Vec::new();
     let mut day: Option<i64> = None;
     let mut last_was_run = false;
+    // An open group's cards stand under its line in the order they were asked, so their own days
+    // draw no day line between them and the group.
+    let mut grouped: Vec<&str> = Vec::new();
     for (at, item) in items.iter().enumerate() {
-        let item_day = page_item_at(state, item).map(|at| local_day(state, at));
+        let in_group =
+            matches!(item, PageItem::Card(card) if grouped.contains(&card.id.0.as_str()));
+        let item_day = match in_group {
+            true => day,
+            false => page_item_at(state, item).map(|at| local_day(state, at)),
+        };
         if let (Some(before), Some(now)) = (day, item_day) {
             if now != before {
                 lines.push(ChatLine::Blank);
@@ -544,6 +554,14 @@ pub fn page_lines(state: &State, items: &[PageItem], width: usize) -> Vec<ChatLi
                 }
                 let rows = card_rows(state, card, width);
                 lines.extend((0..rows).map(|row| ChatLine::Card(at, row)));
+                last_was_run = false;
+            }
+            PageItem::Expired(group) => {
+                if !lines.is_empty() {
+                    lines.push(ChatLine::Blank);
+                }
+                lines.push(ChatLine::Expired(at));
+                grouped = group.iter().map(|item| item.id.0.as_str()).collect();
                 last_was_run = false;
             }
         }
@@ -708,6 +726,7 @@ fn opens_entry(line: &ChatLine) -> bool {
             | ChatLine::Event(_)
             | ChatLine::Card(_, 0)
             | ChatLine::Receipt
+            | ChatLine::Expired(_)
     )
 }
 
@@ -720,6 +739,7 @@ fn entry_line(line: &ChatLine) -> bool {
             | ChatLine::Event(_)
             | ChatLine::Card(..)
             | ChatLine::Receipt
+            | ChatLine::Expired(_)
     )
 }
 

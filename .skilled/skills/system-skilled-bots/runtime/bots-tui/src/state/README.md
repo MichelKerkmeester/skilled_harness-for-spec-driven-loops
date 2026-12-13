@@ -30,7 +30,7 @@ state/
 ├── attention.rs # the waiting items, the attention order of the bots and the unseen runs
 ├── chat.rs     # the chat view, searches, held asks and notices
 ├── context.rs  # the key context stack, the conditions a row reads and the exit hint
-├── health.rs   # the health page's scroll and the rows it draws from the status read
+├── health.rs   # the health page's scroll, the rows it draws from the status read and one run's detail rows
 ├── help.rs     # the help panel's groups, title and rows
 ├── identity.rs # a bot's alias, a conversation's title and the rename prompt
 ├── messages.rs # the messages, the effects and the replies
@@ -50,12 +50,12 @@ state/
 | `attention.rs` | `waiting_items`, `next_needs_you`, `bot_working`, `working_row`, `quiet_for`, `QUIET_MS`, `run_failed`, `unseen`, `unseen_count`, `shown_bot`, `baseline_seen`, `note_seen`, `bots_by_attention`, `step_bot`, `step_order`, `failed_runs`, `failed_draft` |
 | `chat.rs` | `ChatSending`, `ChatQueued`, `FileList`, `ChatView`, `ChatMode`, `HistorySearch`, `TranscriptSearch`, `HELD_REASONS`, `FILE_LIST_MAX`, `NoticeKey`, `print_text`, `chat_bots`, `history_matches`, `chat_queued_line`, `file_list_filter`, `file_list_matches`, `file_list_passes`, `refusal_of`, `refusal_words`, `chat_held`, `chat_held_step_words`, `notice_key_label`, `chat_unanswered`, `ChatView::sending_to_chosen` |
 | `context.rs` | `ExitHint`, `EXIT_HINT_MS`, `exit_hint_text`, `context_stack`, `cond`, `chat_fields_open` |
-| `health.rs` | `Health`, `HealthRow`, `CALM_LINE`, `health_rows` |
+| `health.rs` | `Health`, `HealthRow`, `RunRead`, `CALM_LINE`, `health_rows`, `settings_rows`, `run_rows` |
 | `help.rs` | `Help`, `help_groups`, `help_lines`, `help_key_rows` |
 | `identity.rs` | `RenamePrompt`, `trusted_aliases`, `rebuild_aliases`, `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title`, `shown_title` |
 | `messages.rs` | `Msg`, `Read`, `Payload`, `AnswerOk`, `ReadError`, `AnswerError`, `ChatOk`, `ChatError`, `FailKind`, `Effect`, `Scope`, `Verb`, `Verb::word` |
 | `overlay.rs` | `GRANT_HOURS`, `Overlay`, `OverlayView`, `Phase`, `grant_expiry`, `ListRow`, `list_rows`, `row_label` |
-| `palette.rs` | `Palette`, `Command`, `MenuEntry`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `initials_at` |
+| `palette.rs` | `Palette`, `Palette::confirming`, `Command`, `MenuEntry`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `expired_count`, `initials_at` |
 | `status.rs` | `FINISHED_MS`, `Finished`, `Announced`, `Toast`, `TOAST_MS`, `StatusLine`, `Source`, `Outcome`, `AnsweredRow`, `is_notice`, `read_failure_text`, `open_count`, `bot_count`, `working_count`, `finished_run`, `spinner_moving`, `first_run` |
 
 `mod.rs` declares the eleven modules and re-exports what the rest of the crate names. `status` is a public module, so the reducer names `state::status::Toast`, and the other ten are private and reached through their re-exports. The helpers another folder calls stay `pub(crate)`: `utc`, `history_preview`, `detail_open`, `selected_row`, `palette_keys`, `activity_keys`, `inbox_keys` and `routine_keys`. The helpers only this folder calls are `pub(super)`, among them `stack_of`, `stack_with`, `help_stack`, `cond_with`, `help_labels`, `palette_needle`, `entry_at_word_start` and `entry_inside_word`, and `mod.rs` re-exports `stack_of`, `help_stack` and `cond_with` privately.

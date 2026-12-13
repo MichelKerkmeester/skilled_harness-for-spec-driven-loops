@@ -19,7 +19,7 @@ use crate::components::pane_frame::{list_rect, row_at, Body, Composer};
 use crate::components::question_card::{card_line, receipt_line};
 use crate::components::schedule_line::{schedule_line, unread_line};
 use crate::components::scroll_marker;
-use crate::components::timeline_event::{day_line, event_line};
+use crate::components::timeline_event::{day_line, event_line, expired_line};
 use crate::components::turn;
 use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
@@ -85,7 +85,11 @@ fn chat_line(
             None => Line::from(""),
         },
         ChatLine::StaleNote => note_line(look, STALE_NOTE, width),
-        ChatLine::Day(_) | ChatLine::Event(_) | ChatLine::Card(..) | ChatLine::Receipt => {
+        ChatLine::Day(_)
+        | ChatLine::Event(_)
+        | ChatLine::Card(..)
+        | ChatLine::Receipt
+        | ChatLine::Expired(_) => {
             timeline_line(state, look, items, line, &bot.0, width).unwrap_or_default()
         }
         ChatLine::Blank => Line::from(""),
@@ -144,6 +148,15 @@ pub fn timeline_line(
         ChatLine::Receipt => {
             page_receipt(state).map(|receipt| receipt_line(state, look, receipt, width))
         }
+        ChatLine::Expired(at) => match items.get(*at)? {
+            PageItem::Expired(group) => Some(expired_line(
+                look,
+                group.len(),
+                state.timelines.expired_open.contains(bot),
+                width,
+            )),
+            _ => None,
+        },
         _ => None,
     }
 }

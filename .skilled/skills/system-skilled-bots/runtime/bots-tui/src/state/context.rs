@@ -166,7 +166,7 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
             && state
                 .palette
                 .as_ref()
-                .is_some_and(|palette| palette.confirm.is_some()))
+                .is_some_and(super::Palette::confirming))
             || (state.overlay_view.confirm
                 && overlay
                     .is_some_and(|open| matches!(open.phase, Phase::Idle | Phase::Refused(_)))),

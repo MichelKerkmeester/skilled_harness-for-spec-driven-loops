@@ -5988,7 +5988,7 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 
   /pause
 
-    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…
     p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
@@ -6039,7 +6039,7 @@ style 23:49-53 fg=DarkGray bg=Reset mod=NONE
 
   /pause
 
-    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…
     p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
@@ -6082,7 +6082,7 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 
   /pause
 
-    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...
     p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
@@ -6154,7 +6154,7 @@ style 7:17-21 fg=DarkGray bg=Reset mod=NONE
 
   /pause
 
-    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…
     p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
@@ -6197,7 +6197,7 @@ style 23:43-48 fg=Reset bg=Reset mod=DIM
 
   /pause
 
-    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    pause    bots pause -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...
     p pause  Pause or resume the shown bot, after a confirm
 
   confirm  Send bots pause --
