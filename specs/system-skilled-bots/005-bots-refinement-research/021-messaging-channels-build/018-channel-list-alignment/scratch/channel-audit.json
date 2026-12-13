@@ -1,0 +1,914 @@
+{
+ "confirmed": [
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/bin/bots.cjs",
+   "line": 142,
+   "list": "channel link usage string (help text)",
+   "missing": [
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P1",
+   "owner": "009-ntfy-answers",
+   "fix": "Build the sentence from channelLists().network (bots.cjs:322-330 already parses CHANNEL_NAMES) instead of hand-writing it, and do the same for the listen line at :161-162 with channelLists().listen. Then regenerate the golden with BOTS_GOLDEN_UPDATE=1 npx vitest run tests/cli-golden-output.vitest.ts.",
+   "consequence": "`bots channel link --help` names five chat channels, so an operator cannot discover that ntfy, Teams, web push or iMessage can be linked. The verb itself accepts all nine."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+   "line": 49,
+   "list": "channels a chat can link (operator install doc)",
+   "missing": [
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "016-teams-channel",
+   "fix": "Point the sentence at the channel set instead of listing names, e.g. 'links a chat on any channel `bots channel setup` takes (the step table below)', or name all nine. The step table itself is candidate 6.",
+   "consequence": "Readers are told that only five chats can be linked; Teams, ntfy, web push and iMessage look unsupported."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/SKILL.md",
+   "line": 35,
+   "list": "chat channels that link on Telegram/Slack/Signal/WhatsApp (SKILL, README, feature catalog)",
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Replace the four-name lists with a generic phrase ('a linked chat on any configured channel') plus a pointer to references/messaging-channels.md, so later channels need no edit here.",
+   "consequence": "The hub entry point describes a four-channel product, which hides the other five transports from anyone routing by this file."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/USER-GUIDE.md",
+   "line": 1864,
+   "list": "listen:<channel> channels (operator guide, the launchd listener list)",
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Reword to 'every channel `bots channel list` can configure (telegram ... imessage); the terminal is not one of them, and listen:imessage installs only under launchd on a Mac', or point to messaging-channels.md:31, which already lists all of them.",
+   "consequence": "Operators who follow the guide believe listen:teams and listen:webpush do not exist. The runtime installs them: buildListenLabel (label.ts:156) checks CONFIGURED_CHANNELS, and channel-setup.ts:1170 and :1182 install listen:teams and listen:webpush."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/USER-GUIDE.md",
+   "line": 2962,
+   "list": "first-run channel prompts (operator guide)",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Say 'one question per channel except imessage, in CONFIGURED_CHANNELS order' and link to the INSTALL-GUIDE first-run table rather than repeating names.",
+   "consequence": "Operators are told first run offers four channel prompts. It actually offers eight (imessage excluded by design), so ntfy, Discord, Teams and web push setup are undocumented as first-run steps."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/USER-GUIDE.md",
+   "line": 453,
+   "list": "delivery target channels",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Describe the set as 'desktop plus every network channel' and regenerate the sample FAIL line from a real checker run. Fix run-delivery.md:26 the same way.",
+   "consequence": "A bot author reading the guide believes Discord, Teams, ntfy, web push and iMessage cannot be delivery targets. The runtime accepts them: DELIVERY_CHANNELS is ['desktop', ...NETWORK_CHANNEL_NAMES]."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+   "line": 388,
+   "list": "channel setup step walk per channel (operator guide table)",
+   "missing": [
+    "discord",
+    "ntfy",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Add rows for discord, ntfy, webpush and imessage copied from channelSteps, or generate the table from channelSteps so it cannot drift.",
+   "consequence": "The documented step order for four channels is missing, so a Discord, ntfy or web push setup cannot be checked against the guide. Each of those channels walks its own steps in channelSteps."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+   "line": 29,
+   "list": "transports that need a secret",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Rewrite the overview at :29 to 'for each transport in sections 4-13' and drop the count.",
+   "consequence": "The operator is told which credentials to create for four transports only, so Discord bot token, ntfy access token, Teams app/tenant ids and web push VAPID keys are undocumented in this reference."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+   "line": 55,
+   "list": "channels that refuse attachments with ATTACHMENTS_REPLY",
+   "missing": [
+    "discord"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Make it 'Telegram, Slack, WhatsApp or Discord'.",
+   "consequence": "A Discord user sending a file is not told by the docs that it is dropped after one refusal, though the runtime does exactly that."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+   "line": 109,
+   "list": "seen-record redelivery window rows",
+   "missing": [
+    "teams",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "016-teams-channel",
+   "fix": "Extend the 7-day row to 'A Slack, Signal, Discord or Teams seen record' and add an 'An iMessage seen record | 3 hours' row. Better still, derive the rows from CHANNEL_DESCRIPTORS[*].redeliveryWindowMs.",
+   "consequence": "Teams is the one other channel with no documented redelivery window, and the table omits it, so its seven-day retention is unexplained."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+   "line": 320,
+   "list": "channels whose answered prompt is rewritten in place (edit capability)",
+   "missing": [
+    "discord",
+    "teams"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Say 'every channel whose CAPABILITY_MATRIX entry declares edit (today Telegram, Slack, Discord and Teams)' in all four places.",
+   "consequence": "The architecture doc says only Slack and Telegram can edit a sent prompt. Discord and Teams are also rewritten, because the rewrite is gated by CAPABILITY_MATRIX.edit."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/feature-catalog/operator-loop/messaging-channels.md",
+   "line": 40,
+   "list": "channels whose answered prompt is rewritten in place (operator feature catalog)",
+   "missing": [
+    "discord",
+    "teams"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Name Telegram, Slack, Discord and Teams, or say 'channels that declare edit', in both files.",
+   "consequence": "The feature catalog tells operators that Discord and Teams prompts keep their buttons after an answer, which they do not, or that the behaviour is missing. Both are rewritten in code."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/feature-catalog/operator-loop/messaging-channels.md",
+   "line": 38,
+   "list": "channels that show buttons (feature catalog)",
+   "missing": [
+    "discord",
+    "teams",
+    "ntfy",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Rewrite the line from the matrix: buttons on Telegram, Slack, Discord, Teams, ntfy (once linked) and web push; numbered replies on Signal, WhatsApp, iMessage, Teams and the terminal.",
+   "consequence": "Operators think only Telegram and Slack draw buttons. The matrix marks discord, teams, ntfy and webpush buttons true, so those prompts show buttons and the doc is wrong about them."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+   "line": 302,
+   "list": "chat transports that call the start gate mayStartFromChat",
+   "missing": [
+    "discord",
+    "teams"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Name Telegram, Slack, WhatsApp, Signal, Discord and Teams, and add one clause that iMessage calls the gate and is always refused start at tier e.",
+   "consequence": "A reader assumes Discord and Teams messages skip the roster and trust-tier check before they queue a run. Both call mayStartFromChat first, as the other four do."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+   "line": 676,
+   "list": "transport table (how each transport connects)",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Add one row per transport and change the network-edge sentence to list each inbound side: the WhatsApp tunnel, the Teams ingress and the web push ingress.",
+   "consequence": "Teams and web push each bind a loopback listener behind an HTTPS ingress (SERVICE_PORTS, installer.ts:132-138). The table's Network side column omits them, so the ingress requirement is undocumented here."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/assets/architecture-map.html",
+   "line": 623,
+   "list": "inbound side claim (architecture map)",
+   "missing": [
+    "teams",
+    "webpush"
+   ],
+   "severity": "P2",
+   "owner": "016-teams-channel",
+   "fix": "Redraw the channels panel with the Teams and web push ingress edges and correct the counts in the lede and the desc. 015-web-push-pwa owns the web push edge.",
+   "consequence": "The map says WhatsApp is the only inbound side. Teams and web push also receive inbound requests on loopback behind an HTTPS ingress, so the diagram hides two network edges."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+   "line": 244,
+   "list": "module dependency tables (used-by and depends-on columns)",
+   "missing": [
+    "channel-discord",
+    "channel-teams",
+    "channel-ntfy",
+    "channel-webpush",
+    "channel-imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Regenerate the Called-by and Calls-into columns from an rg of `from './channel*.js'` imports, and add one row per new transport.",
+   "consequence": "Dependency tables understate who depends on channel.ts, channel-link.ts, channel-approval.ts, channel-queue.ts and channel-setup.ts, so a change to the adapter contract looks safe for five transports it actually touches."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/lib/README.md",
+   "line": 120,
+   "list": "runtime module list for channel setup (lib README)",
+   "missing": [
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "014-imessage-host-mac",
+   "fix": "Add imessage (and sms once its review closes), or say 'one step table per network channel'.",
+   "consequence": "A maintainer reading the README thinks iMessage has no setup step table, though channelSteps has an imessage branch with its own steps."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/lib/listener-backoff.ts",
+   "line": 6,
+   "list": "listener-backoff sharers (header comment)",
+   "missing": [
+    "discord"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Drop the names from the comment ('shared by every polling or socket listener') so it does not drift, and fix README.md:117 to match.",
+   "consequence": "A maintainer who changes the backoff shape reads that three listeners share it and misses Discord, which imports createListenerBackoff."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/manual-testing-playbook/channels/queue-unknown-not-retried.md",
+   "line": 114,
+   "list": "DELIVERY_CHANNELS expected output (playbook Turn 6)",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P1",
+   "owner": "002-channel-names-and-hygiene",
+   "fix": "Read the list at runtime instead of regex-parsing source: either run the checker on a bot with an unknown target and compare its 'known:' list (bot-check.cjs:448), or regex the literal CHANNEL_NAMES in channel.ts and print 'desktop' plus the names minus terminal. Expect count = CHANNEL_NAMES.length.",
+   "consequence": "The verification step fails against the real source. Its extraction regex at line 86 expects a literal DELIVERY_CHANNELS = [...] array, but delivery.ts:58 spreads NETWORK_CHANNEL_NAMES, so the expected count=5 never matches the ten-channel list."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/tests/answer.vitest.ts",
+   "line": 1263,
+   "list": "answer test: 'every chat transport' passes the resolved tree to answerItem",
+   "missing": [
+    "discord",
+    "teams",
+    "ntfy",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter",
+   "fix": "Loop over CHANNEL_NAMES imported from lib/channel.ts, filtered to transports whose file contains answerItem({, so a new transport is checked automatically.",
+   "consequence": "Five transports that all forward skilledTree to answerItem have no regression check for that forwarding. The test is named for every chat transport but covers five."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/lib/channel-whatsapp.ts",
+   "line": 882,
+   "list": "Listener health-record writers (createListenerHealthWriter ok/failed/rejected/halted), read by status and by channel setup",
+   "missing": [
+    "ntfy",
+    "webpush",
+    "imessage",
+    "whatsapp"
+   ],
+   "severity": "P1",
+   "owner": "008-ntfy-notify",
+   "fix": "Generic derivation: in listenVerb, after probe.ok (bots.cjs ~2491), write createListenerHealthWriter(...).ok() for every channel, as the CLI already writes rejected() generically at :2501. That covers the webhook listeners (whatsapp, webpush). Then add failed() and ok() on the ntfy stream and iMessage poll fault paths, and either expose halted() from iMessage or write halted(reason) from its stop path.",
+   "consequence": "A running listener with no health record is read as healthStale (channel.ts:1177-1186, record === null), and status.ts:1009 prints 'up since <t> (no current health file)'. So a running whatsapp, webpush, ntfy or imessage listener is always drawn with that wording. The teams code calls health.ok() at bind so its webhook listener is not drawn this way, with the comment at channel-teams.ts:1167 saying why. whatsapp and webpush bind the same way and do not call it."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/.skilled/commands/bots/schedule.md",
+   "line": 17,
+   "list": "'listen:<channel>' accepted names, as stated in the command doc for schedule",
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P1",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel (each added a listen:<channel> job)",
+   "fix": "Replace the hand list with the derived rule, for example: 'The channel is any network channel the runtime names, every CHANNEL_NAMES entry except terminal; listen:imessage is launchd-only. Any other name is refused `listen-channel-invalid`, and the refusal lists the accepted names.' Make the same change at USER-GUIDE.md:1096.",
+   "consequence": "The doc says any other name is refused 'listen-channel-invalid'. That is false. buildListenLabel accepts every CONFIGURED_CHANNELS member (label.ts:153-158), and setup installs listen:teams and listen:webpush (channel-setup.ts:1170 and :1182). An operator following this doc would think the teams and webpush listeners are refused."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/feature-catalog/scheduling/launchd-installer.md",
+   "line": 34,
+   "list": "Launchd listener job list in the scheduling feature doc (the list the report says omits teams and webpush)",
+   "missing": [
+    "teams",
+    "webpush"
+   ],
+   "severity": "P2",
+   "owner": "015-web-push-pwa, 016-teams-channel",
+   "fix": "Drop the enumeration and say 'for any network channel (every CHANNEL_NAMES entry but terminal; listen:imessage is launchd-only)', or match messaging-channels.md:28.",
+   "consequence": "Doc-only omission. The runtime does install teams and webpush listeners on macOS and Linux, so the install path is not dropped. The label grammar is derived from CONFIGURED_CHANNELS (label.ts:153-158), the listen refusal is only imessage on Linux (installer.ts:817-818), and LISTEN_TRANSPORTS has teams and webpush rows (bots.cjs:2014-2025). A reader of this doc would think those two listeners cannot be installed."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/commands/bots/assets/bots-run-auto.yaml",
+   "line": 43,
+   "list": "Channel names in the command argument hints for 'setup channel'",
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P1",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Replace the list with 'any network channel; the CLI refusal names the accepted ones (CHANNEL_NAMES minus terminal)' in all three assets.",
+   "consequence": "The hint says 'Required for setup channel. telegram, slack, signal or whatsapp.' The runtime accepts all nine (bots.cjs:789-790, derived from channelLists().network), and setupChannel supports all nine (channel-setup.ts:1111-1122). The same stale text is in bots-run-confirm.yaml:45 and bots-run-presentation.txt:25."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+   "line": 63,
+   "list": "Prerequisite row for an HTTPS tunnel or ingress",
+   "missing": [
+    "teams",
+    "webpush",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "015-web-push-pwa, 016-teams-channel",
+   "fix": "Change the row to name every channel with a loopback listener in SERVICE_PORTS behind a public ingress: WhatsApp (tunnel job), Teams 8790, web push 8789 and SMS 8788 (operator ingress). Fix USER-GUIDE.md:1769 to match.",
+   "consequence": "The row says the HTTPS tunnel is needed 'Only for Signal and WhatsApp'. Teams and webpush also need an operator-supplied HTTPS address, and setup builds no tunnel for either. An operator would not expect to set up an ingress for them."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/USER-GUIDE.md",
+   "line": 1547,
+   "list": "USER-GUIDE section 7 per-transport walkthroughs",
+   "missing": [
+    "discord",
+    "teams",
+    "ntfy",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 008-ntfy-notify/009-ntfy-answers, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Add a short subsection per missing channel that points to the matching assets/channels/<channel>.md sheet and the reference doc section, and change line 1547 so it no longer lists only four networks.",
+   "consequence": "The section intro says it 'walks each transport', but it has no walkthrough for five network channels. A reader looking for Teams, Discord, ntfy, web push or iMessage setup in the guide finds nothing. The reference doc skilled-bot-execution/references/messaging-channels.md does cover them (Teams near line 392, ntfy near 313, iMessage section 12 near 457), so the gap is in the guide only."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/USER-GUIDE.md",
+   "line": 1091,
+   "list": "Port reference in the USER-GUIDE job table (the only port list in the guide)",
+   "missing": [
+    "webpush 8789",
+    "teams 8790"
+   ],
+   "severity": "P2",
+   "owner": "015-web-push-pwa, 016-teams-channel",
+   "fix": "At USER-GUIDE.md:2016, either list all five SERVICE_PORTS entries or say 'the ports the hub's service jobs bind (SERVICE_PORTS) are reserved, and the refusal names the holder'.",
+   "consequence": "USER-GUIDE has no reserved-port list. Its job table names only the Signal daemon and WhatsApp ports, so a reader is not warned that 8789 and 8790 are taken by installed listeners. The complete list is in skilled-bot-execution/references/messaging-channels.md:180 and matches SERVICE_PORTS (installer.ts:132-138), so only the guide is short."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+   "line": 51,
+   "list": "Channels whose Slack, Telegram or Discord prompts are rewritten in place (edit), and channels that take attachments with a notice",
+   "missing": [
+    "teams (edit in place, line 51)",
+    "discord (attachment notice, line 55)"
+   ],
+   "severity": "P2",
+   "owner": "016-teams-channel (edit), 007-discord-adapter (attachments)",
+   "fix": "Line 51: name the channels whose CAPABILITY_MATRIX row has edit: true (Slack, Telegram, Discord, Teams), or say 'every channel that declares edit'. Line 55: add Discord.",
+   "consequence": "Line 51 says 'A prompt answered on Slack, Telegram or Discord is rewritten in place'. Teams declares edit (channel.ts Teams row) and has an edit path (channel-teams.ts:1356). Line 55 says 'A photo ... sent to Telegram, Slack or WhatsApp is not taken'. Discord also queues the attachment notice (channel-discord.ts:682)."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+   "line": 106,
+   "list": "Seen-record retention table (redelivery windows per channel)",
+   "missing": [
+    "teams (7 days plus margin)",
+    "imessage (1 hour plus margin)"
+   ],
+   "severity": "P2",
+   "owner": "016-teams-channel, 014-imessage-host-mac",
+   "fix": "Add Teams to the 'Slack, Signal or Discord' 7-day row and add an iMessage row ('1 hour plus the margin: the database never redelivers, so the record only covers a stop between taking a row and saving the cursor'). Optionally add a note that the windows come from CHANNEL_DESCRIPTORS.",
+   "consequence": "The doc table describes the seen-record sweep but has no row for teams or imessage. The code is correct because pruneSeenRecords reads each window from the descriptor (channel.ts:936-939). A reader of the doc would not know teams records are kept a week or imessage records an hour."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/tests/channel-transports.vitest.ts",
+   "line": 4191,
+   "list": "Shared chat-transport test loops (history, alias, attachments) and the NetworkChannel type",
+   "missing": [
+    "discord (reset/history/alias loops)",
+    "teams (reset/history/alias loops)",
+    "discord (attachment loop)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 016-teams-channel",
+   "fix": "Derive the loop list from NETWORK_CHANNEL_NAMES filtered by TIER_VERBS[CHANNEL_DESCRIPTORS[c].tier].chat === 'yes' and CAPABILITY_MATRIX[c].receiveText, and add discord and teams ChatDriver cases so the loop covers them. Add discord to the attachment loop.",
+   "consequence": "Reset, alias and history behaviour is tested for four transports only, and the attachment notice for three. The NetworkChannel type at line 4039 has only the same four members, and no comment excludes discord or teams. The discord attachment notice (channel-discord.ts:682) has no test in channel-discord.vitest.ts, which has no ATTACHMENTS_REPLY assertion."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/graph-metadata.json",
+   "line": 167,
+   "list": "Channel names in the routing vocabulary for linking a chat",
+   "missing": [
+    "discord",
+    "teams",
+    "ntfy",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Add one phrase per missing network channel ('link my discord chat', 'link my teams chat', ...), or rely on the generic '~link chat' entry and remove the four channel-specific phrases so the list no longer looks complete.",
+   "consequence": "The advisor's intent phrases for linking a chat name four channels only, so 'link my discord chat' or 'link my teams chat' gets no phrase match. Lower severity because routing also has semantic matching. The same four phrases are at graph-metadata.json:379-380 and hub-router.json:59."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/USER-GUIDE.md",
+   "line": 468,
+   "list": "Channel names in the delivery-channel refusal sample",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Regenerate the sample from DELIVERY_CHANNELS (desktop plus the ten network channels), or shorten it to 'known: desktop, telegram, slack, ...', and pick an unknown name that will never become a channel.",
+   "consequence": "The sample error output lists five known delivery channels. The real line is printed from DELIVERY_CHANNELS (bot-check.cjs:437), which is desktop plus all nine network channels (delivery.ts:58). A reader comparing the sample with real output would see a mismatch. Low severity, because the text is marked as a sample."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+   "line": 1232,
+   "list": "Listener health-file writers (the record status, bots channel list and doctor read through readListenerState)",
+   "missing": [
+    "imessage",
+    "ntfy",
+    "webpush",
+    "whatsapp",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P1",
+   "owner": "014-imessage-host-mac (main gap), 008-ntfy-notify/009-ntfy-answers, 015-web-push-pwa; whatsapp predates this work (020/005-listener-health-and-retention covered Telegram, Slack and Signal only)",
+   "fix": "iMessage: create a health writer in the listener loop. Call halted(result.reason) on the refusal at channel-imessage.ts:1066 and ok() after a successful poll. In the listen verb, also write halted for a probe 'refused' result so the reason survives the exit. ntfy: call failed() and ok() around streamOnce. whatsapp, webpush, sms: call health.ok() after bind, as teams does. Add a generic doctor line for a halted listener that is not Discord.",
+   "consequence": "A live listener on a channel missing from the list is reported as `up since ... (no current health file)` (status.ts:1009, from channel.ts:1203) and never as degraded, halted or waiting out a provider limit. ntfy's reply stream reconnect loop (channel-ntfy.ts:126 NTFY_RECONNECT_MIN_MS, loop around 1118-1152) can fail repeatedly with no record. iMessage's refusal reason is kept only in memory (channel-imessage.ts:1066-1067 sets `health`, and `health()` at channel-imessage.ts:288 has no production caller, only channel-imessage.vitest.ts:329 and :663 call it), so a stopped iMessage listener reads `down` with no reason, and the doctor advice for a down enabled channel (commands/doctor/assets/doctor-bots-presentation.txt:92) says to install or enable it, which is the wrong fix when Full Disk Access is missing."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/commands/bots/schedule.md",
+   "line": 17,
+   "list": "Operator-facing list of channels a listen:<channel> job accepts (commands/bots/schedule.md)",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P1",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Same as id 27.",
+   "consequence": "The operator is told that any other name is refused with listen-channel-invalid, so teams, webpush, discord, ntfy, imessage and sms look unsupported for a kept-alive listener. The runtime accepts all of them: label.ts:156-157 checks CONFIGURED_CHANNELS, which is NETWORK_CHANNEL_NAMES (channel.ts:36, 557)."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/.skilled/bin/bots.cjs",
+   "line": 142,
+   "list": "Channel names in the bots channel link help text (bin/bots.cjs)",
+   "missing": [
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "severity": "P2",
+   "owner": "009-ntfy-answers (ntfy link), 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Build the help phrase from channelLists().network rather than a literal. The listen line at 161-162 is also a literal; it is complete today but should be derived the same way.",
+   "consequence": "The help under-states what link accepts. link validates against the derived network list (bin/bots.cjs:732-737) and accepts all nine network channels, and the link path has explicit branches for ntfy (bin:2224) and webpush (bin:2238-2254). Operators reading help will think teams, webpush and iMessage cannot be linked."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+   "line": 390,
+   "list": "Channel step table in the install guide (channel setup steps)",
+   "missing": [
+    "ntfy",
+    "discord",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa",
+   "fix": "Add the missing rows, copied from channelSteps, or point to the `bots channel setup <channel> --check` output as the authority.",
+   "consequence": "An operator who reads the table to plan a setup cannot see the steps for five channels. The code table is channelSteps (channel-setup.ts:1130-1227), which has a branch for each of the ten network channels, so the guide lags the code."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+   "line": 674,
+   "list": "Transport table and module table in the architecture doc",
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Add one row per transport module (channel-discord, channel-ntfy, channel-teams, channel-webpush, channel-imessage, channel-sms) to both tables, with how each connects (Gateway socket, outbound stream, loopback webhook on 8790/8789/8788, local database poll).",
+   "consequence": "The architecture transport table is the one place that states how each transport connects and its network side. Six transports are absent, including the two loopback webhook listeners (teams, webpush) and the Mac-only poller (imessage). The module table at ARCHITECTURE.md:245-252 has the same gap."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+   "line": 686,
+   "list": "Network-edge diagram and its text (ARCHITECTURE.md)",
+   "missing": [
+    "teams (127.0.0.1:8790)",
+    "webpush (127.0.0.1:8789)",
+    "sms (127.0.0.1:8788, merged after the brief)"
+   ],
+   "severity": "P2",
+   "owner": "015-web-push-pwa, 016-teams-channel",
+   "fix": "Rewrite the sentence as 'each loopback listener in SERVICE_PORTS faces the internet through an ingress: the tunnel:whatsapp job, or the operator's own tunnel or TLS proxy for Teams, web push and SMS', and add those three paths to the diagram.",
+   "consequence": "The text says 'Only one side of the system faces the public internet, and it does so through a tunnel'. For Teams, webpush and SMS the public side is the operator's own ingress, not a tunnel job, and the diagram does not show those three loopback listeners. The port list those three use is complete in SERVICE_PORTS (installer.ts:132-138), so only the doc is incomplete."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/README.md",
+   "line": 45,
+   "list": "Run and link summary sentences in the skill and root README",
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 009-ntfy-answers, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Say 'on any network channel (bots channel setup lists them)' in README, SKILL and the execution SKILL. In bot-conversations.md, name the channels whose tier grants chat (Telegram, Slack, Signal, WhatsApp, Discord, Teams).",
+   "consequence": "The root README and SKILL describe the link surface as four networks. A reader will not expect a link for the other six. The same wording is in SKILL.md:35."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/feature-catalog/operator-loop/run-delivery.md",
+   "line": 26,
+   "list": "Shipped channels named in the run-delivery feature doc, plus the feature catalog summary",
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Say 'desktop plus every network channel in CHANNEL_NAMES' (or list all ten) in both places.",
+   "consequence": "The feature catalog says the shipped channels are five. The runtime ships desktop plus nine network channels, so the catalog misdescribes what delivery can reach."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/.skilled/commands/bots/assets/bots-run-presentation.txt",
+   "line": 25,
+   "list": "Channel names offered by setup channel (command assets)",
+   "missing": [
+    "ntfy",
+    "discord",
+    "teams",
+    "webpush",
+    "imessage",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P1",
+   "owner": "007-discord-adapter, 008-ntfy-notify, 014-imessage-host-mac, 015-web-push-pwa, 016-teams-channel",
+   "fix": "Same as id 29.",
+   "consequence": "The run route tells the operator that setup channel takes four channels. The CLI accepts all nine network channels (bin/bots.cjs:789-790 checks channelLists().network), so the route under-offers setup."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/tests/installer.vitest.ts",
+   "line": 1881,
+   "list": "Launchd and systemd listener install assertions (runtime tests)",
+   "missing": [
+    "teams",
+    "webpush",
+    "sms (merged after the brief, at HEAD f09cda52a7b)"
+   ],
+   "severity": "P2",
+   "owner": "015-web-push-pwa, 016-teams-channel",
+   "fix": "Add one test that loops over CONFIGURED_CHANNELS: buildListenLabel succeeds and installListen renders a kept-alive job for each (skip imessage under systemd, which should be refused). Do not add per-channel copies.",
+   "consequence": "Test gap, not a runtime omission. The launchd path for teams and webpush is derived and includes them (label.ts:156 via CONFIGURED_CHANNELS; bin/bots.cjs:2021-2022 LISTEN_TRANSPORTS; channel-setup.ts:1204 and :1216 jobStep listen:teams and listen:webpush). A regression that dropped either from a derived list would not fail a test, and runtime/tests/label.vitest.ts has no listener, daemon or tunnel label case."
+  }
+ ],
+ "refuted": [
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+   "line": 254,
+   "list": "five-transports count (third-party notice)",
+   "reason": "Refuted. The sentence sits under '## 011-messaging-channels' (THIRD-PARTY-NOTICES.md:252), a per-source section. The OVERVIEW (:5) says each section names one source and states what it lifted. The sentence correctly describes the five transports packet 011 built and says they lift no code; it is not a registry of shipped transports. No 021 child spec or plan scopes THIRD-PARTY-NOTICES (grep found nothing). If any 021 transport lifted code, that would need its own section, and nothing found here suggests one did."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts",
+   "line": 420,
+   "list": "IO-19 receipt-line test channel list",
+   "reason": "Refuted as a coverage gap. Teams is outside TypedChannel because deliverTyped has no signed-webhook harness for it; its own suite covers the receipt. channel-teams.vitest.ts:479-505 posts an addressed and an unaddressed message and asserts the chat lines are exactly {M10, RUN_RECEIPT_REPLY, BOT_UNKNOWN_REPLY}, with the receipt keyed by replyKey('teams', CHAT, CHAT|run-1). That is one receipt for the run-starting message and none for the unaddressed one. :855-872 asserts one receipt per id across a 50-message burst. A Teams receipt regression would fail those. The extra iMessage items: M10 is covered at channel-imessage.vitest.ts:711 and :800. The one small leftover is that iMessage's 'channel:imessage' surface (channel-imessage.ts, one occurrence) is pinned by neither IO-14 nor its own suite."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/tests/channel-conformance.vitest.ts",
+   "line": 471,
+   "list": "IO-20 link-confirmation test channel list",
+   "reason": "Refuted. channel-teams.vitest.ts:479-503 links a direct Teams chat by its code and asserts the queued lines are exactly {M10, receipt, bot-unknown}, so a missing M10 or an extra warning line after M10 would fail. IO-20's source-scan test (channel-conformance.vitest.ts:504) already includes teams for the group-flag and warning path."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts",
+   "line": 67,
+   "list": "REPLY_PATH_CHANNELS: channels whose presses come back on a host-linked reply path, not in the prompt's chat",
+   "reason": "The exclusion is deliberate and on record. 009-ntfy-answers/implementation-summary.md:115 reads: \"`REPLY_PATH_CHANNELS` names ntfy alone | Web push also draws buttons and takes no text, but links devices rather than its group, so a generic rule would have changed it. One explicit list keeps web push as it was\". Git history agrees: 872a5747aa9 (the ntfy answers work) already had both the webpush commit 60a3ba3df0b and the escalation commit 21aee32ad6b in its history. The receiveText gate in mayHoldPrompt came from escalation, before webpush existed. Adding 'webpush' to the array would also break webpush. replyPathState (channel-approval.ts:582-597) checks for the ntfy-only '-reply' topic and '-answer-key' values, so it would report webpush as not ready. chatOnlyNotifies would then send webpush a one-line notice instead of a prompt. Answering still works when webpush is the only target: with no index entry, answerFromChat falls through to readNeedsYouItem (channel-approval.ts:1468-1474). A separate doc mismatch remains: feature-catalog/operator-loop/messaging-channels.md:38 says every prompt gets an index entry, and that is false for webpush. Also, an escalation target on webpush is skipped, and a webpush target listed first does not hold the prompt, so the next chat holds it. The doc or the 015 decision should say this. It is not a missing list entry."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/lib/channel.ts",
+   "line": 483,
+   "list": "BUTTON_LABEL_MAX and BUTTON_COUNT_MAX (per-channel draw caps; the comment says a channel with no row has no cap)",
+   "reason": "The cap is handled on purpose inside the ntfy transport. channel-ntfy.ts:110 says: 'A prompt with more choices shows three and the deep link for the rest.' 009-ntfy-answers/spec.md:176 says: 'A prompt with more than three choices sends three actions and a deep link for the rest.' Long labels are shortened with an ellipsis by actionLabel (channel-ntfy.ts:331-334). BUTTON_LABEL_MAX and BUTTON_COUNT_MAX only decide whether promptForm falls back to 'text'. ntfy declares receiveText false, so a text-form prompt could not be answered from ntfy at all. Adding an ntfy row would turn a 4-choice or long-label prompt from 3 working buttons into no working buttons. The candidate's own evidence calls it a design decision, and the spec makes it."
+  },
+  {
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/runtime/lib/channel-setup.ts",
+   "line": 1274,
+   "list": "Channel setup manual step sheets (setup prints assets/channels/<channel>.md)",
+   "reason": "The missing sheet is real: assets/channels has no imessage.md, so manualLines returns null (channel-setup.ts:1274-1283). But the consequence the candidate claims is wrong. IMESSAGE_TERMS_LINES (channel-setup.ts:94-99) is printed by the terms step before its typed yes. Its third line is 'the listener reads ~/Library/Messages/chat.db, so the node binary needs Full Disk Access in System Settings, Privacy & Security', and its fourth covers the macOS prompt to control Messages. 014-imessage-host-mac/implementation-summary.md:75 records this as the design: 'The terms step prints three lines (terms UNKNOWN, posts go out as your Apple ID, Full Disk Access)'. The platform step names 'a Mac signed in to Messages'. The 014 spec never planned an assets/channels sheet. An imessage.md sheet would add consistency, but no operator guidance is lost."
+  }
+ ],
+ "unverified": [],
+ "criticNew": [
+  {
+   "list": "Transports whose send or edit call ends as unknown after the 30-second bound (messaging-channels.md 'unknown' row)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+   "line": 542,
+   "present": [
+    "telegram",
+    "slack",
+    "whatsapp",
+    "ntfy",
+    "discord",
+    "teams",
+    "sms"
+   ],
+   "missing": [
+    "imessage",
+    "webpush"
+   ],
+   "derivedFromSource": false,
+   "consequence": "An operator reading the doc expects only the listed transports to leave a send unknown after 30 seconds. An iMessage or web push send that runs past the bound also ends unknown and is never retried, so the doc does not warn that the message may already have landed.",
+   "evidence": "Doc row: 'A Telegram, Slack, WhatsApp, ntfy, Discord, Teams or SMS send or edit call that gets no answer within 30 seconds also ends here'. Confirmed by reading: runtime/lib/channel-errors.ts:57 'export const SEND_TIMEOUT_MS = 30_000;'. Consumers with the same default: channel-imessage.ts:644 and channel-webpush.ts:528 (also discord, ntfy, slack, sms, teams, telegram, whatsapp). channel-imessage.ts:1035 returns sendError('timeout', ..., false, true). channel-webpush.ts:647 'signal: AbortSignal.timeout(timeoutMs)' and :655 sendError('transport-error', ..., false, true). sendError's fourth argument is sentBeforeError (channel-webpush.ts:577). channel-queue.ts:1149 'open.state = result.error.sentBeforeError ? 'unknown' : 'queued''. Signal has no SEND_TIMEOUT_MS consumer, so its absence is consistent."
+  },
+  {
+   "list": "Transports whose pre-connect failure surfaces as bots: channel-offline (messaging-channels.md channel-offline row)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+   "line": 543,
+   "present": [
+    "telegram",
+    "slack",
+    "whatsapp",
+    "ntfy",
+    "discord",
+    "teams",
+    "Twilio (sms)"
+   ],
+   "missing": [
+    "webpush"
+   ],
+   "derivedFromSource": false,
+   "consequence": "A web push send that cannot reach the push service exits 4 with channel-offline, and the doc does not list webpush among the APIs that can produce it. Signal and iMessage do not emit this code, so their absence is consistent with the code.",
+   "evidence": "Doc quote: 'The host could not reach the Telegram, Slack, WhatsApp, ntfy, Discord, Teams or Twilio API before the part it was posting left the host.' Confirmed by reading: runtime/lib/channel-webpush.ts:654 'if (isPreConnectCode(code)) return { kind: 'error', error: sendError(CHANNEL_OFFLINE, ...) }'. A grep for CHANNEL_OFFLINE in runtime/lib/channel-*.ts finds discord, ntfy, slack, sms, teams, telegram, webpush and whatsapp, and not signal or imessage."
+  },
+  {
+   "list": "Modules that read the secrets vault (ARCHITECTURE module table, secrets.ts 'Called by' column)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/ARCHITECTURE.md",
+   "line": 205,
+   "present": [
+    "channel-setup",
+    "channel-signal",
+    "channel-slack",
+    "channel-telegram",
+    "channel-whatsapp",
+    "dispatch",
+    "event-intake",
+    "runner"
+   ],
+   "missing": [
+    "channel-discord",
+    "channel-ntfy",
+    "channel-teams",
+    "channel-webpush"
+   ],
+   "derivedFromSource": false,
+   "consequence": "The architecture map understates which chat transports read stored secrets. A reader checking where discord, ntfy, teams or webpush credentials are read is pointed at the wrong modules.",
+   "evidence": "Table header at line 200: '| Module | What it owns | Calls into | Called by | Evidence |'. Row 205 (secrets.ts) 'Called by' cell: 'channel-setup', 'channel-signal', 'channel-slack', 'channel-telegram', 'channel-whatsapp', 'dispatch', 'event-intake', 'runner'. Confirmed by reading: rg -l \"from './secrets(\\.js)?'\" runtime/lib lists channel-discord.ts, channel-ntfy.ts, channel-teams.ts and channel-webpush.ts as importers, none of which appear in row 205. The sweep's ARCHITECTURE.md:244 candidate is the channel.ts row, a different row."
+  },
+  {
+   "list": "Channel names the listen:<channel> command doc says are accepted (commands/bots/schedule.md)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/commands/bots/schedule.md",
+   "line": 17,
+   "present": [
+    "telegram",
+    "slack",
+    "signal",
+    "whatsapp"
+   ],
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "derivedFromSource": false,
+   "consequence": "The doc tells an operator that any other listen name is refused, so listen:discord or listen:teams looks invalid. The code accepts them, so an operator can wrongly conclude a channel is unsupported or skip a working install.",
+   "evidence": "Doc quote: 'The channel is telegram, slack, signal or whatsapp, and any other name is refused `listen-channel-invalid`.' Confirmed by reading: runtime/lib/label.ts:156-157 'if (!(CONFIGURED_CHANNELS as readonly string[]).includes(channel)) { return { ok: false, reason: 'listen-channel-invalid', ...'. channel.ts:557 'export const CONFIGURED_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES;'. bin/bots.cjs:2014-2026 LISTEN_TRANSPORTS has discord, ntfy, teams, webpush and imessage rows. This is also on the sweep list, but the sweep's cited path does not exist; the correct path is the one given here."
+  },
+  {
+   "list": "Channel names offered by the setup channel argument hint (bots-run command assets)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/commands/bots/assets/bots-run-auto.yaml",
+   "line": 43,
+   "present": [
+    "telegram",
+    "slack",
+    "signal",
+    "whatsapp"
+   ],
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "derivedFromSource": false,
+   "consequence": "The argument hint given to an operator or agent names four channels for setup channel, so a request to set up Discord or Teams looks unsupported. bin/bots.cjs accepts every network channel.",
+   "evidence": "Quote: 'Required for setup channel. telegram, slack, signal or whatsapp.' The same wording appears at /Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/commands/bots/assets/bots-run-confirm.yaml:45 and bots-run-presentation.txt:25 (the sweep's presentation path was wrong). Confirmed by reading: bin/bots.cjs:789-790 'if (!channelLists().network.includes(rest[0])) return { error: `channel setup takes ${...}` }', with channelLists() derived from channel.ts CHANNEL_NAMES (bin/bots.cjs:320-331)."
+  },
+  {
+   "list": "Channels the command catalog says a chat can link (commands/README.txt)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/commands/README.txt",
+   "line": 142,
+   "present": [
+    "telegram",
+    "slack",
+    "signal",
+    "whatsapp"
+   ],
+   "missing": [
+    "discord",
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "derivedFromSource": false,
+   "consequence": "The command catalog understates link support, so a Discord or Teams link is not shown as possible.",
+   "evidence": "Quote: 'link a chat on Telegram, Slack, Signal or WhatsApp'. Confirmed by reading: bin/bots.cjs:733-735 link and unlink validation 'if (!channelLists().network.includes(rest[0])) return { error: `channel ${sub} takes ...` }', with the network list derived from CHANNEL_NAMES."
+  },
+  {
+   "list": "Listener channels the launchd feature doc says install as kept-alive jobs (feature-catalog/scheduling/launchd-installer.md)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/feature-catalog/scheduling/launchd-installer.md",
+   "line": 34,
+   "present": [
+    "telegram",
+    "slack",
+    "signal",
+    "whatsapp",
+    "ntfy",
+    "discord",
+    "imessage",
+    "sms"
+   ],
+   "missing": [
+    "teams",
+    "webpush"
+   ],
+   "derivedFromSource": false,
+   "consequence": "An operator reading this feature doc would conclude listen:teams and listen:webpush cannot be installed as launchd jobs. The install gate does not block them, so the doc is wrong and the install path is not. Not verified by running an install.",
+   "evidence": "Doc quote: 'bots channel listen <channel>' for 'telegram, slack, signal, whatsapp, ntfy, discord, imessage or sms'. Confirmed by reading: label.ts:156-157 checks CONFIGURED_CHANNELS, which includes teams and webpush (channel.ts:557). installer.ts:817 refuses only imessage under systemd. bin/bots.cjs:2014-2026 LISTEN_TRANSPORTS has teams and webpush rows. The sibling feature doc feature-catalog/operator-loop/messaging-channels.md:28 lists 'ntfy, discord, teams, webpush, imessage or sms', so the two docs disagree."
+  },
+  {
+   "list": "Provider-side cleanup lines that channel setup --remove prints (INSTALL-GUIDE first-run and remove section)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+   "line": 697,
+   "present": [
+    "signal",
+    "telegram",
+    "slack",
+    "discord",
+    "whatsapp (Meta)"
+   ],
+   "missing": [
+    "ntfy",
+    "teams",
+    "webpush",
+    "imessage"
+   ],
+   "derivedFromSource": false,
+   "consequence": "An operator removing a Teams, ntfy, webpush or iMessage channel is never told the provider-side step the code prints for it, and the doc's five-line list reads as complete.",
+   "evidence": "Doc ends its list with 'or `bots: remove the app in the Meta developer dashboard if you no longer need it`'. Confirmed by reading: runtime/lib/channel-setup.ts:1493-1503 removalLines() has branches for ntfy ('remove the user, its access token and the topic on the ntfy server'), sms, teams ('delete the Azure Bot resource'), webpush ('remove the page from the phone home screen') and imessage ('remove Full Disk Access')."
+  },
+  {
+   "list": "Chat transports that read the run-start gate (mayStartFromChat)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/USER-GUIDE.md",
+   "line": 1587,
+   "present": [
+    "telegram",
+    "slack",
+    "signal",
+    "whatsapp"
+   ],
+   "missing": [
+    "discord",
+    "teams",
+    "imessage"
+   ],
+   "derivedFromSource": false,
+   "consequence": "The sentence implies the other chat transports do not read the run-start gate the same way. Eight transports call the same gate with the 'start' verb, so an operator could misjudge which chats are gated. Whether discord or teams behave differently inside the gate is judgment, not checked.",
+   "evidence": "Doc quote: 'Telegram, Slack, Signal and WhatsApp all read the gate the same way.' Confirmed by reading (grep): mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start') at channel-whatsapp.ts:532, channel-slack.ts:625, channel-signal.ts:455, channel-telegram.ts:635, channel-discord.ts:820, channel-teams.ts:856, channel-imessage.ts:845 and channel-sms.ts:524. ntfy and webpush have no call site (no inbound chat)."
+  },
+  {
+   "list": "Channels a manual-testing scenario treats as needing a real provider account (playbook rule, same wording in two files)",
+   "file": "/Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/skills/system-skilled-bots/manual-testing-playbook/conversations/channel-non-approver.md",
+   "line": 47,
+   "present": [
+    "telegram",
+    "slack",
+    "signal",
+    "whatsapp"
+   ],
+   "missing": [
+    "discord",
+    "teams"
+   ],
+   "derivedFromSource": false,
+   "consequence": "A future scenario that names a real Discord or Teams account would run rather than record SKIP under this rule. No current scenario names those accounts, so no present verdict is wrong. The same sentence is at conversations/channel-link-and-reply.md:47.",
+   "evidence": "Quote: 'A scenario that names a real Telegram, Slack, Signal or WhatsApp account records `SKIP` with the missing account as its blocker.' No discord or teams scenario exists under manual-testing-playbook/ (channels/ has only queue-unknown-not-retried.md and setup-sheet-prints-plain.md)."
+  }
+ ],
+ "criticMissedAreas": [
+  "Brief mismatch: the 679 tree HEAD is f09cda52a7b, not 80906b37804. 80906b37804 is an ancestor of HEAD (git merge-base --is-ancestor), so findings were read at f09cda52a7b.",
+  "Brief mismatch on sms: CHANNEL_NAMES at runtime/lib/channel.ts:27 has eleven entries (terminal, telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms), not ten. sms is wired in (channel-sms.ts exists, CHANNEL_NAMES and LISTEN_TRANSPORTS at bin/bots.cjs:2014-2026 include it, and three SMS fix commits sit in HEAD history), which conflicts with the brief's 'not merged'. sms was never treated as missing.",
+  "Sweep candidate paths that do not exist (checked with test -e): .skilled/.skilled/commands/bots/schedule.md, skills/system-skilled-bots/.skilled/bin/bots.cjs, skills/system-skilled-bots/commands/bots/schedule.md, skills/system-skilled-bots/.skilled/commands/bots/assets/bots-run-presentation.txt, skills/system-skilled-bots/.skilled/commands/bots/schedule.md. The real files are under /Users/michelkerkmeester/worktrees/public/679-bots-claude-code-dark-match/.skilled/commands/ and .skilled/bin/.",
+  "Rust screen crate (runtime/bots-tui/src): no production channel list. Quoted channel-name literals appear only in test modules at src/state/health.rs:387-489, src/components/header.rs:624-641, src/components/status_line.rs:458-466 and src/model.rs:1191. Not a finding.",
+  "Doctor workflow: commands/doctor/bots.md:74 and assets/doctor-bots-presentation.txt:84-95 name no channel and use a [channel] placeholder. doctor-bots-presentation.txt:91 mentions Discord only as one provider's gateway fix. Not a finding.",
+  "Runtime mirrors: .claude, .opencode, .cursor and .devin contain no bots or channel references. The bots-* prompt copies under .codex/prompts, .vibe/prompts, .pi/prompts and .dsh/prompts contain no channel name (zero matches for all eight names). Not a finding.",
+  "Recipes: assets/recipes/*/bot.txt sets delivery to local-only and recipe.json files name no channel. Run-record: runtime/lib/run-record.ts and feature-catalog/runs/run-record-and-result-ledger.md hold no channel literal. Migration: no bots migration module exists in runtime/lib or bin. None are findings.",
+  "Retention: pruneSeenRecords reads its window from the descriptor (channel.ts:936-939, per the sweep). The per-channel seen-window table at skilled-bot-execution/references/messaging-channels.md:106-109 is already on the sweep list and was not re-verified here.",
+  "Mode registry: bin/lib/compiled-routing/009-parent-hub-rollout/011-system-skilled-bots has no channel list. Its only channel strings are canary prompts in fixtures/canary-cases.v1.json:1148-1164 (Slack and signal). The 'link my ... chat' phrases in graph-metadata.json:160-172 name only slack, telegram, signal and whatsapp, matching the sweep candidate at :167, which is not repeated.",
+  "Deliberate per-channel behaviour branches in bin/bots.cjs (whatsapp window :2082-2086, ntfy :2156 and :2225, webpush :2241, slack-only fix text :2375) are branches, not lists. Unverified: listenRejectionFix at :2375 gives every non-Slack channel the generic 'bots secret set <name>' fix, and I did not check whether teams or discord need a second secret.",
+  "Playbook coverage: conversations/*-chat-follows-its-history.md exist only for telegram, slack, signal and whatsapp. No file or comment says whether that set is deliberate, so it is a coverage note, not a finding.",
+  "Brief's launchd hypothesis (teams and webpush listeners may not install on macOS): the install path I read does not block them. label.ts:156-157 checks CONFIGURED_CHANNELS (channel.ts:557 = NETWORK_CHANNEL_NAMES), installer.ts:817 refuses only imessage under systemd, and bots.cjs:2014-2026 has teams and webpush rows. The omission is in the feature doc only. I did not run an install, so this rests on reading the code.",
+  "Judgment items not reported: the channel-offline row (messaging-channels.md:543) omits Signal and iMessage, which is consistent because neither emits CHANNEL_OFFLINE. The 30-second row (messaging-channels.md:542) omits Signal, which has no SEND_TIMEOUT_MS consumer.",
+  "Sweep items re-confirmed without new evidence: operator-loop/messaging-channels.md:38 and :40 (buttons and in-place rewrite), ARCHITECTURE.md:302 (the mayStartFromChat list omits discord, teams, imessage and sms, consistent with the eight call sites in newFindings), graph-metadata.json:167, and the sweep's ARCHITECTURE.md:244 channel.ts row (a different row from :205)."
+ ],
+ "enumerationsChecked": 177
+}

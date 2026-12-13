@@ -116,6 +116,7 @@ The send queue survives sleep and long messages, each channel may do only what i
 | 15 | 015-web-push-pwa/ | A home-screen web push page with VAPID on `node:crypto` and token answers (rec #18; wave 5; M) | Pending |
 | 16 | 016-teams-channel/ | Teams with a loopback webhook, Bot Framework token checks and Adaptive Cards (rec #19 (Microsoft Teams half); wave 5; L) | Pending |
 | 17 | 017-sms-channel/ | Answer-only SMS through Twilio with a signed loopback webhook (rec #19 (SMS half, through Twilio); wave 5; M plus fees) | Pending |
+| 18 | 018-channel-list-alignment/ | Every hand-written channel list aligned with the channel registry, listener health from every listener, and a drift guard test (channel-list audit, not a ranked row; after phases 010 to 013 and 017; M) | Pending |
 
 ### Phase Transition Rules
 
