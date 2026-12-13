@@ -25,18 +25,18 @@ import {
   writePromptEntry,
 } from '../lib/channel-approval.js';
 import { rosterAdd } from '../lib/channel-link.js';
-import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, readQueueEntry } from '../lib/channel-queue.js';
-import { REPLIES } from '../lib/channel.js';
+import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
+import { promptOpenElsewhereReply, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
-import { needsYouFile } from '../lib/state-root.js';
+import { needsYouFile, writeStateFile } from '../lib/state-root.js';
 import { fakeTransport } from './channel-support.js';
 import { entries, queueOf } from './queue-support.js';
 import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { ApprovalPrompt, ChannelAnswerFn, ChatAnswerOutcome } from '../lib/channel-approval.js';
-import type { ChannelConversation, ChannelName } from '../lib/channel.js';
+import type { ChannelConversation, ChannelName, ChannelTier } from '../lib/channel.js';
 import type { NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
 import type { BotWorld } from './runner-support.js';
 
@@ -115,6 +115,7 @@ interface AskFields {
   text?: string;
   actionId?: string | null;
   delivered?: (itemId: string) => boolean;
+  tier?: ChannelTier;
   now?: Date;
 }
 
@@ -563,6 +564,35 @@ describe('bots channel approval', () => {
     ).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: j.id, actor: 'ada' }) });
   });
 
+  it('tells a press from another chat that the prompt is open in the chat that holds it', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    prompt(made, i.id, 'telegram', '81234567');
+    const a = answerer(made);
+
+    const fromSignal = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: a.fn });
+    expect(fromSignal).toEqual({ kind: 'reply', text: 'This prompt is open in telegram, so this press was not recorded. Answer it there.', itemId: i.id, reason: 'item-open-elsewhere' });
+
+    const fromOtherTelegram = ask(made, { channel: 'telegram', conversation: { id: '55555555', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: a.fn });
+    expect(fromOtherTelegram).toMatchObject({ kind: 'reply', text: promptOpenElsewhereReply({ channel: 'telegram', sameChannel: true }), reason: 'item-open-elsewhere' });
+    expect(fromOtherTelegram).toMatchObject({ text: expect.stringContaining('open in another telegram chat') });
+    expect(a.calls.count).toBe(0);
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, i.id)).toMatchObject({ ok: true, value: { answer: null } });
+  });
+
+  it('answers a press from the second chat once the holding chat\'s entry is gone, the fallback that stays', () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    prompt(made, i.id, 'telegram', '81234567');
+    const removed = removePromptEntry(made.stateRoot, IDENTITY, i.id, { channel: 'telegram', conversation: '81234567' });
+    if (!removed.ok) throw new Error(removed.reason);
+
+    const a = answerer(made);
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: a.fn });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }) });
+    expect(a.calls.count).toBe(1);
+  });
+
   it('replaces an expired entry with the next chat', () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);
@@ -790,4 +820,61 @@ describe('IO-27 a rewrite reaches every chat that holds the prompt', () => {
     // Both edit keys exist now, so a later sweep queues nothing.
     expect(queueAnsweredPromptEdits({ stateRoot: made.stateRoot, identity: IDENTITY })).toEqual({ ok: true, value: 0 });
   });
+});
+
+describe('retention keeps the queue entry of a prompt that is still open', () => {
+  it('a 15-day-old Signal prompt on an item that expires after 30 days still answers a typed reply after the sweep', () => {
+    const made = world();
+    const day = 24 * 3_600_000;
+    const now = new Date();
+    const sent = new Date(now.getTime() - 15 * day);
+    const id = newRunId(sent);
+    const stored = writeNeedsYouItem(made.stateRoot, {
+      id,
+      runId: id,
+      botId: 'manual-ok',
+      identity: IDENTITY,
+      question: 'Which channel?',
+      options: ['merge', 'open a PR'],
+      createdAt: sent.toISOString(),
+      expiresAt: needsYouExpiry(sent, 30),
+      evidence: [],
+      prompt: 'The parked prompt.',
+      specFolder: null,
+      answer: null,
+      resumeRequestId: null,
+    });
+    if (!stored.ok) throw new Error(stored.reason);
+    prompt(made, id, 'signal', '99887766', sent);
+    const key = noticeKey(id, 'signal');
+    const queued = enqueueChannel({ stateRoot: made.stateRoot, identity: IDENTITY, key, channel: 'signal', conversationId: '99887766', text: 'prompt', itemId: id, runId: id, now: sent });
+    if (!queued.ok) throw new Error(queued.reason);
+    writeStateFile(queueEntryFile(made.stateRoot, IDENTITY, key), { ...queued.value.entry, state: 'delivered', nextAttemptAt: null, updatedAt: sent.toISOString() });
+
+    expect(sweepChannelState({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'signal', now }).entries).toBe(0);
+    expect(readQueueEntry(made.stateRoot, IDENTITY, key).ok).toBe(true);
+
+    const a = answerer(made);
+    const delivered = (itemId: string): boolean =>
+      listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: a.fn, delivered, now });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: id, actor: 'ada' }) });
+
+    // Once the item is answered, the same old entry is no longer held back.
+    expect(sweepChannelState({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'signal', now }).entries).toBe(1);
+  });
+});
+
+describe('the answer verb on a weakly proven channel', () => {
+  it('lets a linked tier c and tier e chat answer a typed reply, and the roster still decides inside the answer call', () => {
+    for (const tier of ['c', 'e'] as const) {
+      const made = world();
+      const open = item(made, null);
+      prompt(made, open.id, 'signal', '+15550001');
+      const seam = answerer(made);
+      const outcome = ask(made, { channel: 'signal', conversation: { id: '+15550001', isGroup: false }, answer: seam.fn, text: '1', tier });
+      expect(outcome, tier).toEqual({ kind: 'reply', text: REPLIES.M07({ choice: 'YES', itemId: open.id, actor: 'ada' }), itemId: open.id, reason: null });
+      expect(seam.calls.count, tier).toBe(1);
+    }
+  }, 120_000);
 });

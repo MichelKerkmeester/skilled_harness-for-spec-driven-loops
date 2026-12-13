@@ -435,11 +435,8 @@ pub struct Glyphs {
     pub fold_closed: Glyph,
     /// The mark before a folded group's heading while the group is open.
     pub fold_open: Glyph,
-    /// The mark in front of a bot's name in the empty chat and on the input frame. It is an icon
-    /// alone, so without the Nerd Font it draws nothing.
-    pub bot: Glyph,
-    /// The mark in front of the checkout's branch on the chat's status line, an icon alone like
-    /// the bot's.
+    /// The mark in front of the checkout's branch on the chat's status line. It is an icon alone,
+    /// so without the Nerd Font it draws nothing.
     pub branch: Glyph,
     /// The mark in front of each line of the operator's own turn.
     pub turn_mark: Glyph,
@@ -1435,16 +1432,14 @@ mod tests {
         let plain = Look::new(&SHEET, Tier::C16, false, false);
         let font = plain.with_nerd_font(true);
         let ascii = Look::new(&SHEET, Tier::C16, false, true).with_nerd_font(true);
-        assert_eq!(font.glyph(|glyphs| glyphs.bot), "\u{f06a9}", "the bot icon");
         assert_eq!(
             font.glyph(|glyphs| glyphs.branch),
             "\u{e0a0}",
             "the branch icon"
         );
-        // The bot and the branch carry no mark of their own, so without the font they draw none.
-        assert_eq!(plain.glyph(|glyphs| glyphs.bot), "");
+        // The branch carries no mark of its own, so without the font it draws none.
         assert_eq!(plain.glyph(|glyphs| glyphs.branch), "");
-        assert_eq!(ascii.glyph(|glyphs| glyphs.bot), "");
+        assert_eq!(ascii.glyph(|glyphs| glyphs.branch), "");
         // A glyph with no icon draws its own mark under the font.
         assert_eq!(font.glyph(|glyphs| glyphs.needs_you), "?");
         assert_eq!(ascii.glyph(|glyphs| glyphs.needs_you), "!");

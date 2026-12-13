@@ -1,7 +1,7 @@
 ---
 title: "BOT-075 -- Every size from the floor to a wide desktop draws its own frame"
 description: "This scenario proves that 23x8 and 24x7 draw the one line `Too small · Ctrl+D exit` with `Ctrl+D` the only bound key, that 24x8 draws the three bands with a pane of four text rows, that 60x24 draws the list alone while the status bar keeps whole labels by priority, that 100x24 stands the detail pane beside the list, that 132x30 adds the bots column under its caption `Bots 1`, that 140x40 keeps the bots column and seats the Chat transcript on the composer with the empty rows above the turns, that the tab strip takes its four forms as the width shrinks, and that a typed draft survives every resize."
-version: 1.1.6.0
+version: 1.1.7.0
 ---
 
 # BOT-075 -- Every size from the floor to a wide desktop draws its own frame
@@ -125,7 +125,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: at 100 columns by 24 rows on the Chat tab, press `Enter` if the composer reads `❯ Enter to type`, type `resize check`, press `Enter`, and wait for the reply.
 - Expected: while the send is out the working line reads `pb-chat · working…` with the elapsed time after it, drawn where the reply will land.
-- Expected: the reply lands under the sent line marked `⏺`, with the text `stub done` on the stub variant and the model's one line on the external one, and the pane's caption on its first row reads `pb-chat · resize check · 2 messages`, one message for the send and one for the reply, because the list read titles the conversation by its first human message and the pane's title carries that title after the bot's name.
+- Expected: the reply lands under the sent line marked `●`, with the text `stub done` on the stub variant and the model's one line on the external one, and the pane's caption on its first row reads `pb-chat · resize check · 2 messages`, one message for the send and one for the reply, because the list read titles the conversation by its first human message and the pane's title carries that title after the bot's name.
 - Expected: the right end of the status bar names the finished run as `✓ pb-chat done` for about five seconds and then goes blank, because the age of the last read stands at the right end of the tab strip and no second line draws under the bar.
 - Expected: within one poll the Activity tab holds a row for that run beside the row of the block's own run, which is what the next two turns read the detail pane from.
 
@@ -156,7 +156,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: resize to 140 columns by 40 rows, press `Alt+4` for the Chat tab, and read the pane from the row that carries its caption down, then resize to 60 columns by 24 rows and read it again.
 - Expected: the bots column still draws at this width, so 140 columns keeps every part 132 columns gave.
-- Expected: the pane's caption on its first row reads `pb-chat · resize check · 2 messages`, and the turns sit at the bottom of the transcript just above the composer: the operator's turn opens on the grey `❯` on its band and reads `resize check`, its facts line sits under it, then a blank row and the reply marked `⏺` with `stub done` and its own facts line, the newest row the transcript draws.
+- Expected: the pane's caption on its first row reads `pb-chat · resize check · 2 messages`, and the turns sit at the bottom of the transcript just above the composer: the operator's turn opens on the grey `❯` on its band and reads `resize check`, its facts line sits under it, then a blank row and the reply marked `●` with `stub done` and its own facts line, the newest row the transcript draws.
 - Expected: the rows between the caption and the operator's turn are empty, because the screen puts a short transcript's empty rows above its first turn at every size, so the newest turn meets the composer. No empty run stands between the last turn and the composer.
 - Expected: at 60 columns by 24 rows the same turns draw at the bottom of the pane just above the composer, with the empty rows above them, the same anchoring 140 columns gave in a shorter pane.
 

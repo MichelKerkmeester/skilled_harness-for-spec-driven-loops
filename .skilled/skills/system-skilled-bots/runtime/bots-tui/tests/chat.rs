@@ -233,7 +233,7 @@ fn vr_09_reply_metadata_is_one_muted_line_after_the_text() {
     let lines = body_lines(&state, &look);
     let reply = lines
         .iter()
-        .position(|line| words(line).starts_with("\u{23fa} "))
+        .position(|line| words(line).starts_with("\u{25cf} "))
         .expect("the reply is drawn");
     let facts = lines.get(reply + 1).expect("the reply keeps a facts line");
     let separator = look.glyph(|glyphs| glyphs.separator);
@@ -344,8 +344,10 @@ fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
         "the short composer takes more than its one row"
     );
 
-    let tall = chat_state_at(80, 13, fresh_transcript());
-    assert_eq!(tall.body_rows(), 9, "80x13 leaves a body of nine rows");
+    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 80x15
+    // leaves the nine body rows 80x13 left before the bots panel stacked.
+    let tall = chat_state_at(80, 15, fresh_transcript());
+    assert_eq!(tall.body_rows(), 9, "80x15 leaves a body of nine rows");
     let composer = composer_at(&tall, &look);
     assert!(
         composer.top.is_some(),
@@ -386,9 +388,10 @@ fn vr_09_folded_ask_draws_from_28_body_rows() {
         "the folded ask names no key: {above:?}"
     );
 
-    let state = chat_state_at(46, 35, fresh_transcript());
-    assert_eq!(state.body_rows(), 30, "46x35 leaves a body of 30 rows");
-    let drawn = draw_frame(&state, 46, 35);
+    // The opened page under the stacked panel's strip and its rule keeps 30 body rows at 46x38.
+    let state = chat_state_at(46, 38, fresh_transcript());
+    assert_eq!(state.body_rows(), 30, "46x38 leaves a body of 30 rows");
+    let drawn = draw_frame(&state, 46, 38);
     for row in &drawn {
         assert!(
             !row.contains("asks:"),
@@ -542,6 +545,9 @@ fn state_on_chat() -> State {
         Surface::Status,
         Payload::Status(status_listing(&["alpha", "charlie", "delta"])),
     );
+    // Under 100 columns the bots panel stacks above the page, and a conversation is read there
+    // with its bot opened, the page expanded under the shown bot's strip.
+    state.page_expanded = true;
     state
 }
 

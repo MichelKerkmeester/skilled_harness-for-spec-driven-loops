@@ -35,7 +35,7 @@ import { answerFromChat, removePromptEntry } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, failDeliveredEntry, listQueueEntries, replyKey, writeSentRecord } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, recordLastInbound, redactToken, REPLIES, RUN_RECEIPT_REPLY, whatsappWindow, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, readSeenRecord, recordLastInbound, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, whatsappWindow, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { enqueueFromCheckout } from './request-queue.js';
@@ -173,6 +173,9 @@ export interface WhatsAppTransport extends ChannelAdapter {
 
 /** The channel name every record this transport writes carries. */
 const CHANNEL: ConfiguredChannel = 'whatsapp';
+
+/** The message types that carry an attachment. A reaction, a status and a system message carry none, so they are dropped without a reply. */
+const WHATSAPP_ATTACHMENT_TYPES: ReadonlySet<string> = new Set(['image', 'audio', 'video', 'document', 'sticker', 'location', 'contacts', 'unsupported']);
 
 /** One inbound event the pipeline takes, normalised from the provider's own shape. */
 interface InboundEvent {
@@ -378,6 +381,23 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     if (!queued.ok) log(`bots: ${CHANNEL} reply not queued: ${queued.reason}`);
   };
 
+  /**
+   * Take one message that is not text.
+   *
+   * A linked chat is told once that attachments are not supported yet, so the
+   * message is not dropped in silence. Every other sender is dropped without a
+   * reply, the way an unlinked press is, and a redelivery is dropped here.
+   */
+  const takeAttachment = (event: InboundEvent): void => {
+    if (readSeenRecord(options.stateRoot, options.identity, CHANNEL, event.messageId) !== null) return;
+    const link = resolveLink(options.stateRoot, options.identity, CHANNEL, event.chatId, event.senderId);
+    // A damaged links file must not drop a message, so the event stays unacknowledged.
+    if (!link.ok && link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
+    const tell = link.ok && claimAttachmentNotice(options.stateRoot, options.identity, CHANNEL, event.chatId, now());
+    markSeen(event.messageId, null);
+    if (tell) queueReply(ATTACHMENTS_REPLY, event);
+  };
+
   // ─── the inbound pipeline ───
 
   /**
@@ -508,11 +528,12 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
 
       // An empty message reaches no bot, so it leaves the request and the reply both null.
       if (text.trim() !== '') {
-        const start = mayStartFromChat(options.stateRoot, options.identity, actor);
+        const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
         if (start !== 'approver') {
+          // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : REPLIES.M24({ actor });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset sent to another bot account in a shared chat clears nothing here and is not answered.
         } else if (reset === 'reset') {
@@ -590,9 +611,10 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
   /**
    * Take one inbound message.
    *
-   * A message that is not text is remembered and dropped, so a redelivery of it
-   * stays cheap. A throw propagates, so the body answers 500 and the provider
-   * posts it again.
+   * An attachment is remembered and answered once per chat, and any other
+   * message that is not text is remembered and dropped, so a redelivery of
+   * either stays cheap. A throw propagates, so the body answers 500 and the
+   * provider posts it again.
    */
   const takeMessage = (message: WhatsAppMessage): void => {
     if (typeof message.id !== 'string') return;
@@ -606,6 +628,20 @@ export function createWhatsAppTransport(options: WhatsAppTransportOptions): What
     }
 
     const body = asRecord(message.text)?.body;
+    if (typeof message.type === 'string' && WHATSAPP_ATTACHMENT_TYPES.has(message.type)) {
+      const stamp = Number(message.timestamp) * 1000;
+      takeAttachment({
+        messageId,
+        chatId: String(message.from),
+        senderId: String(message.from),
+        isGroup: false,
+        text: '',
+        actionId: null,
+        timestampUnixMs: Number.isFinite(stamp) ? stamp : 0,
+        raw: message,
+      });
+      return;
+    }
     if (message.type !== 'text' || typeof body !== 'string') {
       markSeen(messageId, null);
       return;

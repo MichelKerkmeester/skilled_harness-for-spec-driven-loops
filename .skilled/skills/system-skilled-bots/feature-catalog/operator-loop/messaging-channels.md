@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots channel"
   - "chat channel transports"
   - "answer a bot from chat"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Messaging channels
@@ -15,7 +15,7 @@ version: 1.0.7.0
 
 Lets a roster member answer a bot's needs-you question from Telegram, Slack, Signal, WhatsApp or the terminal, with every prompt indexed, every send queued before it goes out and each channel's listener kept alive and shown as up or down.
 
-A team that works in a chat client answers where the question was asked instead of walking to the host, and only a person the roster names may answer or start a run from a chat.
+A team that works in a chat client answers where the question was asked instead of walking to the host. What a chat may do is checked against its channel's trust tier first, then the roster: only a person the roster names may answer or start a run, and only on a channel whose tier grants that verb.
 
 ---
 

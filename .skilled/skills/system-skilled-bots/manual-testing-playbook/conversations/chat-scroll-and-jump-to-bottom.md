@@ -1,7 +1,7 @@
 ---
 title: "BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns"
 description: "This scenario proves that a forty-message conversation opens on its two newest turns under an `↑ N lines above · PgUp` marker, that `Esc` and `PgUp` scroll the window off the bottom a page at a time, each page keeping one line of the window in view, and draw `↓ M newer messages · Jump to bottom · End` on its last row, that a reply landing while the window is scrolled keeps the window off the newest line and still offers the jump, that `End` returns the window to the newest reply and puts the marker away, and that the wheel scrolls the transcript one line per notch."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-085 -- A scrolled conversation keeps its place and Jump to bottom returns
@@ -32,7 +32,7 @@ A conversation that outgrows its window is the ordinary case for a chat a team h
 - Real user request: `Scroll back through this long conversation, show me a reply landing without my window jumping, and get me back to the newest line in one key.`
 - Prompt: `Scroll back through this long conversation, show me a reply landing without my window jumping, and get me back to the newest line in one key.`
 - Expected execution process: build the release binary, make the world with one chat bot, seed the crate's forty-message fixture into the world's state root and write a stand-in executor that answers after twelve seconds, open the screen at 100 columns by 30 rows, press `Esc` and `PgUp` twice, read both markers, press `Enter`, type `ping`, press `Enter`, wait for the poll that brings the sent line into the transcript and read the caption and both markers there, wait for the reply and read the window, press `Esc` and `End`, roll the wheel one notch up and one notch down, leave with `Ctrl+D` twice, then read the transcript.
-- Expected signals: the pane's title `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`, naming the bot, the conversation's own title and the count. `  ↑ 282 lines above · PgUp · Three open questions before tomorrow: do we hold the collaborati…` with a blank row under it and the two newest turns under that, ten blank rows above it. Two `PgUp` presses lowering that count to `266` and then `250`, with `  ↓ 1 newer message · Jump to bottom · End` and then `  ↓ 3 newer messages · Jump to bottom · End` on the window's last row under a blank row. The same title reading `40 messages · working` after the send and `41 messages · working` on the poll that brings the sent line in, then `42 messages` with no working word once the reply lands. The window still on the older turns it was reading across the landing, with the jump marker counting `5`. After `Esc` and `End`, the newest rows `❯ ping`, `  <account> → pb-chat · now`, `⏺ new reply while you read` and `  pb-chat · now` ending the window, four blank rows above `  ↑ 282 lines above · PgUp`, and no notice row above the composer. `  ↓ Jump to bottom · End` with no count after one wheel notch. `exit=0` and a transcript of 42 messages whose last two are a `human` `ping` and a `bot` `new reply while you read`.
+- Expected signals: the pane's title `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`, naming the bot, the conversation's own title and the count. `  ↑ 282 lines above · PgUp · Three open questions before tomorrow: do we hold the collaborati…` with a blank row under it and the two newest turns under that, ten blank rows above it. Two `PgUp` presses lowering that count to `266` and then `250`, with `  ↓ 1 newer message · Jump to bottom · End` and then `  ↓ 3 newer messages · Jump to bottom · End` on the window's last row under a blank row. The same title reading `40 messages · working` after the send and `41 messages · working` on the poll that brings the sent line in, then `42 messages` with no working word once the reply lands. The window still on the older turns it was reading across the landing, with the jump marker counting `5`. After `Esc` and `End`, the newest rows `❯ ping`, `  <account> → pb-chat · now`, `● new reply while you read` and `  pb-chat · now` ending the window, four blank rows above `  ↑ 282 lines above · PgUp`, and no notice row above the composer. `  ↓ Jump to bottom · End` with no count after one wheel notch. `exit=0` and a transcript of 42 messages whose last two are a `human` `ping` and a `bot` `new reply while you read`.
 - Desired user-visible outcome: the operator reads a long conversation without losing their place, can tell what the window hides at either end, gets back to the newest line with one key, and finds the same one-line scroll on the wheel.
 - Pass/fail: PASS if the window opens on the newest turns under the earlier marker, `PgUp` scrolls it off the bottom a page at a time, each page ending on a line the window drew before the key, and draws the jump marker with its count, a reply landing while it is scrolled keeps the window off the reply and keeps the jump marker, `End` returns the window to the newest reply, ends it on that reply's own facts line with the blank rows above the earlier marker, and puts the jump marker away, the wheel scrolls one line and offers the jump without a count, and the transcript read holds 42 messages in order. FAIL if the window opens anywhere but the newest turn, either marker is missing or names the other end, a `PgUp` leaves a line drawn on neither page, the window moves onto the reply when it lands, `End` leaves the window scrolled, the window ends on a blank row rather than the newest facts line, a wheel notch moves more than one line, or the transcript read holds another count or order.
 
@@ -109,7 +109,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
   ada → pb-chat · 4d ago
 
-⏺ Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
+● Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
   number, the rollback rehearsal verdict, and the known-issues publication state, each marked
   true or pending. One watch item for tomorrow: Priya's sync fix review is the only thing
   standing between us and a quiet freeze, and it closes tonight unless the reviewer raises
@@ -119,8 +119,8 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Expected: the caption on the pane's first row reads `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 40 messages`: the bot, the conversation's own automatic title, then the count the seeded file holds. The tab strip above it names `Activity`, `Inbox`, `Routines` and `Chat`, with Chat the active tab and the age of the screen's read at the strip's right end.
 - Expected: the window is shorter than the conversation, so it opens on the newest turns and names what it hides. From the top, its 21 rows are ten blank rows, the earlier marker, one blank row and the two newest turns. The marker reads `  ↑ 282 lines above · PgUp · Three open questions before tomorrow: do we hold the collaborati…`. The count is the display lines above the window's first drawn line, not the messages. The words after the second separator are the newest operator line among the messages wholly above the window, clipped to the row.
-- Expected: the window takes whole turns up from its last row. The two newest turns are nine lines. The next turn up, the bot's long `⏺ My recommendations.` answer, would take the window's lines to twenty, one more than the nineteen rows under the marker rows, so it stays above the window and the rows it would need stay blank.
-- Expected: the operator's line `❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.` stands behind the operator's grey `❯` on its band, its facts line two columns in, then a blank row, then the reply opening on `⏺` with its continuation rows hanging two columns in.
+- Expected: the window takes whole turns up from its last row. The two newest turns are nine lines. The next turn up, the bot's long `● My recommendations.` answer, would take the window's lines to twenty, one more than the nineteen rows under the marker rows, so it stays above the window and the rows it would need stay blank.
+- Expected: the operator's line `❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.` stands behind the operator's grey `❯` on its band, its facts line two columns in, then a blank row, then the reply opening on `●` with its continuation rows hanging two columns in.
 - Expected: the facts line under a seeded turn names the sender the file records, so it reads `  ada → pb-chat · 4d ago`. The block dates every seeded message four days and twelve hours back, a minute apart, so the age formatter's largest whole unit for each of them is `4d`.
 - Expected: the reply's own facts line `  pb-chat · 4d ago` is the window's last row, above the one blank row that sets the transcript off from the composer's top edge.
 - Expected: the composer's one row reads `❯   Message pb-chat`, because the screen opened on the Chat tab and the composer took the keys. No `Jump to bottom` row stands anywhere, because the scroll is zero.
@@ -137,7 +137,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ❯ each.
   ada → pb-chat · 4d ago
 
-⏺ My recommendations. On the flag: hold at five percent through the weekend, because the
+● My recommendations. On the flag: hold at five percent through the weekend, because the
   cohort is still small enough that a bump to ten adds signal but also adds blast radius
   during hours when the full team is not online, and Monday's hundred percent push is the
   right moment for a bigger step. On the deprecation warning: ship it in this release, since
@@ -157,7 +157,7 @@ rm -rf "$W" && unset -f penv pbots pui
   ↑ 250 lines above · PgUp · Good. Prep the handoff notes for whoever is on call during the r…
 
 
-⏺ Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.
+● Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.
 
   Rollout state at handoff: canary should sit at twenty percent with the error budget green,
   and the final hundred percent push is Monday morning, not the weekend, so the on-call
@@ -182,7 +182,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: each page keeps one line of the window in view. The first press ends on `❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.`, the first line the window at rest drew, so it scrolls eight lines. The window now draws 17 lines where it drew nine, so the count above falls from `282` to `266`. The second press moves 16 lines and ends on `❯ percent through the weekend, does the deprecation warning ship in this release or the next,`, the first line the first page drew. The count above falls to `250`. The scroll stops where the conversation's first line reaches the first conversation row, so no press can pass the beginning.
 - Expected: the earlier marker stays on the window's first row with a blank row under it. Its words name the newest operator line among the messages wholly above the window. After both presses that is `Good. Prep the handoff notes for whoever is on call during the r…`, because the `Three open questions` message stands at least partly in view.
 - Expected: the window's last row is the jump marker, `  ↓ M newer messages · Jump to bottom · End`, with a blank row above it. M counts the messages whose first line is still below the window. It reads `1 newer message` after the first press and `3 newer messages` after the second.
-- Expected: a scrolled window is cut by line, not at the start of a turn. After the first press its first conversation row is the second row of the `Three open questions` message, still behind that message's `❯` mark. After the second press its first conversation row is the blank row between two turns, with `⏺ Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.` under it.
+- Expected: a scrolled window is cut by line, not at the start of a turn. After the first press its first conversation row is the second row of the `Three open questions` message, still behind that message's `❯` mark. After the second press its first conversation row is the blank row between two turns, with `● Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.` under it.
 - Expected: nothing else moves. The pane's title still counts forty messages, the tab does not change, no draft appears and no notice row stands, because no send has run yet.
 
 ### Turn 3 -- a send goes out while the window is scrolled and the reply does not move it
@@ -209,7 +209,7 @@ pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 41 
   ↓ 5 newer messages · Jump to bottom · End
 ```
 
-- Expected: when the send ends, the working line goes. The window slides back two lines, so the count above reads `250` again and its first conversation row is the blank row over `⏺ Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.`
+- Expected: when the send ends, the working line goes. The window slides back two lines, so the count above reads `250` again and its first conversation row is the blank row over `● Handoff notes are drafted and cover the weekend window from Friday 18:00 to Monday 09:00.`
 - Expected: the read that brings the reply keeps the window where it was. The count above stays at `250`, and the reply's own lines never enter the window.
 - Expected: the jump marker still stands, and it is what names the way back. It reads `5 newer messages` once the reply lands, and it does not change sides or leave the last row.
 - Expected: the title reads `pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 42 messages` once the reply lands, with no working word at its end. That is how a scrolled operator knows the reply arrived without seeing it.
@@ -230,7 +230,7 @@ pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 41 
 ❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
   ada → pb-chat · 4d ago
 
-⏺ Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
+● Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
   number, the rollback rehearsal verdict, and the known-issues publication state, each marked
   true or pending. One watch item for tomorrow: Priya's sync fix review is the only thing
   standing between us and a quiet freeze, and it closes tonight unless the reviewer raises
@@ -240,7 +240,7 @@ pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 41 
 ❯ ping
   <account> → pb-chat · now
 
-⏺ new reply while you read
+● new reply while you read
   pb-chat · now
 ```
 
@@ -248,8 +248,8 @@ pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 41 
 - Expected: the jump marker leaves, because the scroll is zero again. The window ends on the reply's own facts line, with four blank rows above the earlier marker.
 - Expected: `<account>` is the operator's own account name, the name the send records in the message's `by` key, so the line reads the login that ran the screen and not a fixed word. A turn under a minute old reads `now`, so both new facts lines read `now` on a quick run. A run that reaches this turn a minute or more after the send reads `1m ago` there instead.
 - Expected: the marker is a button as well as a label, so a click anywhere on it lands here too. It sets the scroll to zero exactly as `End` does, which is the path a mouse-first operator uses.
-- Expected: the reply's row is the one the send landed, `⏺ new reply while you read`, with its own facts line under it, and the two rows above are the operator's `❯ ping` turn, so the window shows the newest exchange whole.
-- Expected: the earlier marker reads `  ↑ 282 lines above · PgUp · Three open questions before tomorrow: do we hold the collaborati…`, the same count and the same operator line as at open. The four newest turns are fifteen lines, and the `⏺ My recommendations.` answer above them would take the lines past nineteen. So the window opens on the same line it opened on in Turn 1, and the two short new turns fill six of the ten rows that were blank there.
+- Expected: the reply's row is the one the send landed, `● new reply while you read`, with its own facts line under it, and the two rows above are the operator's `❯ ping` turn, so the window shows the newest exchange whole.
+- Expected: the earlier marker reads `  ↑ 282 lines above · PgUp · Three open questions before tomorrow: do we hold the collaborati…`, the same count and the same operator line as at open. The four newest turns are fifteen lines, and the `● My recommendations.` answer above them would take the lines past nineteen. So the window opens on the same line it opened on in Turn 1, and the two short new turns fill six of the ten rows that were blank there.
 - Expected: the follow is proven by the state it leaves, not by a new message. The scroll is zero, so the window carries the newest line and the next message to land will draw in view rather than below the window.
 
 ### Turn 5 -- the wheel scrolls the transcript one line and offers the jump
@@ -265,7 +265,7 @@ pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 41 
 ❯ All sensible. Lock it in, and send me the final checklist at 08:00 tomorrow.
   ada → pb-chat · 4d ago
 
-⏺ Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
+● Locked. Final checklist lands at 08:00 with the rc4 suite result, the canary error budget
   number, the rollback rehearsal verdict, and the known-issues publication state, each marked
   true or pending. One watch item for tomorrow: Priya's sync fix review is the only thing
   standing between us and a quiet freeze, and it closes tonight unless the reviewer raises
@@ -275,20 +275,20 @@ pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 41 
 ❯ ping
   <account> → pb-chat · now
 
-⏺ new reply while you read
+● new reply while you read
 
   ↓ Jump to bottom · End
 ```
 
 - Expected: one notch scrolls one line. The reply's text row stays, its facts line goes below the window, and the jump marker takes the last row with a blank row above it. The window is scrolled now, so it fills all 21 rows: the earlier marker, a blank, 17 lines of the conversation, then the blank and the jump marker.
-- Expected: the first conversation row is the last row of the bot's `⏺ My recommendations.` answer, `and the support ticket delta attached.`, drawn without that message's mark, because a scrolled window is cut by line. The count above reads `279`: the window at rest drew 15 lines from line 282, and this window draws 17 lines that end one line short of the transcript's end.
+- Expected: the first conversation row is the last row of the bot's `● My recommendations.` answer, `and the support ticket delta attached.`, drawn without that message's mark, because a scrolled window is cut by line. The count above reads `279`: the window at rest drew 15 lines from line 282, and this window draws 17 lines that end one line short of the transcript's end.
 - Expected: the jump marker names no count here, `  ↓ Jump to bottom · End`. Its count names the messages whose first line is still below the window, and this scroll hid only the reply's facts line. A notch further up takes the reply's first line under the window too, and the marker reads `1 newer message`.
 - Expected: the wheel acts on the open tab rather than on the cell under the pointer, and it scrolls the transcript even while a draft is typed.
 
 - Action: roll the wheel one notch down.
 
 ```text
-⏺ new reply while you read
+● new reply while you read
   pb-chat · <age>
 ```
 
@@ -305,7 +305,7 @@ pb-chat · Morning. Release week for 2.14.0 starts today, so let's get… · 41 
 - The same title reading `40 messages · working` after the send and `41 messages · working` on the poll that brings the sent line in, then `42 messages` with no working word once the reply lands, and no notice row above the composer at any point.
 - The window still on the older turns it was reading across the landing, the count above at `250` and the jump marker counting `5`.
 - `Esc` and `End` putting the jump marker away, the reply's own facts line ending the window, four blank rows above the earlier marker, and that marker reading `282 lines above` again.
-- The rows `❯ ping`, `  <account> → pb-chat · now`, `⏺ new reply while you read` and `  pb-chat · now` as the newest exchange, or `1m ago` on a slower run.
+- The rows `❯ ping`, `  <account> → pb-chat · now`, `● new reply while you read` and `  pb-chat · now` as the newest exchange, or `1m ago` on a slower run.
 - `  ↓ Jump to bottom · End` with no count and `  ↑ 279 lines above · PgUp` after one wheel notch up, and the `End` frame again after one notch down.
 - `exit=0` and a transcript read of 42 messages whose last two are a `human` `ping` and a `bot` `new reply while you read`, with the file's own line count reading 42.
 - The focused chat test prints `test composer_page_keys_scroll_and_keep_the_draft ... ok`, one passed test and `exit=0`. While typing, `PgUp` scrolls the transcript up and `PgDn` returns toward its newest line while preserving the draft and caret.
@@ -334,7 +334,7 @@ Copy the whole frame at six decisive moments: at open, where the title counts fo
 10. The reply never lands and the title keeps `working`: the stand-in never printed. Run `cat "$W/reply.md"` and confirm `$W/bin/codex` is the first executor on PATH.
 11. The transcript read prints 41 messages: only the sent line landed. Read `$W/reply.md` and the send's own stderr before reading the scroll turns as failures.
 12. The count above differs from the `282`, `266` and `250` this scenario names: the count is the display lines above the window's first drawn line, so it moves whenever the window's rows move, the terminal is resized, a line above changes height, or a working line joins the transcript's end under a scrolled window. Compare the two frames and read `chat_window` at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:724`.
-13. The row under the earlier marker is the middle of a message with no `⏺` of its own: that is the scrolled cut, which counts lines rather than turns, so a press or a notch that lands inside a message leaves that message's start above the window. Read `scrolled_window` at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:594`.
+13. The row under the earlier marker is the middle of a message with no `●` of its own: that is the scrolled cut, which counts lines rather than turns, so a press or a notch that lands inside a message leaves that message's start above the window. Read `scrolled_window` at `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:594`.
 14. The newest bot message reads `failed: stopped-by-operator` and the transcript holds no `new reply while you read`: `Esc` was pressed while the send was out. While a send is out the composer binds `Esc` to stop it, as its status line `Esc stop` says. Remove the world, run the block again, and leave `Esc` alone until the reply lands.
 
 ---

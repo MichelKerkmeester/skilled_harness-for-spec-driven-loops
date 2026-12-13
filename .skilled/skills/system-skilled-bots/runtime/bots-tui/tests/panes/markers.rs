@@ -40,7 +40,7 @@ fn cell(line: &str, column: usize) -> String {
 /// Every run state draws its own ASCII marker in the marker column.
 #[test]
 fn panes_draw_the_ascii_markers() {
-    let mut state = base(80, 60, Tab::Activity);
+    let mut state = opened(base(80, 60, Tab::Activity));
     let raws = [
         "working",
         "done",
@@ -77,10 +77,11 @@ fn panes_draw_the_ascii_markers() {
 /// missing on the page under the list, the row holding no column for the word.
 #[test]
 fn scheduled_recurring_and_unknown_carry_their_own_glyph() {
-    let mut state = base(80, 24, Tab::Activity);
+    // Three rows over the old 24 hold the strip and its rule the stacked panel keeps.
+    let mut state = opened(base(80, 27, Tab::Activity));
     let raws = ["scheduled", "recurring", "some-new-state", ""];
     land(&mut state, Payload::Activity(groups_of(&raws)));
-    let (drawn, _) = draw_body(&state, 80, 24, boxed());
+    let (drawn, _) = draw_body(&state, 80, 27, boxed());
     let marks = ["\u{25cc}", "\u{21bb}", "\u{25c7}", "\u{25c7}"];
     // The heading, the row and the blank row after it put one group every three lines.
     for (i, mark) in marks.iter().enumerate() {

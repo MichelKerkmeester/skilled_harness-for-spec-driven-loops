@@ -5,9 +5,10 @@
 // Bots channel: the adapter contract, the config entry, the reply table and
 // token redaction.
 
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -15,15 +16,24 @@ import {
   acquireListenLease,
   CAPABILITY_KEYS,
   CAPABILITY_MATRIX,
+  CHANNEL_DESCRIPTORS,
   CHANNEL_NAMES,
   channelConfigFile,
+  channelVerbCheck,
+  narrowTier,
+  CONFIGURED_CHANNELS,
+  NETWORK_CHANNEL_NAMES,
   checkDeclared,
   listenLeaseFile,
   readChannelConfig,
   readListenerHealth,
   redactToken,
   REPLIES,
+  TIER_VERBS,
+  verbRefusedReply,
 } from '../lib/channel.js';
+import { NETWORK_CHAT_CHANNELS } from '../lib/conversation.js';
+import { CHAT_CHANNELS, DELIVERY_CHANNELS } from '../lib/delivery.js';
 import { fakeTransport, runBots, temporaryStateRoot } from './channel-support.js';
 import { cleanupTemp, REAL_CHECKOUT } from './support.js';
 
@@ -307,5 +317,93 @@ describe('IO-13 listener health reads the listen lease', () => {
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
     plantLease(world, 2147483646, new Date().toISOString());
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
+  });
+});
+
+describe('the channel names come from one list', () => {
+  const LIB = resolve(import.meta.dirname, '..', 'lib');
+  const CLI = resolve(import.meta.dirname, '..', '..', '..', '..', 'bin', 'bots.cjs');
+
+  it('derives every runtime and CLI list from the one list', () => {
+    const network = CHANNEL_NAMES.filter((name) => name !== 'terminal');
+    expect(NETWORK_CHANNEL_NAMES).toEqual(network);
+    expect(CONFIGURED_CHANNELS).toEqual(network);
+    expect(CHAT_CHANNELS).toEqual(network);
+    expect(NETWORK_CHAT_CHANNELS).toEqual(network);
+    expect(DELIVERY_CHANNELS).toEqual(['desktop', ...network]);
+    expect(Object.keys(CHANNEL_DESCRIPTORS)).toEqual([...CHANNEL_NAMES]);
+    expect(Object.keys(CAPABILITY_MATRIX)).toEqual([...CHANNEL_NAMES]);
+
+    const { channelLists } = createRequire(import.meta.url)(CLI) as { channelLists: () => { network: string[]; listen: string[] } };
+    expect(channelLists().network).toEqual(network);
+    expect(channelLists().listen).toEqual([...network, 'terminal']);
+  });
+
+  /**
+   * Every channel list one source text holds: an array literal, on one line or
+   * many, or a union type, that names three or more channels.
+   */
+  function channelLists(text: string): string[] {
+    const name = "'(?:terminal|telegram|slack|signal|whatsapp)'";
+    const found: string[] = [];
+    for (const match of text.matchAll(/\[([^[\]]*)\]/g)) {
+      const body = match[1] ?? '';
+      if ((body.match(new RegExp(name, 'g')) ?? []).length >= 3) found.push(`[${body.replace(/\s+/g, ' ').trim()}]`);
+    }
+    for (const match of text.matchAll(new RegExp(`${name}(?:\\s*\\|\\s*${name}){2,}`, 'g'))) found.push(match[0].replace(/\s+/g, ' '));
+    return found;
+  }
+
+  it('finds no second hard-coded list in the runtime or the CLI', () => {
+    // The one list in the channel module is the only one allowed.
+    const files = [...readdirSync(LIB).filter((file) => file.endsWith('.ts')).map((file) => join(LIB, file)), CLI];
+    const lists = files.flatMap((file) => channelLists(readFileSync(file, 'utf8')).map((list) => `${file.slice(file.lastIndexOf('/') + 1)}: ${list}`));
+    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp']"]);
+  });
+
+  it('the drift check sees a list written over several lines and a union type', () => {
+    expect(channelLists("const A = [\n  'telegram',\n  'slack',\n  'whatsapp',\n];")).toEqual(["['telegram', 'slack', 'whatsapp',]"]);
+    expect(channelLists("type B = 'telegram' | 'slack'\n  | 'signal';")).toEqual(["'telegram' | 'slack' | 'signal'"]);
+    expect(channelLists("const C = ['telegram', 'slack'];")).toEqual([]);
+  });
+});
+
+describe('the channel trust tier', () => {
+  it('declares a tier on every channel descriptor, with the existing channels at a and b', () => {
+    for (const name of CHANNEL_NAMES) {
+      expect(Object.keys(TIER_VERBS), name).toContain(CHANNEL_DESCRIPTORS[name].tier);
+    }
+    expect(Object.fromEntries(CHANNEL_NAMES.map((name) => [name, CHANNEL_DESCRIPTORS[name].tier]))).toEqual({
+      terminal: 'a',
+      telegram: 'a',
+      slack: 'a',
+      signal: 'a',
+      whatsapp: 'b',
+    });
+  });
+
+  it('grants every verb to a and b, only answer to c and d, and answer after a link to e', () => {
+    const verbs = ['answer', 'start', 'chat'] as const;
+    const granted = (tier: keyof typeof TIER_VERBS, linked: boolean) => verbs.filter((verb) => channelVerbCheck({ tier }, verb, linked) === 'allowed');
+    expect(granted('a', true)).toEqual(['answer', 'start', 'chat']);
+    expect(granted('b', true)).toEqual(['answer', 'start', 'chat']);
+    expect(granted('c', true)).toEqual(['answer']);
+    expect(granted('d', true)).toEqual(['answer']);
+    expect(granted('e', true)).toEqual(['answer']);
+    expect(granted('e', false)).toEqual([]);
+    expect(channelVerbCheck({ tier: 'e' }, 'answer', false)).toBe('link-required');
+    expect(channelVerbCheck({ tier: 'e' }, 'start', true)).toBe('verb-refused');
+  });
+
+  it('lets a passed tier narrow a channel and never widen it', () => {
+    expect(narrowTier('a', 'c')).toBe('c');
+    expect(narrowTier('e', 'a')).toBe('e');
+    expect(narrowTier('b', undefined)).toBe('b');
+  });
+
+  it('refuses with one line that names the verb the channel lacks', () => {
+    expect(verbRefusedReply({ channel: 'email', verb: 'start' })).toBe('This email chat lacks the start verb, so no run was started.');
+    expect(verbRefusedReply({ channel: 'email', verb: 'chat' })).toBe('This email chat lacks the chat verb, so the message was not taken.');
+    expect(verbRefusedReply({ channel: 'sms', verb: 'answer' })).toBe('This sms chat lacks the answer verb, so the answer was not recorded.');
   });
 });

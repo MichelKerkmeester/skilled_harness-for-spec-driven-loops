@@ -14,7 +14,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BUTTON_LABEL_MAX, drawnButtonLabels, recordLastInbound } from '../lib/channel.js';
+import { BUTTON_LABEL_MAX, drawnButtonLabels, readSeenRecord, recordLastInbound, writeSeenRecord } from '../lib/channel.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import {
@@ -31,6 +31,7 @@ import {
   queueFolder,
   readQueueEntry,
   splitChatThread,
+  sweepChannelState,
   writeSentRecord,
 } from '../lib/channel-queue.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
@@ -46,8 +47,8 @@ import { fakeTransport } from './channel-support.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
-import type { ChannelAdapter, ChannelSendError, ChannelSendResult } from '../lib/channel.js';
-import type { DrainHooks, QueueEntry } from '../lib/channel-queue.js';
+import type { ChannelAdapter, ChannelName, ChannelSendError, ChannelSendResult } from '../lib/channel.js';
+import type { DrainHooks, QueueEntry, QueueState } from '../lib/channel-queue.js';
 import type { FetchLike as CloudFetch } from '../lib/channel-telegram.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { RunBotInput } from '../lib/runner.js';
@@ -597,6 +598,67 @@ describe('a reply target that names a thread', () => {
     expect(splitChatThread('signal', 'group:ab#cd')).toEqual({ chatId: 'group:ab#cd', threadId: null });
     expect(splitChatThread('telegram', '-100123#7')).toEqual({ chatId: '-100123', threadId: '7' });
     expect(chatTarget('whatsapp', '15550122', '7')).toBe('whatsapp:15550122');
+  });
+});
+
+describe('the listener tick keeps channel state bounded by retention', () => {
+  const HOUR = 3_600_000;
+  const DAY = 24 * HOUR;
+
+  /** One entry of a channel that last moved `age` before now, in the state a test names. */
+  function aged(world: BotWorld, key: string, channel: ChannelName, state: QueueState, age: number, now: Date): void {
+    const then = new Date(now.getTime() - age);
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key, channel, conversationId: '81234567', text: key, now: then });
+    if (!made.ok) throw new Error(made.reason);
+    const settled = state !== 'queued' && state !== 'sending';
+    writeStateFile(queueEntryFile(world.stateRoot, IDENTITY, key), { ...made.value.entry, state, nextAttemptAt: settled ? null : then.toISOString(), updatedAt: then.toISOString() });
+  }
+
+  it('deletes a final entry past 14 days and keeps a 13-day one, an unfinished one and another channel\'s', () => {
+    const world = botWorld();
+    const now = new Date('2026-12-12T12:00:00Z');
+    aged(world, 'retention-delivered-15d', 'telegram', 'delivered', 15 * DAY, now);
+    aged(world, 'retention-failed-15d', 'telegram', 'failed', 15 * DAY, now);
+    aged(world, 'retention-unknown-15d', 'telegram', 'unknown', 15 * DAY, now);
+    aged(world, 'retention-delivered-13d', 'telegram', 'delivered', 13 * DAY, now);
+    aged(world, 'retention-queued-15d', 'telegram', 'queued', 15 * DAY, now);
+    aged(world, 'retention-slack-15d', 'slack', 'delivered', 15 * DAY, now);
+
+    const swept = sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'telegram', now });
+
+    expect(swept.entries).toBe(3);
+    expect(listQueueEntries(world.stateRoot, IDENTITY).map((entry) => entry.idempotencyKey).sort()).toEqual([
+      'retention-delivered-13d',
+      'retention-queued-15d',
+      'retention-slack-15d',
+    ]);
+  });
+
+  it('deletes a 40-hour WhatsApp seen record, keeps a 30-hour one, and holds Telegram to its own shorter window', () => {
+    const world = botWorld();
+    const now = new Date('2026-12-12T12:00:00Z');
+    const seen = (channel: ChannelName, messageId: string, age: number): void => {
+      writeSeenRecord(world.stateRoot, IDENTITY, { channel, messageId, requestId: null }, new Date(now.getTime() - age));
+    };
+    seen('whatsapp', 'wamid.30h', 30 * HOUR);
+    seen('whatsapp', 'wamid.40h', 40 * HOUR);
+    seen('telegram', 'update:25h', 25 * HOUR);
+    seen('telegram', 'update:30h', 30 * HOUR);
+
+    expect(sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'whatsapp', now }).seen).toBe(1);
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'whatsapp', 'wamid.30h')).not.toBeNull();
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'whatsapp', 'wamid.40h')).toBeNull();
+    // A WhatsApp sweep never reaches Telegram's records, and Telegram's 30-hour record is past its 24-hour window plus the margin.
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'telegram', 'update:30h')).not.toBeNull();
+
+    expect(sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'telegram', now }).seen).toBe(1);
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'telegram', 'update:25h')).not.toBeNull();
+    expect(readSeenRecord(world.stateRoot, IDENTITY, 'telegram', 'update:30h')).toBeNull();
+  });
+
+  it('sweeps nothing on a host that has no channel state yet', () => {
+    const world = botWorld();
+    expect(sweepChannelState({ stateRoot: world.stateRoot, identity: IDENTITY, channel: 'whatsapp' })).toEqual({ entries: 0, seen: 0 });
   });
 });
 

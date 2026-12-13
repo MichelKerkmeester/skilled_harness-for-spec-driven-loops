@@ -17,11 +17,13 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, unlinkSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { CHANNEL_DESCRIPTORS, channelVerbCheck, narrowTier, NETWORK_CHANNEL_NAMES, verbRefusedReply } from './channel.js';
 import { BOT_ID_PATTERN, readAgentsFile, readDefinition } from './definition.js';
 import { buildBotPrompt, collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
 import { escapeReservedTags } from './memory.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, writeStateFile } from './state-root.js';
 
+import type { ChannelName, ChannelTier, NetworkChannelName } from './channel.js';
 import type { KnownSecrets } from './dispatch.js';
 import type { Result } from './repo-config.js';
 
@@ -108,7 +110,7 @@ export function conversationFile(stateRoot: string, identity: string, conversati
 }
 
 /** The messaging channels whose chats keep a conversation of their own. */
-export const NETWORK_CHAT_CHANNELS = ['telegram', 'slack', 'signal', 'whatsapp'] as const;
+export const NETWORK_CHAT_CHANNELS: readonly NetworkChannelName[] = NETWORK_CHANNEL_NAMES;
 
 /** The longest readable part a channel conversation id carries before its hash. */
 const READABLE_CHAT_MAX = 48;
@@ -842,7 +844,9 @@ export type ChannelMessageStore =
  * The message id is `<channel>:<platform message id>`, the event id the
  * request is keyed by, so the request names the message it answers. A
  * message the file already holds is not appended again, so a redelivery
- * after a stop between the append and the seen record leaves one line.
+ * after a stop between the append and the seen record leaves one line. A
+ * channel whose tier lacks the chat verb is refused before anything is read
+ * or written.
  *
  * @returns The stored message and its send-time block, a refusal the chat is told, or a storage fault the caller must not acknowledge.
  */
@@ -857,10 +861,17 @@ export function storeChannelMessage(input: {
   platformMessageId: string;
   text: string;
   by: string;
+  /** A tier to narrow the channel's declared tier to. It can only make the channel weaker, never stronger. */
+  tier?: ChannelTier;
   now?: Date;
 }): Result<ChannelMessageStore> {
   const conversationId = channelConversationId(input.channel, input.chatId, input.threadId);
   if (!conversationId.ok) return conversationId;
+  // The sender is the actor the chat's link names, so the chat counts as linked. A channel with no descriptor gets the weakest tier, so an unknown name never chats.
+  const tier = narrowTier(Object.hasOwn(CHANNEL_DESCRIPTORS, input.channel) ? CHANNEL_DESCRIPTORS[input.channel as ChannelName].tier : 'e', input.tier);
+  if (channelVerbCheck({ tier }, 'chat', true) !== 'allowed') {
+    return { ok: true, value: { kind: 'refused', reason: 'channel-verb-refused', reply: verbRefusedReply({ channel: input.channel, verb: 'chat' }) } };
+  }
   const known = collectAllKnownSecrets(input.env, input.checkoutRoot, input.stateRoot, input.identity);
   if (!known.ok) return known;
   const messageId = `${input.channel}:${input.platformMessageId}`;

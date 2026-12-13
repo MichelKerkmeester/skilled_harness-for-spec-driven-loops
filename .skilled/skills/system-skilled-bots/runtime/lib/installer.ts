@@ -61,7 +61,7 @@ import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
 import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, TUNNEL_NAME_PATTERN, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, TUNNEL_NAME_PATTERN, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { readRepoConfig } from './repo-config.js';
 import { listClaimed, listInbox, queueFolders } from './request-queue.js';
@@ -415,6 +415,8 @@ export interface InstallReport {
   check: InstallCheck;
   /** Set when only the full-access grant was recorded, for a bot whose trigger is not cron, so no job file was written. */
   recordedOnly?: { triggerKind: string };
+  /** Lines the caller prints to stderr beside its own output. The install went ahead either way. */
+  warnings: string[];
 }
 
 /** The check's verdict for one bot. */
@@ -1269,6 +1271,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
         record,
         check: { botId: input.botId, labels: [], status: 'ok', reasons: [] },
         recordedOnly: { triggerKind: pre.definition?.trigger.kind ?? 'unknown' },
+        warnings: [],
       },
     };
   }
@@ -1511,7 +1514,19 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
   };
   return {
     ok: true,
-    value: { botId: input.botId, labels: record.labels, plistPaths: record.plistPaths, hold, loaded, steps, nextFire: NEXT_FIRE_UNKNOWN, record, check },
+    value: {
+      botId: input.botId,
+      labels: record.labels,
+      plistPaths: record.plistPaths,
+      hold,
+      loaded,
+      steps,
+      nextFire: NEXT_FIRE_UNKNOWN,
+      record,
+      check,
+      // A kept-alive quick tunnel installs, and the caller is told it cannot keep the callback URL.
+      warnings: pre.agent === 'tunnel' && record.tunnel?.kind === 'quick' ? [QUICK_TUNNEL_WARNING] : [],
+    },
   };
 }
 

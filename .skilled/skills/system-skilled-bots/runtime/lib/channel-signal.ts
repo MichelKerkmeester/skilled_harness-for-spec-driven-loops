@@ -36,8 +36,9 @@ import { answerFromChat } from './channel-approval.js';
 import { errorCodeOf } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, writeSeenRecord } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
+import { createListenerBackoff, LISTENER_BACKOFF_MAX_MS } from './listener-backoff.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 
@@ -70,7 +71,7 @@ export const SIGNAL_CHUNK_CHARS = 2000;
 export const SIGNAL_RECONNECT_MS = 2_000;
 
 /** The longest the loop waits between reconnects, so a daemon outage is not a busy loop and not an unbounded backoff. */
-export const SIGNAL_RECONNECT_MAX_MS = 60_000;
+export const SIGNAL_RECONNECT_MAX_MS = LISTENER_BACKOFF_MAX_MS;
 
 /** The prefix a group conversation id carries, so a send knows to address a group and not a person. */
 export const SIGNAL_GROUP_PREFIX = 'group:';
@@ -203,6 +204,8 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
   // A stream before start has nowhere to deliver, so the field starts as a sink that drops and start replaces it.
   let sink: ChannelSink = { push: () => {} };
   let inFlight: AbortController | null = null;
+  // Called once a stream is open, so the listen loop can close a fault row at the connect rather than at the stream's end.
+  let onConnected: () => void = () => {};
   // Only a stop sets this, and it is never cleared, so a transport instance runs one loop and no second one.
   let stopped = false;
   let releaseStop: () => void = () => {};
@@ -448,11 +451,12 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
 
       // An empty message reaches no bot, so it leaves the request and the reply both null.
       if (text.trim() !== '') {
-        const start = mayStartFromChat(options.stateRoot, options.identity, actor);
+        const start = mayStartFromChat(options.stateRoot, options.identity, actor, CHANNEL_DESCRIPTORS[CHANNEL], 'start');
         if (start !== 'approver') {
+          // A channel whose tier lacks the start verb is refused before the roster is asked.
           // An actor the roster no longer names starts no run, so nothing is queued and the chat is told why.
           // The gate runs before the address check, so the reply is the same for any address.
-          replyText = start === 'roster-missing' ? REPLIES.M17() : REPLIES.M24({ actor });
+          replyText = start === 'roster-missing' ? REPLIES.M17() : start === 'not-approver' ? REPLIES.M24({ actor }) : verbRefusedReply({ channel: CHANNEL, verb: 'start' });
         } else if (reset === 'other') {
           // A reset sent to another bot account in a shared chat clears nothing here and is not answered.
         } else if (reset === 'reset') {
@@ -625,6 +629,7 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
         return { ok: false, detail: redactToken(`GET /api/v1/events returned no body at ${base}`, account) };
       }
 
+      onConnected();
       const reader = body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -839,7 +844,13 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
     running = true;
     startedAt = now().toISOString();
     sink = next;
-    let wait = SIGNAL_RECONNECT_MS;
+    const backoff = createListenerBackoff(SIGNAL_RECONNECT_MS, SIGNAL_RECONNECT_MAX_MS);
+    /** Close the fault row a reconnect ends, so a later, separate outage is logged again. */
+    const recovered = (): void => {
+      const failures = backoff.succeed();
+      if (failures > 0) log(`bots: signal recovered after ${failures} failed connects`);
+    };
+    onConnected = recovered;
 
     while (!stopped) {
       const result = await streamOnce();
@@ -847,14 +858,15 @@ export function createSignalTransport(options: SignalTransportOptions): SignalTr
 
       if (result.ok) {
         // A stream that ended normally waits the first value again, not the grown one.
-        wait = SIGNAL_RECONNECT_MS;
+        recovered();
         await pause(SIGNAL_RECONNECT_MS);
         continue;
       }
 
-      log(`bots: signal ${result.detail}`);
-      await pause(wait);
-      wait = Math.min(wait * 2, SIGNAL_RECONNECT_MAX_MS);
+      // Only the fault that opens a row is logged, so a daemon that stays down writes one line, not one a minute.
+      const step = backoff.fail();
+      if (step.first) log(`bots: signal ${result.detail}`);
+      await pause(step.waitMs);
     }
 
     running = false;

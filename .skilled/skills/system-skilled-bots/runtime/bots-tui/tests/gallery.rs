@@ -509,7 +509,7 @@ fn every_role() -> [Line<Role, Roles>; 59] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 28] {
     let Glyphs {
         needs_you,
         working,
@@ -536,12 +536,11 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
         idle,
         fold_closed,
         fold_open,
-        bot,
         branch,
         turn_mark,
         dash,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 29] = [
+    let lines: [Line<Glyph, Glyphs>; 28] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -571,7 +570,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
         ("idle", idle, |glyphs| &mut glyphs.idle),
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),
         ("fold_open", fold_open, |glyphs| &mut glyphs.fold_open),
-        ("bot", bot, |glyphs| &mut glyphs.bot),
         ("branch", branch, |glyphs| &mut glyphs.branch),
         ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
         ("dash", dash, |glyphs| &mut glyphs.dash),

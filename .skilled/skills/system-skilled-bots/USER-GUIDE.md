@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.85.0
+version: 1.2.86.0
 ---
 
 # Skilled Bots User Guide
@@ -1488,7 +1488,7 @@ bots ui --ascii
 bots ui --theme mono
 ```
 
-`system` and `dark` both draw Claude Code's dark theme, and `mono` draws no colour. Your own turn opens on a grey `❯` with its words on a dark grey band, and a reply opens on `⏺`. `NO_COLOR`, `TERM=dumb` and a piped stdout still draw without colour whatever the theme. The screen draws dark only: a theme name it no longer draws still opens the screen, draws dark and prints `the light theme was removed; drawing dark` once on stderr. The screen asks the terminal nothing about its page. It reads your keys through a small pseudo-terminal it puts in front of its terminal library, so a colour-scheme report a terminal sends unasked never reaches that library and never costs a key, and the editor `Ctrl+G` opens still gets your real terminal. A lone `Esc` reaches the screen up to 15 ms later than a key, because it could be the start of such a report. A reply on the Chat tab draws its headings, lists, bold, italic and code as structure, and a fenced block tagged with its language draws in colour until `Alt+H` turns that off.
+`system` and `dark` both draw Claude Code's dark theme, and `mono` draws no colour. Your own turn opens on a grey `❯` with its words on a dark grey band, and a reply opens on `●`. `NO_COLOR`, `TERM=dumb` and a piped stdout still draw without colour whatever the theme. The screen draws dark only: a theme name it no longer draws still opens the screen, draws dark and prints `the light theme was removed; drawing dark` once on stderr. The screen asks the terminal nothing about its page. It reads your keys through a small pseudo-terminal it puts in front of its terminal library, so a colour-scheme report a terminal sends unasked never reaches that library and never costs a key, and the editor `Ctrl+G` opens still gets your real terminal. A lone `Esc` reaches the screen up to 15 ms later than a key, because it could be the start of such a report. A reply on the Chat tab draws its headings, lists, bold, italic and code as structure, and a fenced block tagged with its language draws in colour until `Alt+H` turns that off.
 
 `bots ui --no-motion` passes `--no-motion` to the binary, which then draws no animation, the same as `BOTS_NO_MOTION=1`, which `bots ui` also passes through.
 
