@@ -8,10 +8,12 @@ trigger_phrases:
   - "slack socket mode channel"
   - "signal-cli daemon channel"
   - "whatsapp webhook channel"
+  - "web push channel"
   - "discord gateway channel"
+  - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.23.0
+version: 1.0.25.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -26,7 +28,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord or imessage is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush or imessage is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -138,12 +140,12 @@ What a chat may do also depends on how well its channel proves who sent a messag
 | Tier | How the channel proves the sender | Channels | Verbs |
 |------|-----------------------------------|----------|-------|
 | a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal, Discord | answer, start, chat |
-| b | A signed webhook | WhatsApp | answer, start, chat |
+| b | A signed webhook | WhatsApp, Microsoft Teams | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
-| d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today) | answer only |
+| d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today), web push (answers on its own page) | answer only |
 | e | A handle that can be spoofed or recycled, such as a phone number | iMessage | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -164,12 +166,18 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `whatsapp` | `<secret>-verify-token` | The verify token of the subscription handshake | the `GET` handshake |
 | `whatsapp` | `<secret>-phone-number-id` | The sending number's id | the send URL and the inbound binding |
 | `discord` | `<secret>` | The bot token | the Gateway identify and resume, and every REST call |
+| `teams` | `<secret>` | The app password, the client secret of the bot's app registration | the app token request before a send |
+| `teams` | `<secret>-app-id` | The app id | the audience every inbound token must name, and the app token request |
+| `teams` | `<secret>-tenant-id` | The tenant id the bot is registered in | the app token request, and the tenant an inbound activity must come from |
+| `webpush` | `<secret>` | The token key that signs each single-use answer token, made on the host | every push of a prompt and every answer |
+| `webpush` | `<secret>-vapid` | The VAPID private key, made on the host | every push |
+| `webpush` | `<secret>-origin` | The page's https origin | every push's link |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
 **The length bound.** A derived name must stay within the 64 characters of the secret-name grammar. The longest suffix is `-phone-number-id`, 16 characters, so a `whatsapp` entry's `secret` is at most 48 characters. `bots channel link whatsapp --secret <name>` refuses a name longer than 48 characters with `secret-name-invalid` and exit 4, before it writes the entry, so the bound is checked where the name is chosen rather than discovered at the first `listen`. A name that reaches the vault anyway derives a name the vault cannot hold: `bots secret set` refuses it `secret-name-invalid`, and `bots channel listen whatsapp` then refuses `secret-unknown`.
 
-**The fixed addresses.** Two addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080` and the WhatsApp webhook listener at `127.0.0.1:8787`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
+**The fixed addresses.** Four addresses are fixed rather than configured: the Signal daemon at `http://127.0.0.1:8080`, the WhatsApp webhook listener at `127.0.0.1:8787`, the web push page server at `127.0.0.1:8789` and the Teams listener at `127.0.0.1:8790`. Start the daemon and the tunnel on those addresses, and the `daemon:signal` and `tunnel:whatsapp` jobs keep them there. `channels/config.json` gains no key for either, so a later key for either counts as an added key.
 
 ---
 
@@ -337,11 +345,11 @@ bots: discord ready as <bot username>
 
 Then send `482913` to the bot in a direct message. `bots channel setup discord` does the same, installs the `listen:discord` job and prints the manual steps from [`assets/channels/discord.md`](../../assets/channels/discord.md).
 
-**The daily identify limit.** Discord resets a bot token after 1,000 identifies in 24 hours, and a kept-alive job may relaunch a listener that exits at once every 60 seconds, up to 1,440 times a day, on launchd and on systemd alike. So the listener keeps its session id, last sequence and resume address in `channels/discord-session.json` under the identity's state folder and resumes whenever they are on file, which Discord does not count. Its own stop closes with a code that keeps the session resumable. Every identify is written to the same file before it is sent, and a start that would identify with 900 identifies already in the last 24 hours refuses: it writes `channels/discord-health.json` with the count and the instant the oldest one leaves the window, prints `bots: discord stopped: identify-cap: ...` and exits 0. A start that can resume still resumes. A resume Discord refuses is forgotten and the next connect identifies once, counted. The file holds no token.
+**The daily identify limit.** Discord resets a bot token after 1,000 identifies in 24 hours, and a kept-alive job may relaunch a listener that exits at once every 60 seconds, up to 1,440 times a day, on launchd and on systemd alike. So the listener keeps its session id, last sequence and resume address in `channels/discord-session.json` under the identity's state folder and resumes whenever they are on file, which Discord does not count. Its own stop closes with a code that keeps the session resumable. Every identify is written to the same file before it is sent, and a connect that would identify with 900 identifies already in the last 24 hours holds off: it writes `channels/discord-health.json` with the count and the instant the oldest one leaves the window, prints `bots: discord identify-cap: ...`, marks the listener `degraded` with that instant as its resume time, and waits, alive, in steps of at most a minute so a stop is still heard. Once the window clears it identifies again on its own. It does not exit, because the listener job relaunches only a listener that fails, so an exit would leave Discord down for good. A start that can resume still resumes. A resume Discord refuses is forgotten and the next connect identifies once, counted. The file holds no token.
 
 **A rejected token.** A 401 from REST, or a Gateway close with 4004, stops the listener for good: it raises one needs-you notice, `bots: discord rejected the credential: set a new one with bots secret set discord`, and exits 0. A relaunch probes with one REST call and stops again, so it never identifies with a token Discord refused. Every 401, 403 and 429 is counted, and once 1,000 land inside 10 minutes, a tenth of the 10,000 that get the host's address restricted, every call is held with `invalid-request-guard` until the window moves on. The count is kept per process: the listener, each `bots channel drain` and each run's delivery count apart, so together they may pass the line before any one of them holds. The guard sits a tenth below Discord's limit for that reason.
 
-**A Gateway closed for good.** A close with 4010 to 4014, a bad shard, a bad version or intents Discord will not grant, cannot be fixed by reconnecting. The listener writes `channels/discord-health.json` with `state` `gateway-closed` and the code, prints `bots: discord stopped: gateway-closed: ...` and exits 0. Every relaunch reads the flag and stops before it connects, so it spends no identify. Fix the bot in the developer portal, then run `bots channel setup discord`: its probe clears the flag once it passes, and the next start connects.
+**A Gateway closed for good.** A close with 4010 to 4014, a bad shard, a bad version or intents Discord will not grant, cannot be fixed by reconnecting. The listener writes `channels/discord-health.json` with `state` `gateway-closed` and the code, writes the listener's health record as `halted` with the reason `gateway-closed` and the code, so status and `/doctor:bots` name the halt rather than an earlier rejected token, prints `bots: discord stopped: gateway-closed: ...` and exits 0. Every relaunch reads the flag and stops before it connects, so it spends no identify. Fix the bot in the developer portal, then run `bots channel setup discord`: its probe clears the flag once it passes, and the next start connects.
 
 **A silent Gateway.** A heartbeat Discord does not acknowledge before the next one is due closes the socket, and the listener waits at most 5 seconds for the close to be reported before it connects again and resumes. A Gateway that stays connected but answers nothing never holds the listener.
 
@@ -356,7 +364,74 @@ Then send `482913` to the bot in a direct message. `bots channel setup discord` 
 | Rotation | Reset the token in the developer portal, then set `discord` again | The token is read at every send and every connect, so the next send uses the new one. Restart `listen discord` so the Gateway connects with it |
 | Identify count | Read `channels/discord-session.json` | `identifies` lists the identifies of the last 24 hours. A resume adds none |
 
-## 10. IMESSAGE
+## 10. MICROSOFT TEAMS
+
+Teams delivers a chat only to a public HTTPS endpoint registered with an Azure bot, so it cannot use the outbound-only pattern Telegram, Slack and Signal use. The listener binds `127.0.0.1:8790` and answers one path, `/api/messages`. Your own ingress, the named tunnel or the TLS proxy the host already runs, forwards the bot's public messaging endpoint to it. Setup builds no tunnel and no relay for Teams.
+
+| Item | Detail |
+|------|--------|
+| Credentials | A single-tenant Azure Bot resource in your tenant, its app id, its tenant id and a client secret of its app registration. Registering the bot may cost money. Multi-tenant bots can no longer be created |
+| Public URL | Required. Set the bot's messaging endpoint to `https://<hostname>/api/messages` and forward that to `http://127.0.0.1:8790/api/messages` |
+| Who may post | Every call carries a Bot Framework token. Its RS256 signature is checked against the keys Microsoft publishes, then the issuer `https://api.botframework.com`, the audience (your app id) and the lifetime, with five minutes of clock skew allowed. The activity's own service address must match the one in the token and be https to a Microsoft host (see Service hosts), and a key endorsed for named channels must name Teams. Any failure answers `401` with an empty body before the body is parsed. A body over 256 KiB answers `413` and the connection is closed without reading the rest, and one that is not JSON answers `400`. An activity that names another tenant, or no tenant at all, is acknowledged with `200` and dropped |
+| Service hosts | A reply goes only to https on the default port at `smba.trafficmanager.net`, `smba.infra.gcc.teams.microsoft.com`, `smba.infra.gov.teams.microsoft.us`, `smba.infra.dod.teams.microsoft.us`, or a subdomain of `botframework.com`, `teams.microsoft.com` or `teams.microsoft.us`. The four `smba` hosts are the public, GCC, GCC High and DoD service addresses Microsoft lists in [Send proactive messages](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/send-proactive-messages). The signed token already binds the address, and this list is the second guard: an inbound activity off the list answers `401`, and a kept address off it ends a send `failed` with `teams-service-url-refused` before the vault or the network is touched |
+| Signing keys | Fetched on the first call, kept in `channels/teams-keys.json`, fetched again for an unknown key id or a set older than a day, and never more than once a minute. The key set is read only from https on `login.botframework.com`, the host [Bot Connector authentication](https://learn.microsoft.com/en-us/azure/bot-service/rest-api/bot-framework-rest-connector-authentication) names, whatever address the metadata gives, and neither read follows a redirect. A key server that is down leaves the kept keys in use and refuses an unknown key id |
+| Replies | Sent proactively. The service address each conversation last wrote through is kept under `channels/teams-conversations/`, and a send to a conversation that never wrote ends `failed` with `teams-conversation-unknown` before any call. Each send asks the tenant's login endpoint for an app token and reuses it until five minutes before it expires |
+| Prompts | An Adaptive Card with one button per choice. A press posts back as a message, goes through the roster and the per-item lock like any other answer, and a second press of an answered prompt gets `Item <id> already has this answer. Nothing changed.` An answered card is replaced in place by one with the answer line and no buttons. The card's fallback text numbers the choices for a client that cannot draw it, and a typed number answers the card through the same roster and lock |
+| Pacing | Teams allows a bot 7 posts a second and 60 in 30 seconds in one conversation, so posts to one conversation are spaced half a second apart. A `429` or a `412` is retried after its `Retry-After`. A `502`, a `504` or any other server error ends `unknown`, because the post may have landed |
+
+```text
+$ printf '%s\n' "$TEAMS_APP_PASSWORD" | bots secret set teams
+$ printf '%s\n' "$TEAMS_APP_ID"       | bots secret set teams-app-id
+$ printf '%s\n' "$TEAMS_TENANT_ID"    | bots secret set teams-tenant-id
+$ bots channel link teams
+bots: teams link code 660734, valid for 5 minutes
+$ bots channel listen teams
+bots: teams listening on 127.0.0.1:8790/api/messages
+```
+
+Send the link code to the bot in a one-to-one Teams chat. `bots channel setup teams` does the same, installs the `listen:teams` job and prints the address your ingress must forward to. A bot names the conversation in its delivery targets, for example `delivery.targets: ["teams:a:1abc..."]`. The conversation id is the part after `teams:` in the linked chat's key in `channels/links.json`.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `teams`, `teams-app-id` and `teams-tenant-id` are listed |
+| Health | `curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:8790/api/messages -d '{}'` from the host | Prints `401`, because a call with no token is refused before parse. A `200` here would mean the token check is off |
+| Rotation | Create a new client secret in the app registration, then set `teams` again | The password is read at the next app token request, made by the next process that sends or by a running listener once its cached token is within five minutes of expiring. A running listener keeps the app id and the tenant id in memory and reads them again only after the vault changes, so a flood of calls never reaches the keychain |
+
+---
+
+## 11. WEB PUSH
+
+Web push reaches the phone through a small page this host serves and the phone keeps on its home screen, with no chat account and no store app. A notice carries a title and a link and nothing else. A prompt's link opens the page on that prompt, which shows its choices as buttons, and each button posts a single-use token. The VAPID signature and the payload encryption are written on `node:crypto` and checked against the published RFC 8291 vectors, so the channel adds no package.
+
+| Item | Detail |
+|------|--------|
+| Credentials | None from a provider. Setup makes the token key and the VAPID key on the host and asks only for the page's https origin |
+| The address | The page server binds `127.0.0.1:8789` only. Give it an https hostname through the VM's named tunnel or TLS proxy, because a service worker runs only on https. Setting up that hostname is an operator step |
+| What a notice carries | A title and a link, encrypted for the subscribed browser, so the push service relays bytes it cannot read. The title is the first line of the queued notice, cut to 80 characters. The link is the page origin, and for a prompt it ends in a random reference after `#`. Never the question, the choices, the item id or a token |
+| Answers | The page reads the prompt through the reference: its title, its question and context as the other channels show them, and each choice with its token. The question is on the page only, never in the notice, and the page is reached only through the random reference. A token is an HMAC over the item and the choice, so it answers only that pair. It burns only once the answer it carried is recorded, and a token whose answer is still being recorded is refused too, so a replay is refused `webpush-token-replayed`, a forged token `webpush-token-forged` and an expired one `webpush-token-expired`. A refused or failed answer, such as one from a device whose actor left the roster, burns nothing, so another device can still answer. The answer is made as the roster actor the device was linked to, through the tier check, the roster and the per-item lock |
+| Devices | `bots channel link webpush` prints a link such as `https://push.example.com/#link=<code>`, valid for five minutes. The code is 128 random bits in the link's fragment, so it is never typed. A browser never sends a fragment in a request line or a Referer, so the code reaches the tunnel and the page server only in the subscribe body and lands in no access log. A pasted link does stay in the clipboard, and the browser may keep the link in its history, which is why the code works once and lapses after five minutes. Opening the link on the phone, or pasting it into the page on an iPhone home screen, subscribes the device with a group name, so only a device you linked gets notices. A code of any other shape, such as a six-digit chat code, is refused `webpush-code-invalid`. A matching code always links. A wrong code writes nothing and does not spend your code, and wrong codes from every caller share one budget of 120 a minute that bounds load only: past it a wrong code is answered `webpush-subscribe-throttled`, while your code still links. A bot names the group in its delivery targets, for example `webpush:phone`, and every linked device in the group gets one push. A push service that answers 404 or 410 has dropped the subscription, so the device is removed and the line says so |
+| The page | Serves its own script, style, manifest and service worker under a strict content security policy: no inline code, no frames and no other origin. It answers only a request whose Host is the stored origin's host or the loopback address it binds, and refuses any other with 421. The answer and prompt endpoints take a JSON body of at most 1 KB, and a larger body is refused 413 and its connection closed. A request has 10 seconds for its headers and 15 for its body |
+| Push endpoints | A subscriber chooses the endpoint, so the host posts only to a public https push service. The URL must name a host by a DNS name, never an address literal, `localhost` or a `.local`, `.internal` or `.lan` name. Every address that name resolves to must be public: loopback, private, shared, link-local, unique-local, multicast, reserved and IPv4-mapped addresses are refused `webpush-endpoint-refused`. The push then connects to the address that was checked, so a name that resolves differently a moment later cannot swap in an internal one |
+| iOS | Push works only after the page is added to the home screen. Whether a notice's action buttons work on iOS is UNKNOWN, so a notice carries none and the answer buttons are on the page the link opens |
+
+```text
+$ bots channel setup webpush
+$ bots channel listen webpush
+bots: webpush ready as push.example.com
+bots: webpush page listening on 127.0.0.1:8789
+```
+
+`bots channel setup webpush` stores the three values, probes them with no network call, adds the roster owner, installs the `listen:webpush` job, which serves the page and sends the queued notices on its tick, and prints the link the page takes. `bots channel send webpush` is refused `channel-send-only`, because a device is linked by its own id and the delivery target names the group.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `webpush`, `webpush-vapid` and `webpush-origin` are listed |
+| Health | `listen webpush` reads the three values, then binds the page server | The first stderr line reads `bots: webpush ready as <host>`, then `bots: webpush page listening on 127.0.0.1:8789` |
+| Rotation | Forget `webpush-vapid` and run setup again | Every device must subscribe again, because push services know the host by its VAPID key |
+
+---
+
+## 12. IMESSAGE
 
 iMessage has no bot API. On a Mac signed in to Messages the listener reads the Messages database read-only and posts through `osascript`, so every post goes out as your own Apple ID. It is off by default and stays off until two conditions hold, and every listen, poll and send checks both again:
 
@@ -394,19 +469,19 @@ Send `731406` from the phone or account you want to link, a handle other than th
 
 ---
 
-## 11. WHEN SOMETHING FAILS
+## 13. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|
 | `bots: channel-roster-missing` on `link` | stderr, exit 4 | Section 2 step 1 |
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
-| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp, ntfy or Discord send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
-| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy or Discord API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
+| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp, ntfy, Discord or Teams send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
+| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy, Discord or Teams API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
 | A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |
-| `bots: discord stopped: identify-cap: ...` in the listener log | stderr, exit 0, and `channels/discord-health.json` | The listener had nothing to resume and 900 identifies in 24 hours. It refuses every start that would identify until the instant the flag names, and a later start clears the flag once a session is live. Find what relaunched it so often before then |
+| `bots: discord identify-cap: ...` in the listener log | stderr, `channels/discord-health.json`, and the listener `degraded` with its resume time | The listener had nothing to resume and 900 identifies in 24 hours. It stays alive and waits until the instant the flag names, then identifies again and clears the flag once a session is live. Find what made it identify so often before then |
 | `bots: discord stopped: gateway-closed: ...` in the listener log | stderr, exit 0, and `channels/discord-health.json` | Discord closed the Gateway with a code no reconnect can fix, so every relaunch stops before it connects. Fix the bot's settings in the developer portal, then run `bots channel setup discord`, whose passing probe clears the flag |
 | `invalid-request-guard` on a Discord entry | the queue entry's `error.kind` | Discord refused 1,000 calls in 10 minutes, so every call is held until the window moves on. The entry is retried after the wait it carries. Look for a bad token or a chat the bot cannot post in |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |

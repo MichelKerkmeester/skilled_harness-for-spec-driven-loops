@@ -9,7 +9,7 @@
 // own authority and needs no roster. The roster is written only by the
 // roster verbs through this module.
 
-import { randomInt, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -356,7 +356,9 @@ export function readLinks(stateRoot: string, identity: string): ChannelResult<Li
     if (!(CONFIGURED_CHANNELS as readonly string[]).includes(key)) continue;
     if (!isPlainObject(entry)) continue;
     const fields = entry as { code?: unknown; actor?: unknown; expiresAt?: unknown; failures?: unknown };
-    if (typeof fields.code !== 'string' || !/^[0-9]{6}$/.test(fields.code)) continue;
+    // Each channel keeps only the code shape it mints, so a six-digit code never stands for web push.
+    const shape = key === 'webpush' ? /^[A-Za-z0-9_-]{22}$/ : /^[0-9]{6}$/;
+    if (typeof fields.code !== 'string' || !shape.test(fields.code)) continue;
     if (typeof fields.actor !== 'string' || typeof fields.expiresAt !== 'string') continue;
     const failures = typeof fields.failures === 'number' && Number.isInteger(fields.failures) && fields.failures >= 0
       ? fields.failures
@@ -456,7 +458,10 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
     () => {
       const read = readLinks(input.stateRoot, input.identity);
       if (!read.ok) return read;
-      const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+      // A chat code is typed back on a channel that already gates who may send, but
+      // the web push page is open to anyone who reaches it, so its code is 128
+      // random bits carried in the link the host prints, never typed.
+      const code = input.channel === 'webpush' ? randomBytes(16).toString('base64url') : String(randomInt(0, 1_000_000)).padStart(6, '0');
       const expiresAt = new Date(now.getTime() + LINK_CODE_TTL_MS).toISOString();
       const codes = { ...read.value.codes };
       codes[input.channel] = { code, actor, expiresAt, failures: 0 };

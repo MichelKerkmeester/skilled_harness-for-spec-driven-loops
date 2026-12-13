@@ -26,7 +26,7 @@ import { join } from 'node:path';
 import { ownerAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
 import { buildActivity } from './activity.js';
 import { leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
-import { CONFIGURED_CHANNELS, readChannelConfig, readListenerHealth } from './channel.js';
+import { CONFIGURED_CHANNELS, readChannelConfig, readListenerState } from './channel.js';
 import { translateCronStarts } from './cron-translator.js';
 import { botAliases, listBots, readLastChat } from './conversation.js';
 import { readDefinition } from './definition.js';
@@ -58,7 +58,7 @@ import {
 } from './status-index.js';
 
 import type { ActivityPayload, DescribeStart, LiveRun, QueuedRequest as ActivityQueuedRequest, ScheduleFire } from './activity.js';
-import type { ConfiguredChannel } from './channel.js';
+import type { ConfiguredChannel, ListenerState } from './channel.js';
 import type { InstallCheck, InstallerSeams, InstallRecord } from './installer.js';
 import type { LaunchdPrint } from './launchctl-print.js';
 import type { Result } from './repo-config.js';
@@ -147,13 +147,28 @@ export interface ItemStatusRow {
 /** A row of the status report: a bot row or a needs-you item row. */
 export type StatusRow = BotStatusRow | ItemStatusRow;
 
-/** One configured channel's listener, as its listen lease shows it. */
+/**
+ * One configured channel's listener, joined from its listen lease and the health file beside it.
+ * `degraded` is a live listener whose polls keep failing or that waits out a provider limit,
+ * `credential-rejected` one that stopped because the provider refused its credential, `halted` one
+ * the provider stopped for another reason a relaunch cannot fix, and `down` one with no live lease.
+ */
 export interface ListenerStatusRow {
   identity: string;
   channel: ConfiguredChannel;
-  state: 'up' | 'down';
-  /** When the live listener took its lease, or null while it is down. */
+  state: 'up' | 'degraded' | 'credential-rejected' | 'halted' | 'down';
+  /** When the live listener took its lease, or null while it is not running. */
   since: string | null;
+  /** Failed polls or connects in a row, or null when no current health file says. */
+  failures: number | null;
+  /** When the health file was last written: the last poll, or the rejection. Null when none is read. */
+  lastPollAt: string | null;
+  /** True for a live listener whose health file is missing, unreadable or another process's. */
+  healthStale: boolean;
+  /** For a halted listener, the provider's reason in a few words; otherwise null. */
+  reason: string | null;
+  /** For a listener waiting out a provider limit, when it connects again; otherwise null. */
+  resumesAt: string | null;
 }
 
 /** The quarantined requests of one identity that share one reason. */
@@ -640,8 +655,7 @@ export function statusReport(input: StatusInput): Result<StatusReport> {
     } else {
       for (const channel of CONFIGURED_CHANNELS) {
         if (config.value.channels[channel] === undefined) continue;
-        const health = readListenerHealth(input.stateRoot, identity, channel);
-        listeners.push({ identity, channel, state: health.state, since: health.state === 'up' ? health.since : null });
+        listeners.push({ identity, channel, ...listenerFields(readListenerState(input.stateRoot, identity, channel)) });
       }
     }
     // One unreadable quarantine folder must not hide every other identity's report, the way an unreadable channel config already reads as a note.
@@ -977,6 +991,26 @@ export function unregisterIdentity(input: StatusInput & { identity: string }): R
 // 6. TEXT
 // ───────────────────────────────────────────────────────────────────
 
+/** The status fields of one listener state. */
+function listenerFields(read: ListenerState): Omit<ListenerStatusRow, 'identity' | 'channel'> {
+  const none = { reason: null, resumesAt: null };
+  if (read.state === 'down') return { state: 'down', since: null, failures: null, lastPollAt: null, healthStale: false, ...none };
+  if (read.state === 'credential-rejected') return { state: 'credential-rejected', since: null, failures: null, lastPollAt: read.at, healthStale: false, ...none };
+  if (read.state === 'halted') return { state: 'halted', since: null, failures: null, lastPollAt: read.at, healthStale: false, reason: read.reason, resumesAt: null };
+  return { state: read.state, since: read.since, failures: read.failures, lastPollAt: read.lastPollAt, healthStale: read.healthStale, reason: null, resumesAt: read.resumesAt };
+}
+
+/** One listener's state in words. A row starts with the same words it always had, so a reader matching `up since` still matches. */
+function listenerText(listener: ListenerStatusRow): string {
+  if (listener.state === 'down') return 'down';
+  if (listener.state === 'credential-rejected') return `credential-rejected at ${listener.lastPollAt ?? '?'}`;
+  if (listener.state === 'halted') return `halted at ${listener.lastPollAt ?? '?'} (${listener.reason ?? '?'})`;
+  const since = `${listener.state} since ${listener.since ?? '?'}`;
+  if (listener.healthStale) return `${since} (no current health file)`;
+  if (listener.resumesAt !== null) return `${since} (waiting out a provider limit, resumes at ${listener.resumesAt})`;
+  return listener.state === 'degraded' ? `${since} (${listener.failures ?? '?'} failed polls in a row)` : since;
+}
+
 /** The report as terminal lines: a header, then one tab-separated line per row. No question text ever appears. */
 export function formatStatus(report: StatusReport): string[] {
   const lines = [`index built ${report.builtAt ?? 'never'} (${report.indexPath})`];
@@ -1004,9 +1038,7 @@ export function formatStatus(report: StatusReport): string[] {
     lines.push(parts.join('\t'));
   }
   for (const duplicate of report.duplicateRoots) lines.push(`two checkouts for ${duplicate.identity}: ${duplicate.paths.join(' and ')}; no row was moved`);
-  for (const listener of report.listeners) {
-    lines.push(`listener ${listener.identity} ${listener.channel} ${listener.state === 'up' ? `up since ${listener.since ?? '?'}` : 'down'}`);
-  }
+  for (const listener of report.listeners) lines.push(`listener ${listener.identity} ${listener.channel} ${listenerText(listener)}`);
   for (const row of report.quarantined) {
     lines.push(`quarantined\t${row.identity}\t${row.reason}\t${row.count}\t${row.requestIds.join(',')}`);
   }

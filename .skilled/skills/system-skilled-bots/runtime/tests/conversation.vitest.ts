@@ -818,6 +818,19 @@ describe('remove, search and prune', () => {
     expect(listConversations(stateRoot, 'acme/tool', 'hello').map((summary) => summary.conversationId)).toEqual(['fresh']);
   });
 
+  it('prunes every bot\'s old conversation when no bot is named, the form the status retention pass uses', () => {
+    const stateRoot = stored({
+      mine: [humanMessage({ id: 'h1', conversationId: 'mine', botId: 'hello', text: 'old', by: 'ada', at: new Date('2026-10-01T00:00:00Z') })],
+      theirs: [humanMessage({ id: 'h2', conversationId: 'theirs', botId: 'other', text: 'old', by: 'ada', at: new Date('2026-10-01T00:00:00Z') })],
+      fresh: [humanMessage({ id: 'h3', conversationId: 'fresh', botId: 'other', text: 'new', by: 'ada', at: new Date('2026-12-04T00:00:00Z') })],
+    });
+    const now = new Date('2026-12-05T00:00:00Z');
+    expect(pruneConversations(stateRoot, 'acme/tool', 'hello', 30, now)).toEqual({ ok: true, value: ['mine'] });
+    const everyBot = pruneConversations(stateRoot, 'acme/tool', null, 30, now);
+    expect(everyBot).toEqual({ ok: true, value: ['theirs'] });
+    expect(listConversations(stateRoot, 'acme/tool', 'other').map((summary) => summary.conversationId)).toEqual(['fresh']);
+  });
+
   it('reads a link or a folder planted at a conversation path as nothing at dispatch', () => {
     const stateRoot = stored({ real: [human('h1', 'private text')] });
     const real = conversationFile(stateRoot, 'acme/tool', 'real');

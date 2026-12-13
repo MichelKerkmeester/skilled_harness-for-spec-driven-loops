@@ -87,6 +87,8 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   whatsapp: true,
   ntfy: true,
   discord: true,
+  teams: true,
+  webpush: true,
   imessage: true,
 });
 

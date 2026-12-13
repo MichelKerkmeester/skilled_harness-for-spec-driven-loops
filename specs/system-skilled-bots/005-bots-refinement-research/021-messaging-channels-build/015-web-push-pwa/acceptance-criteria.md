@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/015-web-push-pwa"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T04:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion with its evidence"
+    next_safe_action: "Review, then merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-015"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 015-web-push-pwa
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001 | Given a prompt, When its push is built, Then the decrypted payload holds a title and a link and no prompt text | `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t "no prompt text"` exits 0 | Unmet | - |
-| AC-002 | REQ-002 | Given a valid token, When it is posted twice, Then the prompt resolves once and the second post is refused; Given a forged token, Then it is refused | `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t replay` and `-t forged` exit 0 | Unmet | - |
-| AC-003 | REQ-003 | Given the page server, When it starts, Then it listens on 127.0.0.1 only | `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t loopback` exits 0 | Unmet | - |
-| AC-004 | REQ-004 | Given the published vectors, When the module encrypts them, Then the output matches | `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t vectors` exits 0 | Unmet | - |
-| AC-005 | REQ-005 | Given an answer from an actor off the roster, When it is posted, Then it is refused | `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t roster` exits 0 | Unmet | - |
+| AC-001 | REQ-001 | Given a prompt, When its push is built, Then the decrypted payload holds a title and a link and no prompt text | `npx vitest run --no-coverage tests/channel-webpush.vitest.ts -t "no prompt text"` exits 0: 2 passed, 9 skipped. The fake push service decrypts the push with the device key: keys are exactly `title` and `url`, and neither the question, a choice, the item id nor a token appears | Met | - |
+| AC-002 | REQ-002 | Given a valid token, When it is posted twice, Then the prompt resolves once and the second post is refused; Given a forged token, Then it is refused | `-t replay` exits 0 (1 passed): the first post records `merge` by ada, the second answers 409 `webpush-token-replayed` and the item's answer is unchanged. `-t forged` exits 0 (1 passed): a token under another key and another choice's token both answer 403 `webpush-token-forged` and record nothing. With the burn check removed, the replay case fails | Met | - |
+| AC-003 | REQ-003 | Given the page server, When it starts, Then it listens on 127.0.0.1 only | `-t loopback` exits 0 (1 passed): the bound address is `127.0.0.1`, the page carries the content security policy, and the address clears after stop | Met | - |
+| AC-004 | REQ-004 | Given the published vectors, When the module encrypts them, Then the output matches | `-t vectors` exits 0 (3 passed): the body equals the RFC 8291 header and ciphertext byte for byte, each derived key (ECDH secret, PRK_key, IKM, PRK, CEK, nonce) matches, the public key derives from the private one, and a VAPID token verifies under the stored key | Met | - |
+| AC-005 | REQ-005 | Given an answer from an actor off the roster, When it is posted, Then it is refused | `-t roster` exits 0 (1 passed): a device linked to `mallory` gets the roster refusal line with reason `answer-not-approver`, and the item stays unanswered | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is met with a check that was run from the final state on 2026-12-13. The live push to a phone waits for operator action OA-6 and is not a criterion here.
 <!-- /ANCHOR:closure -->

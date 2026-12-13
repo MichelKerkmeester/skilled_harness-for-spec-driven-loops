@@ -19,8 +19,10 @@ import { dirname, join, relative } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { osActor } from '../lib/actor.js';
 import { readChannelConfig } from '../lib/channel.js';
 import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
+import { readLinks, rosterAdd } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
@@ -645,5 +647,92 @@ describe('discord setup stores one token and installs the listen:discord job', (
     expect(run.stdout).toContain('bots: discord rejected the bot token in secret discord: set a new one with bots secret set discord');
     expect(run.stderr).toContain('bots: setup-step-failed: probe');
     expect(`${run.stdout}${run.stderr}`).not.toContain(DISCORD_TOKEN);
+  }, 120_000);
+});
+
+describe('teams setup walks to a loopback listener behind the host ingress', () => {
+  /** The app password the teams case stores, distinct so a leak into any printed line is found by a plain search. */
+  const TEAMS_APP_CREDENTIAL = 'test-clisetup-teams-password-5d1e';
+
+  it('probes the three values without the network and names the loopback address before the listener yes', async () => {
+    const world = temporaryStateRoot();
+    for (const [name, value] of [['teams', TEAMS_APP_CREDENTIAL], ['teams-app-id', '00000000-0000-4000-8000-00000000c501'], ['teams-tenant-id', '00000000-0000-4000-8000-00000000c502']]) {
+      const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+      expect(stored.ok).toBe(true);
+    }
+    // An owner already on the roster leaves the listener job as the first step that asks for a yes.
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+
+    const run = await channelRun(world, ['channel', 'setup', 'teams'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: job:listen:teams: setup-waiting');
+    expect(lines(run.stdout)).toContain('  bots schedule install listen:teams');
+    expect(`${run.stdout}${run.stderr}`).toContain("bots: note: Teams reaches this listener only through your HTTPS ingress; forward the bot's messaging endpoint https://<your host>/api/messages to http://127.0.0.1:8790/api/messages");
+    // The sheet's manual steps print first, the Azure registration among them.
+    expect(run.stdout).toContain('1. Create a single-tenant Azure Bot resource in your Azure tenant');
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(`${run.stdout}${run.stderr}`).not.toContain(TEAMS_APP_CREDENTIAL);
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.teams).toEqual({ secret: 'teams', enabled: true });
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 9. WEB PUSH: THE HOST MAKES ITS KEYS, THE PAGE TAKES THE LINK CODE
+// ───────────────────────────────────────────────────────────────────
+
+/** Store the three web push values, so a run reads them and asks for nothing. The VAPID key is the published example's throwaway key. */
+function storeWebPush(world: TemporaryStateRoot): void {
+  for (const [name, value] of [['webpush', 'test-cli-webpush-token-key-0123456789'], ['webpush-vapid', 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'], ['webpush-origin', 'https://push.example.com']]) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+    expect(stored.ok).toBe(true);
+  }
+}
+
+describe('web push setup and link', () => {
+  it('webpush: probes the stored values with no network and stops at the roster yes a no declines', async () => {
+    const world = temporaryStateRoot();
+    storeWebPush(world);
+
+    const run = await channelRun(world, ['channel', 'setup', 'webpush'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(5);
+    expect(run.stderr).toContain('bots: setup-waiting: roster: setup-waiting');
+    expect(run.fetch).not.toHaveBeenCalled();
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.webpush).toEqual({ secret: 'webpush', enabled: true });
+    expect(`${run.stdout}${run.stderr}`).not.toContain('test-cli-webpush-token-key');
+  }, 120_000);
+
+  it('webpush: prints a link carrying a 128-bit code the page takes, where ntfy is still refused one', async () => {
+    const world = temporaryStateRoot();
+    storeWebPush(world);
+    // The link verb names the operator who runs it, the OS user here, so that user owns the roster.
+    const operator = osActor() as string;
+    expect(rosterAdd(world.stateRoot, world.identity, operator, 'owner').ok).toBe(true);
+
+    const linked = await channelRun(world, ['channel', 'link', 'webpush']);
+
+    expect(linked.stderr).toBe("");
+    expect(linked.code).toBe(0);
+    const printed = /^bots: webpush link, valid for 5 minutes: https:\/\/push\.example\.com\/#link=([A-Za-z0-9_-]{22})\n$/.exec(linked.stdout);
+    expect(printed).not.toBeNull();
+    const links = readLinks(world.stateRoot, world.identity);
+    expect(links.ok && links.value.codes.webpush?.actor).toBe(operator);
+    expect(links.ok && links.value.codes.webpush?.code).toBe(printed?.[1]);
+    // A rerun with no usable origin is refused before it mints, so the link printed above stays the pending one.
+    expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'webpush-origin', value: 'http://push.example.com', store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    const refusedLink = await channelRun(world, ['channel', 'link', 'webpush']);
+    expect(refusedLink.code).toBe(4);
+    expect(refusedLink.stdout).toBe('');
+    expect(refusedLink.stderr).toBe('bots: webpush-origin-invalid: set the page origin with bots secret set webpush-origin, then link again\n');
+    const kept = readLinks(world.stateRoot, world.identity);
+    expect(kept.ok && kept.value.codes.webpush?.code).toBe(printed?.[1]);
+    expect((await channelRun(world, ['channel', 'link', 'ntfy'])).code).toBe(4);
+    // A send names a group while a link names a device, so the test send is still refused, with the reason.
+    const sent = await channelRun(world, ['channel', 'send', 'webpush', 'phone', 'hello']);
+    expect(sent.code).toBe(4);
+    expect(sent.stderr).toBe("bots: channel-send-only: webpush links devices, not the group a send names, so bots channel send cannot reach it; a bot's delivery target does\n");
   }, 120_000);
 });
