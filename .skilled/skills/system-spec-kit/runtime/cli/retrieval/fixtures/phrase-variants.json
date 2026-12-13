@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c801c10d81cf6fdc0748791c4c692315b4d8e926a1c09d57f10a86b19ec7e5df",
+  "manifestHash": "44d2615ee4b1a7b17e52074e411444af59cb2df9f6c0a92c74a69c2affc59d20",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3529,6 +3529,9 @@
     ],
     "013 vector read path resilience tasks": [
       "013-vector-read-path-resilience tasks"
+    ],
+    "013 verify integrity operator decisions": [
+      "013-verify-integrity operator decisions"
     ],
     "014 001": [
       "014/001"
@@ -15657,6 +15660,15 @@
     ],
     "baseline and decisions tasks": [
       "baseline and decisions tasks"
+    ],
+    "baseline and failure cap acceptance": [
+      "baseline and failure cap acceptance"
+    ],
+    "baseline and failure cap plan": [
+      "baseline and failure cap plan"
+    ],
+    "baseline and failure cap tasks": [
+      "baseline and failure cap tasks"
     ],
     "baseline and instrumentation acceptance criteria": [
       "baseline and instrumentation acceptance criteria"
@@ -69756,6 +69768,9 @@
     "loop engineering landscape": [
       "loop engineering landscape"
     ],
+    "loop failure cap": [
+      "loop failure cap"
+    ],
     "loop files in a packet": [
       "loop files in a packet"
     ],
@@ -69923,6 +69938,9 @@
     ],
     "loop until dry review method": [
       "loop-until-dry review method"
+    ],
+    "loop verify guards shipped": [
+      "loop verify guards shipped"
     ],
     "loop verify rule": [
       "loop verify rule"
@@ -95148,6 +95166,33 @@
     ],
     "prose wall rewrite": [
       "prose wall rewrite"
+    ],
+    "protected file contract digest": [
+      "protected file contract digest"
+    ],
+    "protected file digest plan": [
+      "protected file digest plan"
+    ],
+    "protected file digest tasks": [
+      "protected file digest tasks"
+    ],
+    "protected files acceptance": [
+      "protected files acceptance"
+    ],
+    "protected files baseline failure cap": [
+      "protected files baseline failure cap"
+    ],
+    "protected files contract digest": [
+      "protected files contract digest"
+    ],
+    "protected files guard": [
+      "Protected files guard"
+    ],
+    "protected loop files": [
+      "protected loop files"
+    ],
+    "protected sha256": [
+      "protected_sha256"
     ],
     "protected workflow": [
       "protected workflow"
@@ -139010,6 +139055,9 @@
     "v8 overreach tasks": [
       "V8 overreach tasks"
     ],
+    "vacuity baseline": [
+      "vacuity baseline"
+    ],
     "vacuous command requirement": [
       "vacuous command requirement"
     ],
@@ -140109,6 +140157,12 @@
     "verify first tasks": [
       "verify first tasks"
     ],
+    "verify integrity": [
+      "verify integrity"
+    ],
+    "verify integrity acceptance criteria": [
+      "verify integrity acceptance criteria"
+    ],
     "verify integrity cleanfiles": [
       "verify_integrity cleanFiles"
     ],
@@ -140123,6 +140177,18 @@
     ],
     "verify integrity content hash": [
       "verify_integrity content hash"
+    ],
+    "verify integrity decisions": [
+      "verify integrity decisions"
+    ],
+    "verify integrity plan": [
+      "verify integrity plan"
+    ],
+    "verify integrity summary": [
+      "verify integrity summary"
+    ],
+    "verify integrity tasks": [
+      "verify integrity tasks"
     ],
     "verify iteration dispatch failure": [
       "verify iteration dispatch failure"
