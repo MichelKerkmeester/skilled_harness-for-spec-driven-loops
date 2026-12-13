@@ -635,6 +635,14 @@ export function pairChat(input: PairInput): ChannelResult<PairOutcome> {
       const codes = { ...read.value.codes };
       const lockouts = { ...read.value.lockouts };
       let dirty = false;
+      // A lock that has run out counts for nothing, the same as no entry, so every such entry is dropped with the
+      // next write rather than only the one whose chat comes back. Chats that never return then leave no entry behind.
+      for (const [other, entry] of Object.entries(lockouts)) {
+        if (other !== key && entry.lockedUntil !== null && Date.parse(entry.lockedUntil) <= now.getTime()) {
+          delete lockouts[other];
+          dirty = true;
+        }
+      }
 
       const existing = links[key];
       if (existing !== undefined) return { ok: true, value: { kind: 'already-linked', link: existing } };

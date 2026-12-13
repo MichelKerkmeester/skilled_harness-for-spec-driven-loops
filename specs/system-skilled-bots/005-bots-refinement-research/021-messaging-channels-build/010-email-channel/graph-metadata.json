@@ -46,6 +46,7 @@
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
       "runtime/lib/README.md",
+      "review/review.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
       "scratch/.gitkeep"
     ],
@@ -96,6 +97,12 @@
         "name": "README.md",
         "kind": "doc",
         "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -187,17 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "There is no email channel",
     "created_at": "2026-12-12T19:16:51Z",
-    "last_save_at": "2026-12-13T04:42:35.840Z",
+    "last_save_at": "2026-12-13T05:22:13.827Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:322b812a084a3a4c0af909a09030811091b313eb18631739c6192d2a31fbb099",
+    "source_fingerprint": "sha256:ce4daadc161be21fe20bc55cf79ca663f37e124dd9ec73f0e5c89582c0659016",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5387ab533c50ebb632d5142441748afa4719542bd0dbeb5e2b8009d01386d62f",
       "plan.md": "c4a6772b4dd3236f63d89d8ebea546e04d91b08f3aa84f6667c3cf691e24e26f",
-      "tasks.md": "3a7b6c4046f147837e7d5d34c1a1286db93edfce385850ea2d675b9d4b98ffe6",
-      "implementation-summary.md": "c66fb82d8efc4bd4bef207b3d7f8d71c377f179c3197b933cd6b6f111d27dcfc"
+      "tasks.md": "00b5adcc77ef2f4dcc76da14168a2a5f9640f2430bcc13960f8279e3bad56d7a",
+      "implementation-summary.md": "a8624545474c975eb2f73494af46cafd4a20f34cfc99f3eccd30bcc0e5be1d4d"
     },
     "last_active_at": null
   }

@@ -7,7 +7,7 @@ trigger_phrases:
   - "email authserv-id"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Email channel setup
@@ -20,16 +20,16 @@ No mail library is approved for the runtime yet. Until one is, setup stores your
 
 1. Create a mailbox for the bot, or pick one you already have, with IMAP and SMTP access. A mailbox of its own keeps the bot's mail apart from yours.
 2. Create an app password for that mailbox at your mail provider. Setup asks for it with echo off.
-3. Find your mail server's authserv-id: open a mail you received in that mailbox, show its original headers, and read the first word after `Authentication-Results:` in the topmost such header, for example `mx.google.com`.
+3. Find your mail server's authserv-id: open a mail you received in that mailbox, show its original headers, and read the first word after `Authentication-Results:` in the topmost such header, for example `mx.google.com`. If that header starts with a result such as `spf=pass` instead, as Microsoft 365 writes it, your server names itself nowhere, so enter `none`.
 4. Note the IMAP server and the SMTP submission server, each as `host` or `host:port`. Without a port, IMAP uses 993 and SMTP uses 465.
 5. Make sure the address you will answer from signs its outgoing mail with DKIM for its own domain. Most hosted mail providers do this by default.
-6. When setup prints a link code, email it alone on the first line from the address you will answer from to the bot's mailbox.
+6. When setup prints a link code, email it alone on the first line from the address you will answer from to the bot's mailbox, within five minutes. Six digits sent while no code waits are ignored.
 
 ## What setup does
 
 - Prompts the app password, the mailbox address, the authserv-id, the IMAP server and the SMTP server, each with echo off, and stores each in the vault.
 - Installs the `listen:email` job, which reads the inbox over IMAP IDLE and issues the IDLE again every 29 minutes.
-- Trusts a mail only when the topmost `Authentication-Results` header carries your authserv-id and holds a `dkim=pass` for the From address's own domain. Any other instance of that header is ignored.
+- Trusts a mail only when the topmost `Authentication-Results` header carries your authserv-id and holds a `dkim=pass` signed for the From address's own domain, or a `dmarc=pass` for it. Any other instance of that header is ignored. With `none` stored, only a topmost header that names no server is read, and one that names any server is refused.
 - Answers a prompt only from a linked address, only with the prompt's reference in the reply, and only when the first line of the plain-text body is a bare number, YES or NO.
 - Never writes to an address that failed the check or is not linked, and never answers an automatic reply.
 

@@ -8,14 +8,15 @@
 // mail is trusted only by the verdict the operator's own mail server wrote:
 // the topmost Authentication-Results header must carry the authserv-id the
 // operator named, and it must hold a `dkim=pass` whose signing domain is the
-// From domain. A conforming server deletes any instance carrying its own id
-// that arrived with the mail, so the topmost one is the server's. Any other
-// instance, above or below, is never read.
+// From domain, or a `dmarc=pass` for it. A conforming server deletes any
+// instance carrying its own id that arrived with the mail, so the topmost one
+// is the server's. Any other instance, above or below, is never read.
 //
 // Passing that check makes a mail authentic, not an answer. Email sits on the
 // mail tier, which may answer a prompt and never start a run or chat. An
-// answer must also carry the prompt's reference: 128 random bits minted for
-// one prompt sent to one address, stored only as a digest, found by a
+// answer must also carry the prompt's reference: 128 bits keyed by the app
+// password for one prompt sent to one address, kept on disk only as a digest
+// and only ever written out in the mail itself, found by a
 // constant-time compare and burnt only once the answer it carried is recorded
 // through the roster, the tier and the per-item lock. And only a strict bare
 // answer counts: the first non-empty line of the plain-text body must be a
@@ -33,7 +34,7 @@
 // operator approves one, so this build talks to a test fake only, and the
 // probe says so on a real host instead of pretending.
 
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -129,8 +130,8 @@ export const BUTTONS_PROMPT_LINE = 'Press a button to answer.';
 /** The prefix a prompt reference carries in a subject and a body, so a reply that quotes either carries it back. */
 export const EMAIL_TOKEN_PREFIX = 'bots-';
 
-/** One prompt reference anywhere in a subject or a body: the prefix and 32 hex digits, read without case because a mail client may change it. */
-const TOKEN_IN_TEXT = /(?:^|[^A-Za-z0-9])bots-([0-9a-fA-F]{32})(?![0-9A-Za-z])/g;
+/** One prompt reference anywhere in a subject or a body: the prefix and 32 hex digits, both read without case because a mail client may change it. */
+const TOKEN_IN_TEXT = /(?:^|[^a-z0-9])bots-([0-9a-f]{32})(?![0-9a-z])/gi;
 
 /** One address the channel sends to or links: a plain lowercase dot-atom local part and a dotted domain, at most 254 characters. */
 export const EMAIL_ADDRESS_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
@@ -146,6 +147,9 @@ const AUTO_SUBMITTED = 'auto-generated';
 
 /** The reply an authenticated, linked address gets for an answer that named no prompt reference. */
 export const EMAIL_TOKEN_MISSING_REPLY = 'This reply carried no prompt reference, so it answered nothing. Reply to the prompt email itself and keep its subject.';
+
+/** The reply an authenticated, linked address gets for a mail with no plain-text line, such as an HTML-only reply. */
+export const EMAIL_PLAIN_TEXT_REPLY = 'This reply had no plain-text answer, so it answered nothing. Reply in plain text with the number of your choice, or YES or NO, alone on the first line.';
 
 /** The reply an authenticated, linked address gets for an answer whose reference does not open a prompt here. */
 export const EMAIL_TOKEN_REFUSED_REPLY = 'This reply did not match an open prompt sent to this address, so it answered nothing. Answer on the host if the prompt is still open.';
@@ -407,6 +411,30 @@ function splitOutsideQuotes(value: string, separator: string): string[] {
   return parts;
 }
 
+/** Split a value into its whitespace-separated words, keeping a quoted string with spaces in one word. */
+function wordsOutsideQuotes(value: string): string[] {
+  const words: string[] = [];
+  let current = '';
+  let quoted = false;
+  for (let at = 0; at < value.length; at += 1) {
+    const char = value[at];
+    if (char === '\\' && quoted) {
+      current += value.slice(at, at + 2);
+      at += 1;
+      continue;
+    }
+    if (char === '"') quoted = !quoted;
+    if (!quoted && /\s/.test(char)) {
+      if (current !== '') words.push(current);
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  if (current !== '') words.push(current);
+  return words;
+}
+
 /** A property value without the quotes a quoted string carries. */
 function unquote(value: string): string {
   const trimmed = value.trim();
@@ -420,36 +448,69 @@ interface AuthResult {
   properties: Record<string, string>;
 }
 
+/** The head of one method result: the method, an optional version and the result. */
+const RESULT_HEAD = /^([A-Za-z0-9_-]+)(?:\/[0-9]+)?=([A-Za-z0-9_-]+)$/;
+
+/** Read one method result from its words, or null when a word is not a property. */
+function readResult(words: readonly string[]): AuthResult | null {
+  const head = RESULT_HEAD.exec(words[0] ?? '');
+  if (head === null) return null;
+  const properties: Record<string, string> = {};
+  for (const word of words.slice(1)) {
+    const equals = word.indexOf('=');
+    if (equals <= 0) return null;
+    properties[word.slice(0, equals).toLowerCase()] = unquote(word.slice(equals + 1));
+  }
+  return { method: head[1].toLowerCase(), result: head[2].toLowerCase(), properties };
+}
+
 /**
  * Read one Authentication-Results value: its authserv-id and each method's
  * result with its properties.
  *
+ * Comments are removed first, a result may follow a semicolon with no space,
+ * and a quoted value may hold spaces. A value whose first part is already a
+ * method result, the shape Microsoft 365 writes, names no server, so its
+ * authserv-id is null and the part is read as a result.
+ *
  * @returns The parsed value, or null when it does not parse.
  */
-export function parseAuthenticationResults(value: string): { authservId: string; results: AuthResult[] } | null {
+export function parseAuthenticationResults(value: string): { authservId: string | null; results: AuthResult[] } | null {
   const bare = stripComments(value);
   if (bare === null) return null;
   const [first, ...rest] = splitOutsideQuotes(bare, ';');
-  const idWords = first.trim().split(/\s+/);
-  const authservId = unquote(idWords[0] ?? '');
-  // The id may be followed by a version number and nothing else.
-  if (authservId === '' || idWords.length > 2 || (idWords.length === 2 && !/^[0-9]+$/.test(idWords[1]))) return null;
+  const idWords = wordsOutsideQuotes(first);
   const results: AuthResult[] = [];
+  let authservId: string | null = null;
+  // An authserv-id is a token or a quoted string, and neither holds an unquoted `=`, so a first part that does is a result.
+  if (idWords[0] !== undefined && idWords[0].includes('=') && !idWords[0].startsWith('"')) {
+    const result = readResult(idWords);
+    if (result === null) return null;
+    results.push(result);
+  } else {
+    authservId = unquote(idWords[0] ?? '');
+    // The id may be followed by a version number and nothing else.
+    if (authservId === '' || idWords.length > 2 || (idWords.length === 2 && !/^[0-9]+$/.test(idWords[1]))) return null;
+  }
   for (const segment of rest) {
-    const words = segment.trim().split(/\s+/).filter((word) => word !== '');
+    const words = wordsOutsideQuotes(segment);
     if (words.length === 0) continue;
     if (words.length === 1 && words[0].toLowerCase() === 'none') continue;
-    const head = /^([A-Za-z0-9_-]+)(?:\/[0-9]+)?=([A-Za-z0-9_-]+)$/.exec(words[0]);
-    if (head === null) return null;
-    const properties: Record<string, string> = {};
-    for (const word of words.slice(1)) {
-      const equals = word.indexOf('=');
-      if (equals <= 0) return null;
-      properties[word.slice(0, equals).toLowerCase()] = unquote(word.slice(equals + 1));
-    }
-    results.push({ method: head[1].toLowerCase(), result: head[2].toLowerCase(), properties });
+    const result = readResult(words);
+    if (result === null) return null;
+    results.push(result);
   }
   return { authservId, results };
+}
+
+/** The domain a passing DKIM result names as its signer: `header.d`, or the domain part of `header.i` when no `header.d` is given. */
+function dkimSigner(properties: Readonly<Record<string, string>>): string | null {
+  const domain = properties['header.d'];
+  if (domain !== undefined) return domain.toLowerCase();
+  const identity = properties['header.i'];
+  if (identity === undefined) return null;
+  const at = identity.lastIndexOf('@');
+  return at < 0 ? null : identity.slice(at + 1).toLowerCase();
 }
 
 /**
@@ -604,27 +665,58 @@ export function parseEmail(raw: Buffer): ParsedEmail | null {
   if (headers === null || headers.length === 0) return null;
   const text = plainText(headers, entity.body, 0);
   if (text === 'malformed') return null;
-  const auto = (headerValue(headers, 'auto-submitted') ?? 'no').trim().toLowerCase();
-  const precedence = (headerValue(headers, 'precedence') ?? '').trim().toLowerCase();
   return {
     headers,
     subject: decodeEncodedWords(headerValue(headers, 'subject') ?? ''),
     replyTo: [...messageIds(headerValue(headers, 'in-reply-to')), ...messageIds(headerValue(headers, 'references'))],
-    automatic: !auto.startsWith('no') || precedence === 'bulk' || precedence === 'junk' || precedence === 'list',
+    automatic: isAutomatic(headers),
     text,
   };
 }
+
+/** The local parts a bounce or a mail system's own notice is sent from. */
+const SYSTEM_SENDERS = new Set(['mailer-daemon', 'postmaster']);
+
+/**
+ * Whether a mail says, by any of the marks programs leave, that no person
+ * wrote it: an Auto-Submitted value other than `no` (RFC 3834), a bulk, list
+ * or junk Precedence, a mailing-list header, an empty Return-Path, or a
+ * MAILER-DAEMON or postmaster sender.
+ */
+function isAutomatic(headers: ReadonlyArray<[string, string]>): boolean {
+  const auto = headerValue(headers, 'auto-submitted');
+  if (auto !== null && (stripComments(auto) ?? '').trim().split(/[\s;]+/)[0]?.toLowerCase() !== 'no') return true;
+  const precedence = (headerValue(headers, 'precedence') ?? '').trim().toLowerCase();
+  if (precedence === 'bulk' || precedence === 'junk' || precedence === 'list') return true;
+  if (headerValue(headers, 'list-id') !== null || headerValue(headers, 'list-unsubscribe') !== null) return true;
+  const returnPath = headerValue(headers, 'return-path');
+  if (returnPath !== null && /^(?:<\s*>)?$/.test(returnPath.trim())) return true;
+  const from = headerValue(headers, 'from');
+  const address = from === null ? null : fromAddress(from);
+  return address !== null && SYSTEM_SENDERS.has(address.slice(0, address.lastIndexOf('@')));
+}
+
+/**
+ * The authserv-id an operator stores when the topmost Authentication-Results
+ * header their server writes names no server, as Microsoft 365's does. It
+ * pins the trusted header to that shape: only a topmost header with no
+ * authserv-id is read, and one that names any server is refused.
+ */
+export const EMAIL_AUTHSERV_NONE = 'none';
 
 /**
  * Whether a mail is trusted, and from which address.
  *
  * Only the topmost Authentication-Results header is read. It must carry the
- * operator's authserv-id, and it must hold a `dkim=pass` whose `header.d`
- * equals the domain of the one From address. A header lower down is never
- * read, so an instance a sender forged into the mail counts for nothing.
+ * operator's authserv-id, or carry none when the operator pinned that shape,
+ * and it must hold a proof aligned with the domain of the one From address: a
+ * `dkim=pass` whose signer, `header.d` or else the domain of `header.i`,
+ * equals that domain, or a `dmarc=pass` whose `header.from` equals it. A
+ * header lower down is never read, so an instance a sender forged into the
+ * mail counts for nothing.
  *
  * @param mail - The parsed mail.
- * @param authservId - The authserv-id the operator's own server writes.
+ * @param authservId - The authserv-id the operator's own server writes, or EMAIL_AUTHSERV_NONE.
  */
 export function trustEmail(mail: ParsedEmail, authservId: string): EmailTrust {
   const fromHeaders = mail.headers.filter(([name]) => name === 'from');
@@ -636,17 +728,23 @@ export function trustEmail(mail: ParsedEmail, authservId: string): EmailTrust {
   if (topmost === undefined) return { ok: false, reason: 'email-auth-missing' };
   const parsed = parseAuthenticationResults(topmost[1]);
   if (parsed === null) return { ok: false, reason: 'email-auth-malformed' };
-  if (parsed.authservId.toLowerCase() !== authservId.toLowerCase()) return { ok: false, reason: 'email-authserv-mismatch' };
+  const pinnedNone = authservId.toLowerCase() === EMAIL_AUTHSERV_NONE;
+  const serverMatches = pinnedNone ? parsed.authservId === null : parsed.authservId !== null && parsed.authservId.toLowerCase() === authservId.toLowerCase();
+  if (!serverMatches) return { ok: false, reason: 'email-authserv-mismatch' };
   const domain = address.slice(address.lastIndexOf('@') + 1);
-  const aligned = parsed.results.some((result) => result.method === 'dkim' && result.result === 'pass' && (result.properties['header.d'] ?? '').toLowerCase() === domain);
+  const aligned = parsed.results.some((result) => result.result === 'pass' && (
+    (result.method === 'dkim' && dkimSigner(result.properties) === domain)
+    || (result.method === 'dmarc' && (result.properties['header.from'] ?? '').toLowerCase() === domain)
+  ));
   return aligned ? { ok: true, address } : { ok: false, reason: 'email-dkim-unaligned' };
 }
 
-/** The first non-empty line of a body, trimmed, or null when the body holds none. */
+/** The first non-empty line of a body, trimmed and without a byte order mark, or null when the body holds none. */
 export function firstLine(text: string | null): string | null {
   if (text === null) return null;
-  for (const line of text.replace(/^﻿/, '').split(/\r?\n/)) {
-    if (line.trim() !== '') return line.trim();
+  for (const line of text.split(/\r?\n/)) {
+    const bare = line.replace(/^\uFEFF/, '').trim();
+    if (bare !== '') return bare;
   }
   return null;
 }
@@ -683,10 +781,34 @@ export function emailSubject(text: string): string {
 }
 
 /**
+ * The text that stands for a prompt reference in the parts the queue keeps.
+ * It names the reference's record, never the reference, so the queue entry
+ * on disk holds nothing that answers a prompt.
+ */
+export function referencePlaceholder(recordId: string): string {
+  return `{prompt reference ${recordId}}`;
+}
+
+/** Every placeholder in a stored part, with the record id it names. */
+const PLACEHOLDER_IN_TEXT = /\{prompt reference ([0-9a-f]{24})\}/g;
+
+/**
+ * The reference one record stands for: an HMAC of the record id keyed by the
+ * app password, cut to 128 bits. Nothing on disk but the digest of it is kept,
+ * so only a holder of the app password, which opens the mailbox itself, can
+ * rebuild it, and a resumed send rebuilds the same one.
+ */
+function referenceFor(password: string, recordId: string): string {
+  return createHmac('sha256', password).update(`email-prompt-reference\n${recordId}`).digest('hex').slice(0, 32);
+}
+
+/**
  * The body of one prompt: the prompt text, then the reply instructions with
  * every numbered choice, then the reference line the reply keeps.
+ *
+ * @param reference - What the reference line carries: a placeholder in the parts the queue keeps.
  */
-export function promptBody(text: string, choices: readonly string[], token: string): string {
+export function promptBody(text: string, choices: readonly string[], reference: string): string {
   const lines = text.replace(/\s+$/, '').split('\n');
   if (lines[lines.length - 1]?.trim() === BUTTONS_PROMPT_LINE) lines.pop();
   const prompt = lines.join('\n').replace(/\s+$/, '');
@@ -694,7 +816,7 @@ export function promptBody(text: string, choices: readonly string[], token: stri
   const how = yesNo
     ? ['Reply to this email with YES or NO alone on the first line.']
     : ['Reply to this email with the number of your choice alone on the first line:', ...drawnButtonLabels(choices)];
-  return `${prompt}\n\n${how.join('\n')}\n\nPrompt reference, keep it in the reply: ${EMAIL_TOKEN_PREFIX}${token}\n`;
+  return `${prompt}\n\n${how.join('\n')}\n\nPrompt reference, keep it in the reply: ${reference}\n`;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -727,10 +849,17 @@ export function readEmailTokens(stateRoot: string, identity: string): EmailToken
   try {
     text = readFileSync(emailTokensFile(stateRoot, identity), 'utf8');
   } catch (error: unknown) {
-    if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return { schemaVersion: 1, tokens: {} };
-    throw error;
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code === 'ENOENT') return { schemaVersion: 1, tokens: {} };
+    throw new Error(`email-store-invalid: tokens.json cannot be read${typeof code === 'string' ? ` (${code})` : ''}`);
   }
-  const parsed = asRecord(JSON.parse(text));
+  let parsed: Record<string, unknown> | null;
+  try {
+    parsed = asRecord(JSON.parse(text));
+  } catch {
+    // The parser's own message quotes a piece of the file, which holds addresses, so a fixed message stands in for it.
+    throw new Error('email-store-invalid: tokens.json does not parse');
+  }
   if (parsed === null || parsed.schemaVersion !== 1 || asRecord(parsed.tokens) === null) throw new Error('email-store-invalid: tokens.json');
   return parsed as unknown as EmailTokens;
 }
@@ -845,8 +974,9 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
    * Store one new reference for a prompt sent to one address, dropping every
    * expired one in the same write so the store stays bounded.
    */
-  const issueToken = (intent: ChannelOutboundIntent, messageId: string): string => {
-    const token = randomBytes(16).toString('hex');
+  const issueToken = (intent: ChannelOutboundIntent, messageId: string, password: string): { recordId: string; token: string } => {
+    const recordId = randomBytes(12).toString('hex');
+    const token = referenceFor(password, recordId);
     const at = now();
     withStateLock(tokensLock(options.stateRoot, options.identity), () => {
       const store = readEmailTokens(options.stateRoot, options.identity);
@@ -854,7 +984,7 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       for (const [id, record] of Object.entries(store.tokens)) {
         if (Date.parse(record.expiresAt) > at.getTime()) tokens[id] = record;
       }
-      tokens[randomBytes(12).toString('hex')] = {
+      tokens[recordId] = {
         digest: tokenDigest(token).toString('hex'),
         itemId: intent.itemId as string,
         conversation: intent.conversationId,
@@ -866,7 +996,35 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       };
       writeStateFile(emailTokensFile(options.stateRoot, options.identity), { schemaVersion: 1, tokens });
     });
-    return token;
+    return { recordId, token };
+  };
+
+  /**
+   * The reference and notice id a resumed prompt carries on: the record its
+   * stored parts name, when that record is still open for this prompt and
+   * this address and the app password still rebuilds its reference. Else null,
+   * and the send issues a new one.
+   */
+  const recoverToken = (intent: ChannelOutboundIntent, parts: readonly string[], password: string): { token: string; messageId: string } | null => {
+    const named = [...parts.join('\n').matchAll(PLACEHOLDER_IN_TEXT)][0]?.[1];
+    if (named === undefined) return null;
+    const record = readEmailTokens(options.stateRoot, options.identity).tokens[named];
+    if (record === undefined || record.used || record.itemId !== intent.itemId || record.conversation !== intent.conversationId) return null;
+    if (Date.parse(record.expiresAt) <= now().getTime()) return null;
+    const token = referenceFor(password, named);
+    const stored = Buffer.from(record.digest, 'hex');
+    const digest = tokenDigest(token);
+    if (stored.length !== digest.length || !timingSafeEqual(stored, digest)) return null;
+    return { token, messageId: record.messageId };
+  };
+
+  /** A stored part with its placeholders filled, done in the send call only, so the reference reaches the mail and nothing else. */
+  const fill = (part: string, token: string | null): string => (token === null ? part : part.replace(PLACEHOLDER_IN_TEXT, `${EMAIL_TOKEN_PREFIX}${token}`));
+
+  /** A store failure as the queue keeps it: a fixed message, so no piece of the store reaches a log. */
+  const storeFailure = (error: unknown): ChannelSendResult => {
+    const message = error instanceof Error && error.message.startsWith('email-store-invalid:') ? error.message : 'email-store-invalid: the reference store could not be written';
+    return { ok: false, error: sendError('email-store-invalid', message, false, false) };
   };
 
   /** Cut one body into parts of at most the descriptor's limit, at a line end where one falls inside the limit. */
@@ -943,23 +1101,26 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       return { ok: false, error: sendError('channel-unlinked', 'the email target is not a linked address; link it with bots channel link email', false, false) };
     }
 
-    const resumed = cursor !== undefined && cursor.parts !== null;
-    const noticeId = newMessageId(read.value.address);
+    let noticeId = newMessageId(read.value.address);
     let token: string | null = null;
+    let recordId: string | null = null;
     if (intent.kind === 'buttons' && intent.itemId !== null) {
-      if (resumed) {
-        // A resumed prompt posts the parts its first send fixed, which already carry the reference that send issued.
-        token = [...findTokens('', (cursor.parts ?? []).join('\n'))][0] ?? null;
-      } else {
-        try {
-          token = issueToken(intent, noticeId);
-        } catch (error: unknown) {
-          // Nothing was sent yet, so a store that cannot be written fails the entry before any mail goes out.
-          return { ok: false, error: sendError('email-store-invalid', error instanceof Error ? error.message : String(error), false, false) };
+      try {
+        // A resumed prompt carries on with the reference and the notice id its first send fixed, so a reply to either part still binds.
+        const recovered = cursor === undefined || cursor.parts === null ? null : recoverToken(intent, cursor.parts, read.value.password);
+        if (recovered !== null) {
+          token = recovered.token;
+          noticeId = recovered.messageId;
+        } else {
+          ({ recordId, token } = issueToken(intent, noticeId, read.value.password));
         }
+      } catch (error: unknown) {
+        // A store that cannot be read or written fails the entry before any further mail goes out.
+        return storeFailure(error);
       }
     }
-    const body = token !== null && intent.kind === 'buttons' ? promptBody(intent.text, intent.choices ?? [], token) : intent.text;
+    // The parts the queue keeps carry a placeholder, and the reference is filled in only for the mail itself.
+    const body = recordId !== null && intent.kind === 'buttons' ? promptBody(intent.text, intent.choices ?? [], referencePlaceholder(recordId)) : intent.text;
     const { parts, fromPart } = cursorParts(() => cut(body), cursor);
     const baseSubject = emailSubject(intent.text);
 
@@ -976,7 +1137,7 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
             from: read.value.address,
             to,
             subject: subject.replace(/[\r\n]+/g, ' '),
-            text: parts[index],
+            text: fill(parts[index], token),
             messageId,
             headers: { 'Auto-Submitted': AUTO_SUBMITTED },
           });
@@ -1155,6 +1316,13 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       if (link.reason !== 'channel-unlinked') throw new Error(`${link.reason}: ${link.detail ?? ''}`);
       // An unlinked address is told nothing, except the confirmation of a link its own code just made.
       if (line === null || !/^[0-9]{6}$/.test(line)) return drop('channel-unlinked');
+      // Six digits with no code waiting guess at nothing, so they are dropped before pairing writes a lockout for
+      // the address. A stranger can then add entries to the links file only while the operator holds a code open,
+      // and at most as many as that code takes wrong guesses before it is void.
+      const links = readLinks(options.stateRoot, options.identity);
+      if (!links.ok) throw new Error(`${links.reason}: ${links.detail ?? ''}`);
+      const pending = links.value.codes[CHANNEL];
+      if (pending === undefined || Date.parse(pending.expiresAt) <= now().getTime()) return drop('channel-unlinked');
       const pair = pairChat({ stateRoot: options.stateRoot, identity: options.identity, channel: CHANNEL, chatId: address, senderId: address, text: line, isGroup: false, now: now() });
       if (!pair.ok) throw new Error(`${pair.reason}: ${pair.detail ?? ''}`);
       markSeen();
@@ -1170,7 +1338,9 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
     const actor = link.value.actor;
     let replyText: string | null;
     if (line === null) {
-      return drop('email-body-empty');
+      // The address is authenticated and linked, so it is safe to say why a mail with no plain-text answer did nothing.
+      log('bots: email message refused: email-body-empty');
+      replyText = EMAIL_PLAIN_TEXT_REPLY;
     } else if (parseReply(line).kind === 'chat') {
       // A mail that is not a bare answer asks to start or chat, which the mail tier never grants. The tier
       // check runs before the roster, so the reply is the verb refusal whoever the link names, and nothing
@@ -1284,7 +1454,8 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
             idling = null;
           }
           if (stopped) break;
-          if (woke === 'exists') await readInbox(client, opened, sink);
+          // Every wake reads the inbox, a re-issue too, so a mail the server never announced waits at most one IDLE.
+          await readInbox(client, opened, sink);
           health.ok();
         }
       } catch (error: unknown) {
