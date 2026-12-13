@@ -1,0 +1,21 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks",
+  "description": "Phase 58: ignore-artifact-watch-tasks",
+  "keywords": [
+    "phase",
+    "ignore-artifact-watch-tasks"
+  ],
+  "lastUpdated": "2026-12-13T06:37:08.077Z",
+  "specId": "058",
+  "folderSlug": "ignore-artifact-watch-tasks",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "002-session-handover-loop"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_07-37__traced-the-stalled-claude-hand-over-to-the.md"
+  ]
+}

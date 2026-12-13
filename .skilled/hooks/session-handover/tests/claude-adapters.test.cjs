@@ -663,7 +663,7 @@ async function armStopPayload(t, overrides = {}) {
     const result = await runAdapter(sandbox, STOP_ARM_PATH, payload);
     assert.equal(result.code, 0, result.stderr);
     assert.equal(result.stdout, '');
-    return { record: JSON.parse(fs.readFileSync(recordPath, 'utf8')) };
+    return { record: JSON.parse(fs.readFileSync(recordPath, 'utf8')), stateDir };
   } finally {
     killChild(target);
     await waitFor(() => !fs.existsSync(path.join(stateDir, `killer-${loopId}.lock`)), 2500);
@@ -732,7 +732,7 @@ test('stop-arm defers pending state when background tasks exist and logs the rea
   assert.equal(lines.length, 1);
   const notice = JSON.parse(lines[0]);
   assert.equal(typeof notice.systemMessage, 'string');
-  assert.match(notice.systemMessage, /1 background task\b/);
+  assert.match(notice.systemMessage, /1 background task \(unknown\);/);
   assert.ok(
     notice.systemMessage.includes(`\`${require('../lib/nudge.cjs').CLI_COMMAND} cancel\``),
     notice.systemMessage,
@@ -744,7 +744,69 @@ test('stop-arm defers pending state when background tasks exist and logs the rea
   assert.ok(Number.isFinite(Date.parse(deferredAt)), deferredAt);
   assert.match(
     fs.readFileSync(path.join(stateDir, 'relaunch.log'), 'utf8'),
-    /deferred-background-tasks/,
+    /deferred-background-tasks .*tasks=1 types=unknown/,
+  );
+});
+
+test('stop-arm strips control characters from a task type before it prints or logs it', async (t) => {
+  const sandbox = createSandbox(t);
+  const loopId = String(process.pid);
+  const handoffPath = path.join(sandbox.repoRoot, 'handoff.md');
+  fs.writeFileSync(handoffPath, 'handoff');
+  const { stateDir } = createPendingRecord(sandbox, loopId, SESSION_ID, handoffPath);
+  sandbox.env.SKILLED_LOOP_ID = loopId;
+  const result = await runAdapter(sandbox, STOP_ARM_PATH, {
+    ...STOP_PAYLOAD,
+    session_id: SESSION_ID,
+    cwd: sandbox.repoRoot,
+    background_tasks: [{ id: 'shell-1', type: '\u001b[2Jshell\u0007', status: 'running' }],
+  });
+  assert.equal(result.code, 0, result.stderr);
+  const notice = JSON.parse(result.stdout.trim());
+  assert.match(notice.systemMessage, /waiting on 1 background task \(2Jshell\);/);
+  const log = fs.readFileSync(path.join(stateDir, 'relaunch.log'), 'utf8');
+  assert.match(log, /deferred-background-tasks .*types=2Jshell/);
+  assert.equal(/[\u0000-\u001f\u007f]/.test(log.replace(/\n/g, '')), false);
+});
+
+test('stop-arm arms past an artifact comment watch and logs it', async (t) => {
+  const { record, stateDir } = await armStopPayload(t, {
+    background_tasks: [
+      { id: 'watch-1', type: 'artifact-auto-react', status: 'running', description: 'comment watch' },
+    ],
+  });
+
+  assert.equal(record.status, 'armed');
+  assert.match(
+    fs.readFileSync(path.join(stateDir, 'relaunch.log'), 'utf8'),
+    /subscription-tasks .*tasks=1 types=artifact-auto-react/,
+  );
+});
+
+test('stop-arm still defers running work beside an artifact watch and names its type', async (t) => {
+  const sandbox = createSandbox(t);
+  const loopId = String(process.pid);
+  const handoffPath = path.join(sandbox.repoRoot, 'handoff.md');
+  fs.writeFileSync(handoffPath, 'handoff');
+  const { stateDir, recordPath } = createPendingRecord(sandbox, loopId, SESSION_ID, handoffPath);
+  sandbox.env.SKILLED_LOOP_ID = loopId;
+  const payload = {
+    ...STOP_PAYLOAD,
+    session_id: SESSION_ID,
+    cwd: sandbox.repoRoot,
+    background_tasks: [
+      { id: 'shell-1', type: 'shell', status: 'running', command: 'sleep 90' },
+      { id: 'watch-1', type: 'artifact-auto-react', status: 'running' },
+    ],
+  };
+  const result = await runAdapter(sandbox, STOP_ARM_PATH, payload);
+  assert.equal(result.code, 0, result.stderr);
+  const notice = JSON.parse(result.stdout.trim());
+  assert.match(notice.systemMessage, /waiting on 1 background task \(shell\);/);
+  assert.equal(JSON.parse(fs.readFileSync(recordPath, 'utf8')).status, 'pending');
+  assert.match(
+    fs.readFileSync(path.join(stateDir, 'relaunch.log'), 'utf8'),
+    /deferred-background-tasks .*tasks=1 types=shell/,
   );
 });
 

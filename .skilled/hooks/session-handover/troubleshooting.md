@@ -53,6 +53,10 @@ A corrupt relaunch JSON file makes `should-relaunch` decline with reason `no-fil
 
 A missing `Goal packet:` line or `goal_packet` field is not a refusal, and `prepare` still exits 0. The goal step never fails the hand-over. It prints `[session-handover] goal not carried: <reason>` on stderr instead. `prepare` and `keep` write it only when the sender's goal can be proven. A Codex sender, a Claude session whose log cannot be read and a session whose goal has ended all leave it out. A Claude session that never had a goal set also leaves it out. That happens when neither the note's spec folder nor its parent has an unfinished `goal.md` within the slice budget. A `goal_packet` the note carried is removed on the next call in the same cases. A Claude goal whose packet exists only in a linked git worktree is carried when the session log names a path inside that worktree anywhere in the log, or when the note this session claimed last names it as `goal_root`. A worktree git marks `prunable` never counts. Otherwise the reason reads `the active goal names no packet this hand-over can find`, and two worktrees or packets that both carry the goal's opening line give `the active goal headline appears in more than one packet`.
 
+### The hop waits on background tasks
+
+A Claude turn that ends with `Session handover is waiting on N background tasks (<types>)` found running work, so its Stop held the hop instead of arming it. The hop goes ahead at the first Stop after those tasks finish. The types in the notice and in the `deferred-background-tasks` log line name what holds it. Stop a `shell` or `monitor` task that never ends, or let a `subagent` or `workflow` finish. A prompt typed while the record waits withdraws it, so prepare again once the tasks are done. An artifact comment watch, room or data watch never holds the hop, because a comment watch never ends.
+
 ### Killer log lines
 
 The killer polls every 100 ms. The idle window defaults to 3000 ms and the overall timeout to 30000 ms. The separate post-signal grace period is 15000 ms.

@@ -33,12 +33,39 @@ const KILLER_PATH = path.join(
   path.dirname(fileURLToPath(import.meta.url)), '..', 'lib', 'killer.cjs',
 );
 
+// Claude lists each artifact subscription a session holds among its background tasks: a
+// comment watch on a page it published, a room and a data watch. A comment watch never
+// finishes, runs no work a hop would cut short and cannot always be ended by the session, so
+// counting it parks the hop for the rest of the session; the room and the data watch are the
+// same kind of subscription. Claude gives these types no friendly label and reports their raw
+// names, so a release that adds a label stops this match, and the `types` field of the
+// deferral log line then shows the new name.
+const SUBSCRIPTION_TASK_TYPES = new Set([
+  'artifact-auto-react',
+  'artifact-room',
+  'artifact-data-watch',
+]);
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
 
 function done() {
   process.exit(0);
+}
+
+// The label reaches the log and the terminal notice, so it keeps only plain label characters
+// and a bounded length. A task without a usable label still counts as running work, as
+// `unknown`.
+function taskType(task) {
+  const label = typeof task?.type === 'string'
+    ? task.type.replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 64)
+    : '';
+  return label === '' ? 'unknown' : label;
+}
+
+function taskTypes(tasks, separator) {
+  return [...new Set(tasks.map(taskType))].join(separator);
 }
 
 // Logging is best-effort: a state-dir failure must never break the hook.
@@ -157,26 +184,29 @@ async function armPendingRecord(payload, dependencies = {}) {
   // Live background work would be killed mid-run, so the record stays as it is and
   // the next Stop retries once the tasks have drained. An armed record reaches here
   // only when its killer has died, and a fresh killer would end the same live work.
-  if (
-    Array.isArray(payload.background_tasks)
-    && payload.background_tasks.length > 0
-  ) {
+  const backgroundTasks = Array.isArray(payload.background_tasks) ? payload.background_tasks : [];
+  const runningWork = backgroundTasks.filter(
+    (task) => !SUBSCRIPTION_TASK_TYPES.has(taskType(task)),
+  );
+  if (runningWork.length > 0) {
+    // The types name what holds the hop, so a stalled hand-over can be traced from the log.
     logEvent('deferred-background-tasks', {
       loopId,
       sessionId: record.sessionId,
-      tasks: payload.background_tasks.length,
+      tasks: runningWork.length,
+      types: taskTypes(runningWork, ','),
     }, env);
     markParked(loopId, env);
     // A deferred hop is otherwise silent, so the operator cannot tell the session is
     // parked or how to call it off. The notice carries `systemMessage` and never a
     // `decision` key: Claude shows it and still ends the turn instead of continuing it.
     try {
-      const tasks = payload.background_tasks.length;
+      const tasks = runningWork.length;
       const write = dependencies.write || ((text) => process.stdout.write(text));
       write(`${JSON.stringify({
         systemMessage: `Session handover is waiting on ${tasks} background `
-          + `task${tasks === 1 ? '' : 's'}; the hop goes ahead at the first Stop after `
-          + 'they finish. Send a prompt or run '
+          + `task${tasks === 1 ? '' : 's'} (${taskTypes(runningWork, ', ')}); the hop goes `
+          + 'ahead at the first Stop after they finish. Send a prompt or run '
           + `\`${nudge.CLI_COMMAND} cancel\` `
           + 'to call it off.',
       })}\n`);
@@ -243,6 +273,20 @@ async function armPendingRecord(payload, dependencies = {}) {
   }
   // An arm that returns no armed record found none it could arm, so nothing is left pending.
   if (armed === null || armed.status !== 'armed') return null;
+
+  // The subscriptions end with the session this hop replaces, so the log records which ones
+  // the armed hop goes ahead past.
+  const subscriptions = backgroundTasks.filter(
+    (task) => SUBSCRIPTION_TASK_TYPES.has(taskType(task)),
+  );
+  if (subscriptions.length > 0) {
+    logEvent('subscription-tasks', {
+      loopId,
+      sessionId: record.sessionId,
+      tasks: subscriptions.length,
+      types: taskTypes(subscriptions, ','),
+    }, env);
+  }
 
   await spawnKiller(
     loopId,
