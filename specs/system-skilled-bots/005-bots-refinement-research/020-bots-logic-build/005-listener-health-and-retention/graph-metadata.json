@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The listener row is typed `state: 'up' | 'down'` (status.ts line 154) and read from the lease, so a listener in an auth loop shows `up`",
     "created_at": "2026-12-12T19:15:48Z",
-    "last_save_at": "2026-12-13T03:46:21.021Z",
+    "last_save_at": "2026-12-13T03:51:08.066Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +221,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:20dcb17abbdea6357520e00dda82488605eb7935ad255f038796b7501e368a7a",
+    "source_fingerprint": "sha256:4498f14c8d882aaf5699d29847eb89078dd72b79d45d2bb34eaeb8d2ac9b76b9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b21fdf45bc0d5b5d390ae3a7e673b2b9734f87a1b1469177b2c19e71ac16b487",
       "plan.md": "8bce42046d51dc881908fbaa17076bf706576f544d5daed7cd2184b3166dd673",
       "tasks.md": "35e4315507206795c43d7626c4decdb1ba5b3fe31095449917111d1d74106ec1",
-      "implementation-summary.md": "6efeaf36d22050766683fdf3897375f75fff68c21dc5e719e05da17a383f8988"
+      "implementation-summary.md": "d12dd9df55873175b154214d5aeef89cabd83b5d3d0c173b641e05f78c4bf9e0"
     },
     "last_active_at": null
   }

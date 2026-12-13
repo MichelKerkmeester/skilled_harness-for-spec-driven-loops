@@ -154,8 +154,8 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord',
-  '                 or terminal',
+  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
+  '                 teams or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1898,6 +1898,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
   ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
   discord: Object.freeze({ module: 'channel-discord', create: 'createDiscordTransport' }),
+  teams: Object.freeze({ module: 'channel-teams', create: 'createTeamsTransport', announces: true }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -1940,7 +1941,7 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       const entry = config.value.channels[name];
       const linkedChats = Object.values(links.value.links).filter((record) => record.channel === name).length;
       const queueDepth = entries.filter((queued) => queued.channel === name && (queued.state === 'queued' || queued.state === 'sending')).length;
-      const held = prompts.filter((prompt) => prompt.channel === name).length;
+      const held = prompts.filter((prompt) => prompt.holders.some((holder) => holder.channel === name)).length;
       // The lease says whether a listener runs; the health file beside it says whether its polls work.
       const health = channel.readListenerState(stateRoot, identity, name);
       const running = health.state === 'up' || health.state === 'degraded';
@@ -1980,9 +1981,12 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       io.stdout.write(`listener ${row.name} ${listened}${why}\n`);
     }
     const heldByChat = new Map();
+    // A prompt several chats hold counts once in each of them.
     for (const prompt of prompts) {
-      const chatKey = `${prompt.channel}\u0000${prompt.conversation}`;
-      heldByChat.set(chatKey, (heldByChat.get(chatKey) ?? 0) + 1);
+      for (const holder of prompt.holders) {
+        const chatKey = `${holder.channel}\u0000${holder.conversation}`;
+        heldByChat.set(chatKey, (heldByChat.get(chatKey) ?? 0) + 1);
+      }
     }
     for (const [chatKey, count] of [...heldByChat.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))) {
       const [heldChannel, conversation] = chatKey.split('\u0000');
@@ -2111,8 +2115,9 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
   return 0;
 }
 
-// The drain writes a prompt's approval index entry before it goes sending and removes it when the send fails, because the queue module may not import the approval module.
-// Before each pass it queues the rewrite of every prompt answered on the host, with the pass's own instant, so the same pass sends it.
+// The drain writes a prompt's approval index entry before it goes sending and drops the failing chat's hold when the send fails, because the queue module may not import the approval module.
+// A failed send drops only its own chat, so another chat that holds the prompt keeps its buttons.
+// Before each pass it queues the rewrite of every prompt answered on the host and reaches each escalation that is due, with the pass's own instant, so the same pass sends both.
 function drainHooks(approval, stateRoot, identity) {
   return {
     beforeSend: (entry) => {
@@ -2120,7 +2125,14 @@ function drainHooks(approval, stateRoot, identity) {
       return written.ok ? { ok: true, value: { choices: written.value.choices } } : written;
     },
     afterFailed: (entry) => { approval.removePromptEntry(stateRoot, identity, entry.itemId, { channel: entry.channel, conversation: entry.conversationId }); },
-    beforePass: (now) => { approval.queueAnsweredPromptEdits({ stateRoot, identity, now }); },
+    beforePass: (now) => {
+      // A rewrite that throws must not stop an escalation that is due, so the escalation runs either way.
+      try {
+        approval.queueAnsweredPromptEdits({ stateRoot, identity, now });
+      } finally {
+        approval.escalatePrompts({ stateRoot, identity, now });
+      }
+    },
   };
 }
 

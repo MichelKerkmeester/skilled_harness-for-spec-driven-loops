@@ -171,7 +171,8 @@ The whole vitest suite was not run here, by the build brief's rule; the coordina
 - `RetentionPlan` and `RetentionReport` gained `agentLogs`, `conversations`, `agentLogsTrimmed` and `conversationsDeleted`. A sibling building a plan literal must add them.
 - The listener status row gained `failures`, `lastPollAt` and `healthStale`. A sibling asserting the row with `toEqual` must include them.
 - `planRetention` takes an optional seventh argument, the conversation days.
-- The Discord listener, merged from the integration branch, reports to the same health writer: ok when its session goes live (READY or RESUMED), failed on a connect that closes before then, credential-rejected inside its stop on a rejected token, `halted` with `gateway-closed <code>` on a 4010 to 4014 close or a start that finds that flag, and a waiting record with `resumesAt` while it waits out the daily identify limit, alive. Its listener job takes the failure-only restart rule like the others, and its installer test now says so.
+- The Discord listener, merged from the integration branch, reports to the same health writer: ok when its session goes live (READY or RESUMED), failed on a connect that closes before then, credential-rejected inside its stop on a rejected token, `halted` with `gateway-closed <code>` on a 4010 to 4014 close or a start that finds that flag, and a waiting record with `resumesAt` while it waits out the daily identify limit, alive.
+- The Teams listener, merged from the integration branch, is a webhook server with no poll to fail: it writes an ok record once its port is open and a failed one when the port cannot be bound, so status reads it up rather than without a health file. Its listener job takes the failure-only restart rule like the others, and its installer test now says so.
 <!-- /ANCHOR:seams -->
 
 ---
