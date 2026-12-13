@@ -20,10 +20,11 @@ import {
 } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import { RUNTIME_KEYS, resolveIsolation } from './definition.js';
 import { READABLE_LOG_FORMATS } from './dispatch.js';
+import { SEATBELT_UNAVAILABLE, kindMayBeConfined } from './seatbelt.js';
 
 import type { ExecutorConfig, ExecutorKind, SandboxMode } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { BotDefinition } from './definition.js';
-import type { RepoConfig, Result } from './repo-config.js';
+import type { RepoConfig, Result, SeatbeltMode } from './repo-config.js';
 import type { HonoredPosture } from './run-record.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -84,6 +85,20 @@ export function kindsHonoring(sandbox: SandboxMode): ExecutorKind[] {
   return EXECUTOR_KINDS.filter((kind) => kindHonorsSandbox(kind, sandbox));
 }
 
+/**
+ * Whether a seatbelt wrapper can turn this refusal into an admission: the run
+ * may write, the kind is gate-only, and the wrapper is the only boundary.
+ *
+ * @param kind - The executor kind the bot dispatches.
+ * @param sandbox - The sandbox class the run asks for.
+ */
+export function kindConfinable(kind: ExecutorKind, sandbox: SandboxMode): boolean {
+  if (!kindMayBeConfined(kind)) return false;
+  // A kind with an OS sandbox of its own would apply a second seatbelt inside the first.
+  if (EXECUTOR_PREVENTIVE_SANDBOX_CAPABILITY[kind]) return false;
+  return sandbox === 'workspace-write' && READ_ONLY_GATE_SURFACES.has(EXECUTOR_ADAPTER_CAPABILITIES[kind].sandboxSurface);
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. VALIDATION
 // ───────────────────────────────────────────────────────────────────
@@ -93,14 +108,16 @@ export function kindsHonoring(sandbox: SandboxMode): ExecutorKind[] {
  *
  * @param access - The install record's full-access grant, false for a bot
  *   installed without it or not installed at all.
+ * @param platform - The host the wrapper would run on, defaulting to the running one.
  * @returns The honored posture and executor config, or a refusal such as
  *   `isolation-undeclared`, `runtime-undeclared`, `executor-kind-native`,
- *   `executor-runtime-mismatch` or `posture-unhonorable`.
+ *   `executor-runtime-mismatch`, `posture-unhonorable` or `seatbelt-unavailable`.
  */
 export function validatePosture(
   definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'> & { readonly body?: string },
-  config: Pick<RepoConfig, 'defaultIsolation' | 'allowedExecutorKinds'>,
+  config: Pick<RepoConfig, 'defaultIsolation' | 'allowedExecutorKinds'> & { readonly seatbelt?: SeatbeltMode },
   access: { fullAccess: boolean } = { fullAccess: false },
+  platform: NodeJS.Platform = process.platform,
 ): Result<PostureVerdict> {
   // Both isolation values are honored; the runner turns `worktree` into a
   // real tree after this check. Only an undeclared answer is refused here.
@@ -135,12 +152,22 @@ export function validatePosture(
   const requested = resolveSandboxMode(declared as SandboxMode | null);
   // A definition cannot grant itself full access: only the operator's install-time flag can.
   const sandbox: SandboxMode = requested === 'danger-full-access' && !access.fullAccess ? 'workspace-write' : requested;
-  if (!kindHonorsSandbox(kind, sandbox)) {
+  // A gate-only kind's write run is admitted only because the wrapper confines it, and
+  // only where a seatbelt exists: a host without one refuses rather than run unconfined.
+  const confine = config.seatbelt === 'required' && kindConfinable(kind, sandbox);
+  if (!confine && !kindHonorsSandbox(kind, sandbox)) {
     const honoring = kindsHonoring(sandbox);
     return {
       ok: false,
       reason: 'posture-unhonorable',
       detail: `${kind} cannot honor sandbox ${sandbox}; kinds that can: ${honoring.length > 0 ? honoring.join(', ') : 'none'}`,
+    };
+  }
+  if (confine && platform !== 'darwin') {
+    return {
+      ok: false,
+      reason: SEATBELT_UNAVAILABLE,
+      detail: `${kind} needs the macOS seatbelt wrapper to honor sandbox ${sandbox}, and this host is ${platform}`,
     };
   }
 
@@ -165,7 +192,14 @@ export function validatePosture(
   return {
     ok: true,
     value: {
-      posture: { isolation: isolation.value, sandbox, executorKind: kind, model: executor.model, apps: [] },
+      posture: {
+        isolation: isolation.value,
+        sandbox,
+        executorKind: kind,
+        model: executor.model,
+        apps: [],
+        ...(confine ? { confinement: 'seatbelt' as const } : {}),
+      },
       executor,
     },
   };

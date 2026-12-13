@@ -25,6 +25,7 @@ import {
   WORKING_PLACE_PREFIX,
   buildBotPrompt,
   checkPromptBudget,
+  dispatchHeadless,
   collectKnownSecrets,
   escapeRequestTags,
   finalAnswerText,
@@ -34,9 +35,11 @@ import {
   removeLineageFolder,
   workingPlaceLine,
 } from '../lib/dispatch.js';
+import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import { MEMORY_LABEL, parseMemory, renderMemoryBlock } from '../lib/memory.js';
+import { honoredConfinement } from '../lib/run-record.js';
 import { renderSkillsPrompt } from '../lib/skills.js';
-import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
+import { cleanupTemp, REAL_CHECKOUT, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { MemoryEntryInput } from '../lib/memory.js';
 
@@ -801,5 +804,113 @@ describe('commit trailer line', () => {
   it('asks the child to pass the trailer variable only when the run hands it one', () => {
     expect(promptOf(buildBotPrompt({ body: 'x', specFolder: null, commitTrailer: true }))).toContain(COMMIT_TRAILER_LINE);
     expect(promptOf(buildBotPrompt({ body: 'x', specFolder: null }))).not.toContain('--trailer');
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// SEATBELT CONFINEMENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('seatbelt confinement', () => {
+  const SANDBOX_EXEC = '/usr/bin/sandbox-exec';
+  const RUN_ID = 'seatbelt-dispatch-run';
+
+  /** A case that needs the real sandbox-exec, skipped by name on any other platform. */
+  const darwinIt: (name: string, body: () => Promise<void>) => void =
+    process.platform === 'darwin'
+      ? (name, body) => it(name, body)
+      : (name, body) => it.skip(`${name} (needs darwin and ${SANDBOX_EXEC}, this host is ${process.platform})`, body);
+
+  /** One dispatch input over a temp world, with the script the run is told to build in it. */
+  function dispatchInput(buildCommand: () => { command: string; args: string[] }) {
+    const root = tempDir('bots-seatbelt-dispatch-');
+    const cwd = join(root, 'work');
+    const tmp = join(root, 'tmp');
+    const home = join(root, 'home');
+    for (const folder of [cwd, tmp, home]) mkdirSync(folder);
+    const stateLogPath = join(root, 'state.jsonl');
+    writeFileSync(stateLogPath, '');
+    return {
+      root,
+      cwd,
+      receiptDir: join(root, 'receipts'),
+      input: {
+        executor: parseExecutorConfig({ kind: 'cli-pi', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
+        prompt: 'Write one file.',
+        cwd,
+        runId: RUN_ID,
+        parentEnv: { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', HOME: home, TMPDIR: tmp, ...TEST_MARKER_ENV },
+        boundSeconds: 30,
+        boundIsBudget: false,
+        stateLogPath,
+        receiptDir: join(root, 'receipts'),
+        stdoutLogPath: join(root, 'stdout.log'),
+        guard: { ancestryCmdlines: [], statePaths: [] },
+        buildCommand,
+      },
+    };
+  }
+
+  /** The intent receipt's facts, which name the command line the audited runner really spawned. */
+  function receiptFacts(receiptDir: string): { command: string; args: string[] } {
+    const path = join(receiptDir, `dispatch-${RUN_ID}.intent.json`);
+    return (JSON.parse(readFileSync(path, 'utf8')) as { facts: { command: string; args: string[] } }).facts;
+  }
+
+  it('seatbelt off: an unconfined run hands the builder command to the runner unchanged', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo ran-ok'] }));
+
+    const outcome = await dispatchHeadless(world.input);
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    expect(outcome.stdout).toContain('ran-ok');
+    expect(receiptFacts(world.receiptDir)).toMatchObject({ command: '/bin/sh', args: ['-c', 'echo ran-ok'] });
+  });
+
+  darwinIt('seatbelt wrapped: a confined run spawns sandbox-exec and still writes inside its working folder', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo in > inside.txt && echo wrapped-ok'] }));
+
+    const outcome = await dispatchHeadless({ ...world.input, confinement: 'seatbelt' });
+
+    expect(outcome.clean, JSON.stringify(outcome)).toBe(true);
+    expect(outcome.stdout).toContain('wrapped-ok');
+    const facts = receiptFacts(world.receiptDir);
+    expect(facts.command).toBe(SANDBOX_EXEC);
+    expect(facts.args[0]).toBe('-p');
+    expect(facts.args.slice(2)).toEqual(['/bin/sh', '-c', 'echo in > inside.txt && echo wrapped-ok']);
+    expect(readFileSync(join(world.cwd, 'inside.txt'), 'utf8')).toBe('in\n');
+  });
+
+  it('seatbelt unavailable: a confined run whose sandbox-exec is absent is refused before any child starts', async () => {
+    const world = dispatchInput(() => ({ command: '/bin/sh', args: ['-c', 'echo started'] }));
+    const marker = join(world.root, 'started.txt');
+
+    const outcome = await dispatchHeadless({
+      ...world.input,
+      confinement: 'seatbelt',
+      sandboxExecPath: join(world.root, 'absent-sandbox-exec'),
+      buildCommand: () => ({ command: '/bin/sh', args: ['-c', `echo started > ${marker}`] }),
+    });
+
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: false, reason: 'seatbelt-unavailable', dispatched: false });
+    expect(existsSync(marker)).toBe(false);
+    expect(existsSync(world.receiptDir)).toBe(false);
+  });
+
+  darwinIt('seatbelt nested: a confined child that prints the nesting marker ends seatbelt-nested, and a record without the field reads as none', async () => {
+    const world = dispatchInput(() => ({
+      command: '/bin/sh',
+      args: ['-c', 'echo "sandbox-exec: sandbox_apply: Operation not permitted" >&2; exit 71'],
+    }));
+
+    const outcome = await dispatchHeadless({ ...world.input, confinement: 'seatbelt' });
+
+    expect(outcome.reason, JSON.stringify(outcome)).toBe('seatbelt-nested');
+    expect(outcome.class).toBe('environment');
+    expect(outcome.dispatched).toBe(true);
+    // A record holds the confinement it ran under, and one written before the field reads as none.
+    expect(honoredConfinement({ confinement: 'seatbelt' })).toBe('seatbelt');
+    expect(honoredConfinement({})).toBeNull();
+    expect(honoredConfinement(undefined)).toBeNull();
   });
 });

@@ -2332,6 +2332,8 @@ async function runSeeded(
         // A headless login token kept in the vault reaches the child the way an exported one would.
         parentEnv: withLoginToken(posture.value.executor.kind, env, { stateRoot: context.stateRoot, identity: context.identity, options: { env } }),
         metered: definition.metered,
+        // The posture already decided the boundary, so dispatch only wraps what it was handed.
+        ...(posture.value.posture.confinement !== undefined ? { confinement: posture.value.posture.confinement } : {}),
         boundSeconds,
         boundIsBudget,
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),

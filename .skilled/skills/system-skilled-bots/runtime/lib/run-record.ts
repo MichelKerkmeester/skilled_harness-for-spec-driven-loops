@@ -210,6 +210,11 @@ export interface HonoredPosture {
   skills?: Array<{ name: string; digest: string }>;
   /** Each skill reference the run's prompt named, by reference and the SHA-256 hex of the bytes the run read, in list order. A record written before the field, or a run that named none, reads as none. */
   skillReferences?: Array<{ ref: string; digest: string }>;
+  /**
+   * The OS boundary a gate-only kind's write run was wrapped in. Absent on a
+   * record written before the field, and on every run the wrapper did not face.
+   */
+  confinement?: 'seatbelt';
 }
 
 /** How a run ended: its raw reason, its failure class, the item it parked and any refusal. */
@@ -439,6 +444,10 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   if (!isOptionalNameList((record.posture as unknown as Record<string, unknown>).secretsUsed)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.secretsUsed' };
   if (!isOptionalSkillList((record.posture as unknown as Record<string, unknown>).skills)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.skills' };
   if (!isOptionalReferenceList((record.posture as unknown as Record<string, unknown>).skillReferences)) return { ok: false, reason: 'record-field-invalid', detail: 'posture.skillReferences' };
+  const confinement = (record.posture as unknown as Record<string, unknown>).confinement;
+  if (confinement !== undefined && confinement !== 'seatbelt') {
+    return { ok: false, reason: 'record-field-invalid', detail: 'posture.confinement' };
+  }
   if (!isInjectionWarningList((record.request as unknown as Record<string, unknown>).injectionWarnings)) return { ok: false, reason: 'record-field-invalid', detail: 'request.injectionWarnings' };
 
   if (typeof record.identity.runId !== 'string' || record.identity.runId === '') {
@@ -725,6 +734,16 @@ export function setRunWorkflow(stateRoot: string, identity: string, runId: strin
   if (!written.ok) return written;
   writeGenerationStamp(stateRoot, identity);
   return written;
+}
+
+/**
+ * The confinement a record says its run was wrapped in.
+ *
+ * @param posture - The honored posture as it was read back, which may predate the field.
+ * @returns `seatbelt`, or null for a run no wrapper confined.
+ */
+export function honoredConfinement(posture: Pick<HonoredPosture, 'confinement'> | undefined): 'seatbelt' | null {
+  return posture?.confinement === 'seatbelt' ? 'seatbelt' : null;
 }
 
 /** A record's post-run causes, an empty list for a record written before the field. */

@@ -226,3 +226,35 @@ describe('channels.conversationDays key', () => {
     expect(reason({ channels: { keepDays: 3 } })).toBe('unknown-key');
   });
 });
+
+describe('seatbelt key', () => {
+  it('seatbelt off: an absent key and "off" parse, and every other value is refused naming the key', () => {
+    const absent = readRepoConfig(tempDir());
+    expect(absent.ok && absent.value.seatbelt).toBeUndefined();
+
+    const off = tempDir();
+    writeConfig(off, { seatbelt: 'off' });
+    expect(readRepoConfig(off)).toMatchObject({ ok: true, value: { seatbelt: 'off' } });
+
+    const required = tempDir();
+    writeConfig(required, { seatbelt: 'required' });
+    expect(readRepoConfig(required)).toMatchObject({ ok: true, value: { seatbelt: 'required' } });
+
+    for (const bad of ['maybe', 'on', true, 1, null, ['required']]) {
+      const root = tempDir();
+      writeConfig(root, { seatbelt: bad });
+      const refused = readRepoConfig(root);
+      expect(refused, JSON.stringify(bad)).toMatchObject({ ok: false, reason: 'seatbelt-invalid' });
+      if (!refused.ok) expect(refused.detail).toContain('off, required');
+    }
+  });
+
+  it('leaves every other value as it was when the key is absent', () => {
+    const root = tempDir();
+    writeConfig(root, { fatigueThreshold: 4, drainLanes: 2 });
+    const parsed = readRepoConfig(root);
+    expect(parsed.ok && parsed.value.fatigueThreshold).toBe(4);
+    expect(parsed.ok && parsed.value.drainLanes).toBe(2);
+    expect(parsed.ok && parsed.value.seatbelt).toBeUndefined();
+  });
+});
