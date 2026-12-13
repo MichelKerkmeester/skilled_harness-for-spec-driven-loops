@@ -139,8 +139,8 @@ const USAGE = [
   '  channel link <channel> [--secret <name>] [--as <name>]',
   '                 print a one-time code that a chat sends back to link itself to',
   '                 you, or with --as to a roster member, which needs a tty unless',
-  '                 it is you; the channel is telegram, slack, signal, whatsapp or discord and',
-  '                 --secret names the vault secret it reads, the channel name by default',
+  '                 it is you; the channel is telegram, slack, signal, whatsapp, discord or',
+  '                 sms and --secret names the vault secret it reads, the channel name by default',
   '  channel unlink <channel>',
   '                 switch a channel off and remove its linked chats',
   '  channel roster add <name> [--role owner|member]',
@@ -159,7 +159,7 @@ const USAGE = [
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
   '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
-  '                 teams, webpush, imessage or terminal',
+  '                 teams, webpush, imessage, sms or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -2021,6 +2021,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   teams: Object.freeze({ module: 'channel-teams', create: 'createTeamsTransport', announces: true }),
   webpush: Object.freeze({ module: 'channel-webpush', create: 'createWebPushTransport' }),
   imessage: Object.freeze({ module: 'channel-imessage', create: 'createIMessageTransport', private: true, messagesIo: true }),
+  sms: Object.freeze({ module: 'channel-sms', create: 'createSmsTransport', announces: true }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
