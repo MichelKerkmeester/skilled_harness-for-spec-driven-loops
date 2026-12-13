@@ -430,6 +430,38 @@ describe('retention of agent logs and conversations', () => {
     expect(existsSync(`${log}.trim.lock`)).toBe(false);
   });
 
+  it('gives up a stale-lock takeover when another trim took the lock over first, and leaves that trim its lock', () => {
+    const folder = tempDir('bots-trim-takeover-');
+    const log = join(folder, 'job.log');
+    const lock = `${log}.trim.lock`;
+    writeFileSync(log, 'retry line\n'.repeat(1000));
+    writeFileSync(lock, 'dead-trim');
+    const old = new Date(Date.now() - 10 * 60_000);
+    utimesSync(lock, old, old);
+    // Between this trim's stale judgment and its takeover, another trim replaces the dead lock with its own live one.
+    const other = (): void => {
+      rmSync(lock);
+      writeFileSync(lock, 'other-trim');
+    };
+    expect(trimAgentLog(log, 4096, { afterStaleJudged: other })).toBe(false);
+    expect(readFileSync(lock, 'utf8')).toBe('other-trim');
+    expect(statSync(log).size).toBe(11_000);
+    expect(readdirSync(folder).sort()).toEqual(['job.log', 'job.log.trim.lock']);
+  });
+
+  it('releases only its own lock, never one another trim put in its place', () => {
+    const folder = tempDir('bots-trim-release-');
+    const log = join(folder, 'job.log');
+    const lock = `${log}.trim.lock`;
+    writeFileSync(log, 'retry line\n'.repeat(1000));
+    const steal = (): void => {
+      rmSync(lock);
+      writeFileSync(lock, 'other-trim');
+    };
+    expect(trimAgentLog(log, 4096, { afterSizeRead: steal })).toBe(true);
+    expect(readFileSync(lock, 'utf8')).toBe('other-trim');
+  });
+
   it('never trims through a link in the agent log folder', () => {
     const world = statusWorld();
     statusCheckout(world, IDENTITY);

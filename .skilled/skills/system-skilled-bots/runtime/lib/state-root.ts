@@ -17,7 +17,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, closeSync, constants, existsSync, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { chmodSync, closeSync, constants, existsSync, fstatSync, ftruncateSync, linkSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
@@ -702,36 +702,87 @@ export function agentLogsOverCap(stateRoot: string, identity: string, capBytes: 
 /** How old a trim lock must be before a later trim takes it over: far longer than any trim runs. */
 export const AGENT_LOG_TRIM_LOCK_STALE_MS = 60_000;
 
+/** A trim lock this process holds: its path and the token written into it. */
+interface TrimLock {
+  path: string;
+  token: string;
+}
+
 /**
- * Take the trim lock of one log: a file beside it created exclusively, so
- * two processes never hold it at once. A lock older than the stale age was
- * left by a trim that died, and is taken over once.
+ * Take the trim lock of one log: a file beside it created exclusively and
+ * holding a token unique to this trim, so two processes never hold it at
+ * once. A lock older than the stale age was left by a trim that died. It is
+ * taken over by renaming it aside and checking that the file moved is the one
+ * judged stale; if another trim replaced it in between, the moved file is
+ * that trim's live lock, so it is put back and this trim gives the log up
+ * until the next sweep.
  *
- * @returns The lock path to remove when the trim ends, or null while another trim holds it.
+ * @returns The lock to release when the trim ends, or null while another trim holds it.
  */
-function takeTrimLock(path: string): string | null {
+function takeTrimLock(path: string, hooks: TrimHooks = {}): TrimLock | null {
   const lock = `${path}.trim.lock`;
+  const token = `${process.pid}.${randomBytes(8).toString('hex')}`;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      closeSync(openSync(lock, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | constants.O_NOFOLLOW, STATE_FILE_MODE));
-      return lock;
+      const fd = openSync(lock, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | constants.O_NOFOLLOW, STATE_FILE_MODE);
+      try {
+        writeSync(fd, token);
+      } finally {
+        closeSync(fd);
+      }
+      return { path: lock, token };
     } catch (error: unknown) {
       if ((error as NodeJS.ErrnoException | null)?.code !== 'EEXIST') throw error;
     }
+    let judged;
     try {
-      if (Date.now() - lstatSync(lock).mtimeMs < AGENT_LOG_TRIM_LOCK_STALE_MS) return null;
-      rmSync(lock, { force: true });
+      judged = lstatSync(lock);
     } catch {
       // The holder released it between the two calls, so the next attempt takes it.
+      continue;
     }
+    if (Date.now() - judged.mtimeMs < AGENT_LOG_TRIM_LOCK_STALE_MS) return null;
+    hooks.afterStaleJudged?.();
+    const aside = `${lock}.${token}.stale`;
+    try {
+      renameSync(lock, aside);
+    } catch {
+      // Another trim moved it first, so the next attempt decides again.
+      continue;
+    }
+    const moved = lstatSync(aside);
+    if (moved.ino !== judged.ino || moved.dev !== judged.dev) {
+      // The file moved was a live lock that replaced the stale one: give it back.
+      try {
+        linkSync(aside, lock);
+      } catch {
+        // A third trim already holds the path, and that lock stands.
+      }
+      rmSync(aside, { force: true });
+      return null;
+    }
+    rmSync(aside, { force: true });
   }
   return null;
+}
+
+/** Release a trim lock, only while the file still carries this trim's token. */
+function releaseTrimLock(lock: TrimLock): void {
+  let held: string;
+  try {
+    held = readFileSync(lock.path, 'utf8');
+  } catch {
+    return;
+  }
+  if (held === lock.token) rmSync(lock.path, { force: true });
 }
 
 /** A test's window into one trim, so an overlapping trim can be placed exactly where a race would put it. */
 export interface TrimHooks {
   /** Runs once the trim knows the log's size and before it reads the tail. */
   afterSizeRead?: () => void;
+  /** Runs once the trim has judged the lock stale and before it takes the lock over. */
+  afterStaleJudged?: () => void;
 }
 
 /**
@@ -759,7 +810,7 @@ export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTE
   // Every listener of an identity and the rebuild trim the same logs. Two trims that overlap would
   // each read the other's half-done file, so one trim at a time holds the log, and a log another
   // trim holds is left to it.
-  const lock = takeTrimLock(path);
+  const lock = takeTrimLock(path, hooks);
   if (lock === null) return false;
   try {
     const fd = openSync(path, constants.O_RDWR | constants.O_NOFOLLOW);
@@ -788,7 +839,7 @@ export function trimAgentLog(path: string, capBytes: number = AGENT_LOG_CAP_BYTE
       closeSync(fd);
     }
   } finally {
-    rmSync(lock, { force: true });
+    releaseTrimLock(lock);
   }
   return true;
 }

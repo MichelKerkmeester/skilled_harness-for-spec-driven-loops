@@ -85,4 +85,35 @@ Re-read `git show 17df3e11004` in full and checked the merge resolution of `b5c0
 - Comment hygiene over `04494d69657..b5c0ec7e7f2`: no spec paths, phase numbers or finding ids in added code lines.
 - Every probe on this re-check used a throwaway state root and home under the session scratchpad, deleted afterwards. The first-pass traces had run against the operator's real state root, as the first pass recorded.
 
-COUNTS p0=0 p1=1
+## Second re-check (fix `31663c9476f`)
+
+Read `git show 31663c9476f` in full: `takeTrimLock`, the `fstatSync` re-read under the lock, and the `TrimHooks` test seam in `runtime/lib/state-root.ts`, plus the two new status-index cases.
+
+### Status
+
+| ID | Sev | Status | Evidence |
+|----|-----|--------|----------|
+| R11 | P1 | Fixed | I re-ran the first-pass two-process race against the new code: two separate processes, released at the same instant, one 512 KiB log, a 256 KiB cap. Over 40 rounds, exactly one process trimmed each round (`true/false` 23, `false/true` 17). No log ended below the cap minus one line (smallest 262104 bytes), no line was torn, and no lock was left behind. Before the fix, 4 of 40 rounds lost the tail, down to 0 bytes. To check the new race test, I ran its 20-round logic against three copies of `state-root.ts` in the scratchpad: the fix passes; with the lock removed it fails 20/20; with the lock removed and the pre-lock size read restored it fails 20/20 (each log 0 bytes). So the test fails when the fix is reverted, as claimed. |
+| R12 | P2 | New, open | See below. |
+
+### New finding
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| R12 | P2 | `runtime/lib/state-root.ts:723`, `:791` | The stale-lock takeover is not atomic. A trim judges the lock stale from an `lstat` and then calls `rmSync(lock)` by path, without checking that the file it removes is the one it judged. Here is how two trims double-take: A and B both `lstat` the dead lock as stale; A removes it and creates a fresh lock with `O_EXCL`; B then removes **A's live lock** and creates its own; now both hold. The release (`:791`) also removes by path, so A's release would delete B's lock. This comes from reading the code. Sixty two-process rounds, each seeded with a lock aged 10 minutes, did not reproduce it (`true/false` 33, `false/true` 27, no loss): the window is between two syscalls. | It needs a trim to have died while holding the lock, which is a millisecond window once every 5 minutes, and then two trimmers inside the same few-microsecond takeover window 60 s or more later. The cost is the same as R11, once: one log's kept tail. The approvals `withStateLock` in `channel.ts` shares a similar window (rename aside without re-checking what was moved), so this matches the repo's existing lock standard rather than falling below it. | Optional hardening. Take over by `renameSync(lock, <lock>.<nonce>.stale)`, then compare the moved file's `ino` with the one judged stale. If they differ, the file moved was a live lock: put it back with `linkSync` (which fails with `EEXIST` if a third trim got in), give up this sweep, and leave the log for the next one. Release only when the lock still carries this trim's nonce. Accepting it as recorded is also reasonable. |
+
+### Asked checks
+
+- **Stale-lock double takeover:** possible by code reading, not atomic. It did not reproduce in 60 aligned two-process rounds. Rated P2 as R12.
+- **A trim that crashes holding the lock:** I killed a real process with SIGKILL inside the trim (from the `afterSizeRead` hook, exit 137). The lock was left and the log untouched at 11000 bytes. An immediate trim skipped it, a trim with the lock aged 59 s skipped it, and a trim with the lock aged 61 s took it over and cut the log to 4092 bytes. The lock was then gone and the folder held only `job.log`. So recovery happens after 60 s, not never.
+- **Lock files left behind in normal runs:** none. Across the 100 two-process rounds the folder held only `job.log` after every round. The lock is removed in a `finally` on every path: trimmed, under the cap under the lock, open failure, rewrite failure. The lock name ends in `.trim.lock`, so `agentLogsOverCap` (which keeps only names ending `.log`) never lists it as a log. One harmless edge: a lock orphaned by a crash beside a log that is later deleted is never revisited. It is a zero-byte file.
+- **Conversation-prune race (appends take no lock):** acceptable as a recorded limitation, P2. The listener's own channel appends run in the same process as its synchronous sweep, so they cannot interleave. The drain appends a reply only after a fresh human message, so that conversation is never past the age. What remains is another process, in practice a `bots chat` shell, appending to a conversation idle for 30 days or more inside the microseconds between the age read and the unlink. The cost is that one message goes with the file. A cheap narrowing, not required: re-`lstat` the file just before the unlink and skip it if its mtime is newer than the cutoff.
+
+### Second re-check verification
+
+- `npx vitest run --no-coverage` on `status-index`, `channel-queue`, `status` and `conversation`: **4 files passed, 194 tests passed, 0 failed**, exit 0.
+- `npm run typecheck`: exit 0.
+- Comment hygiene on the fix's added lines: no spec paths, phase numbers or finding ids.
+- Every probe ran in a throwaway folder under the session scratchpad with `SKILLED_BOTS_STATE_ROOT` pointed there, and that folder was deleted afterwards.
+
+COUNTS p0=0 p1=0
