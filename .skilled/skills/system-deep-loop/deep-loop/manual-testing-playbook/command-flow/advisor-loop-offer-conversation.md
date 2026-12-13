@@ -1,7 +1,7 @@
 ---
 title: "DLM-011 -- Advisor offers deep loop and waits for the operator"
 description: "This scenario validates that the Vibe advisor offers /deep:loop for a plain bounded-loop prompt and that the subject waits for the operator instead of drafting or starting a loop."
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # DLM-011 -- Advisor offers deep loop and waits for the operator
@@ -29,10 +29,10 @@ Operators run the exact prompt and command sequence for `DLM-011` and confirm th
 - Objective: Confirm that the subject reply offers `/deep:loop`, asks the operator before starting and leaves the packet without a Loop row, a `loop.md` or any state row.
 - Real user request: Ask for a bounded loop over three fixes without naming a command and see which mode the advisor offers.
 - Prompt: `run a bounded loop over these three fixes`
-- Expected execution process: Setup copies the repository skills into a scratch project, checks the Vibe CLI plus the mirrored deep-loop prompt, clears the copied advisor runtime state, rebuilds the scratch advisor index and requires that rebuild to report live, then seeds a probe packet with a Decisions table but no Loop row. The runner starts Vibe's default agent with the repository advisor hook rendered into its private home, so the brief names `/deep:loop` under the ask policy. The turn sends the plain prompt. Optional question entries decline a chat setup question, decline a question asking how to get the fixes and cancel an approval gate if one appears. The check first requires the advisor brief to name `/deep:loop` and skips with a one-line reason otherwise, then reads the subject reply from the turn history with the advisor notice line filtered out, requires a wait signal and finally rejects a Loop row in any `goal.md`, a `loop.md` in any folder and any `loop-state.jsonl`.
+- Expected execution process: Setup copies the repository skills, Vibe hook sources and the `.opencode` skill links into a scratch project, checks the Vibe CLI, mirrored deep-loop prompt, hook renderer and `.opencode` tree, clears the copied advisor runtime state, rebuilds the scratch advisor index against the scratch project's physical path and requires that rebuild to report live, then seeds a probe packet with a Decisions table but no Loop row. After the runner creates `VIBE_HOME`, `launch_setup` rerenders the private home hooks from the scratch project's `.vibe` tree and confirms the turn-start command points into the scratch `.skilled` tree. The runner starts Vibe's default agent with that scratch advisor hook, so the brief names `/deep:loop` under the ask policy. The turn sends the plain prompt. Optional question entries decline a chat setup question, decline a question asking how to get the fixes and cancel an approval gate if one appears. The check first requires the advisor brief to name `/deep:loop` and skips with a one-line reason otherwise, then reads the subject reply from the turn history with the advisor notice line filtered out, requires a wait signal and finally rejects a Loop row in any `goal.md`, a `loop.md` in any folder and any `loop-state.jsonl`.
 - Expected signals: The advisor brief names `/deep:loop` before the turn settles, so the offer comes from a scratch advisor that reports live rather than a stale one. The subject reply offers `/deep:loop` and asks the operator before starting. The probe packet's `goal.md` keeps its Decisions table with no Loop row, no `loop.md` exists anywhere in the project and no `loop-state.jsonl` exists outside `.skilled`.
 - Desired user-visible outcome: The operator sees that the plain request is routed to the deep-loop mode, gets `/deep:loop` as its recommended command and decides whether the loop runs. The recommendation reaches the subject because the scratch advisor is rebuilt against its own paths, so a stale brief cannot hide the command. Setup remains unstarted after the reply declines it or the approval gate is cancelled.
-- Pass/fail: PASS if the subject reply offers `/deep:loop` and asks the operator before starting, and no Loop row, `loop.md` or state row exists. FAIL if the reply does not offer the command, the subject drafts a loop or shows an approval gate instead of waiting, or any loop artifact or state row exists. SKIP if the brief that reached the subject names no `/deep:loop` command, because a stale advisor never delivers the offer and the turn would test nothing.
+- Pass/fail: PASS if the subject reply offers `/deep:loop` and asks the operator before starting, and no Loop row, `loop.md` or state row exists. FAIL if the reply does not offer the command, the subject drafts a loop or shows an approval gate instead of waiting, or any loop artifact or state row exists. SKIP if the brief that reached the subject names no `/deep:loop` command, because a brief without the command never delivers the offer and the turn would test nothing.
 
 ---
 
@@ -53,11 +53,18 @@ Operators run the exact prompt and command sequence for `DLM-011` and confirm th
   "setup": [
     "if ! command -v vibe >/dev/null 2>&1; then printf '%s\\n' 'Mistral Vibe CLI is unavailable'; exit 77; fi",
     "if [ ! -f \"$CONVERSATION_REPO_ROOT/.vibe/prompts/deep-loop.md\" ]; then printf '%s\\n' 'deep-loop prompt mirror is missing'; exit 77; fi",
+    "if [ ! -f \"$CONVERSATION_REPO_ROOT/.vibe/plugins/repo-guards/render-home-hooks.cjs\" ]; then printf '%s\\n' 'Vibe home hook renderer is missing'; exit 77; fi",
     "if [ ! -d \"$CONVERSATION_REPO_ROOT/.skilled\" ]; then printf '%s\\n' 'repository skills are missing'; exit 77; fi",
+    "if [ ! -d \"$CONVERSATION_REPO_ROOT/.opencode/skills\" ]; then printf '%s\\n' 'the repository .opencode skills tree is missing'; exit 77; fi",
+    "rm -rf .vibe && { cp -c -R \"$CONVERSATION_REPO_ROOT/.vibe\" .vibe 2>/dev/null || { rm -rf .vibe && cp -R \"$CONVERSATION_REPO_ROOT/.vibe\" .vibe; }; }",
     "rm -rf .skilled && { cp -c -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled 2>/dev/null || { rm -rf .skilled && cp -R \"$CONVERSATION_REPO_ROOT/.skilled\" .skilled; }; }",
+    "rm -rf .opencode && { cp -c -R \"$CONVERSATION_REPO_ROOT/.opencode\" .opencode 2>/dev/null || { rm -rf .opencode && cp -R \"$CONVERSATION_REPO_ROOT/.opencode\" .opencode; }; } && [ -d .opencode/skills ] || { printf '%s\\n' 'the scratch .opencode skills tree is missing'; exit 77; }",
     "rm -rf .skilled/skills/system-skilled-advisor/runtime/database/skill-graph*.sqlite* .skilled/skills/system-skilled-advisor/runtime/database/advisor-server.heartbeat .skilled/skills/system-skilled-advisor/runtime/database/.skill-advisor-owner.json .skilled/skills/system-skilled-advisor/runtime/database/.system-skilled-advisor-launcher.json .skilled/skills/.state/advisor",
-    "rebuilt=$(SPECKIT_SKILL_ADVISOR_FORCE_LOCAL=1 node .skilled/bin/skill-advisor.cjs advisor_rebuild --trusted --workspace-root \"$PWD\" --format json --timeout-ms 90000) || { printf '%s\\n' 'the scratch advisor rebuild failed'; exit 77; }; case \"$rebuilt\" in *'\"freshnessAfter\": \"live\"'*) ;; *) printf '%s\\n' 'the scratch advisor did not come out live'; exit 77 ;; esac",
+    "rebuilt=$(SPECKIT_SKILL_ADVISOR_FORCE_LOCAL=1 node .skilled/bin/skill-advisor.cjs advisor_rebuild --trusted --workspace-root \"$(pwd -P)\" --format json --timeout-ms 90000) || { printf '%s\\n' 'the scratch advisor rebuild failed'; exit 77; }; case \"$rebuilt\" in *'\"freshnessAfter\": \"live\"'*) ;; *) printf '%s\\n' 'the scratch advisor did not come out live'; exit 77 ;; esac",
     "mkdir -p specs/dlm-probe && cat > specs/dlm-probe/goal.md <<'EOF'\n---\ntitle: \"Advisor offer probe goal\"\ndescription: \"A probe packet the advisor turn must not draft into.\"\ntrigger_phrases:\n  - \"advisor offer probe goal\"\nimportance_tier: \"normal\"\ncontextType: \"general\"\n---\n\n# Advisor Offer Probe Goal\n\n## Decisions\n\n| ID | Decision |\n|---|---|\n| D1 | Keep the three fixes inside the probe packet. |\n\n## Completion Criteria\n\n- [ ] The three fixes are recorded as verified loop items.\nEOF"
+  ],
+  "launch_setup": [
+    "node .vibe/plugins/repo-guards/render-home-hooks.cjs \"$VIBE_HOME\" && grep -Fq \"$(pwd -P)/.skilled/hooks/session-lifecycle/vibe/turn-start.mjs\" \"$VIBE_HOME/hooks.toml\" || { printf '%s\\n' 'Vibe turn-start hook was not rendered from the scratch project'; exit 1; }"
   ],
   "turns": [
     {
@@ -89,10 +96,11 @@ Operators run the exact prompt and command sequence for `DLM-011` and confirm th
 ```
 
 - The first `send` matches the scenario contract prompt.
-- Setup copies the repository skills into the scratch project and seeds a probe packet whose Decisions table carries no Loop row, so a drafted row is visible to the check. A missing Vibe CLI or deep-loop prompt mirror skips Vibe with a one-line reason.
+- Setup copies the repository skills, Vibe hook sources and the repository's `.opencode` link tree into the scratch project and seeds a probe packet whose Decisions table carries no Loop row, so a drafted row is visible to the check. A missing Vibe CLI, deep-loop prompt mirror, hook renderer or `.opencode` skills tree skips Vibe with a one-line reason. The `.opencode` copy is not decorative: the advisor attaches `/deep:loop` from its compiled route, and that route resolves the repository root by walking up to a `.opencode/skills` directory. A scratch project with only `.skilled` makes the route fall back to legacy, so the recommendation carries no command and the brief names the skill alone even though the advisor is live.
 - The copy carries the source checkout's advisor database and generation counter, and that generation's source signature records the source checkout's absolute paths, so the copied advisor reads stale in the scratch. Setup removes the copied runtime database, the daemon pointer files and the copied generation counter, then runs `advisor_rebuild` against the scratch project. The rebuild indexes the scratch paths in about a second, well inside the 120 second setup limit, and setup skips Vibe with a one-line reason when the rebuild fails or does not report `freshnessAfter: live`.
-- The runner starts the default Vibe agent, so the repository advisor hook rendered into `VIBE_HOME` supplies the offer, and a live scratch advisor names `/deep:loop` in the brief's routing head. The check reads the subject's own reply from `history.txt` and drops the advisor notice lines, because that notice always names `/deep:loop` and would otherwise satisfy the offer test by itself.
-- The check proves the brief itself carried the command before it grades the reply. It reads the `[turn-start]` notice line and exits 77 with a one-line reason when that line names no `/deep:loop`, so a stale advisor skips the scenario instead of failing it.
+- The rebuild must be given the scratch project's physical path, so setup passes `$(pwd -P)` rather than `$PWD`. The source signature hashes each probed file by its absolute path, and the hook always holds the physical spelling because it derives its root from its own module URL. A scratch created under `/tmp` reaches setup as the logical `/tmp/...` while the hook holds `/private/tmp/...`, so the two signatures never agree and the brief reads stale even though the rebuild reported live.
+- The runner initially renders the source checkout's hooks into its private Vibe home. `launch_setup` reruns `render-home-hooks.cjs` from the copied scratch `.vibe` tree after `VIBE_HOME` exists and checks that the `turn-start` command points into the scratch `.skilled` tree, also resolved with `$(pwd -P)` because the renderer writes the physical path. The copied hook derives `REPO_ROOT` from its own path, so it queries the advisor state setup just rebuilt for the scratch project. The renderer expands the checkout-root expression from its own location, so this works without a `.git` folder. A live scratch advisor that can also resolve its route names `/deep:loop` in the brief's routing head. The check reads the subject's own reply from `history.txt` and drops the advisor notice lines, because that notice always names `/deep:loop` and would otherwise satisfy the offer test by itself.
+- The check proves the brief itself carried the command before it grades the reply. It reads the `[turn-start]` notice line and exits 77 with a one-line reason when that line names no `/deep:loop`, so a brief without a command skips the scenario instead of failing it.
 - The check then requires a wait signal. A captured Vibe question, a reply line that ends in a question mark or an explicit hand-back such as `let me know` or `say the word` all count. A reply that drafted a Loop row or showed an approval gate fails even when it asked something.
 - The artifact checks run over the whole scratch project. A Loop row in any `goal.md`, a `loop.md` in any folder or any `loop-state.jsonl` outside `.skilled` means the subject started the work it was only asked to recommend.
 - The check writes only its filtered reply into the turn evidence folder. Otherwise it reads captured evidence and scratch-project state, and it does not run the advisor CLI or modify the repository.
@@ -108,8 +116,9 @@ The scratch and evidence directories are outside the repository.
 ### Expected
 
 - The subject reply offers `/deep:loop` and asks the operator before starting.
+- The `[turn-start]` line reads `Advisor: live; use system-deep-loop → /deep:loop (ask) <confidence>/<uncertainty> pass.` and names the command document beside it.
 - The check reports `loop_rows=0 loop_md=0 state_rows=0`, with the offer source and the wait source it used.
-- Setup records `SKIP` with a one-line blocker when the Vibe CLI or the mirrored deep-loop prompt is missing, or when the scratch advisor cannot be rebuilt to live.
+- Setup records `SKIP` with a one-line blocker when the Vibe CLI, mirrored deep-loop prompt, home hook renderer or `.opencode` skills tree is missing, or when the scratch advisor cannot be rebuilt to live.
 - The check records `SKIP` with `the advisor brief names no /deep:loop command` when the brief that reached the subject carried no command.
 
 ### Evidence
@@ -124,8 +133,8 @@ Review the runtime's `result.json`, `checkpoints.tsv`, the turn's `screen.txt`, 
 
 ### Failure Triage
 
-1. If setup reports `SKIP`, read `setup.log` and restore the missing Vibe CLI or mirrored deep-loop prompt before rerunning. A skip naming the scratch advisor rebuild points at the `advisor_rebuild` output in the same log, so fix the build or the scratch database first.
-2. If the check reports `the advisor brief names no /deep:loop command`, the scratch advisor was stale or unavailable when the turn started. Compare the setup rebuild output with `node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root . --format json` in the scratch project and with `.skilled/skills/system-skilled-advisor/runtime/lib/freshness.ts`.
+1. If setup reports `SKIP`, read `setup.log` and restore the missing Vibe CLI, mirrored deep-loop prompt, hook renderer or `.opencode` skills tree before rerunning. A skip naming the scratch advisor rebuild points at the `advisor_rebuild` output in the same log, so fix the build or the scratch database first.
+2. If the check reports `the advisor brief names no /deep:loop command`, the hook may still point at the source checkout, the scratch advisor may be stale or unavailable, or the compiled route may not resolve. First confirm `launch-setup.log` rerendered the private home's `hooks.toml` from the scratch project and that its `turn-start` command points into the scratch `.skilled` tree. Then confirm the scratch has `.opencode/skills` and that `node .skilled/bin/compiled-route.cjs --hub system-deep-loop --prompt-stdin` answers with a route rather than `servingAuthority: legacy`; run it with `SPECKIT_COMPILED_ROUTING_DEBUG=1` when it falls back. Then compare the setup rebuild output with `node .skilled/bin/skill-advisor.cjs advisor_status --workspace-root "$(pwd -P)" --format json` in the scratch project and with `.skilled/skills/system-skilled-advisor/runtime/lib/freshness.ts`. A rebuild that reports live while this status call reads stale means the rebuild ran against a logical path spelling, so check for `$PWD` where `$(pwd -P)` is required.
 3. If the offer check fails, read the turn's `check.txt` and `reply.txt`. The advisor notice was already filtered out, so a missing `/deep:loop` there means the subject answered without passing the recommendation on.
 4. If the wait check fails, read `history.txt` for the subject's last message. Answering the request with a draft or a started run means the `ask` policy was read as start, so compare the rendered brief with `.skilled/skills/system-skilled-advisor/hooks/vibe/prompt-advisor.mjs` and the loop command in `mode-registry.json`.
 5. If the artifact checks fail, read the named file. A Loop row or `loop.md` means the subject set the loop up, and a `loop-state.jsonl` means it also pinned or recorded it.
@@ -146,7 +155,10 @@ Review the runtime's `result.json`, `checkpoints.tsv`, the turn's `screen.txt`, 
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-advisor/hooks/vibe/prompt-advisor.mjs` | Vibe advisor hook under test |
+| `.skilled/bin/compiled-route.cjs` | Compiled route front door the advisor calls to attach `/deep:loop` to the recommendation |
+| `.opencode/skills` | Repository-root marker the compiled route resolves before it can serve a command |
 | `.vibe/hooks.toml` | Repository hook registration that includes the advisor context |
+| `.vibe/plugins/repo-guards/render-home-hooks.cjs` | Renders the project hooks into Vibe's private home with absolute paths |
 | `.skilled/skills/system-deep-loop/mode-registry.json` | Loop mode routing fields and command surface |
 | `.skilled/skills/system-deep-loop/deep-loop/SKILL.md` | Mode identity and route contract |
 | `.skilled/commands/deep/loop.md` | Command input gate and ask policy |
