@@ -573,6 +573,13 @@ export interface FailureNoticeInput {
   prompt: string;
   /** The repository's needs-you expiry, in days. */
   expiryDays: number;
+  /**
+   * The item's own id, for a notice about the run that is not its failure, so the two never take
+   * each other's place. The item's run id is this id too, and the question still names the run.
+   */
+  noticeId?: string;
+  /** The question in place of the failure wording, for a notice that is not about a failure. */
+  question?: string;
   now?: Date;
 }
 
@@ -587,17 +594,18 @@ export interface FailureNoticeInput {
 export function raiseFailureNotice(input: FailureNoticeInput): Result<string | null> {
   const { stateRoot, identity, botId } = input;
 
-  // The run id is the notice's id, so a file already there means this run is told.
-  if (readNeedsYouItem(stateRoot, identity, input.runId).ok) return { ok: true, value: null };
+  // The notice's id names what it tells, so a file already there means this run is told it.
+  const id = input.noticeId ?? input.runId;
+  if (readNeedsYouItem(stateRoot, identity, id).ok) return { ok: true, value: null };
 
   const now = input.now ?? new Date();
-  const question = failureNoticeQuestion(botId, input.reason, input.runId);
+  const question = input.question ?? failureNoticeQuestion(botId, input.reason, input.runId);
   // A refusal here means the question cannot be classified, so it fails loudly.
   const classified = classifyAction(question);
   if (!classified.ok) return classified;
   const item = {
-    id: input.runId,
-    runId: input.runId,
+    id,
+    runId: id,
     botId,
     identity,
     question,
@@ -621,5 +629,5 @@ export function raiseFailureNotice(input: FailureNoticeInput): Result<string | n
   } satisfies NeedsYouItem;
   const written = writeNeedsYouItem(stateRoot, item);
   if (!written.ok) return written;
-  return { ok: true, value: input.runId };
+  return { ok: true, value: id };
 }

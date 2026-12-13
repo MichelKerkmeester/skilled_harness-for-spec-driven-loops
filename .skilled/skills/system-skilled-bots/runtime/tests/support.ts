@@ -26,12 +26,20 @@ export function cleanupTemp(): void {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
+/**
+ * The marker every bots child a test spawns carries, so the child refuses the
+ * real Messages database and osascript as the test runner itself does. A test
+ * that builds a child's environment by hand spreads this into it.
+ */
+export const TEST_MARKER_ENV: Readonly<Record<string, string>> = Object.freeze({ SKILLED_BOTS_TEST: '1' });
+
 /** An environment that hides the caller's git config and repository variables. */
 export function isolatedEnv(stateHome?: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     HOME: tempDir('bots-home-'),
     GIT_CONFIG_NOSYSTEM: '1',
+    ...TEST_MARKER_ENV,
   };
   if (stateHome !== undefined) env.XDG_STATE_HOME = stateHome;
   return env;

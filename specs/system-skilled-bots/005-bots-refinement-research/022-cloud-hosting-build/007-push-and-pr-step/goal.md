@@ -53,9 +53,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/pull-request.vitest.ts)` prints 0 failed.
-- [ ] A fixture run pushes its branch to a local bare remote and the fake API records exactly one create-pull-request call.
-- [ ] The worktree's remote URL after the step equals the URL before it.
+- [x] `(cd .skilled/skills/system-skilled-bots/runtime && npx vitest run tests/pull-request.vitest.ts)` prints 0 failed.
+- [x] A fixture run pushes its branch to a local bare remote and the fake API records exactly one create-pull-request call.
+- [x] The worktree's remote URL after the step equals the URL before it.
 - [ ] The whole bots vitest suite reports 0 failed.
 <!-- /ANCHOR:completion -->
 
@@ -73,12 +73,19 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
-| Baseline | Pending | Recorded by the first setup task before any edit |
-| Build | Pending | Built in worktree `*-r022-007` |
+| Baseline | Done | Baseline before any edit, targeted files only per the builder brief: `definition`, `delivery`, `runner`, `isolation`, `github-app`, `run-record`, `bot-check` and `approval` vitest files 297 passed (297) |
+| Build | Done | Built in worktree `706-r022-007`; `tests/pull-request.vitest.ts` 30 passed (30) after the fifth review round |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The builder records any deviation from the directive here |
+| Whole suite | The builder brief reserves the whole bots vitest suite for the coordinator's merge gate, so the fourth completion criterion and the whole-suite runs in T001 and T009 are measured on the targeted files here and left to the merge gate |
+| run-record.ts | Changed beside the six named files: the record shape owns the new `evidence.pullRequest` field and its one-line form |
+| Test support | The fake GitHub API gained a pull request list and a refused create, and the codex stub gained `STUB:commit` |
+| Update | Updating an open pull request means finding it and letting the push move it. No PATCH call is made |
+| Review | Three P0s (submodule recursion, signature program in the title read, followed tags), one P1 (denylist) and four P2s, all fixed with a test each; see `implementation-summary.md` |
+| Fourth round | Merged the runner signal handler and wired its stopping state with three combined signal tests; the config-change notice has its own id. Named set 305 passed (305) |
+| Fifth round | Comparison limited to opted-in bots again (REQ-007 is frozen; the every-run comparison is a proposed follow-up), own branch keys exempt, the push refused only by the step's own check. Eight-file set 335 passed (335) |
+| Sixth round | Own-branch exemption narrowed to `merge` and a `remote` naming a known remote; a URL-valued remote raises the item. Four-file set 216 passed (216) |
 <!-- /ANCHOR:log -->
