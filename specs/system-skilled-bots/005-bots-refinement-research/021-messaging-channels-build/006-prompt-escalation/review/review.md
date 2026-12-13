@@ -71,4 +71,41 @@ The cancel reads the entry through `readQueueEntry`, which upgrades a schema 1 e
 - A probe run with `node --import tsx` against the merged library, with `SKILLED_BOTS_STATE_ROOT` and every `stateRoot` pointed at a throwaway scratch folder. It covered three cases: the never-sent first chat (R-08), the failed first chat, and the cancel path on a schema 2 entry (R-09). No `bots` command was run.
 - Comment hygiene on the fix commit's code: a grep for spec paths and REQ, AC, ADR, T0xx, CHK, NFR and review ids returned no match (exit 1).
 
-COUNTS p0=0 p1=1
+## Second re-check: fix 68e90790c72
+
+Reviewed `git show 68e90790c72` (library, tests, the channel reference).
+
+### Status
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| R-08 | Fixed | `escalatePrompts` no longer skips an escalation that has not started. The delivery-time `nextAt` (delivery plus `afterMs`) is the deadline. A step taken on it sets `started` and moves the clock to that step. A first chat sent before the deadline still restarts the clock from its send, through `writePromptEntry`. Probe, throwaway state root, telegram transport absent: signal was sent nothing at 9 minutes and was sent the prompt at 11. The builder's tests also cover "first chat sent at 5, second not at 11, reached at 16". |
+| R-09 | Fixed for the escalated row | `cancelEscalatedPrompt` now rewrites a row with `escalation-waiting` evidence to `escalation-cancelled: item-answered`. The queue's state table names this cancel as the one move outside the table. |
+
+### The builder's addition: the first chat recorded as reached
+
+`writeEscalation` now stores delivery's first holder in `reached`. I checked the three risks the coordinator named. Each check used a probe with `SKILLED_BOTS_STATE_ROOT` and every `stateRoot` pointed at throwaway folders.
+
+- **It cannot make the first chat a holder of an answered item.** Because the first chat is now in `reached`, its holder write goes through the same locked re-read as an escalated chat, and is refused `item-answered` once the item has an answer or the escalation is marked told. Probe: answer recorded, fan-out not run yet, then the first chat's holder write returned `item-answered` and holders stayed `[]`. This is stricter than before: without escalation, a first chat's prompt is still written after an answer, as it always was.
+- **It does not send the first chat a second prompt.** `sendEscalationTarget` walks only `waiting`, and the first chat is never in it. The first chat's own queue entry (its notice key) is the only prompt it is sent. Probe: telegram listener down, signal stepped on the deadline at 11 minutes, telegram drained at 20 and 40. Telegram got 1 send in total and joined the holders as `[signal, telegram]`.
+- **An answer before the first chat's prompt goes out still cancels it.** `takeAnswerRecipients` treats the first chat like any reached chat that is not a holder: it ends the queued prompt as `failed` with `item-answered` and adds the chat to the recipients. Probe: answered on the host at 3 minutes, telegram drained at 5. Telegram's queued prompt read `failed`, and the only thing telegram was sent was `Prompt <item> was answered via the terminal: Answered merge by ada.` The chat never saw the question, so this note is a little odd, but it is harmless, and it matches what any other reached-but-unsent chat gets. Either outcome was acceptable per the coordinator, so this is not a finding.
+- **A first chat that is already a holder is unaffected.** That covers a sent chat, one in back-off, and one with a part already landed: `takeAnswerRecipients` skips holders, so its prompt is never cancelled and it is told by the rewrite or a note as before.
+
+### Trade-off judgment: first and second chat in one pass after a long gap
+
+Accepted. If no drain runs before the deadline, the first pass's `beforePass` steps the second target and then sends both prompts. REQ-001 still holds as written: the second chat is reached only after `escalateAfter` passed with no answer. The alternative is to wait one more full interval from the late first send, and that delays the escalation exactly when the first channel was unreachable, which is the case escalation exists for. Interrupting two chats at once after an outage is the lesser cost. The channel reference describes the deadline but does not say outright that both chats can then be sent in the same pass. One sentence there would set the operator's expectation. That is optional and not counted as a finding.
+
+### New finding
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| R-10 | P2 | `runtime/lib/channel-approval.ts` `markRowCancelled` (matches only rows with `escalation-waiting` evidence); `runtime/lib/delivery.ts` (the first chat's row evidence is its notice key) | Now that the first chat can be cancelled too, its run record row is not updated. Delivery left it `queued` with the notice key as evidence, `markRowCancelled` skips it because the evidence is not `escalation-waiting`, and no send ever records an outcome. Separately, a target still waiting when the item is answered keeps `not-attempted` with `escalation-waiting` for good. That second part is the already-accepted Known Limitation 3. Probe through `runBot` with `[telegram, signal]` and `escalateAfter: 10m`, answered on the host before telegram ever drained: the telegram queue entry read `failed`, but the rows read `telegram:81234567=queued/notice-...-telegram` and `signal:99887766=not-attempted/escalation-waiting`. | The record claims a send is still pending for good. `deliverRecord` re-reads `queued` rows if it ever runs again for this record. It would then pick up the failed queue entry, so this is cosmetic rather than a resend risk, but the record disagrees with the queue. | In `markRowCancelled`, also match the row whose evidence is that chat's notice key and whose state is `queued`, and set it to `not-attempted` with `escalation-cancelled: item-answered`. Optionally, when `takeAnswerRecipients` empties `waiting`, mark those rows `escalation-ended: item-answered`. |
+
+### What I ran on the second re-check
+
+- `SKILLED_BOTS_STATE_ROOT=<throwaway> npx vitest run --no-coverage` over the same 13 targeted channel, delivery, definition and answer files: exit 0, "Test Files 13 passed (13), Tests 507 passed (507)".
+- `npm run typecheck`: exit 0.
+- Two probes, run with `node --import tsx` against the library, with `SKILLED_BOTS_STATE_ROOT` and every state root in throwaway folders. The first drove `drainQueue` with the CLI's hooks for the deadline, the late first send, the host answer before the first send, and the refused holder write. The second used `runBot` for the run record rows. No `bots` command was run, and the probe state was removed afterwards.
+- Comment hygiene on the fix commit's code: no match (exit 1).
+
+COUNTS p0=0 p1=0

@@ -806,17 +806,26 @@ function cancelEscalatedPrompt(stateRoot: string, identity: string, itemId: stri
   entry.error = { ...ANSWERED_FIRST };
   entry.updatedAt = now.toISOString();
   writeStateFile(queueEntryFile(stateRoot, identity, key), entry);
-  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel);
+  markRowCancelled(stateRoot, identity, runId, chatTarget(chat.channel, chat.conversation, entry.chatThreadId ?? null), chat.channel, key);
 }
 
-/** Set the cancelled evidence on the run record row that waited for one target. The queue entry stays the authority, so a record that cannot be read or written is left as it is. */
-function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName): void {
+/**
+ * Set the cancelled evidence on the run record row of one cancelled target. A later target's row
+ * waits with `escalation-waiting`, and the first chat's row reads `queued` with its notice key, so
+ * both are matched and both end `not-attempted`. The queue entry stays the authority, so a record
+ * that cannot be read or written is left as it is.
+ */
+function markRowCancelled(stateRoot: string, identity: string, runId: string, target: string, channel: ChannelName, key: string): void {
   const read = readRunRecord(stateRoot, identity, runId);
   if (!read.ok) return;
   const record = read.value.record;
   let touched = false;
   for (const row of record.delivery) {
-    if (row.channel !== channel || row.target !== target || row.evidence !== ESCALATION_WAITING) continue;
+    if (row.channel !== channel || row.target !== target) continue;
+    const waiting = row.evidence === ESCALATION_WAITING;
+    const queuedFirst = row.state === 'queued' && row.evidence === key;
+    if (!waiting && !queuedFirst) continue;
+    row.state = 'not-attempted';
     row.evidence = ESCALATION_CANCELLED;
     touched = true;
   }

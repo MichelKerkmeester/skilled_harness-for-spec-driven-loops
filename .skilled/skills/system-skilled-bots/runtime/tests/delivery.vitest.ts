@@ -506,6 +506,26 @@ describe('delivery through the runner', () => {
     expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'slack')).toMatchObject({ state: 'not-attempted', evidence: 'escalation-cancelled: item-answered' });
   });
 
+  it('escalation: a first chat whose queued prompt is cancelled because the item was answered first says so in the run record', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'escalate-first',
+      bot('escalate-first', '{targets: [telegram:81234567, signal:99887766], escalateAfter: 10m}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'),
+    );
+    const outcome = await runBot(world.input('escalate-first'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const runId = outcome.runId as string;
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+    expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'telegram')).toMatchObject({ state: 'queued', evidence: noticeKey(runId, 'telegram') });
+
+    // The item is answered on the host before telegram ever drains, so the first chat's prompt is ended and its row no longer reads as pending.
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId, text: 'merge', env: world.env, surface: 'terminal' }).ok).toBe(true);
+    queueAnsweredPromptEdits({ stateRoot: world.stateRoot, identity: IDENTITY });
+    expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'telegram'))).toMatchObject({ ok: true, value: { state: 'failed', error: { kind: 'item-answered' } } });
+    expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'telegram')).toMatchObject({ state: 'not-attempted', evidence: 'escalation-cancelled: item-answered' });
+  });
+
   it('escalation: a bot that does not opt in still queues its question to every chat target at once', async () => {
     const world = botWorld();
     writeBot(

@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/006-prompt-escalation"
     last_updated_at: "2026-12-13T03:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed the re-check findings R-08 and R-09"
+    recent_action: "Fixed the second re-check finding R-10"
     next_safe_action: "Review, then merge into the integration branch"
     blockers: []
     key_files:
@@ -168,6 +168,10 @@ The review found one P1 and six P2 findings, all fixed. R-01: a chat escalation 
 ### Re-check fixes
 
 The re-check found one P1 and one P2. R-08: starting the clock only at the first chat's send let a first chat that is never sent block every later target. The delivery-time `nextAt` is now a deadline while the escalation has not started, a step taken on it starts the clock, and the first chat is recorded as reached so a late first send still joins the holders. Tested with the first chat's transport absent: nothing at 9 minutes, the second chat at 11. R-09: ending a queued escalated prompt now writes `escalation-cancelled: item-answered` on its run record row, and the queue's state table names this as the one move outside it. Both new tests fail against the library before this fix and pass after.
+
+### Second re-check fix
+
+R-10: when the first chat's queued prompt is cancelled, its run record row read `queued` with its notice key for good, because only `escalation-waiting` rows were matched. The `queued` row whose evidence is that chat's notice key is now matched too, and both kinds end `not-attempted` with `escalation-cancelled: item-answered`. A delivery test through `runBot` fails against the previous library and passes after. The channel reference now says that after a long gap with no drain the first and second chat can go out in one pass, by design.
 
 ### Seams for the merge
 
