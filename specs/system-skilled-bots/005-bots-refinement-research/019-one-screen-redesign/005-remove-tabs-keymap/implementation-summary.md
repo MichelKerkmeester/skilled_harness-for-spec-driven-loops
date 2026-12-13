@@ -106,6 +106,8 @@ A third run after the UI review, from the release build of `b37f3dd5421` (sha256
 
 A fourth run after the UI re-check, from the release build of `1412b1b006a` (sha256 `727fd644…29e3ac`), retook all eleven. Only 121 drew differently: it now uses the harness payload `show-hello-live.json`, whose question expires in 2099, so the card is live and offers `Alt+N → answer`.
 
+A fifth run after the second UI re-check, from the release build of `a034dbc58a9` (sha256 `d529d24d…cb38a8`), retook all eleven. Only 121 drew differently: it now starts from `show=fresh-file:show-hello.json`, a capture shim form that moves the payload's expiry to 40 minutes and 30 seconds after the read, so the card reads `expires in 40m` as the mockup shows. The card and typing fixes changed no other shot, since none of them opens a card above newer turns.
+
 `assets/screenshots/terminal-screen/index.md` and `contact-sheet.html` carry the new rows. Every other published picture still shows the tabbed screen; the full retake is the docs-and-pictures phase's scope.
 <!-- /ANCHOR:how-delivered -->
 

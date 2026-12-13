@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.6.5.0
+version: 1.6.6.0
 ---
 
 # Terminal screen captures
@@ -40,6 +40,8 @@ A third headless run retook shots 27, 115, 118, 119, 120, 121 and 122 and added 
 A fourth headless run retook shots 27, 115 and 118 to 125 and added shot 126, all with `capture.sh --no-window` on 2026-12-13 from the release build of `b37f3dd5421` (bots-ui 0.1.0 contract 2, sha256 8dee31ac658585a711526d46b5639224fd63b89ee1a158c4a85a00cce08379c5, clean tree). The page title's `Alt+N next waiting`, the schedule line's `e edit · p pause` and the composer's rule now end on one column. Shot 118 lists every reply on the armed card, because the card fits. Shot 121 starts from the scenario `show=file:show-hello.json`, so `hello`'s timeline lands and the question card draws on the stacked page; the fixture's item has expired, so the card says `expired` and offers no key to answer it. Shot 126 is the same stacked page with no timeline read, where the folded ask row above the composer names the question at 80 columns.
 
 A fifth headless run on 2026-12-13 retook all eleven shots with `capture.sh --no-window` from the release build of `1412b1b006a` (bots-ui 0.1.0 contract 2, sha256 727fd6440be4e468fc09133114138555a6f4ceb080fa92750a66a74f6629e3ac, clean tree). Only shot 121 drew differently, so only it was replaced; the other ten differed only in where the terminal's cursor rested. Shot 121 now starts from `show=file:show-hello-live.json inbox=fresh-expiry`, a timeline payload in the harness whose question expires in 2099, so the card on the stacked page is live and offers `Alt+N → answer`.
+
+A sixth headless run on 2026-12-13 retook all eleven shots with `capture.sh --no-window` from the release build of `a034dbc58a9` (bots-ui 0.1.0 contract 2, sha256 d529d24ddb82752806881a5075a288c5e62a6b0d0a390f57cfa279fd26cb38a8, clean tree). Only shot 121 drew differently, so only it was replaced; shots 118, 119 and 125 differed only in the read age and where the terminal's cursor rested. Shot 121 now starts from `show=fresh-file:show-hello.json inbox=fresh-expiry`: the capture shim serves the crate's timeline payload with its expiry moved to 40 minutes and 30 seconds after the read, so the live card on the stacked page reads `expires in 40m`, as the mockup shows, on any day it is taken.
 
 This set retakes every frame for the one-screen layout: the grouped bots panel down the left, with its Needs you, Failed and folded Done groups, beside the shown surface or the bot page, and a header line in place of the tab strip. The bot page draws its schedule line under the title and a waiting question as a card in its timeline. Every picture is a headless capture with `--no-window`; none is a photograph of a real window. All 129 pictures kept from the last set, 113 desktop and 16 phone, changed, the two new ones are 118 and 119, and shot 21, the tab strip, is gone with its picture because the screen no longer draws a tab strip. The set is dark only: the light theme is removed, so the light shots 92 and 104 stay out of the shot list. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark is a plain white `●`, which every face of the renderer holds, so it draws in the cell's own ink as a terminal draws it.
 
