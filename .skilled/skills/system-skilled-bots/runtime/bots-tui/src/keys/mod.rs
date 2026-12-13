@@ -129,7 +129,7 @@ pub enum Context {
     Palette,
     /// The too-small screen.
     TooSmall,
-    /// The message box and the bot picker, holding the keys while typing or picking.
+    /// The message box, holding the keys while typing.
     Composer,
     /// The help panel, open.
     Help,
@@ -208,8 +208,6 @@ pub enum When {
     NotGone,
     /// No answer is out.
     NotSending,
-    /// The chat pane's bot picker is open.
-    Picking,
     /// The character before the chat draft's caret is a backslash.
     AfterBackslash,
     /// The menu's or the prompt's confirm line is drawn.
@@ -442,12 +440,8 @@ pub enum Action {
     OpenEditor,
     /// Type `@` and open the file list that narrows as the operator types.
     OpenFileList,
-    /// Open the chat pane's bot picker.
-    ChatPick,
     /// Open the prompt that renames the conversation on screen.
     RenameConversation,
-    /// Choose the selected bot and read its conversation.
-    ChatChoose,
     /// Put the previous sent line in the chat draft.
     ChatHistoryUp,
     /// Put the next sent line, or the kept draft, in the chat draft.
@@ -471,8 +465,6 @@ pub struct Cond {
     pub gone: bool,
     /// An answer is out.
     pub sending: bool,
-    /// The chat pane's bot picker is open.
-    pub picking: bool,
     /// The menu's or the prompt's confirm line is drawn.
     pub confirming: bool,
     /// The chat draft is being typed and the character before its caret is a backslash.
@@ -761,7 +753,6 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::Typing => cond.typing,
         When::NotGone => !cond.gone,
         When::NotSending => !cond.sending,
-        When::Picking => cond.picking,
         When::AfterBackslash => cond.after_backslash,
         When::Confirming => cond.confirming,
         When::NotConfirming => !cond.confirming,

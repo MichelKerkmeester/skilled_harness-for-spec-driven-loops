@@ -6,7 +6,7 @@
 
 /// What needs the operator next: waiting items, bots in attention order and runs not seen yet.
 mod attention;
-/// The chat's data and the questions the screen asks about it: picker rows, searches, held asks and notices.
+/// The chat's data and the questions the screen asks about it: searches, held asks and notices.
 mod chat;
 
 /// The key contexts the screen is in, the conditions a key row reads and the exit hint.
@@ -58,9 +58,8 @@ pub use attention::{
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
     file_list_filter, file_list_matches, file_list_passes, history_matches, notice_key_label,
-    own_turns, picker_highlighted_row, picker_rows, print_text, refusal_of, refusal_words,
-    ChatFailed, ChatMode, ChatQueued, ChatSending, ChatView, FileList, HistorySearch, NoticeKey,
-    PickerRow, TranscriptSearch,
+    own_turns, print_text, refusal_of, refusal_words, ChatFailed, ChatMode, ChatQueued,
+    ChatSending, ChatView, FileList, HistorySearch, NoticeKey, TranscriptSearch,
 };
 
 pub(crate) use attention::waiting;
@@ -224,7 +223,7 @@ pub struct State {
     pub panel_filter: Option<PanelFilter>,
     /// The chosen bot's conversation, read by the chat pane.
     pub chat: Remote<Transcript>,
-    /// The chat pane's bot, mode, draft, history, scroll, send in flight and picker highlight.
+    /// The chat pane's bot, mode, draft, history, scroll and send in flight.
     pub chat_view: ChatView,
     /// Every bot's `show` read, which the bot page draws its schedule, runs and questions from.
     pub timelines: Timelines,

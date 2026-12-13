@@ -81,7 +81,9 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             state.health = None;
             state.chat_detail = false;
             state.palette = Some(Palette::default());
-            Vec::new()
+            // The menu lists the shown bot's conversations, so the list is read each time it opens
+            // and a conversation started elsewhere is listed.
+            super::chat::list_conversations(state)
         }
         Action::OpenHelp => {
             state.help = Some(Help::default());
@@ -194,11 +196,12 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                         None => Vec::new(),
                     }
                 }
-                Command::Conversations => {
-                    // The picker lists the shown bot's conversations under the bots, so the
-                    // command lands where `b` does.
+                Command::Conversation(conversation) => {
                     state.palette = None;
-                    apply(state, Action::ChatPick)
+                    match menu_bot(state) {
+                        Some(bot) => super::chat::choose_conversation(state, bot, conversation),
+                        None => Vec::new(),
+                    }
                 }
                 Command::Health => {
                     state.palette = None;

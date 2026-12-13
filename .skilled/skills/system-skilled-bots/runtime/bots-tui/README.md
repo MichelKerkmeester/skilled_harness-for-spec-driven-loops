@@ -174,7 +174,6 @@ The screen is one view: the bots panel and the shown bot's page. From 100 column
 | Bot page, also typing | `Ctrl+F` | Search the transcript; `Enter` jumps to the newest match, `n` and `N` step older and newer, `Esc` closes it with the scroll put back |
 | Bot page, also typing | `Ctrl+O` | Open the transcript viewer, full screen and read-only; the arrows, `PgUp`, `PgDn`, `Home` and `End` scroll it and `Esc` or `Ctrl+O` closes it |
 | Bot page | `Enter` | Start typing a message to the shown bot |
-| Bot page | `b` | Open the bot picker |
 | Bot page | `t` | Open the rename prompt for the conversation on screen, in the row above the composer as `title: <typed>_ · Enter rename · Esc cancel`. `Enter` runs `bots chat --rename <title> [--conversation <name>] --repo <checkout> -- <bot>` and `Esc` or `Ctrl+C` closes it with nothing run. A refusal shows on the notice row, and a rename that lands toasts `Renamed to <title>` |
 | Bot page | `d` | Open the conversation's fields under the transcript; `d` or `Esc` closes them |
 | Bot page | `Alt+H` | Turn the colouring of a reply's fenced code blocks off and back on |
@@ -194,9 +193,6 @@ The screen is one view: the bots panel and the shown bot's page. From 100 column
 | Typing a message | `?` on an empty draft | Open the key help panel; with text typed, `?` is a letter |
 | Typing a message | `Esc` or `Ctrl+C` | Leave typing and keep the draft. While a send is out, `Esc` stops it and ends its run |
 | Typing a message | `Tab` | Leave typing, keeping the draft, and give the keys to the panel |
-| Bot picker | `Up` and `Down` | Select the bot above or below, and the conversations listed under the chosen bot |
-| Bot picker | `Enter` | Choose the bot and read its conversation, or read the conversation under the cursor by name |
-| Bot picker | `Esc` or `Ctrl+C` | Close the picker and keep the bot chosen before |
 | Question card | `Up` and `Down` | Move the cursor one reply |
 | Question card | `1` to `9` | Pick the reply at that position |
 | Question card | `y` and `n` | `y` approves once on a question with no listed replies, and `n` denies |
@@ -221,6 +217,7 @@ The screen is one view: the bots panel and the shown bot's page. From 100 column
 | Command menu | `Enter` on `ask @a @b <text>` | Send the text to each bot named, one at a time through the chat send, and toast whom it asked. A line naming no bot, an unknown bot or no text sends nothing and says why under the filter |
 | Command menu | `Enter` on `settings` | Open the read-only settings sheet: each setting the screen started with and the flag that changes it |
 | Command menu | `Enter` on `print` | Write the shown conversation to the shell as plain text once the screen exits cleanly |
+| Command menu | `Enter` on `conversation` | Read that conversation of the shown bot on its page. The menu lists the bot's own conversation while a named one is shown, then each named one the page does not show, as `<name>: <title>` or `<name>` |
 | Command menu | `Enter` or `y`, on the confirm line | Send the confirmed verb, only while its line is shown whole |
 | Command menu | `Esc`, on the confirm line | Go back to the list, sending nothing |
 | Command menu | `Esc` or `Ctrl+C` | Close the menu |
@@ -231,26 +228,26 @@ The screen is one view: the bots panel and the shown bot's page. From 100 column
 | Conversation fields | `d` or `Esc` | Close the fields and return to the page |
 | Too-small screen | `Ctrl+D` | Exit |
 
-`?`, `/`, `r`, `a`, `b`, `d`, `e`, `p` and `t` are text while you type, so press `Esc` first to use them. A paste into the message keeps its line feeds and never sends it, while a paste into a typed answer joins its lines with spaces. A paste of more than ten lines draws in the message as one chip, `[pasted N lines]`, and the send puts the whole paste back in its place. The chip is one unit: the caret steps over it, a delete that touches it takes it whole, and it keeps its paste while the message, the set-aside draft or the put-back text holds it. A terminal that does not mark a paste sends it as a fast run of keys, and a run whose keys arrive within 8 ms of each other lands as one paste too, so a key in it never acts as a shortcut and its returns stay line feeds. Only a typed line, a menu or a card holds keys that way; on the panel and the page, keys that arrive together each act.
+`?`, `/`, `r`, `a`, `d`, `e`, `p` and `t` are text while you type, so press `Esc` first to use them. A paste into the message keeps its line feeds and never sends it, while a paste into a typed answer joins its lines with spaces. A paste of more than ten lines draws in the message as one chip, `[pasted N lines]`, and the send puts the whole paste back in its place. The chip is one unit: the caret steps over it, a delete that touches it takes it whole, and it keeps its paste while the message, the set-aside draft or the put-back text holds it. A terminal that does not mark a paste sends it as a fast run of keys, and a run whose keys arrive within 8 ms of each other lands as one paste too, so a key in it never acts as a shortcut and its returns stay line feeds. Only a typed line, a menu or a card holds keys that way; on the panel and the page, keys that arrive together each act.
 
 ---
 
 ## 8. THE CONVERSATION ON THE PAGE
 
-The screen opens on the shown bot's page with the composer focused. The first status read picks the bot: the one the payload's `checkout.lastBot` names while the checkout still defines it, else the only bot, else the first in the picker's order.
+The screen opens on the shown bot's page with the composer focused. The first status read picks the bot: the one the payload's `checkout.lastBot` names while the checkout still defines it, else the only bot, else the first in sorted order. The bots panel and the command menu are the ways to pick another bot; no key opens a bot list of its own.
 
 | Call | Argv | When | Deadline |
 |---|---|---|---|
-| Read | `bots chat --transcript --json --repo <checkout> -- <bot>` | On showing a bot, on choosing one in the picker, on every refresh poll and after each send | 10 seconds |
-| List | `bots chat --list --json --repo <checkout> -- <bot>` | On opening the bot picker, when a transcript read of a bot lands before its list was read or while the list lacks a conversation that now has messages, and after a rename lands | 10 seconds |
+| Read | `bots chat --transcript --json --repo <checkout> -- <bot>` | On showing a bot, on choosing a conversation in the menu, on every refresh poll and after each send | 10 seconds |
+| List | `bots chat --list --json --repo <checkout> -- <bot>` | On opening the command menu, when a transcript read of a bot lands before its list was read or while the list lacks a conversation that now has messages, and after a rename lands | 10 seconds |
 | Rename | `bots chat --rename <title> [--conversation <name>] --repo <checkout> -- <bot>`, the title one argument | `Enter` in the rename prompt | 30 seconds |
 | Send | `bots chat --message - --repo <checkout> -- <bot>`, with the line on stdin | `Enter` while typing | None, the bot run's own bound ends it |
 
 With a named conversation chosen, the read and the send add `--conversation <name>`.
 
-A bot reads by its alias wherever the screen names it: the bots panel, the page title, a reply's facts line, the working line, the welcome block, the folded ask row and the question card, the composer and its rule, the conversation fields' `last reply`, the status bar's finished-run line and the desktop notices. The alias comes from the status read's `alias` on the bot's row, else its `checkout.aliases` map, and only an alias of 1 to 32 lowercase letters, digits and dashes is drawn, so any other text reads as the id. An alias that is a listed bot's id, or that two listed bots carry, is never drawn and never offered, so the bot reads by its id, as the CLI resolves an id first. The id stays in reach where a bot is picked or examined: the picker's bot row reads `<alias> (<id>)`, and the conversation fields name `default bot <alias> (<id>)`. Every write confirmation names both: the grant row and the grant question read `from <alias> (<id>)`, and the command menu's confirm line reads `Send bots <verb> to <alias> (<id>)?`, while a bot with no alias keeps `Send bots <verb> -- <id>?`. A compact tile is the shortest leading part of the shown name no other shown name shares, so `pb-alpha` and `pb-beta` with the aliases `ada` and `abe` read `AD` and `AB`.
+A bot reads by its alias wherever the screen names it: the bots panel, the page title, a reply's facts line, the working line, the welcome block, the folded ask row and the question card, the composer and its rule, the conversation fields' `last reply`, the status bar's finished-run line and the desktop notices. The alias comes from the status read's `alias` on the bot's row, else its `checkout.aliases` map, and only an alias of 1 to 32 lowercase letters, digits and dashes is drawn, so any other text reads as the id. An alias that is a listed bot's id, or that two listed bots carry, is never drawn and never offered, so the bot reads by its id, as the CLI resolves an id first. The id stays in reach where a bot is examined: the conversation fields name `default bot <alias> (<id>)`. Every write confirmation names both: the grant row and the grant question read `from <alias> (<id>)`, and the command menu's confirm line reads `Send bots <verb> to <alias> (<id>)?`, while a bot with no alias keeps `Send bots <verb> -- <id>?`. A compact tile is the shortest leading part of the shown name no other shown name shares, so `pb-alpha` and `pb-beta` with the aliases `ada` and `abe` read `AD` and `AB`.
 
-A conversation reads by its title. The picker lists a named conversation as `<title> (<name>)`, and the conversation fields add a `title` line. The page title names the bot's state, never the conversation. The picker cuts a long title before its ` (<name>)`, so the name `--conversation` takes stays whole. The title comes from the list read's `title`, which the screen cleans again before it draws: control characters become one space, format characters such as bidi marks and zero-width spaces leave, the joiners emoji are built with stay, at most 320 characters are kept and the cut at the pane's width counts display cells, so a wide character is never split. A conversation with no title, or a list from a runtime that sends none, draws as before.
+A conversation reads by its title. The command menu lists a named conversation as `<name>: <title>`, and the conversation fields add a `title` line. The page title names the bot's state, never the conversation. The name comes first, so a long title the menu cuts never cuts the name `--conversation` takes. The title comes from the list read's `title`, which the screen cleans again before it draws: control characters become one space, format characters such as bidi marks and zero-width spaces leave, the joiners emoji are built with stay, at most 320 characters are kept and the cut at the pane's width counts display cells, so a wide character is never split. A conversation with no title, or a list from a runtime that sends none, draws as before.
 
 The send runs on a chat worker thread of its own, in its own process group with stdout closed, so the panel and the page keep reading while a run lasts minutes. A send that exits 0, 1 or 5 appended a reply, so the pane reads the transcript again. A send that exits 6 saved the line and queued it behind a bot busy with another run, so the line stays out of the draft, the pane reads the transcript again, and the notice row draws the CLI's own sentence with no failed mark and no key beside it. The exit code is what marks that row, not the sentence, so a reworded line still draws as a wait, and the next send that lands clean takes the line off the row. A send that exits 1, 2 or 4 puts its line back in the draft behind `Enter sends it again`, and the first line the bots CLI wrote itself shows in the notice row. Exit 1 appended the line and its failed reply before it failed, while exit 2 and a refusal at 4 appended nothing. A run drains an executor whose own stderr the CLI echoes on the same stream, so the notice row and the status bar's failure line never carry a line the executor wrote. A send that leaves nothing but executor chatter draws no line there. Quitting never waits for a send: the run goes on and its reply lands in the conversation file.
 
@@ -360,7 +357,7 @@ The frame comparisons write only when a run asks them to. `BOTS_FRAMES_WRITE=1` 
 ## 13. DESIGN DOCUMENTS
 
 - [`design/mockups.md`](design/mockups.md) holds one frame per screen state at 80x24 and 120x40, and the too-small screen at 30x7.
-- [`design/chat-mockups.md`](design/chat-mockups.md) holds the bot page's thirteen conversation states at 80x24 and 120x40, copied from the approved chat design.
+- [`design/chat-mockups.md`](design/chat-mockups.md) holds the bot page's twelve conversation states at 80x24 and 120x40, copied from the approved chat design.
 - [`../../skilled-bot-status/references/terminal-screen.md`](../../skilled-bot-status/references/terminal-screen.md) describes the key bindings, glyphs, panes, payloads, thread model and size floor.
 
 ---

@@ -36,7 +36,7 @@ The body is 22 rows at 80x24 and 38 rows at 120x40, and the pane's own rule take
 
 One status bar row holds the keys at its left and one status line at its right, because the packet requires every bound key to be drawn in the frame that binds it and the bar is the one row the frame gives it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its three-column gap to two before it drops one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:129-194]
 
-At 80 columns the page draws `Enter type`, `Tab bots`, `↑↓ scroll`, `/ commands`, `? help`, `b bot` and `Ctrl+D exit`, the bots panel draws `Enter open`, `Tab page` and `↑↓ bot` in the page's first three places, and a card in front of the page leads with `Enter arm`. Once a status line stands at the right end the keys give it the room, dropping whole labels from the end. The answer keys appear only on the card, where they are bound. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:247-261]
+At 80 columns the page draws `Enter type`, `Tab bots`, `↑↓ scroll`, `/ commands`, `? help`, `t title` and `Ctrl+D exit`, the bots panel draws `Enter open`, `Tab page` and `↑↓ bot` in the page's first three places, and a card in front of the page leads with `Enter arm`. Once a status line stands at the right end the keys give it the room, dropping whole labels from the end. The answer keys appear only on the card, where they are bound. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:247-261]
 
 Trailing blanks are trimmed in this document. Each frame is exactly 24, 40 or 7 lines, and its longest line is at most its width, so a reader can check the height and the ceiling without counting spaces.
 
@@ -163,7 +163,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 
                                  No bot chosen.
-                             Press b to choose one.
+                    Press Tab and pick one in the bots list.
 
                            Tab            bots panel
                            ?              every key
@@ -195,7 +195,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │                                     No bot chosen.
-                              │                                 Press b to choose one.
+                              │                        Press Tab and pick one in the bots list.
                               │
                               │                                Tab            bots panel
                               │                                ?              every key
@@ -216,7 +216,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  b bot  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
+ Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          ✗ bots: status --json exited 1: index locked
 ```
 
 ### Decision overlay, idle
@@ -763,7 +763,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 
                                  No bot chosen.
-                             Press b to choose one.
+                    Press Tab and pick one in the bots list.
 
                            Tab            bots panel
                            ?              every key
@@ -800,7 +800,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
    ▸ Done 1                   │
                               │                                     No bot chosen.
-                              │                                 Press b to choose one.
+                              │                        Press Tab and pick one in the bots list.
                               │
                               │                                Tab            bots panel
                               │                                ?              every key
@@ -914,7 +914,7 @@ Too small · Ctrl+D exit
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ---

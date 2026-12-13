@@ -77,9 +77,7 @@ src/components/
 ├── palette_confirm.rs  # the confirm rows a menu draws under its entries and the lone line a frame shows without one
 ├── palette_panel.rs    # the command menu: its rule, title line, filter line, rows and confirm text
 ├── pane_frame.rs       # one pane's rule and title, its lines, the composer, the fills, the OSC 8 cells and the paint call
-├── pane_title.rs       # the chat's caption: the bot, its message count and what it is doing
 ├── panel.rs            # the bold rule every docked panel draws, the raised rows under it and the bordered box a frame may still use
-├── picker_row.rs       # the chat picker's bot and conversation rows and the note under them
 ├── question_card.rs    # the card a waiting question draws in the timeline, and its answer lines while the cursor is on it
 ├── rule.rs             # a pane's plain rule with its title on the top edge
 ├── schedule_line.rs    # the line under the page title: when the bot runs next and the keys that edit or pause it
@@ -120,7 +118,6 @@ src/components/
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
 | `health_page.rs` | `row_line`, `draw_health` | The health page's rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
 | `status_mark.rs` | `marker`, `state_color` | The one place a `RunState` becomes a character and the one place it becomes a style, so a state reads the same in every list. |
-| `pane_title.rs` | `chat_title` | The chat's caption: the conversation's bot, its title, its message count, a working word while a send is out and the age of a stale read. |
 | `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_ERROR_NOTE`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
 | `first_run.rs` | `first_run_body` | The page drawn while the repository holds no bot, naming the setup command and the one gap the reader can close. |
 | `footer_keys.rs` | `labels`, `bar_line`, `draw` | The labels the status bar draws, in table order and by priority, so a narrow bar keeps the keys that matter and drops whole labels only, and the bar end's words at its right. |

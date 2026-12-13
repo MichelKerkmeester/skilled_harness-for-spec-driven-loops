@@ -1,7 +1,7 @@
 ---
 title: "BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name"
 description: "This scenario proves through a scripted conversation typed into the screen that a new conversation takes its first message as its title in the pane, that `t` renames it, and that a later message keeps the operator's title."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-179`. It names the screen, the 
 
 ## 1. OVERVIEW
 
-The operator opens the screen on a world with no conversation, chooses `helper (pb-chat)` in the picker, and types the scripted lines below.
+The operator opens the screen on a world with no conversation, shows `helper` in the bots panel, and types the scripted lines below.
 
 ### Why This Matters
 
@@ -104,7 +104,7 @@ The scripted lines below are typed into the screen's message line in order, one 
 
 ### Turn 1 -- the first message names the conversation
 
-- Action: open the screen at 140 columns by 30 rows. If the picker opens, select `helper (pb-chat)` and press `Enter`. Otherwise the screen already chose `pb-chat`, the first bot. Press `Enter` to type, type line 1 and press `Enter`. Wait for the reply and copy the pane caption.
+- Action: open the screen at 140 columns by 30 rows. The screen opens on `pb-chat`, the first bot; if the page shows another bot, press `Tab`, walk the bots panel to `helper` and press `Tab`. Press `Enter` to type, type line 1 and press `Enter`. Wait for the reply and copy the pane caption.
 - Expected: within a few seconds of the reply the caption reads `helper · Plan the release notes for Friday · 2 messages`.
 
 ### Turn 2 -- the rename from the screen

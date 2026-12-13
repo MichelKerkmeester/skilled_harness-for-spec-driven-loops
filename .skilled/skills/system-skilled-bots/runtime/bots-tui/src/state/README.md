@@ -28,7 +28,7 @@ The folder holds no look. It names no colour, weight, border or glyph, and the s
 state/
 ├── mod.rs      # the state, the remote payload and the pane view
 ├── attention.rs # the waiting items, the attention order of the bots and the unseen runs
-├── chat.rs     # the chat view, picker rows, searches, held asks and notices
+├── chat.rs     # the chat view, searches, held asks and notices
 ├── context.rs  # the key context stack, the conditions a row reads and the exit hint
 ├── health.rs   # the health page's scroll and the rows it draws from the status read
 ├── help.rs     # the help panel's groups, title and rows
@@ -48,7 +48,7 @@ state/
 |---|---|
 | `mod.rs` | `PaneState`, `Remote`, `Size`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::page_rows`, `State::detail_column`, `State::wide`, `State::sidebar` |
 | `attention.rs` | `waiting_items`, `next_needs_you`, `bot_working`, `working_row`, `quiet_for`, `QUIET_MS`, `run_failed`, `unseen`, `unseen_count`, `shown_bot`, `baseline_seen`, `note_seen`, `bots_by_attention`, `step_bot`, `step_order`, `failed_runs`, `failed_draft` |
-| `chat.rs` | `ChatSending`, `ChatQueued`, `FileList`, `ChatView`, `ChatMode`, `PickerRow`, `HistorySearch`, `TranscriptSearch`, `HELD_REASONS`, `FILE_LIST_MAX`, `NoticeKey`, `print_text`, `chat_bots`, `picker_rows`, `picker_highlighted_row`, `history_matches`, `chat_queued_line`, `file_list_filter`, `file_list_matches`, `file_list_passes`, `refusal_of`, `refusal_words`, `chat_held`, `chat_held_step_words`, `notice_key_label`, `chat_unanswered`, `ChatView::sending_to_chosen` |
+| `chat.rs` | `ChatSending`, `ChatQueued`, `FileList`, `ChatView`, `ChatMode`, `HistorySearch`, `TranscriptSearch`, `HELD_REASONS`, `FILE_LIST_MAX`, `NoticeKey`, `print_text`, `chat_bots`, `history_matches`, `chat_queued_line`, `file_list_filter`, `file_list_matches`, `file_list_passes`, `refusal_of`, `refusal_words`, `chat_held`, `chat_held_step_words`, `notice_key_label`, `chat_unanswered`, `ChatView::sending_to_chosen` |
 | `context.rs` | `ExitHint`, `EXIT_HINT_MS`, `exit_hint_text`, `context_stack`, `cond`, `chat_fields_open` |
 | `health.rs` | `Health`, `HealthRow`, `CALM_LINE`, `health_rows` |
 | `help.rs` | `Help`, `help_groups`, `help_lines`, `help_key_rows` |
@@ -70,9 +70,9 @@ state/
 
 ### The chat view
 
-`ChatView` keeps the page's chat across bot changes: the chosen bot and conversation, the mode, the draft and its caret, the saved draft, the killed text, the stash, the paste chips, the sent history, the transcript scroll, the send in flight, the queued line, the picker highlight, the listed conversations, whether a listing is out and whether highlighting is off. `ChatMode` is `Main`, `Typing` or `Picking`, and `PickerRow` is a bot's own row or one named conversation under its bot.
+`ChatView` keeps the page's chat across bot changes: the chosen bot and conversation, the mode, the draft and its caret, the saved draft, the killed text, the stash, the paste chips, the sent history, the transcript scroll, the send in flight, the queued line, the listed conversations, whether a listing is out and whether highlighting is off. `ChatMode` is `Main` or `Typing`.
 
-The questions read that view. `chat_bots` lists the bots the checkout defines, or every bot row of the status read, sorted and without repeats. `picker_rows` puts each listed bot's named conversations under its row. `history_matches` walks the sent lines newest first, `file_list_filter` reads the text between the `@` and the caret and `file_list_matches` narrows the listing to `FILE_LIST_MAX` rows. `print_text` renders the transcript as plain text when the menu's print command ran, with every control character masked except a tab.
+The questions read that view. `chat_bots` lists the bots the checkout defines, or every bot row of the status read, sorted and without repeats. `history_matches` walks the sent lines newest first, `file_list_filter` reads the text between the `@` and the caret and `file_list_matches` narrows the listing to `FILE_LIST_MAX` rows. `print_text` renders the transcript as plain text when the menu's print command ran, with every control character masked except a tab.
 
 A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON object the runtime prints and `refusal_words` turns them into one sentence with a next step when the reason has one. `chat_held` reports the refusals no typed line can fix and `notice_key_label` names the resend or retry key in the mode the chat is in. `chat_unanswered` reports a human message with no bot reply after it, and the newest human message does not count while its send is out.
 

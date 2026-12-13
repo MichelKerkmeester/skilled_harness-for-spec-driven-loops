@@ -1025,8 +1025,8 @@ mod tests {
     }
 
     /// A list payload that omits the version and carries an unknown key still parses, so a newer
-    /// bots build's extra field never blanks the picker. A payload with no conversations key
-    /// parses as an empty list, so a bot with no conversation still opens its picker.
+    /// bots build's extra field never blanks the menu's conversations. A payload with no
+    /// conversations key parses as an empty list, so a bot with no conversation still lists.
     #[test]
     fn io_33_chat_list_tolerates_missing_and_unknown_keys() {
         let bot = BotId("hello".to_string());

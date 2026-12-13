@@ -36,12 +36,8 @@ pub mod palette_confirm;
 pub mod palette_panel;
 /// One pane's frame: the title row, the list, the detail column and the composer's rows.
 pub mod pane_frame;
-/// The chat pane's caption.
-pub mod pane_title;
 /// The bordered box a panel draws its rows inside, with its title and its hidden-row counts.
 pub mod panel;
-/// The chat picker's rows and the note under them.
-pub mod picker_row;
 /// One open question on a bot's page as a read-only card.
 pub mod question_card;
 /// The rule under the header line.

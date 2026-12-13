@@ -386,7 +386,7 @@ mod tests {
         );
         assert_eq!(
             key_line(&page, FooterLine::Two, 80),
-            "/ commands \u{b7} ? help \u{b7} b bot \u{b7} t title \u{b7} Ctrl+D exit"
+            "/ commands \u{b7} ? help \u{b7} t title \u{b7} Ctrl+D exit"
         );
         assert_eq!(
             key_line(&panel, FooterLine::Two, 80),

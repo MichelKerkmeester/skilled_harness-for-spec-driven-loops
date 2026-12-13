@@ -24,7 +24,7 @@ pub const CHAT_ERROR_NOTE: &str = "  No messages yet. The last read failed.";
 pub const CHAT_NO_BOTS: &str = "  No bots installed.";
 
 /// The line the chat pane draws when a bot is installed and none is chosen.
-pub const CHAT_NO_BOT: &str = "  No bot chosen. Press b to choose one.";
+pub const CHAT_NO_BOT: &str = "  No bot chosen. Press Tab and pick one in the bots list.";
 
 /// The line the chat pane draws when the conversation holds no message.
 pub const CHAT_EMPTY_NOTE: &str = "  No messages yet.";

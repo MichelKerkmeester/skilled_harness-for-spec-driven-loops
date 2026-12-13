@@ -206,7 +206,7 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
 
 /// Whether the Chat pane draws its input, so a panel that would cover it docks above it instead.
 pub fn chat_input_drawn(state: &State) -> bool {
-    state.chat_view.bot.is_some() && state.chat_view.mode != crate::state::ChatMode::Picking
+    state.chat_view.bot.is_some()
 }
 
 /// The rectangle the command menu, help and the health page dock into at one main pane.

@@ -4649,7 +4649,6 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -4660,6 +4659,7 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
   Ctrl+O transcript       Read the whole transcript full screen
   Home End jump           Jump to the first or the newest message
   Ctrl+C exit             Press twice to leave the screen
+  Ctrl+L redraw           Clear the terminal and draw the whole screen again
 
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -4691,7 +4691,6 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -4702,6 +4701,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Ctrl+O transcript       Read the whole transcript full screen
   Home End jump           Jump to the first or the newest message
   Ctrl+C exit             Press twice to leave the screen
+  Ctrl+L redraw           Clear the terminal and draw the whole screen again
 
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -4729,7 +4729,6 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -4740,6 +4739,7 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   Ctrl+O transcript       Read the whole transcript full screen
   Home End jump           Jump to the first or the newest message
   Ctrl+C exit             Press twice to leave the screen
+  Ctrl+L redraw           Clear the terminal and draw the whole screen again
 
    -- hello -----------------------------------------------------------------
      > Enter to type
@@ -4771,7 +4771,6 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -4786,6 +4785,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Alt+H highlight         Turn code colouring in replies off or back on
   d detail                Open the conversation's fields under the transcript
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
+  Alt+N next waiting      Open the next question waiting on you
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -4806,7 +4806,6 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -4821,6 +4820,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
   Alt+H highlight         Turn code colouring in replies off or back on
   d detail                Open the conversation's fields under the transcript
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
+  Alt+N next waiting      Open the next question waiting on you
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -4838,7 +4838,6 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -4853,6 +4852,7 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   Alt+H highlight         Turn code colouring in replies off or back on
   d detail                Open the conversation's fields under the transcript
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
+  Alt+N next waiting      Open the next question waiting on you
  ^v scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -5004,7 +5004,7 @@ style 23:21-25 fg=DarkGray bg=Reset mod=NONE
 === chat: the menu docks above the input on a short body 92x12 color
  bots                                                                           read 0s ago
 ────────────────────────────────────────────────────────────────────────────────────────────
-  Commands                                                                         1 of 30
+  Commands                                                                         1 of 29
 
   /
 
@@ -5043,7 +5043,7 @@ style 11:77-81 fg=DarkGray bg=Reset mod=NONE
 === chat: the menu docks above the input on a short body 80x10 color
  bots                                                               read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 30
+  Commands                                                             1 of 29
 
   /
 
@@ -5083,8 +5083,8 @@ style 9:72-76 fg=DarkGray bg=Reset mod=NONE
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
+  Ctrl+D exit             Press twice to leave the screen, the second press quits
    ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────
  ↑↓ scroll   Esc/? close   Ctrl+D exit
@@ -5135,10 +5135,10 @@ style 9:33-37 fg=DarkGray bg=Reset mod=NONE
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
+  Ctrl+P commands         Open the command menu for what you are on
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:2-77 fg=Blue bg=Reset mod=BOLD
@@ -5158,7 +5158,6 @@ style 11:33-37 fg=DarkGray bg=Reset mod=NONE
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -5173,6 +5172,7 @@ style 11:33-37 fg=DarkGray bg=Reset mod=NONE
   Alt+H highlight         Turn code colouring in replies off or back on
   d detail                Open the conversation's fields under the transcript
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
+  Alt+N next waiting      Open the next question waiting on you
  ↑↓ scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -5190,7 +5190,6 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   Enter type              Start typing a message to the bot
   / commands              Open the command menu for what you are on
   ? help                  Open this list of keys for what you are on
-  b bot                   Choose which bot the chat talks to
   t title                 Rename the conversation on screen
   Ctrl+D exit             Press twice to leave the screen, the second press
                           quits
@@ -5205,6 +5204,7 @@ style 23:27-32 fg=Reset bg=Reset mod=DIM
   Alt+H highlight         Turn code colouring in replies off or back on
   d detail                Open the conversation's fields under the transcript
   Ctrl+Z suspend          Suspend the screen to the shell, fg brings it back
+  Alt+N next waiting      Open the next question waiting on you
  ^v scroll   Esc/? close   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -5220,7 +5220,7 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 31
+  Commands                                                             1 of 29
 
   /
 
@@ -5231,11 +5231,11 @@ style 23:33-37 fg=DarkGray bg=Reset mod=NONE
     enable             bots enable -- digest
     disable            bots disable -- digest
     print              write this conversation to the shell on exit
-    conversations      read another of digest's conversations
     health             what each bot needs from you
     settings           the flags this screen started with
     is:needs           list only the bots that need you
     is:answered        list only the bots with an answered question
+    answered today     list only the bots you answered today
 
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -5254,11 +5254,11 @@ style 10:23-43 fg=DarkGray bg=Reset mod=NONE
 style 11:23-43 fg=DarkGray bg=Reset mod=NONE
 style 12:23-44 fg=DarkGray bg=Reset mod=NONE
 style 13:23-66 fg=DarkGray bg=Reset mod=NONE
-style 14:23-60 fg=DarkGray bg=Reset mod=NONE
-style 15:23-50 fg=DarkGray bg=Reset mod=NONE
-style 16:23-56 fg=DarkGray bg=Reset mod=NONE
-style 17:23-54 fg=DarkGray bg=Reset mod=NONE
-style 18:23-66 fg=DarkGray bg=Reset mod=NONE
+style 14:23-50 fg=DarkGray bg=Reset mod=NONE
+style 15:23-56 fg=DarkGray bg=Reset mod=NONE
+style 16:23-54 fg=DarkGray bg=Reset mod=NONE
+style 17:23-66 fg=DarkGray bg=Reset mod=NONE
+style 18:23-59 fg=DarkGray bg=Reset mod=NONE
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-12 fg=Reset bg=Reset mod=BOLD
 style 20:13-76 fg=DarkGray bg=Reset mod=DIM
@@ -5283,7 +5283,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 31
+  Commands                                                             1 of 29
 
   /
 
@@ -5294,11 +5294,11 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     enable             bots enable -- digest
     disable            bots disable -- digest
     print              write this conversation to the shell on exit
-    conversations      read another of digest's conversations
     health             what each bot needs from you
     settings           the flags this screen started with
     is:needs           list only the bots that need you
     is:answered        list only the bots with an answered question
+    answered today     list only the bots you answered today
 
    ── digest ────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -5326,7 +5326,7 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
  bots
 --------------------------------------------------------------------------------
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 31
+  Commands                                                             1 of 29
 
   /
 
@@ -5337,11 +5337,11 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     enable             bots enable -- digest
     disable            bots disable -- digest
     print              write this conversation to the shell on exit
-    conversations      read another of digest's conversations
     health             what each bot needs from you
     settings           the flags this screen started with
     is:needs           list only the bots that need you
     is:answered        list only the bots with an answered question
+    answered today     list only the bots you answered today
 
    -- digest ----------------------------------------------------------------
      > Enter to type
@@ -5360,11 +5360,11 @@ style 10:23-43 fg=DarkGray bg=Reset mod=NONE
 style 11:23-43 fg=DarkGray bg=Reset mod=NONE
 style 12:23-44 fg=DarkGray bg=Reset mod=NONE
 style 13:23-66 fg=DarkGray bg=Reset mod=NONE
-style 14:23-60 fg=DarkGray bg=Reset mod=NONE
-style 15:23-50 fg=DarkGray bg=Reset mod=NONE
-style 16:23-56 fg=DarkGray bg=Reset mod=NONE
-style 17:23-54 fg=DarkGray bg=Reset mod=NONE
-style 18:23-66 fg=DarkGray bg=Reset mod=NONE
+style 14:23-50 fg=DarkGray bg=Reset mod=NONE
+style 15:23-56 fg=DarkGray bg=Reset mod=NONE
+style 16:23-54 fg=DarkGray bg=Reset mod=NONE
+style 17:23-66 fg=DarkGray bg=Reset mod=NONE
+style 18:23-59 fg=DarkGray bg=Reset mod=NONE
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-12 fg=Reset bg=Reset mod=BOLD
 style 20:13-76 fg=DarkGray bg=Reset mod=DIM
@@ -5547,7 +5547,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 22
+  Commands                                                             1 of 21
 
   /
 
@@ -5564,9 +5564,9 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     Ctrl+F search      Search the transcript, then n and N to step
     Ctrl+O transcript  Read the whole transcript full screen
     Enter type         Start typing a message to the bot
-    b bot              Choose which bot the chat talks to
     t title            Rename the conversation on screen
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
+    Alt+H highlight    Turn code colouring in replies off or back on
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -5587,9 +5587,9 @@ style 16:23-58 fg=DarkGray bg=Reset mod=NONE
 style 17:23-65 fg=DarkGray bg=Reset mod=NONE
 style 18:23-59 fg=DarkGray bg=Reset mod=NONE
 style 19:23-55 fg=DarkGray bg=Reset mod=NONE
-style 20:23-56 fg=DarkGray bg=Reset mod=NONE
-style 21:23-55 fg=DarkGray bg=Reset mod=NONE
-style 22:23-72 fg=DarkGray bg=Reset mod=NONE
+style 20:23-55 fg=DarkGray bg=Reset mod=NONE
+style 21:23-72 fg=DarkGray bg=Reset mod=NONE
+style 22:23-67 fg=DarkGray bg=Reset mod=NONE
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM
@@ -5607,7 +5607,7 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
  bots
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 22
+  Commands                                                             1 of 21
 
   /
 
@@ -5624,9 +5624,9 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
     Ctrl+F search      Search the transcript, then n and N to step
     Ctrl+O transcript  Read the whole transcript full screen
     Enter type         Start typing a message to the bot
-    b bot              Choose which bot the chat talks to
     t title            Rename the conversation on screen
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
+    Alt+H highlight    Turn code colouring in replies off or back on
  ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -5644,7 +5644,7 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
  bots
 --------------------------------------------------------------------------------
   ----------------------------------------------------------------------------
-  Commands                                                             1 of 22
+  Commands                                                             1 of 21
 
   /
 
@@ -5661,9 +5661,9 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
     Ctrl+F search      Search the transcript, then n and N to step
     Ctrl+O transcript  Read the whole transcript full screen
     Enter type         Start typing a message to the bot
-    b bot              Choose which bot the chat talks to
     t title            Rename the conversation on screen
     Ctrl+L redraw      Clear the terminal and draw the whole screen again
+    Alt+H highlight    Turn code colouring in replies off or back on
  ^v select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -5684,9 +5684,9 @@ style 16:23-58 fg=DarkGray bg=Reset mod=NONE
 style 17:23-65 fg=DarkGray bg=Reset mod=NONE
 style 18:23-59 fg=DarkGray bg=Reset mod=NONE
 style 19:23-55 fg=DarkGray bg=Reset mod=NONE
-style 20:23-56 fg=DarkGray bg=Reset mod=NONE
-style 21:23-55 fg=DarkGray bg=Reset mod=NONE
-style 22:23-72 fg=DarkGray bg=Reset mod=NONE
+style 20:23-55 fg=DarkGray bg=Reset mod=NONE
+style 21:23-72 fg=DarkGray bg=Reset mod=NONE
+style 22:23-67 fg=DarkGray bg=Reset mod=NONE
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM

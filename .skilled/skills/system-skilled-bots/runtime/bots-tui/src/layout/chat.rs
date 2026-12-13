@@ -119,9 +119,7 @@ pub fn chat_width(state: &State) -> usize {
 /// The composer draws in every state a chosen bot's read can leave the pane in, loading and failed
 /// included, so a key that types always types into a row the screen shows.
 pub fn chat_composer_framed(state: &State) -> bool {
-    state.body_rows() >= COMPOSER_FRAMED_ROWS
-        && state.chat_view.bot.is_some()
-        && state.chat_view.mode != ChatMode::Picking
+    state.body_rows() >= COMPOSER_FRAMED_ROWS && state.chat_view.bot.is_some()
 }
 
 /// The open Inbox item the chat's bot waits on, which the chat pane folds above its composer.

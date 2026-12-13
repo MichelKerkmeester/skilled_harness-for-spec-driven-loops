@@ -46,7 +46,7 @@ The frames come from the crate's own tests. [`write-frames.sh`](write-frames.sh)
 | File | What it holds |
 |---|---|
 | `mockups.md` | One frame per screen state at 80x24 and 120x40, and the too-small screen at 30x7, in the document the screen's frame tests read. |
-| `chat-mockups.md` | The Chat tab's thirteen states at 80x24 and 120x40, the copy the chat frame tests read. |
+| `chat-mockups.md` | The Chat tab's twelve states at 80x24 and 120x40, the copy the chat frame tests read. |
 | `DESIGN.md` | The dark page as a style reference: every dark ink with its hex, 256 index and 16-colour word, the role each element draws in, the ruled frame's structure and how it matches Claude Code's dark theme. |
 | `write-frames.sh` | Rewrites both frame documents from what the tests draw and copies each over its source. |
 

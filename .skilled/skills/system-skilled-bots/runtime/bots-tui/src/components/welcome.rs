@@ -211,7 +211,10 @@ fn heading(state: &State, look: &Look, form: &Form) -> Vec<Vec<(String, Kind)>> 
         ],
         Form::NoBotChosen => vec![
             vec![("No bot chosen.".to_string(), Kind::Strong)],
-            vec![("Press b to choose one.".to_string(), Kind::Quiet)],
+            vec![(
+                "Press Tab and pick one in the bots list.".to_string(),
+                Kind::Quiet,
+            )],
         ],
         Form::Loading(bot) => vec![
             vec![

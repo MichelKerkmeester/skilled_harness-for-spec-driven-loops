@@ -163,7 +163,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 
                                  No bot chosen.
-                             Press b to choose one.
+                    Press Tab and pick one in the bots list.
 
                            Tab            bots panel
                            ?              every key
@@ -195,7 +195,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
                               │                                     No bot chosen.
-                              │                                 Press b to choose one.
+                              │                        Press Tab and pick one in the bots list.
                               │
                               │                                Tab            bots panel
                               │                                ?              every key
@@ -216,7 +216,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
                               │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  b bot  Ctrl+D exit   ✗ bots: status --json exited 1: index locked
+ Enter type  Tab bots  ↑↓ scroll  / commands  ? help  Ctrl+D exit          ✗ bots: status --json exited 1: index locked
 ```
 
 ### Decision overlay, idle
@@ -763,7 +763,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 
 
                                  No bot chosen.
-                             Press b to choose one.
+                    Press Tab and pick one in the bots list.
 
                            Tab            bots panel
                            ?              every key
@@ -800,7 +800,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │
    ▸ Done 1                   │
                               │                                     No bot chosen.
-                              │                                 Press b to choose one.
+                              │                        Press Tab and pick one in the bots list.
                               │
                               │                                Tab            bots panel
                               │                                ?              every key
@@ -914,7 +914,7 @@ Too small · Ctrl+D exit
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 ```
 
 ---

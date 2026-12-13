@@ -113,7 +113,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -203,11 +203,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, loading 24x8 color
  bots  ? 2 need you · ✗
@@ -400,7 +398,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -462,8 +460,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, loading 120x40 ascii
  bots  ! 2 need you - x 1 failed
@@ -505,7 +502,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -595,11 +592,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, empty 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -717,7 +712,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -809,11 +804,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, empty 24x8 color
  bots  ? 2 need you · ✗
@@ -1008,7 +1001,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -1070,8 +1063,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, empty 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 0s ago
@@ -1113,7 +1105,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -1205,11 +1197,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, loaded 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -1322,7 +1312,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -1409,11 +1399,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, loaded 24x8 color
  bots  ? 2 need you · ✗
@@ -1606,7 +1594,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -1670,8 +1658,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, loaded 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 0s ago
@@ -1713,7 +1700,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -1800,11 +1787,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, composing 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -3112,7 +3097,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -3202,11 +3187,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, reply arrived 24x8 color
  bots  ? 2 need you · ✗
@@ -3405,7 +3388,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -3472,8 +3455,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, reply arrived 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 0s ago
@@ -3515,7 +3497,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -3605,11 +3587,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, parked with its item id 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -3726,7 +3706,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -3817,11 +3797,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, parked with its item id 24x8 color
  bots  ? 2 need you · ✗
@@ -4022,7 +4000,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -4090,8 +4068,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, parked with its item id 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 0s ago
@@ -4133,7 +4110,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -4224,11 +4201,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, failed with its reason 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -4347,7 +4322,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -4440,11 +4415,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, failed with its reason 24x8 color
  bots  ? 2 need you · ✗
@@ -4643,7 +4616,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -4710,8 +4683,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, failed with its reason 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 0s ago
@@ -4753,7 +4725,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -4846,11 +4818,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, redacted reply 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -4966,7 +4936,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -5056,11 +5026,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, redacted reply 24x8 color
  bots  ? 2 need you · ✗
@@ -5259,7 +5227,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -5326,8 +5294,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, redacted reply 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 0s ago
@@ -5369,7 +5336,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -5459,11 +5426,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, unanswered message 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -5578,7 +5543,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -5667,11 +5632,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, unanswered message 24x8 color
  bots  ? 2 need you · ✗
@@ -5869,7 +5832,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -5935,8 +5898,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, unanswered message 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 0s ago
@@ -5978,7 +5940,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -6067,11 +6029,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, stale with the rows kept 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 2m ago
@@ -6186,7 +6146,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -6275,11 +6235,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, stale with the rows kept 24x8 color
  bots  ? 2 need you · ✗
@@ -6470,7 +6428,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -6534,8 +6492,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, stale with the rows kept 120x40 ascii
  bots  ! 2 need you - x 1 failed                                                                            read 2m ago
@@ -6577,7 +6534,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -6666,11 +6623,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, load error with no rows 80x24 color
  bots  ? 2 need you · ✗ 1 failed
@@ -6785,7 +6740,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -6874,11 +6829,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === Chat, load error with no rows 24x8 color
  bots  ? 2 need you · ✗
@@ -7066,7 +7019,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Reset bg=Reset mod=BOLD
 style 1:0-119 fg=Reset bg=Reset mod=DIM
@@ -7127,8 +7080,7 @@ style 39:25-26 fg=Reset bg=Reset mod=DIM
 style 39:37-37 fg=Reset bg=Reset mod=DIM
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:77-82 fg=Reset bg=Reset mod=DIM
+style 39:69-74 fg=Reset bg=Reset mod=DIM
 
 === Chat, load error with no rows 120x40 ascii
  bots  ! 2 need you - x 1 failed
@@ -7170,7 +7122,7 @@ style 39:77-82 fg=Reset bg=Reset mod=DIM
                               |   -- hello --------------------------------------------------------------------------
                               |     > Enter to type
 ------------------------------------------------------------------------------------------------------------------------
- Enter type   Tab bots   ^v scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ^v scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -7259,491 +7211,9 @@ style 39:38-46 fg=DarkGray bg=Reset mod=NONE
 style 39:50-50 fg=Reset bg=Reset mod=DIM
 style 39:51-55 fg=DarkGray bg=Reset mod=NONE
 style 39:59-59 fg=Reset bg=Reset mod=DIM
-style 39:60-63 fg=DarkGray bg=Reset mod=NONE
-style 39:67-67 fg=Reset bg=Reset mod=DIM
-style 39:68-73 fg=DarkGray bg=Reset mod=NONE
-style 39:77-82 fg=Reset bg=Reset mod=DIM
-style 39:83-87 fg=DarkGray bg=Reset mod=NONE
-
-=== Chat, bot picker 80x24 color
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
-────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   choose a bot
-     archive
-     digest
-     hello
-     nightly-report
-
-     The bot you pick is the default bot of its own conversation.
-
-
-
-
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:7-18 fg=Red bg=Reset mod=BOLD
-style 0:19-21 fg=DarkGray bg=Reset mod=NONE
-style 0:22-31 fg=Red bg=Reset mod=NONE
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
-style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:4-4 fg=Red bg=Reset mod=BOLD
-style 2:11-76 fg=DarkGray bg=Reset mod=NONE
-style 3:6-14 fg=Red bg=Reset mod=BOLD
-style 3:15-34 fg=DarkGray bg=Reset mod=NONE
-style 4:0-79 fg=DarkGray bg=Reset mod=DIM
-style 5:3-14 fg=Reset bg=Reset mod=BOLD
-style 8:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 22:0-79 fg=DarkGray bg=Reset mod=DIM
-style 23:1-2 fg=Reset bg=Reset mod=DIM
-style 23:3-9 fg=DarkGray bg=Reset mod=NONE
-style 23:13-17 fg=Reset bg=Reset mod=DIM
-style 23:18-24 fg=DarkGray bg=Reset mod=NONE
-style 23:28-30 fg=Reset bg=Reset mod=DIM
-style 23:31-36 fg=DarkGray bg=Reset mod=NONE
-style 23:40-42 fg=Reset bg=Reset mod=DIM
-style 23:43-47 fg=DarkGray bg=Reset mod=NONE
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-style 23:57-61 fg=DarkGray bg=Reset mod=NONE
-
-=== Chat, bot picker 120x40 color
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   choose a bot
-   Needs you 2                │     archive
-    ? hello            2m ago │     digest
-      Needs you · Ship the r… │     hello
-    ? digest           9m ago │     nightly-report
-      Needs you · Which chan… │
-                              │     The bot you pick is the default bot of its own conversation.
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:7-18 fg=Red bg=Reset mod=BOLD
-style 0:19-21 fg=DarkGray bg=Reset mod=NONE
-style 0:22-31 fg=Red bg=Reset mod=NONE
-style 0:108-118 fg=DarkGray bg=Reset mod=NONE
-style 1:0-119 fg=DarkGray bg=Reset mod=DIM
-style 2:30-30 fg=DarkGray bg=Reset mod=DIM
-style 2:34-45 fg=Reset bg=Reset mod=BOLD
-style 3:12-13 fg=DarkGray bg=Reset mod=NONE
-style 3:30-30 fg=DarkGray bg=Reset mod=DIM
-style 4:4-4 fg=Red bg=Reset mod=BOLD
-style 4:11-28 fg=DarkGray bg=Reset mod=NONE
-style 4:30-30 fg=DarkGray bg=Reset mod=DIM
-style 5:6-14 fg=Red bg=Reset mod=BOLD
-style 5:15-28 fg=DarkGray bg=Reset mod=NONE
-style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 5:34-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 6:4-4 fg=Red bg=Reset mod=BOLD
-style 6:12-28 fg=DarkGray bg=Reset mod=NONE
-style 6:30-30 fg=DarkGray bg=Reset mod=DIM
-style 7:6-14 fg=Red bg=Reset mod=BOLD
-style 7:15-28 fg=DarkGray bg=Reset mod=NONE
-style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:30-30 fg=DarkGray bg=Reset mod=DIM
-style 9:9-10 fg=DarkGray bg=Reset mod=NONE
-style 9:30-30 fg=DarkGray bg=Reset mod=DIM
-style 10:4-4 fg=Red bg=Reset mod=NONE
-style 10:20-28 fg=DarkGray bg=Reset mod=NONE
-style 10:30-30 fg=DarkGray bg=Reset mod=DIM
-style 11:6-11 fg=Red bg=Reset mod=NONE
-style 11:12-28 fg=DarkGray bg=Reset mod=NONE
-style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:30-30 fg=DarkGray bg=Reset mod=DIM
-style 13:9-10 fg=DarkGray bg=Reset mod=NONE
-style 13:30-30 fg=DarkGray bg=Reset mod=DIM
-style 14:30-30 fg=DarkGray bg=Reset mod=DIM
-style 15:30-30 fg=DarkGray bg=Reset mod=DIM
-style 16:30-30 fg=DarkGray bg=Reset mod=DIM
-style 17:30-30 fg=DarkGray bg=Reset mod=DIM
-style 18:30-30 fg=DarkGray bg=Reset mod=DIM
-style 19:30-30 fg=DarkGray bg=Reset mod=DIM
-style 20:30-30 fg=DarkGray bg=Reset mod=DIM
-style 21:30-30 fg=DarkGray bg=Reset mod=DIM
-style 22:30-30 fg=DarkGray bg=Reset mod=DIM
-style 23:30-30 fg=DarkGray bg=Reset mod=DIM
-style 24:30-30 fg=DarkGray bg=Reset mod=DIM
-style 25:30-30 fg=DarkGray bg=Reset mod=DIM
-style 26:30-30 fg=DarkGray bg=Reset mod=DIM
-style 27:30-30 fg=DarkGray bg=Reset mod=DIM
-style 28:30-30 fg=DarkGray bg=Reset mod=DIM
-style 29:30-30 fg=DarkGray bg=Reset mod=DIM
-style 30:30-30 fg=DarkGray bg=Reset mod=DIM
-style 31:30-30 fg=DarkGray bg=Reset mod=DIM
-style 32:30-30 fg=DarkGray bg=Reset mod=DIM
-style 33:30-30 fg=DarkGray bg=Reset mod=DIM
-style 34:30-30 fg=DarkGray bg=Reset mod=DIM
-style 35:30-30 fg=DarkGray bg=Reset mod=DIM
-style 36:30-30 fg=DarkGray bg=Reset mod=DIM
-style 37:30-30 fg=DarkGray bg=Reset mod=DIM
-style 38:0-119 fg=DarkGray bg=Reset mod=DIM
-style 39:1-2 fg=Reset bg=Reset mod=DIM
-style 39:3-9 fg=DarkGray bg=Reset mod=NONE
-style 39:13-17 fg=Reset bg=Reset mod=DIM
-style 39:18-24 fg=DarkGray bg=Reset mod=NONE
-style 39:28-30 fg=Reset bg=Reset mod=DIM
-style 39:31-36 fg=DarkGray bg=Reset mod=NONE
-style 39:40-42 fg=Reset bg=Reset mod=DIM
-style 39:43-47 fg=DarkGray bg=Reset mod=NONE
-style 39:51-56 fg=Reset bg=Reset mod=DIM
-style 39:57-61 fg=DarkGray bg=Reset mod=NONE
-
-=== Chat, bot picker 24x8 color
- bots  ? 2 need you · ✗
-── choose a bot ────────
-     digest
-     hello
-
-     The bot you pic…
-────────────────────────
- Esc close  Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:7-18 fg=Red bg=Reset mod=BOLD
-style 0:19-21 fg=DarkGray bg=Reset mod=NONE
-style 0:22-23 fg=Red bg=Reset mod=NONE
-style 1:0-2 fg=DarkGray bg=Reset mod=DIM
-style 1:3-14 fg=Reset bg=Reset mod=BOLD | DIM
-style 1:15-23 fg=DarkGray bg=Reset mod=DIM
-style 3:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 6:0-23 fg=DarkGray bg=Reset mod=DIM
-style 7:1-3 fg=Reset bg=Reset mod=DIM
-style 7:4-9 fg=DarkGray bg=Reset mod=NONE
-style 7:12-17 fg=Reset bg=Reset mod=DIM
-style 7:18-22 fg=DarkGray bg=Reset mod=NONE
-
-=== Chat, bot picker 80x24 mono
- bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
-────────────────────────────────────────────────────────────────────────────────
-    ? hello                                                            2m ago
-      Needs you · Ship the release?
-────────────────────────────────────────────────────────────────────────────────
-   choose a bot
-     archive
-     digest
-     hello
-     nightly-report
-
-     The bot you pick is the default bot of its own conversation.
-
-
-
-
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:7-18 fg=Reset bg=Reset mod=BOLD
-style 1:0-79 fg=Reset bg=Reset mod=DIM
-style 2:4-4 fg=Reset bg=Reset mod=BOLD
-style 3:6-14 fg=Reset bg=Reset mod=BOLD
-style 4:0-79 fg=Reset bg=Reset mod=DIM
-style 5:3-14 fg=Reset bg=Reset mod=BOLD
-style 8:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 22:0-79 fg=Reset bg=Reset mod=DIM
-style 23:1-2 fg=Reset bg=Reset mod=DIM
-style 23:13-17 fg=Reset bg=Reset mod=DIM
-style 23:28-30 fg=Reset bg=Reset mod=DIM
-style 23:40-42 fg=Reset bg=Reset mod=DIM
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-
-=== Chat, bot picker 80x24 ascii
- bots  ! 2 need you - x 1 failed                                    read 0s ago
---------------------------------------------------------------------------------
-    ! hello                                                            2m ago
-      Needs you - Ship the release?
---------------------------------------------------------------------------------
-   choose a bot
-     archive
-     digest
-     hello
-     nightly-report
-
-     The bot you pick is the default bot of its own conversation.
-
-
-
-
-
-
-
-
-
-
---------------------------------------------------------------------------------
- ^v select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:7-18 fg=Red bg=Reset mod=BOLD
-style 0:19-21 fg=DarkGray bg=Reset mod=NONE
-style 0:22-31 fg=Red bg=Reset mod=NONE
-style 0:68-78 fg=DarkGray bg=Reset mod=NONE
-style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 2:4-4 fg=Red bg=Reset mod=BOLD
-style 2:11-76 fg=DarkGray bg=Reset mod=NONE
-style 3:6-14 fg=Red bg=Reset mod=BOLD
-style 3:15-34 fg=DarkGray bg=Reset mod=NONE
-style 4:0-79 fg=DarkGray bg=Reset mod=DIM
-style 5:3-14 fg=Reset bg=Reset mod=BOLD
-style 8:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 22:0-79 fg=DarkGray bg=Reset mod=DIM
-style 23:1-2 fg=Reset bg=Reset mod=DIM
-style 23:3-9 fg=DarkGray bg=Reset mod=NONE
-style 23:13-17 fg=Reset bg=Reset mod=DIM
-style 23:18-24 fg=DarkGray bg=Reset mod=NONE
-style 23:28-30 fg=Reset bg=Reset mod=DIM
-style 23:31-36 fg=DarkGray bg=Reset mod=NONE
-style 23:40-42 fg=Reset bg=Reset mod=DIM
-style 23:43-47 fg=DarkGray bg=Reset mod=NONE
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-style 23:57-61 fg=DarkGray bg=Reset mod=NONE
-
-=== Chat, bot picker 120x40 mono
- bots  ? 2 need you · ✗ 1 failed                                                                            read 0s ago
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   Bots 4                     │   choose a bot
-   Needs you 2                │     archive
-    ? hello            2m ago │     digest
-      Needs you · Ship the r… │     hello
-    ? digest           9m ago │     nightly-report
-      Needs you · Which chan… │
-                              │     The bot you pick is the default bot of its own conversation.
-   Failed 1                   │
-    ✗ nightly-report   4m ago │
-      Failed · error · envir… │
-                              │
-   ▸ Done 1                   │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-                              │
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:7-18 fg=Reset bg=Reset mod=BOLD
-style 1:0-119 fg=Reset bg=Reset mod=DIM
-style 2:30-30 fg=Reset bg=Reset mod=DIM
-style 2:34-45 fg=Reset bg=Reset mod=BOLD
-style 3:30-30 fg=Reset bg=Reset mod=DIM
-style 4:4-4 fg=Reset bg=Reset mod=BOLD
-style 4:30-30 fg=Reset bg=Reset mod=DIM
-style 5:6-14 fg=Reset bg=Reset mod=BOLD
-style 5:30-30 fg=Reset bg=Reset mod=DIM
-style 5:34-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 6:4-4 fg=Reset bg=Reset mod=BOLD
-style 6:30-30 fg=Reset bg=Reset mod=DIM
-style 7:6-14 fg=Reset bg=Reset mod=BOLD
-style 7:30-30 fg=Reset bg=Reset mod=DIM
-style 8:30-30 fg=Reset bg=Reset mod=DIM
-style 9:30-30 fg=Reset bg=Reset mod=DIM
-style 10:30-30 fg=Reset bg=Reset mod=DIM
-style 11:30-30 fg=Reset bg=Reset mod=DIM
-style 12:30-30 fg=Reset bg=Reset mod=DIM
-style 13:30-30 fg=Reset bg=Reset mod=DIM
-style 14:30-30 fg=Reset bg=Reset mod=DIM
-style 15:30-30 fg=Reset bg=Reset mod=DIM
-style 16:30-30 fg=Reset bg=Reset mod=DIM
-style 17:30-30 fg=Reset bg=Reset mod=DIM
-style 18:30-30 fg=Reset bg=Reset mod=DIM
-style 19:30-30 fg=Reset bg=Reset mod=DIM
-style 20:30-30 fg=Reset bg=Reset mod=DIM
-style 21:30-30 fg=Reset bg=Reset mod=DIM
-style 22:30-30 fg=Reset bg=Reset mod=DIM
-style 23:30-30 fg=Reset bg=Reset mod=DIM
-style 24:30-30 fg=Reset bg=Reset mod=DIM
-style 25:30-30 fg=Reset bg=Reset mod=DIM
-style 26:30-30 fg=Reset bg=Reset mod=DIM
-style 27:30-30 fg=Reset bg=Reset mod=DIM
-style 28:30-30 fg=Reset bg=Reset mod=DIM
-style 29:30-30 fg=Reset bg=Reset mod=DIM
-style 30:30-30 fg=Reset bg=Reset mod=DIM
-style 31:30-30 fg=Reset bg=Reset mod=DIM
-style 32:30-30 fg=Reset bg=Reset mod=DIM
-style 33:30-30 fg=Reset bg=Reset mod=DIM
-style 34:30-30 fg=Reset bg=Reset mod=DIM
-style 35:30-30 fg=Reset bg=Reset mod=DIM
-style 36:30-30 fg=Reset bg=Reset mod=DIM
-style 37:30-30 fg=Reset bg=Reset mod=DIM
-style 38:0-119 fg=Reset bg=Reset mod=DIM
-style 39:1-2 fg=Reset bg=Reset mod=DIM
-style 39:13-17 fg=Reset bg=Reset mod=DIM
-style 39:28-30 fg=Reset bg=Reset mod=DIM
-style 39:40-42 fg=Reset bg=Reset mod=DIM
-style 39:51-56 fg=Reset bg=Reset mod=DIM
-
-=== Chat, bot picker 120x40 ascii
- bots  ! 2 need you - x 1 failed                                                                            read 0s ago
-------------------------------------------------------------------------------------------------------------------------
-   Bots 4                     |   choose a bot
-   Needs you 2                |     archive
-    ! hello            2m ago |     digest
-      Needs you - Ship the... |     hello
-    ! digest           9m ago |     nightly-report
-      Needs you - Which ch... |
-                              |     The bot you pick is the default bot of its own conversation.
-   Failed 1                   |
-    x nightly-report   4m ago |
-      Failed - error - env... |
-                              |
-   + Done 1                   |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-                              |
-------------------------------------------------------------------------------------------------------------------------
- ^v select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 0:7-18 fg=Red bg=Reset mod=BOLD
-style 0:19-21 fg=DarkGray bg=Reset mod=NONE
-style 0:22-31 fg=Red bg=Reset mod=NONE
-style 0:108-118 fg=DarkGray bg=Reset mod=NONE
-style 1:0-119 fg=DarkGray bg=Reset mod=DIM
-style 2:30-30 fg=DarkGray bg=Reset mod=DIM
-style 2:34-45 fg=Reset bg=Reset mod=BOLD
-style 3:12-13 fg=DarkGray bg=Reset mod=NONE
-style 3:30-30 fg=DarkGray bg=Reset mod=DIM
-style 4:4-4 fg=Red bg=Reset mod=BOLD
-style 4:11-28 fg=DarkGray bg=Reset mod=NONE
-style 4:30-30 fg=DarkGray bg=Reset mod=DIM
-style 5:6-14 fg=Red bg=Reset mod=BOLD
-style 5:15-28 fg=DarkGray bg=Reset mod=NONE
-style 5:30-30 fg=DarkGray bg=Reset mod=DIM
-style 5:34-40 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 6:4-4 fg=Red bg=Reset mod=BOLD
-style 6:12-28 fg=DarkGray bg=Reset mod=NONE
-style 6:30-30 fg=DarkGray bg=Reset mod=DIM
-style 7:6-14 fg=Red bg=Reset mod=BOLD
-style 7:15-28 fg=DarkGray bg=Reset mod=NONE
-style 7:30-30 fg=DarkGray bg=Reset mod=DIM
-style 8:30-30 fg=DarkGray bg=Reset mod=DIM
-style 9:9-10 fg=DarkGray bg=Reset mod=NONE
-style 9:30-30 fg=DarkGray bg=Reset mod=DIM
-style 10:4-4 fg=Red bg=Reset mod=NONE
-style 10:20-28 fg=DarkGray bg=Reset mod=NONE
-style 10:30-30 fg=DarkGray bg=Reset mod=DIM
-style 11:6-11 fg=Red bg=Reset mod=NONE
-style 11:12-28 fg=DarkGray bg=Reset mod=NONE
-style 11:30-30 fg=DarkGray bg=Reset mod=DIM
-style 12:30-30 fg=DarkGray bg=Reset mod=DIM
-style 13:9-10 fg=DarkGray bg=Reset mod=NONE
-style 13:30-30 fg=DarkGray bg=Reset mod=DIM
-style 14:30-30 fg=DarkGray bg=Reset mod=DIM
-style 15:30-30 fg=DarkGray bg=Reset mod=DIM
-style 16:30-30 fg=DarkGray bg=Reset mod=DIM
-style 17:30-30 fg=DarkGray bg=Reset mod=DIM
-style 18:30-30 fg=DarkGray bg=Reset mod=DIM
-style 19:30-30 fg=DarkGray bg=Reset mod=DIM
-style 20:30-30 fg=DarkGray bg=Reset mod=DIM
-style 21:30-30 fg=DarkGray bg=Reset mod=DIM
-style 22:30-30 fg=DarkGray bg=Reset mod=DIM
-style 23:30-30 fg=DarkGray bg=Reset mod=DIM
-style 24:30-30 fg=DarkGray bg=Reset mod=DIM
-style 25:30-30 fg=DarkGray bg=Reset mod=DIM
-style 26:30-30 fg=DarkGray bg=Reset mod=DIM
-style 27:30-30 fg=DarkGray bg=Reset mod=DIM
-style 28:30-30 fg=DarkGray bg=Reset mod=DIM
-style 29:30-30 fg=DarkGray bg=Reset mod=DIM
-style 30:30-30 fg=DarkGray bg=Reset mod=DIM
-style 31:30-30 fg=DarkGray bg=Reset mod=DIM
-style 32:30-30 fg=DarkGray bg=Reset mod=DIM
-style 33:30-30 fg=DarkGray bg=Reset mod=DIM
-style 34:30-30 fg=DarkGray bg=Reset mod=DIM
-style 35:30-30 fg=DarkGray bg=Reset mod=DIM
-style 36:30-30 fg=DarkGray bg=Reset mod=DIM
-style 37:30-30 fg=DarkGray bg=Reset mod=DIM
-style 38:0-119 fg=DarkGray bg=Reset mod=DIM
-style 39:1-2 fg=Reset bg=Reset mod=DIM
-style 39:3-9 fg=DarkGray bg=Reset mod=NONE
-style 39:13-17 fg=Reset bg=Reset mod=DIM
-style 39:18-24 fg=DarkGray bg=Reset mod=NONE
-style 39:28-30 fg=Reset bg=Reset mod=DIM
-style 39:31-36 fg=DarkGray bg=Reset mod=NONE
-style 39:40-42 fg=Reset bg=Reset mod=DIM
-style 39:43-47 fg=DarkGray bg=Reset mod=NONE
-style 39:51-56 fg=Reset bg=Reset mod=DIM
-style 39:57-61 fg=DarkGray bg=Reset mod=NONE
+style 39:60-65 fg=DarkGray bg=Reset mod=NONE
+style 39:69-74 fg=Reset bg=Reset mod=DIM
+style 39:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === chat: three bots and no bot chosen 80x24 color
  bots
@@ -7761,7 +7231,7 @@ style 39:57-61 fg=DarkGray bg=Reset mod=NONE
 
 
                                  No bot chosen.
-                             Press b to choose one.
+                    Press Tab and pick one in the bots list.
 
                            Tab            bots panel
                            ?              every key
@@ -7769,13 +7239,13 @@ style 39:57-61 fg=DarkGray bg=Reset mod=NONE
 
 
 ────────────────────────────────────────────────────────────────────────────────
- Enter type  Tab bots  ↑↓ scroll  / commands  ? help  b bot  Ctrl+D exit
+ Enter type  Tab bots  ↑↓ scroll  / commands  ? help  t title  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 14:33-46 fg=Reset bg=Reset mod=BOLD
-style 15:29-50 fg=DarkGray bg=Reset mod=NONE
+style 15:20-59 fg=DarkGray bg=Reset mod=NONE
 style 17:42-51 fg=DarkGray bg=Reset mod=NONE
 style 18:42-50 fg=DarkGray bg=Reset mod=NONE
 style 19:42-49 fg=DarkGray bg=Reset mod=NONE
@@ -7791,9 +7261,9 @@ style 23:35-43 fg=DarkGray bg=Reset mod=NONE
 style 23:46-46 fg=Reset bg=Reset mod=DIM
 style 23:47-51 fg=DarkGray bg=Reset mod=NONE
 style 23:54-54 fg=Reset bg=Reset mod=DIM
-style 23:55-58 fg=DarkGray bg=Reset mod=NONE
-style 23:61-66 fg=Reset bg=Reset mod=DIM
-style 23:67-71 fg=DarkGray bg=Reset mod=NONE
+style 23:55-60 fg=DarkGray bg=Reset mod=NONE
+style 23:63-68 fg=Reset bg=Reset mod=DIM
+style 23:69-73 fg=DarkGray bg=Reset mod=NONE
 
 === chat: the empty draft hint 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -8144,64 +7614,6 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
 style 23:70-74 fg=DarkGray bg=Reset mod=NONE
 cursor 7,21
 
-=== chat: the picker on twelve bots 80x16 color
- bots
-── Bots 12 ─────────────────────────────────────────────────────────────────────
-   ▸ Idle 12
-
-
-
-── choose a bot ────────────────────────────────────────────────────────────────
-     bot08
-     bot09
-     bot10
-     bot11
-     bot12
-
-     The bot you pick is the default bot of its own conversation.
-────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-2 fg=DarkGray bg=Reset mod=DIM
-style 1:3-9 fg=Reset bg=Reset mod=DIM
-style 1:10-79 fg=DarkGray bg=Reset mod=DIM
-style 2:9-11 fg=DarkGray bg=Reset mod=NONE
-style 6:0-2 fg=DarkGray bg=Reset mod=DIM
-style 6:3-14 fg=Reset bg=Reset mod=BOLD | DIM
-style 6:15-79 fg=DarkGray bg=Reset mod=DIM
-style 11:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 14:0-79 fg=DarkGray bg=Reset mod=DIM
-style 15:1-2 fg=Reset bg=Reset mod=DIM
-style 15:3-9 fg=DarkGray bg=Reset mod=NONE
-style 15:13-17 fg=Reset bg=Reset mod=DIM
-style 15:18-24 fg=DarkGray bg=Reset mod=NONE
-style 15:28-30 fg=Reset bg=Reset mod=DIM
-style 15:31-36 fg=DarkGray bg=Reset mod=NONE
-style 15:40-42 fg=Reset bg=Reset mod=DIM
-style 15:43-47 fg=DarkGray bg=Reset mod=NONE
-style 15:51-56 fg=Reset bg=Reset mod=DIM
-style 15:57-61 fg=DarkGray bg=Reset mod=NONE
-
-=== chat: the picker on twelve bots 24x8 color
- bots
-── choose a bot ────────
-     bot11
-     bot12
-
-     The bot you pic…
-────────────────────────
- Esc close  Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-2 fg=DarkGray bg=Reset mod=DIM
-style 1:3-14 fg=Reset bg=Reset mod=BOLD | DIM
-style 1:15-23 fg=DarkGray bg=Reset mod=DIM
-style 3:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 6:0-23 fg=DarkGray bg=Reset mod=DIM
-style 7:1-3 fg=Reset bg=Reset mod=DIM
-style 7:4-9 fg=DarkGray bg=Reset mod=NONE
-style 7:12-17 fg=Reset bg=Reset mod=DIM
-style 7:18-22 fg=DarkGray bg=Reset mod=NONE
-
 === chat: typing zq7 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
@@ -8409,7 +7821,7 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
 ────────────────────────────────────────────────────────────────────────────────
   ────────────────────────────────────────────────────────────────────────────
-  Commands                                                             1 of 16
+  Commands                                                             1 of 15
 
   /
 
@@ -8420,11 +7832,11 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
     enable         bots enable -- hello
     disable        bots disable -- hello
     print          write this conversation to the shell on exit
-    conversations  read another of hello's conversations
     health         what each bot needs from you
     answer         digest: Which channel?
     answer         hello: Ship the release?
     settings       the flags this screen started with
+    is:needs       list only the bots that need you
    ? hello asks: Ship the release? · Alt+N → answer
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ hi
@@ -8447,11 +7859,11 @@ style 10:19-38 fg=DarkGray bg=Reset mod=NONE
 style 11:19-38 fg=DarkGray bg=Reset mod=NONE
 style 12:19-39 fg=DarkGray bg=Reset mod=NONE
 style 13:19-62 fg=DarkGray bg=Reset mod=NONE
-style 14:19-55 fg=DarkGray bg=Reset mod=NONE
-style 15:19-46 fg=DarkGray bg=Reset mod=NONE
-style 16:19-40 fg=DarkGray bg=Reset mod=NONE
-style 17:19-42 fg=DarkGray bg=Reset mod=NONE
-style 18:19-52 fg=DarkGray bg=Reset mod=NONE
+style 14:19-46 fg=DarkGray bg=Reset mod=NONE
+style 15:19-40 fg=DarkGray bg=Reset mod=NONE
+style 16:19-42 fg=DarkGray bg=Reset mod=NONE
+style 17:19-52 fg=DarkGray bg=Reset mod=NONE
+style 18:19-50 fg=DarkGray bg=Reset mod=NONE
 style 19:3-4 fg=Red bg=Reset mod=BOLD
 style 19:34-50 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
@@ -8540,146 +7952,65 @@ style 23:55-60 fg=Reset bg=Reset mod=DIM
 style 23:61-65 fg=DarkGray bg=Reset mod=NONE
 cursor 9,21
 
-=== chat: the picker lists conversations 80x24 color
+=== chat: the menu lists conversations 80x24 color
  bots
 ────────────────────────────────────────────────────────────────────────────────
-   Bots 2
-   ▾ Idle 2
-    ○ digest
-      Idle · no run yet
-    ○ hello
-      Idle · no run yet
+   hello  Idle
 
 
+
+
+
+                              hello · 2 bots ready
+                           Loading the conversation.
+
+   ── hello ─────────────────────────────────────────────────────────────────
+     ❯ Enter to type
+
+  ────────────────────────────────────────────────────────────────────────────
+  Commands                                                              1 of 3
+
+  /conv
+
+    conversation hello's own conversation
+    conversation retro
+    print        write this conversation to the shell on exit
 ────────────────────────────────────────────────────────────────────────────────
-   choose a bot
-     digest
-     hello
-       standup
-
-     The bot you pick is the default bot of its own conversation.
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
+ ↑↓ select  type to filter  Bksp delete  Enter select  Esc close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 3:9-10 fg=DarkGray bg=Reset mod=NONE
-style 4:4-4 fg=DarkGray bg=Reset mod=NONE
-style 5:6-22 fg=DarkGray bg=Reset mod=NONE
-style 6:4-4 fg=DarkGray bg=Reset mod=NONE
-style 7:6-22 fg=DarkGray bg=Reset mod=NONE
-style 10:0-79 fg=DarkGray bg=Reset mod=DIM
-style 11:3-14 fg=Reset bg=Reset mod=BOLD
-style 13:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 2:3-7 fg=Reset bg=Reset mod=BOLD
+style 2:10-13 fg=DarkGray bg=Reset mod=NONE
+style 8:30-34 fg=Reset bg=Reset mod=BOLD
+style 8:35-49 fg=DarkGray bg=Reset mod=NONE
+style 9:27-51 fg=DarkGray bg=Reset mod=NONE
+style 11:3-4 fg=DarkGray bg=Reset mod=DIM
+style 11:5-11 fg=Reset bg=Reset mod=BOLD
+style 11:12-76 fg=DarkGray bg=Reset mod=DIM
+style 12:3-4 fg=DarkGray bg=Reset mod=DIM
+style 12:5-19 fg=Reset bg=Reset mod=DIM
+style 12:75-76 fg=DarkGray bg=Reset mod=DIM
+style 14:2-77 fg=Blue bg=Reset mod=BOLD
+style 15:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 15:72-77 fg=DarkGray bg=Reset mod=NONE
+style 19:2-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 19:17-40 fg=DarkGray bg=Reset mod=NONE
+style 20:4-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 20:17-21 fg=DarkGray bg=Reset mod=NONE
+style 21:17-60 fg=DarkGray bg=Reset mod=NONE
 style 22:0-79 fg=DarkGray bg=Reset mod=DIM
 style 23:1-2 fg=Reset bg=Reset mod=DIM
 style 23:3-9 fg=DarkGray bg=Reset mod=NONE
-style 23:13-17 fg=Reset bg=Reset mod=DIM
-style 23:18-24 fg=DarkGray bg=Reset mod=NONE
-style 23:28-30 fg=Reset bg=Reset mod=DIM
-style 23:31-36 fg=DarkGray bg=Reset mod=NONE
-style 23:40-42 fg=Reset bg=Reset mod=DIM
-style 23:43-47 fg=DarkGray bg=Reset mod=NONE
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-style 23:57-61 fg=DarkGray bg=Reset mod=NONE
-
-=== chat: the picker over an empty list 80x24 color
- bots
-────────────────────────────────────────────────────────────────────────────────
-   Bots 2
-   ▾ Idle 2
-    ○ digest
-      Idle · no run yet
-    ○ hello
-      Idle · no run yet
-
-
-────────────────────────────────────────────────────────────────────────────────
-   choose a bot
-     digest
-     hello
-
-     The bot you pick is the default bot of its own conversation.
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 3:9-10 fg=DarkGray bg=Reset mod=NONE
-style 4:4-4 fg=DarkGray bg=Reset mod=NONE
-style 5:6-22 fg=DarkGray bg=Reset mod=NONE
-style 6:4-4 fg=DarkGray bg=Reset mod=NONE
-style 7:6-22 fg=DarkGray bg=Reset mod=NONE
-style 10:0-79 fg=DarkGray bg=Reset mod=DIM
-style 11:3-14 fg=Reset bg=Reset mod=BOLD
-style 13:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 22:0-79 fg=DarkGray bg=Reset mod=DIM
-style 23:1-2 fg=Reset bg=Reset mod=DIM
-style 23:3-9 fg=DarkGray bg=Reset mod=NONE
-style 23:13-17 fg=Reset bg=Reset mod=DIM
-style 23:18-24 fg=DarkGray bg=Reset mod=NONE
-style 23:28-30 fg=Reset bg=Reset mod=DIM
-style 23:31-36 fg=DarkGray bg=Reset mod=NONE
-style 23:40-42 fg=Reset bg=Reset mod=DIM
-style 23:43-47 fg=DarkGray bg=Reset mod=NONE
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-style 23:57-61 fg=DarkGray bg=Reset mod=NONE
-
-=== chat: the picker on the bot row 80x24 color
- bots
-────────────────────────────────────────────────────────────────────────────────
-   Bots 2
-   ▾ Idle 2
-    ○ digest
-      Idle · no run yet
-    ○ hello
-      Idle · no run yet
-
-
-────────────────────────────────────────────────────────────────────────────────
-   choose a bot
-     digest
-     hello
-       standup
-
-     The bot you pick is the default bot of its own conversation.
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────
- ↑↓ select   Enter choose   Esc close   Tab bots   Ctrl+D exit
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-79 fg=DarkGray bg=Reset mod=DIM
-style 3:9-10 fg=DarkGray bg=Reset mod=NONE
-style 4:4-4 fg=DarkGray bg=Reset mod=NONE
-style 5:6-22 fg=DarkGray bg=Reset mod=NONE
-style 6:4-4 fg=DarkGray bg=Reset mod=NONE
-style 7:6-22 fg=DarkGray bg=Reset mod=NONE
-style 10:0-79 fg=DarkGray bg=Reset mod=DIM
-style 11:3-14 fg=Reset bg=Reset mod=BOLD
-style 13:3-9 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 22:0-79 fg=DarkGray bg=Reset mod=DIM
-style 23:1-2 fg=Reset bg=Reset mod=DIM
-style 23:3-9 fg=DarkGray bg=Reset mod=NONE
-style 23:13-17 fg=Reset bg=Reset mod=DIM
-style 23:18-24 fg=DarkGray bg=Reset mod=NONE
-style 23:28-30 fg=Reset bg=Reset mod=DIM
-style 23:31-36 fg=DarkGray bg=Reset mod=NONE
-style 23:40-42 fg=Reset bg=Reset mod=DIM
-style 23:43-47 fg=DarkGray bg=Reset mod=NONE
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-style 23:57-61 fg=DarkGray bg=Reset mod=NONE
+style 23:12-15 fg=Reset bg=Reset mod=DIM
+style 23:16-25 fg=DarkGray bg=Reset mod=NONE
+style 23:28-31 fg=Reset bg=Reset mod=DIM
+style 23:32-38 fg=DarkGray bg=Reset mod=NONE
+style 23:41-45 fg=Reset bg=Reset mod=DIM
+style 23:46-52 fg=DarkGray bg=Reset mod=NONE
+style 23:55-57 fg=Reset bg=Reset mod=DIM
+style 23:58-63 fg=DarkGray bg=Reset mod=NONE
+style 23:66-71 fg=Reset bg=Reset mod=DIM
+style 23:72-76 fg=DarkGray bg=Reset mod=NONE
 
 === chat: the transcript fixture 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -8977,7 +8308,7 @@ style 16:70-74 fg=DarkGray bg=Reset mod=NONE
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -9082,11 +8413,9 @@ style 35:38-46 fg=DarkGray bg=Reset mod=NONE
 style 35:50-50 fg=Reset bg=Reset mod=DIM
 style 35:51-55 fg=DarkGray bg=Reset mod=NONE
 style 35:59-59 fg=Reset bg=Reset mod=DIM
-style 35:60-63 fg=DarkGray bg=Reset mod=NONE
-style 35:67-67 fg=Reset bg=Reset mod=DIM
-style 35:68-73 fg=DarkGray bg=Reset mod=NONE
-style 35:77-82 fg=Reset bg=Reset mod=DIM
-style 35:83-87 fg=DarkGray bg=Reset mod=NONE
+style 35:60-65 fg=DarkGray bg=Reset mod=NONE
+style 35:69-74 fg=Reset bg=Reset mod=DIM
+style 35:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === bot page: the timeline 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -9348,7 +8677,7 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -9443,11 +8772,9 @@ style 35:38-46 fg=DarkGray bg=Reset mod=NONE
 style 35:50-50 fg=Reset bg=Reset mod=DIM
 style 35:51-55 fg=DarkGray bg=Reset mod=NONE
 style 35:59-59 fg=Reset bg=Reset mod=DIM
-style 35:60-63 fg=DarkGray bg=Reset mod=NONE
-style 35:67-67 fg=Reset bg=Reset mod=DIM
-style 35:68-73 fg=DarkGray bg=Reset mod=NONE
-style 35:77-82 fg=Reset bg=Reset mod=DIM
-style 35:83-87 fg=DarkGray bg=Reset mod=NONE
+style 35:60-65 fg=DarkGray bg=Reset mod=NONE
+style 35:69-74 fg=Reset bg=Reset mod=DIM
+style 35:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === bot page: runs unavailable 80x24 color
  bots  ? 2 need you · ✗ 1 failed                                    read 0s ago
@@ -10086,7 +9413,7 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter type   Tab bots   ↑↓ scroll   / commands   ? help   b bot   t title   Ctrl+D exit
+ Enter type   Tab bots   ↑↓ scroll   / commands   ? help   t title   Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -10189,11 +9516,9 @@ style 35:38-46 fg=DarkGray bg=Reset mod=NONE
 style 35:50-50 fg=Reset bg=Reset mod=DIM
 style 35:51-55 fg=DarkGray bg=Reset mod=NONE
 style 35:59-59 fg=Reset bg=Reset mod=DIM
-style 35:60-63 fg=DarkGray bg=Reset mod=NONE
-style 35:67-67 fg=Reset bg=Reset mod=DIM
-style 35:68-73 fg=DarkGray bg=Reset mod=NONE
-style 35:77-82 fg=Reset bg=Reset mod=DIM
-style 35:83-87 fg=DarkGray bg=Reset mod=NONE
+style 35:60-65 fg=DarkGray bg=Reset mod=NONE
+style 35:69-74 fg=Reset bg=Reset mod=DIM
+style 35:75-79 fg=DarkGray bg=Reset mod=NONE
 
 === bot page: the receipt 80x24 color
  bots  ? 1 need you · ✗ 1 failed                                    read 0s ago
