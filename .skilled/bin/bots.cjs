@@ -146,8 +146,8 @@ const USAGE = [
   '  channel link <channel> [--secret <name>] [--as <name>]',
   '                 print a one-time code that a chat sends back to link itself to',
   '                 you, or with --as to a roster member, which needs a tty unless',
-  '                 it is you; the channel is telegram, slack, signal, whatsapp, discord or',
-  '                 sms and --secret names the vault secret it reads, the channel name by default',
+  '                 it is you; the channel is telegram, slack, signal, whatsapp, discord,',
+  '                 sms, email or matrix and --secret names the vault secret it reads, the channel name by default',
   '  channel unlink <channel>',
   '                 switch a channel off and remove its linked chats',
   '  channel roster add <name> [--role owner|member]',
@@ -175,7 +175,7 @@ const USAGE = [
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
   '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
-  '                 teams, webpush, imessage, sms, email or terminal',
+  '                 teams, webpush, imessage, sms, email, matrix or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -2175,6 +2175,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   imessage: Object.freeze({ module: 'channel-imessage', create: 'createIMessageTransport', private: true, messagesIo: true }),
   sms: Object.freeze({ module: 'channel-sms', create: 'createSmsTransport', announces: true }),
   email: Object.freeze({ module: 'channel-email', create: 'createEmailTransport', private: true }),
+  matrix: Object.freeze({ module: 'channel-matrix', create: 'createMatrixTransport' }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -2598,7 +2599,8 @@ function deadVerb(queue, ctx, parsed, io) {
   // The oldest come first and the list stops at a cap, so a pile never buries the line that says how to close it.
   for (const dead of letters.slice(0, DEAD_LIST_CAP)) {
     const why = dead.error === null ? '' : ` (${dead.error.message})`;
-    io.stdout.write(`${dead.key} ${dead.channel} ${deadChat(dead)} ${dead.state} age ${deadAge(dead.ageSeconds)} landed ${dead.landedParts.length}/${dead.partCount}${why}\n`);
+    const doubt = dead.mayHaveLanded === true ? ' may have landed' : '';
+    io.stdout.write(`${dead.key} ${dead.channel} ${deadChat(dead)} ${dead.state} age ${deadAge(dead.ageSeconds)} landed ${dead.landedParts.length}/${dead.partCount}${doubt}${why}\n`);
   }
   if (letters.length > DEAD_LIST_CAP) io.stdout.write(`and ${letters.length - DEAD_LIST_CAP} newer dead letters; --json lists them all\n`);
   io.stderr.write('bots: resend one with bots channel resend <key>, close it with bots channel dismiss <key>, or close a pile with bots channel dismiss --older-than <age>\n');
@@ -2658,7 +2660,14 @@ function closeDeadVerb(rt, queue, ctx, io) {
   const landed = dead === undefined ? [] : dead.landedParts;
   io.stdout.write(landed.length === 0 ? `bots: no part of ${entry.parts.length} is on record as landed\n` : `bots: parts ${landed.join(', ')} of ${entry.parts.length} landed\n`);
   const uncertain = entry.parts.findIndex((part) => part.state === 'unknown');
-  if (uncertain !== -1) io.stdout.write(`bots: part ${uncertain + 1} may have landed too\n`);
+  // The entry's own flag says a try may have landed, whatever its stored error says, so the prompt names it before any yes.
+  const doubted = entry.mayHaveLanded === true;
+  if (doubted) {
+    const part = uncertain !== -1 ? uncertain : entry.parts.findIndex((candidate) => candidate.state !== 'delivered');
+    io.stdout.write(`bots: an earlier try of part ${part + 1} may have landed, so a resend may post it a second time\n`);
+  } else if (uncertain !== -1) {
+    io.stdout.write(`bots: part ${uncertain + 1} may have landed too\n`);
+  }
   io.stdout.write('bots: a resend posts the whole message again under a new key, so a part that landed arrives twice\n');
   io.stderr.write('Type yes to resend it: ');
   const answer = (io.readLine ?? readTerminalLine)().replace(/\r+$/, '').trim();
@@ -2666,7 +2675,7 @@ function closeDeadVerb(rt, queue, ctx, io) {
     io.stderr.write('bots: nothing resent\n');
     return refused;
   }
-  const resent = queue.resendDeadLetter({ stateRoot, identity, key });
+  const resent = queue.resendDeadLetter({ stateRoot, identity, key, confirmedMayHaveLanded: doubted });
   if (!resent.ok) {
     io.stderr.write(`${describeRefusal(resent)}\n`);
     return refused;

@@ -19,6 +19,7 @@ import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js
 import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
 import { channelSecretMax, readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
 import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_REFERENCE_KEY_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
+import { createMatrixTransport, MATRIX_HOMESERVER_SUFFIX, MATRIX_OPERATOR_SUFFIX, readMatrixWindowCrowd } from './channel-matrix.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
@@ -52,6 +53,7 @@ import { generateVapidPrivateKey } from './webpush-crypto.js';
 import type { ChannelConfig, ConfiguredChannel } from './channel.js';
 import type { IMessageProbeResult } from './channel-imessage.js';
 import type { LinksFile } from './channel-link.js';
+import type { MatrixProbeResult } from './channel-matrix.js';
 import type { NtfyProbeResult } from './channel-ntfy.js';
 import type { ProbeResult as SignalProbeResult } from './channel-signal.js';
 import type { SmsProbeResult } from './channel-sms.js';
@@ -192,7 +194,7 @@ interface ProbedName {
  * and a missing secret, then differs in how it names a failure, so the failure
  * line reads this union instead of one transport's own set.
  */
-type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | WebPushProbeResult | IMessageProbeResult | SmsProbeResult;
+type ProbeAnswer = SignalProbeResult | TelegramProbeResult | NtfyProbeResult | WebPushProbeResult | IMessageProbeResult | SmsProbeResult | MatrixProbeResult;
 
 /** The probe answers a failure prints a line for, because a passing probe already returned. */
 type ProbeFailure = Extract<ProbeAnswer, { ok: false }>;
@@ -878,14 +880,25 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (options.channel === 'telegram' && handle !== null && handle !== '') {
         options.io.out(`bots: open https://t.me/${handle}`);
       }
+      if (options.channel === 'matrix' && probed.name !== null) {
+        options.io.out(`bots: send it from a direct chat with ${probed.name} that has encryption off`);
+      }
 
       const expiresAt = Date.parse(started.value.expiresAt);
+      let crowdTold = '';
       while (options.host.now().getTime() < expiresAt) {
         await options.host.sleep(LINK_POLL_MS);
         const links = readLinks(options.stateRoot, options.identity);
         if (!links.ok) return { state: 'failed', detail: links.reason };
         if (hasLink(links.value, options.channel)) {
           return { state: 'done', detail: null, undo: { kind: 'link', channel: options.channel } };
+        }
+        // A crowded Matrix window joins no direct chat at all, so the operator learns who opened them and how to get past it while the code still lives.
+        const crowd = options.channel === 'matrix' ? readMatrixWindowCrowd(options.stateRoot, options.identity, started.value.expiresAt) : null;
+        if (crowd !== null && crowd.join(',') !== crowdTold) {
+          crowdTold = crowd.join(',');
+          options.io.out(`bots: matrix joined no direct chat for this code, because ${crowd.length} direct chats qualify, from ${crowd.join(', ')}`);
+          options.io.out(`bots: reject the invites that are not yours from the bot account, then run this again, or store your own Matrix user id with bots secret set ${base}${MATRIX_OPERATOR_SUFFIX} so only your direct chat is joined`);
         }
       }
 
@@ -1048,6 +1061,18 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       sender: async () => ({ kind: 'spawn-failed', code: 'probe-posts-nothing' }),
     }).probe;
   }
+  if (options.channel === 'matrix') {
+    return createMatrixTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      fetch: options.host.fetch,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   throw new Error(`probe not wired yet for ${options.channel}`);
 }
 
@@ -1077,6 +1102,9 @@ function probeFailureLine(channel: ConfiguredChannel, base: string, result: Prob
     }
     if (channel === 'ntfy') {
       return `bots: ntfy rejected the access token in secret ${base}: set a new one with bots secret set ${base}`;
+    }
+    if (channel === 'matrix') {
+      return `bots: matrix rejected the access token in secret ${base}: set a new one with bots secret set ${base}`;
     }
   }
   return `bots: ${channel} probe failed: ${result.detail}`;
@@ -1144,6 +1172,8 @@ export function channelScope(channel: ConfiguredChannel): string {
  * password, the mailbox address, the server's authserv-id and the two
  * servers, makes a reference key of its own, and links the address a code
  * is mailed from.
+ * Matrix walks the Telegram order with a second stored value, the homeserver
+ * address.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -1161,7 +1191,8 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'webpush' &&
     options.channel !== 'imessage' &&
     options.channel !== 'sms' &&
-    options.channel !== 'email'
+    options.channel !== 'email' &&
+    options.channel !== 'matrix'
   ) {
     return [];
   }
@@ -1200,6 +1231,17 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       configStep(filled, base),
       jobStep(filled, 'listen:ntfy'),
+    ];
+  }
+  if (filled.channel === 'matrix') {
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${MATRIX_HOMESERVER_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:matrix'),
+      linkStep(filled, base, probed),
     ];
   }
   if (filled.channel === 'sms') {
@@ -1539,6 +1581,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
   if (channel === 'imessage') return ['bots: remove Full Disk Access from the node binary in System Settings, Privacy & Security, if nothing else needs it'];
   if (channel === 'email') return ['bots: revoke the app password at your mail provider, and delete the mailbox if you no longer need it'];
+  if (channel === 'matrix') return ['bots: log the bot account out on its homeserver, or deactivate it, if you no longer need it'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 

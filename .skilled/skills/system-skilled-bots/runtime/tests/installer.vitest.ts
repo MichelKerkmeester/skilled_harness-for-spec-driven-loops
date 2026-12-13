@@ -1971,6 +1971,17 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:slack')).not.toBeNull();
   });
 
+  it('installs the matrix listener job from the one channel list, running channel listen matrix', () => {
+    const world = installWorld();
+    const label = buildListenLabel(IDENTITY, 'matrix');
+    if (!label.ok) throw new Error(label.reason);
+    const report = mustInstall(world, 'listen:matrix');
+    expect(report.labels).toEqual([label.value]);
+    const args = plistJson(report.plistPaths[0] as string).ProgramArguments as string[];
+    expect(args.slice(2, 5)).toEqual(['channel', 'listen', 'matrix']);
+    expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:matrix')).toMatchObject({ agent: 'listen', botId: 'listen:matrix' });
+  });
+
   it('refuses a channel no listener job runs and writes no job file', () => {
     const world = installWorld();
     const refused = installSchedule(world.input('listen:terminal'));

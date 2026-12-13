@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
 import { escalatePrompts, queueAnsweredPromptEdits, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
-import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
+import { noticeKey, queueEntryFile, readQueueEntry } from '../lib/channel-queue.js';
 import { webpushTitle } from '../lib/channel-webpush.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
 import { createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
@@ -21,7 +21,7 @@ import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { failureNoticeQuestion, readRoutineState } from '../lib/routine-state.js';
 import { enqueueFromCheckout, queuePaths } from '../lib/request-queue.js';
 import { runBot } from '../lib/runner.js';
-import { deliveryClaimFolder, generationStampFile, identityStatePaths, recordFile } from '../lib/state-root.js';
+import { deliveryClaimFolder, generationStampFile, identityStatePaths, recordFile, writeStateFile } from '../lib/state-root.js';
 import { readSwitch, setSwitch } from '../lib/switches.js';
 import { cleanupTemp, tempDir, writeConfig } from './support.js';
 import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
@@ -505,6 +505,30 @@ describe('delivery through the runner', () => {
     queueAnsweredPromptEdits({ stateRoot: world.stateRoot, identity: IDENTITY });
     expect(readQueueEntry(world.stateRoot, IDENTITY, noticeKey(runId, 'slack'))).toMatchObject({ ok: true, value: { state: 'failed', error: { kind: 'item-answered' } } });
     expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'slack')).toMatchObject({ state: 'not-attempted', evidence: 'escalation-cancelled: item-answered' });
+  });
+
+  it('escalation: a queued prompt whose earlier try may have landed ends unknown, never failed, when its item is answered first', async () => {
+    const world = botWorld();
+    writeBot(
+      world,
+      'escalate-doubt',
+      bot('escalate-doubt', '{targets: [telegram:81234567, signal:99887766], escalateAfter: 10m}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'),
+    );
+    const outcome = await runBot(world.input('escalate-doubt'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const runId = outcome.runId as string;
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+    const key = noticeKey(runId, 'telegram');
+    const queued = readQueueEntry(world.stateRoot, IDENTITY, key);
+    if (!queued.ok) throw new Error(queued.reason);
+    // A try already went out under a provider key and may have landed, though its error reads as a plain refusal.
+    writeStateFile(queueEntryFile(world.stateRoot, IDENTITY, key), { ...queued.value, attempts: 1, mayHaveLanded: true, error: { kind: 'rejected', message: 'refused', unsupported: false, retryable: false, sentBeforeError: false } });
+
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId, text: 'merge', env: world.env, surface: 'terminal' }).ok).toBe(true);
+    queueAnsweredPromptEdits({ stateRoot: world.stateRoot, identity: IDENTITY });
+
+    expect(readQueueEntry(world.stateRoot, IDENTITY, key)).toMatchObject({ ok: true, value: { state: 'unknown', mayHaveLanded: true, error: { kind: 'item-answered', sentBeforeError: true } } });
+    expect(recordOf(world, runId).delivery.find((entry) => entry.channel === 'telegram')).toMatchObject({ state: 'unknown' });
   });
 
   it('escalation: a first chat whose queued prompt is cancelled because the item was answered first says so in the run record', async () => {

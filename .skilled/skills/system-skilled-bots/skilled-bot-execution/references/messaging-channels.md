@@ -12,9 +12,10 @@ trigger_phrases:
   - "discord gateway channel"
   - "microsoft teams channel"
   - "email channel"
+  - "matrix channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.36.0
+version: 1.0.37.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -29,7 +30,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms or email is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, email or matrix is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -49,11 +50,11 @@ A message that starts a run is answered once with `Received, run started.` befor
 
 A link completed from a group carries one warning line after the link reply, that a prompt sent to a group cannot be answered there. Every transport passes whether a chat is a group, so the line is wired, but group messages are dropped before pairing, so today no reply carries it.
 
-A prompt answered on Slack, Telegram or Discord is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Signal and WhatsApp declare no edit, so their prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
+A prompt answered on Slack, Telegram, Discord or Matrix is rewritten in place, from the chat or from the host, so its last message ends with one line such as `Answered merge by ada from the terminal.` and its buttons go away. Signal and WhatsApp declare no edit, so their prompts stay as sent. On Slack a run's later messages, such as the receipt of an answer, post in the thread of the run's first message. The `Received, run started.` line and the outcome of a resumed run post as new messages.
 
 A prompt is held by the chat it reached first. A button pressed in a chat that does not hold it answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel of the first holder, or `another telegram chat` when that holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in another chat answers the item as usual.
 
-A photo, a file, a voice note or another attachment sent to Telegram, Slack or WhatsApp is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
+A photo, a file, a voice note or another attachment sent to Telegram, Slack, WhatsApp or Matrix is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
 
 ### Escalation to More Chats
 
@@ -73,7 +74,7 @@ Without `escalateAfter` nothing changes: every chat target is sent the question 
 
 ### Pacing and Order
 
-Each transport spaces its posts to one chat by the `minIntervalMs` its descriptor declares: Telegram 1 s in a chat and 3 s in a group (20 a minute), Slack 1 s in any channel. Signal and WhatsApp declare 0 because their providers publish no per-chat figure. The spacing covers the chunks of one long message and the next message to the same chat, while another chat never waits. It is kept in memory, so two processes sending to one chat are not spaced against each other.
+Each transport spaces its posts to one chat by the `minIntervalMs` its descriptor declares: Telegram 1 s in a chat and 3 s in a group (20 a minute), Slack 1 s in any channel. Signal and WhatsApp declare 0 because their providers publish no per-chat figure, and Matrix declares 0 because each homeserver sets its own limit and answers a 429 with the wait. The spacing covers the chunks of one long message and the next message to the same chat, while another chat never waits. It is kept in memory, so two processes sending to one chat are not spaced against each other.
 
 A chat also keeps its order. `bots channel drain` tries each chat's entries oldest first, and while an earlier entry of a chat is in flight or in back-off it leaves every later entry of that chat queued with the note `waits for <key> in its chat`. It sends them in order once the earlier one is delivered, failed or unknown. `bots channel send` drains the chat it sends to the same way, so a manual message goes after any earlier message of that chat whose wait has run out, and stays queued behind one still in back-off. A run's first message therefore stays the parent of the thread its later messages post in.
 
@@ -89,7 +90,7 @@ How a failure on part 3 of a five-part message ends depends on what failed:
 |-------------------|-------|--------|----------------|
 | Offline, a pre-connect cause code | `queued`, attempt count unchanged | `queued` | Posts parts 3 to 5 |
 | A rate limit | `queued`, after the back-off | `queued` | Posts parts 3 to 5 once the wait has run out |
-| Uncertain: a timeout, a server error or a dropped socket | `unknown` | `unknown` | Posts nothing. Parts 1 and 2 stay recorded as landed |
+| Uncertain: a timeout, a server error or a dropped socket | `unknown` | `unknown` | Posts nothing. Parts 1 and 2 stay recorded as landed. On Matrix the entry is `queued` instead, after the back-off, because the retry carries part 3's own transaction id and the homeserver answers it with the event it already posted. It ends `unknown`, never `failed`, if the tries run out, a later try is refused, or the retry falls outside 10 minutes or a token change |
 | A refusal that sent nothing | `failed` | `queued` | Posts nothing |
 
 A drain that stops between two parts leaves the landed parts recorded and the next part marked `sending`. The next drain ends that part and the entry `unknown`, because the part may have gone out, and posts nothing again. An edit is always one part.
@@ -136,14 +137,14 @@ Each tick of `bots channel listen <channel>` sweeps that channel's own state aft
 | A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age, and neither is a dead letter until you dismiss or resend it. The 14 days then count from that close |
 | A Telegram seen record | 26 hours | Telegram keeps an undelivered update for at most 24 hours, and the record outlives that by a 2-hour margin |
 | A WhatsApp seen record | 38 hours | Meta retries a webhook over 36 hours, plus the same margin |
-| A Slack, Signal or Discord seen record | 7 days plus the margin | None of the three documents a redelivery window, and a Discord resume replays what a dropped socket missed, so the record is kept a week until a source gives one |
+| A Slack, Signal, Discord or Matrix seen record | 7 days plus the margin | None of the four documents a redelivery window, and a Discord resume replays what a dropped socket missed, so the record is kept a week until a source gives one |
 | An SMS seen record | For good | A Twilio signature carries no timestamp, so the seen record is the only thing that keeps a replayed signed request from answering a later prompt |
 
 A seen record is what makes a redelivered message a duplicate, so each is kept past its provider's window and a deleted record can no longer meet a redelivery. Conversations are not swept here.
 
 ### Dead Letters
 
-A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
+A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. If a try of that prompt may already have landed, as a Matrix retry may, it ends `unknown` with `item-answered` instead, and its run row reads `unknown`. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
 
 ```text
 $ bots channel dead
@@ -162,8 +163,8 @@ bots: channel telegram: send-77b0... dismissed
 
 | Verb | What it does |
 |------|--------------|
-| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId` and `error`. It writes nothing, so a bot run may call it |
-| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed` |
+| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId`, `error` and `mayHaveLanded`. `mayHaveLanded` is true when an earlier try of the entry may have landed, read from the entry and never from its error, and the text line then says `may have landed`. It writes nothing, so a bot run may call it |
+| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed`. An entry whose earlier try may have landed says so before the typed yes, and the runtime refuses its resend with `queue-may-have-landed` unless that was shown |
 | `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
 | `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
 
@@ -171,7 +172,7 @@ The text list prints the oldest 50 and a line naming how many newer ones it left
 
 Both close verbs refuse an entry that is no dead letter with `queue-not-dead-letter` and exit 4, and refuse an entry a drain or a reconcile holds at that moment with `queue-entry-busy`. The run's delivery row in `bots status` keeps the outcome the send ended with. A resend that is delivered updates that row.
 
-**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. The entry moves only on a definite answer:
+**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. An entry whose earlier try may have landed is never moved to not sent, because that try went out under a key the lookup does not search. The entry moves only on a definite answer:
 
 | The provider says | Entry | The dead-letter view |
 |-------------------|-------|----------------------|
@@ -217,7 +218,7 @@ What a chat may do also depends on how well its channel proves who sent a messag
 
 | Tier | How the channel proves the sender | Channels | Verbs |
 |------|-----------------------------------|----------|-------|
-| a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal, Discord | answer, start, chat |
+| a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal, Discord, Matrix | answer, start, chat |
 | b | A signed webhook | WhatsApp, Microsoft Teams | answer, start, chat |
 | c | Mail authentication results | email (answers by a reply that carries the prompt's reference) | answer only |
 | d | A shared secret in a request from the phone | ntfy (answers through its reply topic once linked), web push (answers on its own page) | answer only |
@@ -260,6 +261,8 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `email` | `<secret>-imap` | The IMAP server, `host` or `host:port` (993 when no port is given) | the listener |
 | `email` | `<secret>-smtp` | The SMTP submission server, `host` or `host:port` (465 when no port is given) | every send |
 | `email` | `<secret>-reference-key` | 256 random bits as 64 hex digits, which setup makes; rotating it leaves every open prompt unanswerable by mail | every prompt reference, made and checked |
+| `matrix` | `<secret>` | The bot account's access token | every homeserver call, in the `Authorization` header |
+| `matrix` | `<secret>-homeserver` | The homeserver address | every homeserver call |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
@@ -653,7 +656,42 @@ A bot names the address in its delivery targets, for example `delivery.targets: 
 
 ---
 
-## 15. WHEN SOMETHING FAILS
+## 15. MATRIX
+
+Matrix is an open chat network whose homeserver you can run yourself. The bot is an ordinary account on a homeserver, and the transport talks to it over the client-server API with plain HTTP calls and no Matrix library.
+
+| Item | Detail |
+|------|--------|
+| Credentials | The bot account's access token and the homeserver address. Sign the bot in once, copy the token and leave that session signed in, because signing it out revokes the token |
+| The address | https, or plain http only to `127.0.0.1` or `[::1]`, because the token travels in a header. No call follows a redirect |
+| Public URL | None. A `/sync` long poll is the inbound path, and the `next_batch` token it returns is saved in `channels/matrix/sync.json`, so a restart resumes after the last batch the listener finished. The first sync of an identity only learns that position and skips the messages before it. When more messages arrived in a linked room than one sync returns, the gap is read back with `/messages`, at most 5 pages. A gap that does not close gets one line in the room asking to send again, so no answer is lost without a word |
+| Rooms | The bot joins a room only when a person a Matrix room is already linked to invites it, or when a link code waits and the invite is a direct chat sent no more than 15 minutes before the code. Every other invite is left unanswered. An invite is kept, one per inviter, so the operator may open the direct chat before setup prints the code. A code admits one room, and only when one direct chat alone qualifies: when several do, none is joined, and setup prints their inviters with the fix. Store your own Matrix user id with `bots secret set matrix-operator` (the channel's secret name plus `-operator`) and a code admits only a direct chat you open, so no one else's invite can win or crowd it. Every wrong code counts against the code, whichever room sends it, so five spend it, and the five-minute lock that follows covers the whole window, so not even the right code pairs until it runs out; a room joined for the code that is still unlinked when the code is used, spent or runs out is left. The bot never joins a room that shows a third person, and leaves one whose member list turns out to hold one. Every room is linked like a direct chat: the link binds the room to the one sender who sent the code, and anyone else in the room is dropped |
+| Shared rooms | A room that holds anyone beyond the linked person and the bot is neither read nor sent to. Its messages are passed over with one log line, and a send to it ends `failed` with `room-shared` and posts nothing, so nobody the operator did not link reads a prompt. The count comes from the sync's room summary. When a membership change arrives with no summary, `/joined_members` is read before any message of the room is, and before a send |
+| Answers | No buttons. A prompt goes out with its numbered choices and is answered by replying with the number, or `YES` or `NO`. A reply quoted with the client's reply feature is read without the quote, and it answers the prompt it replies to and no other: a reply to a prompt that is no longer open answers nothing and gets one line saying so. An answered prompt is rewritten in place with an `m.replace` edit |
+| Retries | Every part of a message is sent under a transaction id derived from the queue entry's key and the part's index, so a part sent again carries the same id and the homeserver answers it with the event it already posted. A timeout, a dropped socket, a rate limit, a server error or a 4xx with no Matrix error code that proves nothing was stored may have landed, so the entry stays `queued` and is tried again under the same id. Such an entry ends `unknown`, never `failed`, when its five tries run out or a later try is refused, and its prompt stays answerable on the host. The first uncertain try of each part is recorded with a hash of the token. A retry more than 10 minutes after it, or under a new token, is not posted, because the homeserver may have forgotten the id, and the entry ends `unknown`. Check the room by hand. A drain that stops mid-send still ends the entry `unknown` |
+| Encryption | Not supported yet, because it needs a crypto store and a library. A room is known to be encrypted from its `m.room.encryption` state, from an encrypted message, or from the state a send reads before its first post. Such a room gets one line, `This room is end-to-end encrypted, which this bot cannot read or write yet, so nothing here was taken or sent. Message the bot from a room without encryption.`, and nothing else: a prompt, notice or reply aimed at it ends `failed` with `room-encrypted` and is never sent in plain text. Start a new direct chat with encryption off, because Matrix never turns encryption off in a room |
+| The token | Only in the `Authorization: Bearer` header of each call. Never in a URL, a state file, a queue entry, an error or a log line |
+
+```text
+$ printf '%s\n' "$MATRIX_TOKEN" | bots secret set matrix
+$ printf '%s\n' 'https://matrix.example.org' | bots secret set matrix-homeserver
+$ bots channel link matrix
+bots: matrix link code 482913, valid for 5 minutes
+$ bots channel listen matrix
+bots: matrix ready as @skilled-bot:example.org
+```
+
+Then send `482913` to the bot from a direct chat with encryption off. `bots channel setup matrix` does the same, prints the bot's user id with the code and installs the `listen:matrix` job. A bot names the room in its delivery targets by its room id, for example `delivery.targets: ["matrix:!abcdef:example.org"]`.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` and `bots channel list` | `matrix` and `matrix-homeserver` are listed, and the channel row reads `enabled` |
+| Health | `listen matrix` calls `/account/whoami` once before its first sync | The first stderr line reads `bots: matrix ready as <user id>`. A refused token raises one needs-you notice and the listener stops |
+| Rotation | Sign the bot in again for a new token, then `printf '%s\n' "$NEW" \| bots secret set matrix` | The token is read at every sync and every send, so the next call uses the new one. A part whose earlier try may have landed under the old token is not posted again under the new one and ends `unknown`, because the homeserver keeps transaction ids per session |
+
+---
+
+## 16. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|
@@ -661,10 +699,13 @@ A bot names the address in its delivery targets, for example `delivery.targets: 
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
 | A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried on its own. On Slack the listener asks the provider and settles it once it finds the post; otherwise check the chat by hand, then close it with `bots channel resend <key>` or `bots channel dismiss <key>` from `bots channel dead`. A Telegram, Slack, WhatsApp, ntfy, Discord, Teams or SMS send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
-| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy, Discord, Teams or Twilio API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
+| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy, Discord, Teams, Twilio or Matrix API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
 | `retry-after-too-long` on an entry | the queue entry's `error.kind` | The provider asked to wait longer than the one-hour ceiling, so the send ended `failed` rather than park this entry and its chat for that long. Nothing was posted, and the message names the wait in whole seconds that was refused. Resend it with `bots channel resend <key>` once the provider's throttle has passed, or close it with `bots channel dismiss <key>` from `bots channel dead` |
 | A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
+| `room-encrypted` on a Matrix entry | the queue entry's `error.kind` | The room is end-to-end encrypted, so nothing was sent and the room got its one refusal line. Start a direct chat with the bot with encryption off, link it, and point the bot's delivery target at the new room |
+| `room-shared` on a Matrix entry | the queue entry's `error.kind` | The room holds someone beyond the linked person and the bot, so nothing was sent. Remove them, or start a direct chat with the bot, link it and point the bot's delivery target at it |
+| `retry-window-passed` or `token-changed` on a Matrix entry | the queue entry's `error.kind`, state `unknown` | An earlier try of a part may have landed, and the retry fell outside the 10 minutes the transaction id is trusted for, or came under a new token. Nothing was posted again. Check the room by hand and resend only if the message is missing |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |
 | `bots: discord identify-cap: ...` in the listener log | stderr, `channels/discord-health.json`, and the listener `degraded` with its resume time | The listener had nothing to resume and 900 identifies in 24 hours. It stays alive and waits until the instant the flag names, then identifies again and clears the flag once a session is live. Find what made it identify so often before then |
 | `bots: discord stopped: gateway-closed: ...` in the listener log | stderr, exit 0, and `channels/discord-health.json` | Discord closed the Gateway with a code no reconnect can fix, so every relaunch stops before it connects. Fix the bot's settings in the developer portal, then run `bots channel setup discord`, whose passing probe clears the flag |

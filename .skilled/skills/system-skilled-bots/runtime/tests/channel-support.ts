@@ -23,6 +23,7 @@ import { createDiscordTransport } from '../lib/channel-discord.js';
 import { attachmentsFolder } from '../lib/channel-format.js';
 import { createIMessageTransport } from '../lib/channel-imessage.js';
 import { createEmailTransport } from '../lib/channel-email.js';
+import { createMatrixTransport } from '../lib/channel-matrix.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSmsTransport } from '../lib/channel-sms.js';
@@ -301,6 +302,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     imessage: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     sms: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     email: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
+    matrix: Object.freeze({ sendText: true, buttons: false, edit: true, react: false, file: false }),
   });
 }
 
@@ -339,6 +341,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   imessage: '+15550103',
   sms: '+15550103',
   email: 'ops@example.com',
+  matrix: '!conform:conformance.test',
 });
 
 /** The app token the fake Teams login endpoint hands out, a made-up value. */
@@ -380,6 +383,8 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['email-imap', '127.0.0.1:9'],
   ['email-smtp', '127.0.0.1:9'],
   ['email-reference-key', 'c0'.repeat(32)],
+  ['matrix', 'test-matrix-token-conformance-1'],
+  ['matrix-homeserver', UNREACHABLE_BASE],
 ] as const);
 
 /**
@@ -481,6 +486,8 @@ export interface FakePlatform {
   readonly telegramUpdates: unknown[][];
   /** The mail client the email transport submits through, standing where an SMTP server stands. */
   readonly mail: EmailMailClient;
+  /** What each later Matrix sync answers, one body per call, then a body with no rooms. */
+  readonly matrixSyncs: unknown[];
   /** No transport puts the key on the wire, so the fake tags every message call made while one send runs with that send's key. */
   withKey<T>(key: string, run: () => Promise<T>): Promise<T>;
   /** Stands where osascript stands for iMessage: it records the arguments and runs nothing. */
@@ -492,6 +499,9 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
   const observations: WireObservation[] = [];
   const requests: WireRequest[] = [];
   const telegramUpdates: unknown[][] = [];
+  const matrixSyncs: unknown[] = [];
+  // A Matrix send repeated under one transaction id answers the first event, the way a homeserver does.
+  const matrixEvents = new Map<string, string>();
   let activeKey: string | null = null;
   let sent = 0;
 
@@ -643,6 +653,26 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'matrix') {
+      if (path === '/_matrix/client/v3/account/whoami') return json(200, { user_id: '@skilled:conformance.test' });
+      if (path === '/_matrix/client/v3/sync') return json(200, matrixSyncs.shift() ?? { next_batch: `s-conformance-${requests.length}` });
+      if (path.endsWith('/state/m.room.encryption')) return json(404, { errcode: 'M_NOT_FOUND', error: 'Event not found.' });
+      if (path.endsWith('/joined_members')) return json(200, { joined: { '@skilled:conformance.test': {}, '@ada:conformance.test': {} } });
+      const posted = /^\/_matrix\/client\/v3\/rooms\/([^/]+)\/send\/m\.room\.message\/([^/]+)$/.exec(path);
+      if (posted !== null && init?.method === 'PUT') {
+        const room = decodeURIComponent(posted[1] ?? '');
+        const txn = decodeURIComponent(posted[2] ?? '');
+        const replaces = (payload['m.relates_to'] as { rel_type?: unknown } | undefined)?.rel_type === 'm.replace';
+        observe(replaces ? 'edit' : 'sendText', room);
+        const known = matrixEvents.get(txn);
+        if (known !== undefined) return json(200, { event_id: known });
+        sent += 1;
+        const eventId = `$conformance${sent}`;
+        matrixEvents.set(txn, eventId);
+        return json(200, { event_id: eventId });
+      }
+      return json(404, { errcode: 'M_UNRECOGNIZED', error: 'Unrecognized request' });
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -680,6 +710,7 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       observe('sendText', args[args.length - 2] ?? '');
       return { kind: 'exit', status: 0 };
     },
+    matrixSyncs,
     withKey: async <T>(key: string, run: () => Promise<T>): Promise<T> => {
       activeKey = key;
       try {
@@ -803,6 +834,9 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
     case 'email':
       seedEmailLink(world);
       return createEmailTransport({ ...shared, secretName: 'email', client: () => platform.mail, sleep: async () => {}, log: () => {} });
+    case 'matrix':
+      // The homeserver address is a stored value here too, so the dead port is in the conformance secrets.
+      return createMatrixTransport({ ...shared, secretName: 'matrix', fetch: platform.fetch, sleep: async () => {}, log: () => {} });
   }
 }
 
@@ -832,6 +866,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   imessage: 'imessage-conformance-1',
   sms: 'SMconformance000000000000000000001',
   email: '<conformance-1@example.net>',
+  matrix: '$conformance1',
 });
 
 /** Write the file a file case uploads, inside the world's state root where a send may read it. */
