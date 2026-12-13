@@ -3,14 +3,16 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // A BOT.md may name skills, and each named SKILL.md reaches the prompt
-// whole inside its own labelled block. Two byte caps refuse by name rather
+// whole inside its own labelled block. A name is read from the Skilled
+// skills tree, or, when no Skilled skill holds it, from the bots-owned folder
+// a confirmed skill proposal installs into. Two byte caps refuse by name rather
 // than truncate, because a truncated SKILL.md is a half instruction. A body
 // is trusted repository content and not a security boundary, so its digest
 // is pinned and a body that changed refuses before any child starts.
 
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { escapeReservedTags } from './memory.js';
 import { readRunRecord } from './run-record.js';
@@ -37,13 +39,21 @@ export interface SkillPosture {
   digest: string;
 }
 
-/** One body read back, with its digest, its byte count and its text. */
+/** One body read back, with its digest, its byte count, its text and the folder it was read from. */
 export interface LoadedSkill {
   name: string;
   digest: string;
   bytes: number;
   body: string;
+  folder: string;
 }
+
+/**
+ * The folder under `.skilled` that confirmed skill proposals install into. It
+ * sits outside `.skilled/skills`, so the advisor, which scans only that tree,
+ * never routes to a draft written from one run.
+ */
+export const BOT_SKILLS_FOLDER = 'bot-skills';
 
 /** The digests a run's bodies must match, and where they came from. */
 export interface SkillPins {
@@ -63,6 +73,36 @@ export interface SkillPins {
  */
 export function skillFile(skilledTree: string, name: string): string {
   return join(skilledTree, '.skilled', 'skills', name, 'SKILL.md');
+}
+
+/**
+ * The SKILL.md of one installed skill proposal, in the bots-owned folder.
+ *
+ * @param skilledTree - The folder that holds `.skilled`.
+ * @param name - A name that already matched SKILL_NAME_PATTERN.
+ */
+export function botSkillFile(skilledTree: string, name: string): string {
+  return join(skilledTree, '.skilled', BOT_SKILLS_FOLDER, name, 'SKILL.md');
+}
+
+/**
+ * Read one named body: the Skilled skill when one holds the name, else the
+ * installed proposal. Only a missing file falls through, so a Skilled skill
+ * that does not read refuses rather than being skipped for another body.
+ *
+ * @returns The bytes and the file they came from, or `skill-unknown` or `skill-unreadable`.
+ */
+function readSkillBody(skilledTree: string, name: string): Result<{ bytes: Buffer; path: string }> {
+  for (const path of [skillFile(skilledTree, name), botSkillFile(skilledTree, name)]) {
+    try {
+      return { ok: true, value: { bytes: readFileSync(path), path } };
+    } catch (error: unknown) {
+      const code = (error as NodeJS.ErrnoException | null)?.code;
+      if (code === 'ENOENT' || code === 'ENOTDIR') continue;
+      return { ok: false, reason: 'skill-unreadable', detail: `${name} (${code ?? 'unknown error'})` };
+    }
+  }
+  return { ok: false, reason: 'skill-unknown', detail: name };
 }
 
 /**
@@ -137,14 +177,9 @@ export function loadSkills(input: {
   const kept: LoadedSkill[] = [];
   let total = 0;
   for (const name of input.names) {
-    let bytes: Buffer;
-    try {
-      bytes = readFileSync(skillFile(input.skilledTree, name));
-    } catch (error: unknown) {
-      const code = (error as NodeJS.ErrnoException | null)?.code;
-      if (code === 'ENOENT' || code === 'ENOTDIR') return { ok: false, reason: 'skill-unknown', detail: name };
-      return { ok: false, reason: 'skill-unreadable', detail: `${name} (${code ?? 'unknown error'})` };
-    }
+    const read = readSkillBody(input.skilledTree, name);
+    if (!read.ok) return read;
+    const { bytes, path } = read.value;
     const size = checkSkillSize(name, bytes.length);
     if (!size.ok) return size;
     total += bytes.length;
@@ -160,7 +195,7 @@ export function loadSkills(input: {
       const pinned = Object.hasOwn(input.pins.digests, name) ? input.pins.digests[name] : undefined;
       if (pinned !== digest) return { ok: false, reason: 'skill-changed', detail: `${name} differs from the pinned body` };
     }
-    kept.push({ name, digest, bytes: bytes.length, body: bytes.toString('utf8') });
+    kept.push({ name, digest, bytes: bytes.length, body: bytes.toString('utf8'), folder: dirname(path) });
   }
   return { ok: true, value: kept };
 }
@@ -278,16 +313,16 @@ function skillLabelLines(name: string, folder: string): string[] {
  * so it can neither close its own block nor forge another one, and it is never
  * cut, because a truncated body is a half instruction.
  *
- * @param skilledTree - The folder that holds `.skilled`, named in each folder line.
- * @param skills - The bodies to render, in list order.
+ * @param skilledTree - The folder that holds `.skilled`, named in each folder line of a body that carries no folder.
+ * @param skills - The bodies to render, in list order, each with the folder the loader read it from when it has one.
  * @returns One block per skill, an empty list for no skills.
  */
 export function renderSkillsPrompt(
   skilledTree: string,
-  skills: ReadonlyArray<Pick<LoadedSkill, 'name' | 'body'>>,
+  skills: ReadonlyArray<Pick<LoadedSkill, 'name' | 'body'> & Partial<Pick<LoadedSkill, 'folder'>>>,
 ): string[] {
   return skills.map((skill) => {
-    const folder = join(skilledTree, '.skilled', 'skills', skill.name);
+    const folder = skill.folder ?? join(skilledTree, '.skilled', 'skills', skill.name);
     return [
       `<skill_content name="${skill.name}">`,
       ...skillLabelLines(skill.name, folder),

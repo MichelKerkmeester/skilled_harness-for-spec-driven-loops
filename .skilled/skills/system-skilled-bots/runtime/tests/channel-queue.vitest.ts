@@ -406,7 +406,7 @@ describe('bots channel queue', () => {
   });
 
   it('draws a button label from the channel contract', () => {
-    expect(BUTTON_LABEL_MAX).toEqual({ slack: 75 });
+    expect(BUTTON_LABEL_MAX).toEqual({ slack: 75, discord: 80 });
     expect(drawnButtonLabels(['YES', 'NO'])).toEqual(['YES', 'NO']);
     expect(drawnButtonLabels(['email', 'chat'])).toEqual(['1  email', '2  chat']);
   });

@@ -453,6 +453,8 @@ describe('routeOutcome', () => {
     { reason: 'error', route: 'retry' },
     { reason: 'result-event-unrecorded', route: 'quarantine' },
     { reason: 'runner-error', route: 'retry' },
+    // A run whose own process was signalled may have done part of its work, so it is never started again.
+    { reason: 'runner-killed', route: 'quarantine' },
   ];
 
   it.each(FAILED_ROUTES)('routes a failed run on $reason (retryTimeout $retryTimeout) to $route', ({ reason, retryTimeout, route }) => {
@@ -475,6 +477,19 @@ describe('routeOutcome', () => {
     const byBot = new Map(report.value.lines.map((line) => [line.runId, line.outcome]));
     expect(byBot.get('run-manual-ok')).toBe('quarantined');
     expect(byBot.get('run-retries')).toBe('retry');
+  });
+
+  it('puts a chat request back when its run was refused because the process was told to end', async () => {
+    const world = botWorld();
+    const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'manual-ok', source: 'chat', eventId: 'msg-stopping-1', prompt: 'hello', conversationId: 'manual-ok' }, world.env);
+    if (!sent.ok) throw new Error(sent.reason);
+    // The run never started, so the chat line is not answered twice by running it later.
+    const stopping = async (): Promise<RunOutcome> => ({ kind: 'refused', cause: 'process-stopping', detail: 'the process was told to end by SIGTERM', runId: null, recordPath: null, itemId: null });
+    const report = await drain(world, { runBot: stopping });
+    expect(report).toMatchObject({ ok: false, reason: 'drain-stopped' });
+    const folders = queueFolders(world.stateRoot, IDENTITY);
+    expect(readdirSync(folders.inbox).filter((name) => name.endsWith('.json'))).toEqual([`${sent.value.requestId}.json`]);
+    expect(readQuarantineReasons(folders)).toEqual([]);
   });
 
   it('holds a row for every reason a failed run can end on', () => {

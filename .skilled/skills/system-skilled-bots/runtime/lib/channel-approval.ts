@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { enqueueChannel, listQueueEntries, promptEditKey, promptForm } from './channel-queue.js';
-import { BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
+import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
@@ -647,9 +647,10 @@ function answerRefusal(input: ChatAnswerInput, itemId: string | null): ChannelRe
   return replyOutcome(verbRefusedReply({ channel: input.channel, verb: 'answer' }), itemId, 'channel-verb-refused');
 }
 
-/** Whether a prompt on this channel went out in the text form, the only form a typed reply answers. A buttons channel draws buttons except for a prompt whose drawn label is over the channel's cap. */
+/** Whether a prompt on this channel went out in the text form, the only form a typed reply answers. A buttons channel draws buttons except for a prompt with more choices than it draws, or one whose drawn label is over the channel's cap. */
 function takesTypedReply(channel: ChannelName, choices: readonly string[]): boolean {
   if (CAPABILITY_MATRIX[channel].buttons !== true) return true;
+  if (choices.length > (BUTTON_COUNT_MAX[channel] ?? Infinity)) return true;
   const cap = BUTTON_LABEL_MAX[channel] ?? Infinity;
   return drawnButtonLabels(choices).some((label) => [...label].length > cap);
 }

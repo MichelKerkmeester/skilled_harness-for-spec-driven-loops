@@ -52,6 +52,7 @@ import {
 } from '../lib/installer.js';
 import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
 import { FULL_ACCESS_ENV, QUICK_TUNNEL_WARNING, renderBotPlist, renderIntakePlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
+import { parsePlistXml, renderSystemdUnits } from '../lib/systemd-render.js';
 import { systemdSeams } from '../lib/systemd-seams.js';
 import { lineageCommandBuilder } from '../lib/dispatch.js';
 import { drainQueue } from '../lib/request-drain.js';
@@ -1875,6 +1876,29 @@ describe('IO-13 a channel listener installs as a kept-alive job', () => {
     expect(removed.value.removed).toEqual([label.value]);
     expect(existsSync(report.plistPaths[0] as string)).toBe(false);
     expect(readInstallRecord(world.stateRoot, IDENTITY, 'listen:telegram')).toBeNull();
+  });
+
+  it('installs listen:discord as a kept-alive job relaunched at most once a minute, under launchd and under systemd', () => {
+    // The Discord identify guard counts on this: a listener relaunched at most once a minute starts at most 1,440 times a day.
+    const label = buildListenLabel(IDENTITY, 'discord');
+    if (!label.ok) throw new Error(label.reason);
+
+    const report = mustInstall(installWorld(), 'listen:discord');
+    const job = plistJson(report.plistPaths[0] as string);
+    expect(job.Label).toBe(label.value);
+    // Every listener job restarts after a failed exit only, so a deliberate exit 0 stays stopped.
+    expect(job.KeepAlive).toEqual({ SuccessfulExit: false });
+    expect(job.ThrottleInterval).toBe(LISTEN_THROTTLE_SECONDS);
+    expect((job.ProgramArguments as string[]).slice(2, 5)).toEqual(['channel', 'listen', 'discord']);
+
+    // The systemd backend renders its unit from the same job document, so the Linux host keeps the same floor.
+    const parsed = parsePlistXml(readFileSync(report.plistPaths[0] as string, 'utf8'));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    const units = renderSystemdUnits(parsed.value);
+    if (!units.ok) throw new Error(units.reason);
+    expect(units.value.service).toContain('Restart=on-failure');
+    expect(units.value.service).toContain(`RestartSec=${LISTEN_THROTTLE_SECONDS}`);
+    expect(units.value.service).toMatch(/^ExecStart=.* "channel" "listen" "discord" /m);
   });
 
   it('names its check row by its id, and its job pins only the state home, state root, identity and operator', () => {
