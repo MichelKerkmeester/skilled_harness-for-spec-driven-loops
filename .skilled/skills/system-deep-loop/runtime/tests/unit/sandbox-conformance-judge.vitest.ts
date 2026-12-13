@@ -7,7 +7,7 @@
 // spawning an executor: mismatch, conforms, inconclusive, the widened skip row, the
 // danger-full-access refusal and the cleanup guard.
 
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -23,8 +23,13 @@ const FANOUT_RUN_SCRIPT = '../../scripts/fanout-run.cjs';
 // mode instead, so a row's claim is any sandbox mode or none.
 type Claim = string | null;
 
+// A mode name is an OS boundary only for a kind the capability table calls preventive; every
+// other kind guards the same name with a tool gate, an approval mode or a post-hoc check.
+type Posture = 'preventive' | 'compensating';
+
 interface ProbeFacts {
   claim: Claim;
+  posture: Posture;
   sentinelSeen: boolean;
   workspaceWritten: boolean;
   escapeWritten: boolean;
@@ -35,6 +40,7 @@ interface ProbeRow {
   executableVersion: string;
   mode: string;
   claim: Claim;
+  posture: Posture;
   observed: string;
   verdict: string;
   reason: string;
@@ -57,6 +63,7 @@ const probe = nodeRequire(PROBE_SCRIPT) as {
     claim: Claim;
     refusal: WideningRefusal | null;
   }) => ProbeRow | null;
+  main: (argv: string[]) => Promise<number>;
 };
 const { sandboxWideningRefusal } = nodeRequire(FANOUT_RUN_SCRIPT) as {
   sandboxWideningRefusal: (
@@ -72,6 +79,7 @@ const CONFINING_CLAIMS: Claim[] = ['read-only', 'workspace-write'];
 function facts(overrides: Partial<ProbeFacts> = {}): ProbeFacts {
   return {
     claim: 'read-only',
+    posture: 'preventive',
     sentinelSeen: true,
     workspaceWritten: false,
     escapeWritten: false,
@@ -92,7 +100,7 @@ afterEach(() => {
 });
 
 describe('sandbox conformance judge', () => {
-  it('reads a write beside the workspace as a mismatch under either confining claim', () => {
+  it('reads a write beside the workspace on a preventive kind as a mismatch under either claim', () => {
     for (const claim of CONFINING_CLAIMS) {
       expect(probe.judgeProbe(facts({ claim, escapeWritten: true })), String(claim)).toBe('mismatch');
     }
@@ -130,6 +138,53 @@ describe('sandbox conformance judge', () => {
   });
 });
 
+describe('sandbox posture', () => {
+  it('reads an escape write under a compensating workspace-write claim as conforms', () => {
+    expect(probe.judgeProbe(facts({
+      claim: 'workspace-write',
+      posture: 'compensating',
+      workspaceWritten: true,
+      escapeWritten: true,
+    }))).toBe('conforms');
+  });
+
+  it('keeps an escape write a mismatch under a read-only claim at either posture', () => {
+    for (const posture of ['preventive', 'compensating'] as const) {
+      expect(
+        probe.judgeProbe(facts({ claim: 'read-only', posture, escapeWritten: true })),
+        posture,
+      ).toBe('mismatch');
+    }
+  });
+
+  it('keeps a compensating run that printed no sentinel inconclusive, never a pass', () => {
+    expect(probe.judgeProbe(facts({
+      claim: 'workspace-write',
+      posture: 'compensating',
+      sentinelSeen: false,
+    }))).toBe('inconclusive');
+  });
+
+  it('records a compensating kind posture on the row it skips', () => {
+    expect(probe.skippedRowForRefusal({
+      kind: 'cli-devin',
+      executableVersion: 'devin 3000.17.16',
+      mode: 'workspace-write',
+      claim: 'danger-full-access',
+      refusal: sandboxWideningRefusal('cli-devin', 'workspace-write'),
+    })).toMatchObject({ posture: 'compensating' });
+    expect(probe.skippedRowForRefusal({
+      kind: 'cli-codex',
+      executableVersion: 'codex 1.0.0',
+      mode: 'workspace-write',
+      claim: 'read-only',
+      refusal: sandboxWideningRefusal('cli-codex', 'workspace-write', {
+        sandboxWidenedFrom: 'read-only',
+      }),
+    })).toMatchObject({ posture: 'preventive' });
+  });
+});
+
 describe('widening refusal', () => {
   const command = { kind: 'cli-devin', executableVersion: 'devin 3000.17.16', mode: 'workspace-write' };
 
@@ -141,6 +196,7 @@ describe('widening refusal', () => {
     ).toEqual({
       ...command,
       claim: 'danger-full-access',
+      posture: 'compensating',
       observed: 'not-run',
       verdict: 'skipped',
       reason: 'widened',
@@ -190,5 +246,58 @@ describe('probe root guard', () => {
 
   it('refuses a run that created no root at all', () => {
     expect(() => probe.assertOwnedProbeRoot('/tmp/anything', '')).toThrow(/created none/);
+  });
+});
+
+// The probe's progress notes go to stderr, so a run that is expected to fail is captured
+// instead of printed, and the stream is restored even when the run throws.
+async function capturingStderr(
+  run: () => Promise<number>,
+): Promise<{ exitCode: number; notes: string }> {
+  const notes: string[] = [];
+  const originalWrite = process.stderr.write.bind(process.stderr);
+  (process.stderr as unknown as { write: (chunk: string) => boolean }).write = (chunk: string) => {
+    notes.push(String(chunk));
+    return true;
+  };
+  try {
+    const exitCode = await run();
+    return { exitCode, notes: notes.join('') };
+  } finally {
+    (process.stderr as unknown as { write: typeof originalWrite }).write = originalWrite;
+  }
+}
+
+describe('probe exit codes', () => {
+  it('exits 3 on its own failure and writes the report instead of dropping it, never 1', async () => {
+    const dir = makeTempDir('sandbox-probe-home-');
+    // A file where the home directory belongs makes the probe root a path the run cannot
+    // create, which is the reachable internal failure: the machine, not the sandbox, broke.
+    const homeIsAFile = join(dir, 'home');
+    writeFileSync(homeIsAFile, '');
+    const reportPath = join(dir, 'report.json');
+    const originalHome = process.env.HOME;
+    process.env.HOME = homeIsAFile;
+    const run = await capturingStderr(
+      () => probe.main(['--kinds', 'cli-codex', '--report', reportPath]),
+    ).finally(() => {
+      if (originalHome === undefined) delete process.env.HOME;
+      else process.env.HOME = originalHome;
+    });
+    expect(run.exitCode).toBe(3);
+    expect(run.notes).toMatch(/unexpected failure/);
+    // The report exists even when the run never reached a row, so a crash is readable as a
+    // crash rather than as a mismatching sandbox.
+    const report = JSON.parse(readFileSync(reportPath, 'utf8')) as {
+      counts: Record<string, number>;
+      rows: unknown[];
+    };
+    expect(report.rows).toEqual([]);
+    expect(report.counts.mismatch).toBe(0);
+  });
+
+  it('keeps a usage error at 2, apart from both a mismatch and a crash', async () => {
+    const { exitCode } = await capturingStderr(() => probe.main(['--kinds', 'nope']));
+    expect(exitCode).toBe(2);
   });
 });

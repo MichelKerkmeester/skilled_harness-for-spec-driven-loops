@@ -12,6 +12,7 @@ import {
   CLI_DISPATCH_STACK_ENV,
   FANOUT_LINEAGE_ENV,
   RECURSION_GUARD_EXIT_CODE,
+  USAGE_EXIT_CODE,
   appendExecutorAuditToLastRecord,
   buildExecutorAuditRecord,
   buildExecutorDispatchEnv,
@@ -1621,14 +1622,22 @@ describe('executor-audit: dispatch env grant', () => {
     });
   });
 
-  it('refuses a listed key the kind filter would drop before any INTENT receipt exists', () => {
+  // The grant names keys an operator typed, so the refusal reads as a rejected flag: a usage
+  // status and one line naming the key and the filter, not a stack a caller would debug.
+  it('refuses a listed key the kind filter would drop with the usage status before any INTENT receipt exists', () => {
     const dir = mkdtempSync(join(tmpdir(), 'executor-audit-grant-'));
+    const stderrLines: string[] = [];
+    const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk: unknown) => {
+      stderrLines.push(String(chunk));
+      return true;
+    });
+
     try {
       const stateLogPath = join(dir, 'state.jsonl');
       writeFileSync(stateLogPath, '', 'utf8');
       const receiptDir = join(dir, 'dispatch-receipts');
 
-      expect(() => runAuditedExecutorCommand({
+      const status = runAuditedExecutorCommand({
         command: 'node',
         args: ['-e', 'process.stdout.write("must-not-run")'],
         cwd: tmpdir(),
@@ -1644,12 +1653,17 @@ describe('executor-audit: dispatch env grant', () => {
         receiptDir,
         dispatchId: 'grant-refused',
         envGrant: ['OPENCODE_API_KEY'],
-      })).toThrow('envGrant key OPENCODE_API_KEY is outside the cli-claude-code kind filter');
+      });
 
+      expect(status).toBe(USAGE_EXIT_CODE);
+      expect(stderrLines.join('')).toContain(
+        'envGrant key OPENCODE_API_KEY is outside the cli-claude-code kind filter',
+      );
       expect(existsSync(join(receiptDir, 'dispatch-grant-refused.intent.json'))).toBe(false);
       expect(existsSync(join(receiptDir, 'dispatch-grant-refused.completion.json'))).toBe(false);
       expect(readFileSync(stateLogPath, 'utf8')).toBe('');
     } finally {
+      stderrSpy.mockRestore();
       rmSync(dir, { recursive: true, force: true });
     }
   });

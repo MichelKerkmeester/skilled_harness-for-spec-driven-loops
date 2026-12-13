@@ -6759,6 +6759,112 @@ describe('fanout-run.cjs — sandbox widening policy', () => {
       expect(result.stdout).toContain('sandboxWidening must be allow or refuse');
     }
   });
+
+  /** A codex seat that settles its own lineage, so a run keeps the lineages it can spawn. */
+  function writeCodexSeatStub(binDir: string): void {
+    writeFileSync(
+      join(binDir, 'codex'),
+      [
+        '#!/bin/sh',
+        'lineage_dir=$(dirname "$SPECKIT_CODEX_STATE_DIR")',
+        'mkdir -p "$lineage_dir"',
+        'printf "ok\\n" > "$lineage_dir/research.md"',
+        completedLineageStateShell,
+        'exit 0',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+  }
+
+  it('fails only the lineage whose executor is missing instead of aborting the run', async () => {
+    const binDir = makeTempDir('fanout-run-refuse-missing-bin-');
+    writeCodexSeatStub(binDir);
+    const baseDir = makeTempDir('fanout-run-refuse-missing-base-');
+    const hermetic = useHermeticEnv('refuse-missing');
+
+    // No pi stub sits on PATH, and a read-only pi request passes the widening rule, so the
+    // missing binary is the pool's to report, exactly as it is with no policy named.
+    const baseEnv = envWithBin(hermetic, binDir);
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-refuse-missing',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        JSON.stringify({
+          executors: [
+            { label: 'pi-read', kind: 'cli-pi', count: 1, sandboxMode: 'read-only' },
+            { label: 'codex-read', kind: 'cli-codex', count: 1, sandboxMode: 'read-only' },
+          ],
+          concurrency: 1,
+          maxRetries: 0,
+        }),
+        '--base-artifact-dir',
+        baseDir,
+        '--sandbox-widening',
+        'refuse',
+      ],
+      // The system folders keep ps and sh reachable while every executor binary stays absent.
+      { cwd: hermetic.tmpDir, env: { ...baseEnv, PATH: `${binDir}:/usr/bin:/bin` }, timeoutMs: 30_000 },
+    );
+
+    expect(result.exitCode, `${result.stdout}${result.stderr}`).toBe(2);
+    expect(result.stderr).toContain('lineage pi-read failed');
+    const summary = parseJsonFile<{ total: number; succeeded: number; failed: number }>(
+      join(baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ total: 2, succeeded: 1, failed: 1 });
+    expect(existsSync(join(baseDir, 'lineages', 'codex-read', 'research.md'))).toBe(true);
+  });
+
+  it('refuses a widened lineage without building the commands ahead of it', async () => {
+    const binDir = makeTempDir('fanout-run-refuse-nobuild-bin-');
+    // The stub answers the availability check a builder runs first, so only the preflight's own
+    // refusal keeps the cursor read-only neutral workspace from being created.
+    writeFileSync(join(binDir, 'cursor-agent'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    const baseDir = makeTempDir('fanout-run-refuse-nobuild-base-');
+    const neutralWorkspace = join(makeTempDir('fanout-run-refuse-nobuild-neutral-'), 'neutral');
+    const hermetic = useHermeticEnv('refuse-nobuild');
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder',
+        'specs/test-fanout-run-refuse-nobuild',
+        '--loop-type',
+        'research',
+        '--fanout-config-json',
+        JSON.stringify({
+          executors: [
+            { label: 'cursor-read', kind: 'cli-cursor', count: 1, sandboxMode: 'read-only' },
+            { label: 'pi-write', kind: 'cli-pi', count: 1 },
+          ],
+          concurrency: 1,
+        }),
+        '--base-artifact-dir',
+        baseDir,
+        '--sandbox-widening',
+        'refuse',
+      ],
+      {
+        cwd: hermetic.tmpDir,
+        env: {
+          ...envWithBin(hermetic, binDir),
+          PATH: `${binDir}:/usr/bin:/bin`,
+          DEEP_LOOP_CURSOR_NEUTRAL_WORKSPACE: neutralWorkspace,
+        },
+        timeoutMs: 30_000,
+      },
+    );
+
+    expect(result.exitCode).toBe(3);
+    expect(result.stdout).toContain('lineage pi-write (cli-pi) requests workspace-write');
+    expect(existsSync(neutralWorkspace)).toBe(false);
+    expect(readdirSync(baseDir)).toEqual([]);
+  });
 });
 
 describe('fanout-run.cjs — cli-claude-code configDir env', () => {

@@ -43,6 +43,11 @@ const PEM_BLOCK = plantedToken(
   '-----END RSA PRIVATE ',
   'KEY-----',
 );
+const TRUNCATED_PEM_BLOCK = plantedToken(
+  '-----BEGIN RSA PRIVATE ',
+  'KEY-----\nMIIEowIBAAKCAQEA1234abcdEFGH\n',
+);
+const PEM_HEADER_ONLY = plantedToken('-----BEGIN OPENSSH PRIVATE ', 'KEY-----');
 
 type CredentialCase = {
   readonly name: string;
@@ -101,6 +106,18 @@ const CREDENTIAL_CASES: CredentialCase[] = [
     masked: 'assumed role [redacted:aws-key-id]',
   },
   { name: 'a pem private key block', rule: 'pem-key', input: PEM_BLOCK, masked: '[redacted:pem-key]' },
+  {
+    name: 'a pem block whose end line never arrived',
+    rule: 'pem-key',
+    input: TRUNCATED_PEM_BLOCK,
+    masked: '[redacted:pem-key]\n',
+  },
+  {
+    name: 'a pem header with no body under it',
+    rule: 'pem-key',
+    input: PEM_HEADER_ONLY,
+    masked: '[redacted:pem-key]',
+  },
   {
     name: 'an authorization value',
     rule: 'key-value',
@@ -179,6 +196,19 @@ describe('redactSecrets — every credential shape', () => {
     const rows = redaction.SECRET_PATTERNS.filter((rule) => rule.tier === 'credential');
     expect(rows.length).toBeGreaterThan(0);
     for (const rule of rows) expect(covered).toContain(rule.class);
+  });
+});
+
+describe('redactSecrets — an unterminated pem block', () => {
+  it('stops masking at the first line that is not base64', () => {
+    const narrative = `${TRUNCATED_PEM_BLOCK}the review loop converged`;
+    expect(redaction.redactSecrets(narrative)).toBe('[redacted:pem-key]\nthe review loop converged');
+  });
+
+  it('leaves a whole block masked as one span, with its end line gone', () => {
+    const masked = redaction.redactSecrets(PEM_BLOCK) as string;
+    expect(masked).toBe('[redacted:pem-key]');
+    expect(masked).not.toContain('MIIEowIBAAKCAQEA');
   });
 });
 

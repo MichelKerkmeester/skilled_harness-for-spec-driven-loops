@@ -1,7 +1,7 @@
 ---
 title: "DRV-012 -- Adversarial self-check runs on P0 findings"
 description: "Verify that the Hunter/Skeptic/Referee adversarial self-check runs on P0 candidates before recording them as confirmed findings, and that a distinct verifier, the refutation pass and an optional reproduction follow the same claim path."
-version: 1.11.2.0
+version: 1.11.3.0
 ---
 
 # DRV-012 -- Adversarial self-check runs on P0 findings
@@ -54,7 +54,7 @@ Validate that deep-review runs adversarial self-checks on P0 findings before acc
 5. `bash: rg -n 'adjudicate-claims.cjs|verifierRelation|checkStatus' .skilled/commands/deep/assets/deep-review.yaml`
 6. `bash: rg -n 'step_refutation_pass:|refutation_pass|--no-refutation' .skilled/commands/deep/assets/deep-review.yaml`
 7. `bash: rg -n 'reproduction_object|run-reproduction.cjs' .skilled/commands/deep/assets/deep-review.yaml`
-8. `bash: cd .skilled/skills/system-deep-loop/runtime && npx vitest run tests/unit/adjudicate-claims.vitest.ts tests/unit/run-reproduction.vitest.ts tests/unit/refutation-pass-yaml-contract.vitest.ts --no-coverage`
+8. `bash: .skilled/skills/system-deep-loop/runtime/node_modules/.bin/vitest run --config .skilled/skills/system-deep-loop/runtime/vitest.config.ts .skilled/skills/system-deep-loop/runtime/tests/unit/adjudicate-claims.vitest.ts .skilled/skills/system-deep-loop/runtime/tests/unit/run-reproduction.vitest.ts .skilled/skills/system-deep-loop/runtime/tests/unit/refutation-pass-yaml-contract.vitest.ts --no-coverage`
 ### Expected
 Command 1 prints the adversarial self-check wording in the verdict and quality-gate sections, and ALWAYS rule 5 that requires the cited code to be re-read before a P0 is recorded. Command 2 prints the claim adjudication gate lines, the post-iteration claim adjudication step and the adversarial self-check step with its verifier bindings. Command 3 prints item 4 of the iteration checklist and the Hunter/Skeptic/Referee lines in both agent definitions. Command 4 prints the argument hint, the setup bindings and the three flag rows, including the `6 x ceil(claims / 20)` dispatch cost. Command 5 prints the `adjudicate-claims.cjs` call, the `verifierRelation` row contract and the heredoc field that writes `checkStatus`, `producer` and `verifier`. Command 6 prints the `step_refutation_pass` heading, both `deep_review.refutation_pass` event heredocs and the `--no-refutation` binding. Command 7 prints the `reproduction_object` and `reproduction_result` validators and the `run-reproduction.cjs` call. Command 8 prints `Test Files  3 passed (3)` and `Tests  28 passed (28)` with no failed count.
 ### Evidence

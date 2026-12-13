@@ -1223,6 +1223,89 @@ describe.skipIf(detectFromAncestry('cli-mistral-vibe'))('dispatch-iteration sing
 });
 
 // ───────────────────────────────────────────────────────────────────
+// MODULE: Dispatch Iteration Vibe Widening Refusal
+// ───────────────────────────────────────────────────────────────────
+//
+// The Vibe builder writes the home and the prompt into the run folder before it returns, and a
+// refusal keeps no dispatch finally to remove them, so the veto has to precede the build. No
+// child is spawned either way, so this case runs under any host executor.
+
+describe('dispatch-iteration cli-mistral-vibe widening refusal', () => {
+  const tempDirs: string[] = [];
+
+  afterEach(() => {
+    for (const dir of tempDirs.splice(0)) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses before the builder runs, so the packet keeps no home and no prompt', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-vibe-widening-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    const probeMarker = join(root, 'version-probe-ran.txt');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(packet);
+    writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const shimPath = join(binDir, 'vibe');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "const fs = require('node:fs');\n"
+        // The version probe is the builder's first act, so its marker is the record that the
+        // builder ran at all.
+        + `fs.writeFileSync(${JSON.stringify(probeMarker)}, 'x');\n`
+        + "process.stdout.write('vibe 3.2.1\\n');\n"
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+
+    const result = spawnSync(process.execPath, [
+      SCRIPT,
+      '--executor', 'cli-mistral-vibe',
+      '--loop-type', 'research',
+      '--repo-root', repo,
+      '--prompt-file', join(root, 'prompt.md'),
+      '--state-log', join(root, 'state.jsonl'),
+      '--packet-dir', packet,
+      '--artifact-dir', packet,
+      '--iteration', '4',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'deepseek-flash',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+      '--spec-folder', 'packet',
+      '--sandbox-widening', 'refuse',
+    ], {
+      cwd: repo,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${binDir}:${process.env.PATH}`,
+        HOME: root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+
+    expect(result.status, result.stderr ?? '').toBe(64);
+    expect(result.stderr).toContain('cli-mistral-vibe');
+    expect(result.stderr).toContain('workspace-write');
+    expect(existsSync(probeMarker)).toBe(false);
+    expect(readdirSync(packet)).toEqual([]);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
 // MODULE: Dispatch Iteration Retry Ceilings
 // ───────────────────────────────────────────────────────────────────
 //
@@ -1677,5 +1760,78 @@ describe.skipIf(detectFromAncestry('cli-devin'))('dispatch-iteration narrative r
     expect(stored).not.toContain(PLANTED_TOKEN);
     expect(stored).toContain(CITED_URL);
     expect(result.stdout).toContain('"narrativeRedactions":1');
+  });
+
+  // The mask runs in the dispatch finally, once the child has already settled, so its own
+  // failure must not become the dispatch result: the child's exit status and the containment
+  // report both have to survive a narrative the runner cannot rewrite.
+  it.skipIf(process.getuid?.() === 0)('keeps the child result and still reports containment when the narrative cannot be rewritten', () => {
+    const root = mkdtempSync(join(tmpdir(), 'dispatch-narrative-locked-'));
+    tempDirs.push(root);
+    const repo = join(root, 'repo');
+    const binDir = join(root, 'bin');
+    const packet = join(repo, 'packet');
+    const narrative = join(packet, 'iterations', 'iteration-001.md');
+    mkdirSync(binDir);
+    mkdirSync(join(repo, '.skilled', 'agents'), { recursive: true });
+    mkdirSync(join(packet, 'iterations'), { recursive: true });
+    writeFileSync(join(repo, '.skilled', 'agents', 'deep-research.md'), 'persona\n', 'utf8');
+    writeFileSync(join(root, 'prompt.md'), 'fixture prompt\n', 'utf8');
+    writeFileSync(join(root, 'state.jsonl'), '', 'utf8');
+    writeFileSync(narrative, `# Iteration 001\n\nThe child quoted ${PLANTED_TOKEN}.\n`, 'utf8');
+    chmodSync(narrative, 0o444);
+    spawnSync('git', ['init', '-q', repo], { encoding: 'utf8' });
+    const shimPath = join(binDir, 'devin');
+    writeFileSync(
+      shimPath,
+      '#!/usr/bin/env node\n'
+        + "const fs = require('node:fs');\n"
+        + "const path = require('node:path');\n"
+        + "if (process.argv[2] === '--version') { process.stdout.write('devin 0.0.0\\n'); process.exit(0); }\n"
+        // A write outside the artifact folder is what the containment report exists to name.
+        + `fs.writeFileSync(path.join(${JSON.stringify(repo)}, 'leaked.txt'), 'x');\n`
+        + 'process.exit(0);\n',
+      'utf8',
+    );
+    chmodSync(shimPath, 0o755);
+
+    const result = spawnSync(process.execPath, [
+      SCRIPT,
+      '--executor', 'cli-devin',
+      '--loop-type', 'research',
+      '--repo-root', repo,
+      '--prompt-file', join(root, 'prompt.md'),
+      '--state-log', join(root, 'state.jsonl'),
+      '--packet-dir', packet,
+      '--artifact-dir', packet,
+      '--iteration', '1',
+      '--generation', '1',
+      '--session-id', 's',
+      '--model', 'null',
+      '--reasoning-effort', 'null',
+      '--service-tier', 'null',
+      '--sandbox-mode', 'null',
+      '--timeout-seconds', '60',
+    ], {
+      cwd: repo,
+      encoding: 'utf8',
+      timeout: 60_000,
+      env: {
+        PATH: `${binDir}:${process.env.PATH}`,
+        HOME: root,
+        TMPDIR: process.env.TMPDIR,
+      },
+    });
+
+    expect(result.status, result.stderr ?? '').toBe(0);
+    expect(result.stderr).toContain('narrative-mask advisory');
+    expect(result.stderr).toContain(narrative);
+    expect(result.stdout).not.toContain('narrativeRedactions');
+    expect(readFileSync(narrative, 'utf8')).toContain(PLANTED_TOKEN);
+    // Containment reports after the mask, so a row naming the stray path proves the report
+    // still ran once the rewrite failed.
+    const state = readFileSync(join(root, 'state.jsonl'), 'utf8');
+    expect(state).toContain('containment_violation');
+    expect(state).toContain('leaked.txt');
   });
 });

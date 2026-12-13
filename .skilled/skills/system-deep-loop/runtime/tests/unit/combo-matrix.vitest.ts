@@ -147,7 +147,13 @@ function expectedRepresentativeArgs(kind: ExecutorKind, model: string | undefine
     case 'cli-codex':
       return ['exec', '--model', model ?? '', '-c', 'model_reasoning_effort=medium', '-c', 'approval_policy=never', '--sandbox', 'read-only', '-'];
     case 'cli-claude-code':
-      return ['-p', MATRIX_PROMPT, '--model', model ?? '', '--permission-mode', 'plan', '--output-format', 'stream-json', '--verbose'];
+      return [
+        '-p', MATRIX_PROMPT, '--model', model ?? '', '--permission-mode', 'plan',
+        '--output-format', 'stream-json', '--verbose',
+        // A lineage that stops to ask waits on an answer nobody is there to give, so the
+        // builder denies the question tool by name on every sandbox and permission mode.
+        '--disallowedTools', 'AskUserQuestion',
+      ];
     case 'cli-opencode':
       return ['run', '--standalone', '-m', model ?? '', '--format', 'json', '--auto', '--agent', 'build', MATRIX_PROMPT];
     case 'cli-cursor':

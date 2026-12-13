@@ -537,7 +537,9 @@ function countRedactionMarks(text) {
 // that lost the URLs it cites would lose the evidence its claims rest on. Masking is
 // idempotent, so an already masked narrative comes back unchanged and a rerun rewrites
 // nothing. The count is reported because the stored bytes no longer match what the leaf
-// wrote.
+// wrote. This runs in the dispatch finally, so a rewrite that fails leaves the narrative as
+// the leaf wrote it and says so on stderr: a throw here would replace the child's result with
+// its own and skip the containment report that follows.
 function maskIterationNarrative(artifactDir, iteration) {
   const narrativePath = iterationFilePath(artifactDir, iteration, '.md');
   let text;
@@ -548,7 +550,15 @@ function maskIterationNarrative(artifactDir, iteration) {
   }
   const masked = redactSecrets(text);
   if (typeof masked !== 'string' || masked === text) return 0;
-  fs.writeFileSync(narrativePath, masked, 'utf8');
+  try {
+    fs.writeFileSync(narrativePath, masked, 'utf8');
+  } catch (error) {
+    console.error(
+      `narrative-mask advisory: could not rewrite ${narrativePath}, so it stays as the leaf `
+        + `wrote it, unmasked: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return 0;
+  }
   return countRedactionMarks(masked) - countRedactionMarks(text);
 }
 
@@ -599,12 +609,15 @@ function dispatchWithContainment({
 // 5. EXECUTOR HANDLERS
 // ───────────────────────────────────────────────────────────────────
 
-// The built command is the only record of the mode it actually passes, so this guard runs
-// once a handler has its command and never inside the audit path: a refusal leaves no
-// receipt, no lineage directory and no state row, exactly as if the iteration never ran.
-// The message names the kind and the mode it asked for, because that is the pair the
-// operator changes to run it.
-function refuseWidenedSandbox(context, requestedMode, effectiveConfig) {
+// The built command is the only record of the mode it actually passes, so a handler that can
+// run wider than it was asked refuses from its effective config once the command exists. A
+// handler whose builder writes into the artifact folder before it returns refuses from the kind
+// and the requested mode first, because its refusal path has no dispatch finally to remove
+// those writes. Either way the guard runs outside the audit path: a refusal leaves no receipt,
+// no lineage directory and no state row, exactly as if the iteration never ran. The message
+// names the kind and the mode it asked for, because that is the pair the operator changes to
+// run it.
+function refuseWidenedSandbox(context, requestedMode, effectiveConfig = null) {
   if (context.sandboxWidening !== 'refuse') return;
   const refusal = sandboxWideningRefusal(context.executorKind, requestedMode, effectiveConfig);
   if (refusal === null) return;
@@ -912,6 +925,11 @@ function runMistralVibe(context) {
     + readPrompt(context);
   // A leftover home from a killed run would carry its trust store and journal into this one.
   removeVibeRunEntries(artifactDir);
+  // Vibe passes no sandbox flag and its builder never reports a widened mode, so the kind and
+  // the mode it was asked for are what decide this. The check comes before the builder, which
+  // writes the home and the prompt into the artifact folder, because this path has no dispatch
+  // finally to remove them.
+  refuseWidenedSandbox(context, sandboxMode);
   // The builder is the one the fan-out lineage path uses, so the version pin, the two-alias
   // roster and the hook rendering stay one source of truth, and a missing binary, another
   // release or an alias off the roster fails closed before any child starts. No repoRoot is
@@ -931,7 +949,6 @@ function runMistralVibe(context) {
     throw error;
   }
   const { command, args, input, cwd, env, effectiveConfig } = built;
-  refuseWidenedSandbox(context, sandboxMode, effectiveConfig);
   // The step timeout equals the executor timeout, so the child gets a shorter one. An outer
   // kill while the child still runs would skip the finally block and strand the home.
   const dispatchTimeoutSeconds = Math.max(Math.ceil(timeoutSeconds / 2), timeoutSeconds - 30);

@@ -284,8 +284,10 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
 
   // A widening the builder reports must always be refused, and a request it runs as asked must
   // not be, so the kind rule and the built config are checked against each other for every kind
-  // and mode. Vibe is the one named exception: its command passes no sandbox flag, so no config
-  // of its own can carry the widening its kind rule refuses.
+  // and mode. The kind rule is what the fan-out preflight decides on, because it must not build a
+  // command to refuse one, so a builder that reports a widening the rule misses fails here. Vibe
+  // is the one named exception: its command passes no sandbox flag, so no config of its own can
+  // carry the widening its kind rule refuses.
   it('agrees with the widened key every builder writes for the same kind and mode', () => {
     const env = stubEnv();
     const base = { env, executableVersion: 'stub 1.0.0', directoryRoot: process.cwd() };
@@ -324,7 +326,7 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
         const built = buildLineageCommand({ kind, model: models[kind] }, 'prompt text', mode, permission, options);
         const reported = Boolean(built.effectiveConfig.sandboxWidenedFrom);
         const kindRule = kind === 'cli-mistral-vibe' && mode === 'workspace-write';
-        const refused = sandboxWideningRefusal(kind, mode, built.effectiveConfig) !== null;
+        const refused = sandboxWideningRefusal(kind, mode) !== null;
         expect({ kind, mode, refused }).toEqual({ kind, mode, refused: reported || kindRule });
         checked.push(`${kind} ${mode}`);
       }

@@ -61,6 +61,17 @@ const SECRET_PATTERNS = Object.freeze([
     '-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----',
     'g',
   ),
+  // A truncated dump is exactly the case where the END line never arrived, so the
+  // row above matches nothing and the body, which is the key material, would reach
+  // disk as it was. This row masks the header with the base64 lines under it and
+  // stops at the first line holding any other character, so prose beside a header
+  // stays readable and a whole terminated block still masks as one span above.
+  patternRule(
+    'pem-key',
+    CREDENTIAL_TIER,
+    '-----BEGIN [A-Z ]*PRIVATE KEY-----[^\\n]*(?:\\r?\\n[A-Za-z0-9+\\/=]+(?=[\\r\\n]|$))*',
+    'g',
+  ),
   patternRule(
     'github-token',
     CREDENTIAL_TIER,

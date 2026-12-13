@@ -5807,20 +5807,14 @@ async function main() {
     }
     if (sandboxWideningPolicy !== 'refuse' || lineage.allowSandboxWidening === true) continue;
     const requestedMode = resolveSandboxMode(lineage.sandboxMode);
-    // The kinds that run a wider command than they were asked for refuse here without a build, so
-    // a refusal never depends on an executor installed on this machine. Any other kind answers
-    // through its built config, which writes nothing and is what the preview builds anyway. Vibe
-    // is never built, because its builder writes its home and prompt file into the lineage
-    // directory this preflight must not create.
-    let refusal = sandboxWideningRefusal(lineage.kind, requestedMode);
-    if (refusal === null && lineage.kind !== 'cli-mistral-vibe') {
-      const effectiveConfig = buildLineageDispatch(
-        lineage,
-        path.join(lineagesDir, lineage.label),
-        [],
-      ).effectiveConfig;
-      refusal = sandboxWideningRefusal(lineage.kind, requestedMode, effectiveConfig);
-    }
+    // The refusal is decided from the kind and the requested mode alone, never by building the
+    // command. A build runs every builder precondition, so one missing binary, one model outside
+    // the kind allowlist or one unresolvable agent roster would abort the whole run where the same
+    // config without this policy fails only that lineage, and the builders write or spawn while
+    // they build, so a refused run would leave a workspace or a probe behind anyway. The devin and
+    // pi builders are the only ones that report a widening, and they report it at the mode this
+    // rule refuses, so deciding here loses no refusal.
+    const refusal = sandboxWideningRefusal(lineage.kind, requestedMode);
     if (refusal === null) continue;
     throw inputError(
       `fan-out refused (sandbox-widening ${sandboxWideningPolicy}): lineage ${lineage.label} `

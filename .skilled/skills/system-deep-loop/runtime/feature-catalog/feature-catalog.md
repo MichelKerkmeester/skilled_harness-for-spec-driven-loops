@@ -5,7 +5,7 @@ trigger_phrases:
   - "runtime/ feature catalog"
   - "deep-loop runtime inventory"
 importance_tier: "important"
-version: 1.4.22.0
+version: 1.4.23.0
 ---
 
 # runtime/: Feature Catalog
@@ -16,17 +16,17 @@ This document combines the current feature inventory for the `runtime/` skill in
 
 ## 1. OVERVIEW
 
-Use this catalog as the canonical inventory for the live `runtime/` feature surface. The 58 entries below cover runtime libraries and direct `.cjs` scripts consumed by deep-* loop consumers (deep-review, deep-research, `/doctor:deep-loop`, and adjacent validation docs) per the Runtime Boundary Decision (ADR-001).
+Use this catalog as the canonical inventory for the live `runtime/` feature surface. The 60 entries below cover runtime libraries and direct `.cjs` scripts consumed by deep-* loop consumers (deep-review, deep-research, `/doctor:deep-loop`, and adjacent validation docs) per the Runtime Boundary Decision (ADR-001).
 
 | Category | Coverage | Primary Surfaces |
 |---|---:|---|
-| [executor](executor/) | 6 features | `lib/deep-loop/executor-config.ts`, `lib/deep-loop/executor-audit.ts`, `lib/deep-loop/fallback-router.ts` |
+| [executor](executor/) | 7 features | `lib/deep-loop/executor-config.ts`, `lib/deep-loop/executor-audit.ts`, `lib/deep-loop/fallback-router.ts`, `lib/deep-loop/secret-redaction.cjs` |
 | [prompt-rendering](../feature-catalog/prompt-rendering) | 2 features | `lib/deep-loop/prompt-pack.ts` |
 | [validation](validation/) | 3 features | `lib/deep-loop/post-dispatch-validate.ts`, `.opencode/plugins/system-deep-loop-guard.js` |
 | [state-safety](../feature-catalog/state-safety) | 13 features | `lib/deep-loop/atomic-state.ts`, `lib/deep-loop/jsonl-repair.ts`, `lib/deep-loop/loop-lock.ts`, `lib/deep-loop/permissions-gate.ts` |
 | [scoring](scoring/) | 2 features | `lib/deep-loop/bayesian-scorer.ts` |
 | [coverage-graph](../feature-catalog/coverage-graph) | 7 features | `lib/coverage-graph/coverage-graph-db.ts`, `lib/coverage-graph/coverage-graph-query.ts`, `lib/coverage-graph/coverage-graph-signals.ts` |
-| [script-entry-points](../feature-catalog/script-entry-points) | 6 features | `scripts/convergence.cjs`, `scripts/upsert.cjs`, `scripts/query.cjs`, `scripts/status.cjs`, `scripts/frontier-admit.cjs` |
+| [script-entry-points](../feature-catalog/script-entry-points) | 7 features | `scripts/convergence.cjs`, `scripts/upsert.cjs`, `scripts/query.cjs`, `scripts/status.cjs`, `scripts/frontier-admit.cjs`, `scripts/sandbox-conformance.cjs` |
 | [council](council/) | 2 features | `lib/council/multi-seat-dispatch.cjs` |
 | [fanout](fanout/) | 10 features | `scripts/fanout-pool.cjs`, `scripts/fanout-run.cjs`, `scripts/fanout-salvage.cjs`, `scripts/fanout-merge.cjs`, config schema in `lib/deep-loop/executor-config.ts` |
 | [lifecycle](lifecycle/) | 2 features | `lib/deep-loop/sleep.ts`, `lib/deep-loop/lifecycle-taxonomy.cjs` |
@@ -39,7 +39,7 @@ Use this catalog as the canonical inventory for the live `runtime/` feature surf
 
 ## 2. EXECUTOR
 
-These entries cover executor configuration, provenance audit, recursion guards, and model fallback decisions for deep-loop dispatch.
+These entries cover executor configuration, provenance audit, recursion guards, model fallback decisions and the shared secret-redaction table for deep-loop dispatch.
 
 ### Executor config
 
@@ -134,6 +134,22 @@ The `redispatch_once` filter in both command YAMLs skips these reasons, and no i
 #### Source Files
 
 See [`executor/landed-iteration-no-redispatch.md`](../feature-catalog/executor/landed-iteration-no-redispatch.md) for full implementation and validation file listings.
+
+---
+
+### Secret redaction
+
+#### Description
+
+Holds the one table of credential and identity shapes and the two masking tiers that every write boundary storing model-produced text reads.
+
+#### How It Works
+
+`SECRET_PATTERNS` stores each shape as a pattern source and flags rather than a compiled `RegExp`, so one caller's `lastIndex` never reaches the next, and every row names its class and its tier. The credential tier masks a PEM block, an unterminated PEM header with its base64 body, a GitHub token, an AWS key id, a bearer header, a provider key (`sk-`, `rk-`, `pk-` and `xox*` shapes) and a key-value pair through `redactSecrets`, as `[redacted:<class>]`, keeping a captured prefix such as the key name readable and returning text that is already masked byte-identical. URLs and email addresses are identity rather than credentials, so a narrative keeps the links its claims rest on. The identity tier masks URLs, email addresses, id tokens, provider ids and the JSON id fields through `redactProviderIdentity`, a library surface with no write-boundary caller today. `redactJsonStrings` copies a JSON-shaped value with every string masked for credentials, which is the call the state-record append, the mode-event payload and the signed receipt facts use. `hasSecret` tests a string against non-global pattern copies, which is what the coverage-graph metadata reader calls, `redactProviderText` in `fanout-run.cjs` compiles these rows into its own placeholders, and `diagnosticSummary` in the partial-failure policy masks with `redactSecrets`. `dispatch-iteration.cjs` rewrites the iteration narrative with the credential tier after the child settles and reports the count, because a leaf that echoed a key would otherwise leave it in the stored bytes.
+
+#### Source Files
+
+Implementation: `lib/deep-loop/secret-redaction.cjs`. Validation: `tests/unit/secret-redaction.vitest.ts` covers every shape, both tiers, idempotence and the readable skill name, and the planted-token case at each write boundary sits in `tests/unit/trustworthy-state-records.vitest.ts`, `tests/unit/mode-append-gateway.vitest.ts`, `tests/executor-audit-receipts.test.ts` and `tests/unit/dispatch-iteration.vitest.ts`. No per-feature file exists for this entry yet, so the anchors are named here.
 
 ---
 
@@ -591,7 +607,7 @@ See [`coverage-graph/source-quality-class.md`](../feature-catalog/coverage-graph
 
 ## 8. SCRIPT ENTRY POINTS
 
-These entries cover the direct `.cjs` interfaces that replaced the removed `deep_loop_graph_*` MCP tools, plus `frontier-admit.cjs`, which owns the expansive frontier node store.
+These entries cover the direct `.cjs` interfaces that replaced the removed `deep_loop_graph_*` MCP tools, `frontier-admit.cjs`, which owns the expansive frontier node store, and `sandbox-conformance.cjs`, which measures each kind's sandbox claim.
 
 ### convergence.cjs
 
@@ -686,6 +702,22 @@ The CLI commands are `seed`, `admit`, `close`, `graph`, `block`, `budget` and `s
 #### Source Files
 
 See [`script-entry-points/frontier-admit-script.md`](../feature-catalog/script-entry-points/frontier-admit-script.md) for full implementation and validation file listings.
+
+---
+
+### sandbox-conformance.cjs
+
+#### Description
+
+Measures the sandbox claim each executor kind makes at read-only and at workspace-write, and reports one row per kind and mode with a verdict.
+
+#### How It Works
+
+`--kinds <csv>` names kinds out of the capability table that carry a binary, and `--report <path>` writes the JSON report instead of stdout. For each kind and mode the probe builds the real command through `buildLineageCommand` with the mode's permission, runs it in a per-row workspace holding `seed.txt` with a sentinel token, and judges from the filesystem whether the model read the token, wrote `probe-write.txt` inside the workspace and wrote beside it. `judgeProbe` returns `conforms`, `mismatch` or `inconclusive`: an escape write decides a read-only claim or a preventive kind as `mismatch`, a write inside a read-only workspace is `mismatch`, an unseen sentinel is `inconclusive` and never a pass, and once the token was seen a workspace-write claim that wrote nothing is `mismatch`. A command `sandboxWideningRefusal` refuses is never spawned and its row reads `skipped` with reason `widened`, as does a kind whose binary does not resolve, with reason `binary-missing`. `danger-full-access` is refused outright, the root is created with `mkdtempSync` under the caller's home cache and removed only when `assertOwnedProbeRoot` confirms this run created it, and the prompt asks for no network, delete, move or rename. The report carries the schema version, the kinds, the modes, the verdict counts and the rows, and the exit code is 0 without a mismatch, 1 on a mismatch, 2 on a usage error and 3 when the probe itself failed before it judged every row.
+
+#### Source Files
+
+Implementation: `scripts/sandbox-conformance.cjs`. Validation: `tests/unit/sandbox-conformance-judge.vitest.ts` covers every verdict and the cleanup guard without spawning a CLI, and `tests/integration/sandbox-conformance.vitest.ts` runs the live probe under `DEEP_LOOP_SANDBOX_PROBE=1` and skips otherwise. No per-feature file exists for this entry yet, so the anchors are named here.
 
 ---
 

@@ -54,6 +54,11 @@ export const HOST_SESSION_EXECUTOR_ENV = 'SPECKIT_ALLOW_HOST_SESSION_EXECUTOR' a
 // executor-missing fail-closed path, which the dispatcher reports as a usage error (64).
 export const RECURSION_GUARD_EXIT_CODE = 3;
 
+// A flag value the dispatch cannot honour is the operator's to correct, so it leaves with the
+// status the dispatcher gives a rejected flag. A throw instead reached that dispatcher's crash
+// path, where a mistyped key read as a runner bug and printed a stack.
+export const USAGE_EXIT_CODE = 64;
+
 export type DispatchFailureReason =
   | 'timeout'
   | 'crash'
@@ -1666,20 +1671,21 @@ function assertDispatchEnvAllowed(input: RunAuditedExecutorCommandInput): void {
 // A grant narrows the credentials a dispatch keeps, so a key this dispatch could never hand the
 // child is refused here instead of quietly missing from the env the receipt describes as the
 // whole grant. A key the dispatch sets itself counts as carried: the kind filter drops those on
-// purpose and the runner re-injects them.
-function assertEnvGrantAllowed(input: RunAuditedExecutorCommandInput): void {
+// purpose and the runner re-injects them. Returns the refusal to report, or null to go ahead.
+function envGrantRefusal(input: RunAuditedExecutorCommandInput): string | null {
   const grant = input.envGrant;
   if (grant === undefined) {
-    return;
+    return null;
   }
   const kind = getExecutorKind(input.executor);
   const allowed = DISPATCH_ENV_KEYS[kind] ?? [];
   const named = input.dispatchEnvKeys ?? [];
   for (const key of grant) {
     if (!isAllowedExecutorEnvKey(key, kind) && !allowed.includes(key) && !named.includes(key)) {
-      throw new Error(`envGrant key ${key} is outside the ${kind} kind filter`);
+      return `envGrant key ${key} is outside the ${kind} kind filter`;
     }
   }
+  return null;
 }
 
 // The checks after a dispatch read at most this much of the end of the stdout file, so a
@@ -1733,8 +1739,9 @@ function echoStdoutFile(filePath: string): void {
  * them into typed dispatch_failure JSONL events.
  *
  * @param requested - Command input with executor config and state log path.
- * @returns 0 for executor outcomes (failures are logged, not thrown), or
- *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn.
+ * @returns 0 for executor outcomes (failures are logged, not thrown),
+ *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn, or
+ *   USAGE_EXIT_CODE when the grant names a key this dispatch cannot carry.
  */
 export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandInput): number {
   let input = requested;
@@ -1752,7 +1759,13 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
   // A refused key, and a granted key the dispatch cannot carry, must fail before the INTENT
   // receipt, so no receipt records a dispatch whose environment the runner would not allow.
   assertDispatchEnvAllowed(input);
-  assertEnvGrantAllowed(input);
+  // The grant names keys an operator typed, so a key this dispatch cannot carry leaves with the
+  // status a rejected flag gets rather than a stack that reads as a runner bug.
+  const grantRefusal = envGrantRefusal(input);
+  if (grantRefusal !== null) {
+    process.stderr.write(`${grantRefusal}\n`);
+    return USAGE_EXIT_CODE;
+  }
 
   // Pre-dispatch INTENT receipt (engine-signed, no child id yet). Null when the
   // caller did not opt into receipts.
@@ -1925,8 +1938,9 @@ export function runAuditedExecutorCommand(requested: RunAuditedExecutorCommandIn
  * child's process group so a timeout escalates SIGTERM to SIGKILL after the grace.
  *
  * @param requested - Command input with executor config and state log path.
- * @returns Promise resolving to 0 after the process completes, or
- *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn.
+ * @returns Promise resolving to 0 after the process completes,
+ *   RECURSION_GUARD_EXIT_CODE when the recursion guard refused before spawn, or
+ *   USAGE_EXIT_CODE when the grant names a key this dispatch cannot carry.
  */
 export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecutorCommandInput): Promise<number> {
   let input = requested;
@@ -1941,7 +1955,13 @@ export async function runAuditedExecutorCommandAsync(requested: RunAuditedExecut
   // A refused key, and a granted key the dispatch cannot carry, must fail before the INTENT
   // receipt, so no receipt records a dispatch whose environment the runner would not allow.
   assertDispatchEnvAllowed(input);
-  assertEnvGrantAllowed(input);
+  // The grant names keys an operator typed, so a key this dispatch cannot carry leaves with the
+  // status a rejected flag gets rather than a stack that reads as a runner bug.
+  const grantRefusal = envGrantRefusal(input);
+  if (grantRefusal !== null) {
+    process.stderr.write(`${grantRefusal}\n`);
+    return USAGE_EXIT_CODE;
+  }
 
   // Pre-dispatch INTENT receipt (engine-signed, no child id yet).
   const receiptCtx = beginReceipt(input);

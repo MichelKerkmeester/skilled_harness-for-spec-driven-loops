@@ -7,7 +7,8 @@ trigger_phrases:
   - "audit executor"
   - "recursion guard"
   - "dispatch-failure emission"
-version: 1.4.5.0
+  - "dispatch env grant"
+version: 1.4.6.0
 ---
 
 # Executor audit
@@ -24,7 +25,7 @@ This feature belongs to the executor group and is catalogued as F002 in the `run
 
 ## 2. HOW IT WORKS
 
-Recursion guard, executor audit record writing, dispatch-failure emission, and audited command spawning.
+Recursion guard, executor audit record writing, dispatch-failure emission, the dispatch environment grant record, and audited command spawning.
 
 The recursion guard refuses a CLI dispatch before spawn, with exit 3 and a `recursion-guard-<layer>` reason. It checks five layers in order. The lineage layer fires inside a fan-out lineage and the stack layer when the kind already sits in `SPECKIT_CLI_DISPATCH_STACK`. The ancestry layer fires when the kind's binary is in the process ancestry, and the env layer when the kind's session variable is set, such as `CLAUDE_CODE_SESSION_ID`. The lockfile layer fires on a dispatch lockfile in the kind's state path.
 
@@ -33,6 +34,12 @@ An operator can run a dispatch from their own CLI session on purpose by setting 
 The synchronous runner sends the child's stdout to a file, never to a memory buffer, so a long stream-json run cannot fail with `ENOBUFS`. A caller names the file with `stdoutLogPath`; without one the runner uses a temporary file and removes it. The checks that follow, `onStdout`, `completionCheck`, the unavailable-marker scan and the opt-in model check, read the whole file up to 20 MB and its last 20 MB past that, cut at a line boundary. The terminal echo copies the file in chunks. The 10 MB `maxBuffer` now bounds stderr only. `dispatch-iteration.cjs` points the file at `iterations/iteration-NNN.out` and masks it with the fan-out lineage-log redactor after the run.
 
 The asynchronous runner, `runAuditedExecutorCommandAsync`, gives a caller what the synchronous runner gives. The child writes stdout to the file named by `stdoutLogPath`, or to a temporary file the run removes, and the `onStdout` and `onStderr` sinks receive both streams. The caller's `dispatchEnv` keys pass the same gate, so a key outside it throws before any receipt, and the run is judged the same way: the echo switch, the `completionCheck`, the unavailable-marker scan and the opt-in model check. Stderr is held whole and handed over when the child settles, inside the same 10 MB cap, so a caller can redact it before any of it reaches the terminal.
+
+A caller may also name `envGrant`, the credential keys this dispatch may hand the child. The narrowing runs inside the one environment build that the receipt's grant fact and the spawn both read, so the receipt never describes keys the child did not receive. A credential-shaped key the list omits is dropped and every other key stays, so PATH and the caller's own markers still let the child run and find its work. A listed key that the kind filter would drop, and that the caller could not set on the dispatch either, is refused before the INTENT receipt: one stderr line names the key and the filter, and the runner returns exit 64, the status a rejected flag gets. Both runners refuse there, so no receipt records a dispatch whose environment the runner would not allow.
+
+The receipt carries that grant as `envGrant`, the sorted credential key names the child received and one grant id. `describeDispatchEnvGrant` keys the id by HMAC-SHA256 over the kind and each granted key with its value, under the process's run secret, so only the names and that one id reach disk, with no credential value and no per-key digest beside them, and the id cannot be reproduced outside the process that wrote the receipt. INTENT and COMPLETION carry the same fact.
+
+`buildReceiptFacts` masks the facts it assembles with `redactJsonStrings` before `buildReceiptRecord` signs them, so a credential shape inside `command`, `args`, `cwd` or an executor string is replaced by `[redacted:<class>]`. The mask runs before the signature, so the mac covers the bytes a reader sees, and it runs for both phases, so the binding over `command`, `args`, `cwd`, `executor` and `iteration` still compares equal. A consumer that compares a receipt's `args` with the argv it passed therefore sees `[redacted:github-token]` where a token stood, never the bytes it passed.
 
 The runner also owns the child's process group. On POSIX the child starts detached in a group of its own, so at the bound the runner sends SIGTERM to the group and then SIGKILL after `timeoutGraceMs`, 250 ms unless the caller names another grace. The group signal stands even when the leader is already gone, because a child of the leader can ignore SIGTERM and outlive it. The grace timer keeps the caller's process alive until it fires, so a caller that returns and has nothing left to do still sends that SIGKILL before it exits. Windows has no group, so the signal goes to the child alone.
 
@@ -52,13 +59,14 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 
 | File | Layer | Role |
 |---|---|---|
-| `lib/deep-loop/executor-audit.ts` | Runtime | Recursion guard, executor audit record writing, dispatch-failure emission, and audited command spawning. |
+| `lib/deep-loop/executor-audit.ts` | Runtime | Recursion guard, executor audit record writing, dispatch-failure emission, the dispatch environment grant record, and audited command spawning. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `tests/unit/executor-audit.vitest.ts` | Automated test | Primary regression coverage for Executor audit. |
+| `tests/executor-audit-receipts.test.ts` | Unit | Receipt facts carry the env grant and the masked args, with the held value absent from disk. |
 | `tests/unit/executor-audit-async-parity.vitest.ts` | Unit | Async runner parity with the synchronous runner. |
 | `tests/unit/executor-audit-abort.vitest.ts` | Unit | An aborted dispatch ends the child's process group without a timeout mark. |
 | `tests/unit/executor-audit-process-group.vitest.ts` | Unit | Async process-group audit coverage. |

@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.35.0
+version: 1.4.36.0
 ---
 
 # Fan-out CLI lineage driver
@@ -272,6 +272,31 @@ The seed step prints no whole-seed budget for such a run, so this line is the ru
 ### Completion, Preview and Diagnostics
 
 `--preview` builds every lineage command without writing: it prints the redacted argv (each prompt replaced by its digest), cwd, session id, iterations, frontier scope, the Claude config dir when set and the model, reasoning effort and sandbox mode, then exits before any directory, ledger or store exists. In `effective_config`, `sandboxMode` is the mode the command runs. When that differs from the requested mode, the requested one is kept as `sandboxNarrowedFrom` (dsh runs a `danger-full-access` request as `workspace-write`) or `sandboxWidenedFrom` (cli-devin and cli-pi run a `workspace-write` request with their full-access command, so it reads `danger-full-access`). `permissionMode` is the value the command passes after `--permission-mode`, or null for a kind that passes none (cli-codex, cli-cursor, cli-opencode, cli-pi), `sandboxEnforcement` is `preventive` when the executor's own confinement is on, `compensating` when the builder emits a non-OS restriction and otherwise `none`, and `effortApplied` is `flag`, `baked` (dsh, whose route patch sets the effort) or `none`. The preview JSON also carries `dry_run_halt`, the `child-spawn` halt event for `step_fanout_spawn` that the workflow prints when a dry run halts there, and `topic_digest`, the SHA-256 of the collapsed research topic, null for review. A `cli-mistral-vibe` lineage prints no command, and a matrix the real run would refuse prints that refusal.
+
+`--sandbox-widening` takes `allow` or `refuse` and defaults to `allow`; any other value, or the
+flag with no value, is a usage error. Under `refuse`, one preflight over every lineage, run after
+the config is parsed and before the preview branch and before any lineage directory, ledger row,
+lock or spawn, refuses a lineage whose command runs wider than the sandbox it asked for: a built
+`effectiveConfig` that carries `sandboxWidenedFrom`, a `cli-devin` or `cli-pi` `workspace-write`
+request, which those kinds run through their full-access command, or a `cli-mistral-vibe` request
+other than `read-only`. A `danger-full-access` request is never refused, because no builder runs
+it wider than that. The message names the lineage, its kind, the requested mode and whether the
+built config or the kind rule refused it. After the static kind rules, every kind but Vibe
+answers through the command the preview would build, so a devin or pi write lineage is refused
+without a build; Vibe is judged from its kind and requested mode alone, because its builder
+writes its home and prompt file into the lineage directory this preflight must not create. A
+lineage with `allowSandboxWidening: true` passes, and its `effective_config` carries
+`sandboxWideningAllowed: true`, which the preview prints and `invocation-metadata.json` keeps.
+
+`envGrant` narrows one lineage to the credential keys it names, inside the kind filter: a
+credential key the kind filter would hand the child and the list omits is dropped, while every
+non-credential key, PATH and the lineage markers among them, is kept so the child still runs. It
+is a lineage config field; `--env-grant` is the single-dispatch flag and is refused here as an
+unknown flag. A listed key the kind filter could never hand the child is refused in the same
+preflight under either policy, so a grant is never a narrower promise than the caller asked for.
+The `spawned` ledger row carries `env_grant`, the sorted credential key names read from the
+environment the spawn uses, and no grant id, because a fan-out lineage keeps no executor-audit
+receipt.
 
 The preview's `aggregate_budget` carries a `units` legend for its cost numbers. `upper_bound.estimated_cost_units` is the sum of every lineage's `base_cost_units`, one attempt each, and it is the spend the aggregate cap gates on. A lineage's `base_cost_units` is its iterations times the cost units per iteration for one attempt, and its own `estimated_cost_units` is `base_cost_units x (retries + 1)`, the worst case if every retry runs, which is reported and never gated.
 
