@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet"
-    last_updated_at: "2026-12-13T07:56:09Z"
+    last_updated_at: "2026-12-13T08:29:25Z"
     last_updated_by: "generate-context"
-    recent_action: "Filed three operator answers in the decision record"
-    next_safe_action: "Commit, merge to main, rebuild the runtime and tick T009"
+    recent_action: "Round 1 review fix: bound-packet check compares real paths"
+    next_safe_action: "Review round 2, then merge to main, rebuild and tick T009"
     packet_purpose: "Purpose: The Stop hook writes queued answers only into the packet the spec gate bound the session to."
     blockers: []
     key_files:
@@ -20,14 +20,14 @@ _memory:
       - ".skilled/hooks/decision-capture/README.md"
       - ".skilled/hooks/session-lifecycle/README.md"
     session_dedup:
-      fingerprint: "sha256:2c9b1a6f2dc52b24f99ff531d72d8d5e98bbc1336cee5939a805fba76cc81b60"
+      fingerprint: "sha256:50ada34e92876ad5546e985a29e6b0abc44abcf1cbe394126cfa1c5dfff043cc"
       session_id: "scaffold-018-auto-record-bound-packet"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "7a32176a-243e-41ac-b7e8-e244e9623e16"
+      sessionId: "4be10227-6279-47eb-ac53-8332091624a6"
       workspace: "/Users/michelkerkmeester/worktrees/public/696-answer-binding-provenance"
-      savedAt: "2026-12-13T07:56:09Z"
+      savedAt: "2026-12-13T08:29:25Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 90
@@ -63,14 +63,14 @@ Claude's Stop hook no longer files a session's answers in another session's pack
 
 ### Phase 18: auto-record-bound-packet
 
-`autoRecordDecisions()` now calls `isSessionBoundPacket()` after the `spec.md` check and before the save lock. The helper imports the spec-gate core from the project tree, reads the session's state through `resolveGuardPaths()` and `readGateState()`, and matches the tail's folder against the validated resolved path or the bound path. A missing gate, a skipped or unbound session, or any read error counts as not bound and returns `not_bound_packet`.
+`autoRecordDecisions()` now calls `isSessionBoundPacket()` after the `spec.md` check and before the save lock. The helper imports the spec-gate core from the project tree, reads the session's state through `resolveGuardPaths()` and `readGateState()`, and matches the tail's folder against the validated resolved path or, for a bound path with a slash, the bound path. Both sides are compared as real paths, because the gate stores the folder's real path and a project reached through a symlink would otherwise never match. A missing gate, a skipped or unbound session, or any read error counts as not bound and returns `not_bound_packet`.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
 | `.skilled/skills/system-spec-kit/runtime/hooks/claude/session-stop.ts` | Modified | Bound-packet check before the write |
-| `.skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts` | Modified | Bind fixture sessions, two new cases |
+| `.skilled/skills/system-spec-kit/runtime/tests/hook-session-stop.vitest.ts` | Modified | Bind fixture sessions, three new cases |
 | `.skilled/hooks/decision-capture/README.md` | Modified | New condition, and the old limitation replaced |
 | `.skilled/hooks/session-lifecycle/README.md` | Modified | New condition |
 <!-- /ANCHOR:what-built -->
@@ -81,7 +81,7 @@ Claude's Stop hook no longer files a session's answers in another session's pack
 ## How It Was Delivered
 <!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-The three misfiled rows were traced by their source tags to this hook, then removed from the deep-loop packet at the operator's choice. In worktree 696 the test fixture learned to bind its sessions through the real gate core, the two new cases failed against the old hook source, and the check made all 34 pass. The runtime typechecked, linted and built clean, and the built hook carries the check.
+The three misfiled rows were traced by their source tags to this hook, then removed from the deep-loop packet at the operator's choice. In worktree 696 the test fixture learned to bind its sessions through the real gate core, the two new cases failed against the old hook source, and the check made all 34 pass. The runtime typechecked, linted and built clean, and the built hook carries the check. A round 1 review then found that the paths were compared unresolved, so a session bound by bare folder name never matched when the project was reached through a symlink, and its answers stayed queued. A third case binds through a symlinked root with the real path the gate stores. It failed on that code with `not_bound_packet` and passes with the real-path comparison, 35 of 35.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -95,6 +95,7 @@ The three misfiled rows were traced by their source tags to this hook, then remo
 | Require a match instead of stamping the packet at capture | The operator chose the smaller guard: one file plus tests, and a doubtful case waits for a save instead of misfiling |
 | Read the binding through the gate's own exports | The gate owns its state format, so the hook never parses the file itself |
 | Fail closed to not bound | A wrong row in another packet costs more than an answer waiting for a save |
+| Compare real paths, and use the bound path only when it has a slash | The gate stores the folder's real path, and a bare folder name resolved against the project root names a folder that is not there |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -109,6 +110,9 @@ The three misfiled rows were traced by their source tags to this hook, then remo
 | New cases, old hook source | 2 failed, 32 passed (34) |
 | Stop hook suite, after | 34 passed (34) |
 | Runtime typecheck, lint and build | Each exit 0, `isSessionBoundPacket` present in `dist/hooks/claude/session-stop.js` |
+| Symlinked-root case, code that compared unresolved paths | FAIL, `status: 'skipped'` where `recorded` was expected, 1 failed and 34 passed (35) |
+| Stop hook suite, after the review fix | 35 passed (35) |
+| Runtime typecheck, lint and build, after the review fix | Each exit 0, `realPathOrNull` present in `dist/hooks/claude/session-stop.js` |
 <!-- /ANCHOR:verification -->
 
 ---

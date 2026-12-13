@@ -57,7 +57,9 @@ contextType: "implementation"
 
 - [x] T007 Run the Stop hook suite (`hook-session-stop.vitest.ts`). Verify: 34 passed (34). [EVIDENCE: worktree run]
 - [x] T008 Typecheck, lint and build the runtime (`system-spec-kit/runtime`). Verify: each exits 0 and `dist/hooks/claude/session-stop.js` contains `isSessionBoundPacket`. [EVIDENCE: typecheck, lint and build exit 0, 2 matches in dist]
-- [ ] T009 Rebuild and rerun the suite on main after the merge (`system-spec-kit/runtime`). Verify: build exit 0 and 34 passed (34).
+- [ ] T009 Rebuild and rerun the suite on main after the merge (`system-spec-kit/runtime`). Verify: build exit 0 and 35 passed (35).
+- [x] T010 Add the symlinked-root case for the round 1 review finding (`hook-session-stop.vitest.ts`). Verify: on the code that compared unresolved paths it fails with `status: 'skipped'`, 1 failed and 34 passed. [EVIDENCE: committed hook swapped back in]
+- [x] T011 Compare real paths in `isSessionBoundPacket()` (`session-stop.ts`). Verify: typecheck, lint and build exit 0, the suite prints 35 passed (35), and `dist/hooks/claude/session-stop.js` contains `realPathOrNull`. [EVIDENCE: worktree run, 3 matches in dist]
 <!-- /ANCHOR:phase-3 -->
 
 ---

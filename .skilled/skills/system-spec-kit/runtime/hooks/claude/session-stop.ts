@@ -7,7 +7,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, openSync, fstatSync, readSync, closeSync, type Stats } from 'node:fs';
+import { createReadStream, existsSync, openSync, fstatSync, readSync, closeSync, realpathSync, type Stats } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -159,9 +159,18 @@ interface SpecGateState {
   validatedResolvedPath?: unknown;
 }
 
+function realPathOrNull(path: string): string | null {
+  try {
+    return realpathSync(path);
+  } catch {
+    return null;
+  }
+}
+
 // The spec gate owns its state file, so its own reader says which packet the session
 // is bound to. A missing gate, a skipped or unbound session, or a read that fails all
-// count as not bound.
+// count as not bound. The gate stores the folder's real path, so both sides are
+// compared as real paths: a project reached through a symlink still matches.
 async function isSessionBoundPacket(projectDir: string, sessionId: string, absoluteFolder: string): Promise<boolean> {
   try {
     const gatePath = join(
@@ -174,12 +183,16 @@ async function isSessionBoundPacket(projectDir: string, sessionId: string, absol
     if (typeof gate.resolveGuardPaths !== 'function' || typeof gate.readGateState !== 'function') return false;
     const state = gate.readGateState(gate.resolveGuardPaths(projectDir).stateDir, sessionId);
     if (state.status !== 'satisfied') return false;
+    const target = realPathOrNull(absoluteFolder);
+    if (!target) return false;
+    // A bare folder name is resolved by the gate, not against the project root, so
+    // only a bound path with a slash can stand in for the stored real path.
     const boundPath = typeof state.boundSpecFolder?.path === 'string' ? state.boundSpecFolder.path : null;
-    const target = resolve(absoluteFolder);
-    return [
-      typeof state.validatedResolvedPath === 'string' ? resolve(state.validatedResolvedPath) : null,
-      boundPath ? resolve(projectDir, boundPath.replace(/^\.opencode\//, '')) : null,
-    ].includes(target);
+    const candidates = [
+      typeof state.validatedResolvedPath === 'string' ? state.validatedResolvedPath : null,
+      boundPath?.includes('/') ? resolve(projectDir, boundPath.replace(/^\.opencode\//, '')) : null,
+    ];
+    return candidates.some((candidate) => candidate !== null && realPathOrNull(candidate) === target);
   } catch {
     return false;
   }

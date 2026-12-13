@@ -6,7 +6,7 @@
     "phase",
     "auto-record-bound-packet"
   ],
-  "lastUpdated": "2026-12-13T07:56:09.663Z",
+  "lastUpdated": "2026-12-13T08:29:25.055Z",
   "specId": "018",
   "folderSlug": "auto-record-bound-packet",
   "parentChain": [
@@ -14,9 +14,10 @@
     "decision-capture",
     "001-decision-capture"
   ],
-  "memorySequence": 2,
+  "memorySequence": 3,
   "memoryNameHistory": [
     "12-12-26_22-16__made-the-claude-stop-hook-record-queued-operator.md",
-    "13-12-26_08-56__filed-the-three-operator-answers-that-decided.md"
+    "13-12-26_08-56__filed-the-three-operator-answers-that-decided.md",
+    "13-12-26_09-29__issessionboundpacket-now-compares-real-paths-and.md"
   ]
 }

@@ -87,7 +87,7 @@ $ npx vitest run tests/hook-session-stop.vitest.ts   # new tests, hook code befo
 
 ### In Scope
 - Read the session's gate state through the spec gate's own exported reader before writing any row.
-- Skip with reason `not_bound_packet` unless the gate is satisfied and bound to the folder the tail names.
+- Skip with reason `not_bound_packet` unless the gate is satisfied and bound to the folder the tail names, comparing real paths.
 - Add two tests and update the decision-capture and session-lifecycle READMEs.
 
 ### Out of Scope
@@ -123,6 +123,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-003 | A session bound to the packet the tail names still records its answers | The existing `records queued answers into the one packet the transcript names` test passes |
+| REQ-004 | A session bound by bare folder name still records when the project is reached through a symlink | The test `records through a symlinked project root when the session was bound by bare folder name` passes, and fails on the code that compared unresolved paths |
 <!-- /ANCHOR:requirements -->
 
 ---

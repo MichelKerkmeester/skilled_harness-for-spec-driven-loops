@@ -1068,6 +1068,30 @@ describe('Claude session-stop auto-record of queued answers', () => {
     expect(await decisionCaptureNudge(projectDir, 'elsewhere')).toMatch(/^1 operator answer\(s\)/);
   });
 
+  it('records through a symlinked project root when the session was bound by bare folder name', async () => {
+    projectDir = await makeProject([packet], 'linked', ['Alpha'], null);
+    const linkedRoot = `${projectDir}-link`;
+    fs.symlinkSync(projectDir, linkedRoot, 'dir');
+    try {
+      // The gate stores the folder's real path, whichever path the session reached it by.
+      const gate = (await import(pathToFileURL(realGatePath).href)) as SpecGateCore;
+      expect(gate.writeGateStateAtomic(gate.resolveGuardPaths(linkedRoot).stateDir, 'linked', {
+        status: 'satisfied',
+        boundSpecFolder: { path: '001-demo-packet', source: 'prior_answer' },
+        validatedResolvedPath: fs.realpathSync(join(projectDir, packet)),
+        answeredAtMs: Date.now(),
+      })).toBe(true);
+      const transcriptPath = writeTranscript(projectDir, [packet]);
+
+      const result = await autoRecordDecisions(linkedRoot, 'linked', transcriptPath, { env: {} });
+
+      expect(result).toMatchObject({ status: 'recorded', count: 1, folder: packet });
+      expect(recordText(projectDir, packet)).toContain('Recorded automatically: Alpha');
+    } finally {
+      fs.unlinkSync(linkedRoot);
+    }
+  });
+
   it('leaves the answers queued when the spec gate never bound the session', async () => {
     projectDir = await makeProject([packet], 'unbound', ['Alpha'], null);
     const transcriptPath = writeTranscript(projectDir, [packet]);

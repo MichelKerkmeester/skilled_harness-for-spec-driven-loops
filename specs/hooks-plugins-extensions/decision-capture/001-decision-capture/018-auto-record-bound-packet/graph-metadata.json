@@ -195,7 +195,7 @@
     ],
     "causal_summary": "`autoRecordDecisions()` files every queued answer under the one spec folder the last 50 KiB of the transcript names, and never asks which packet the session is bound to",
     "created_at": "2026-12-12T21:03:31Z",
-    "last_save_at": "2026-12-13T07:56:09.663Z",
+    "last_save_at": "2026-12-13T08:29:25.055Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,14 +205,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:162d785b85d1368099580b3f9d9b4c8c3e20e16a924604334e1db79b61da93b8",
+    "source_fingerprint": "sha256:4b88f29bda8f8f91878dc725d6cde9043ce10f1cb59fe82be022c0edc155012f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "864f1ec73860c1ded9a4d0586a967f1f81f3ec1f0553b44f3d7a5e4f36acf86e",
+      "spec.md": "7dbc4112c7af5d709fce7d576e12756520f6f4a186a5fb7b51adc8925c1df273",
       "plan.md": "028b536d3173110ec745e2989d867a78d9d1ae906b25cbb8cd92c9b5e62ebafc",
-      "tasks.md": "9fcb991d7f0e4b34d8212ce7986ca67981920c7d341b918728a0839de49e2743",
+      "tasks.md": "352c77b551abeeeda58def8d22be5a9550cd2e896b59820e0f8c2ed8c9aafab9",
       "decision-record.md": "2ba79bb443649e28978d5ad26b850c5be79be9212104a2eb1131ea8cff04a61c",
-      "implementation-summary.md": "750359cedae0f7c8d1ff94ba458fe3d1f31e94a076b3e2038294abddf785992a"
+      "implementation-summary.md": "db51b64f344e30d3a55496a611a25618befd8852f9e2eeeb7dcdd2c11a3fd7e7"
     },
     "last_active_at": null
   }
