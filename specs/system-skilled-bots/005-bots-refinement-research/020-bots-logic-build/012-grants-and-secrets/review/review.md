@@ -62,3 +62,55 @@ Reviewed `git diff 2ddd075fb65..HEAD` (build commit `5c8ebddc2b8`, 34 files) in 
   - Whether the tests fail when the change is reverted. I did not revert code, so that rests on the builder's report of 3 failed on the old `secrets.ts`.
 
 COUNTS p0=0 p1=2
+
+## Re-check of the fix
+
+Re-checked `git show a2b7a579d67` (parent `5c8ebddc2b8`, 18 files, 6 of them in `runtime/lib`). The count line above is the state before the fix.
+
+Each verdict rests on two things: the changed code read in full, and the new tests run twice, once on this worktree and once on a copy of the runtime carrying the build commit's six `lib` files. Every red below was observed on that copy, not assumed.
+
+| ID | Sev | Status | Evidence |
+|----|-----|--------|----------|
+| F-01 | P1 | Fixed | `grantCoversQuestion` now returns false when the leftover scan reports anything unreadable (`runtime/lib/state-root.ts:919`), and `questionPlaces` (`:865`) replaces each read place with a private-use mark before checking what is left: a stray or full-width sigil (`:788`), a second URL scheme (`:890`), a phone shape (`:791`), a bare host in any script (`:805`), a chat platform id (`:826`), a mark glued to a longer token (`:842`), a mark listed beside a plain word (`:836`, `:839`). URL hosts come from `new URL()` (`:845` to `:851`). Every probe line in the finding now asks, and the three control questions still answer: `https://api.example.com/hook`, `#ops` and `@alice` alone are covered. The 10 `target: ... beside a covered place` rows failed 10 on the build copy and pass here. 15 passed, 63 skipped under `-t target`, exit 0. |
+| F-02 | P1 | Fixed | `encodedSecretForms` now emits the base64 and base64url core at byte offsets 0, 1 and 2 (`runtime/lib/secret-matcher.ts:257`, `:279`), and `unwrapEncodedRuns` (`:335`) joins a line break that ends a run of 16 or more encoding characters. `findSecretLiteral` reads that joined view (`runtime/lib/dispatch.ts:436`) and the post-run scan reads each file whole and maps a stretch back by offset (`runtime/lib/runner.ts:894`). Probes: an 89-byte value in base64 wrapped at 76 and at 64, in `xxd -p` hex wrapped at 60, each with `\n` and `\r\n`, plus base64 of `user:<value>` and of `KEY=<value>`, are all caught. The 8 new form rows and the wrapped post-run scan row failed 8 and 1 on the build copy and pass here (11 passed, 3 skipped under `-t encoded`, exit 0). No new false positives: 0 hits for every old and new form of seven common values across 2.4 MB of `/usr/share/dict/words`. Separator-per-byte hex is still missed and is now named as missed in `run-queue-and-answer.md`. |
+| F-03 | P2 | Fixed | A name whose own backend has no program now reports `leftover` (`runtime/lib/secrets.ts:978`) with a reason naming the marker (`:284`), so the existing stderr line prints and the verb exits 1 (`bots.cjs:3506`). The `test marker: a forget of a keychain-held name ...` row failed 1 on the build copy and passes here. |
+| F-04 | P2 | Still open | Claimed neither by the commit nor by `implementation-summary.md`. `keychainUnreachable` is used only by the forget path, and no verb prints a marker-forced-store notice. |
+| F-05 | P2 | Fixed | `writeStandingGrant` and `revokeStandingGrant` both run inside `withGrantsLock` (`runtime/lib/state-root.ts:620`), which covers the live-grant read, the file change and the history append. A live holder is waited on for 10 s and then refused `grants-busy`, a lock older than 60 s or owned by a gone process is taken over. The `history: a revoke waits for the grants lock ...` row failed on the build copy and takes 10,087 ms here, so the wait is exercised rather than vacuous. Lock order is safe: the only caller is the answer path, which takes the item lock first, and a revoke takes no other lock, so the grants lock is always innermost. |
+| F-06 | P2 | Fixed | The append writes a newline first when the file does not end in one (`runtime/lib/state-root.ts:962`), through `endsTorn` (`:969` to `:984`). The torn-line half of `history: no stored value reaches the file ...` failed on the build copy and passes here. |
+| F-07 | P2 | Still open | `runtime/lib/channel-approval.ts` is not in this commit, and `notApproverReply` still infers `due` from the stamp. `implementation-summary.md` lists it as open. |
+| F-08 | P2 | Still open | `decision-record.md:85` still reads "without trusting the bot's own claim about where an action goes". The ADR-001 how-it-works bullet was updated to the new fail-closed reading, so the one overstated line is all that is left. |
+| F-09 | P2 | Fixed | The scratch-keychain case now runs only with `SKILLED_BOTS_RUN_SCRATCH_KEYCHAIN_TEST=1` (`runtime/tests/secrets.vitest.ts:698`), the unmarked CLI helper refuses to spawn unless `hostKeychainProgram` resolves inside the fake bin (`:1172` to `:1175`), and the CLI keychain case asserts the same before the child runs. Evidence: with recording fake `security` and `secret-tool` programs first on PATH, a throwaway `HOME`, `SKILLED_BOTS_STATE_ROOT` and `XDG_STATE_HOME`, all four touched files ran with 0 recorder calls. `secrets.vitest.ts` reports 61 passed and 1 skipped, and the one skip is the scratch case (the only other conditional is darwin-true on this host). |
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| N-01 | P2 | `runtime/lib/state-root.ts:836` and `:839` | `LIST_WORD` treats a bare `,`, `;`, `&`, `+` or `/` as a list join, so any punctuation after a read place makes the question unreadable. Probe: `channel:#ops` on `Post the weekly notes in #ops, please?` and on `#ops, then confirm` reads not covered, as does `recipient:@alice` on `Send it to @alice, thanks`. The same question without the comma is covered. | It fails closed, so nothing widens. But the ask is triggered by sentence punctuation rather than by a second, unreadable place, which `approval-ladder.md:88` and `decision-record.md:69` do not say, and every narrowed grant now pays an extra press for an ordinary phrasing. | Either keep the behaviour and add punctuation-only lists to both docs, or require a name-like token after the punctuation instead of any letter. |
+| N-02 | P2 | `runtime/lib/secret-matcher.ts:335` with `runtime/lib/dispatch.ts:436` | `unwrapEncodedRuns` drops the line breaks inside a run of 16 or more encoding characters from the view the matcher reads. A stored value that itself holds such a break therefore stops matching literally: the joined view no longer contains it. Probe with a two-line 138-byte value: the build commit's `findSecretLiteral` returns `{ kind: 'key', name: 'vault:multi' }`, this one returns `null`. A value whose first line is short still matches, and the encoded forms are unaffected. | `findSecretLiteral` is what guards a delivery, an answer and a prompt, so a multi-line value would pass those checks unredacted. Reach is narrow today: the CLI stores one line (prompt or piped), so this needs a programmatic `setSecret` or a hand-written file-store value, and the file scan never matched a multi-line value even before this commit. | Match the literal forms against the raw text first and the joined view second, so joining can only add matches. |
+
+### What I ran
+
+Every row was run from `runtime/` with the local binary (`./node_modules/.bin/vitest run --no-coverage ...`), under a throwaway `HOME`, `SKILLED_BOTS_STATE_ROOT`, `XDG_STATE_HOME` and `TMPDIR`, with recording fake keychain programs first on PATH.
+
+| Command | Result |
+|---------|--------|
+| `npx vitest run --no-coverage tests/answer.vitest.ts` | 78 passed (78), exit 0 |
+| `npx vitest run --no-coverage tests/secrets.vitest.ts` | 61 passed, 1 skipped (62), exit 0 |
+| `npx vitest run --no-coverage tests/secret-matcher.vitest.ts tests/state-root.vitest.ts` | 37 passed (37), 2 files, exit 0 |
+| `npx vitest run --no-coverage tests/answer.vitest.ts -t target` | 15 passed, 63 skipped, exit 0 |
+| `npx vitest run --no-coverage tests/secret-matcher.vitest.ts -t encoded` | 11 passed, 3 skipped, exit 0 |
+| `npm run typecheck` in `runtime/` | exit 0 |
+| The same new rows on a copy carrying `5c8ebddc2b8`'s six `lib` files | `-t 'beside a covered place'` 10 failed, `-t encoded` 8 failed, `-t history` 2 failed, `-t 'test marker'` 1 failed, `-t 'redacts wrapped'` 1 failed. Each passes here. |
+| Cost of `grantCoversQuestion`, old against new, best of 5 over nine adversarial shapes | New is equal or cheaper on every shape that grew: dot run 15.7 ms against 22.4 ms, unbroken token 21.4 ms against 106.1 ms, plain covered question 0.01 ms. The superlinear unbroken-token cost the summary lists as inherited is present on both. |
+| Recording fake `security` and `secret-tool` first on PATH, throwaway `HOME`, `SKILLED_BOTS_STATE_ROOT` and `XDG_STATE_HOME` | 0 calls across every run above |
+
+Comment hygiene: no added line in `runtime/` or `bots.cjs` names a spec path, a phase, a REQ, ADR, NFR or finding id.
+
+### Not checked
+
+- The whole runtime suite. That is the merge gate and outside this re-check.
+- The login-keychain item count the acceptance row quotes. Counting it needs `security`, which I did not run. What I did observe is that no test reached a keychain program at all.
+- Linux `secret-tool` against a real host, and the scratch-keychain round trip, which is now opt-in and was skipped.
+- Two processes racing on a lock both judge stale. I read the code and did not build the race.
+
+COUNTS p0=0 p1=0
