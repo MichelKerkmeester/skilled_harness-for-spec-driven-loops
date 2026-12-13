@@ -14,10 +14,10 @@ use crate::layout::palette::{help_visible, palette_visible};
 use super::answers::send_verb;
 use super::apply;
 use super::lists::open_card;
-use crate::state::status::{Toast, TOAST_MS};
+use crate::state::status::{Source, StatusLine, Toast, TOAST_MS};
 use crate::state::{
-    menu_bot, palette_armed, palette_keys, palette_listed, Command, Effect, Health, Help, Palette,
-    State,
+    menu_bot, palette_armed, palette_keys, palette_listed, AnswerError, AnswerOk, Command, Effect,
+    Health, Help, Palette, Payload, Read, ReadError, RunRead, State,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -46,6 +46,9 @@ pub(super) fn scroll_help(state: &mut State, up: bool, by: usize) {
     if state.health.is_some() {
         let placed = crate::layout::palette::health(state, main);
         let last = placed.rows.len().saturating_sub(placed.room);
+        // The sheet stands above the composer, so a page is the rows it draws, never the whole
+        // body, or a page step on a short screen would pass rows no frame ever showed.
+        let by = by.min(placed.room.max(1));
         if let Some(health) = state.health.as_mut() {
             health.scroll = if up {
                 health.scroll.saturating_sub(by)
@@ -81,7 +84,9 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             state.health = None;
             state.chat_detail = false;
             state.palette = Some(Palette::default());
-            Vec::new()
+            // The grants change only on an answer or a revoke, so they are read when the menu that
+            // offers to revoke them opens, not on every poll.
+            issue_grants_fetch(state).into_iter().collect()
         }
         Action::OpenHelp => {
             state.help = Some(Help::default());
@@ -208,9 +213,38 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                 Command::Settings => {
                     state.palette = None;
                     state.health = Some(Health {
-                        scroll: 0,
                         settings: true,
+                        ..Health::default()
                     });
+                    Vec::new()
+                }
+                // A revoke waits on its confirm line, so one stray Enter never undoes a grant.
+                Command::Revoke(grant) => {
+                    if let Some(palette) = state.palette.as_mut() {
+                        palette.revoke = Some(grant);
+                    }
+                    Vec::new()
+                }
+                // The run's detail opens on the sheet the health page draws on, which reads it.
+                Command::RunDetail(run_id) => {
+                    state.palette = None;
+                    state.health = Some(Health {
+                        run: Some(RunRead {
+                            run_id: run_id.clone(),
+                            ..RunRead::default()
+                        }),
+                        ..Health::default()
+                    });
+                    vec![Effect::FetchRun { run_id }]
+                }
+                Command::Expired => {
+                    state.palette = None;
+                    if let Some(bot) = menu_bot(state) {
+                        let open = &mut state.timelines.expired_open;
+                        if !open.remove(&bot.0) {
+                            open.insert(bot.0);
+                        }
+                    }
                     Vec::new()
                 }
                 Command::Filter(filter) => {
@@ -270,6 +304,20 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             }
         }
         Action::PaletteConfirm => {
+            let revoke = state
+                .palette
+                .as_ref()
+                .and_then(|palette| palette.revoke.clone());
+            if let Some(grant) = revoke {
+                // A line the operator cannot read whole must not revoke.
+                if !crate::layout::palette::palette_confirm_shown(state) {
+                    return Vec::new();
+                }
+                state.palette = None;
+                return vec![Effect::RevokeGrant {
+                    grant_id: grant.grant_id,
+                }];
+            }
             let Some((verb, bot)) = state
                 .palette
                 .as_ref()
@@ -287,6 +335,7 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
         Action::PaletteBack => {
             if let Some(palette) = state.palette.as_mut() {
                 palette.confirm = None;
+                palette.revoke = None;
             }
             Vec::new()
         }
@@ -298,6 +347,102 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
         }
         Action::Quit => vec![Effect::Quit { code: 0 }],
         _ => Vec::new(),
+    }
+}
+
+/// Issues the live grants read, unless one is already out.
+pub(super) fn issue_grants_fetch(state: &mut State) -> Option<Effect> {
+    let grants = &mut state.grants;
+    if grants.in_flight {
+        return None;
+    }
+    grants.generation += 1;
+    grants.in_flight = true;
+    Some(Effect::FetchGrants {
+        generation: grants.generation,
+    })
+}
+
+/// Takes the live grants read's reply. A failed read keeps the grants of the last one that landed
+/// and says nothing on the status row, because the menu only offers what it knows; a revoke of a
+/// grant gone since is refused by the CLI and says so.
+pub fn on_grants_listed(state: &mut State, generation: u64, outcome: Result<Read, ReadError>) {
+    if generation != state.grants.generation {
+        return;
+    }
+    state.grants.in_flight = false;
+    match outcome {
+        Ok(Read {
+            payload: Payload::Grants(rows),
+            ..
+        }) => {
+            state.grants.rows = rows;
+            state.grants.last_ok_at = Some(state.now);
+            state.grants.error = None;
+        }
+        Ok(_) => {}
+        Err(error) => state.grants.error = Some(error.line),
+    }
+}
+
+/// Takes one revoke's reply: a revoked grant leaves the menu at once and the grants are read
+/// again, and a refusal takes the status row.
+pub fn on_revoked(
+    state: &mut State,
+    grant_id: &str,
+    outcome: Result<AnswerOk, AnswerError>,
+) -> Vec<Effect> {
+    match outcome {
+        Err(error) => {
+            state.last_error = Some(StatusLine {
+                source: Source::Verb,
+                text: error.line,
+            });
+            Vec::new()
+        }
+        Ok(_) => {
+            let bot = state
+                .grants
+                .rows
+                .iter()
+                .find(|grant| grant.grant_id == grant_id)
+                .map(|grant| crate::state::bot_name(state, &grant.bot_id));
+            state.grants.rows.retain(|grant| grant.grant_id != grant_id);
+            let text = match bot {
+                Some(bot) => format!("Revoked grant {grant_id}; {bot} asks again"),
+                None => format!("Revoked grant {grant_id}"),
+            };
+            state.toast = Some(Toast {
+                text: crate::text::printable(&text),
+                failed: false,
+                until: state.now.saturating_add(TOAST_MS),
+            });
+            issue_grants_fetch(state).into_iter().collect()
+        }
+    }
+}
+
+/// Takes one run's detail read's reply onto the sheet that asked for it. A reply for a run the
+/// sheet no longer shows is dropped.
+pub fn on_run_shown(state: &mut State, run_id: &str, outcome: Result<Read, ReadError>) {
+    let Some(read) = state
+        .health
+        .as_mut()
+        .and_then(|health| health.run.as_mut())
+        .filter(|read| read.run_id == run_id)
+    else {
+        return;
+    };
+    match outcome {
+        Ok(Read {
+            payload: Payload::Run(detail),
+            ..
+        }) => {
+            read.detail = Some(*detail);
+            read.error = None;
+        }
+        Ok(_) => {}
+        Err(error) => read.error = Some(error.line),
     }
 }
 

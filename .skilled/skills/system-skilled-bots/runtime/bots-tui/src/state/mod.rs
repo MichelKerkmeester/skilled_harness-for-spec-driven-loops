@@ -43,7 +43,9 @@ mod timeline;
 use ratatui::layout::Rect;
 
 use crate::ids::{BotId, EpochMs, ItemId};
-use crate::model::{ActivityGroup, BoardRow, InboxItem, Routine, StatusPayload, Transcript};
+use crate::model::{
+    ActivityGroup, BoardRow, InboxItem, Routine, StandingGrant, StatusPayload, Transcript,
+};
 use crate::style::metrics::{
     stacked_panel_rows, stacked_rows, CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM,
     RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN,
@@ -73,7 +75,9 @@ pub use context::{
 pub(crate) use context::detail_open;
 use context::{cond_with, help_stack, stack_of};
 
-pub use health::{health_rows, settings_rows, Health, HealthRow, Settings, CALM_LINE};
+pub use health::{
+    health_rows, run_rows, settings_rows, Health, HealthRow, RunRead, Settings, CALM_LINE,
+};
 
 pub use help::{help_groups, help_key_rows, help_lines, Help};
 
@@ -213,6 +217,9 @@ pub struct State {
     pub routines: Remote<Vec<Routine>>,
     /// The `list --json` payload: every bot once with its group, schedule and next fire.
     pub board: Remote<Vec<BoardRow>>,
+    /// The `grants list --json` payload: the standing grants the menu offers to revoke, read each
+    /// time the menu opens and after a revoke lands.
+    pub grants: Remote<Vec<StandingGrant>>,
     /// The zone that holds the keys, which alone draws its picked row on the band.
     pub zone: Zone,
     /// Whether a narrow terminal's page took the stacked panel's rows, leaving the panel the shown
@@ -344,6 +351,7 @@ impl Default for State {
             inbox: Default::default(),
             routines: Default::default(),
             board: Default::default(),
+            grants: Default::default(),
             zone: Zone::Pane,
             page_expanded: false,
             panel_open: Vec::new(),

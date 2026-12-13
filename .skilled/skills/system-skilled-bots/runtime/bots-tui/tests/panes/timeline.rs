@@ -1,0 +1,311 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Timeline Records
+// ───────────────────────────────────────────────────────────────────
+
+//! A run's detail opened from the page's runs, and the page's expired questions folded into one
+//! group, each drawn whole at the three sizes the layout must hold.
+
+use bots_tui::ids::{BotId, ItemId};
+use bots_tui::keys::Key;
+use bots_tui::model::{
+    ItemEntry, ItemState, KeptTree, RunDelivery, RunDetail, RunEntry, RunExit, TimelineEntry,
+    TimelinePayload,
+};
+use bots_tui::state::{Effect, Msg, Payload, Read, State};
+use bots_tui::update::update;
+use bots_tui::Options;
+
+use super::support::*;
+
+/// The three sizes every new element must draw whole at: the common terminal, the short one and
+/// the narrowest the stacked layout serves.
+const SIZES: [(u16, u16); 3] = [(80, 24), (70, 16), (60, 14)];
+
+/// A state at one size showing `hello`'s page, with its transcript landed and this timeline.
+fn page_with(cols: u16, rows: u16, entries: Vec<TimelineEntry>) -> State {
+    let mut state = opened(base(cols, rows));
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    land(&mut state, Payload::Chat(chat_fixture()));
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    update(
+        &mut state,
+        Msg::Shown {
+            bot: BotId("hello".to_string()),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(TimelinePayload {
+                    version: 1,
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    truncated: false,
+                    entries,
+                }),
+                warning: None,
+            }),
+        },
+    );
+    state
+}
+
+/// One failed run of `hello`, ten minutes before the fixture instant.
+fn failed_run() -> TimelineEntry {
+    TimelineEntry::Run(RunEntry {
+        at: "2026-11-25T21:04:04.000Z".to_string(),
+        run_id: Some("20261125T210404Z-e7d1c0a5".to_string()),
+        state: "failed".to_string(),
+        reason: Some("timeout".to_string()),
+        ..RunEntry::default()
+    })
+}
+
+/// The detail `runs show --json` prints for the failed run.
+fn failed_detail() -> RunDetail {
+    RunDetail {
+        run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+        bot_id: "hello".to_string(),
+        source: "schedule".to_string(),
+        dispatched_at: "2026-11-25T21:04:04.000Z".to_string(),
+        exit: RunExit {
+            reason: "timeout".to_string(),
+            class: Some("budget".to_string()),
+            detail: Some("ran past 30 minutes".to_string()),
+            refusal: None,
+        },
+        duration_minutes: Some(30.0),
+        cost_usd: Some(0.0123),
+        delivery: vec![RunDelivery {
+            channel: "telegram".to_string(),
+            target: "ops".to_string(),
+            state: "sent".to_string(),
+            evidence: None,
+        }],
+        run_folder: "/state/runs/20261125T210404Z-e7d1c0a5".to_string(),
+        worktree: Some(KeptTree {
+            path: "/trees/hello-1".to_string(),
+            branch: Some("bots/hello-1".to_string()),
+            kept_reason: Some("dirty".to_string()),
+            diff_stat: Some("2 files changed".to_string()),
+        }),
+        answer: Some("Partial notes before the timeout.".to_string()),
+        ..RunDetail::default()
+    }
+}
+
+/// `n` questions of `hello` that can no longer be answered, asked after the transcript's last turn
+/// so the group stands at the foot of the page: the odd ones the read calls expired, the even ones
+/// still open with their time run out on the screen's clock.
+fn expired_items(n: usize) -> Vec<TimelineEntry> {
+    (0..n)
+        .map(|at| {
+            TimelineEntry::Item(ItemEntry {
+                id: ItemId(format!("x{at:02}")),
+                at: format!("2026-11-25T21:05:{:02}.000Z", at % 60),
+                question: format!("Old question {at}?"),
+                state: if at % 2 == 0 {
+                    ItemState::Open
+                } else {
+                    ItemState::Expired
+                },
+                expires_at: "2026-11-25T21:10:00.000Z".to_string(),
+                ..ItemEntry::default()
+            })
+        })
+        .collect()
+}
+
+/// Opens the command menu and types a filter into it.
+fn type_in_menu(state: &mut State, filter: &str) {
+    press(state, Key::Ctrl('p'));
+    for c in filter.chars() {
+        press(state, Key::Char(c));
+    }
+}
+
+/// The run detail opens from the menu entry for the page's run and reads that run, then draws
+/// its reason, its times and its steps on the sheet at every size, with nothing cut at the right
+/// edge, and Esc closes it.
+#[test]
+fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
+    for (cols, rows) in SIZES {
+        let mut state = page_with(cols, rows, vec![failed_run()]);
+        state.timelines.in_flight = false;
+        type_in_menu(&mut state, "detail");
+        let effects = update(&mut state, Msg::Key(Key::Enter));
+        assert_eq!(
+            effects,
+            vec![Effect::FetchRun {
+                run_id: "20261125T210404Z-e7d1c0a5".to_string()
+            }],
+            "{cols}x{rows}"
+        );
+        let waiting = draw_frame(&state, cols, rows, Options::default()).join("\n");
+        assert!(
+            waiting.contains("Reading run 20261125T210404Z-e7d1c0a5."),
+            "{cols}x{rows}: the sheet does not say it is reading:\n{waiting}"
+        );
+
+        update(
+            &mut state,
+            Msg::RunShown {
+                run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+                outcome: Ok(Read {
+                    payload: Payload::Run(Box::new(failed_detail())),
+                    warning: None,
+                }),
+            },
+        );
+        let mut seen = String::new();
+        // The sheet pages through its rows, so every row is read by walking it down.
+        for _ in 0..12 {
+            seen.push_str(&draw_frame(&state, cols, rows, Options::default()).join("\n"));
+            press(&mut state, Key::PageDown);
+        }
+        for text in [
+            "Run 20261125T210404Z-e7d1c0a5",
+            "reason · timeout (budget)",
+            "  ran past 30 minutes",
+            "started",
+            "10m ago",
+            "ran 30.0 min, cost $0.0123",
+            "steps · 4",
+            "started from schedule",
+            "delivery to ops on telegram sent",
+            "kept its tree at /trees/hello-1 on bots/hello-1",
+            "ended timeout (budget)",
+            "answer · 1 line",
+            "Partial notes before the timeout.",
+        ] {
+            assert!(
+                seen.contains(text),
+                "{cols}x{rows}: the sheet never drew {text:?}:\n{seen}"
+            );
+        }
+        assert!(!seen.contains('…'), "{cols}x{rows}: a row was cut:\n{seen}");
+
+        press(&mut state, Key::Esc);
+        assert!(
+            state.health.is_none(),
+            "{cols}x{rows}: Esc left the sheet open"
+        );
+    }
+}
+
+/// A run read that fails says so on the sheet rather than drawing an empty run, and a reply for
+/// a run the sheet no longer shows is dropped.
+#[test]
+fn run_detail_says_a_failed_read_and_drops_a_late_reply() {
+    let (cols, rows) = (80, 24);
+    let mut state = page_with(cols, rows, vec![failed_run()]);
+    type_in_menu(&mut state, "detail");
+    press(&mut state, Key::Enter);
+    update(
+        &mut state,
+        Msg::RunShown {
+            run_id: "20261125T210404Z-e7d1c0a5".to_string(),
+            outcome: Err(bots_tui::state::ReadError {
+                kind: bots_tui::state::FailKind::Exit(4),
+                line: "bots: run-unknown".to_string(),
+            }),
+        },
+    );
+    let frame = draw_frame(&state, cols, rows, Options::default()).join("\n");
+    assert!(
+        frame.contains("The run read failed: bots: run-unknown"),
+        "{frame}"
+    );
+
+    update(
+        &mut state,
+        Msg::RunShown {
+            run_id: "another-run".to_string(),
+            outcome: Ok(Read {
+                payload: Payload::Run(Box::new(failed_detail())),
+                warning: None,
+            }),
+        },
+    );
+    let read = state
+        .health
+        .as_ref()
+        .and_then(|health| health.run.as_ref())
+        .expect("the sheet still shows the run");
+    assert!(read.detail.is_none(), "a reply for another run landed");
+}
+
+/// Thirty questions that can no longer be answered draw as one folded line that counts them, not
+/// as thirty cards, at every size; the menu opens the group into its cards and folds it again.
+#[test]
+fn expired_questions_fold_into_one_group_with_a_count() {
+    for (cols, rows) in SIZES {
+        let mut state = page_with(cols, rows, expired_items(30));
+        let frame = draw_frame(&state, cols, rows, Options::default());
+        let groups: Vec<&String> = frame
+            .iter()
+            .filter(|row| row.contains("30 expired questions"))
+            .collect();
+        assert_eq!(
+            groups.len(),
+            1,
+            "{cols}x{rows}: the group draws {} times:\n{}",
+            groups.len(),
+            frame.join("\n")
+        );
+        assert!(
+            !frame.iter().any(|row| row.contains("Old question")),
+            "{cols}x{rows}: a folded question drew as a card:\n{}",
+            frame.join("\n")
+        );
+
+        type_in_menu(&mut state, "expired");
+        press(&mut state, Key::Enter);
+        assert!(state.timelines.expired_open.contains("hello"));
+        let open = draw_frame(&state, cols, rows, Options::default()).join("\n");
+        assert!(
+            open.contains("Old question 29?"),
+            "{cols}x{rows}: the open group shows no card:\n{open}"
+        );
+
+        type_in_menu(&mut state, "expired");
+        press(&mut state, Key::Enter);
+        assert!(state.timelines.expired_open.is_empty());
+    }
+}
+
+/// A question still open folds into no group, and the parked-question turn of an expired one
+/// folds into the group with it, so the page names an expired question once.
+#[test]
+fn expired_group_leaves_open_questions_and_takes_their_parked_turns() {
+    let mut entries = expired_items(2);
+    entries.push(TimelineEntry::Item(ItemEntry {
+        id: ItemId("live".to_string()),
+        at: "2026-11-25T21:10:00.000Z".to_string(),
+        question: "Ship the release?".to_string(),
+        state: ItemState::Open,
+        expires_at: "2099-01-01T00:00:00.000Z".to_string(),
+        ..ItemEntry::default()
+    }));
+    let mut state = page_with(140, 40, entries);
+    let mut parked = state.chat.rows.messages[1].clone();
+    parked.text = "needs you: Old question 1? (item x01)".to_string();
+    parked.run_id = None;
+    state.chat.rows.messages.push(parked);
+    let frame = draw_frame(&state, 140, 40, Options::default()).join("\n");
+    assert!(frame.contains("2 expired questions"), "{frame}");
+    assert!(frame.contains("Ship the release?"), "{frame}");
+    assert!(!frame.contains("needs you: Old question 1?"), "{frame}");
+}
+
+/// The sample timeline the pictures are taken from parses and draws its thirty expired questions
+/// as one group at 80x24.
+#[test]
+fn expired_sample_draws_one_group_of_thirty() {
+    let payload: TimelinePayload =
+        serde_json::from_str(include_str!("../fixtures/payloads/show-hello-expired.json"))
+            .expect("the expired sample parses");
+    let state = page_with(80, 24, payload.entries);
+    let frame = draw_frame(&state, 80, 24, Options::default()).join("\n");
+    assert!(frame.contains("▸ 30 expired questions"), "{frame}");
+}

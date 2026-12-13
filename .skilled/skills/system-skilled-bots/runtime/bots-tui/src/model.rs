@@ -610,6 +610,130 @@ pub struct ItemEntry {
     pub grants: Option<Grant>,
 }
 
+/// The `grants list --json` payload: every standing grant still live in this checkout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GrantsPayload {
+    /// The payload contract major.
+    #[serde(default = "contract_one")]
+    pub version: u32,
+    /// The live grants, in the order the CLI lists them.
+    pub grants: Vec<StandingGrant>,
+}
+
+/// One standing grant: an `always` answer that lets a bot act without asking until it expires.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StandingGrant {
+    /// The grant's id, the revoke target.
+    pub grant_id: String,
+    /// The bot the grant lets act.
+    pub bot_id: String,
+    /// What the bot may do without asking.
+    pub kind: String,
+    /// Who answered `always`.
+    pub granted_by: String,
+    /// When the grant was given, ISO 8601 UTC.
+    pub granted_at: String,
+    /// When the grant stops, ISO 8601 UTC.
+    pub expires_at: String,
+}
+
+/// The `runs show <run-id> --json` payload: one run's record, read back.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RunShowPayload {
+    /// The payload contract major.
+    #[serde(default = "contract_one")]
+    pub version: u32,
+    /// The run.
+    pub run: RunDetail,
+}
+
+/// One run's detail: why it ended, when it ran and the steps it left a trace of.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RunDetail {
+    /// The run's id.
+    pub run_id: String,
+    /// The bot that ran.
+    pub bot_id: String,
+    /// What started the run, such as `schedule` or `chat`.
+    pub source: String,
+    /// When the run was dispatched, ISO 8601 UTC.
+    pub dispatched_at: String,
+    /// How the run ended.
+    pub exit: RunExit,
+    /// How long the run took in minutes, absent when nothing was measured.
+    pub duration_minutes: Option<f64>,
+    /// What the run cost in US dollars, absent when nothing was measured.
+    pub cost_usd: Option<f64>,
+    /// The run asked for no update to be sent.
+    pub no_update: bool,
+    /// Each delivery the run attempted.
+    pub delivery: Vec<RunDelivery>,
+    /// The folder the run's evidence is in.
+    pub run_folder: String,
+    /// The tree the run kept, absent when it kept none.
+    pub worktree: Option<KeptTree>,
+    /// The run's final answer, absent when it left none.
+    pub answer: Option<String>,
+    /// The injection rules the request's text tripped, audit only.
+    pub injection_warnings: Vec<InjectionWarning>,
+}
+
+/// How a run ended.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RunExit {
+    /// The exit reason word, such as `completed` or `timeout`.
+    pub reason: String,
+    /// The failure class, absent on a clean end.
+    pub class: Option<String>,
+    /// What the reason rests on.
+    pub detail: Option<String>,
+    /// The refusal that ended the run, absent when none did.
+    pub refusal: Option<String>,
+}
+
+/// One delivery a run attempted.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct RunDelivery {
+    /// The channel, such as `telegram`.
+    pub channel: String,
+    /// Where on the channel.
+    pub target: String,
+    /// Whether it went out.
+    pub state: String,
+    /// What the channel said back, absent when it said nothing.
+    pub evidence: Option<String>,
+}
+
+/// A tree a run kept rather than removed.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct KeptTree {
+    /// The tree's folder.
+    pub path: String,
+    /// The branch it has out, absent when none.
+    pub branch: Option<String>,
+    /// Why it was kept.
+    pub kept_reason: Option<String>,
+    /// What changed in it, as `git diff --shortstat` says.
+    pub diff_stat: Option<String>,
+}
+
+/// One injection rule a run's request tripped.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct InjectionWarning {
+    /// The rule's name.
+    pub rule: String,
+    /// How serious the rule is.
+    pub severity: String,
+}
+
 /// Who wrote a message.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Role {

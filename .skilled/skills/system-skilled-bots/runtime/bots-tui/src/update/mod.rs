@@ -54,7 +54,7 @@ use self::chat::{
 use self::lists::{open_next_waiting, refresh_now, show_bot, show_bot_step};
 use self::overlay::{on_overlay_action, overlay_on_paste};
 use self::reads::{issue_fetch, issue_page_fetch, on_fetched, on_shown, refresh};
-use self::shell::{on_shell_action, scroll_help};
+use self::shell::{on_grants_listed, on_revoked, on_run_shown, on_shell_action, scroll_help};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -377,6 +377,21 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             mark_touched(state);
             on_renamed(state, bot, conversation, title, outcome)
         }
+        Msg::GrantsListed {
+            generation,
+            outcome,
+        } => {
+            on_grants_listed(state, generation, outcome);
+            Vec::new()
+        }
+        Msg::Revoked { grant_id, outcome } => {
+            mark_touched(state);
+            on_revoked(state, &grant_id, outcome)
+        }
+        Msg::RunShown { run_id, outcome } => {
+            on_run_shown(state, &run_id, outcome);
+            Vec::new()
+        }
         Msg::ThreadLost { .. } => vec![Effect::Quit { code: 1 }],
     }
 }
@@ -457,7 +472,7 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
     }
     if let Some(palette) = state.palette.as_ref() {
         // The confirm line holds the menu still, so a wheel step never moves past the verb it names.
-        if palette.confirm.is_some() {
+        if palette.confirming() {
             return Vec::new();
         }
         let move_row = if up {
@@ -728,7 +743,7 @@ fn click_panel(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> 
     if state
         .palette
         .as_ref()
-        .is_some_and(|palette| palette.confirm.is_none())
+        .is_some_and(|palette| !palette.confirming())
     {
         let at = crate::layout::palette::menu_entry_at(state, column, row)?;
         if let Some(palette) = state.palette.as_mut() {
@@ -1096,7 +1111,7 @@ fn palette_on_paste(state: &mut State, text: &str) {
     let Some(palette) = state.palette.as_ref() else {
         return;
     };
-    if palette.confirm.is_some() {
+    if palette.confirming() {
         return;
     }
     let first_line = text.split(['\r', '\n']).next().unwrap_or_default();

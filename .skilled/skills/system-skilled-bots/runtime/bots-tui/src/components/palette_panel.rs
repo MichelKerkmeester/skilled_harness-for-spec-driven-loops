@@ -105,11 +105,10 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         lines.push(entry_line(&entry_look, entry, marked, columns, needle));
     }
     if placed.confirm {
-        if let Some(confirm) = palette.confirm.as_ref() {
+        if let Some(confirm) = crate::layout::palette::confirm_line(state, true) {
             lines.push(Line::default());
-            lines.extend(palette_confirm::lines(
-                confirm,
-                &crate::state::bot_name_with_id(state, &confirm.1 .0),
+            lines.extend(palette_confirm::text_lines(
+                &confirm,
                 usize::from(rect.width),
                 raised.role(|roles| roles.row),
             ));

@@ -15,6 +15,7 @@ use ratatui::layout::Rect;
 use crate::ids::BotId;
 use crate::layout::frame::body_rect;
 use crate::layout::overlay::{dock, rule_rows};
+use crate::model::StandingGrant;
 use crate::state::{HealthRow, State, Verb};
 use crate::style::metrics::PANEL_MARGIN;
 
@@ -111,12 +112,8 @@ pub fn menu(state: &State, main: Rect) -> Menu {
     let note = usize::from(entries.is_empty() && !palette.filter.is_empty());
     let room = under_rule(main);
     let width = usize::from(main.width.saturating_sub(PANEL_MARGIN));
-    let wanted = match palette.confirm.as_ref() {
-        Some(confirm) => CONFIRM_GAP.saturating_add(confirm_rows(
-            confirm,
-            &crate::state::bot_name_with_id(state, &confirm.1 .0),
-            width,
-        )),
+    let wanted = match confirm_line(state, true) {
+        Some(line) => CONFIRM_GAP.saturating_add(crate::text::wrap(&line, width.max(1)).len()),
         None => 0,
     };
     let confirm = match MENU_HEAD_ROWS.saturating_add(note).saturating_add(wanted) <= room {
@@ -134,12 +131,6 @@ pub fn menu(state: &State, main: Rect) -> Menu {
         window,
         confirm: confirm > 0,
     }
-}
-
-/// The rows the confirm line takes at one panel width, its blank row above it aside.
-fn confirm_rows(confirm: &(Verb, BotId), name: &str, width: usize) -> usize {
-    let (verb, bot) = confirm;
-    crate::text::wrap(&confirm_text(*verb, bot, name, true), width.max(1)).len()
 }
 
 /// The help panel at one main pane.
@@ -181,9 +172,12 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
             .map(|line| format!("{pad}{line}"))
             .collect()
     };
-    let source = match state.health.as_ref().is_some_and(|open| open.settings) {
-        true => crate::state::settings_rows(state),
-        false => crate::state::health_rows(state),
+    let source = match state.health.as_ref() {
+        Some(crate::state::Health {
+            run: Some(read), ..
+        }) => crate::state::run_rows(state, read),
+        Some(open) if open.settings => crate::state::settings_rows(state),
+        _ => crate::state::health_rows(state),
     };
     for row in source {
         match row {
@@ -373,6 +367,33 @@ pub fn confirm_text(verb: Verb, bot: &BotId, name: &str, labelled: bool) -> Stri
     }
 }
 
+/// The revoke confirm line's text, with the menu's label when the menu draws it. `name` is the
+/// grant's bot as the screen names it.
+pub fn revoke_text(grant: &StandingGrant, name: &str, labelled: bool) -> String {
+    let line = crate::text::printable(&format!(
+        "Revoke grant {}, so {name} asks again before it {}? Nothing is revoked before Enter or y.",
+        grant.grant_id, grant.kind
+    ));
+    if labelled {
+        format!("confirm  {line}")
+    } else {
+        line
+    }
+}
+
+/// The confirm line the open menu waits on, a verb's or a revoke's, absent while the list holds
+/// the keys.
+pub fn confirm_line(state: &State, labelled: bool) -> Option<String> {
+    let palette = state.palette.as_ref()?;
+    if let Some(grant) = palette.revoke.as_ref() {
+        let name = crate::state::bot_name_with_id(state, &grant.bot_id);
+        return Some(revoke_text(grant, &name, labelled));
+    }
+    let (verb, bot) = palette.confirm.as_ref()?;
+    let name = crate::state::bot_name_with_id(state, &bot.0);
+    Some(confirm_text(*verb, bot, &name, labelled))
+}
+
 /// The view the lone confirm line draws into: the body and the two rows under it.
 pub fn confirm_view(body: Rect) -> Rect {
     Rect::new(body.x, body.y, body.width, body.height.saturating_add(2))
@@ -385,7 +406,7 @@ pub fn palette_confirm_shown(state: &State) -> bool {
     state
         .palette
         .as_ref()
-        .is_some_and(|palette| palette.confirm.is_some())
+        .is_some_and(crate::state::Palette::confirming)
         && menu(state, panels_main(state, body_rect(state))).confirm
 }
 

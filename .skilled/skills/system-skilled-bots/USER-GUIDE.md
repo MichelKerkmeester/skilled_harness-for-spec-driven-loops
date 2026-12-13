@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.101.0
+version: 1.2.102.0
 ---
 
 # Skilled Bots User Guide
@@ -854,6 +854,8 @@ Each list line is five tab-separated fields: the grant id, the bot, the kind, `u
 
 Both grant verbs are refused inside a bot run: `bots: child-write-refused: grants is refused inside a bot run` with exit 2.
 
+The terminal app revokes a grant too: its command menu lists each live grant under `revoke` and runs `bots grants revoke <grant-id>` after a confirm line, as section 6.2 describes.
+
 ### 4.6 Read every run
 
 `bots runs` lists every run record newest first, one tab-separated line each:
@@ -1214,6 +1216,12 @@ From 100 columns a column of bots stands at the left of the body, a quarter of t
 The notification and the bell wait for you to look away. The screen asks its terminal to report focus, and while the terminal reports the screen focused a new question or failed run posts nothing, then or later, because you can already see it. A terminal that reports no focus rings as before. Inside tmux, `set -g focus-events on` passes the reports through; with it off the screen hears none and rings as before.
 
 `Alt+S`, or the `Alt+S health` entry of the command menu, opens the health page, docked under the pane as the help panel is. It draws a block for each bot that needs a look, in the bots column's order: the bot's name and state word, then what it needs, such as a checkout path that is missing or moved, why its schedule needs a reinstall, the command that repairs it on a line of its own for you to copy, the item that holds it, and each launchd job that is not loaded. The screen only shows the command and never runs it. A listener that is down gets one line, and with nothing to name the page reads `Nothing needs a look.`. `Up`, `Down`, `PgUp` and `PgDn` scroll it, and `Esc` or `Alt+S` closes it. The warning at the tab strip's right end stays as it is.
+
+Three more commands in the menu (`Ctrl+P`, or `/` from the panel or the page) act on grants, runs and old questions without a second terminal:
+
+- `revoke` lists each live standing grant, as `<bot>: <kind> without asking until <time>`. The menu reads `bots grants list --json` each time it opens. `Enter` on an entry opens a confirm line, `Revoke grant <grant-id>, so <bot> asks again before it <kind>? Nothing is revoked before Enter or y.`, and only a second `Enter` or `y` runs `bots grants revoke <grant-id>`. `Esc` steps back to the list and revokes nothing. A revoke that lands says `Revoked grant <grant-id>; <bot> asks again` on the status row and reads the grants again, and a refusal such as `bots: grant-unknown: <id>` takes the status row.
+- `run detail` lists the shown bot's newest ten runs, as `<state> (<reason>) <age>: <run-id>`. `Enter` opens the run on the health page's sheet, titled `Run <run-id>`, from `bots runs show <run-id> --json`. The sheet names the bot and why the run ended, when it started with how long it ran and what it cost, its steps (where it started from, each delivery, a tree it kept and how it ended), its answer and the folder its evidence is in. `Up`, `Down`, `PgUp` and `PgDn` scroll it and `Esc` closes it.
+- `expired` opens or folds the page's expired questions. A question that can no longer be answered, because the read says it expired or its time ran out, draws on the page as part of one line, `▸ 30 expired questions · Ctrl+P expired shows them`, rather than as a card of its own. The `needs you:` turn that asked it folds into the line too. Opened, the line reads `▾` and the questions follow it as cards; the same command folds them again. A card you opened with `Alt+N` stays on the page as its own card while you are on it.
 
 The frame has three bands. The tab strip on the first row holds the brand, the four tabs with the one you are on drawn in periwinkle and bold, and at its right end the age of the screen's read, as `read 4s ago`. The panes fill the rows between. The screen follows Claude Code's dark mode, so nothing is boxed: a grey rule runs the full width under the tab strip and another over the status bar, each list pane's bold title stands on the top rule, and a grey `│` parts a list from the pane beside it. The Activity title counts what needs you, what works and what failed, the Inbox title counts what waits and what expired, and the pane beside a list names the selected bot and what it does now. The Chat pane draws no rule: its caption stands as plain text on its first row and names the bot, the conversation's title when it has one and the message count. The status bar on the last row names the keys that act now, key and label in one quiet grey, and its right end holds a failure, a toast, a finished run or the exit hint while one stands.
 

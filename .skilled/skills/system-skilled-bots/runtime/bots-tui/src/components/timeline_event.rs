@@ -2,8 +2,8 @@
 // MODULE: Timeline Event
 // ───────────────────────────────────────────────────────────────────
 
-//! One run on a bot's page as one line, with its age at the right edge, and the line that marks
-//! where the page's day changes.
+//! One run on a bot's page as one line, with its age at the right edge, the line that marks
+//! where the page's day changes, and the one line the page's expired questions fold into.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -123,6 +123,36 @@ pub fn event_line(state: &State, look: &Look, run: &RunEntry, width: usize) -> L
     split_line(left, right, width, ellipsis)
 }
 
+/// The one line the page's expired questions fold into: the fold mark, how many there are in the
+/// heading's weight, and the command that opens or folds them in the quiet ink.
+///
+/// A question past its time takes no answer, so the group asks nothing of the reader and draws no
+/// warning ink; its count is what the eye lands on.
+pub fn expired_line(look: &Look, count: usize, open: bool, width: usize) -> Line<'static> {
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let (mark, verb) = match open {
+        true => (look.glyph(|glyphs| glyphs.fold_open), "folds"),
+        false => (look.glyph(|glyphs| glyphs.fold_closed), "shows"),
+    };
+    let noun = match count {
+        1 => "expired question",
+        _ => "expired questions",
+    };
+    let heading = look.role(|roles| roles.group_heading);
+    clip_spans(
+        vec![
+            Span::styled(format!("{mark} "), heading),
+            Span::styled(format!("{count} {noun}"), heading),
+            Span::styled(
+                format!(" {separator} Ctrl+P expired {verb} them"),
+                look.role(|roles| roles.hint),
+            ),
+        ],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    )
+}
+
 /// The name a UTC day reads by from the day the screen's clock is on.
 pub fn day_name(now: EpochMs, day: i64) -> String {
     let today = utc_day(now);
@@ -231,6 +261,20 @@ mod tests {
         let drawn = text(&event_line(&state(), &look(), &run("done", None), 12));
         assert!(!drawn.contains("ago"), "{drawn:?}");
         assert!(drawn.starts_with("✓ run done"), "{drawn:?}");
+    }
+
+    /// The folded group names its count and the command that opens it, and the open one the
+    /// command that folds it; a narrow line keeps the count and cuts the hint.
+    #[test]
+    fn timeline_event_names_the_expired_group() {
+        let look = look();
+        let folded = text(&expired_line(&look, 30, false, 80));
+        assert_eq!(folded, "▸ 30 expired questions · Ctrl+P expired shows them");
+        let open = text(&expired_line(&look, 1, true, 80));
+        assert_eq!(open, "▾ 1 expired question · Ctrl+P expired folds them");
+        let narrow = text(&expired_line(&look, 30, false, 24));
+        assert!(narrow.starts_with("▸ 30 expired questions"), "{narrow:?}");
+        assert!(UnicodeWidthStr::width(narrow.as_str()) <= 24, "{narrow:?}");
     }
 
     /// The day line names today, yesterday, a recent day and an older date.

@@ -17,8 +17,8 @@ use ratatui::Terminal;
 use unicode_width::UnicodeWidthStr;
 
 use bots_tui::cli::{
-    answer, chat_list, chat_send_in, chat_transcript_in, read, send_verb, send_verb_unbounded,
-    Program,
+    answer, chat_list, chat_send_in, chat_transcript_in, grants, read, revoke_grant, run_show,
+    send_verb, send_verb_unbounded, Program,
 };
 use bots_tui::ids::{BotId, Surface};
 use bots_tui::model::{StatusPayload, StatusRow};
@@ -448,4 +448,55 @@ fn the_show_read_ends_the_options_before_the_bot() {
         .position(|word| word == "--answered")
         .unwrap_or(usize::MAX);
     assert!(flag < ends, "{answered:?}");
+}
+
+/// The grants read, the revoke and the run detail read each go out as the CLI takes them, with a
+/// grant or run id after the `--` so an id is never read as a flag, and the run detail names the
+/// run it was asked for.
+#[test]
+fn grants_revoke_and_run_show_pass_their_ids_after_the_double_dash() {
+    let fx = fixture("grants_and_runs", "ok");
+    let cancel = AtomicBool::new(false);
+    let listed = grants(&fx.program, &cancel).expect("the fixture lists the grants");
+    assert_eq!(listed.payload, Payload::Grants(Vec::new()));
+    revoke_grant(&fx.program, "-g1", &cancel).expect("the fixture revokes the grant");
+    let shown = run_show(&fx.program, "-r1", &cancel).expect("the fixture shows the run");
+    match shown.payload {
+        Payload::Run(run) => {
+            assert_eq!(run.run_id, "-r1");
+            assert_eq!(run.exit.reason, "executor-failed");
+            assert_eq!(run.delivery.len(), 1);
+        }
+        other => panic!("expected a run's detail, got {other:?}"),
+    }
+    let repo = fx.dir.display();
+    assert_eq!(
+        fx.logged(),
+        vec![
+            format!("grants list --json --repo {repo}"),
+            format!("grants revoke --repo {repo} -- -g1"),
+            format!("runs show --json --repo {repo} -- -r1"),
+        ]
+    );
+}
+
+/// A run detail that names another run is refused, so a slow read never fills another run's sheet,
+/// and the sample grants list parses into its one grant.
+#[test]
+fn a_run_detail_for_another_run_is_an_error_and_the_grants_sample_parses() {
+    let detail = include_str!("fixtures/payloads/run-show.json");
+    let error = bots_tui::cli::parse_run("another", detail).expect_err("another run is refused");
+    assert!(
+        error.contains("printed run 20261124T205000Z-aa11bb22, not another"),
+        "{error}"
+    );
+    let listed = bots_tui::cli::parse_grants(include_str!("fixtures/payloads/grants.json"))
+        .expect("the grants sample parses");
+    match listed {
+        Payload::Grants(rows) => {
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].kind, "send");
+        }
+        other => panic!("expected the grants, got {other:?}"),
+    }
 }

@@ -2124,6 +2124,9 @@ fn tx_14_r_refresh_from_the_menu_runs_as_the_key_does() {
     type_filter(&mut by_menu, "refresh");
     let menu_effects = press(&mut by_menu, Key::Enter);
     assert_eq!(menu_effects, key_effects);
+    // Opening the menu reads the grants it offers to revoke, which the key never opens, so that
+    // read's bookkeeping is the one difference left.
+    by_menu.grants = by_key.grants.clone();
     assert_eq!(by_menu, by_key);
 }
 
@@ -4288,4 +4291,145 @@ fn the_typing_footer_keeps_tab_bots_on_a_narrow_bar() {
             "{cols} columns: {footer:?}"
         );
     }
+}
+
+/// One live standing grant of `digest`, as `grants list --json` prints it.
+fn standing_grant() -> bots_tui::model::StandingGrant {
+    bots_tui::model::StandingGrant {
+        grant_id: "g-7f3a".to_string(),
+        bot_id: "digest".to_string(),
+        kind: "send".to_string(),
+        granted_by: "ada".to_string(),
+        granted_at: "2026-11-25T20:00:00.000Z".to_string(),
+        expires_at: "2026-11-26T20:00:00.000Z".to_string(),
+    }
+}
+
+/// Opens the menu and lands the grants read it issued, holding these grants.
+fn open_menu_with_grants(state: &mut State, grants: Vec<bots_tui::model::StandingGrant>) {
+    let effects = press(state, Key::Ctrl('p'));
+    let generation = effects
+        .iter()
+        .find_map(|effect| match effect {
+            Effect::FetchGrants { generation } => Some(*generation),
+            _ => None,
+        })
+        .expect("opening the menu reads the grants it offers to revoke");
+    update(
+        state,
+        Msg::GrantsListed {
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Grants(grants),
+                warning: None,
+            }),
+        },
+    );
+}
+
+/// The revoke entry waits on a confirm line that names the grant, its bot and what the bot may do,
+/// so one Enter revokes nothing; the second sends the revoke, and once it lands the grant leaves
+/// the menu and the grants are read again, so the next read decides what the menu offers.
+#[test]
+fn revoke_a_grant_waits_on_its_confirm_line_then_reads_again() {
+    let mut state = routines_state();
+    open_menu_with_grants(&mut state, vec![standing_grant()]);
+    assert!(
+        menu_names(&state).contains(&"revoke".to_string()),
+        "{:?}",
+        menu_names(&state)
+    );
+    type_filter(&mut state, "revoke");
+
+    let effects = press(&mut state, Key::Enter);
+    assert!(effects.is_empty(), "one Enter sent {effects:?}");
+    let palette = state.palette.as_ref().expect("the menu stays open");
+    assert_eq!(palette.revoke, Some(standing_grant()));
+    for (cols, rows) in [(80, 24), (70, 16), (60, 14)] {
+        let frame = draw(&state, cols, rows).join("\n");
+        for text in ["Revoke grant g-7f3a", "before Enter or y.", "Enter confirm"] {
+            assert!(
+                frame.contains(text),
+                "{cols}x{rows}: the frame holds no {text:?}:\n{frame}"
+            );
+        }
+    }
+
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(
+        effects,
+        vec![Effect::RevokeGrant {
+            grant_id: "g-7f3a".to_string()
+        }]
+    );
+    assert!(state.palette.is_none(), "the menu closes on the revoke");
+
+    let effects = update(
+        &mut state,
+        Msg::Revoked {
+            grant_id: "g-7f3a".to_string(),
+            outcome: Ok(bots_tui::state::AnswerOk { warning: None }),
+        },
+    );
+    let generation = effects
+        .iter()
+        .find_map(|effect| match effect {
+            Effect::FetchGrants { generation } => Some(*generation),
+            _ => None,
+        })
+        .expect("a landed revoke reads the grants again");
+    assert!(
+        state.grants.rows.is_empty(),
+        "the revoked grant stays listed"
+    );
+    let toast = state.toast.as_ref().expect("the revoke says it landed");
+    assert_eq!(toast.text, "Revoked grant g-7f3a; digest asks again");
+
+    // The grant is gone on the next read, so the menu offers nothing to revoke.
+    update(
+        &mut state,
+        Msg::GrantsListed {
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Grants(Vec::new()),
+                warning: None,
+            }),
+        },
+    );
+    press(&mut state, Key::Ctrl('p'));
+    assert!(!menu_names(&state).contains(&"revoke".to_string()));
+}
+
+/// Esc on the revoke confirm line steps back to the list and revokes nothing, and a revoke the
+/// CLI refuses takes the status row and keeps the grant listed.
+#[test]
+fn revoke_steps_back_on_esc_and_a_refusal_keeps_the_grant() {
+    let mut state = routines_state();
+    open_menu_with_grants(&mut state, vec![standing_grant()]);
+    type_filter(&mut state, "revoke");
+    press(&mut state, Key::Enter);
+
+    let effects = press(&mut state, Key::Esc);
+    assert!(effects.is_empty(), "Esc sent {effects:?}");
+    let palette = state.palette.as_ref().expect("Esc steps back one level");
+    assert_eq!(palette.revoke, None);
+
+    let effects = update(
+        &mut state,
+        Msg::Revoked {
+            grant_id: "g-7f3a".to_string(),
+            outcome: Err(bots_tui::state::AnswerError {
+                kind: FailKind::Exit(4),
+                refusal: Some("grant-unknown".to_string()),
+                rerun: None,
+                line: "bots: grant-unknown: g-7f3a".to_string(),
+            }),
+        },
+    );
+    assert!(effects.is_empty(), "{effects:?}");
+    assert_eq!(state.grants.rows, vec![standing_grant()]);
+    assert_eq!(
+        state.last_error.as_ref().map(|line| line.text.as_str()),
+        Some("bots: grant-unknown: g-7f3a")
+    );
 }
