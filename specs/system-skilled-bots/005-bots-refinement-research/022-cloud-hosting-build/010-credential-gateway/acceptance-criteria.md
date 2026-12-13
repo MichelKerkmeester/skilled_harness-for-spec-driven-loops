@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway"
     last_updated_at: "2026-12-12T20:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase in its own worktree, then meet each criterion"
+    recent_action: "Met every criterion in the build worktree"
+    next_safe_action: "Coordinator review and merge"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-022-010"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 010-credential-gateway
 **Level:** 3
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,16 +51,16 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a fake upstream and a run token, When the child calls the gateway, Then the upstream sees the real key and the child env has none | `(cd $R && npx vitest run tests/gateway.vitest.ts)` prints 0 failed, the forward and env cases included | Unmet | - |
-| AC-002 | REQ-002 | Given three bad tokens, When each calls, Then each gets 401 and the upstream sees nothing | The token cases print 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given a 0.01 cap and a fake upstream reporting usage, When calls pass the cap, Then the next is refused and the run ends cost-capped | The cap case prints 0 failed | Unmet | - |
-| AC-004 | REQ-004 | Given no gateway listening, When a routed run dispatches, Then it is refused | The fail-closed case prints 0 failed | Unmet | - |
-| AC-005 | REQ-005 | Given a non-loopback bind setting, When the gateway starts, Then it exits with a named error | The bind case prints 0 failed | Unmet | - |
-| AC-006 | REQ-006 | Given the seams, When the job installs, Then the units equal the goldens | `(cd $R && npx vitest run tests/systemd-backend.vitest.ts)` prints 0 failed with the gateway golden | Unmet | - |
-| AC-007 | REQ-007 | Given a vault holding a subscription token, When the gateway loads keys, Then it ignores it | The subscription case prints 0 failed | Unmet | - |
-| AC-008 | REQ-008 | Given a queued run that ended `cost-capped`, When the drain routes it, Then it is quarantined under `cost-capped` and never retried | `(cd $R && npx vitest run tests/request-queue.vitest.ts)` prints 0 failed with the `cost-capped` row; on the code before this phase that row routes to `retry` and fails | Unmet | - |
-| AC-009 | REQ-009 | Given a request whose first run spent its 0.01 cap, When a retry, a resume and a recovery run of that request dispatch, Then each is refused `cost-capped` before any child starts, while a direct run with no request id keeps a ledger of its own | The ledger cases in `tests/gateway.vitest.ts` print 0 failed; on the code before this phase there is no ledger and they fail | Unmet | - |
-| AC-010 | REQ-010 | Given `maxCostUsd` set and a model with no price entry, When the run dispatches and when the checker reads the bot, Then the run ends `cost-capped` with `unpriced:<model>` before any child starts and the checker reports the same refusal; with no cap the same model runs | The unpriced cases in `tests/gateway.vitest.ts` and `tests/bot-check.vitest.ts` print 0 failed; on the code before this phase the capped run dispatches and they fail | Unmet | - |
+| AC-001 | REQ-001 | Given a fake upstream and a run token, When the child calls the gateway, Then the upstream sees the real key and the child env has none | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:181` and `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:411`: `tests/gateway.vitest.ts` 20 passed, 0 failed: the forward case sees the vault key upstream and no token, and the routed dispatch case finds no key or host marker in the child env | Met | - |
+| AC-002 | REQ-002 | Given three bad tokens, When each calls, Then each gets 401 and the upstream sees nothing | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:201`: The token case passes: missing, unknown, expired, other-run and other-provider tokens each get 401, and the fake upstream records 0 calls | Met | - |
+| AC-003 | REQ-003 | Given a 0.01 cap and a fake upstream reporting usage, When calls pass the cap, Then the next is refused and the run ends cost-capped | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:223` and `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:528`: The cap case and the routed bot case pass: the third call gets 402, the run ends `cost-capped` and its record shows `costSource: "gateway"` with `costUsd: 0.018` | Met | - |
+| AC-004 | REQ-004 | Given no gateway listening, When a routed run dispatches, Then it is refused | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:447`: Both fail-closed cases pass: no endpoint and a stale endpoint each end `gateway-unavailable` with no child and 0 upstream calls | Met | - |
+| AC-005 | REQ-005 | Given a non-loopback bind setting, When the gateway starts, Then it exits with a named error | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:173`: The bind case passes for five non-loopback addresses, each `gateway-bind-refused` | Met | - |
+| AC-006 | REQ-006 | Given the seams, When the job installs, Then the units equal the goldens | `.skilled/skills/system-skilled-bots/runtime/tests/systemd-backend.vitest.ts:94` and `.skilled/skills/system-skilled-bots/runtime/tests/systemd-backend.vitest.ts:283`: `tests/systemd-backend.vitest.ts` 18 passed, 0 failed, the gateway plist and service goldens and the systemd install included | Met | - |
+| AC-007 | REQ-007 | Given a vault holding a subscription token, When the gateway loads keys, Then it ignores it | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:306`: The subscription case passes: only the two API-key names are read, a login value is dropped, and an Anthropic call with no key gets 503 with 0 upstream calls | Met | - |
+| AC-008 | REQ-008 | Given a queued run that ended `cost-capped`, When the drain routes it, Then it is quarantined under `cost-capped` and never retried | `.skilled/skills/system-skilled-bots/runtime/tests/request-queue.vitest.ts:459`: `tests/request-queue.vitest.ts` 58 passed, 0 failed; with `COST_CAPPED` removed from the set the row failed `expected 'retry' to be 'quarantine'` | Met | - |
+| AC-009 | REQ-009 | Given a request whose first run spent its 0.01 cap, When a retry, a resume and a recovery run of that request dispatch, Then each is refused `cost-capped` before any child starts, while a direct run with no request id keeps a ledger of its own | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:474` and `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:487`: The ledger cases pass: the retry, resume and recovery are each refused unstarted and a direct run spends $0.009; with a run-id key the retry dispatched and the case failed | Met | - |
+| AC-010 | REQ-010 | Given `maxCostUsd` set and a model with no price entry, When the run dispatches and when the checker reads the bot, Then the run ends `cost-capped` with `unpriced:<model>` before any child starts and the checker reports the same refusal; with no cap the same model runs | `.skilled/skills/system-skilled-bots/runtime/tests/gateway.vitest.ts:508`, `.skilled/skills/system-skilled-bots/runtime/tests/definition.vitest.ts:172` and `.skilled/skills/system-skilled-bots/runtime/tests/bot-check.vitest.ts:232`: The unpriced cases in `tests/gateway.vitest.ts`, `tests/definition.vitest.ts` and `tests/bot-check.vitest.ts` pass; without the pre-run check the capped unpriced run dispatched and the case failed | Met | - |
 
 ### Status values
 
@@ -85,7 +85,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is Unmet until the phase is built in its own worktree and each criterion's command prints the stated result there. AC-008 to AC-010 were added by the coordinator on 2026-12-13 from the verified Omega research, sections 2.1 and 2.2.
+Every row is Met in worktree `736-r022-010`. The targeted set of 18 files gave 678 passed, 0 failed, and the type check exited 0. The whole suite is the coordinator's at merge. AC-008 to AC-010 were added by the coordinator on 2026-12-13 from the verified Omega research, sections 2.1 and 2.2.
 <!-- /ANCHOR:closure -->

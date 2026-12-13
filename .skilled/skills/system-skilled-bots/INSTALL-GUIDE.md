@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.31.0
+version: 1.1.32.0
 ---
 
 # Skilled Bots Install Guide
@@ -449,6 +449,47 @@ bots: login cli-codex: failed (not logged in)
 ```
 
 A failed kind fails the step and setup exits 1, and every other kind is still probed. A passed probe is recorded with the kinds it covered, so `bots setup --check` reads it as done until the set of kinds changes. With no executor in use the step prints `bots: no executors in use` and passes. No probe line, record or log holds a credential.
+
+### 3.11 Route API-key runs through the credential gateway (optional)
+
+Skip this section while every bot signs in to a plan. The gateway is for a bot you chose to run on an API key, where the key would otherwise sit in the executor's environment for any tool the agent runs to read.
+
+The gateway is one process on `127.0.0.1:47810`. It holds the real keys, and a routed run's child gets a base URL on loopback and a token that opens only that run's calls. It fronts `cli-claude-code` through the Anthropic Messages API and `cli-codex` through the OpenAI Responses API. GPT models go to the OpenAI API only, never through another provider.
+
+1. Store each key in the vault under the name the gateway reads. A value comes from a prompt with echo off, never from an argument:
+
+   ```bash
+   bots secret set anthropic-api-key --store file
+   bots secret set openai-api-key --store file
+   ```
+
+   The gateway reads these two names and no other. A Claude `setup-token` login is never loaded, even when it is stored under one of them.
+
+2. Install and enable the kept-alive job. It runs `bots gateway serve` and names no key:
+
+   ```bash
+   bots schedule install gateway
+   bots enable gateway
+   ```
+
+   On Linux it is a user service with `Restart=always`, and on macOS a launchd job with `KeepAlive`. A bot child that runs `bots gateway` is refused `child-write-refused`.
+
+3. Route a bot. Its `BOT.md` sets `metered: true` and `gateway: true`, and may cap what one request spends:
+
+   ```yaml
+   runtime: {kind: cli-codex, model: gpt-6-sol}
+   metered: true
+   gateway: true
+   budget: {maxCostUsd: 0.50}
+   ```
+
+**The gateway fails closed.** When no gateway answers, a routed run starts no child and ends `gateway-unavailable`. A queued request waits for the gateway with no attempt counted. A routed run never falls back to a key in the environment, and the child's environment holds no provider key, base URL or login of its own.
+
+**Remote Control is off behind the gateway.** Claude Code turns Remote Control off when `ANTHROPIC_BASE_URL` points away from the Anthropic API. Bots approvals never use it, so a routed bot loses only live steering from the Claude app.
+
+**Check it.** Run a routed bot once with `bots run <id>`, then read `bots runs show <run-id> --json`: its `costSource` is `gateway`. With the gateway stopped, the same run ends `gateway-unavailable` before any child starts.
+
+To turn routing off, remove `gateway: true` and `budget.maxCostUsd` from the bot, and its runs go back to the environment's own login. A bot without `gateway: true` never asks the gateway anything.
 
 ---
 

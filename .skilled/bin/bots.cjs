@@ -73,6 +73,7 @@ const USAGE = [
   '                 install a cron bot\'s schedule, held disabled until bots enable;',
   '                 the id drain installs this repository\'s queue-drain job',
   '                 the id listen:<channel> a kept-alive listener for that channel',
+  '                 the id gateway the kept-alive credential gateway,',
   '                 and the id intake:<provider> a kept-alive webhook listener',
   '                 that binds --port, from 1024 to 65535, else the port its last install',
   '                 recorded, else 47800; a port another installed intake holds is refused',
@@ -186,6 +187,10 @@ const USAGE = [
   '                 or linear; --port defaults to 47800 and --secret names the vault secret',
   '                 that signs each event, <provider>-webhook by default',
   '                 --team, for clickup only, polls that team on the slots of each bot\'s poll start',
+  '  gateway serve',
+  '                 run the credential gateway on 127.0.0.1 until stopped: it holds the',
+  '                 anthropic-api-key and openai-api-key vault secrets, and a bot with',
+  '                 gateway: true reaches its model only through it, with a run token',
   '  secret set <name> [--store keychain|file]',
   '                 store one secret in the vault, read from a prompt with echo off,',
   '                 or one piped line, and never from an argument; --store picks',
@@ -388,6 +393,7 @@ const VERB_SPECS = {
   remember: { ids: 1, options: REMEMBER_OPTIONS },
   channel: { ids: 0, options: ['role', 'secret', 'as', 'json', 'check', 'remove', 'tunnel', 'hostname', 'older-than'] },
   intake: { ids: 2, options: ['port', 'secret', 'team'] },
+  gateway: { ids: 1, options: [] },
   secret: { ids: 0, options: ['store'] },
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
@@ -431,7 +437,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'run', 'disable', 'pause', 'resume', 'stop', 'enqueue', 'drain', 'schedule', 'intake', 'gateway']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -984,6 +990,11 @@ function parseArgs(argv) {
     if (options.team !== undefined && ids[1] !== 'clickup') return { error: 'intake-poll-team-invalid: --team is taken only by intake listen clickup' };
     if (options.team !== undefined && !/^[0-9]{1,20}$/.test(options.team)) return { error: 'intake-poll-team-invalid: --team takes a ClickUp team id of 1 to 20 digits' };
     return { verb, id: undefined, args: ['listen', ids[1]], options };
+  }
+  if (verb === 'gateway') {
+    if (ids[0] !== 'serve') return { error: 'gateway needs serve' };
+    if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
+    return { verb, id: undefined, args: ['serve'], options };
   }
   if (verb === 'setup') {
     if (ids.length > 0) return { error: `unexpected argument: ${ids[0]}` };
@@ -2870,6 +2881,22 @@ function intakeBarRefusal(argv, env) {
 }
 
 /**
+ * The refusal a bot child gets for bots gateway, whatever form it takes.
+ *
+ * Every form is refused before its own argument checks, because the gateway loads the real
+ * provider keys, which no bot run may hold.
+ *
+ * @param {string[]} argv - The arguments after the script name
+ * @param {Object} env - The environment to read the bot child markers from
+ * @returns {string|null} The refusal line, or null when this is not a gateway request
+ */
+function gatewayBarRefusal(argv, env) {
+  if (!isBotChild(env)) return null;
+  if (barWords(argv)[0] !== 'gateway') return null;
+  return 'bots: child-write-refused: gateway runs no write inside a bot run';
+}
+
+/**
  * The refusal a bot child gets for the grants verb, whatever form it takes.
  *
  * Every form is refused, the list included and with or without an action or an id, because a bot
@@ -3381,6 +3408,57 @@ async function runIntakeVerb(argv, io = {}) {
   });
   for (const remove of removers) remove();
   if (poller !== null) poller.stop();
+  await started.value.close();
+  return 0;
+}
+
+/**
+ * Run the credential gateway until it is stopped, as the kept-alive gateway job does.
+ *
+ * The identity and the state root resolve under the gateway job's own environment, so the gateway
+ * reads the run tokens and keeps the spend ledger the drain's runs write. The real keys come from
+ * the vault by name, and the line it prints names which providers hold one, never a value.
+ *
+ * @param {string[]} argv - The arguments after the script name
+ * @param {Object} [io] - Test seams: env, stderr, the port to bind and a signal that stops it
+ * @returns {Promise<number>} The exit code
+ */
+async function runGatewayVerb(argv, io = {}) {
+  const env = io.env ?? process.env;
+  const stderr = io.stderr ?? process.stderr;
+  // A bot child must never start the gateway, so the bar answers before the parser does.
+  const bar = gatewayBarRefusal(argv, env);
+  if (bar !== null) { stderr.write(`${bar}\n`); return 2; }
+  const parsed = parseArgs(argv);
+  const problem = parsed.error ?? (parsed.verb === 'gateway' ? null : 'runGatewayVerb takes the gateway verb');
+  if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }
+  const rt = await loadLight([]);
+  const checkoutRoot = checkoutRootFrom(parsed.options.repo);
+  const resolveEnv = rt.installer.jobEnv({ checkoutRoot, botId: 'gateway', env });
+  const [queue, secrets, gateway] = await Promise.all([runtimeModule('request-queue'), runtimeModule('secrets'), runtimeModule('gateway')]);
+  const context = queue.queueContext(checkoutRoot, resolveEnv);
+  if (!context.ok) { stderr.write(`${describeRefusal(context)}\n`); return rt.runner.EXIT_CODES.refused; }
+  const { stateRoot, identity } = context.value;
+  // The keychain program is looked up in the shell's environment, as the secret verbs look it up.
+  const keys = gateway.loadGatewayKeys((name) => secrets.resolveSecret(stateRoot, identity, name, { env }));
+  const started = await gateway.startGateway({ stateRoot, identity, keys, ...(io.port !== undefined ? { port: io.port } : {}) });
+  if (!started.ok) { stderr.write(`${describeRefusal(started)}\n`); return rt.runner.EXIT_CODES.refused; }
+  const held = Object.keys(keys).sort();
+  stderr.write(`bots: gateway listening on ${started.value.host}:${started.value.port}; keys held for ${held.length > 0 ? held.join(', ') : 'no provider'}\n`);
+  const removers = [];
+  await new Promise((resolve) => {
+    const stop = () => resolve();
+    if (io.signal !== undefined) {
+      io.signal.addEventListener('abort', stop, { once: true });
+      removers.push(() => io.signal.removeEventListener('abort', stop));
+      if (io.signal.aborted) stop();
+      return;
+    }
+    process.once('SIGINT', stop);
+    process.once('SIGTERM', stop);
+    removers.push(() => process.removeListener('SIGINT', stop), () => process.removeListener('SIGTERM', stop));
+  });
+  for (const remove of removers) remove();
   await started.value.close();
   return 0;
 }
@@ -4778,6 +4856,7 @@ async function main(argv) {
   if (parsed.verb === 'workflow' && parsed.args[0] === 'check') return workflowVerb(parsed);
   if (parsed.verb === 'channel') return runChannelVerb(argv, CHANNEL_TRANSPORTS);
   if (parsed.verb === 'intake') return runIntakeVerb(argv);
+  if (parsed.verb === 'gateway') return runGatewayVerb(argv);
   if (parsed.verb === 'remember') {
     const problem = checkRemember(parsed);
     if (problem) return usageExit(problem);
@@ -5056,4 +5135,4 @@ if (require.main === module) {
 // 14. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { parseArgs, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };
+module.exports = { parseArgs, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, runGatewayVerb, gatewayBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };

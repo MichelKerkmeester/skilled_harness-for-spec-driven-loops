@@ -102,7 +102,7 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } fro
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { readRunCost } from './run-cost.js';
-import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { createSecretMatcher } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
@@ -183,7 +183,7 @@ const LEASE_HEARTBEAT_INTERVAL_MS = 15_000;
 const MINUTE_MS = 60_000;
 const WORKFLOW = 'system-skilled-bots';
 /** Failed exits whose record keeps the dispatch's detail, because the reason alone does not say what happened. */
-const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED]);
+const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, COST_CAPPED, GATEWAY_UNAVAILABLE]);
 /** How often a run's control timer reads its stop request and its output log. */
 const CONTROL_POLL_MS = 1_000;
 
@@ -335,6 +335,8 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   RESULT_EVENT_UNRECORDED,
   'runner-error',
   RUNNER_KILLED,
+  COST_CAPPED,
+  GATEWAY_UNAVAILABLE,
 ]);
 
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
@@ -2242,6 +2244,20 @@ async function runSeeded(
         // A headless login token kept in the vault reaches the child the way an exported one would.
         parentEnv: withLoginToken(posture.value.executor.kind, env, { stateRoot: context.stateRoot, identity: context.identity, options: { env } }),
         metered: definition.metered,
+        // A routed bot's child reaches its model only through the gateway. Its spend is counted against the
+        // request it serves, and a resume counts against the run it continues, so no attempt gets a fresh cap.
+        ...(definition.gateway
+          ? {
+              gateway: {
+                stateRoot: context.stateRoot,
+                identity: context.identity,
+                requestId: request.kind === 'queued' || request.kind === 'resume' ? request.requestId : null,
+                resumedRunId: resumeItem?.runId ?? null,
+                maxCostUsd: definition.budget.maxCostUsd ?? null,
+                model: typeof definition.runtime.model === 'string' ? definition.runtime.model : null,
+              },
+            }
+          : {}),
         boundSeconds,
         boundIsBudget,
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),
@@ -2316,6 +2332,7 @@ async function runSeeded(
       || outcome.reason === STALLED
       || outcome.reason === RUNNER_KILLED
       || outcome.reason === VIBE_RUN_UNFINISHED
+      || outcome.reason === COST_CAPPED
       || outcome.runnerExit !== 0;
     const decoded = outcome.dispatched && !stopped ? finalAnswerText(kind, outcome.stdout) : null;
     // The decoded answer is checked again, because decoding a JSON stream can turn an escaping
@@ -2724,9 +2741,10 @@ async function runSeeded(
         elapsedMs: outcome.elapsedMs,
         until,
         postRunCauses,
-        cost: outcome.dispatched
+        // A routed run's spend is the gateway's count, which saw every call; any other run's is read from its output.
+        cost: outcome.gatewayCost ?? (outcome.dispatched
           ? readRunCost({ kind, stdout: outcome.stdout, stdoutBytes: statSync(stdoutLog, { throwIfNoEntry: false })?.size ?? null, model: outcome.model ?? posture.value.posture.model, receiptDir: evidence.receiptDir, env })
-          : null,
+          : null),
       }),
     );
     // The streak counts this run, so the rule is read after its record is written. A refused

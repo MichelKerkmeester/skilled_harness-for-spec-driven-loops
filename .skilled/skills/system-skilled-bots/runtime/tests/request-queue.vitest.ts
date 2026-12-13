@@ -455,6 +455,10 @@ describe('routeOutcome', () => {
     { reason: 'runner-error', route: 'retry' },
     // A run whose own process was signalled may have done part of its work, so it is never started again.
     { reason: 'runner-killed', route: 'quarantine' },
+    // A run stopped at its spend cap would meet the same spent cap on every attempt, so a retry never gives it a fresh one.
+    { reason: 'cost-capped', route: 'quarantine' },
+    // A gateway that did not answer is the host's to bring back, so the request waits with no attempt counted.
+    { reason: 'gateway-unavailable', route: 'defer' },
   ];
 
   it.each(FAILED_ROUTES)('routes a failed run on $reason (retryTimeout $retryTimeout) to $route', ({ reason, retryTimeout, route }) => {

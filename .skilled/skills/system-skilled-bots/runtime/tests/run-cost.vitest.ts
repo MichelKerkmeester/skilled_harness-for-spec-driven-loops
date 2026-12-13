@@ -18,7 +18,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { billingBasis, costFor, PRICE_TABLE, readRunCost, STDOUT_READ_BYTES, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
+import { billingBasis, costFor, PRICE_TABLE, priceUsage, readRunCost, STDOUT_READ_BYTES, unpricedSource, VIBE_EXPORT_FILE } from '../lib/run-cost.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
@@ -99,6 +99,19 @@ describe('a cost priced from token counts', () => {
   it('names the page and the date its prices were read from', () => {
     expect(PRICE_TABLE.sourceUrl).toMatch(/^https:\/\//);
     expect(PRICE_TABLE.pricedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('the one price lookup the gateway and the checker share', () => {
+  it('prices a table model past its effort suffix and provider prefix, and names any other model unpriced', () => {
+    expect(unpricedSource('gpt-6-sol')).toBeNull();
+    expect(unpricedSource('openai/gpt-6-sol#high')).toBeNull();
+    expect(priceUsage('gpt-6-sol', { input: 2_000, cachedInput: 1_000, output: 500 })).toBe(0.0092);
+    expect(unpricedSource('claude-test-model')).toBe('unpriced:claude-test-model');
+    expect(priceUsage('claude-test-model', { input: 1, cachedInput: 0, output: 1 })).toBeNull();
+    // No model at all reads as unknown, the same word the post-run capture writes.
+    expect(unpricedSource(null)).toBe('unpriced:unknown');
+    expect(unpricedSource('  ')).toBe('unpriced:unknown');
   });
 });
 

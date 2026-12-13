@@ -70,6 +70,20 @@ export const STALLED = 'stalled';
 export const RUNNER_KILLED = 'runner-killed';
 
 /**
+ * The exit of a run stopped by its spend cap: the credential gateway refused a call once the
+ * run's request had spent its declared `maxCostUsd`, or refused the run before it started because
+ * its request was already at the cap or its model has no price to count against one. The detail
+ * names which. A capped run is final, because another attempt would draw on the same spent cap.
+ */
+export const COST_CAPPED = 'cost-capped';
+
+/**
+ * The exit of a run routed through the credential gateway when no gateway answered. No child
+ * started: a routed run never falls back to a direct provider key.
+ */
+export const GATEWAY_UNAVAILABLE = 'gateway-unavailable';
+
+/**
  * Failed exits that say nothing about the bot itself: an operator ended the run,
  * its child went silent, or its own process was told to end. The failure streak
  * passes over them, so none can switch a routine off.

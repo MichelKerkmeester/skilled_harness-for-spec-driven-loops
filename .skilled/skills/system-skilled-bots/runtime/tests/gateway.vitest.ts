@@ -1,0 +1,602 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Credential Gateway Tests
+// ───────────────────────────────────────────────────────────────────
+//
+// Every upstream here is a fake on loopback that records what reached it,
+// every key is a marker string and every executor is a fake codex placed
+// first on PATH, so no test reaches a provider, spends money, reads a real
+// credential or opens a keychain.
+
+import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { parseExecutorConfig } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
+import { dispatchHeadless, METERED_KEYS } from '../lib/dispatch.js';
+import {
+  GATEWAY_BIND_REFUSED,
+  GATEWAY_KEY_SECRETS,
+  gatewayPaths,
+  ledgerKeyFor,
+  loadGatewayKeys,
+  mintRunToken,
+  probeGateway,
+  readLedger,
+  routedChildEnv,
+  startGateway,
+} from '../lib/gateway.js';
+import { routeOutcome } from '../lib/request-drain.js';
+import { readRunRecord } from '../lib/run-record.js';
+import { runBot } from '../lib/runner.js';
+import { setSecret } from '../lib/secrets.js';
+import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
+import { approveBots, botWorld, filesUnder, IDENTITY, writeBot } from './runner-support.js';
+import { cleanupTemp, tempDir, TEST_MARKER_ENV } from './support.js';
+
+import type { IncomingHttpHeaders, Server } from 'node:http';
+import type { DispatchInput } from '../lib/dispatch.js';
+import type { GatewayKeys, GatewayPaths, GatewayRoute, RunningGateway } from '../lib/gateway.js';
+
+const closers: Array<() => Promise<void>> = [];
+
+afterEach(async () => {
+  for (const close of closers.splice(0).reverse()) await close();
+  cleanupTemp();
+});
+
+/** The real keys the gateway holds in these tests: markers, never a credential. */
+const OPENAI_KEY = 'gateway-test-openai-key-5d1e9b7c';
+const ANTHROPIC_KEY = 'gateway-test-anthropic-key-a3f08e26';
+const KEYS: GatewayKeys = { openai: OPENAI_KEY, anthropic: ANTHROPIC_KEY };
+
+/**
+ * Values a host shell could carry, which a routed child must never start with. Each has a space
+ * in it, so no secret scanner reads a marker as a credential; the login keeps the subscription
+ * token's prefix, which the gateway drops by.
+ */
+const HOST_MARKERS = {
+  OPENAI_API_KEY: 'host openai key marker 71c4',
+  CODEX_API_KEY: 'host codex key marker 0b9e',
+  ANTHROPIC_API_KEY: 'host anthropic key marker 6d2a',
+  CLAUDE_CODE_OAUTH_TOKEN: 'sk-ant-oat login marker 93f1',
+};
+
+/** gpt-6-sol at 2 and 10 dollars per million: 2,000 input and 500 output tokens cost $0.009. */
+const PRICED = 'gpt-6-sol';
+const CALL_USAGE = { input: 2_000, output: 500 };
+const CALL_USD = 0.009;
+
+interface SeenCall {
+  method: string;
+  url: string;
+  headers: IncomingHttpHeaders;
+  body: string;
+}
+
+/**
+ * A fake provider on loopback. It answers the OpenAI Responses route and the Anthropic Messages
+ * route with the usage it is told, streamed when the call asks for a stream.
+ */
+async function fakeUpstream(usage = CALL_USAGE): Promise<{ url: string; calls: SeenCall[]; close: () => Promise<void> }> {
+  const calls: SeenCall[] = [];
+  const server: Server = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    req.on('end', () => {
+      const body = Buffer.concat(chunks).toString('utf8');
+      calls.push({ method: req.method ?? '', url: req.url ?? '', headers: req.headers, body });
+      const parsed = JSON.parse(body || '{}') as { model?: string; stream?: boolean };
+      const model = parsed.model ?? PRICED;
+      if (req.url?.startsWith('/v1/messages')) {
+        const anthropicUsage = { input_tokens: usage.input, output_tokens: usage.output, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+        if (parsed.stream === true) {
+          res.writeHead(200, { 'content-type': 'text/event-stream' });
+          res.write(`event: message_start\ndata: ${JSON.stringify({ type: 'message_start', message: { model, usage: { ...anthropicUsage, output_tokens: 1 } } })}\n\n`);
+          res.write(`event: content_block_delta\ndata: ${JSON.stringify({ type: 'content_block_delta', delta: { text: 'hi' } })}\n\n`);
+          res.end(`event: message_delta\ndata: ${JSON.stringify({ type: 'message_delta', usage: { output_tokens: usage.output } })}\n\n`);
+          return;
+        }
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ model, content: [{ type: 'text', text: 'hi' }], usage: anthropicUsage }));
+        return;
+      }
+      const openaiUsage = { input_tokens: usage.input, input_tokens_details: { cached_tokens: 0 }, output_tokens: usage.output };
+      if (parsed.stream === true) {
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.write(`event: response.output_text.delta\ndata: ${JSON.stringify({ type: 'response.output_text.delta', delta: 'hi' })}\n\n`);
+        res.end(`event: response.completed\ndata: ${JSON.stringify({ type: 'response.completed', response: { model, usage: openaiUsage } })}\n\n`);
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ object: 'response', model, output_text: 'hi', usage: openaiUsage }));
+    });
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', () => resolveListen()));
+  const address = server.address() as { port: number };
+  const close = (): Promise<void> => new Promise((resolveClose) => {
+    server.close(() => resolveClose());
+    server.closeAllConnections();
+  });
+  return { url: `http://127.0.0.1:${address.port}`, calls, close };
+}
+
+function must<T>(result: { ok: true; value: T } | { ok: false; reason: string; detail?: string }): T {
+  if (!result.ok) throw new Error(`${result.reason}: ${result.detail ?? ''}`);
+  return result.value;
+}
+
+/** A state root with a fake upstream and a running gateway in front of it. */
+async function world(options: { usage?: typeof CALL_USAGE; now?: () => Date; keys?: GatewayKeys; stateRoot?: string } = {}) {
+  const stateRoot = options.stateRoot ?? tempDir('bots-gateway-state-');
+  const upstream = await fakeUpstream(options.usage);
+  closers.push(upstream.close);
+  const gateway = must(await startGateway({
+    stateRoot,
+    identity: IDENTITY,
+    keys: options.keys ?? KEYS,
+    port: 0,
+    upstreams: { openai: upstream.url, anthropic: upstream.url },
+    ...(options.now !== undefined ? { now: options.now } : {}),
+  }));
+  closers.push(gateway.close);
+  return { stateRoot, paths: gatewayPaths(stateRoot, IDENTITY), upstream, gateway };
+}
+
+function token(paths: GatewayPaths, runId: string, extra: { provider?: 'openai' | 'anthropic'; maxCostUsd?: number | null; expiresAt?: string; ledgerKey?: string } = {}): string {
+  return mintRunToken(paths, {
+    runId,
+    provider: extra.provider ?? 'openai',
+    ledgerKey: extra.ledgerKey ?? `request-${runId}`,
+    maxCostUsd: extra.maxCostUsd ?? null,
+    expiresAt: extra.expiresAt ?? new Date(Date.now() + 60_000).toISOString(),
+  });
+}
+
+async function call(gateway: RunningGateway, runId: string, bearer: string | null, body: Record<string, unknown> = { model: PRICED, input: 'hello' }, provider: 'openai' | 'anthropic' = 'openai') {
+  const path = provider === 'openai' ? 'openai/v1/responses' : 'anthropic/v1/messages';
+  const answer = await fetch(`${gateway.baseUrl}/r/${runId}/${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(bearer === null ? {} : { authorization: `Bearer ${bearer}` }) },
+    body: JSON.stringify(body),
+  });
+  return { status: answer.status, text: await answer.text() };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// THE GATEWAY SERVICE
+// ───────────────────────────────────────────────────────────────────
+
+describe('the credential gateway', () => {
+  it('refuses to bind any address but 127.0.0.1 and writes no endpoint', async () => {
+    const stateRoot = tempDir('bots-gateway-state-');
+    for (const host of ['0.0.0.0', '::', '::1', 'localhost', '192.168.1.10']) {
+      expect(await startGateway({ stateRoot, identity: IDENTITY, keys: KEYS, host, port: 0 })).toMatchObject({ ok: false, reason: GATEWAY_BIND_REFUSED });
+    }
+    expect(existsSync(gatewayPaths(stateRoot, IDENTITY).endpoint)).toBe(false);
+  });
+
+  it('forwards a call with its run token carrying the real key, and the token never reaches the upstream', async () => {
+    const w = await world();
+    const openaiToken = token(w.paths, 'run-a');
+    const answered = await call(w.gateway, 'run-a', openaiToken);
+    expect(answered.status).toBe(200);
+    // The fake upstream answered with usage, the smoke check that the fake reports what the cap reads.
+    expect(JSON.parse(answered.text)).toMatchObject({ usage: { input_tokens: 2_000, output_tokens: 500 } });
+    const [openaiCall] = w.upstream.calls;
+    expect(openaiCall?.url).toBe('/v1/responses');
+    expect(openaiCall?.headers.authorization).toBe(`Bearer ${OPENAI_KEY}`);
+
+    const anthropicToken = token(w.paths, 'run-b', { provider: 'anthropic' });
+    expect((await call(w.gateway, 'run-b', anthropicToken, { model: 'claude-test-model', max_tokens: 8 }, 'anthropic')).status).toBe(200);
+    const anthropicCall = w.upstream.calls[1];
+    expect(anthropicCall?.url).toBe('/v1/messages');
+    expect(anthropicCall?.headers['x-api-key']).toBe(ANTHROPIC_KEY);
+    expect(anthropicCall?.headers.authorization).toBeUndefined();
+    for (const seen of w.upstream.calls) expect(JSON.stringify(seen)).not.toMatch(new RegExp(`${openaiToken}|${anthropicToken}`));
+  });
+
+  it('refuses a missing, unknown, expired or another run\'s token with 401 and forwards none of them', async () => {
+    let clock = new Date('2026-12-13T10:00:00Z');
+    const w = await world({ now: () => clock });
+    const expired = token(w.paths, 'run-old', { expiresAt: '2026-12-13T10:05:00Z' });
+    const otherRun = token(w.paths, 'run-b', { expiresAt: '2026-12-13T11:00:00Z' });
+    const otherProvider = token(w.paths, 'run-a', { provider: 'anthropic', expiresAt: '2026-12-13T11:00:00Z' });
+    clock = new Date('2026-12-13T10:06:00Z');
+    const cases: Array<[string, string | null, string]> = [
+      ['run-a', null, 'token-unknown'],
+      ['run-a', 'f'.repeat(64), 'token-unknown'],
+      ['run-old', expired, 'token-expired'],
+      ['run-a', otherRun, 'token-scope'],
+      ['run-a', otherProvider, 'token-scope'],
+    ];
+    for (const [runId, bearer, code] of cases) {
+      const answered = await call(w.gateway, runId, bearer);
+      expect(answered.status, code).toBe(401);
+      expect(answered.text).toContain(code);
+    }
+    expect(w.upstream.calls).toEqual([]);
+  });
+
+  it('refuses the next call once the request has spent its cap, and keeps the cap through a restart', async () => {
+    const w = await world();
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    expect((await call(w.gateway, 'run-a', capped)).status).toBe(200);
+    // One call short of the cap, so the second still goes; the cap is a ceiling approximate by one call.
+    expect((await call(w.gateway, 'run-a', capped)).status).toBe(200);
+    const refused = await call(w.gateway, 'run-a', capped);
+    expect(refused.status).toBe(402);
+    expect(refused.text).toContain('cost-capped: cap-reached: spent $0.018 of $0.01');
+    expect(w.upstream.calls).toHaveLength(2);
+    const ledger = readLedger(w.paths, 'request-run-a');
+    expect(ledger).toMatchObject({ spentUsd: 0.018, capped: { runId: 'run-a' }, runs: { 'run-a': { calls: 2, spentUsd: 0.018, refused: 1 } } });
+
+    // A restarted gateway reads the same ledger, so the spend survives it.
+    await w.gateway.close();
+    const again = must(await startGateway({ stateRoot: w.stateRoot, identity: IDENTITY, keys: KEYS, port: 0, upstreams: { openai: w.upstream.url } }));
+    closers.push(again.close);
+    expect((await call(again, 'run-a', capped)).status).toBe(402);
+    expect(w.upstream.calls).toHaveLength(2);
+  });
+
+  it('forwards every call of a run with no cap and still records its spend', async () => {
+    const w = await world();
+    const open = token(w.paths, 'run-a');
+    for (let index = 0; index < 3; index += 1) expect((await call(w.gateway, 'run-a', open)).status).toBe(200);
+    expect(readLedger(w.paths, 'request-run-a')).toMatchObject({ spentUsd: 0.027, capped: null, runs: { 'run-a': { calls: 3 } } });
+  });
+
+  it('reads a streamed answer\'s usage from its final event, passes the stream through whole, and caps from the next call', async () => {
+    const w = await world({ usage: { input: 2_000, output: 1_000 } });
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 0.01 });
+    const streamed = await call(w.gateway, 'run-a', capped, { model: PRICED, input: 'hello', stream: true });
+    expect(streamed.status).toBe(200);
+    expect(streamed.text).toContain('response.output_text.delta');
+    expect(streamed.text).toContain('response.completed');
+    expect(readLedger(w.paths, 'request-run-a').spentUsd).toBe(0.014);
+    expect((await call(w.gateway, 'run-a', capped, { model: PRICED, input: 'again', stream: true })).status).toBe(402);
+
+    // An Anthropic stream carries its input on the start event and its output on the last delta.
+    const claude = token(w.paths, 'run-b', { provider: 'anthropic' });
+    expect((await call(w.gateway, 'run-b', claude, { model: 'claude-test-model', stream: true, max_tokens: 8 }, 'anthropic')).status).toBe(200);
+    expect(readLedger(w.paths, 'request-run-b').runs['run-b']).toMatchObject({ calls: 1, unpriced: 'unpriced:claude-test-model' });
+  });
+
+  it('refuses a call that names an unpriced model under a cap, forwarding nothing', async () => {
+    const w = await world();
+    const capped = token(w.paths, 'run-a', { maxCostUsd: 1 });
+    const refused = await call(w.gateway, 'run-a', capped, { model: 'claude-test-model', input: 'hello' });
+    expect(refused.status).toBe(402);
+    expect(refused.text).toContain('cost-capped: unpriced:claude-test-model');
+    expect(w.upstream.calls).toEqual([]);
+  });
+
+  it('answers 502 naming the upstream error when the upstream is down, and records it on the run', async () => {
+    const w = await world();
+    await w.upstream.close();
+    const open = token(w.paths, 'run-a');
+    const answered = await call(w.gateway, 'run-a', open);
+    expect(answered.status).toBe(502);
+    expect(answered.text).toContain('upstream-unreachable: ECONNREFUSED');
+    expect(readLedger(w.paths, 'request-run-a').runs['run-a']).toMatchObject({ upstreamErrors: 1, spentUsd: 0 });
+  });
+
+  it('adds under 20 ms per call against a loopback fake, measured over 100 calls', async () => {
+    const w = await world();
+    const open = token(w.paths, 'run-a');
+    const body = JSON.stringify({ model: PRICED, input: 'hello' });
+    const timed = async (url: string, headers: Record<string, string>): Promise<number> => {
+      const started = performance.now();
+      for (let index = 0; index < 100; index += 1) await (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body })).text();
+      return (performance.now() - started) / 100;
+    };
+    const direct = await timed(`${w.upstream.url}/v1/responses`, {});
+    const routed = await timed(`${w.gateway.baseUrl}/r/run-a/openai/v1/responses`, { authorization: `Bearer ${open}` });
+    expect(routed - direct, `direct ${direct.toFixed(2)} ms, routed ${routed.toFixed(2)} ms`).toBeLessThan(20);
+  }, 60_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// KEYS AND THE CHILD ENVIRONMENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('the keys a gateway holds and the environment a routed child gets', () => {
+  it('reads only the two API-key names, never a subscription login, and forwards nothing without a key', async () => {
+    const vault = new Map([
+      ['claude-code-oauth-token', HOST_MARKERS.CLAUDE_CODE_OAUTH_TOKEN],
+      ['openai-api-key', OPENAI_KEY],
+    ]);
+    const asked: string[] = [];
+    const keys = loadGatewayKeys((name) => {
+      asked.push(name);
+      const value = vault.get(name);
+      return value === undefined ? { ok: false, reason: 'secret-missing' } : { ok: true, value };
+    });
+    expect(asked.sort()).toEqual(Object.values(GATEWAY_KEY_SECRETS).sort());
+    expect(keys).toEqual({ openai: OPENAI_KEY });
+    // A subscription login stored under the API-key name is still a login, so it is dropped.
+    expect(loadGatewayKeys((name) => (name === 'anthropic-api-key' ? { ok: true, value: HOST_MARKERS.CLAUDE_CODE_OAUTH_TOKEN } : { ok: false, reason: 'secret-missing' }))).toEqual({});
+
+    const w = await world({ keys });
+    const claude = token(w.paths, 'run-a', { provider: 'anthropic' });
+    const answered = await call(w.gateway, 'run-a', claude, { model: 'claude-test-model' }, 'anthropic');
+    expect(answered.status).toBe(503);
+    expect(answered.text).toContain('gateway-key-missing');
+    expect(w.upstream.calls).toEqual([]);
+  });
+
+  it('strips every metered key, provider base URL and login from a routed child and sets its run token', () => {
+    const env = { PATH: '/usr/bin', HOME: '/home/ada', ...HOST_MARKERS, AZURE_OPENAI_API_KEY: 'azure marker', MISTRAL_API_KEY: 'mistral marker', ANTHROPIC_BASE_URL: 'https://elsewhere.example', CLAUDE_CODE_USE_BEDROCK: '1' };
+    const openai = routedChildEnv(env, 'openai', 'http://127.0.0.1:47810', 'run-a', 'run-token');
+    expect(openai).toEqual({ PATH: '/usr/bin', HOME: '/home/ada', OPENAI_BASE_URL: 'http://127.0.0.1:47810/r/run-a/openai/v1', OPENAI_API_KEY: 'run-token' });
+    const anthropic = routedChildEnv(env, 'anthropic', 'http://127.0.0.1:47810', 'run-a', 'run-token');
+    expect(anthropic).toEqual({ PATH: '/usr/bin', HOME: '/home/ada', ANTHROPIC_BASE_URL: 'http://127.0.0.1:47810/r/run-a/anthropic', ANTHROPIC_AUTH_TOKEN: 'run-token' });
+    // Every key the metered guard knows is gone, so a key added to that list cannot slip past routing.
+    for (const key of METERED_KEYS) expect(anthropic[key] === undefined || anthropic[key] === 'run-token', key).toBe(true);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// ROUTED DISPATCH
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * A fake codex: it calls the Responses route of whatever base URL its environment names, as many
+ * times as the prompt's `CALLS=` line says, with the model its `MODEL=` line names, and writes the
+ * environment it saw and the status of each call under its home.
+ */
+const FAKE_CODEX = `'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+if (process.argv.includes('--version')) { process.stdout.write('codex-cli 0.0.0-fake\\n'); process.exit(0); }
+const prompt = fs.readFileSync(0, 'utf8');
+const calls = Number((/CALLS=(\\d+)/.exec(prompt) || [])[1] || '1');
+const model = (/MODEL=([A-Za-z0-9._-]+)/.exec(prompt) || [])[1] || '${PRICED}';
+(async () => {
+  const statuses = [];
+  for (let index = 0; index < calls; index += 1) {
+    try {
+      const answer = await fetch(process.env.OPENAI_BASE_URL + '/responses', { method: 'POST', headers: { authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ model, input: 'hello' }) });
+      await answer.text();
+      statuses.push(answer.status);
+    } catch (error) {
+      statuses.push(String((error && error.cause && error.cause.code) || error));
+    }
+  }
+  fs.writeFileSync(path.join(process.env.HOME, 'fake-codex.json'), JSON.stringify({ env: process.env, statuses }));
+  process.stdout.write('fake codex done\\n');
+})();
+`;
+
+function fakeCodexDir(): string {
+  const dir = tempDir('bots-gateway-bin-');
+  writeFileSync(join(dir, 'fake-codex.cjs'), FAKE_CODEX);
+  writeFileSync(join(dir, 'codex'), '#!/bin/sh\nexec node "$(dirname "$0")/fake-codex.cjs" "$@"\n');
+  chmodSync(join(dir, 'codex'), 0o755);
+  return dir;
+}
+
+function childSaw(home: string): { env: Record<string, string>; statuses: Array<number | string> } | null {
+  const path = join(home, 'fake-codex.json');
+  return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as { env: Record<string, string>; statuses: Array<number | string> }) : null;
+}
+
+const CODEX = parseExecutorConfig({ kind: 'cli-codex', model: PRICED, sandboxMode: 'read-only', timeoutSeconds: 60 });
+
+function routedInput(stateRoot: string, input: { runId: string; prompt: string; route?: Partial<GatewayRoute> }): DispatchInput & { home: string } {
+  const folder = tempDir('bots-gateway-run-');
+  writeFileSync(join(folder, 'state.jsonl'), '');
+  const home = tempDir('bots-gateway-home-');
+  return {
+    home,
+    executor: CODEX,
+    prompt: input.prompt,
+    cwd: tempDir('bots-gateway-cwd-'),
+    runId: input.runId,
+    parentEnv: { PATH: `${fakeCodexDir()}:${dirname(process.execPath)}:/usr/bin:/bin`, HOME: home, TMPDIR: tempDir('bots-gateway-tmp-'), ...TEST_MARKER_ENV, ...HOST_MARKERS },
+    boundSeconds: 60,
+    boundIsBudget: false,
+    stateLogPath: join(folder, 'state.jsonl'),
+    receiptDir: join(folder, 'receipts'),
+    stdoutLogPath: join(folder, 'stdout.log'),
+    guard: { ancestryCmdlines: [], statePaths: [] },
+    metered: true,
+    gateway: { stateRoot, identity: IDENTITY, requestId: null, resumedRunId: null, maxCostUsd: null, model: PRICED, ...input.route },
+  };
+}
+
+describe('a routed dispatch', () => {
+  it('reaches the upstream only through the gateway, with no real key in the child, and takes the gateway\'s count', async () => {
+    const w = await world();
+    const input = routedInput(w.stateRoot, { runId: 'run-routed', prompt: 'CALLS=2' });
+    const outcome = await dispatchHeadless(input);
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ clean: true, dispatched: true, gatewayCost: { costUsd: 2 * CALL_USD, costSource: 'gateway' } });
+    const seen = childSaw(input.home);
+    expect(seen?.statuses).toEqual([200, 200]);
+    expect(seen?.env.OPENAI_BASE_URL).toBe(`${w.gateway.baseUrl}/r/run-routed/openai/v1`);
+    expect(seen?.env.OPENAI_API_KEY).toMatch(/^[0-9a-f]{64}$/);
+    const childEnv = JSON.stringify(seen?.env);
+    for (const value of [...Object.values(HOST_MARKERS), OPENAI_KEY, ANTHROPIC_KEY]) expect(childEnv).not.toContain(value);
+    expect(Object.keys(seen?.env ?? {}).filter((key) => key === 'CODEX_API_KEY' || key === 'CLAUDE_CODE_OAUTH_TOKEN' || key === 'ANTHROPIC_API_KEY')).toEqual([]);
+    expect(w.upstream.calls.map((seenCall) => seenCall.headers.authorization)).toEqual([`Bearer ${OPENAI_KEY}`, `Bearer ${OPENAI_KEY}`]);
+    // The token is revoked once the run ends, so it opens nothing afterwards.
+    expect(readdirSync(w.paths.tokens)).toEqual([]);
+    expect((await call(w.gateway, 'run-routed', seen?.env.OPENAI_API_KEY ?? null)).status).toBe(401);
+
+    // No file the run, the gateway or the child wrote holds a real key or a host credential.
+    const written = [w.stateRoot, input.home, dirname(input.stateLogPath), input.cwd].flatMap(filesUnder);
+    expect(written.length).toBeGreaterThan(3);
+    for (const file of written) {
+      const text = readFileSync(file, 'utf8');
+      for (const value of [OPENAI_KEY, ANTHROPIC_KEY, ...Object.values(HOST_MARKERS)]) expect(text.includes(value), `${file} holds ${value}`).toBe(false);
+    }
+  }, 60_000);
+
+  it('ends a run cost-capped once a call of it is refused at the cap, with the gateway\'s figure', async () => {
+    const w = await world();
+    const input = routedInput(w.stateRoot, { runId: 'run-capped', prompt: 'CALLS=3', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
+    const outcome = await dispatchHeadless(input);
+    expect(outcome).toMatchObject({ clean: false, reason: 'cost-capped', class: 'budget', detail: 'cap-reached: spent $0.018 of $0.01', gatewayCost: { costUsd: 0.018, costSource: 'gateway' } });
+    expect(childSaw(input.home)?.statuses).toEqual([200, 200, 402]);
+    // The drain never runs a capped run again.
+    expect(routeOutcome({ kind: 'failed', reason: 'cost-capped', class: 'budget', runId: 'run-capped', recordPath: null, recursionGuard: false })).toMatchObject({ kind: 'quarantine', reason: 'cost-capped' });
+  }, 60_000);
+
+  it('refuses a routed run before any child starts when no gateway answers, and never goes direct', async () => {
+    const stateRoot = tempDir('bots-gateway-state-');
+    const upstream = await fakeUpstream();
+    closers.push(upstream.close);
+    const noEndpoint = routedInput(stateRoot, { runId: 'run-down', prompt: 'CALLS=1' });
+    expect(await dispatchHeadless(noEndpoint)).toMatchObject({ clean: false, reason: 'gateway-unavailable', dispatched: false });
+    expect(childSaw(noEndpoint.home)).toBeNull();
+
+    // An endpoint left by a gateway that died points at a port nothing answers on.
+    const stopped = await world({ stateRoot });
+    const endpoint = readFileSync(stopped.paths.endpoint, 'utf8');
+    await stopped.gateway.close();
+    writeFileSync(stopped.paths.endpoint, endpoint);
+    const stale = routedInput(stateRoot, { runId: 'run-stale', prompt: 'CALLS=1' });
+    const outcome = await dispatchHeadless(stale);
+    expect(outcome).toMatchObject({ clean: false, reason: 'gateway-unavailable', dispatched: false });
+    expect(outcome.detail).toContain('no gateway answered');
+    expect(childSaw(stale.home)).toBeNull();
+    expect([...upstream.calls, ...stopped.upstream.calls]).toEqual([]);
+  }, 60_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// ONE CAP PER REQUEST
+// ───────────────────────────────────────────────────────────────────
+
+describe('the spend ledger', () => {
+  it('keys a retry, a resume and a recovery of one request to one ledger, and a direct run to its own', () => {
+    const paths = gatewayPaths(tempDir('bots-gateway-state-'), IDENTITY);
+    expect(ledgerKeyFor(paths, { requestId: 'req-1', resumedRunId: null, runId: 'run-1' })).toBe('request-req-1');
+    // A retry and a recovery keep the request id; only the run id is new.
+    expect(ledgerKeyFor(paths, { requestId: 'req-1', resumedRunId: null, runId: 'run-2' })).toBe('request-req-1');
+    // A resume is a request of its own, so it finds the ledger through the run it continues.
+    token(paths, 'run-1', { ledgerKey: 'request-req-1' });
+    expect(ledgerKeyFor(paths, { requestId: 'req-resume', resumedRunId: 'run-1', runId: 'run-3' })).toBe('request-req-1');
+    expect(ledgerKeyFor(paths, { requestId: null, resumedRunId: null, runId: 'run-direct' })).toBe('run-run-direct');
+    // An id that is not a safe file name is keyed by its digest, never written as a path.
+    expect(ledgerKeyFor(paths, { requestId: '../etc/passwd', resumedRunId: null, runId: 'run-4' })).toMatch(/^request-[0-9a-f]{40}$/);
+  });
+
+  it('refuses the retry, the resume and the recovery of a capped request before any child starts, and lets a direct run go', async () => {
+    const w = await world();
+    const first = routedInput(w.stateRoot, { runId: 'run-first', prompt: 'CALLS=3', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
+    expect(await dispatchHeadless(first)).toMatchObject({ reason: 'cost-capped' });
+    const callsAfterFirst = w.upstream.calls.length;
+
+    const retry = routedInput(w.stateRoot, { runId: 'run-retry', prompt: 'CALLS=1', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
+    const resume = routedInput(w.stateRoot, { runId: 'run-resume', prompt: 'CALLS=1', route: { requestId: 'req-resume', resumedRunId: 'run-first', maxCostUsd: 0.01 } });
+    const recovery = routedInput(w.stateRoot, { runId: 'run-recovery', prompt: 'CALLS=1', route: { requestId: 'req-1', maxCostUsd: 0.01 } });
+    for (const input of [retry, resume, recovery]) {
+      const outcome = await dispatchHeadless(input);
+      expect(outcome, input.runId).toMatchObject({ clean: false, reason: 'cost-capped', dispatched: false, detail: 'cap-reached: spent $0.018 of $0.01' });
+      expect(childSaw(input.home), input.runId).toBeNull();
+    }
+    expect(w.upstream.calls).toHaveLength(callsAfterFirst);
+
+    // A direct run of the same bot has no request, so its spend starts from nothing.
+    const direct = routedInput(w.stateRoot, { runId: 'run-direct', prompt: 'CALLS=1', route: { maxCostUsd: 0.01 } });
+    expect(await dispatchHeadless(direct)).toMatchObject({ clean: true, gatewayCost: { costUsd: CALL_USD, costSource: 'gateway' } });
+  }, 90_000);
+
+  it('refuses a capped run whose model has no price before it starts, and runs the same model with no cap', async () => {
+    const w = await world();
+    const capped = routedInput(w.stateRoot, { runId: 'run-unpriced', prompt: 'CALLS=1 MODEL=claude-test-model', route: { maxCostUsd: 1, model: 'claude-test-model' } });
+    expect(await dispatchHeadless(capped)).toMatchObject({ clean: false, reason: 'cost-capped', detail: 'unpriced:claude-test-model', dispatched: false });
+    const unpinned = routedInput(w.stateRoot, { runId: 'run-unpinned', prompt: 'CALLS=1', route: { maxCostUsd: 1, model: null } });
+    expect(await dispatchHeadless(unpinned)).toMatchObject({ clean: false, reason: 'cost-capped', detail: 'unpriced:unknown', dispatched: false });
+    expect(childSaw(capped.home)).toBeNull();
+    expect(w.upstream.calls).toEqual([]);
+
+    const open = routedInput(w.stateRoot, { runId: 'run-open', prompt: 'CALLS=1 MODEL=claude-test-model', route: { maxCostUsd: null, model: 'claude-test-model' } });
+    const outcome = await dispatchHeadless(open);
+    expect(outcome).toMatchObject({ clean: true, dispatched: true, gatewayCost: { costUsd: null, costSource: 'unpriced:claude-test-model' } });
+  }, 60_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// A ROUTED BOT, END TO END
+// ───────────────────────────────────────────────────────────────────
+
+describe('a routed bot run', () => {
+  it('records a capped run as cost-capped with the gateway as its cost source, and refuses the request\'s next run unstarted', async () => {
+    const bin = fakeCodexDir();
+    const w = botWorld({ PATH: [bin, dirname(process.execPath), '/usr/bin', '/bin'].join(':') });
+    writeBot(w, 'capped', [
+      '---',
+      'id: capped',
+      'trigger: {kind: manual}',
+      `runtime: {kind: cli-codex, model: ${PRICED}}`,
+      'isolation: shared',
+      'metered: true',
+      'gateway: true',
+      'budget: {maxCostUsd: 0.01}',
+      '---',
+      'Answer the question. CALLS=3',
+      '',
+    ].join('\n'));
+    approveBots(w);
+    const upstream = await fakeUpstream();
+    closers.push(upstream.close);
+    const gateway = must(await startGateway({ stateRoot: w.stateRoot, identity: IDENTITY, keys: KEYS, port: 0, upstreams: { openai: upstream.url } }));
+    closers.push(gateway.close);
+
+    const request = { kind: 'queued' as const, requestId: 'req-capped', source: 'test', firedSlot: null, prompt: 'Go.' };
+    const outcome = await runBot(w.input('capped', { request }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'failed', reason: 'cost-capped' });
+    if (outcome.kind !== 'failed') throw new Error('expected a failed run');
+    const record = must(readRunRecord(w.stateRoot, IDENTITY, outcome.runId)).record;
+    expect(record.exit).toMatchObject({ reason: 'cost-capped', class: 'budget', detail: 'cap-reached: spent $0.018 of $0.01' });
+    expect(record.budget.measured).toMatchObject({ costUsd: 0.018, costSource: 'gateway' });
+    expect(record.budget.declared.maxCostUsd).toBe(0.01);
+    expect(upstream.calls).toHaveLength(2);
+
+    const again = await runBot(w.input('capped', { request }));
+    expect(again).toMatchObject({ kind: 'failed', reason: 'cost-capped' });
+    expect(upstream.calls).toHaveLength(2);
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// THE GATEWAY VERB
+// ───────────────────────────────────────────────────────────────────
+
+/** The gateway verb body, loaded once from the CLI, so a case can hand it a port and a signal. */
+const cli = createRequire(import.meta.url)(CHANNEL_BOTS_CLI) as {
+  parseArgs: (argv: string[]) => Record<string, unknown>;
+  runGatewayVerb: (argv: string[], io: { env: NodeJS.ProcessEnv; stderr: { write(text: string): void }; signal?: AbortSignal; port?: number }) => Promise<number>;
+};
+
+describe('bots gateway serve', () => {
+  it('refuses to start inside a bot run, before it reads anything', async () => {
+    expect(cli.parseArgs(['gateway', 'serve'])).toMatchObject({ verb: 'gateway', args: ['serve'] });
+    expect(cli.parseArgs(['gateway'])).toMatchObject({ error: 'gateway needs serve' });
+    let stderr = '';
+    const code = await cli.runGatewayVerb(['gateway', 'serve'], { env: { AI_SESSION_CHILD: '1' }, stderr: { write: (text) => { stderr += text; } } });
+    expect(code).toBe(2);
+    expect(stderr).toBe('bots: child-write-refused: gateway runs no write inside a bot run\n');
+  });
+
+  it('serves on loopback with the vault key it names, never printing it, and stops when aborted', async () => {
+    const w = temporaryStateRoot();
+    expect(setSecret({ stateRoot: w.stateRoot, identity: w.identity, name: 'openai-api-key', value: OPENAI_KEY, store: 'file', setBy: null }).ok).toBe(true);
+    let stderr = '';
+    const controller = new AbortController();
+    const run = cli.runGatewayVerb(['gateway', 'serve', '--repo', w.checkoutRoot], { env: w.env, stderr: { write: (text) => { stderr += text; } }, signal: controller.signal, port: 0 });
+    const deadline = Date.now() + 20_000;
+    while (!stderr.includes('listening on') && Date.now() < deadline) await new Promise((resolveWait) => setTimeout(resolveWait, 50));
+    expect(stderr).toMatch(/^bots: gateway listening on 127\.0\.0\.1:\d+; keys held for openai\n$/);
+    expect(await probeGateway(gatewayPaths(w.stateRoot, w.identity))).toMatchObject({ ok: true });
+    controller.abort();
+    expect(await run).toBe(0);
+    expect(stderr).not.toContain(OPENAI_KEY);
+    // A stopped gateway takes its endpoint with it, so the next routed run is refused rather than sent anywhere.
+    expect(existsSync(gatewayPaths(w.stateRoot, w.identity).endpoint)).toBe(false);
+  }, 60_000);
+});

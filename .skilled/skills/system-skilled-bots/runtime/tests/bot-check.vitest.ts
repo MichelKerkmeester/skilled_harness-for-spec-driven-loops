@@ -229,6 +229,21 @@ describe('bot-check.cjs', () => {
     expect(declared.lines.some((line) => line.includes('identity-missing'))).toBe(false);
   });
 
+  it('fails a capped bot whose model has no price as cost-capped, the refusal its runs would end on, and passes a priced one', () => {
+    const repo = copyFixture('clean');
+    const capped = (model: string) => ['---', 'id: capped', 'trigger: {kind: manual}', `runtime: {kind: cli-codex, model: ${model}}`, 'isolation: shared', 'metered: true', 'gateway: true', 'budget: {maxCostUsd: 0.5}', '---', 'Answer.', ''].join('\n');
+    mkdirSync(join(repo, 'bots', 'capped'));
+    writeFileSync(join(repo, 'bots', 'capped', 'BOT.md'), capped('claude-test-model'));
+    const unpriced = run(repo);
+    expect(unpriced.status).toBe(1);
+    expect(unpriced.lines).toContain('FAIL: cost-capped: bots/capped/BOT.md: cost-capped (unpriced:claude-test-model)');
+
+    writeFileSync(join(repo, 'bots', 'capped', 'BOT.md'), capped('gpt-6-sol'));
+    const priced = run(repo);
+    expect(priced.lines.some((line) => line.startsWith('FAIL:')), priced.lines.join('\n')).toBe(false);
+    expect(priced.lines).toContain('PASS: cost-cap: bots/capped/BOT.md: each request spends at most $0.5 through the gateway');
+  });
+
   it('exits 2 when the target or its bots folder is missing', () => {
     const missing = run(join(tempRepo(), 'absent'));
     expect(missing.status).toBe(2);

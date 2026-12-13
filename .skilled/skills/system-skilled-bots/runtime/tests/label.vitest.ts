@@ -10,6 +10,7 @@ import {
   RESERVED_BOT_IDS,
   buildBotLabel,
   buildDrainLabel,
+  buildGatewayLabel,
   identityFromSlug,
   identitySlug,
   parseLabel,
@@ -52,6 +53,12 @@ describe('drain labels and foreign labels', () => {
     const built = buildDrainLabel('acme/web');
     expect(built.ok).toBe(true);
     expect(parseLabel(built.ok ? built.value : '')).toEqual({ ok: true, value: { kind: 'drain', identity: 'acme/web' } });
+    // The gateway job has a label of its own, and no bot may take its id, so the sweep never takes it for a bot.
+    const gateway = buildGatewayLabel('acme/web');
+    expect(gateway).toEqual({ ok: true, value: (built.ok ? built.value : '').replace(/\.drain$/, '.gateway') });
+    expect(parseLabel(gateway.ok ? gateway.value : '')).toEqual({ ok: true, value: { kind: 'gateway', identity: 'acme/web' } });
+    expect(RESERVED_BOT_IDS).toContain('gateway');
+    expect(buildBotLabel('acme/web', 'gateway', 0)).toMatchObject({ ok: false, reason: 'bot-id-reserved' });
   });
 
   it('rejects a label outside the hub prefix and a malformed hub label', () => {

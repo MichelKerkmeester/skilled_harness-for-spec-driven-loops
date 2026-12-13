@@ -74,7 +74,7 @@ import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
@@ -203,9 +203,11 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * whose own process was signalled may have done part of its work before its child was ended, and
  * the signal came from a reinstall, a bootout or a logout that may come again, so it is not
  * started again either. An empty decision marker is the definition's own error and repeats on
- * every attempt. All are quarantined at once under their own reason, so they stay visible.
+ * every attempt. A run stopped at its spend cap would only meet the same cap again, since every
+ * run of one request draws on one spend ledger, and a retry must never stand in for a fresh cap.
+ * All are quarantined at once under their own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, COST_CAPPED]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same
@@ -257,6 +259,8 @@ export function routeOutcome(outcome: RunOutcome, options: RouteOptions = {}): R
     case 'failed':
       // A provider outage is not the request's failure: it waits long, with no attempt counted.
       if (outcome.reason === PROVIDER_UNAVAILABLE) return { kind: 'defer', cause: PROVIDER_UNAVAILABLE, minDelayMs: PROVIDER_WAIT_MIN_MS };
+      // A gateway that did not answer is the host's fault, and its kept-alive job brings it back, so the request waits with no attempt counted.
+      if (outcome.reason === GATEWAY_UNAVAILABLE) return { kind: 'defer', cause: GATEWAY_UNAVAILABLE };
       if (ENVIRONMENT_FAILURES.has(outcome.reason)) return { kind: 'stop', detail: outcome.reason };
       if (NO_RETRY_FAILURES.has(outcome.reason)) return { kind: 'quarantine', reason: outcome.reason, detail: null };
       if (outcome.reason === BUDGET_SPENT) return { kind: 'quarantine', reason: outcome.reason, detail: null };
