@@ -130,4 +130,47 @@ Re-checked `git diff 536c1807446..9d5f54f1cb3` (the fixes) and the merge `43363e
 - `npm run typecheck`: exit 0.
 - A comment-hygiene grep on the added lines of `channel-email.ts`, `channel-setup.ts`, `channel-link.ts`, `channel-email.vitest.ts` and `channel-setup.vitest.ts` found no match (exit 1). `channel-email.ts` holds no raw U+FEFF.
 
-COUNTS p0=0 p1=1
+## Third re-check
+
+Re-checked `cb29f8a466c` (F-016 and F-017), `bd1b4e6de7f` (email tests kept off a keychain) and `8424132d4b3` (the secret names row), and the merges `be047085b59` (SMS and skill pins) and `99792f7405b` (reconcile and dead letters), in worktree 720. All runs and probes used fakes only, under `SKILLED_BOTS_STATE_ROOT` and `HOME` pointed at a scratchpad folder. A recording fake `security` and `secret-tool` sat first on `PATH`. No real keychain program was run.
+
+### Status
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F-016 | Fixed | The CLI email case now stores all six values in the file store, `email-reference-key` among them, and reaches the probe. A new case covers a walk that has to make the key itself: with no keychain program on `PATH`, the key lands in the file store and the walk reaches `email-client-missing`. Each case asserts that every stored name's backend is `file`. `cli-channel-setup` passed in the batch below. |
+| F-017 | Fixed | The warning moved into the email probe (`channel-email.ts`, `EMAIL_AUTHSERV_NONE_WARNING`, logged when the stored authserv-id is `none` without regard to case). Setup's probe routes that log to `io.out`, and `listen` routes it to stderr, so the warning prints however the value was stored. `channel-setup` covers three cases: stored by setup, set beforehand as `None` with `bots secret set`, and a named server. The warning prints exactly once for each `none` case and never for the named one. The line names no address. |
+
+### No email test reaches a keychain
+
+- **Fake on `PATH`.** I ran the full 17-file batch below with a recording fake `security` and `secret-tool` first on `PATH`. A probe confirmed that `hostKeychainProgram()` resolved to the fake under that `PATH`. Nothing called the fake: no call log was ever written.
+- **Where the CLI vault reads `PATH`.** The CLI passes no `secretOptions` (`bots.cjs` has none), so its vault reads `process.env.PATH`. The CLI email cases stub that to node's own folder plus `/bin`, which holds no keychain program on macOS, and assert that every name is file-backed.
+- **The library email tests.** They store values with `store: 'file'` and `env: { PATH: '' }`. Their transports read file-backed entries, which spawn no program.
+- **Limit of the proof.** The run proves no call happened in these 17 files. It does not cover a future test that writes a secret without naming the file store while `/usr/bin` is on `PATH`.
+
+### Hand-corrected counts
+
+- **Conformance: 60 = 37 undeclared + 23 declared.** Confirmed by recomputing it. The count is `CONFORMANCE_OPERATIONS` (5) times `CHANNEL_NAMES` (12, SMS included), which is 60. The declared count is the number of true cells in the test's `capabilityMatrix()`, which is 23: terminal 1, telegram 3, slack 3, signal 1, whatsapp 1, ntfy 2, discord 3, teams 3, webpush 2, imessage 1, sms 1, email 2. A probe found 0 cells where the test matrix differs from the library's `CAPABILITY_MATRIX`. For the degradation-ladder merge, recompute with the same rule. The total changes only if the ladder adds a channel or an operation to `CONFORMANCE_OPERATIONS`. The declared count changes for each capability cell the ladder turns on, and the two matrices must still agree cell for cell.
+- **Install guide: nineteen steps.** Confirmed. The table lists 9 fixed steps (`state`, `config`, `bot`, `commit-trigger`, `checker`, `job:drain`, `tool:cargo`, `screen`, `font`) and 10 channel offers.
+- **First run: 10 no answers.** Confirmed. `CONFIGURED_CHANNELS` holds the 11 network channels, and first run drops `imessage` (`first-run-setup.ts:1244-1245`). That leaves 10 offers, telegram through email with SMS included, and the test answers each with one `no`.
+
+### Reconcile and dead letters with an email entry
+
+This was a probe on the transport with a fake client.
+
+- **Dead letter.** A prompt whose submission timed out ended `unknown` (`timeout`) and is listed as a dead letter with 1 part and no landed parts. The entry on disk holds no reference, and its error message names no address.
+- **Reconcile.** The email transport defines no `reconcile`, so `reconcileUnknown` returns no lines for it. The unknown entry waits for the operator, and nothing is resent on its own.
+- **Resend.** `resendDeadLetter` queues the original text under a `resend-` key, with no placeholder and the item kept. The drain then issues a new record and fills a new reference into the mail. No dead letter is left after that.
+- **Answering after a resend.** A reply that carries the original reference (it may have landed) answers through its own record. A later reply that carries the new reference with another choice gets the "already answered" reply and leaves the answer unchanged. No file under the state root holds either reference, and no log line names the address.
+
+### New findings
+
+None.
+
+### Checks on the third re-check
+
+- The 17 files ran in a throwaway root with the recording fake keychain programs first on `PATH`: `channel-email`, `channel-link`, `channel-conformance`, `channel-webpush`, `cli-channel-setup`, `channel-setup`, `channel-approval`, `channel-discord`, `channel-teams`, `channel-transports`, `cli-channel`, `channel-imessage`, `channel-ntfy`, `channel-sms`, `channel-queue`, `command-assets` and `bot-check`. All 17 files passed, 707 tests passed, exit 0, and the fake recorded no keychain call.
+- `npm run typecheck`: exit 0.
+- A comment-hygiene grep on the lines added since `43363e20082` in `channel-email.ts`, `channel-setup.ts`, `channel-email.vitest.ts`, `channel-setup.vitest.ts` and `cli-channel-setup.vitest.ts` found no match (exit 1).
+
+COUNTS p0=0 p1=0
