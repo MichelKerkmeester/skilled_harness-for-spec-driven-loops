@@ -12,7 +12,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::ids::Surface;
 use crate::layout::overlay::{card_content, card_width};
-use crate::model::{InboxItem, ItemEntry, ItemState, Role};
+use crate::model::{InboxItem, ItemEntry, Role};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
     page_item_at, page_items, page_schedule, page_unread, utc_day, ChatFailed, ChatMode, NoticeKey,
@@ -151,7 +151,9 @@ pub fn chat_ask_item(state: &State) -> Option<&InboxItem> {
         .inbox
         .rows
         .iter()
-        .find(|item| item.state == ItemState::Open && item.bot_id == bot.0)
+        // An ask answered from this screen stops waiting before the next inbox read drops it, so
+        // the row reads the same waiting predicate as the counts and the bots panel.
+        .find(|item| crate::state::waiting(state, item) && item.bot_id == bot.0)
         .filter(|item| !carded.contains(&item.id.0))
 }
 

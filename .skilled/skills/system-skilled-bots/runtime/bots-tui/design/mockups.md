@@ -902,6 +902,7 @@ Too small · Ctrl+D exit
                               │
                               │
                               │
+                              │
                               │   ❯ what changed on main since yesterday?
                               │     ada → hello · 11m ago
                               │
@@ -910,7 +911,6 @@ Too small · Ctrl+D exit
                               │
                               │     ✓ Approved once · next: digest asks Which channel? · Alt+N
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

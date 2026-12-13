@@ -10077,6 +10077,7 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
     ✓ archive          1h ago │
       Done                    │
                               │
+                              │
                               │   ✗ run failed · git push rejected · r retry · a ask why                     1d ago
                               │
                               │   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ Today ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -10091,7 +10092,6 @@ style 23:64-69 fg=Reset bg=Reset mod=DIM
                               │
                               │     ✓ Approved once · next: digest asks Which channel? · Alt+N
                               │
-                              │   ? hello asks: Ship the release? · Alt+N → answer
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -10143,40 +10143,38 @@ style 15:6-9 fg=Green bg=Reset mod=NONE
 style 15:30-30 fg=DarkGray bg=Reset mod=DIM
 style 16:30-30 fg=DarkGray bg=Reset mod=DIM
 style 17:30-30 fg=DarkGray bg=Reset mod=DIM
-style 17:34-34 fg=Red bg=Reset mod=NONE
-style 17:36-65 fg=Red bg=Reset mod=NONE
-style 17:66-68 fg=DarkGray bg=Reset mod=NONE
-style 17:70-78 fg=DarkGray bg=Reset mod=NONE
-style 17:80-87 fg=DarkGray bg=Reset mod=NONE
-style 17:109-114 fg=DarkGray bg=Reset mod=NONE
 style 18:30-30 fg=DarkGray bg=Reset mod=DIM
+style 18:34-34 fg=Red bg=Reset mod=NONE
+style 18:36-65 fg=Red bg=Reset mod=NONE
+style 18:66-68 fg=DarkGray bg=Reset mod=NONE
+style 18:70-78 fg=DarkGray bg=Reset mod=NONE
+style 18:80-87 fg=DarkGray bg=Reset mod=NONE
+style 18:109-114 fg=DarkGray bg=Reset mod=NONE
 style 19:30-30 fg=DarkGray bg=Reset mod=DIM
-style 19:34-70 fg=DarkGray bg=Reset mod=DIM
-style 19:71-77 fg=DarkGray bg=Reset mod=NONE
-style 19:78-114 fg=DarkGray bg=Reset mod=DIM
 style 20:30-30 fg=DarkGray bg=Reset mod=DIM
+style 20:34-70 fg=DarkGray bg=Reset mod=DIM
+style 20:71-77 fg=DarkGray bg=Reset mod=NONE
+style 20:78-114 fg=DarkGray bg=Reset mod=DIM
 style 21:30-30 fg=DarkGray bg=Reset mod=DIM
-style 21:34-35 fg=Reset bg=Reset mod=DIM
 style 22:30-30 fg=DarkGray bg=Reset mod=DIM
-style 22:34-56 fg=Reset bg=Reset mod=DIM
+style 22:34-35 fg=Reset bg=Reset mod=DIM
 style 23:30-30 fg=DarkGray bg=Reset mod=DIM
+style 23:34-56 fg=Reset bg=Reset mod=DIM
 style 24:30-30 fg=DarkGray bg=Reset mod=DIM
 style 25:30-30 fg=DarkGray bg=Reset mod=DIM
-style 25:34-50 fg=Reset bg=Reset mod=DIM
 style 26:30-30 fg=DarkGray bg=Reset mod=DIM
+style 26:34-50 fg=Reset bg=Reset mod=DIM
 style 27:30-30 fg=DarkGray bg=Reset mod=DIM
-style 27:34-34 fg=Yellow bg=Reset mod=NONE
-style 27:109-114 fg=DarkGray bg=Reset mod=NONE
 style 28:30-30 fg=DarkGray bg=Reset mod=DIM
+style 28:34-34 fg=Yellow bg=Reset mod=NONE
+style 28:109-114 fg=DarkGray bg=Reset mod=NONE
 style 29:30-30 fg=DarkGray bg=Reset mod=DIM
-style 29:36-37 fg=Green bg=Reset mod=NONE
-style 29:38-50 fg=Reset bg=Reset mod=BOLD
-style 29:51-59 fg=DarkGray bg=Reset mod=NONE
-style 29:86-93 fg=Reset bg=Reset mod=DIM
 style 30:30-30 fg=DarkGray bg=Reset mod=DIM
+style 30:36-37 fg=Green bg=Reset mod=NONE
+style 30:38-50 fg=Reset bg=Reset mod=BOLD
+style 30:51-59 fg=DarkGray bg=Reset mod=NONE
+style 30:86-93 fg=Reset bg=Reset mod=DIM
 style 31:30-30 fg=DarkGray bg=Reset mod=DIM
-style 31:34-35 fg=Red bg=Reset mod=BOLD
-style 31:65-81 fg=Reset bg=Reset mod=DIM
 style 32:30-30 fg=DarkGray bg=Reset mod=DIM
 style 32:34-35 fg=DarkGray bg=Reset mod=DIM
 style 32:36-42 fg=Reset bg=Reset mod=BOLD

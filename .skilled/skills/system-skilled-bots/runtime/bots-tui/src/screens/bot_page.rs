@@ -1249,6 +1249,28 @@ mod tests {
         assert_eq!(line.spans[2].style, look().role(|roles| roles.hint));
     }
 
+    /// An ask answered from this screen leaves the folded row at once, before the next inbox read
+    /// drops it, as it leaves the counts and the bots panel.
+    #[test]
+    fn an_answered_ask_leaves_the_folded_row() {
+        let (mut state, area) = state_at(140, 40);
+        let id = state
+            .inbox
+            .rows
+            .iter()
+            .find(|item| item.bot_id == "hello")
+            .map(|item| item.id.clone())
+            .expect("hello waits");
+        state.answered.push(crate::state::status::AnsweredRow {
+            id,
+            outcome: crate::state::status::Outcome::Approved,
+            inbox_generation: 0,
+        });
+        let body = pane(&state, &look(), area);
+        let last = body.lines.last().map(words).unwrap_or_default();
+        assert!(!last.contains("asks:"), "{last:?}");
+    }
+
     /// A conversation with no turn yet centres the welcome block in the transcript's rows and keeps
     /// the composer at the bottom, so the rows the first reply lands on are already the rows it
     /// will stand in.
