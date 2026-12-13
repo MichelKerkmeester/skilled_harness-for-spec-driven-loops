@@ -90,6 +90,31 @@ const PIPE_FED_DISPATCH = new RegExp(
   'g',
 );
 
+// The shell deletes an unquoted backslash-newline before it reads the command, so a
+// continuation can fall inside a CLI name or between `opencode` and `run`. A shape test on the
+// raw text misses that dispatch, so the stdin check's gate, dsh exemption and pipe count read the joined text. Only an odd run of
+// backslashes continues a line; in an even run the last backslash is escaped.
+function joinLineContinuations(command) {
+  let result = '';
+  let quote = null;
+  for (let i = 0; i < command.length; i += 1) {
+    const ch = command[i];
+    if (quote) {
+      result += ch;
+      if (ch === quote && command[i - 1] !== '\\') quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; result += ch; continue; }
+    if (ch === '\\' && command[i + 1] === '\n') {
+      let run = 1;
+      while (i - run >= 0 && command[i - run] === '\\') run += 1;
+      if (run % 2 === 1) { i += 1; continue; }
+    }
+    result += ch;
+  }
+  return result;
+}
+
 // A prompt is an argument, not syntax: a quoted span is text the CLI receives, so a flag or
 // redirect spelled inside one is not evidence the dispatch passes it. Blank the span contents
 // and keep the quotes, leaving only the command's own argument structure. In ANSI-C `$'...'`
@@ -736,20 +761,24 @@ export const CHECKS = {
   // A headless dispatch must close/redirect stdin or it can inherit an open stdin
   // and hang at 0% CPU, emitting nothing at all.
   'stdin-redirect-required': (cmd) => {
-    if (!HEADLESS_DISPATCH_SHAPES.some((shape) => shape.test(cmd))) return true; // not a dispatch shape → n/a
+    // The gate, the dsh exemption and the pipe count read the joined text, as the shell does.
+    // The dispatch texts below stay on the resolver, which joins continuations only after it
+    // strips heredoc bodies, so a body line ending in a backslash never merges with its delimiter.
+    const joined = joinLineContinuations(cmd);
+    if (!HEADLESS_DISPATCH_SHAPES.some((shape) => shape.test(joined))) return true; // not a dispatch shape → n/a
     const otherHeadlessShape = HEADLESS_DISPATCH_SHAPES.some((shape) => (
       shape !== DSH_HEADLESS_SHAPE
       && shape !== DSH_NPX_HEADLESS_SHAPE
-      && shape.test(cmd)
+      && shape.test(joined)
     ));
     if (!otherHeadlessShape
-      && (DSH_HEADLESS_SHAPE.test(cmd) || DSH_NPX_HEADLESS_SHAPE.test(cmd))
-      && dshDispatches(cmd).length === 0) return true;
+      && (DSH_HEADLESS_SHAPE.test(joined) || DSH_NPX_HEADLESS_SHAPE.test(joined))
+      && dshDispatches(joined).length === 0) return true;
     // The pipe count is the budget of runs whose stdin the shell closes for them; it is counted
     // on the whole blanked command because the pipe is syntax around the dispatch, not part of it.
     // Only a pipe whose fed command is itself a headless dispatch closes stdin: `| pi --version`
     // matches the pipe pattern but leaves the later `opencode run`'s inherited stdin open.
-    const blanked = blankQuotedSpans(cmd);
+    const blanked = blankQuotedSpans(joined);
     const pipeFed = [...blanked.matchAll(PIPE_FED_DISPATCH)].filter((match) => {
       const fed = blanked.slice(match.index + 1).match(/^[^;|&\n]*/)[0];
       return HEADLESS_DISPATCH_SHAPES.some((shape) => shape.test(fed));

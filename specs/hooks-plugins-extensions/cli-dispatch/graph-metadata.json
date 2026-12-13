@@ -5,7 +5,8 @@
   "parent_id": "hooks-plugins-extensions",
   "children_ids": [
     "hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair",
-    "hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation"
+    "hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation",
+    "hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name"
   ],
   "manual": {
     "depends_on": [],

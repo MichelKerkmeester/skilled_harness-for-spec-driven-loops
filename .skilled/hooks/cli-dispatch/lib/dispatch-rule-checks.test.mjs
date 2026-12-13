@@ -116,6 +116,23 @@ test('stdin-redirect-required reads a dispatch split with backslash line continu
   assert.equal(resolveDispatchPacket('open\\\ncode run -m opencode-go/deepseek-v4.1-flash#max "go" </dev/null')?.skill, 'cli-opencode');
 });
 
+test('stdin-redirect-required sees a dispatch whose CLI name or subcommand is split by a continuation', () => {
+  const check = CHECKS['stdin-redirect-required'];
+  assert.equal(check('opencode \\\n  run -m opencode-go/deepseek-v4.1-flash#max "go"'), false);
+  assert.equal(check('opencode \\\n  run -m opencode-go/deepseek-v4.1-flash#max "go" </dev/null'), true);
+  assert.equal(check('open\\\ncode run -m opencode-go/deepseek-v4.1-flash#max "go"'), false);
+  assert.equal(check('cla\\\nude -p "hi"'), false);
+  // Quoted text is an argument, so a continuation inside it never forms a dispatch.
+  assert.equal(check("echo 'opencode \\\n run'"), true);
+  // A heredoc body line ending in a backslash is data, not a continuation of the delimiter.
+  assert.equal(check("cat > notes.txt <<'EOF'\nopencode run -m m \"go\"\nnote\\\nEOF"), true);
+  assert.equal(check("cat > f.txt <<'EOF'\na\\\nEOF\nopencode run -m m \"go\"\nEOF"), false);
+  // A pipe feeds stdin to the run it feeds, and a management flag is not a dispatch.
+  assert.equal(check("printf 'x' | open\\\ncode run -m m \"go\""), true);
+  assert.equal(check("printf 'x' | opencode \\\n run -m m \"go\""), true);
+  assert.equal(check('ds\\\nh --profile headless --help'), true);
+});
+
 test('stdin and model checks ignore flags and redirects inside a quoted prompt', () => {
   const stdin = CHECKS['stdin-redirect-required'];
   const model = CHECKS['explicit-model-required'];
