@@ -78,12 +78,12 @@ For a linked address, a first line that is not a bare number, YES or NO gets the
 | `runtime/lib/channel-setup.ts` | Modified | The email step table, probe, link line and removal line |
 | `.skilled/bin/bots.cjs` | Modified | The `listen` transport row (private ready line) and the usage line |
 | `assets/channels/email.md`, `assets/channels/README.md` | Created, Modified | The sheet setup prints, with the authserv-id step |
-| `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 12 EMAIL with the trust rule, the tier row, the secret rows and the listener list; the failure table becomes 13 |
+| `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 13 EMAIL, after 12 IMESSAGE from the integration branch, with the trust rule, the tier row, the secret rows and the listener list; the failure table becomes 14 |
 | `INSTALL-GUIDE.md`, `runtime/lib/README.md`, `feature-catalog/operator-loop/messaging-channels.md` | Modified | The eighteenth setup step and the email walk, the module row, the listener list |
 | `runtime/tests/channel-email.vitest.ts`, `runtime/tests/fixtures/email/` | Created | 15 cases over a fake mail client and a fake clock; six raw replies, Gmail's and Microsoft 365's stamps among them |
 | `runtime/lib/channel-link.ts` | Modified | A run-out lock is dropped on the next pairing write, whichever chat makes it |
 | `review/review.md` | Created | The coordinator's review, committed unchanged with its fixes |
-| `runtime/tests/channel-support.ts`, `channel-conformance.vitest.ts` | Modified | Email in the conformance matrix through a fake SMTP client, counts 50/30/20 |
+| `runtime/tests/channel-support.ts`, `channel-conformance.vitest.ts` | Modified | Email in the conformance matrix through a fake SMTP client. Beside iMessage the counts are 55 cases, 34 undeclared and 21 declared |
 | `runtime/tests/channel-approval.vitest.ts` | Modified | The answered-via note reaches an email holder |
 | `runtime/tests/channel.vitest.ts`, `channel-link.vitest.ts`, `channel-setup.vitest.ts`, `cli-channel-setup.vitest.ts`, `cli-setup.vitest.ts`, `first-run-setup.vitest.ts`, `import-closure.vitest.ts`, `delivery.vitest.ts` | Modified | The list, tier and verb rows, the sheet, the setup walk, the ninth channel offer, the listener closure, and an unsupported-channel example that no longer named a real channel |
 <!-- /ANCHOR:what-built -->
@@ -136,6 +136,7 @@ The worktree was already at `4507185e285`, and the 11 targeted files ran there b
 | Review fixes: `channel-email.vitest.ts` | 15 passed, exit 0 |
 | Review fixes: `channel-discord`, `channel-teams`, `channel-transports`, `cli-channel`, which reach `pairChat` | 4 files, 180 passed, exit 0. No pre-edit baseline was taken for these, and none of their tests changed |
 | Review fixes: `npm run typecheck` | exit 0 |
+| Merge of `worktrees/679-bots-claude-code-dark-match` (`ade17bc30d6`, iMessage and the push step) | 12 files conflicted, each resolved keeping both channels. The conformance total went to 55. After: 7 files (`channel`, `channel-link`, `channel-conformance`, `import-closure`, `delivery`, `channel-email`, `channel-imessage`) 233 passed; 8 files (`channel-setup`, `cli-channel-setup`, `cli-setup`, `first-run-setup`, `channel-approval`, `channel-webpush`, `cli-channel`, `installer`) 401 passed; `channel-discord`, `channel-teams`, `channel-transports` 149 passed; each exit 0, and `npm run typecheck` exit 0 |
 | Whole suite | Not run here. The builder brief keeps it for the coordinator's merge gate |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED, after `repair-derived.cjs` refreshed the graph metadata |
 <!-- /ANCHOR:verification -->
@@ -155,7 +156,7 @@ The worktree was already at `4507185e285`, and the 11 targeted files ran there b
 ### Seams for the merge
 
 - **Mail library binding.** `EmailClientFactory` in `channel-email.ts` is the one seam. `bots.cjs` passes no client, so a real binding adds `client` to the listen context and the send table once OA-3 approves a library.
-- **Shared lists.** `channel.ts` (name list, capability row, descriptor), `channel-setup.ts` (imports, `createProbe`, `channelSteps`, `removalLines`, `linkStep`), `bots.cjs` (`LISTEN_TRANSPORTS`, usage line), `delivery.ts` (`CHANNEL_ACKNOWLEDGES`), `channel-support.ts` and `channel-conformance.vitest.ts` (matrix rows, counts 50/30/20), `channel.vitest.ts` (list string, tier map), `channel-link.vitest.ts` (tier c filter), `cli-setup.vitest.ts` and `first-run-setup.vitest.ts` (channel count), `import-closure.vitest.ts`, the section numbers of `messaging-channels.md`, the step count in `INSTALL-GUIDE.md` and `assets/channels/README.md`. Siblings 009 ntfy answers, 013 Matrix, 014 iMessage and 017 SMS touch the same rows.
+- **Shared lists.** `channel.ts` (name list, capability row, descriptor), `channel-setup.ts` (imports, `createProbe`, `channelSteps`, `removalLines`, `linkStep`), `bots.cjs` (`LISTEN_TRANSPORTS`, usage line), `delivery.ts` (`CHANNEL_ACKNOWLEDGES`), `channel-support.ts` and `channel-conformance.vitest.ts` (matrix rows, counts 55/34/21 with iMessage), `channel.vitest.ts` (list string, tier map), `channel-link.vitest.ts` (tier c filter), `cli-setup.vitest.ts` and `first-run-setup.vitest.ts` (channel count), `import-closure.vitest.ts`, the section numbers of `messaging-channels.md`, the step count in `INSTALL-GUIDE.md` and `assets/channels/README.md`. iMessage (014) is already merged in beside email, iMessage first in each list. Siblings 009 ntfy answers, 013 Matrix and 017 SMS touch the same rows.
 - **`delivery.vitest.ts`.** Its unsupported-channel example now names `pager:ops`, because `email` is supported.
 
 ### Retaken screenshots

@@ -611,8 +611,8 @@ describe('the channel verb policy', () => {
   it('keeps every verb of every chat channel, and the roster verdict as before', () => {
     const world = temporaryStateRoot();
     expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
-    // ntfy and web push are tier d and email is tier c, so they grant answer alone; the tier is asked before the roster.
-    for (const name of CHANNEL_NAMES.filter((channel) => CHANNEL_DESCRIPTORS[channel].tier !== 'd' && CHANNEL_DESCRIPTORS[channel].tier !== 'c')) {
+    // ntfy and web push are tier d, iMessage tier e and email tier c, so each grants answer alone; the tier is asked before the roster.
+    for (const name of CHANNEL_NAMES.filter((channel) => !['c', 'd', 'e'].includes(CHANNEL_DESCRIPTORS[channel].tier))) {
       for (const verb of ['answer', 'start', 'chat'] as const) {
         expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('approver');
         expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('not-approver');
@@ -625,5 +625,10 @@ describe('the channel verb policy', () => {
         expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('verb-refused');
       }
     }
+    for (const verb of ['start', 'chat'] as const) {
+      expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS.imessage, verb), verb).toBe('verb-refused');
+    }
+    expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS.imessage, 'answer')).toBe('approver');
+    expect(mayStartFromChat(world.stateRoot, world.identity, null, CHANNEL_DESCRIPTORS.imessage, 'answer')).toBe('link-required');
   });
 });

@@ -102,9 +102,9 @@ async function runCase(name: string): Promise<void> {
 describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
-    expect(cases).toHaveLength(50);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(30);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(20);
+    expect(cases).toHaveLength(55);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(34);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(21);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -145,6 +145,10 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('webpush edit R1 R2', () => runCase('webpush edit R1 R2'), 120_000);
   it('webpush react R1 R2', () => runCase('webpush react R1 R2'), 120_000);
   it('webpush file R1 R2', () => runCase('webpush file R1 R2'), 120_000);
+  it('imessage buttons R1 R2', () => runCase('imessage buttons R1 R2'), 120_000);
+  it('imessage edit R1 R2', () => runCase('imessage edit R1 R2'), 120_000);
+  it('imessage react R1 R2', () => runCase('imessage react R1 R2'), 120_000);
+  it('imessage file R1 R2', () => runCase('imessage file R1 R2'), 120_000);
   it('email edit R1 R2', () => runCase('email edit R1 R2'), 120_000);
   it('email react R1 R2', () => runCase('email react R1 R2'), 120_000);
   it('email file R1 R2', () => runCase('email file R1 R2'), 120_000);
@@ -169,6 +173,7 @@ describe('declared operations return a receipt under one key', () => {
   it('teams edit R3 R4 R5', () => runCase('teams edit R3 R4 R5'), 120_000);
   it('webpush sendText R3 R4 R5', () => runCase('webpush sendText R3 R4 R5'), 120_000);
   it('webpush buttons R3 R4 R5', () => runCase('webpush buttons R3 R4 R5'), 120_000);
+  it('imessage sendText R3 R4 R5', () => runCase('imessage sendText R3 R4 R5'), 120_000);
   it('email sendText R3 R4 R5', () => runCase('email sendText R3 R4 R5'), 120_000);
   it('email buttons R3 R4 R5', () => runCase('email buttons R3 R4 R5'), 120_000);
 });

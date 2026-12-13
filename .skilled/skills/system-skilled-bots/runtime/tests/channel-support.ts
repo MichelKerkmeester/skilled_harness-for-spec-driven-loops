@@ -18,8 +18,9 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
-import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
+import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, writeChannelConfig } from '../lib/channel.js';
 import { createDiscordTransport } from '../lib/channel-discord.js';
+import { createIMessageTransport } from '../lib/channel-imessage.js';
 import { createEmailTransport } from '../lib/channel-email.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
@@ -33,7 +34,7 @@ import { linkKey, linksFile } from '../lib/channel-link.js';
 import { setSecret } from '../lib/secrets.js';
 import { userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { decryptPushPayload, fromBase64Url } from '../lib/webpush-crypto.js';
-import { tempDir, writeConfig } from './support.js';
+import { tempDir, TEST_MARKER_ENV, writeConfig } from './support.js';
 
 import type {
   ChannelAdapter,
@@ -47,6 +48,7 @@ import type {
   ChannelSink,
   ChannelStatus,
 } from '../lib/channel.js';
+import type { IMessageSender } from '../lib/channel-imessage.js';
 import type { EmailMailClient, EmailOutbound } from '../lib/channel-email.js';
 import type { TelegramTransport } from '../lib/channel-telegram.js';
 
@@ -103,6 +105,7 @@ export function temporaryStateRoot(): TemporaryStateRoot {
     XDG_STATE_HOME: stateHome,
     SKILLED_BOTS_IDENTITY: CHANNEL_IDENTITY,
     GIT_CONFIG_NOSYSTEM: '1',
+    ...TEST_MARKER_ENV,
   };
   const stateRoot = userStateRoot({ stateRoot: null }, env);
   return { root, checkoutRoot, stateHome, stateRoot, identity: CHANNEL_IDENTITY, env };
@@ -293,6 +296,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     discord: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
+    imessage: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     email: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
   });
 }
@@ -329,6 +333,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   discord: '1090000000000000001',
   teams: 'a:1conformance-teams',
   webpush: 'skilled-conformance',
+  imessage: '+15550103',
   email: 'ops@example.com',
 });
 
@@ -454,6 +459,8 @@ export interface FakePlatform {
   readonly mail: EmailMailClient;
   /** No transport puts the key on the wire, so the fake tags every message call made while one send runs with that send's key. */
   withKey<T>(key: string, run: () => Promise<T>): Promise<T>;
+  /** Stands where osascript stands for iMessage: it records the arguments and runs nothing. */
+  readonly imessageSender: IMessageSender;
 }
 
 /** A fake platform for one channel, so a conformance case runs the real transport with no network. */
@@ -620,6 +627,12 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       },
     },
     telegramUpdates,
+    imessageSender: async (args) => {
+      requests.push({ channel, url: 'osascript', body: args.join('\n') });
+      // The handle is the script's first argument, second from the end.
+      observe('sendText', args[args.length - 2] ?? '');
+      return { kind: 'exit', status: 0 };
+    },
     withKey: async <T>(key: string, run: () => Promise<T>): Promise<T> => {
       activeKey = key;
       try {
@@ -723,6 +736,18 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
       // A push goes only to a linked device, so the conformance device is subscribed and linked first.
       seedWebPushDevice(world);
       return createWebPushTransport({ ...shared, secretName: 'webpush', fetch: platform.fetch as unknown as Parameters<typeof createWebPushTransport>[0]['fetch'], allowLoopbackEndpoints: true, listenPort: 0, log: () => {} });
+    case 'imessage':
+      // The gate needs a Mac and the operator's terms review, so the case declares both; a send never opens the database.
+      writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { imessage: { secret: 'imessage', enabled: true, termsReviewed: true } } });
+      return createIMessageTransport({
+        ...shared,
+        secretName: 'imessage',
+        platform: 'darwin',
+        databasePath: join(world.stateRoot, 'no-messages-database.db'),
+        sender: platform.imessageSender,
+        sleep: async () => {},
+        log: () => {},
+      });
     case 'email':
       seedEmailLink(world);
       return createEmailTransport({ ...shared, secretName: 'email', client: () => platform.mail, sleep: async () => {}, log: () => {} });
@@ -752,6 +777,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   discord: '1090000000000000101',
   teams: '1764104700001',
   webpush: 'webpush-conformance-1',
+  imessage: 'imessage-conformance-1',
   email: '<conformance-1@example.net>',
 });
 

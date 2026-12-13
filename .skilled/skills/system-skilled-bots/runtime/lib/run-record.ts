@@ -240,6 +240,43 @@ export interface EvidenceLocations {
   branch: string | null;
   /** What became of the bot worktree; present only for a run that made one. */
   worktree?: WorktreeEvidence | null;
+  /** What the pull request step did; present only for a bot that declares `deliver: pull-request`. */
+  pullRequest?: PullRequestEvidence;
+}
+
+/** The ends a pull request step can reach. */
+export const PULL_REQUEST_STATES = ['opened', 'updated', 'none', 'skipped', 'refused', 'failed'] as const;
+
+/** One of the ends a pull request step can reach. */
+export type PullRequestState = (typeof PULL_REQUEST_STATES)[number];
+
+/**
+ * What the pull request step did for one run: opened one, found the open one its push updated,
+ * had nothing to push, was skipped by a process that is ending, refused to push, or failed. A
+ * failure never changes the run's own exit, and the commits stay on the local branch.
+ */
+export interface PullRequestEvidence {
+  state: PullRequestState;
+  /** The named cause of a none, skipped, refused or failed end; null when a pull request was opened or updated. */
+  reason: string | null;
+  detail: string | null;
+  branch: string | null;
+  base: string;
+  /** Whether the branch reached the remote, so a failed API call still says the push landed. */
+  pushed: boolean;
+  number: number | null;
+  url: string | null;
+}
+
+/**
+ * The one line a record's pull request step reads as, in the record's own words, such as
+ * `pr: opened #3 <url>`, `pr: none (no commits)` or `pr-failed: push-failed: <git's line>`.
+ */
+export function pullRequestLine(pull: PullRequestEvidence): string {
+  const cause = `${pull.reason ?? 'unknown'}${pull.detail !== null && pull.detail !== '' ? `: ${pull.detail}` : ''}`;
+  if (pull.state === 'opened' || pull.state === 'updated') return `pr: ${pull.state} #${pull.number ?? '?'} ${pull.url ?? ''}`.trimEnd();
+  if (pull.state === 'none') return `pr: none (${(pull.reason ?? 'nothing to push').replace(/-/g, ' ')})`;
+  return `pr-${pull.state}: ${cause}`;
 }
 
 /** Where a bot worktree stands: still in use by its run, removed, or kept for the operator. */
@@ -554,6 +591,23 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
     }
     if (typeof record.evidence.worktreePath !== 'string' || typeof record.evidence.branch !== 'string') {
       return { ok: false, reason: 'record-field-missing', detail: 'evidence.worktreePath' };
+    }
+  }
+
+  const pull = record.evidence.pullRequest as unknown;
+  if (pull !== undefined) {
+    if (
+      !isPlainObject(pull)
+      || !PULL_REQUEST_STATES.includes(pull.state as PullRequestState)
+      || !isNullableString(pull.reason)
+      || !isNullableString(pull.detail)
+      || !isNullableString(pull.branch)
+      || typeof pull.base !== 'string'
+      || typeof pull.pushed !== 'boolean'
+      || !(pull.number === null || (Number.isInteger(pull.number) && (pull.number as number) > 0))
+      || !isNullableString(pull.url)
+    ) {
+      return { ok: false, reason: 'record-field-invalid', detail: 'evidence.pullRequest' };
     }
   }
 
