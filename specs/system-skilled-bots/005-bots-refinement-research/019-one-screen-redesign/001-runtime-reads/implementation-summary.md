@@ -8,15 +8,17 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/001-runtime-reads"
-    last_updated_at: "2026-12-12T18:55:00Z"
+    last_updated_at: "2026-12-13T09:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built bots list and bots show, lifted the --with refusal of --all, added the crate payloads"
-    next_safe_action: "Commit the phase, then start 002-grouped-panel on BoardPayload"
+    recent_action: "Fixed the three post-merge review P1 findings"
+    next_safe_action: "Coordinator merges the fix into the integration branch"
     blockers: []
     key_files:
       - ".skilled/bin/bots.cjs"
       - ".skilled/skills/system-skilled-bots/runtime/lib/board.ts"
       - ".skilled/skills/system-skilled-bots/runtime/lib/timeline.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/status.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/status-index.ts"
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs"
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/argv.rs"
     session_dedup:
@@ -55,7 +57,7 @@ _memory:
 Two read verbs and the crate types that parse them. Nothing the screen draws changed.
 
 - **`bots list [--json] [--state <group>]`** runs the four reads the screen already makes (inbox, status, activity, routines) inside one process, each exactly as its own verb, and folds them through `lib/board.ts` into one row per bot: `id`, `group`, `openItems`, `schedule`, `nextFireAt`, `lastRun`. The group is the first that applies of `needs_you` (an open item), `failed` (the newest finished run failed), `working`, `scheduled` (a queued request or a fire), `done` (the newest finished run is done or stopped) and `idle`. Rows of other identities are left out. A failed source fails the read, because a board missing one would misplace bots.
-- **`bots show <bot> [--json] [--answered]`** joins the bot's transcript, its activity rows, its inbox items and its routine through `lib/timeline.ts`. The schedule entry comes first, then `message`, `run` and `item` entries oldest first. A bot message of the form `needs you: <question> (item <id>)` is dropped when that item is shown, so a chat-origin question draws once. A source that fails is marked `"error"` in `transcript`, `runs` or `items` and the read still exits 0. The newest 200 runs are kept, with `truncated: true` past that. An unknown bot prints `bots: no bot named <id>` and exits 2.
+- **`bots show <bot> [--json] [--answered]`** joins the bot's transcript, its activity rows, its inbox items and its routine through `lib/timeline.ts`. The schedule entry comes first, then `message`, `run` and `item` entries oldest first. A bot message of the form `needs you: <question> (item <id>)` is dropped when that item is shown, so a chat-origin question draws once. A source that fails is marked `"error"` in `transcript`, `runs` or `items` and the read still exits 0. The newest 200 runs are kept, with `truncated: true` past that. An unknown bot prints `bots: no bot named <id>` and exits 2; under `--json` it gets the CLI contract's usage object instead (see Post-Merge Review Fixes).
 - **Answered items read back:** `inbox --json --all --with ...` no longer refuses. `--all` reaches the inbox part only, because on `status` it means hidden identities. The inbox JSON already carried `answer` on every row, so no field was added there.
 - **Crate:** `InboxItem.answer: Option<Answer>` (serde default), `BoardPayload`, `TimelinePayload` with a `kind`-tagged `TimelineEntry` that skips an unknown kind, and `Program::list_argv` and `Program::show_argv`.
 
@@ -113,7 +115,7 @@ The baselines and the four old reads were captured on a fixture world (a `botWor
 | `npm run typecheck` (runtime) | - | exit 0 |
 | Four old reads on the fixture world vs `scratch/before/` | - | four `diff` runs exit 0 |
 | `list --json` on the fixture world | `unknown verb: list`, exit 2 | exit 0, 15 rows, 0 duplicate ids |
-| `show nobody --json` | - | `bots: no bot named nobody`, exit 2 |
+| `show nobody --json` | - | exit 2, the usage object with `no bot named <value>` on stdout (after the post-merge fix; first build: prose on stderr) |
 | `inbox --json --all --with status` | `--with takes no --all`, exit 2 | exit 0, the answered row carries `answer` |
 
 **Timeline depth.** `lib/status-index.ts` puts no per-bot cap on the snapshot: `readIndex` returns every run row, and retention (`planRetention`, run only on a build) keeps the newest `indexRowsPerIdentity` rows per identity, 1000 by default in `lib/repo-config.ts`, shared by all the identity's bots. Run folders keep 200 per bot. `show` keeps the newest 200 runs, so one timeline shows up to 200 past runs, fewer only when the identity's 1000 rows are split across many busy bots.
@@ -123,11 +125,26 @@ The baselines and the four old reads were captured on a fixture world (a `botWor
 | NFR ID | Target | Actual | Status |
 |--------|--------|--------|--------|
 | NFR-P01 | `list --json` at most 120% of the combined read | median of 7: 0.31 s vs 0.30 s, 103% | Pass |
-| NFR-S01 | No state-root file changes its mtime during `list` or `show` | `board.vitest.ts` compares every mtime before and after | Pass |
+| NFR-S01 | No state-root file changes during `list` or `show` | `board.vitest.ts` fingerprints every file's path, size and mtime before the first read, after a run ends and on an index left behind, and finds no change. The first build's case warmed the index before its snapshot and missed the write; the post-merge fix closed it | Pass |
 | NFR-R01 | An unreadable transcript still prints runs and items | `timeline.vitest.ts`: `transcript: "error"`, runs and items kept | Pass |
 <!-- /ANCHOR:verification -->
 
 ---
+
+## Post-Merge Review Fixes
+
+This phase merged without the independent review its siblings got. The review written afterwards (`review/review.md`, REQUESTED_CHANGES, three P1) is fixed here.
+
+- **F1, the reads wrote the index.** `list` and `show` ran the status and activity reads in process, and those build a missing index (with retention) or write refreshed rows into a stale one. Both verbs now pass a read-only flag the command line cannot set. With it, `openIndexInMemory` in `lib/status-index.ts` loads the index file's bytes into an in-memory database, or fills one from the run records and items when the file is missing or a write-ahead file holds newer pages, and the stale refresh runs on that copy only. No build, no retention, no refresh reaches the disk. `status`, `activity` and the combined `--with` read keep their own behaviour. The write-nothing test now fingerprints every file's path, size and mtime before the first read on a fresh state root, after a run ends and on an index left behind; it failed on the old code.
+- **F2, raw refusal objects in plain output.** The captured reads still run in the machine form, but their stderr is passed through `proseRefusals`, which turns each refusal object back into the line the plain verb prints, unless the outer call asked for `--json`.
+- **F3, unknown bot under `--json`.** The coordinator decided after the review that the CLI contract in `../../020-bots-logic-build/010-cli-contracts-and-status-reads/` wins over this phase's first edge-case line. `show <unknown> --json` (and an ambiguous alias) now exits 2 through the usage path: the usage object on stdout with the typed id masked as `<value>`, nothing on stderr. The plain form keeps its prose line. `spec.md`'s edge case, AC-007 and the timeline test say so.
+- **P2 findings.** F4 (freezing the `list` and `show` shapes in the payload-contract suite plus a catalog entry) and F5 (more golden steps) are each more than a one-line change and stay open for the coordinator.
+
+| Check (post-merge fix) | Before | After |
+|-------|--------|-------|
+| The 12 targeted vitest files the review ran, plus the status and activity files | 12 files, 160 passed | 12 files, 161 passed (one new case) |
+| Final targeted set, with `cli-run` and `import-closure` | - | 14 files, 263 passed, exit 0 |
+| `npm run typecheck` | exit 0 | exit 0 |
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
