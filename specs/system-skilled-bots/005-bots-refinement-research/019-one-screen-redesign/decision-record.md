@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign"
-    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_at: "2026-12-13T12:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Recorded D012, moving 004 AC-001 to 005"
-    next_safe_action: "Build phase 001-runtime-reads"
+    recent_action: "Recorded D013 to D015 for the bot tabs phase"
+    next_safe_action: "Build 009-bot-tabs after 007, then 008"
     blockers: []
     key_files: []
     session_dedup:
@@ -32,11 +32,11 @@ _memory:
 <!-- ANCHOR:operator-decisions -->
 ## Operator Decisions
 
-D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. D012 is a coordinator sequencing decision from the same day that moves one 004 criterion to 005. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
+D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. D012 is a coordinator sequencing decision from the same day that moves one 004 criterion to 005. D013, D014 and D015 were decided on 2026-12-13, after the operator reviewed the bot tabs mockups; D013 supersedes parts of D001. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
-| D001 | One screen, no Activity, Inbox, Routines or Chat tabs. Left: a grouped panel, each bot exactly once in its most urgent group, with Needs you, Failed and Working open and Scheduled, Done and Idle folded. Right: the selected bot's page. A slim header line `bots  ? N need you · ◐ N working · ✗ N failed` replaces the tab strip. Narrow widths stack vertically, list on top with at least 8 rows, page below. | The four tabs slice the same bots, so one question, run or bot showed up on several tabs. | The tabbed screen | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/spec.md |
+| D001 | One screen, no Activity, Inbox, Routines or Chat tabs. Left: a grouped panel, each bot exactly once in its most urgent group, with Needs you, Failed and Working open and Scheduled, Done and Idle folded. Right: the selected bot's page. A slim header line `bots  ? N need you · ◐ N working · ✗ N failed` replaces the tab strip. Narrow widths stack vertically, list on top with at least 8 rows, page below. **Amended 2026-12-13 by D013:** the header's counts line is removed, the right column shows the open bot's tab, and the panel stays beside the page from 60 columns up, stacking only below that. | The four tabs slice the same bots, so one question, run or bot showed up on several tabs. | The tabbed screen | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/spec.md |
 | D002 | The bot page is one timeline, newest at the bottom: schedule line on top, your messages, bot replies, run events and open questions as inline cards, with the composer at the bottom. No sub-tabs. | Option A of the mockups; sub-tabs (option B) would split one bot's story again. | None | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/003-bot-page-timeline/spec.md |
 | D003 | Answering in place: the first Enter arms the least-granting answer (`Approve once`, never a standing grant), the second Enter sends; a receipt line names the next waiting item; the selection follows the bot to its new group. Alt+N jumps to the next bot that needs you. Tab toggles focus between panel and page. | One stray Enter must never act on a bot, and the operator should not leave the bot's page to answer. | The docked answer panel reached through the Inbox tab | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/spec.md |
 | D004 | Selection is a soft `#2a2726` band plus a bold name, only in the focused zone. In the 16-colour and mono tiers the selected name draws in reverse video, replacing the `❯` marker. | Two equal bands hid which zone the keys act on, and those tiers cannot paint a band. | The `❯` selection mark | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/002-grouped-panel/spec.md |
@@ -48,6 +48,9 @@ D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-scr
 | D010 | The palette opens with Ctrl+P everywhere, the message box included, and with `/` while the panel or the page has focus. Inside the message box and any other field that takes text, `/` types a slash. There is no Ctrl+K palette; Ctrl+K cuts to the end of the line while typing. Digits pick answers. | The operator answered "/ opens commands too". `/` is the key many operators reach for first, and keeping it a character where text is typed means no slash is ever lost. | D005's "Ctrl+P is the only palette key" and its supersession of `/` | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/spec.md |
 | D011 | An old verb name keeps its own output: `status`, `activity`, `routines`, `inbox`, `activity --explain` and `runs show` print what they printed before, plus one stderr line, after that output, naming the new verb. Its stdout and exit status equal the same call's without the notice. `channel setup` and `setup channel` are one command, so their output is the same. | The operator answered "Keep own output". The screen calls the old reads with `--json`, and the text views carry rows `bots list` does not, such as listener lines, quarantine lines and failure streaks, so printing the board instead would remove a view. | D006's "old verbs kept as aliases", where an alias could be read as running the new form | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/spec.md |
 | D012 | AC-001 of 004 deferred to 005: the 46 answer_flow tests move to the card when the docked panel is removed, so they are rewritten once. Decided 2026-12-12. 004 keeps the 46 passing unchanged on the docked panel and pins the card path with its own tests; 005 migrates the 46 onto the question card when it deletes the panel. | The 46 assert the docked panel's own frames and rows, so moving them in 004 and again in 005 would rewrite them twice. | 004's AC-001 as written (the 46 run with the card as the open path in 004) | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/acceptance-criteria.md, specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/acceptance-criteria.md |
+| D013 | Bot tabs. The left column stays the grouped bot list with counts on the group headings. Picking a bot opens it as a tab in a strip above the right column, or focuses its tab when it is already open; the active tab is reverse video and each tab shows only a state glyph, the name and a close mark. Ctrl+Left and Ctrl+Right switch tabs and Ctrl+W closes one. The right column shows only that bot's conversation under one schedule line with its `e edit` and `p pause` keys, and a bot's question shows once, as a numbered card at the bottom of its conversation. Removed: the counts in the top bar, the page header's status text, the separate ask line, the Alt+N answer line and the bot-name label above the input. Decided 2026-12-13. | The operator saw the open bot's name, state, question and the counts drawn in several places on the one screen and chose tabs from the mockups. | D001's header line `bots  ? N need you · ◐ N working · ✗ N failed`, D001's "Right: the selected bot's page" as a single page, and the 100-column stacking point of D001's "Narrow widths stack vertically" | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/spec.md |
+| D014 | The open bot's row in the left list drops its subtitle; other rows, including bots with open background tabs, keep theirs. Decided 2026-12-13. | The open bot's question and state already show in its tab and conversation, so its subtitle repeats them. | None | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/spec.md |
+| D015 | The `b` key's bot picker is removed, and three of its behaviours are kept: a bot's named conversations are reached through Ctrl+P, a first visit with several bots and no startup bot asks which to open, and the palette gets no per-bot open entry. Decided 2026-12-13. | The panel and the tabs now open bots, so a second bot list would repeat them; the conversations, the first-visit ask and a short palette are what the operator chose to keep. | The `b bot` picker on the page | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -127,4 +130,33 @@ Keep own output
 ```text
 AC-001 of 004 deferred to 005: the 46 answer_flow tests move to the card when the docked panel is removed, so they are rewritten once.
 ```
+
+D013 to D015 are quoted verbatim from the operator's answers on 2026-12-13, unlike the brief wording above.
+
+### D013
+
+```text
+even with single page design i see duplication of info why dont we use tabs so you select bot from left which opens a tab and shows chat in (right column)
+```
+
+```text
+Q: Which layout should the bots terminal screen be built to?
+A: A) Bot tabs (Recommended)
+```
+
+### D014
+
+```text
+Q: Drop that subtitle for the open bot only?
+A: Drop for open bot (Recommended)
+```
+
+### D015
+
+```text
+Q: Which behaviours of the b-key removal to keep?
+A: Conversations in Ctrl+P, First visit asks, No per-bot menu entry
+```
+
+All three were kept.
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs",
+  "spec_folder": "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs",
+  "parent_id": "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bot tabs",
+      "phase 9 bot tabs",
+      "bots per-bot tabs",
+      "bots tab strip",
+      "bot tabs plan",
+      "bot tabs tasks",
+      "bot tabs acceptance criteria",
+      "bot tabs goal"
+    ],
+    "key_topics": [
+      "bot",
+      "tabs",
+      "phase",
+      "bots",
+      "per-bot",
+      "tab",
+      "strip",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "scratch/mockups/gen.py",
+      "scratch/mockups/A-bot-tabs-desktop.png",
+      "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/goal.md",
+      "scratch/mockups/A-bot-tabs-80x24.png"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/009-bot-tabs/goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "gen.py",
+        "kind": "file",
+        "path": "scratch/mockups/gen.py",
+        "source": "derived"
+      },
+      {
+        "name": "A-bot-tabs-desktop.png",
+        "kind": "file",
+        "path": "scratch/mockups/A-bot-tabs-desktop.png",
+        "source": "derived"
+      },
+      {
+        "name": "A-bot-tabs-80x24.png",
+        "kind": "file",
+        "path": "scratch/mockups/A-bot-tabs-80x24.png",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Add",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Map Ctrl",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The one-screen layout shows the same facts in several places at once: the group counts are repeated in the top bar, the open bot's name and state are repeated in the panel, page title and composer frame, and its question is repeated in the panel subtitle, the timeline card and the folded ask line",
+    "created_at": "2026-12-13T11:11:08Z",
+    "last_save_at": "2026-12-13T12:31:17.031Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:4004c03b526fa5388b3a6881898f0f5f037d891683677057abc3de3cb81cdf79",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3ba36980738599d76f0c1f8c0831b86ce3a56b586b25be2341f48a67557e6e63",
+      "plan.md": "e415d4a6038471263a65b3d1a5ee0e1312e6e572fc83c8d2d0f481d1e972e89a",
+      "tasks.md": "fd28616846fdd67eef0c8df37ba31f315bd03fabcf49d8254565aab5bd274f11"
+    },
+    "last_active_at": null
+  }
+}
