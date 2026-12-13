@@ -62,7 +62,7 @@ import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
 import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, TEAMS_LISTEN_PORT, TUNNEL_NAME_PATTERN, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
@@ -129,11 +129,16 @@ export const INTAKE_PORT_MAX = 65535;
  * The ports the hub's own service jobs bind, each with the job that holds it.
  * An intake job on one of them would leave whichever starts second restarting every minute.
  */
-const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map([
+export const SERVICE_PORTS: ReadonlyArray<readonly [number, string]> = Object.freeze([
   [Number(SIGNAL_DAEMON_ADDRESS.slice(SIGNAL_DAEMON_ADDRESS.lastIndexOf(':') + 1)), 'the Signal daemon'],
   [WHATSAPP_LISTEN_PORT, 'the WhatsApp listener'],
+  [SMS_LISTEN_PORT, 'the SMS listener'],
+  [WEBPUSH_LISTEN_PORT, 'the web push page server'],
   [TEAMS_LISTEN_PORT, 'the Teams listener'],
-]);
+] as const);
+
+/** The same ports as a lookup. A list feeds it, so a duplicate port stays visible to a test instead of being folded into one key. */
+const RESERVED_INTAKE_PORTS: ReadonlyMap<number, string> = new Map(SERVICE_PORTS);
 
 /** The channel a `listen:<channel>` id names, or null for any other id. The listener label refuses a channel no listener job runs. */
 export function listenChannel(botId: string): string | null {

@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answerItem } from '../lib/answer.js';
 import { escalatePrompts, queueAnsweredPromptEdits, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
+import { webpushTitle } from '../lib/channel-webpush.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
 import { createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
 import { holdForBot, listNeedsYouItems } from '../lib/needs-you.js';
@@ -541,6 +542,19 @@ describe('delivery through the runner', () => {
     const index = readApprovalIndex(world.stateRoot, IDENTITY);
     if (!index.ok) throw new Error(index.reason);
     expect(index.value.index.escalations).toEqual({});
+  });
+
+  it('queues a web push prompt with its item, so the page its link opens can answer it', async () => {
+    const world = botWorld();
+    writeBot(world, 'ask-phone', bot('ask-phone', '{targets: [webpush:phone]}', 'STUB:decide=Merge the fix branch or open a PR?\nSTUB:option=merge\n'));
+    const outcome = await runBot(world.input('ask-phone'));
+    expect(outcome.kind).toBe('awaiting-decision');
+    const itemId = outcome.kind === 'awaiting-decision' ? outcome.itemId : '';
+
+    const phone = readQueueEntry(world.stateRoot, IDENTITY, noticeKey(outcome.runId as string, 'webpush'));
+    expect(phone).toMatchObject({ ok: true, value: { channel: 'webpush', conversationId: 'phone', itemId } });
+    // The transport sends only this first line, with the decision suffix, as the title; the rest stays in the host's queue.
+    expect(phone.ok && webpushTitle(phone.value.text, true)).toBe('Skilled bot ask-phone: needs your decision');
   });
 
   it('tells only the chat that asked, never the declared targets of the bot', async () => {

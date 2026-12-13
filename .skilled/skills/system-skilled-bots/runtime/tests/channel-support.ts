@@ -14,7 +14,7 @@
 // operator's own answers and no provider is ever called.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
@@ -26,9 +26,12 @@ import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTeamsTransport, recordTeamsConversation } from '../lib/channel-teams.js';
 import { createTelegramTransport } from '../lib/channel-telegram.js';
 import { createTerminalTransport, terminalConversationId } from '../lib/channel-terminal.js';
+import { createWebPushTransport, deviceIdFor, subscriptionsFile } from '../lib/channel-webpush.js';
 import { createWhatsAppTransport } from '../lib/channel-whatsapp.js';
+import { linkKey, linksFile } from '../lib/channel-link.js';
 import { setSecret } from '../lib/secrets.js';
-import { userStateRoot } from '../lib/state-root.js';
+import { userStateRoot, writeStateFile } from '../lib/state-root.js';
+import { decryptPushPayload, fromBase64Url } from '../lib/webpush-crypto.js';
 import { tempDir, writeConfig } from './support.js';
 
 import type {
@@ -287,6 +290,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     discord: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
+    webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
   });
 }
 
@@ -321,6 +325,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   ntfy: 'skilled-conformance',
   discord: '1090000000000000001',
   teams: 'a:1conformance-teams',
+  webpush: 'skilled-conformance',
 });
 
 /** The app token the fake Teams login endpoint hands out, a made-up value. */
@@ -346,7 +351,43 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['teams', 'test-teams-password-conformance-1'],
   ['teams-app-id', '00000000-0000-4000-8000-00000000c0f1'],
   ['teams-tenant-id', '00000000-0000-4000-8000-00000000c0f2'],
+  ['webpush', 'test-webpush-token-key-conformance-0123456789'],
+  // The application server key of the published web push example, a throwaway key that signs nothing real.
+  ['webpush-vapid', 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'],
+  ['webpush-origin', 'https://bots.example.com'],
 ] as const);
+
+/**
+ * The device the web push conformance cases push to: the user agent keys of
+ * the published web push example, so the fake push service can open each
+ * notice it is sent and tell a prompt from a plain notice.
+ */
+export const CONFORMANCE_WEBPUSH_DEVICE = Object.freeze({
+  endpoint: `${UNREACHABLE_BASE}/push/skilled-conformance`,
+  p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4',
+  privateKey: 'q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94',
+  auth: 'BTBZMqHH6r4Tts7J_aSIgg',
+});
+
+/** Subscribe and link the conformance device, written straight to the two stores the transport reads. */
+export function seedWebPushDevice(world: ConformanceWorld, actor = 'ada', endpoint: string = CONFORMANCE_WEBPUSH_DEVICE.endpoint): string {
+  const device = { ...CONFORMANCE_WEBPUSH_DEVICE, endpoint };
+  const deviceId = deviceIdFor(device.endpoint);
+  const at = new Date().toISOString();
+  writeStateFile(subscriptionsFile(world.stateRoot, world.identity), {
+    schemaVersion: 1,
+    devices: { [deviceId]: { conversation: CONFORMANCE_CONVERSATION.webpush, endpoint: device.endpoint, p256dh: device.p256dh, auth: device.auth, subscribedAt: at } },
+  });
+  let links: { schemaVersion: 1; links: Record<string, unknown>; codes: Record<string, unknown>; lockouts: Record<string, unknown> } = { schemaVersion: 1, links: {}, codes: {}, lockouts: {} };
+  try {
+    links = JSON.parse(readFileSync(linksFile(world.stateRoot, world.identity), 'utf8')) as typeof links;
+  } catch {
+    // No links file yet, so the device's link is the first.
+  }
+  links.links[linkKey('webpush', deviceId)] = { channel: 'webpush', chatId: deviceId, senderId: deviceId, actor, linkedAt: at };
+  writeStateFile(linksFile(world.stateRoot, world.identity), links);
+  return deviceId;
+}
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
 export interface ConformanceWorld {
@@ -511,6 +552,20 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'webpush') {
+      // The fake push service opens the notice with the device's own key, so it can tell a prompt's link from a plain one.
+      if (init?.method === 'POST' && path.startsWith('/push/') && init.body instanceof Uint8Array) {
+        const notice = JSON.parse(decryptPushPayload({
+          body: Buffer.from(init.body),
+          userAgentPrivateKey: fromBase64Url(CONFORMANCE_WEBPUSH_DEVICE.privateKey),
+          authSecret: fromBase64Url(CONFORMANCE_WEBPUSH_DEVICE.auth),
+        }).toString('utf8')) as { url: string };
+        observe(notice.url.includes('#') ? 'buttons' : 'sendText', path.slice('/push/'.length));
+        sent += 1;
+        return new Response(null, { status: 201, headers: { location: `${url}/msg-${sent}` } });
+      }
+      return json(404, {});
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -626,6 +681,10 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
       // A reply goes to the service address the conversation last wrote through, so the world keeps one, pointed at the dead port, which only the test seam lets the transport take.
       recordTeamsConversation(world.stateRoot, world.identity, { conversationId: CONFORMANCE_CONVERSATION.teams, serviceUrl: UNREACHABLE_BASE, isGroup: false, tenantId: null }, new Date());
       return createTeamsTransport({ ...shared, secretName: 'teams', fetch: platform.fetch, loginBase: UNREACHABLE_BASE, listenPort: 0, sleep: async () => {}, log: () => {}, testLoopback: true });
+    case 'webpush':
+      // A push goes only to a linked device, so the conformance device is subscribed and linked first.
+      seedWebPushDevice(world);
+      return createWebPushTransport({ ...shared, secretName: 'webpush', fetch: platform.fetch as unknown as Parameters<typeof createWebPushTransport>[0]['fetch'], allowLoopbackEndpoints: true, listenPort: 0, log: () => {} });
   }
 }
 
@@ -651,6 +710,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   ntfy: 'ntfyconformance1',
   discord: '1090000000000000101',
   teams: '1764104700001',
+  webpush: 'webpush-conformance-1',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */

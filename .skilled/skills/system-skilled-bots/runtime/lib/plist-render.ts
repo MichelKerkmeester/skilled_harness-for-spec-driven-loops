@@ -60,6 +60,12 @@ export const QUICK_TUNNEL_WARNING =
 /** The port the listener binds when its caller names none. */
 export const WHATSAPP_LISTEN_PORT = 8787;
 
+/** The loopback port the SMS listener binds. Each listener owns one port, so no two of these may be equal. */
+export const SMS_LISTEN_PORT = 8788;
+
+/** The loopback port the web push page server binds, which the HTTPS ingress forwards to. */
+export const WEBPUSH_LISTEN_PORT = 8789;
+
 /**
  * The loopback port the Teams listener binds when its caller names none, one
  * of the run of ports the webhook listeners take from WhatsApp's 8787 up, so
