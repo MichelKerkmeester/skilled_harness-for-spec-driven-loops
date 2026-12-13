@@ -69,6 +69,7 @@ describe('worked shapes', () => {
       postcheck: null,
       stallMinutes: null,
       specFolder: null,
+      specValidate: false,
       runtimeUndeclared: true,
       body: 'Tidy the notes folder when asked.',
     });

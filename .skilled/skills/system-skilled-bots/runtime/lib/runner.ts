@@ -59,6 +59,8 @@ import {
   checkoutLine,
   checkPromptBudget,
   collectAllKnownSecrets,
+  COMMIT_TRAILER_ENV,
+  commitTrailer,
   commonEnv,
   DISPATCH_KILL_GRACE_MS,
   dispatchHeadless,
@@ -72,6 +74,7 @@ import {
   parseNoUpdateMarker,
   parseRememberMarker,
   READ_ONLY_UNCONFINED,
+  readGoalSlice,
   RUN_MARKER_ENV,
   runsOutsideCheckout,
   sessionIdFor,
@@ -783,9 +786,11 @@ function runPrecheck(
   env: NodeJS.ProcessEnv,
   timeoutMs: number,
   onGroup: (group: RunChild | null) => void = () => {},
+  args: readonly string[] = [],
 ): Promise<PrecheckSkip | null> {
   return new Promise((settle) => {
-    const child = spawn('/bin/sh', ['-c', command], { cwd, env: commonEnv(env), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    // Values reach the script as positional parameters, so a path is never spliced into shell text.
+    const child = spawn('/bin/sh', ['-c', command, 'sh', ...args], { cwd, env: commonEnv(env), stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     if (child.pid !== undefined) {
       onGroup({ pid: child.pid, pgid: child.pid, startToken: null, deadline: new Date(Date.now() + timeoutMs + PRECHECK_KILL_GRACE_MS).toISOString() });
     }
@@ -826,6 +831,59 @@ function runPrecheck(
       }
     });
   });
+}
+
+/** Where the spec validator sits under the tree that holds `.skilled`. */
+export function specValidatorPath(skilledTree: string): string {
+  return join(skilledTree, '.skilled', 'skills', 'system-spec-kit', 'runtime', 'cli', 'spec', 'validate.sh');
+}
+
+/**
+ * The script the spec postcheck runs: the validator on the bound folder in
+ * strict mode. Only a `RESULT: PASSED` line passes it, because the
+ * validator's exit status alone has read clean on a failed run before.
+ * Nothing is printed on a pass, so no output can read as a silent skip.
+ */
+const SPEC_VALIDATE_SCRIPT = 'out=$(bash "$1" "$2" --strict 2>&1); printf \'%s\\n\' "$out" | grep -q \'^RESULT: PASSED\' && exit 0; exit 1';
+
+/**
+ * A fingerprint of every file under a folder: each relative path with its
+ * content hash, in path order. A folder that does not read gives the empty
+ * fingerprint, so a run that creates the folder reads as a change.
+ */
+export function folderFingerprint(folder: string): string {
+  const hash = createHash('sha256');
+  const walk = (dir: string, prefix: string): void => {
+    let entries: string[];
+    try {
+      entries = readdirSync(dir).sort();
+    } catch {
+      return;
+    }
+    for (const name of entries) {
+      const path = join(dir, name);
+      const rel = prefix === '' ? name : `${prefix}/${name}`;
+      let stat;
+      try {
+        stat = lstatSync(path);
+      } catch {
+        continue;
+      }
+      if (stat.isDirectory()) {
+        walk(path, rel);
+      } else if (stat.isFile()) {
+        let digest: string;
+        try {
+          digest = createHash('sha256').update(readFileSync(path)).digest('hex');
+        } catch {
+          digest = 'unreadable';
+        }
+        hash.update(`${rel}\0${digest}\n`);
+      }
+    }
+  };
+  walk(folder, '');
+  return hash.digest('hex');
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -2122,9 +2180,13 @@ async function runSeeded(
     const conversationRequest = (request.kind === 'queued' || request.kind === 'resume') && (request.conversationId ?? '') !== '';
 
     if (prompt === null) {
+      // The goal hook is the one reader of a packet goal, and a folder without one adds nothing.
+      const goal = specFolder !== null ? readGoalSlice({ skilledTree: context.skilledTree, checkoutRoot: context.checkoutRoot, specFolder, env }) : null;
       const built = buildBotPrompt({
         body: definition.body,
         specFolder,
+        goal,
+        commitTrailer: true,
         workingPlace,
         checkoutRoot: runsOutsideCheckout(kind) ? workDir : null,
         scheduled: request.kind === 'scheduled',
@@ -2180,6 +2242,10 @@ async function runSeeded(
       session = reopen ? { id: parkedSession.id, phase: 'resume' } : { id: sessionIdFor(runId), phase: 'start' };
       seed.harnessSession = { kind, id: session.id, resumed: reopen };
     }
+
+    // The bound folder is fingerprinted before the child starts, so the spec postcheck runs only after a run that changed it.
+    const specValidateFolder = definition.specValidate && specFolder !== null ? join(workDir, specFolder) : null;
+    const specBefore = specValidateFolder !== null ? folderFingerprint(specValidateFolder) : null;
 
     mkdirSync(evidence.receiptDir as string, { recursive: true, mode: STATE_DIR_MODE });
     seed.dispatchedAt = new Date().toISOString();
@@ -2247,7 +2313,7 @@ async function runSeeded(
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),
         receiptDir: evidence.receiptDir as string,
         stdoutLogPath: join(runFolderPath, 'stdout.log'),
-        extraEnv: { UTCP_CONFIG_FILE: utcp.value.path, ...secretEnv, ...cursorEnv },
+        extraEnv: { UTCP_CONFIG_FILE: utcp.value.path, [COMMIT_TRAILER_ENV]: commitTrailer(input.botId, runId), ...secretEnv, ...cursorEnv },
         ...(input.buildCommand !== undefined ? { buildCommand: input.buildCommand } : {}),
         ...(input.guard !== undefined ? { guard: input.guard } : {}),
         ...(session !== undefined ? { session } : {}),
@@ -2458,6 +2524,24 @@ async function runSeeded(
           result = { kind: 'failed', reason: POSTCHECK_FAILED, class: 'author', runId, recordPath: null, recursionGuard: false };
         }
         observe(seed, 'postcheck', passed ? 'passed' : 'failed', passed ? {} : { detail: checked.detail });
+      }
+      // A bot that opted in has the spec folder it changed checked by the spec validator, under the
+      // same bound. Only its RESULT: PASSED line passes; a validator missing from the tree fails too,
+      // because the operator asked for the check.
+      if (result.kind === 'completed' && specValidateFolder !== null && specBefore !== null && folderFingerprint(specValidateFolder) !== specBefore) {
+        const validator = specValidatorPath(context.skilledTree);
+        const checked = existsSync(validator)
+          ? await runPrecheck(SPEC_VALIDATE_SCRIPT, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
+            watch.child(group);
+            if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
+          }, [validator, specValidateFolder])
+          : { cause: 'precheck-failed' as const, detail: `validate.sh is missing at ${validator}` };
+        if (checked !== null) {
+          const detail = `spec validate: ${specFolder} did not print RESULT: PASSED (${checked.detail})`;
+          exit = { reason: POSTCHECK_FAILED, class: 'author', needsYouItemId: null, refusal: null, detail };
+          result = { kind: 'failed', reason: POSTCHECK_FAILED, class: 'author', runId, recordPath: null, recursionGuard: false };
+        }
+        observe(seed, 'spec-validate', checked === null ? 'passed' : 'failed', checked === null ? {} : { detail: checked.detail });
       }
       // A completed run that found nothing worth telling keeps quiet to its targets, and its record says so.
       if (result.kind === 'completed' && answer !== null && parseNoUpdateMarker(answer)) seed.noUpdate = true;

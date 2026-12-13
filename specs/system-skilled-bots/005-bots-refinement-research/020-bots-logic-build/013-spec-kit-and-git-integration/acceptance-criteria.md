@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration"
     last_updated_at: "2026-12-12T20:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion Met with evidence"
+    next_safe_action: "Review and merge the phase"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-020-013"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 013-spec-kit-and-git-integration
 **Level:** 1
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given this phase, When its decision record is read, Then ADR-001 to ADR-003 exist and ADR-002 quotes the rebase result | `rg -c '^### ADR-00[123]' $P/decision-record.md` prints 3 | Unmet | - |
-| AC-002 | REQ-002 | Given a bot bound to a packet with a goal, When its prompt is built, Then it holds the goal slice within the budget | `npx vitest run --no-coverage tests/dispatch.vitest.ts -t 'goal slice'` prints 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given the postcheck on and a run that broke a spec doc, When the run ends, Then it fails as postcheck-failed | `npx vitest run --no-coverage tests/postcheck.vitest.ts -t 'validate'` prints 0 failed | Unmet | - |
-| AC-004 | REQ-004 | Given a git-hook bot and an amend, When the hooks run, Then one live request remains, for the new SHA | `bash $R/tests/post-rewrite-leg.test.sh` exits 0 | Unmet | - |
-| AC-005 | REQ-005 | Given a bot run that commits, When the commit is read, Then it carries Skilled-Bot: <id> run <runId> and the commit-msg hook accepted it | `npx vitest run --no-coverage tests/runner.vitest.ts -t 'trailer'` prints 0 failed | Unmet | - |
+| AC-001 | REQ-001 | Given this phase, When its decision record is read, Then ADR-001 to ADR-003 exist and ADR-002 quotes the rebase result | `rg -c '^### ADR-00[123]' $P/decision-record.md` prints 3; ADR-002 quotes the scratch rebase trace | Met | - |
+| AC-002 | REQ-002 | Given a bot bound to a packet with a goal, When its prompt is built, Then it holds the goal slice within the budget | `npx vitest run --no-coverage tests/dispatch.vitest.ts -t 'goal slice'`: 4 passed, 0 failed, a no-goal case included | Met | - |
+| AC-003 | REQ-003 | Given the postcheck on and a run that broke a spec doc, When the run ends, Then it fails as postcheck-failed | `npx vitest run --no-coverage tests/postcheck.vitest.ts -t 'validate'`: 4 passed, 0 failed | Met | - |
+| AC-004 | REQ-004 | Given a git-hook bot and an amend, When the hooks run, Then one live request remains, for the new SHA | `bash $R/tests/post-rewrite-leg.test.sh`: 38 passed, 0 failed, exit 0 (29/9 on the base hook) | Met | - |
+| AC-005 | REQ-005 | Given a bot run that commits, When the commit is read, Then it carries Skilled-Bot: <id> run <runId> and the commit-msg hook accepted it | `npx vitest run --no-coverage tests/runner.vitest.ts -t 'trailer'`: 2 passed, 0 failed; real commit-msg hook accepts it (prepare-commit-msg.test.sh row 18c, PASS=100) | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is Met with the evidence named in its row, observed on the final state of the build worktree on 2026-12-13.
 <!-- /ANCHOR:closure -->

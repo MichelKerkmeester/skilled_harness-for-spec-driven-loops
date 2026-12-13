@@ -14,6 +14,7 @@
 // hits its bound ends with every process its CLI started, and the runner's
 // lease heartbeat keeps landing while the child works.
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -476,6 +477,77 @@ export function escapeRequestTags(text: string): string {
 export const PROMPT_BUDGET_CHARS = 32_000;
 
 /**
+ * The most UTF-8 bytes of a packet goal slice the prompt inlines. The goal
+ * rule caps a durable slice near 4,000 characters, so a slice past this is
+ * one nobody trimmed, and the prompt names the file instead of carrying it.
+ */
+export const GOAL_SLICE_BUDGET_BYTES = 4_096;
+
+/** How long the goal hook may take to print a slice before the prompt goes without one. */
+export const GOAL_READ_TIMEOUT_MS = 5_000;
+
+/** The environment key that hands a bot run its commit trailer line. */
+export const COMMIT_TRAILER_ENV = 'SKILLED_BOT_COMMIT_TRAILER';
+
+/** The key of the trailer that marks a commit a bot run made. */
+export const COMMIT_TRAILER_KEY = 'Skilled-Bot';
+
+/** The trailer line a bot run's commits carry: the bot and the run that made them. */
+export function commitTrailer(botId: string, runId: string): string {
+  return `${COMMIT_TRAILER_KEY}: ${botId} run ${runId}`;
+}
+
+/** The prompt line that asks a child to mark its commits, naming the variable so a resumed run's parked prompt stays true. */
+export const COMMIT_TRAILER_LINE = `If you make a git commit, pass --trailer "$${COMMIT_TRAILER_ENV}" to git commit, so the commit names this bot and run.`;
+
+/** A packet goal as the prompt carries it: the goal file's path, and its slice, or null when the slice is over the budget. */
+export interface GoalSlice {
+  path: string;
+  slice: string | null;
+}
+
+/**
+ * Read a bound packet's goal slice through the goal hook's packet command,
+ * the one reader of a packet goal, so bots never parse goal.md themselves.
+ * A folder with no goal, a hook that is missing, fails or runs past its bound,
+ * or output with no slice gives null, which adds nothing to the prompt and
+ * refuses nothing. A slice over the byte budget comes back without its text.
+ *
+ * @param input - The tree that holds `.skilled`, the checkout the folder is relative to, the folder and the environment.
+ */
+export function readGoalSlice(input: { skilledTree: string; checkoutRoot: string; specFolder: string; env: NodeJS.ProcessEnv; timeoutMs?: number }): GoalSlice | null {
+  const hook = join(input.skilledTree, '.skilled', 'hooks', 'goal', 'bin', 'goal.cjs');
+  if (!existsSync(hook)) return null;
+  const ran = spawnSync(process.execPath, [hook, 'packet', input.specFolder, '--workspace', input.checkoutRoot], {
+    cwd: input.checkoutRoot,
+    env: input.env,
+    encoding: 'utf8',
+    timeout: input.timeoutMs ?? GOAL_READ_TIMEOUT_MS,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  if (ran.status !== 0 || typeof ran.stdout !== 'string') return null;
+  const line = ran.stdout.split('\n').find((entry) => entry.startsWith('chat_slice='));
+  if (line === undefined) return null;
+  let slice: unknown;
+  try {
+    slice = JSON.parse(line.slice('chat_slice='.length));
+  } catch {
+    return null;
+  }
+  if (typeof slice !== 'string' || slice.trim() === '') return null;
+  const path = `${input.specFolder.replace(/\/+$/, '')}/goal.md`;
+  return { path, slice: Buffer.byteLength(slice, 'utf8') > GOAL_SLICE_BUDGET_BYTES ? null : slice };
+}
+
+/** The prompt lines of a packet goal: its slice under a header naming the file, or a pointer to the file when the slice was over the budget. */
+export function goalBlockLines(goal: GoalSlice): string[] {
+  if (goal.slice === null) {
+    return [`The bound packet's goal is in ${goal.path}. It is longer than this prompt carries, so read it before you start and work toward it.`];
+  }
+  return ['', `--- Bound packet goal, from ${goal.path}: work toward it ---`, goal.slice];
+}
+
+/**
  * The prompt line that tells a child starting outside the checkout where it
  * is. Built in one place so a resumed run can swap the parked folder's line
  * for the one it runs in, by exact text and never by a pattern.
@@ -593,9 +665,9 @@ export function skillReferenceLine(ref: string, path: string): string {
  * rule sit in the prompt as well as the environment, because a child that
  * stops to ask and exits 0 would otherwise read as a clean run.
  *
- * The blocks land in one order: the exemption, the spec folder, the working
+ * The blocks land in one order: the exemption, the spec folder, the packet goal, the working
  * place, the checkout, the memory, the skills, the skill references, the decision marker, the
- * recovery line, the bot's AGENTS.md, the body and the request prompt. The
+ * commit trailer line, the recovery line, the bot's AGENTS.md, the body and the request prompt. The
  * AGENTS.md text is authored and committed like the body, so it sits beside
  * the body under a fixed header line rather than in a data block, and the
  * protocol lines above it still outrank it. The request prompt of every request whose source is
@@ -636,6 +708,10 @@ export function buildBotPrompt(input: {
   recovery?: { runId: string | null } | null;
   /** The bot's AGENTS.md, its checkout-relative path and text. Absent or null adds nothing. */
   agents?: { path: string; text: string } | null;
+  /** The bound packet's goal, read through the goal hook. Absent or null adds nothing. */
+  goal?: GoalSlice | null;
+  /** True for a run whose environment carries the commit trailer, so the prompt asks the child to pass it to git commit. */
+  commitTrailer?: boolean;
 }): Result<string> {
   const blocks: Array<{ name: string; lines: string[] }> = [
     {
@@ -653,6 +729,7 @@ export function buildBotPrompt(input: {
           : `Bound spec folder: ${input.specFolder}. Treat it as the answer to the spec folder question.`,
       ],
     },
+    { name: 'goal', lines: input.goal !== undefined && input.goal !== null ? goalBlockLines(input.goal) : [] },
     {
       name: 'working-place',
       lines:
@@ -671,6 +748,7 @@ export function buildBotPrompt(input: {
         `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess.`,
       ],
     },
+    { name: 'commit-trailer', lines: input.commitTrailer === true ? [COMMIT_TRAILER_LINE] : [] },
     {
       name: 'recovery',
       lines:

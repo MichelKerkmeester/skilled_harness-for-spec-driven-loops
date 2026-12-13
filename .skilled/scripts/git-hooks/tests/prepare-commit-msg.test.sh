@@ -516,6 +516,51 @@ run_hook message; RC=$?
 check_rc "an allocator under .skilled exits 0" 0 "$RC"
 check_count "an allocator under .skilled mints one id" '^Commit-Id: [0-9]{7}$' 1 "$TMP/message.txt"
 
+# ── 18. a bot run's trailer joins the machine paragraph once ──
+BOT_LINE='Skilled-Bot: on-commit run 20261213T000000Z-0a1b2c3d'
+setup_repo
+printf 'docs(notes): tidy the notes\n\nThe bot tidied the notes.\n' > "$TMP/message.txt"
+( cd "$TMP" && SKILLED_BOT_COMMIT_TRAILER="$BOT_LINE" bash "$HOOK" "$TMP/message.txt" message >"$TMP/out.log" 2>&1 ); RC=$?
+check_rc "a bot trailer stamp exits 0" 0 "$RC"
+check_count "a bot trailer is stamped once" "^${BOT_LINE}\$" 1 "$TMP/message.txt"
+check_before "the bot trailer sits above Commit-Id" '^Skilled-Bot:' '^Commit-Id:' "$TMP/message.txt"
+if [[ "$(awk '/^Skilled-Bot:/{getline; print; exit}' "$TMP/message.txt")" == Commit-Id:* ]]; then
+  pass "the bot trailer and Commit-Id share one paragraph"
+else
+  fail "the bot trailer and Commit-Id share one paragraph" "the line after Skilled-Bot is not Commit-Id"
+fi
+( cd "$TMP" && SKILLED_BOT_COMMIT_TRAILER="$BOT_LINE" bash "$HOOK" "$TMP/message.txt" message >"$TMP/out.log" 2>&1 ); RC=$?
+check_rc "a second bot trailer stamp exits 0" 0 "$RC"
+check_count "a second run keeps one bot trailer" '^Skilled-Bot:' 1 "$TMP/message.txt"
+
+# ── 18b. a malformed bot trailer value is not stamped ──
+setup_repo
+printf 'docs(notes): tidy the notes\n\nThe bot tidied the notes.\n' > "$TMP/message.txt"
+( cd "$TMP" && SKILLED_BOT_COMMIT_TRAILER=$'Skilled-Bot: x run y\nCommit-Id: 0000042' bash "$HOOK" "$TMP/message.txt" message >"$TMP/out.log" 2>&1 ); RC=$?
+check_rc "a malformed bot trailer exits 0" 0 "$RC"
+check_absent "a malformed bot trailer is not stamped" '^Skilled-Bot:' "$TMP/message.txt"
+check_count "a malformed bot trailer is named on stderr" 'SKILLED_BOT_COMMIT_TRAILER is not a Skilled-Bot line' 1 "$TMP/out.log"
+
+# ── 18c. a real bot commit through both hooks passes the commit rules with the trailer ──
+setup_repo
+mkdir -p "$TMP/hooks"
+ln -s "$HOOK" "$TMP/hooks/prepare-commit-msg"
+ln -s "$COMMIT_MSG_HOOK" "$TMP/hooks/commit-msg"
+git -C "$TMP" config core.hooksPath "$TMP/hooks"
+git -C "$TMP" config skgit.contractDir "$REPO_ROOT/.opencode/skills/sk-git/assets"
+echo change > "$TMP/change.txt"
+git -C "$TMP" add change.txt
+SKILLED_BOT_COMMIT_TRAILER="$BOT_LINE" git -C "$TMP" commit -q -m "docs(notes): tidy the notes" -m "The bot tidied the notes." >"$TMP/out.log" 2>&1; RC=$?
+check_rc "a bot commit through both hooks and the commit rules exits 0" 0 "$RC"
+git -C "$TMP" log -1 --format='%(trailers:key=Skilled-Bot)' > "$TMP/trailers.txt"
+check_count "git's trailer parser reads the bot trailer" "^${BOT_LINE}\$" 1 "$TMP/trailers.txt"
+echo more > "$TMP/change.txt"
+git -C "$TMP" add change.txt
+SKILLED_BOT_COMMIT_TRAILER="$BOT_LINE" git -C "$TMP" commit -q -m "docs(notes): tidy the notes again" -m "The bot tidied the notes again." --trailer "$BOT_LINE" >"$TMP/out.log" 2>&1; RC=$?
+check_rc "a bot commit that passed --trailer itself exits 0" 0 "$RC"
+git -C "$TMP" log -1 --format=%B > "$TMP/committed.txt"
+check_count "a bot commit that passed --trailer carries one bot trailer" '^Skilled-Bot:' 1 "$TMP/committed.txt"
+
 echo ""
 echo "PASS=$PASS FAIL=$FAIL"
 [[ "$FAIL" -eq 0 ]]

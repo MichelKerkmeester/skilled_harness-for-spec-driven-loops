@@ -5,9 +5,10 @@
 # Post-rewrite hook — autostash orphan guard.
 #
 # Anchors and surfaces any --autostash entry so a conflicted (un-applied)
-# autostash can never be silently lost after an amend or rebase. Never blocks
-# the rewrite: the guard is best-effort. The rewritten commit pairs git sends on
-# stdin are unused; git ignores SIGPIPE around that write.
+# autostash can never be silently lost after an amend or rebase, and hands the
+# rewritten commit pairs git sends on stdin to the bots leg below. Never blocks
+# the rewrite: both are best-effort. When the bots leg does not run, the pairs
+# stay unread; git ignores SIGPIPE around that write.
 #
 # Install: bash .skilled/scripts/install-git-hooks.sh
 # Uninstall: bash .skilled/scripts/install-git-hooks.sh --uninstall
@@ -72,6 +73,52 @@ if [ -f "$SOURCE_ROOT/scripts/git-hooks/lib/autostash-orphan-guard.sh" ]; then
 elif _in_toolchain_repo; then
   echo "WARNING [gate:autostash-guard]: guard library is missing: $SOURCE_ROOT/scripts/git-hooks/lib/autostash-orphan-guard.sh (post-rewrite)" >&2
   printf '  Next: from %q: bash %q\n' "$REPO_ROOT" "$SOURCE_REL/scripts/install-git-hooks.sh" >&2
+fi
+
+# Bots supersede: an amend, and each commit a rebase replays, fire post-commit for the
+# new SHA, so the request queued for the old SHA would run as well. This leg passes
+# git's old and new pairs to the bots CLI, which supersedes each waiting request of an
+# old SHA with one for its new SHA. It is gated exactly like the post-commit leg: a
+# bots config that opts in, outside a bot run, the CLI reached only through the trusted
+# source root with the dispatched session's child marker cleared, and the same switch.
+# A refused supersede prints one line on stderr, and the leg never fails the rewrite.
+__pr_kind="${1:-}"
+if { [ "$__pr_kind" = "amend" ] || [ "$__pr_kind" = "rebase" ]; } \
+  && [ -f "$REPO_ROOT/bots/config.json" ] \
+  && grep -Eq '"gitHookTrigger"[[:space:]]*:[[:space:]]*true' "$REPO_ROOT/bots/config.json" 2>/dev/null \
+  && [ -z "${SKILLED_BOT_RUN_ID:-}" ] \
+  && [ -f "$SOURCE_ROOT/bin/bots.cjs" ] && command -v node >/dev/null 2>&1; then
+  {
+    __pr_bots_enabled=1
+    if [ -r "$SOURCE_ROOT/hooks/shared/hook-flags.sh" ]; then
+      __hf_root="$REPO_ROOT"
+      set +e
+      # shellcheck source=/dev/null
+      . "$SOURCE_ROOT/hooks/shared/hook-flags.sh" 2>/dev/null
+      __pr_bots_hf_rc=$?
+      set -e
+      if [ "$__pr_bots_hf_rc" -eq 0 ] && command -v hook_enabled >/dev/null 2>&1; then
+        hook_enabled bots-enqueue || __pr_bots_enabled=0
+      fi
+    fi
+    if [ "$__pr_bots_enabled" = "1" ]; then
+      __pr_bots_pairs="$(cat)"
+      if [ -n "$__pr_bots_pairs" ]; then
+        __pr_bots_rc=0
+        __pr_bots_err="$(printf '%s\n' "$__pr_bots_pairs" | env -u AI_SESSION_CHILD node "$SOURCE_ROOT/bin/bots.cjs" enqueue --git-rewrite "$__pr_kind" --repo "$REPO_ROOT" 2>&1 >/dev/null)" || __pr_bots_rc=$?
+        if [ "$__pr_bots_rc" -ne 0 ]; then
+          __pr_bots_first="${__pr_bots_err%%$'\n'*}"
+          if [ -n "$__pr_bots_first" ]; then
+            __pr_bots_detail=": ${__pr_bots_first#bots: }"
+          else
+            __pr_bots_detail=""
+          fi
+          printf 'bots: supersede refused for this rewrite (exit %s)%s. Set SYSTEM_BOTS_ENQUEUE_DISABLED=1 to switch this leg off.\n' \
+            "$__pr_bots_rc" "$__pr_bots_detail" >&2
+        fi
+      fi
+    fi
+  } || true
 fi
 
 exit 0

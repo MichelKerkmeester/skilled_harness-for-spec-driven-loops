@@ -1873,3 +1873,35 @@ describe('WF-15 a cron bot resumes from its cursor', () => {
     }
   });
 });
+
+describe('a bot run marks its commits with a trailer', () => {
+  // The child commits the way the prompt asks, passing the variable the run hands it to git commit.
+  const COMMIT_SCRIPT = [
+    "const { execFileSync } = require('node:child_process');",
+    "execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'user.email=bot@example.invalid', '-c', 'user.name=bot', 'commit', '-q', '--allow-empty', '-m', 'docs(notes): tidy the notes', '-m', 'The bot tidied the notes.', '--trailer', process.env.SKILLED_BOT_COMMIT_TRAILER ?? 'missing: none']);",
+    "process.stdout.write('Committed.');",
+  ].join(' ');
+  const commits: CommandBuilder = () => ({ command: process.execPath, args: ['-e', COMMIT_SCRIPT] });
+
+  it('hands the child the Skilled-Bot trailer naming the bot and run, and asks for it in the prompt', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: commits }));
+    if (outcome.kind !== 'completed') throw new Error(outcome.kind);
+    const trailers = execFileSync('git', ['-C', world.checkoutRoot, 'log', '-1', '--format=%(trailers:key=Skilled-Bot)'], { encoding: 'utf8', env: isolatedEnv() });
+    expect(trailers.trim()).toBe(`Skilled-Bot: manual-ok run ${outcome.runId}`);
+    const record = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
+    if (!record.ok) throw new Error(record.reason);
+    expect(record.value.record.exit.reason).toBe('converged');
+  });
+
+  it('names the trailer variable, never the trailer line, in the prompt it builds', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok'));
+    if (outcome.runId === null) throw new Error('no run');
+    const seen = stubReceipt(world, outcome.runId);
+    expect(seen?.prompt).toContain('--trailer "$SKILLED_BOT_COMMIT_TRAILER"');
+    // A resumed run reuses its parked prompt, so the prompt names the variable and the environment carries this run's line.
+    expect(seen?.prompt).not.toContain('Skilled-Bot: manual-ok run');
+    expect(seen?.env.SKILLED_BOT_COMMIT_TRAILER).toBe(`Skilled-Bot: manual-ok run ${outcome.runId}`);
+  });
+});
