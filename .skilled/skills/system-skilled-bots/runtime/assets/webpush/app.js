@@ -30,6 +30,8 @@ async function showPrompt(ref) {
   document.getElementById('prompt').hidden = false;
   document.getElementById('subscribe').hidden = true;
   document.getElementById('prompt-title').textContent = data.title;
+  // The question and its context, as the other channels show them; set as text, never as markup.
+  document.getElementById('prompt-detail').textContent = data.detail || '';
   const holder = document.getElementById('choices');
   for (const choice of data.choices) {
     const button = document.createElement('button');

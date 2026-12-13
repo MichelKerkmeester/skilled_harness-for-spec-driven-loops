@@ -8,21 +8,24 @@
 // and every key is a throwaway, either the published example's or one the
 // case generates.
 
-import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createServer, request as httpRequest } from 'node:http';
 import { resolve } from 'node:path';
 import { createPublicKey, verify } from 'node:crypto';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { writePromptEntry } from '../lib/channel-approval.js';
-import { readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
+import { linksFile, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import {
   createWebPushTransport,
   deviceIdFor,
+  endpointUsable,
+  isPublicAddress,
   issueAnswerToken,
   readRefs,
   readSubscriptions,
+  subscriptionsFile,
   WEBPUSH_CONTENT_SECURITY_POLICY,
   WEBPUSH_LISTEN_HOST,
 } from '../lib/channel-webpush.js';
@@ -45,6 +48,11 @@ afterEach(cleanupTemp);
 // ───────────────────────────────────────────────────────────────────
 // 1. HELPERS
 // ───────────────────────────────────────────────────────────────────
+
+/** The subscription store of one world. */
+function subscriptionsFileOf(made: BotWorld): string {
+  return subscriptionsFile(made.stateRoot, IDENTITY);
+}
 
 /** The published RFC 8291 example, every value base64url. */
 const VECTORS = JSON.parse(readFileSync(resolve(import.meta.dirname, 'fixtures', 'webpush-vectors.json'), 'utf8')) as Record<string, string>;
@@ -127,9 +135,10 @@ function prompt(made: BotWorld): NeedsYouItem {
   return item;
 }
 
-/** The transport over the real fetch, with its page server on an ephemeral loopback port and its log kept. */
-function transport(made: BotWorld, logs: string[] = []): WebPushTransport {
+/** The transport over the real fetch, with its page server on an ephemeral loopback port and its log kept. The loopback seam lets the fake push service stand in. */
+function transport(made: BotWorld, logs: string[] = [], extra: Partial<Parameters<typeof createWebPushTransport>[0]> = {}): WebPushTransport {
   return createWebPushTransport({
+    allowLoopbackEndpoints: true,
     stateRoot: made.stateRoot,
     identity: IDENTITY,
     checkoutRoot: made.checkoutRoot,
@@ -138,6 +147,7 @@ function transport(made: BotWorld, logs: string[] = []): WebPushTransport {
     resolveEnv: made.env,
     listenPort: 0,
     log: (line) => logs.push(line),
+    ...extra,
   });
 }
 
@@ -369,9 +379,10 @@ describe('web push page server', () => {
 
       const replayed = await postJson(base, '/api/answer', { itemId: item.id, choice: 1, token: choices[0].token });
       expect(replayed).toEqual({ status: 409, data: { error: 'webpush-token-replayed' } });
-      // The other choice's token burnt with the first answer, so it changes nothing either.
+      // The other choice's token reaches the answer path, which finds the item already answered and records nothing.
       const other = await postJson(base, '/api/answer', { itemId: item.id, choice: 2, token: choices[1].token });
-      expect(other).toEqual({ status: 409, data: { error: 'webpush-token-replayed' } });
+      expect(other.status).toBe(200);
+      expect(other.data.reason).toBe('item-answered-differently');
       const after = readNeedsYouItem(made.stateRoot, IDENTITY, item.id);
       expect(after.ok && after.value.answer).toEqual(answered.value.answer);
       // The page reference is gone once answered, so the notice's link opens nothing that answers.
@@ -440,6 +451,222 @@ describe('web push page server', () => {
       expect(await postJson(base, '/api/answer', '{"itemId": ')).toEqual({ status: 400, data: { error: 'webpush-body-malformed' } });
       expect(await postJson(base, '/api/answer', { itemId: 'x', choice: 'one', token: 't' })).toEqual({ status: 400, data: { error: 'webpush-answer-malformed' } });
       expect(await postJson(base, '/api/answer', 'itemId=x&choice=1', 'application/x-www-form-urlencoded')).toEqual({ status: 415, data: { error: 'webpush-body-malformed' } });
+    } finally {
+      await adapter.stop();
+      await running;
+    }
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 5. HARDENING
+// ───────────────────────────────────────────────────────────────────
+
+describe('web push hardening', () => {
+  it('takes only a public https push endpoint, by name and by every resolved address', () => {
+    expect(endpointUsable('https://fcm.googleapis.com/fcm/send/abc')).toBe(true);
+    for (const refused of [
+      'http://127.0.0.1:8787/', 'http://[::1]:8787/', 'https://127.0.0.1/', 'https://169.254.169.254/latest', 'https://10.0.0.5/x',
+      'https://[::ffff:127.0.0.1]/', 'https://localhost:22/', 'https://printer.local/', 'https://db.internal/', 'https://intranet/',
+      'https://user:pass@push.example.net/', 'http://push.example.net/',
+    ]) expect(endpointUsable(refused), refused).toBe(false);
+    // The loopback fake is taken only behind the test seam.
+    expect(endpointUsable('http://127.0.0.1:8787/', true)).toBe(true);
+
+    expect(isPublicAddress('142.250.74.10')).toBe(true);
+    expect(isPublicAddress('2a00:1450:4001:82a::200a')).toBe(true);
+    for (const refused of [
+      '127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '224.0.0.1', '255.255.255.255',
+      '::1', '::', 'fe80::1', 'fd00::1', 'ff02::1', '::ffff:127.0.0.1', '::ffff:10.0.0.1', '64:ff9b::a00:1', '2002:a00:1::1', 'not-an-address',
+    ]) expect(isPublicAddress(refused), refused).toBe(false);
+  });
+
+  it('refuses a push whose name resolves to an internal address, and posts nothing', async () => {
+    const made = world();
+    const posted: string[] = [];
+    const fakeFetch = async (url: string) => {
+      posted.push(url);
+      return { status: 201, headers: { get: () => null } };
+    };
+    const conformance = { stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env };
+    seedWebPushDevice(conformance, 'ada', 'https://push.example.net/send/one');
+    for (const internal of ['10.0.0.5', '169.254.169.254', '::ffff:127.0.0.1']) {
+      const adapter = transport(made, [], { allowLoopbackEndpoints: false, fetch: fakeFetch, lookup: async () => [{ address: '142.250.74.10', family: 4 }, { address: internal, family: internal.includes(':') ? 6 : 4 }] });
+      const sent = await adapter.send({ kind: 'text', idempotencyKey: `r-${internal}`, conversationId: GROUP, text: 'Skilled bot x', itemId: null, choices: null });
+      expect(sent, internal).toMatchObject({ ok: false, error: { kind: 'webpush-endpoint-refused' } });
+    }
+    expect(posted).toEqual([]);
+    // A name that resolves only to public addresses is posted to.
+    const fine = transport(made, [], { allowLoopbackEndpoints: false, fetch: fakeFetch, lookup: async () => [{ address: '142.250.74.10', family: 4 }] });
+    expect((await fine.send({ kind: 'text', idempotencyKey: 'ok', conversationId: GROUP, text: 'Skilled bot x', itemId: null, choices: null })).ok).toBe(true);
+    expect(posted).toEqual(['https://push.example.net/send/one']);
+  });
+
+  it('refuses a subscribe with an internal or plain http endpoint and stores nothing', async () => {
+    const made = world();
+    const adapter = transport(made, [], { allowLoopbackEndpoints: false });
+    const { base, running } = await serve(adapter);
+    try {
+      const started = startLink({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'webpush', actor: 'ada' });
+      if (!started.ok) throw new Error(started.reason);
+      for (const endpoint of ['https://169.254.169.254/latest', 'http://127.0.0.1:8787/', 'https://localhost/x']) {
+        const refused = await postJson(base, '/api/subscribe', { conversation: 'phone', code: started.value.code, subscription: { endpoint, keys: { p256dh: CONFORMANCE_WEBPUSH_DEVICE.p256dh, auth: CONFORMANCE_WEBPUSH_DEVICE.auth } } });
+        expect(refused, endpoint).toEqual({ status: 400, data: { error: 'webpush-subscribe-malformed' } });
+      }
+      expect(readSubscriptions(made.stateRoot, IDENTITY).devices).toEqual({});
+    } finally {
+      await adapter.stop();
+      await running;
+    }
+  }, 120_000);
+
+  it('keeps wrong codes out of the links file, throttles them for every caller and leaves the real code usable', async () => {
+    const made = world();
+    let at = Date.parse('2026-12-13T10:00:00.000Z');
+    const adapter = transport(made, [], { now: () => new Date(at) });
+    const { base, running } = await serve(adapter);
+    try {
+      const started = startLink({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'webpush', actor: 'ada', now: new Date(at) });
+      if (!started.ok) throw new Error(started.reason);
+      const linksBefore = readFileSync(linksFile(made.stateRoot, IDENTITY), 'utf8');
+      const wrong = started.value.code === '123456' ? '654321' : '123456';
+      const statuses: number[] = [];
+      for (let attempt = 0; attempt < 50; attempt += 1) {
+        const subscription = { endpoint: `https://push.example.net/send/forged-${attempt}`, keys: { p256dh: CONFORMANCE_WEBPUSH_DEVICE.p256dh, auth: CONFORMANCE_WEBPUSH_DEVICE.auth } };
+        statuses.push((await postJson(base, '/api/subscribe', { conversation: 'phone', code: wrong, subscription })).status);
+      }
+      expect(statuses.filter((status) => status === 403)).toHaveLength(10);
+      expect(statuses.filter((status) => status === 429)).toHaveLength(40);
+      // Nothing a wrong code sends reaches the shared links file, and the operator's code is still pending.
+      expect(readFileSync(linksFile(made.stateRoot, IDENTITY), 'utf8')).toBe(linksBefore);
+      const pending = readLinks(made.stateRoot, IDENTITY);
+      expect(pending.ok && pending.value.codes.webpush?.code).toBe(started.value.code);
+
+      // Once the window passes, the real code links the operator's device.
+      at += 61_000;
+      const subscription = { endpoint: 'https://push.example.net/send/real', keys: { p256dh: CONFORMANCE_WEBPUSH_DEVICE.p256dh, auth: CONFORMANCE_WEBPUSH_DEVICE.auth } };
+      const linked = await postJson(base, '/api/subscribe', { conversation: 'phone', code: started.value.code, subscription });
+      expect(linked).toEqual({ status: 200, data: { reply: 'Linked. This chat now answers as ada.' } });
+      const after = readLinks(made.stateRoot, IDENTITY);
+      expect(after.ok && Object.keys(after.value.lockouts)).toEqual([]);
+      expect(after.ok && after.value.codes.webpush).toBeUndefined();
+    } finally {
+      await adapter.stop();
+      await running;
+    }
+  }, 120_000);
+
+  it('roster: a refused press from an off-roster device leaves the approver\'s own token able to answer', async () => {
+    const made = world();
+    const service = await pushService();
+    const adapter = transport(made);
+    const { base, running } = await serve(adapter);
+    try {
+      const conformance = { stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env };
+      seedWebPushDevice(conformance, 'ada', `${service.origin}/push/ada`);
+      // A second device in the same group, linked to an actor the roster does not name.
+      const mallory = `${service.origin}/push/mallory`;
+      const subscriptions = readSubscriptions(made.stateRoot, IDENTITY);
+      writeFileSync(subscriptionsFileOf(made), JSON.stringify({ schemaVersion: 1, devices: { ...subscriptions.devices, [deviceIdFor(mallory)]: { conversation: GROUP, endpoint: mallory, p256dh: CONFORMANCE_WEBPUSH_DEVICE.p256dh, auth: CONFORMANCE_WEBPUSH_DEVICE.auth, subscribedAt: new Date().toISOString() } } }));
+      const links = JSON.parse(readFileSync(linksFile(made.stateRoot, IDENTITY), 'utf8')) as { links: Record<string, unknown> };
+      links.links[`webpush:${deviceIdFor(mallory)}`] = { channel: 'webpush', chatId: deviceIdFor(mallory), senderId: deviceIdFor(mallory), actor: 'mallory', linkedAt: new Date().toISOString() };
+      writeFileSync(linksFile(made.stateRoot, IDENTITY), JSON.stringify(links));
+
+      const item = prompt(made);
+      await sendPrompt(adapter, service, item);
+      expect(service.taken).toHaveLength(2);
+      const refs = Object.entries(readRefs(made.stateRoot, IDENTITY).refs);
+      const refOf = (endpoint: string) => (refs.find(([, record]) => record.deviceId === deviceIdFor(endpoint)) as [string, unknown])[0];
+      const malloryChoices = (await postJson(base, '/api/prompt', { ref: refOf(mallory) })).data.choices as { token: string }[];
+      const adaChoices = (await postJson(base, '/api/prompt', { ref: refOf(`${service.origin}/push/ada`) })).data.choices as { token: string }[];
+
+      const refused = await postJson(base, '/api/answer', { itemId: item.id, choice: 2, token: malloryChoices[1].token });
+      expect(refused.data.reason).toBe('answer-not-approver');
+      const answered = await postJson(base, '/api/answer', { itemId: item.id, choice: 1, token: adaChoices[0].token });
+      expect(answered).toEqual({ status: 200, data: { reply: `Answer 1 recorded for item ${item.id} by ada. The run resumes.`, reason: null } });
+    } finally {
+      await adapter.stop();
+      await running;
+      await service.close();
+    }
+  }, 120_000);
+
+  it('shows the question on the page reached by the reference, while the push still holds none of it', async () => {
+    const made = world();
+    const service = await pushService();
+    const adapter = transport(made);
+    const { base, running } = await serve(adapter);
+    try {
+      seedWebPushDevice({ stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env }, 'ada', `${service.origin}/push/one`);
+      const item = prompt(made);
+      const ref = await sendPrompt(adapter, service, item);
+      const view = await postJson(base, '/api/prompt', { ref });
+      expect(String(view.data.detail)).toContain(QUESTION);
+      expect(JSON.stringify(opened(service.taken[0]))).not.toContain(QUESTION);
+    } finally {
+      await adapter.stop();
+      await running;
+      await service.close();
+    }
+  }, 120_000);
+
+  it('replay: a used token is still refused by a transport started again over the same state, and an expired one is refused', async () => {
+    const made = world();
+    const service = await pushService();
+    let at = Date.now();
+    const first = transport(made, [], { now: () => new Date(at) });
+    const one = await serve(first);
+    let ref = '';
+    let choices: { token: string }[] = [];
+    let itemId = '';
+    try {
+      seedWebPushDevice({ stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env }, 'ada', `${service.origin}/push/one`);
+      const item = prompt(made);
+      itemId = item.id;
+      ref = await sendPrompt(first, service, item);
+      choices = (await postJson(one.base, '/api/prompt', { ref })).data.choices as { token: string }[];
+      expect((await postJson(one.base, '/api/answer', { itemId, choice: 1, token: choices[0].token })).status).toBe(200);
+    } finally {
+      await first.stop();
+      await one.running;
+    }
+
+    const second = transport(made, [], { now: () => new Date(at) });
+    const two = await serve(second);
+    try {
+      expect(await postJson(two.base, '/api/answer', { itemId, choice: 1, token: choices[0].token })).toEqual({ status: 409, data: { error: 'webpush-token-replayed' } });
+
+      // A second prompt's tokens expire with their reference.
+      const later = prompt(made);
+      const laterRef = await sendPrompt(second, service, later);
+      const laterChoices = (await postJson(two.base, '/api/prompt', { ref: laterRef })).data.choices as { token: string }[];
+      at += 8 * 24 * 60 * 60 * 1000;
+      expect(await postJson(two.base, '/api/prompt', { ref: laterRef })).toEqual({ status: 410, data: { error: 'webpush-ref-gone' } });
+      expect(await postJson(two.base, '/api/answer', { itemId: later.id, choice: 1, token: laterChoices[0].token })).toEqual({ status: 410, data: { error: 'webpush-token-expired' } });
+    } finally {
+      await second.stop();
+      await two.running;
+      await service.close();
+    }
+  }, 120_000);
+
+  it('loopback: refuses a request whose Host names neither the page origin nor the loopback address', async () => {
+    const made = world();
+    const adapter = transport(made);
+    const { running } = await serve(adapter);
+    try {
+      const bound = adapter.address() as { host: string; port: number };
+      const status = (host: string) => new Promise<number>((done, fail) => {
+        const outgoing = httpRequest({ host: bound.host, port: bound.port, path: '/', headers: { host } }, (incoming) => {
+          incoming.resume();
+          done(incoming.statusCode ?? 0);
+        });
+        outgoing.on('error', fail);
+        outgoing.end();
+      });
+      expect(await status('rebind.attacker.example')).toBe(421);
+      expect(await status('bots.example.com')).toBe(200);
+      expect(await status(`127.0.0.1:${bound.port}`)).toBe(200);
     } finally {
       await adapter.stop();
       await running;

@@ -622,7 +622,7 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
     case 'webpush':
       // A push goes only to a linked device, so the conformance device is subscribed and linked first.
       seedWebPushDevice(world);
-      return createWebPushTransport({ ...shared, secretName: 'webpush', fetch: platform.fetch as unknown as Parameters<typeof createWebPushTransport>[0]['fetch'], listenPort: 0, log: () => {} });
+      return createWebPushTransport({ ...shared, secretName: 'webpush', fetch: platform.fetch as unknown as Parameters<typeof createWebPushTransport>[0]['fetch'], allowLoopbackEndpoints: true, listenPort: 0, log: () => {} });
   }
 }
 

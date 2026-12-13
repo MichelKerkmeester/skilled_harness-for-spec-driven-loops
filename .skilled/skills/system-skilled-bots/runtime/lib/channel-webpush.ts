@@ -11,17 +11,26 @@
 // relays an encrypted body it cannot read, but a notice still shows on a lock
 // screen, so the prompt's question never rides it: the first line of the
 // queued text is the title, and the link opens the page. A prompt's link
-// names a random reference, and the page reads the choices and their answer
-// tokens through it. Each token is single-use, bound by an HMAC to one item
-// and one choice, and every token of an item burns on the first answer, so a
-// notice or a page left open holds nothing that answers twice.
+// names a random reference, and the page reads the question, the choices and
+// their answer tokens through it. Each token is bound by an HMAC to one item
+// and one choice and burns only once the answer it carried is recorded, so a
+// refused or failed answer costs no other press its token, and a recorded one
+// can never be posted twice.
 //
 // The page server binds loopback only. The operator exposes it through the
 // existing HTTPS ingress, so this module never terminates TLS and never
 // listens on a public address. An answer passes the same path a chat press
 // does: the tier check, the roster check inside the answer call and the
 // per-item lock. A device subscribes only with a link code minted on the
-// host, which records the roster actor its answers are made as.
+// host, which records the roster actor its answers are made as. A wrong code
+// writes nothing: it counts against one in-memory budget for the whole page,
+// so callers on the internet cannot grow the shared links file or spend the
+// operator's pending code.
+//
+// A push endpoint is chosen by the subscriber, so the host posts only to a
+// public https push service: the URL must name a public host, every address
+// the name resolves to must be public, and the request goes to the address
+// that was checked.
 //
 // The token key, the VAPID key and the page origin are read from the vault
 // inside each call that needs them. Every network call is injected, so a
@@ -30,15 +39,19 @@
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { lookup as dnsLookup } from 'node:dns/promises';
 import { createServer } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+import { BlockList, isIP } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
-import { linkKey, pairChat, readLinks } from './channel-link.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, REPLIES, withStateLock } from './channel.js';
+import { linkKey, linksFile, readLinks } from './channel-link.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, REPLIES, withStateLock } from './channel.js';
+import { readNeedsYouItem } from './needs-you.js';
 import { WEBPUSH_LISTEN_PORT } from './plist-render.js';
 import { resolveSecret } from './secrets.js';
 import { channelFolder, writeStateFile } from './state-root.js';
@@ -78,6 +91,16 @@ export const WEBPUSH_MAX_BODY_BYTES = 1024;
 /** The largest subscribe body, which carries a push endpoint URL as well. */
 export const WEBPUSH_MAX_SUBSCRIBE_BYTES = 4096;
 
+/** How many failed subscribe attempts the page takes in one window, from every caller together, before it refuses all until the window passes. */
+export const WEBPUSH_SUBSCRIBE_FAILURE_LIMIT = 10;
+
+/** The window the subscribe failure budget counts over. */
+export const WEBPUSH_SUBSCRIBE_WINDOW_MS = 60_000;
+
+/** How long the page server waits for a request's headers and for its whole body. */
+export const WEBPUSH_HEADERS_TIMEOUT_MS = 10_000;
+export const WEBPUSH_REQUEST_TIMEOUT_MS = 15_000;
+
 /** The longest title a push carries, in code points. */
 export const WEBPUSH_TITLE_MAX = 80;
 
@@ -102,8 +125,30 @@ const TOKEN_PATTERN = /^([-_A-Za-z0-9]{22})\.([-_A-Za-z0-9]{43})$/;
 /** A page reference: 16 random bytes, base64url. */
 const REF_PATTERN = /^[-_A-Za-z0-9]{22}$/;
 
-/** The hosts a plain http push endpoint may use, so only a local fake is ever reached in clear text. */
+/** The hosts a test's fake push service may use over plain http, and only when the test seam allows it. */
 const LOOPBACK_HOSTS: readonly string[] = Object.freeze(['127.0.0.1', '[::1]']);
+
+/** Host names that name this machine or a private network rather than a push service. */
+const PRIVATE_NAME_SUFFIXES: readonly string[] = Object.freeze(['.localhost', '.local', '.internal', '.home.arpa', '.lan', '.intranet']);
+
+/**
+ * The addresses a push may never reach: this host, private and shared
+ * networks, link-local, documentation, multicast and reserved ranges, and the
+ * IPv6 forms that carry an IPv4 address inside them, because a subscriber
+ * chooses the endpoint and a push is a POST from the host.
+ */
+const BLOCKED_IPV4: BlockList = new BlockList();
+const BLOCKED_IPV6: BlockList = new BlockList();
+for (const [net, prefix] of [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12],
+  ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['198.51.100.0', 24],
+  ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
+] as const) BLOCKED_IPV4.addSubnet(net, prefix, 'ipv4');
+// Kept in a list of its own, because a list holding both families also matches an IPv4 address against the IPv4-mapped IPv6 rules.
+for (const [net, prefix] of [
+  ['::', 128], ['::1', 128], ['::ffff:0:0', 96], ['::', 96], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['100::', 64],
+  ['2001::', 32], ['2001:db8::', 32], ['2002::', 16], ['fc00::', 7], ['fe80::', 10], ['fec0::', 10], ['ff00::', 8],
+] as const) BLOCKED_IPV6.addSubnet(net, prefix, 'ipv6');
 
 /** The page, its script, its style, its manifest and its service worker, each with the type it is served as. */
 const ASSETS: Readonly<Record<string, { file: string; type: string }>> = Object.freeze({
@@ -155,7 +200,12 @@ export interface WebPushTransportOptions {
   /** The Skilled tree a confirmed skill proposal installs into. Absent means the tree this runtime ships in. */
   skilledTree?: string;
   secretOptions?: SecretStoreOptions;
+  /** Test seam: the call a push is made with. Absent means a pinned https request to the checked address. */
   fetch?: WebPushFetchLike;
+  /** Test seam: how a push host resolves. Defaults to the system resolver, every address. */
+  lookup?: (host: string) => Promise<{ address: string; family: number }[]>;
+  /** Test seam only: let a fake push service on a loopback literal stand in over plain http. Setup and the CLI never set it. */
+  allowLoopbackEndpoints?: boolean;
   now?: () => Date;
   log?: (line: string) => void;
   /** Defaults to WEBPUSH_LISTEN_PORT, the port the ingress points at. A test passes 0. */
@@ -192,6 +242,8 @@ export interface WebPushPromptRef {
   conversation: string;
   deviceId: string;
   title: string;
+  /** The prompt's own text after its title line: the question and the item's context, shown on the page and never pushed. */
+  detail: string;
   choices: string[];
   /** Token nonce to the 1-based choice it answers. */
   tokens: Record<string, number>;
@@ -199,8 +251,8 @@ export interface WebPushPromptRef {
   issued: string[];
   createdAt: string;
   expiresAt: string;
-  /** Set once any token of the item was used, on every reference of that item. */
-  burnt: boolean;
+  /** The nonces whose answer was recorded. A recorded token never answers again. */
+  used: string[];
 }
 
 /** Every open page reference, keyed by the reference. */
@@ -318,15 +370,80 @@ export function webpushOrigin(raw: string): { ok: true; value: string } | { ok: 
   return { ok: true, value: url.origin };
 }
 
-/** Whether a push endpoint may be posted to: https, or http to a loopback literal for a local fake. */
-export function endpointUsable(raw: string): boolean {
+/**
+ * Whether a push endpoint names a public push service by its URL alone: https,
+ * no user, and a host that is a DNS name with a dot, never an address literal,
+ * localhost or a private-network name. The address it resolves to is checked
+ * again at send time, because a name can point anywhere.
+ *
+ * @param raw - The endpoint a browser handed over.
+ * @param allowLoopback - Test seam only: also take plain http to a loopback literal.
+ */
+export function endpointUsable(raw: string, allowLoopback = false): boolean {
+  let url: URL;
   try {
-    const url = new URL(raw);
-    if (url.username !== '' || url.password !== '') return false;
-    return url.protocol === 'https:' || (url.protocol === 'http:' && LOOPBACK_HOSTS.includes(url.hostname));
+    url = new URL(raw);
   } catch {
     return false;
   }
+  if (url.username !== '' || url.password !== '') return false;
+  if (allowLoopback && url.protocol === 'http:' && LOOPBACK_HOSTS.includes(url.hostname)) return true;
+  if (url.protocol !== 'https:') return false;
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  if (isIP(host.replace(/^\[|\]$/g, '')) !== 0) return false;
+  if (host === 'localhost' || !host.includes('.') || PRIVATE_NAME_SUFFIXES.some((suffix) => host.endsWith(suffix))) return false;
+  return true;
+}
+
+/** Whether one resolved address is a public unicast address a push may reach. */
+export function isPublicAddress(address: string): boolean {
+  const family = isIP(address);
+  if (family === 0) return false;
+  return family === 6 ? !BLOCKED_IPV6.check(address, 'ipv6') : !BLOCKED_IPV4.check(address, 'ipv4');
+}
+
+/**
+ * Post one push over https to an address already checked, so a name that
+ * resolves differently on a second lookup cannot swap in a private address.
+ * The certificate is still checked against the endpoint's own host name.
+ */
+function pinnedPost(
+  endpoint: string,
+  target: { address: string; family: number },
+  init: { headers: Record<string, string>; body: Uint8Array; timeoutMs: number },
+): Promise<WebPushResponseLike> {
+  const url = new URL(endpoint);
+  return new Promise((resolve, reject) => {
+    const outgoing = httpsRequest({
+      host: url.hostname,
+      servername: url.hostname,
+      port: url.port === '' ? 443 : Number(url.port),
+      path: `${url.pathname}${url.search}`,
+      method: 'POST',
+      headers: { ...init.headers, 'content-length': String(init.body.length) },
+      timeout: init.timeoutMs,
+      lookup: (_host, lookupOptions, done) => {
+        if ((lookupOptions as { all?: boolean }).all === true) {
+          (done as unknown as (error: null, addresses: { address: string; family: number }[]) => void)(null, [target]);
+        } else {
+          done(null, target.address, target.family);
+        }
+      },
+    }, (incoming) => {
+      incoming.resume();
+      incoming.on('end', () => resolve({
+        status: incoming.statusCode ?? 0,
+        headers: { get: (name: string) => {
+          const value = incoming.headers[name.toLowerCase()];
+          return typeof value === 'string' ? value : null;
+        } },
+      }));
+      incoming.on('error', reject);
+    });
+    outgoing.on('timeout', () => outgoing.destroy(Object.assign(new Error('push timed out'), { code: 'ETIMEDOUT' })));
+    outgoing.on('error', reject);
+    outgoing.end(Buffer.from(init.body));
+  });
 }
 
 /** The HMAC one token carries, over the nonce, the item and the choice, so a token answers only the pair it was issued for. */
@@ -372,7 +489,8 @@ export function verifyAnswerToken(tokenKey: string, token: string, itemId: strin
  * @returns The adapter, whose start serves the page on loopback until stop.
  */
 export function createWebPushTransport(options: WebPushTransportOptions): WebPushTransport {
-  const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as WebPushFetchLike);
+  const allowLoopback = options.allowLoopbackEndpoints === true;
+  const resolveHost = options.lookup ?? ((host: string) => dnsLookup(host, { all: true, verbatim: true }));
   const now = options.now ?? (() => new Date());
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
@@ -461,8 +579,8 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
 
   /** Encrypt and post one notice to one device. */
   const pushOne = async (deviceId: string, device: WebPushDevice, payload: string, vapid: string, origin: string): Promise<PushOutcome> => {
-    if (!endpointUsable(device.endpoint)) {
-      return { kind: 'error', error: sendError('webpush-endpoint-invalid', `webpush device ${deviceId} has an endpoint that is not https`, false, false) };
+    if (!endpointUsable(device.endpoint, allowLoopback)) {
+      return { kind: 'error', error: sendError('webpush-endpoint-refused', `webpush device ${deviceId} has an endpoint that is not a public https push service`, false, false) };
     }
     let body: Buffer;
     try {
@@ -474,21 +592,31 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     if (authorization === null) return { kind: 'error', error: sendError('webpush-vapid-invalid', 'the stored VAPID key is not usable', false, false) };
     const host = new URL(device.endpoint).host;
 
+    const headers = {
+      authorization,
+      'content-encoding': 'aes128gcm',
+      'content-type': 'application/octet-stream',
+      ttl: String(WEBPUSH_TTL_SECONDS),
+      urgency: 'high',
+    };
+    const loopbackFake = allowLoopback && new URL(device.endpoint).protocol === 'http:';
+
     let response: WebPushResponseLike;
     try {
-      response = await fetchImpl(device.endpoint, {
-        method: 'POST',
-        headers: {
-          authorization,
-          'content-encoding': 'aes128gcm',
-          'content-type': 'application/octet-stream',
-          ttl: String(WEBPUSH_TTL_SECONDS),
-          urgency: 'high',
-        },
-        body,
-        signal: AbortSignal.timeout(timeoutMs),
-        redirect: 'manual',
-      });
+      let target: { address: string; family: number } | null = null;
+      if (!loopbackFake) {
+        // Every address the name resolves to must be public, and the push then goes to the one checked, so a rebinding name cannot swap it.
+        const addresses = await resolveHost(new URL(device.endpoint).hostname);
+        const refused = addresses.length === 0 ? '(none)' : addresses.find((entry) => !isPublicAddress(entry.address))?.address;
+        if (refused !== undefined) {
+          return { kind: 'error', error: sendError('webpush-endpoint-refused', `webpush device ${deviceId} resolves to ${refused}, which is not a public address`, false, false) };
+        }
+        target = addresses[0];
+      }
+      const init = { method: 'POST' as const, headers, body, signal: AbortSignal.timeout(timeoutMs), redirect: 'manual' as const };
+      if (options.fetch !== undefined) response = await options.fetch(device.endpoint, init);
+      else if (target === null) response = await (globalThis.fetch as unknown as WebPushFetchLike)(device.endpoint, init);
+      else response = await pinnedPost(device.endpoint, target, { headers, body, timeoutMs });
     } catch (error: unknown) {
       const code = errorCodeOf(error);
       const message = error instanceof Error ? error.message : String(error);
@@ -541,12 +669,13 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
           conversation: intent.conversationId,
           deviceId,
           title,
+          detail: intent.text.split(/\r?\n/).slice(1).join('\n').trim(),
           choices: [...choices],
           tokens,
           issued,
           createdAt: at.toISOString(),
           expiresAt: new Date(at.getTime() + WEBPUSH_TOKEN_LIFETIME_MS).toISOString(),
-          burnt: false,
+          used: [],
         };
         byDevice.set(deviceId, ref);
       }
@@ -611,22 +740,35 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
 
   // ─── the page server ───
 
-  /** The answer a prompt reference reads: the title, the choices and their tokens, or that it is gone. */
+  /** Whether the item a reference names already holds an answer, so its page has nothing left to ask. */
+  const answered = (itemId: string): boolean => {
+    const item = readNeedsYouItem(options.stateRoot, options.identity, itemId);
+    return item.ok && item.value.answer !== null;
+  };
+
+  /** The answer a prompt reference reads: the title, the question, the choices and their tokens, or that it is gone. */
   const promptView = (ref: unknown): Reply => {
     if (typeof ref !== 'string' || !REF_PATTERN.test(ref)) return { status: 400, body: { error: 'webpush-ref-invalid' } };
     const record = readRefs(options.stateRoot, options.identity).refs[ref];
-    if (record === undefined || record.burnt || Date.parse(record.expiresAt) <= now().getTime()) return { status: 410, body: { error: 'webpush-ref-gone' } };
+    if (record === undefined || Date.parse(record.expiresAt) <= now().getTime() || answered(record.itemId)) return { status: 410, body: { error: 'webpush-ref-gone' } };
     return {
       status: 200,
-      body: { title: record.title, itemId: record.itemId, choices: record.choices.map((label, index) => ({ choice: index + 1, label, token: record.issued[index] })) },
+      body: {
+        title: record.title,
+        detail: record.detail,
+        itemId: record.itemId,
+        choices: record.choices.map((label, index) => ({ choice: index + 1, label, token: record.issued[index] })),
+      },
     };
   };
 
   /**
-   * Take one answer: check the HMAC, burn the token under the store lock, then
-   * hand the press to the chat answer path as the actor the device is linked
-   * to. The token is burnt before the answer is made, so two posts of the same
-   * token can never both reach the answer call.
+   * Take one answer: check the HMAC, then, holding the store lock, refuse a
+   * used or expired token, find the device's linked actor and hand the press
+   * to the chat answer path. The token burns only when that path recorded the
+   * answer, in the same locked step, so a refusal or a failure leaves every
+   * token as it was and two posts of one token can never both reach the
+   * answer call.
    */
   const takeAnswer = (body: Record<string, unknown>): Reply => {
     const { itemId, choice, token } = body;
@@ -644,72 +786,84 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
       return { status: 403, body: { error: 'webpush-token-forged' } };
     }
 
-    const burnt = withStateLock(storeLock(options.stateRoot, options.identity), (): { ok: true; record: WebPushPromptRef } | { ok: false; status: number; error: string } => {
+    const reply = withStateLock(storeLock(options.stateRoot, options.identity), (): Reply => {
       const store = readRefs(options.stateRoot, options.identity);
-      const found = Object.values(store.refs).find((record) => record.tokens[nonce] !== undefined);
-      if (found === undefined) return { ok: false, status: 410, error: 'webpush-token-expired' };
-      if (found.itemId !== itemId || found.tokens[nonce] !== choice) return { ok: false, status: 403, error: 'webpush-token-forged' };
-      if (found.burnt) return { ok: false, status: 409, error: 'webpush-token-replayed' };
-      if (Date.parse(found.expiresAt) <= now().getTime()) return { ok: false, status: 410, error: 'webpush-token-expired' };
-      // One answer settles the item, so every device's tokens for it burn together.
-      const refs: Record<string, WebPushPromptRef> = {};
-      for (const [ref, record] of Object.entries(store.refs)) refs[ref] = record.itemId === itemId ? { ...record, burnt: true } : record;
-      writeStateFile(refsFile(options.stateRoot, options.identity), { schemaVersion: 1, refs });
-      return { ok: true, record: found };
-    });
-    if (!burnt.ok) {
-      log(`bots: webpush answer refused: ${burnt.error}`);
-      return { status: burnt.status, body: { error: burnt.error } };
-    }
+      const entry = Object.entries(store.refs).find(([, record]) => record.tokens[nonce] !== undefined);
+      if (entry === undefined) return { status: 410, body: { error: 'webpush-token-expired' } };
+      const [ref, found] = entry;
+      if (found.itemId !== itemId || found.tokens[nonce] !== choice) return { status: 403, body: { error: 'webpush-token-forged' } };
+      if (found.used.includes(nonce)) return { status: 409, body: { error: 'webpush-token-replayed' } };
+      if (Date.parse(found.expiresAt) <= now().getTime()) return { status: 410, body: { error: 'webpush-token-expired' } };
 
-    const links = readLinks(options.stateRoot, options.identity);
-    const link = links.ok ? links.value.links[linkKey('webpush', burnt.record.deviceId)] : undefined;
-    if (link === undefined) {
-      log('bots: webpush answer refused: channel-unlinked');
-      return { status: 403, body: { error: 'channel-unlinked' } };
-    }
-    const actor = link.actor;
-    const outcome = answerFromChat({
-      stateRoot: options.stateRoot,
-      identity: options.identity,
-      channel: 'webpush',
-      conversation: { id: burnt.record.conversation, isGroup: false },
-      actor,
-      actionId: actionIdFor(itemId, choice),
-      text: '',
-      delivered: () => true,
-      answer: ({ itemId: answered, text }) => {
-        const result = answerItem({
-          checkoutRoot: options.checkoutRoot,
-          skilledTree: options.skilledTree,
-          itemId: answered,
-          text,
-          env: options.env,
-          resolveEnv: options.resolveEnv,
-          actor,
-          surface: 'channel:webpush',
-          now: now(),
-        });
-        return result.ok
-          ? { ok: true, value: { status: result.value.status, itemId: result.value.itemId } }
-          : { ok: false, reason: result.reason, ...(result.detail !== undefined ? { detail: result.detail } : {}) };
-      },
-      now: now(),
+      const links = readLinks(options.stateRoot, options.identity);
+      const link = links.ok ? links.value.links[linkKey('webpush', found.deviceId)] : undefined;
+      if (link === undefined) return { status: 403, body: { error: 'channel-unlinked' } };
+      const actor = link.actor;
+      const outcome = answerFromChat({
+        stateRoot: options.stateRoot,
+        identity: options.identity,
+        channel: 'webpush',
+        conversation: { id: found.conversation, isGroup: false },
+        actor,
+        actionId: actionIdFor(itemId, choice),
+        text: '',
+        delivered: () => true,
+        answer: ({ itemId: answeredId, text }) => {
+          const result = answerItem({
+            checkoutRoot: options.checkoutRoot,
+            skilledTree: options.skilledTree,
+            itemId: answeredId,
+            text,
+            env: options.env,
+            resolveEnv: options.resolveEnv,
+            actor,
+            surface: 'channel:webpush',
+            now: now(),
+          });
+          return result.ok
+            ? { ok: true, value: { status: result.value.status, itemId: result.value.itemId } }
+            : { ok: false, reason: result.reason, ...(result.detail !== undefined ? { detail: result.detail } : {}) };
+        },
+        now: now(),
+      });
+      if (!outcome.ok) return { status: 500, body: { error: outcome.reason } };
+      if (outcome.value.kind !== 'reply') return { status: 400, body: { error: 'webpush-answer-malformed' } };
+      // Only a recorded answer, new or the same one again, spends the token that carried it.
+      if (outcome.value.reason === null && outcome.value.text !== null) {
+        writeStateFile(refsFile(options.stateRoot, options.identity), { schemaVersion: 1, refs: { ...store.refs, [ref]: { ...found, used: [...found.used, nonce] } } });
+      }
+      return { status: 200, body: { reply: outcome.value.text, reason: outcome.value.reason } };
     });
-    if (!outcome.ok) {
-      log(`bots: webpush answer not taken: ${outcome.reason}`);
-      return { status: 500, body: { error: outcome.reason } };
-    }
-    if (outcome.value.kind !== 'reply') return { status: 400, body: { error: 'webpush-answer-malformed' } };
-    return { status: 200, body: { reply: outcome.value.text, reason: outcome.value.reason } };
+    if (reply.status !== 200) log(`bots: webpush answer refused: ${String(reply.body.error)}`);
+    return reply;
+  };
+
+  // Failed subscribe attempts in the current window, for every caller together, kept in memory so nothing a caller sends grows a file.
+  const subscribeFailures: number[] = [];
+
+  /** Count one failed subscribe attempt against the page's window. */
+  const subscribeFailed = (): void => {
+    subscribeFailures.push(now().getTime());
+  };
+
+  /** Whether the page has spent its subscribe failure budget for this window. */
+  const subscribeThrottled = (): boolean => {
+    const since = now().getTime() - WEBPUSH_SUBSCRIBE_WINDOW_MS;
+    while (subscribeFailures.length > 0 && subscribeFailures[0] <= since) subscribeFailures.shift();
+    return subscribeFailures.length >= WEBPUSH_SUBSCRIBE_FAILURE_LIMIT;
   };
 
   /**
-   * Subscribe one device with a link code minted on the host. The code links
-   * the device to the actor who minted it, and a device already linked is
-   * refused rather than re-keyed, because no code was checked for it.
+   * Subscribe one device with the link code minted on the host. The code
+   * links the device to the actor who minted it and is spent only by a match.
+   * A wrong code writes nothing and spends nothing but the page's in-memory
+   * failure budget, so a stream of guesses cannot grow the shared links file,
+   * use up the operator's code or lock a device the attacker invented. The
+   * subscription is written before the link and removed again if the link
+   * write fails, so a device is never linked with nothing to push to.
    */
   const subscribe = (body: Record<string, unknown>): Reply => {
+    if (subscribeThrottled()) return { status: 429, body: { error: 'webpush-subscribe-throttled', reply: 'Too many wrong codes on this page. Wait a minute and try again.' } };
     const { conversation, code, subscription } = body;
     const sub = asRecord(subscription);
     const keys = asRecord(sub?.keys);
@@ -718,38 +872,59 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     }
     const { endpoint } = sub;
     const { p256dh, auth } = keys;
-    if (typeof endpoint !== 'string' || !endpointUsable(endpoint) || typeof p256dh !== 'string' || typeof auth !== 'string') {
+    if (typeof endpoint !== 'string' || endpoint.length > 2048 || !endpointUsable(endpoint, allowLoopback) || typeof p256dh !== 'string' || typeof auth !== 'string') {
       return { status: 400, body: { error: 'webpush-subscribe-malformed' } };
     }
     if (!isPublicKey(fromBase64Url(p256dh)) || fromBase64Url(auth).length !== 16) return { status: 400, body: { error: 'webpush-subscribe-malformed' } };
 
     const deviceId = deviceIdFor(endpoint);
-    const paired = pairChat({ stateRoot: options.stateRoot, identity: options.identity, channel: 'webpush', chatId: deviceId, senderId: deviceId, text: code, now: now() });
-    if (!paired.ok) return { status: 500, body: { error: paired.reason } };
-    switch (paired.value.kind) {
-      case 'linked':
-        break;
-      case 'already-linked':
-        return { status: 409, body: { error: 'webpush-device-linked', reply: 'This device is already linked. Unlink it on the host first.' } };
-      case 'not-a-code':
-        return { status: 403, body: { error: 'channel-unlinked', reply: REPLIES.M11({ channel: 'webpush' }) } };
-      case 'wrong-code':
-        return { status: 403, body: { error: 'channel-wrong-code', reply: REPLIES.M12({ codesLeft: paired.value.codesLeft }) } };
-      case 'locked':
-        return { status: 429, body: { error: 'channel-locked', reply: REPLIES.M13({ seconds: paired.value.secondsLeft }) } };
-    }
-    withStateLock(storeLock(options.stateRoot, options.identity), () => {
-      const store = readSubscriptions(options.stateRoot, options.identity);
-      const devices = { ...store.devices, [deviceId]: { conversation, endpoint, p256dh, auth, subscribedAt: now().toISOString() } };
-      writeStateFile(subscriptionsFile(options.stateRoot, options.identity), { schemaVersion: 1, devices });
+    const linked = withStateLock(channelLockFile(options.stateRoot, options.identity, 'links'), (): Reply => {
+      const read = readLinks(options.stateRoot, options.identity);
+      if (!read.ok) return { status: 500, body: { error: read.reason } };
+      const pending = read.value.codes.webpush;
+      const given = Buffer.from(code.trim());
+      const match = pending !== undefined
+        && Date.parse(pending.expiresAt) > now().getTime()
+        && given.length === pending.code.length
+        && timingSafeEqual(given, Buffer.from(pending.code));
+      if (!match || pending === undefined) {
+        subscribeFailed();
+        return { status: 403, body: { error: 'channel-wrong-code', reply: 'That code did not match a current link code. Run bots channel link webpush on the host for a new one.' } };
+      }
+
+      const before = readSubscriptions(options.stateRoot, options.identity).devices[deviceId];
+      const writeDevices = (change: (devices: Record<string, WebPushDevice>) => void): void => {
+        withStateLock(storeLock(options.stateRoot, options.identity), () => {
+          const devices = { ...readSubscriptions(options.stateRoot, options.identity).devices };
+          change(devices);
+          writeStateFile(subscriptionsFile(options.stateRoot, options.identity), { schemaVersion: 1, devices });
+        });
+      };
+      writeDevices((devices) => {
+        devices[deviceId] = { conversation, endpoint, p256dh, auth, subscribedAt: now().toISOString() };
+      });
+      try {
+        const codes = { ...read.value.codes };
+        delete codes.webpush;
+        const links = { ...read.value.links, [linkKey('webpush', deviceId)]: { channel: 'webpush' as const, chatId: deviceId, senderId: deviceId, actor: pending.actor, linkedAt: now().toISOString() } };
+        writeStateFile(linksFile(options.stateRoot, options.identity), { schemaVersion: 1, links, codes, lockouts: read.value.lockouts });
+      } catch (error: unknown) {
+        writeDevices((devices) => {
+          if (before === undefined) delete devices[deviceId];
+          else devices[deviceId] = before;
+        });
+        throw error;
+      }
+      return { status: 200, body: { reply: REPLIES.M10({ actor: pending.actor }) } };
     });
-    log(`bots: webpush device ${deviceId} subscribed to ${conversation}`);
-    return { status: 200, body: { reply: REPLIES.M10({ actor: paired.value.link.actor }) } };
+    if (linked.status === 200) log(`bots: webpush device ${deviceId} subscribed to ${conversation}`);
+    return linked;
   };
 
   /** Write one response with the headers every answer carries. */
-  const respond = (response: ServerResponse, status: number, type: string, body: string | Buffer): void => {
+  const respond = (response: ServerResponse, status: number, type: string, body: string | Buffer, extra: Record<string, string> = {}): void => {
     response.writeHead(status, {
+      ...extra,
       'content-type': type,
       'content-security-policy': WEBPUSH_CONTENT_SECURITY_POLICY,
       'x-content-type-options': 'nosniff',
@@ -759,28 +934,46 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     response.end(body);
   };
 
-  /** Read one body up to a bound. A body over it is drained and reported, never kept. */
+  /** Read one body up to a bound. The read stops as soon as the bound is passed, so the caller can close the connection instead of draining it. */
   const readBody = (request: IncomingMessage, limit: number): Promise<{ over: boolean; body: Buffer }> =>
     new Promise((resolve, reject) => {
       const chunks: Buffer[] = [];
       let bytes = 0;
-      let over = false;
-      request.on('data', (chunk: Buffer) => {
+      const onData = (chunk: Buffer): void => {
         bytes += chunk.length;
         if (bytes > limit) {
-          over = true;
-          chunks.length = 0;
+          request.removeListener('data', onData);
+          request.pause();
+          resolve({ over: true, body: Buffer.alloc(0) });
           return;
         }
         chunks.push(chunk);
-      });
-      request.on('end', () => resolve({ over, body: Buffer.concat(chunks) }));
+      };
+      request.on('data', onData);
+      request.on('end', () => resolve({ over: false, body: Buffer.concat(chunks) }));
       request.on('error', reject);
     });
+
+  /**
+   * The Host values the page answers: the stored origin's host and the
+   * loopback address it is bound to. Any other name reached this socket by a
+   * DNS rebinding trick or a misrouted proxy, so it is refused.
+   */
+  const allowedHosts = (): Set<string> => {
+    const hosts = new Set<string>();
+    if (bound !== null) hosts.add(`${bound.host}:${bound.port}`);
+    const read = settings();
+    if (read.ok) hosts.add(new URL(read.origin).host.toLowerCase());
+    return hosts;
+  };
 
   const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     const method = request.method ?? '';
     const path = new URL(request.url ?? '/', 'http://page.invalid').pathname;
+    if (!allowedHosts().has((request.headers.host ?? '').toLowerCase())) {
+      respond(response, 421, 'application/json', JSON.stringify({ error: 'webpush-host-refused' }));
+      return;
+    }
 
     if (method === 'GET') {
       if (path === '/api/key') {
@@ -822,7 +1015,9 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     const read = await readBody(request, route.limit);
     if (read.over) {
       log(`bots: webpush body over ${route.limit} bytes refused`);
-      respond(response, 413, 'application/json', JSON.stringify({ error: 'webpush-body-too-large' }));
+      // The connection closes once the answer is out, so a slow endless body cannot hold it open.
+      response.once('finish', () => request.destroy());
+      respond(response, 413, 'application/json', JSON.stringify({ error: 'webpush-body-too-large' }), { connection: 'close' });
       return;
     }
     let parsed: Record<string, unknown> | null;
@@ -855,6 +1050,8 @@ export function createWebPushTransport(options: WebPushTransportOptions): WebPus
     running = true;
     startedAt = now().toISOString();
     const created = createServer(handler);
+    created.headersTimeout = WEBPUSH_HEADERS_TIMEOUT_MS;
+    created.requestTimeout = WEBPUSH_REQUEST_TIMEOUT_MS;
     server = created;
     try {
       await new Promise<void>((resolve, reject) => {

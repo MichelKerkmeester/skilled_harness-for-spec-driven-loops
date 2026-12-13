@@ -127,6 +127,7 @@ The targeted baseline ran on the clean base before the first change to an existi
 | Delta on the 16 baseline files | 714 became 725, +11 (conformance +5, channel-setup +2, cli-channel-setup +2, delivery +1, import-closure +1), 0 failed. The four extra files have no baseline run; all pass |
 | `npm run typecheck` | exit 0 |
 | After the port move to 8789: 10 port, setup and transport files | 366 passed, exit 0; typecheck exit 0 |
+| After the review fixes: 12 files (`channel-webpush`, `channel-conformance`, `channel-setup`, `cli-channel-setup`, `delivery`, `event-intake`, `import-closure`, `channel`, `channel-link`, `installer`, `cli-channel`, `channel-approval`) | 449 passed, exit 0; `channel-webpush.vitest.ts` holds 19 cases; typecheck exit 0 |
 | Encrypt and sign one push | 0.293 ms on average over 200 pushes (NFR-P01 asks under 20 ms) |
 | Comment hygiene and hardcoded-secret searches on the diff from the base | both print nothing, exit 1 |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED |
@@ -162,12 +163,28 @@ The targeted baseline ran on the clean base before the first change to an existi
 2. **iOS action buttons are UNKNOWN.** The notice carries none, and the page's buttons work either way.
 3. **A plain run notice says only the bot's name.** A chat notice's first line is `Skilled bot <id>`, and only a prompt gets the decision suffix, so a completed run's push reads `Skilled bot <id>`. Delivery could queue an outcome line for this channel later.
 4. **A retried prompt pushes again to devices that already got it.** Each push issues fresh references. The first answer burns them all.
-5. **Untested refusals.** A damaged store file (`webpush-store-invalid`), a non-https device endpoint and an invalid stored key on send are refused by name but have no case of their own.
+5. **Untested refusals.** A damaged store file (`webpush-store-invalid`) and an invalid stored key on send are refused by name but have no case of their own.
+6. **The subscribe budget is shared.** A stream of wrong codes from the internet keeps the page answering 429, the real code included, until the minute after it stops. The code itself is never spent, so the operator links once the stream ends, or mints a new code.
+
+### Review fixes
+
+The review found four P1 and five P2 findings. Each is fixed below, apart from F9, which the coordinator settles at merge.
+
+- **F1, push endpoints.** A subscribe takes only an https endpoint whose host is a DNS name: no address literal, `localhost` or private-network suffix. At send time every address the name resolves to must be public. The blocklists cover loopback, private, shared, link-local, unique-local, multicast, reserved, documentation, NAT64, 6to4 and IPv4-mapped ranges, with IPv4 and IPv6 in separate lists, because one mixed list matched public IPv4 addresses against the mapped rule. The push then goes to the checked address through `https.request` with a pinned lookup, and the certificate is still checked against the name. Plain http to a loopback fake is accepted only behind the test-only `allowLoopbackEndpoints` seam. Tests cover each address class, a name resolving to an internal address (refused, nothing posted) and a subscribe with an internal endpoint (400, nothing stored).
+- **F2, link-code spam.** Subscribe no longer calls `pairChat`. A wrong code writes nothing to `links.json` and does not spend the pending code. Wrong codes from every caller share one in-memory budget of 10 a minute, then 429 until the window passes. Test: 50 wrong posts with distinct endpoints leave `links.json` byte-identical and the code pending, then the real code links after the window.
+- **F3, burn order.** Only the presenting token burns, and only when the answer path recorded the answer. The answer runs inside the store lock, so two posts of one token still cannot both reach it. Test: an off-roster device is refused, then the approver's own token answers 200.
+- **F4, the question.** The reference stores the prompt's text after its title line. `/api/prompt` returns it and the page shows it as text. Test: the page view holds the question and the decrypted push does not.
+- **F5.** New cases cover replay after a restart (409 from a second transport over the same state), expiry (410 for the reference and the token) and bad-endpoint subscribes.
+- **F6.** The page answers only a Host of the stored origin's host or its bound loopback address, and refuses any other with 421. Tested.
+- **F7.** A body over the limit gets 413 and its connection closes at once, without draining. The server sets a 10 s headers timeout and a 15 s request timeout.
+- **F8.** The subscription is written before the link and rolled back if the link write fails. A device already linked re-subscribes with a fresh correct code instead of getting a 409.
+- **F9.** Left as is: the coordinator keeps the SMS child's `SMS_LISTEN_PORT` at merge.
 
 ### Seams for the merge
 
 - **Listen ports.** By coordinator decision SMS keeps 8788 and web push moved to 8789. `plist-render.ts` now declares `SMS_LISTEN_PORT = 8788` beside the WhatsApp and web push ports, and `SERVICE_PORTS` in `installer.ts` reserves 8080, 8787, 8788 and 8789. The SMS child should keep that name or drop its own copy at merge. A test in `event-intake.vitest.ts` fails when two service ports are equal or a `*_LISTEN_PORT` export is not reserved. With web push set back to 8788 it fails (`8080, 8787, 8788, 8788`).
 
+- **Link pairing.** Web push pairs devices itself, under the links lock, and never writes a lockout. When the ntfy answers child lands it may want to share this code check.
 - **Answer tokens.** The ntfy answers child also plans single-use HMAC tokens, in `channel-approval.ts`. This child keeps its own in `channel-webpush.ts` (`issueAnswerToken`, `verifyAnswerToken`), because that child has not landed. Once it does, the two can share one issuer.
 - **The link guard** in `bots.cjs` now admits a channel that declares `buttons`. A sibling channel that declares buttons without a page to take the code would be admitted too.
 - Files likely to conflict with siblings 007 Discord and 013 Matrix: `channel.ts` (the name list, capability rows and descriptors), `channel-setup.ts` (the table, `createProbe`, `removalLines`), `bots.cjs` (`LISTEN_TRANSPORTS` and the usage line), `delivery.ts` (`CHANNEL_ACKNOWLEDGES`), `channel-support.ts` and `channel-conformance.vitest.ts` (matrix rows and counts), `channel.vitest.ts` (the one-list string and tier map), `first-run-setup.vitest.ts` (the number of channel offers), `cli-setup.vitest.ts`, `INSTALL-GUIDE.md`, and the section numbers of `messaging-channels.md`.
