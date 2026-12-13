@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.84.0
+version: 1.2.89.0
 ---
 
 # Skilled Bots User Guide
@@ -428,7 +428,7 @@ A `shared` bot that declares no `apps` still reaches every server, so `apps` onl
 FAIL: definition.memory-invalid: bots/digest/BOT.md: memory-invalid (expected true or false)
 ```
 
-`skills` names skill folders under `.skilled/skills/` of the Skilled tree. Each one's `SKILL.md` reaches the prompt whole, inside its own labelled block. One body over 16,384 bytes refuses the run `skill-too-large`, and a list whose bodies pass 20,480 bytes refuses it `skills-over-budget`, so in practice a bot carries one skill. A repeated name is refused:
+`skills` names skill folders under `.skilled/skills/` of the Skilled tree, or a confirmed skill proposal under `.skilled/bot-skills/` when no Skilled skill holds the name. Each one's `SKILL.md` reaches the prompt whole, inside its own labelled block. One body over 16,384 bytes refuses the run `skill-too-large`, and a list whose bodies pass 20,480 bytes refuses it `skills-over-budget`, so in practice a bot carries one skill. A repeated name is refused:
 
 ```text
 FAIL: definition.skills-duplicate: bots/digest/BOT.md: skills-duplicate (sk-doc)
@@ -2656,7 +2656,7 @@ The rest of the group:
 
 ### 9.3 Skills
 
-`skills:` names skill folders under `.skilled/skills/` of the Skilled tree. Each named `SKILL.md` reaches the prompt whole, inside its own labelled block, and the block names the skill's folder so a relative path in the body resolves against it.
+`skills:` names skill folders under `.skilled/skills/` of the Skilled tree, or a confirmed skill proposal under `.skilled/bot-skills/` when no Skilled skill holds the name. Each named `SKILL.md` reaches the prompt whole, inside its own labelled block, and the block names the skill's folder so a relative path in the body resolves against it.
 
 Two byte caps refuse a body by name rather than cut it:
 
@@ -2682,9 +2682,9 @@ bots: skill <name> installed at <path>
 
 The draft and the record of what it read land in the state root's proposals folder, never in a checkout, because unreviewed content must not land in the repository. The item asks `Propose skill <name>?` and offers `confirm` and `reject`.
 
-A confirm installs the draft at `.skilled/skills/<name>/SKILL.md`. The file is written at `0644` in a folder made at `0755`, and the body is read back through the loader, so a body the loader would refuse never lands. The line reads `bots: skill <name> installed at <path>`, or `bots: skill <name> unchanged at <path>` when the bytes already match.
+A confirm installs the draft at `.skilled/bot-skills/<name>/SKILL.md`. That folder belongs to bots: the bots loader reads it and the advisor never scans it, so a draft written from one run never routes another session's prompt. The file is written at `0644` in a folder made at `0755`, and the body is read back through the loader, so a body the loader would refuse never lands. The line reads `bots: skill <name> installed at <path>`, or `bots: skill <name> unchanged at <path>` when the bytes already match, in `.skilled/bot-skills/` or, for a skill installed before installs moved, in `.skilled/skills/`.
 
-The draft is a starting point, not a finished skill. Its frontmatter carries `name`, `description`, `allowed-tools: ["Read"]` and `version: 1.0.0.0`. Its `description` reads `Proposed from run <run-id> of bot <bot-id>. Rewrite this line before the skill goes live.` Its body holds `## WHEN TO USE`, `## SMART ROUTING`, `## HOW IT WORKS`, `## RULES` and `## REFERENCES`. Rewrite the description and the tools before you use it.
+The draft is a starting point, not a finished skill. Its frontmatter carries `name`, `description`, `allowed-tools: ["Read"]` and `version: 1.0.0.0`. Its `description` reads `Proposed from run <run-id> of bot <bot-id>. Rewrite this line before the skill goes live.` A confirm refuses while that sentence is still in the description, so edit the draft in the proposals folder first. Its body holds `## WHEN TO USE`, `## SMART ROUTING`, `## HOW IT WORKS`, `## RULES` and `## REFERENCES`, and it names the run by id with `bots show <bot-id>` as the place the operator finds it, never by the run's absolute folder. A draft written before that change still names the folder, and a confirm refuses it until you edit the folder out. Rewrite the description and the tools before you use it.
 
 The refusals on this path:
 
@@ -2700,11 +2700,70 @@ The refusals on this path:
 - `bots: proposal-hidden-character: <code> at line <n>` when the draft holds a character a terminal does not show.
 - `bots: proposal-stale: <name>` when you answer an item whose target changed since the proposal read it. The item stays open.
 - `bots: proposal-draft-missing: <name>` when the draft file is gone.
-- `bots: skill-exists: <name>` when the target existed when the proposal was written.
+- `bots: proposal-placeholder: <name>` when the draft's description still holds the placeholder sentence. The item stays open, and a reject still closes it.
+- `bots: proposal-run-folder: <name>` when a draft written before drafts named the run by id still holds the run's absolute folder. The item stays open.
+- `bots: skill-exists: <name>` when the target existed when the proposal was written, or a skill under `.skilled/skills/` holds the name.
 - `bots: skill-target-unsafe: <name> (<detail>)` when a link would carry the write out of the tree.
 - `bots: skill-unwritten: <detail>` when the write failed.
 - `bots: item-unanswered: <item-id>` when the item holds no answer.
 - `bots: skill-too-large: <name> is <bytes> bytes, over 16384` when the draft is over the cap.
+
+### 9.4 A GitHub App for pushes
+
+A bot reaches GitHub as a GitHub App you install, never with your own token. The runtime signs a short JWT with the App's private key and trades it for an installation token. That token reaches one repository, the run's own, and expires after an hour. Git reads it through `bots git-credential`, so it never lands in the clone's `.git/config`, a remote URL, the environment, a run record or run output.
+
+This release mints the token and serves it to git. No run step pushes with it yet.
+
+Name the App in `bots/config.json`:
+
+```json
+{
+  "github": {
+    "appId": 123456,
+    "installationId": 7890123,
+    "keySecret": "github-app-key"
+  }
+}
+```
+
+`appId` is the App's id or its client id. `installationId` is the number at the end of the App's installation settings URL. `keySecret` names the vault secret that holds the private key, `github-app-key` when you leave it out. `apiBase` is the REST API root, `https://api.github.com` by default. It takes another https URL, or plain http to a loopback IP only (`127.0.0.1` to `127.255.255.255`, or `[::1]`), which is where a test fake listens. The name `localhost` is refused, because a resolver decides where it points. A config without the block gives no run a token.
+
+The block is checked when the config loads:
+
+- A block without `appId` prints `bots: github.appId-invalid: required`, and one without `installationId` prints `bots: github.installationId-invalid: required`.
+- An `apiBase` over plain http to anything but a loopback IP is refused `github.apiBase-invalid`.
+- Any other key is refused `unknown-key` as `github.<key>`.
+
+A private key file holds many lines and the vault reads one, so store the key as base64. Use the file store: the encoded key is larger than the macOS keychain holds.
+
+```bash
+printf '%s\n' "$(base64 < app.private-key.pem | tr -d '\n')" | bots secret set github-app-key --store file
+```
+
+The token asks GitHub for `contents: write` and `pull_requests: write` and nothing more. The answer is checked too: it must name exactly the run's repository and grant those two permissions, plus the `metadata: read` every App token carries. A wider grant is refused and the token is never stored.
+
+The token is cached in a 0600 file named by the run id under the state root. A second ask in the same run reuses it until five minutes before it expires, then mints a fresh one. The file is removed when the run's work ends, whether it succeeded or failed. A stop signal (SIGTERM, SIGINT or SIGHUP) removes it before the process ends. A kill, a crash or a reboot cannot, so every run start and every mint sweeps the folder. The sweep removes each token file that is past expiry or whose holding process is gone, along with any half-written temp file.
+
+A mint that fails leaves no token file and names one of three causes:
+
+- `github-app-key-missing` when the vault holds no value under `keySecret`, or the value is not an RSA private key.
+- `github-installation-not-found` when GitHub answers 404 for the installation.
+- `github-auth-failed` on a 401, any other failing status, a redirect, a network error or a grant wider than the request. The detail names the cause, never the key or a token.
+
+Git runs the helper as `bots git-credential get --run-id <run-id>`. It prints `username=x-access-token` and the token only for `https://github.com` and the one repository the token was minted for. Git names the repository only when `credential.useHttpPath` is set, so a request without a path gets no answer. Any other request gets no answer either, and the helper prints `bots: git-credential: <reason>` on stderr and exits 0, so git moves on and the push fails. `store` and `erase` keep nothing. Inside a bot run the verb prints `bots: child-read-refused: git-credential answers no request inside a bot run` and exits 2.
+
+Wire the helper so it is the only one git asks. Git hands a working credential to every configured helper after a push, so a keychain or `store` helper in your own git config would keep the token. The empty `credential.helper=` clears that list first:
+
+```bash
+GIT_TERMINAL_PROMPT=0 SKILLED_BOTS_STATE_ROOT=<state-root> SKILLED_BOTS_IDENTITY=<owner/name> \
+  git -c credential.helper= \
+      -c 'credential.helper=!node .skilled/bin/bots.cjs git-credential --run-id <run-id>' \
+      -c credential.useHttpPath=true push origin <branch>
+```
+
+The helper reads the state root and the identity only from `SKILLED_BOTS_STATE_ROOT` and `SKILLED_BOTS_IDENTITY`. It never reads `bots/config.json`, because a bot can edit that file in its own worktree. When either variable is unset it answers nothing and prints `bots: git-credential: git-credential-unpinned`.
+
+The helper never mints. It refuses a token in its last five minutes with `run-token-expiring`, and a spent one with `run-token-expired`. A push that may start late asks for a fresh token just before it runs.
 
 ---
 
@@ -2752,6 +2811,8 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (skill-changed)` | a body differs from the digest the install or the last approved run pinned | `bots run <id>` by hand, or `bots enable <id>` |
 | `bots: <id> refused before dispatch (prompt-over-budget)` | the composed prompt is over its character bound, and the detail names the block and the count | shorten the body, drop a skill or shorten the request prompt |
 | `bots: <id> refused before dispatch (read-only-unconfined)` | a read-only OpenCode child would run a write action the repository's config does not deny | change the repository's OpenCode config |
+| `bots: <id> refused before dispatch (vibe-metered-key)` | off macOS a `cli-mistral-vibe` run would use a plain `MISTRAL_API_KEY`, which bills the Mistral API budget | set `metered: true` in the bot's `BOT.md` to choose that, or remove the key |
+| `bots: <id> refused before dispatch (metered-key-in-run)` | the run's child would start with a metered provider key its executor reads, such as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, and the detail names the key, never its value | remove the key from the job's environment, or set `metered: true` in the bot's `BOT.md` to choose metered billing |
 | `bots: <id> refused before dispatch (result-ledger-unbound)` | the result ledger could not be opened, and the detail names the reason | check the state root's authority folder |
 | `bots: <id> refused before dispatch (worktree-refused)` | the worktree could not be made and nothing was kept, and the detail names the reason | check the worktree base in `bots/config.json` |
 | `bots: <id> refused before dispatch (worktree-setup-failed)` | the worktree was half made and kept, and the detail names the reason | reclaim the kept tree with `.skilled/bin/worktree-reaper.sh --numbered` |

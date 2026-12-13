@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.11.0
+version: 1.0.17.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -25,7 +25,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal or whatsapp is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp or ntfy is refused `listen-channel-invalid`.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -50,6 +50,33 @@ A prompt answered on Slack or Telegram is rewritten in place, from the chat or f
 A prompt is held by one chat, the first one it reached. A button pressed in another chat answers nothing and gets `This prompt is open in telegram, so this press was not recorded. Answer it there.`, naming the channel that holds the prompt, or `another telegram chat` when the holder is a different chat on the same channel. Once the holding chat's entry is gone, as it is when the send to that chat failed for good, a press in the second chat answers the item as usual.
 
 A photo, a file, a voice note or another attachment sent to Telegram, Slack or WhatsApp is not taken. The first one a linked chat sends gets `Attachments are not supported yet. Send the message as text.`, and every later one in that chat is dropped without a reply. A chat with no link gets no reply, as an unlinked press gets none.
+
+### Pacing and Order
+
+Each transport spaces its posts to one chat by the `minIntervalMs` its descriptor declares: Telegram 1 s in a chat and 3 s in a group (20 a minute), Slack 1 s in any channel. Signal and WhatsApp declare 0 because their providers publish no per-chat figure. The spacing covers the chunks of one long message and the next message to the same chat, while another chat never waits. It is kept in memory, so two processes sending to one chat are not spaced against each other.
+
+A chat also keeps its order. `bots channel drain` tries each chat's entries oldest first, and while an earlier entry of a chat is in flight or in back-off it leaves every later entry of that chat queued with the note `waits for <key> in its chat`. It sends them in order once the earlier one is delivered, failed or unknown. `bots channel send` drains the chat it sends to the same way, so a manual message goes after any earlier message of that chat whose wait has run out, and stays queued behind one still in back-off. A run's first message therefore stays the parent of the thread its later messages post in.
+
+A chat waits at most the back-off ladder for one head: 5, 25, 120 and 600 s over five attempts. A head whose drain stopped mid-send is ended `unknown` by the next drain, once its process is gone or its claim is older than 15 minutes on the wall clock, and it is never resent because it may have landed. A drain stamps its claim when it takes it and again every minute while the send runs, so a live send of any length never looks stopped. Fifteen minutes covers the 30 s send timeout plus the pacing wait for each chunk of a message of more than 25 chunks. A prompt the drain cannot index this pass, for example because its item is gone, holds nothing, so the next message of its chat can go first. A WhatsApp `131056` (the pair rate limit for one recipient) is `pair-rate-limited` and backs off that chat's entry only, while every other chat keeps draining. A hit on a later part of a long message backs off the same way, and the retry starts at that part, as Long Messages below describes.
+
+### Long Messages
+
+A message longer than one post is cut into parts, and the queue entry keeps a part cursor: each part's text, its state (`queued`, `sending`, `delivered` or `unknown`) and the platform id it produced. The first send records the transport's own cut, and each part is written to the entry as it lands, before the next part goes out. A send that stops part way therefore resumes at the first part that did not land and never posts a landed part again. The entry's `platformMessageIds` is the list of every landed part's id in order, so its first id, the first part's, stays the parent of the run's thread.
+
+How a failure on part 3 of a five-part message ends depends on what failed:
+
+| Failure on part 3 | Entry | Part 3 | The next drain |
+|-------------------|-------|--------|----------------|
+| Offline, a pre-connect cause code | `queued`, attempt count unchanged | `queued` | Posts parts 3 to 5 |
+| A rate limit | `queued`, after the back-off | `queued` | Posts parts 3 to 5 once the wait has run out |
+| Uncertain: a timeout, a server error or a dropped socket | `unknown` | `unknown` | Posts nothing. Parts 1 and 2 stay recorded as landed |
+| A refusal that sent nothing | `failed` | `queued` | Posts nothing |
+
+A drain that stops between two parts leaves the landed parts recorded and the next part marked `sending`. The next drain ends that part and the entry `unknown`, because the part may have gone out, and posts nothing again. An edit is always one part.
+
+An entry written before parts existed is read as one part holding the whole text, and its file is left as it is until its state next moves. Such an entry still `queued` has never had a chunk land, so its first send cuts it into parts as usual.
+
+A listener loads the runtime once when it starts, so restart every `bots channel listen` job after upgrading to this format, or it keeps reading the new entries with the old code. Before reverting to a version without parts, stop the drain and listener jobs. The older code refuses an entry in this format, so such an entry is neither sent nor pruned, a later message of its chat can overtake it and its run's thread can break. Decide each leftover file by hand: one whose parts are all `queued` can be sent again, and one with any `delivered` part must not be, because those parts already arrived.
 
 ### What the State Keeps
 
@@ -96,10 +123,10 @@ What a chat may do also depends on how well its channel proves who sent a messag
 | a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal | answer, start, chat |
 | b | A signed webhook | WhatsApp | answer, start, chat |
 | c | Mail authentication results | none yet | answer only |
-| d | A shared secret in a request from the phone | none yet | answer only |
+| d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today) | answer only |
 | e | A handle that can be spoofed or recycled, such as a phone number | none yet | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every channel shipped today is tier a or b, so none of them lost a verb. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -235,19 +262,52 @@ Then set the webhook URL in the Meta app to the tunnel's public HTTPS URL with t
 
 ---
 
-## 8. WHEN SOMETHING FAILS
+## 8. NTFY
+
+ntfy reaches the phone with no chat-platform account. It is send-only: a notice goes out and nothing comes back, so it takes no link code, holds no prompt and never answers or starts a run. A prompt sent to a bot with both an ntfy target and a chat target is held by the chat alone.
+
+| Item | Detail |
+|------|--------|
+| Credentials | An access token for a user on the ntfy server, the server address and the deep link a notice opens |
+| The server | Must be deny-all. On your own server set `auth-default-access: deny-all`. ntfy's own default lets anyone read and write any topic, so the transport reads and publishes to an unused topic without a credential and refuses a server that answers either, then checks the token. The anonymous publish carries `Cache: no` and `Firebase: no`, which ask the server not to store it and not to push it through Firebase. A misconfigured server that accepts it still delivers it to any live subscriber of that random unused topic, and nobody subscribes to it. Setup runs this check before it saves the channel, `listen ntfy` runs it at start, and every process that sends, `bots channel drain` included, runs it once before its first post, so an open server is never posted to. Each notice topic is also read once without a credential, and a topic with an anonymous read grant of its own is refused `ntfy-server-open`. An ntfy.sh account keeps the open default for any topic it has not reserved, so the check refuses it too |
+| The address | https, or plain http only to `127.0.0.1` or `[::1]`, because the token travels in a header. The name localhost is refused, because the resolver could point it elsewhere. No call follows a redirect, so a notice never reaches an address you did not store |
+| What a notice carries | A title and the deep link, never the prompt, the question, its options or the run's text. The title is the first line of the queued notice, for example `Skilled bot nightly-review: needs your decision`, cut to 80 characters. The body and the tap target are the deep link, which must be https |
+| The token | Only in the `Authorization: Bearer` header of each call. Never in a URL, a body, a queue entry, an error or a log line |
+| iOS | A self-hosted server reaches an iPhone through the ntfy.sh upstream, and what passes through it carries only "New message", not the notice. See `https://docs.ntfy.sh/config/` |
+| Public URL | None. Every call is outbound from the host |
+
+```text
+$ printf '%s\n' "$NTFY_TOKEN" | bots secret set ntfy
+$ printf '%s\n' 'https://ntfy.example.com' | bots secret set ntfy-server
+$ printf '%s\n' 'https://t.me/my_skilled_bot' | bots secret set ntfy-link
+$ bots channel listen ntfy
+bots: ntfy ready as ada at ntfy.example.com
+```
+
+`bots channel setup ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel link ntfy` and `bots channel send ntfy` are refused `channel-send-only`.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `ntfy`, `ntfy-server` and `ntfy-link` are listed |
+| Health | `listen ntfy` reads and publishes to an unused topic without a credential, then calls `/v1/account` with the token | The first stderr line reads `bots: ntfy ready as <user> at <host>`. An open server prints `the ntfy server at <address> lets anyone read a topic` or `lets anyone publish to a topic` and the listener exits 1 |
+| Rotation | Create a new token with ntfy token add, then set `ntfy` again | The token is read at every send, so the next notice uses the new one |
+
+---
+
+## 9. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|
 | `bots: channel-roster-missing` on `link` | stderr, exit 4 | Section 2 step 1 |
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
-| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack or WhatsApp send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
-| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack or WhatsApp API before any chunk of the entry landed. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. Nothing was sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
+| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp or ntfy send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
+| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp or ntfy API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
-| A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
+| A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |
+| `waits for <key> in its chat` on `bots channel drain`, or `bots channel send` prints `queued` | the drain line, the queue entry | An earlier message to the same chat is in back-off or in flight, so this one keeps its place behind it. It goes once the earlier one is delivered, failed or unknown. With no listener running, run `bots channel drain` after the wait. Section 1 under Pacing and Order |
 | `listener <channel> down` in `bots channel list` | the listener line | No listener holds that channel's lease. Run `bots channel listen <channel>` by hand, or install the kept-alive job with `bots schedule install listen:<channel>` and lift its first-install hold with `bots enable listen:<channel>` |
 | `held <channel> <conversation> <count>` above 0 in `bots channel list` | the held line | That chat holds a prompt that waits for an answer. Answer it from the chat or on the host with `bots answer` |
 | A prompt sits `queued` with no `listen` running | the queue folder | `bots channel listen <channel>` drains its own channel after every inbound turn and on a 60 s tick, so a prompt leaves the queue while a listener runs. With no listener, run `bots channel drain` by hand, or install the drain job or the channel's kept-alive listener job |

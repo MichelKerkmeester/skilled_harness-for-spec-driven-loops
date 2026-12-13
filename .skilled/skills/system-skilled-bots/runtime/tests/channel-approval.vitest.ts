@@ -414,7 +414,9 @@ describe('bots channel approval', () => {
     const iq = item(made, ['merge', 'open a PR']);
     const id2 = item(made, ['merge', 'open a PR']);
 
-    for (const queued of [iq, id2]) {
+    // The delivered prompt is queued first, so draining it alone leaves the other undelivered without overtaking it.
+    const queuedAt = Date.now();
+    for (const [offset, queued] of [id2, iq].entries()) {
       const enqueued = enqueueChannel({
         stateRoot: made.stateRoot,
         identity: IDENTITY,
@@ -424,6 +426,7 @@ describe('bots channel approval', () => {
         text: 'prompt',
         itemId: queued.id,
         runId: queued.id,
+        now: new Date(queuedAt + offset),
       });
       expect(enqueued.ok).toBe(true);
     }

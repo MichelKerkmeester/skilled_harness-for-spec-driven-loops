@@ -68,17 +68,21 @@ import {
   parseDecisionMarker,
   harnessSessionArgs,
   harnessSessionHeld,
+  METERED_KEY_IN_RUN,
   parseNoUpdateMarker,
   parseRememberMarker,
   READ_ONLY_UNCONFINED,
   runsOutsideCheckout,
   sessionIdFor,
+  VIBE_METERED_KEY,
   VIBE_RUN_UNFINISHED,
+  withLoginToken,
   WORKING_PLACE_BRANCH_CLAUSE,
   WORKING_PLACE_FOLDER_MARKER,
   WORKING_PLACE_PREFIX,
   workingPlaceLine,
 } from './dispatch.js';
+import { sweepRunTokens } from './github-app.js';
 import { resolveIdentity } from './identity.js';
 import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
@@ -1237,6 +1241,8 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
     return { kind: 'refused', cause: 'identity-unknown', detail: resolved.reason, runId: null, recordPath: null, itemId: null };
   }
   const context = resolved.value;
+  // A push token left by a run that was killed or lost its host goes before any new run starts.
+  sweepRunTokens(context.stateRoot, context.identity);
   if (!isSafeSegment(input.botId)) {
     return { kind: 'refused', cause: 'definition-missing', detail: 'bot-id-invalid', runId: null, recordPath: null, itemId: null };
   }
@@ -1894,7 +1900,9 @@ async function runSeeded(
         prompt,
         cwd: workDir,
         runId,
-        parentEnv: env,
+        // A headless login token kept in the vault reaches the child the way an exported one would.
+        parentEnv: withLoginToken(posture.value.executor.kind, env, { stateRoot: context.stateRoot, identity: context.identity, options: { env } }),
+        metered: definition.metered,
         boundSeconds,
         boundIsBudget,
         stateLogPath: join(evidence.ledgerDir as string, 'state.jsonl'),
@@ -1941,6 +1949,11 @@ async function runSeeded(
       // The tree was made before the builder could refuse, and no child touched it.
       settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
       return refusalRecord(context.stateRoot, seed, 'read-only-unconfined', outcome.detail, null, nonce);
+    }
+    // The child would have started with a metered provider key the bot did not choose, so no child was started.
+    if (outcome.reason === VIBE_METERED_KEY || outcome.reason === METERED_KEY_IN_RUN) {
+      settleUnusedTree(seed, tree, parkedTree !== null && parkedTree.value !== null, context.checkoutRoot, env);
+      return refusalRecord(context.stateRoot, seed, outcome.reason as RefusalCause, outcome.detail, null, nonce);
     }
 
     const postRunCauses: PostRunCause[] = [];

@@ -34,7 +34,7 @@ import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { mayStartFromChat, pairChat, resolveLink } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
-import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
+import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
 import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection } from './needs-you.js';
@@ -54,6 +54,7 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  SendCursor,
 } from './channel.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -313,6 +314,11 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 // 5. THE TRANSPORT
 // ───────────────────────────────────────────────────────────────────
 
+/** Whether a chat id names a group: Telegram gives every group and supergroup a negative id and every person a positive one. */
+function isGroupChat(chatId: string): boolean {
+  return chatId.trim().startsWith('-');
+}
+
 /**
  * Build the Telegram transport.
  *
@@ -329,6 +335,8 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
   const log = options.log ?? ((line: string) => { process.stderr.write(`${line}\n`); });
   const secretOptions = options.secretOptions ?? {};
   const sendTimeoutMs = options.sendTimeoutMs ?? SEND_TIMEOUT_MS;
+  // One pacer per transport, so the chunks of one message and the next message to the same chat share one spacing.
+  const pacer = createChatPacer(CHANNEL_DESCRIPTORS.telegram, { sleep, now });
 
   let running = false;
   let startedAt: string | null = null;
@@ -881,7 +889,8 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
    * chunk landed: nothing left the host, so the queue keeps the entry. A rate
    * limit is the one error worth retrying, and it carries the wait the
    * provider named. Every other refusal sets both flags false, and an earlier
-   * chunk that landed makes sentBeforeError true whatever the later error is.
+   * chunk that landed makes sentBeforeError true whatever the later error is,
+   * unless the caller's cursor recorded it, which `landed` then reads false.
    */
   const sendError = (result: CallFailure, token: string, landed: boolean, method = 'sendMessage'): SendErrorWithWait => {
     const url = shownUrl(method, token);
@@ -934,7 +943,7 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
     return rejected('rejected', result.status, false, landed);
   };
 
-  const send = async (intent: ChannelOutboundIntent): Promise<ChannelSendResult> => {
+  const send = async (intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult> => {
     const refused = checkDeclared('telegram', CAPABILITY_MATRIX.telegram, intent);
     if (refused !== null) return refused;
 
@@ -968,6 +977,8 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       const chunks = splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES);
       const suffix = typeof intent.editSuffix === 'string' && intent.editSuffix !== '' ? `\n\n${intent.editSuffix}` : '';
       const text = fitUtf8Head(chunks[chunks.length - 1], suffix, TELEGRAM_CHUNK_BYTES);
+      // The pacing wait comes first, so the send timeout starts only once the post is allowed.
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
       const result = await call(
         'editMessageText',
         token,
@@ -978,13 +989,13 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
 
-    // The text is sent as it was queued, never re-rendered, as plain text with no parse mode.
-    const chunks = splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES);
+    // The text is sent as it was queued, never re-rendered, as plain text with no parse mode. A resumed send posts the parts the first send cut.
+    const { parts: chunks, fromPart } = cursorParts(() => splitUtf8Bytes(intent.text, TELEGRAM_CHUNK_BYTES), cursor);
     const itemId = intent.kind === 'buttons' ? intent.itemId : null;
     const labels = itemId !== null && intent.choices !== null ? buttonLabels(intent.choices) : null;
 
     const platformMessageIds: string[] = [];
-    for (let index = 0; index < chunks.length; index += 1) {
+    for (let index = fromPart; index < chunks.length; index += 1) {
       const payload: Record<string, unknown> = { chat_id: intent.conversationId, text: chunks[index] };
       // A reply to a message sent in a forum topic is posted into that topic.
       if (typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '') payload.message_thread_id = Number(intent.chatThreadId);
@@ -995,11 +1006,13 @@ export function createTelegramTransport(options: TelegramTransportOptions): Tele
         };
       }
 
+      await pacer.wait(intent.conversationId, isGroupChat(intent.conversationId));
       const result = await call('sendMessage', token, payload, AbortSignal.timeout(sendTimeoutMs));
-      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, platformMessageIds.length > 0) };
+      if (result.kind !== 'ok') return { ok: false, error: sendError(result, token, landedUnrecorded(cursor, platformMessageIds.length)) };
 
-      const messageId = asRecord(result.body.result)?.message_id;
-      platformMessageIds.push(String(messageId));
+      const messageId = String(asRecord(result.body.result)?.message_id);
+      platformMessageIds.push(messageId);
+      cursor?.landed(index, messageId);
     }
 
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
