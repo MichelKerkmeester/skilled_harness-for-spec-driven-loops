@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/004-per-part-cursor"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T02:40:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion Met with the observed evidence"
+    next_safe_action: "Coordinator review and merge"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-004"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 004-per-part-cursor
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001 | Given a five-part message, When part 3 fails with an uncertain error and the drain runs again after a reset, Then parts 1 and 2 were sent once and part 3 is `unknown`; and When part 3 fails offline, Then the next drain sends parts 3 to 5 only | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "part cursor"` exits 0 | Unmet | - |
-| AC-002 | REQ-002 | Given the v1 fixture on disk, When the drain runs, Then it delivers with the same receipt as before and the file is rewritten as v2 only after its state changes | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t migration` exits 0 | Unmet | - |
-| AC-003 | REQ-003 | Given part 3 fails with `ECONNREFUSED`, When the drain records it, Then the entry is `queued` with its attempt count unchanged | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "offline part"` exits 0 | Unmet | - |
-| AC-004 | REQ-004 | Given a delivered five-part entry, When the thread lookup runs, Then it returns part 1's id | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t thread` exits 0 | Unmet | - |
-| AC-005 | REQ-005 | Given random failure points, When the property test runs, Then no part is ever sent twice | `npx vitest run --no-coverage tests/queue-property.vitest.ts` exits 0 | Unmet | - |
+| AC-001 | REQ-001 | Given a five-part message, When part 3 fails with an uncertain error and the drain runs again after a reset, Then parts 1 and 2 were sent once and part 3 is `unknown`; and When part 3 fails offline, Then the next drain sends parts 3 to 5 only | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "part cursor"` exits 0. Observed 2026-12-13: 7 passed, exit 0. The uncertain case ends part 3 and the entry `unknown` with parts 1 and 2 recorded and nothing posted on the next drain, and the offline case posts parts 3 to 5 only Tests: `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1104` and `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1126` | Met | - |
+| AC-002 | REQ-002 | Given the v1 fixture on disk, When the drain runs, Then it delivers with the same receipt as before and the file is rewritten as v2 only after its state changes | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t migration` exits 0. Observed: 3 passed, exit 0. The fixture file is byte-identical after a listing and is schema 2 with receipt `m-1`, `m-2` after the drain Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1273` | Met | - |
+| AC-003 | REQ-003 | Given part 3 fails with `ECONNREFUSED`, When the drain records it, Then the entry is `queued` with its attempt count unchanged | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "offline part"` exits 0. Observed: 1 passed, exit 0, with the entry `queued` and `attempts` 0 after `ECONNREFUSED` on part 3 Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1104` | Met | - |
+| AC-004 | REQ-004 | Given a delivered five-part entry, When the thread lookup runs, Then it returns part 1's id | `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t thread` exits 0. Observed: 5 passed, exit 0, the follow-up's `threadId` is part 1's id `101` Test: `.skilled/skills/system-skilled-bots/runtime/tests/channel-queue.vitest.ts:1242` | Met | - |
+| AC-005 | REQ-005 | Given random failure points, When the property test runs, Then no part is ever sent twice | `npx vitest run --no-coverage tests/queue-property.vitest.ts` exits 0. Observed: 2 passed, exit 0, 80 seeded runs of the parts law. With the resume rule broken it fails on `[4,["ok","ok","limited"],7]` Test: `.skilled/skills/system-skilled-bots/runtime/tests/queue-property.vitest.ts:221` | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is met by a check that ran on the final state of the build worktree on 2026-12-13. The whole runtime suite is the coordinator's merge gate, per the builder brief, and is not one of these criteria.
 <!-- /ANCHOR:closure -->
