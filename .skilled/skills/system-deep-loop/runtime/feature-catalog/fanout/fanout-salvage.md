@@ -7,7 +7,7 @@ trigger_phrases:
   - "salvage fanout lineage"
   - "recover iteration from stdout"
   - "salvaged_from_stdout event"
-version: 1.4.3.0
+version: 1.4.4.0
 ---
 
 # Fan-out write-failure salvage
@@ -36,10 +36,11 @@ write output files. Without salvage, those lineages contribute nothing to the fi
 
 Fully shipped in `fanout-salvage.cjs`. Exports only, no CLI entry point —
 `runSalvageSweep`, `extractTextFromOpencodeJson`, the provider cost readers
-`sumProviderCostFromLog`, `readLineageProviderCostUsd` and `summarizeProviderCost`, and the pass
-readers `passEvidence`, `readLineageCommits` and `readLineagePassSummary` — making it fully
-testable via `require()`. `STATE_LOG_BY_LOOP_TYPE` maps `research` → `deep-research-state.jsonl`
-and `review` → `deep-review-state.jsonl`.
+`sumProviderCostFromLog`, `readLineageProviderCostUsd` and `summarizeProviderCost`, the timed log
+reader `readTimedToolEvents`, the event helpers `isSourceRead` and `readPathsFromToolEvent`, and
+the pass readers `passEvidence`, `readLineageCommits` and `readLineagePassSummary` — making it
+fully testable via `require()`. `STATE_LOG_BY_LOOP_TYPE` maps `research` →
+`deep-research-state.jsonl` and `review` → `deep-review-state.jsonl`.
 
 ### Claude stream-json Logs
 
@@ -78,6 +79,13 @@ A log with no timed event, such as a plain-text log, cannot place a call in a pa
 counts are null rather than zero, and a pass no rule flags reads as `unexamined: null`, not
 clean, while a count it needs is unknown.
 
+`readTimedToolEvents(log)` yields the calls a log times, and `isSourceRead(event)` judges one of
+them: a read tool such as `Read` or `Grep` counts, and a shell call counts only when one of its
+commands prints or searches files. `readPathsFromToolEvent(event)` returns the file paths one
+call names, read from all three input keys the executors use — claude's `file_path`, and
+opencode's `filePath` for a file tool and `path` for a directory one — so a caller comparing a
+citation with a pass's reads sees every supported format's path.
+
 `readLineageCommits(lineageDir)` reads the lineage's gateway frames from
 `deep-research-ledger/frames` or `deep-review-ledger/frames`: the run start, and each iteration
 row with its commit time, its stamp and its findings count. The stamp is the model's claim: the
@@ -99,14 +107,14 @@ counts unknown.
 
 | File | Role |
 |---|---|
-| `scripts/fanout-salvage.cjs` | `extractTextFromOpencodeJson`, `runSalvageSweep`, `STATE_LOG_BY_LOOP_TYPE`, `sumProviderCostFromLog`, `readLineageProviderCostUsd`, `summarizeProviderCost`, `passEvidence`, `readLineageCommits`, `readLineagePassSummary` |
+| `scripts/fanout-salvage.cjs` | `extractTextFromOpencodeJson`, `runSalvageSweep`, `STATE_LOG_BY_LOOP_TYPE`, `sumProviderCostFromLog`, `readLineageProviderCostUsd`, `summarizeProviderCost`, `readTimedToolEvents`, `isSourceRead`, `readPathsFromToolEvent`, `passEvidence`, `readLineageCommits`, `readLineagePassSummary` |
 | `scripts/lib/cli-guards.cjs` | `readClaudeStreamFinalText`, the final-answer reader the salvage shares with the pending-question and quota checks |
 
 ### Validation
 
 | File | Role |
 |---|---|
-| `tests/unit/fanout-salvage.vitest.ts` | 11 tests: `extractTextFromOpencodeJson` (5: null input, opencode JSON parts, raw fallback, too-short fallback, non-text JSON skipped); `runSalvageSweep` unit (5: no state log, all files present, salvage from opencode stdout, failed marker when no content, mixed present/missing); coverage-graph per-sessionId isolation (1) |
+| `tests/unit/fanout-salvage.vitest.ts` | 18 tests: `extractTextFromOpencodeJson` (5: null input, opencode JSON parts, raw fallback, too-short fallback, non-text JSON skipped); `readPathsFromToolEvent` (4: opencode `filePath`, claude `file_path`, every path key an input carries, a call that names none); `runSalvageSweep` unit (8: no state log, all files present, salvage from opencode stdout, failed marker when no content, zero-padded failed filenames, unrecognized loop type, no stdout stamped into every missing iteration, mixed present/missing); coverage-graph per-sessionId isolation (1) |
 | `tests/unit/fanout-claude-stream-json.vitest.ts` | Claude stream-json argv, last-result provider cost, final-answer salvage, and the pending-question and quota checks reading the final answer |
 | `tests/unit/fanout-pass-evidence.vitest.ts` | `passEvidence` windows and the three `unexamined` reasons, claude event timing, unknown counts for an untimed log, and `readLineageCommits` / `readLineagePassSummary` on research and review frames |
 

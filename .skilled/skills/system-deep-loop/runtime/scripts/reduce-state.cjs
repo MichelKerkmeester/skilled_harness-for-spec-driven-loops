@@ -8,6 +8,7 @@
 // 1. IMPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { emitResourceMap } = require('../../shared/synthesis/resource-map.cjs');
@@ -55,6 +56,7 @@ const REFUTATION_OUTCOMES = new Set(['none-found', 'finding-raised', 'skipped'])
 // outside this list was not one the runner writes, so it reads as unrated.
 const TRUST_TIER_ORDER = ['strong', 'medium', 'weak', 'unrated'];
 const EVIDENCE_SIDECAR_PATTERN = /^iter-(\d+)\.json$/;
+const CITATION_FILE_REF_PATTERN = /^(.*):(\d+)(?:-(\d+))?$/;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -110,6 +112,10 @@ function zeroSeverityMap() {
 
 function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
 }
 
 // Severities already reported as outside the scale, so a registry that repeats one
@@ -255,19 +261,20 @@ function loadDeltaPayloads(deltaDir) {
 
 // The capture step names an iteration's evidence by its number, so the file name
 // is the iteration that applies when the sidecar's own field is missing. A file
-// that does not parse is skipped rather than guessed at: the registry already
-// warns about corrupt inputs elsewhere, and a half-read sidecar would report a
-// tier its capture never concluded.
+// that does not parse is reported rather than guessed at: a silent skip would hide
+// a capture that never finished, while a half-read sidecar would report a tier its
+// capture never concluded.
 function readEvidenceSidecars(artifactDir) {
   const evidenceDir = path.join(artifactDir, 'evidence');
   let names;
   try {
     names = fs.readdirSync(evidenceDir);
   } catch {
-    return [];
+    return { sidecars: [], malformed: [] };
   }
 
   const sidecars = [];
+  const malformed = [];
   const candidates = names
     .map((name) => {
       const match = EVIDENCE_SIDECAR_PATTERN.exec(name);
@@ -277,20 +284,25 @@ function readEvidenceSidecars(artifactDir) {
     .sort((left, right) => left.iteration - right.iteration);
 
   for (const entry of candidates) {
+    const file = path.join(evidenceDir, entry.name);
     let sidecar;
     try {
-      sidecar = readJson(path.join(evidenceDir, entry.name));
+      sidecar = readJson(file);
     } catch {
+      malformed.push({ iteration: entry.iteration, file });
       continue;
     }
-    if (!sidecar || typeof sidecar !== 'object' || Array.isArray(sidecar)) continue;
+    if (!sidecar || typeof sidecar !== 'object' || Array.isArray(sidecar)) {
+      malformed.push({ iteration: entry.iteration, file });
+      continue;
+    }
     sidecars.push({
       iteration: isFiniteNumber(sidecar.iteration) ? sidecar.iteration : entry.iteration,
       sidecar,
     });
   }
 
-  return sidecars;
+  return { sidecars, malformed };
 }
 
 function normalizeTrustTier(value) {
@@ -307,12 +319,119 @@ function raisesToStrong(claimAdjudication) {
     && claimAdjudication?.checkStatus === 'confirmed';
 }
 
+// Only an explicit true is a declaration, so a missing field and a false one read
+// the same. The note travels with the flags so the warning can say what the use was.
+function readEvidenceUseWarning(iteration, evidenceUse) {
+  if (!evidenceUse || typeof evidenceUse !== 'object' || Array.isArray(evidenceUse)) return null;
+  const benchmarkGold = evidenceUse.benchmarkGold === true;
+  const privateData = evidenceUse.privateData === true;
+  if (!benchmarkGold && !privateData) return null;
+  return {
+    iteration,
+    benchmarkGold,
+    privateData,
+    ...(isNonEmptyString(evidenceUse.note) ? { note: evidenceUse.note } : {}),
+  };
+}
+
+// Citations name paths relative to the checkout, not to the caller's working
+// directory. The artifact dir sits inside that checkout in every run, so the root
+// is found by walking up from it, matching the root the capture step recorded refs
+// against.
+function findCitationRoot(startDir) {
+  let current = path.resolve(startDir);
+  while (true) {
+    if (fs.existsSync(path.join(current, '.git'))) return current;
+    const parent = path.dirname(current);
+    if (parent === current) return process.cwd();
+    current = parent;
+  }
+}
+
+// Refuse every path that resolves outside the root before the file is opened: the
+// leaf chose the ref, and a re-read must not reach the host filesystem.
+function resolveInsideCitationRoot(root, refPath) {
+  const absolute = path.resolve(root, refPath);
+  const relative = path.relative(root, absolute);
+  if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return null;
+  }
+  return absolute;
+}
+
+// Recompute the excerpt hash the capture step recorded, from the bytes on disk now:
+// the cited lines joined the same way, or the snapshot's raw bytes. Null when the
+// ref cannot be resolved or read any more, which reads as drift too.
+function recheckCitation(artifactDir, repoRoot, citation) {
+  if (isNonEmptyString(citation.snapshotPath)) {
+    const absolute = resolveInsideCitationRoot(path.resolve(artifactDir), citation.snapshotPath);
+    if (!absolute) return null;
+    try {
+      return crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
+    } catch {
+      return null;
+    }
+  }
+
+  const ref = isNonEmptyString(citation.ref) ? citation.ref.trim() : '';
+  const match = CITATION_FILE_REF_PATTERN.exec(ref);
+  const start = match ? parseInt(match[2], 10) : 0;
+  const end = match ? (match[3] === undefined ? start : parseInt(match[3], 10)) : 0;
+  const absolute = match && match[1] && start >= 1 && end >= start
+    ? resolveInsideCitationRoot(repoRoot, match[1])
+    : null;
+  if (!absolute) return null;
+
+  let raw;
+  try {
+    raw = fs.readFileSync(absolute, 'utf8');
+  } catch {
+    return null;
+  }
+  const lines = raw.split(/\r?\n/);
+  // A file ending in a newline carries a final empty element that is not a line,
+  // so the line numbers match what the capture step hashed.
+  if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  if (start > lines.length) return null;
+  return crypto.createHash('sha256').update(lines.slice(start - 1, end).join('\n')).digest('hex');
+}
+
+// Every sidecar is re-checked, including the last iteration's, because verify only
+// reads the sidecars below the iteration it accepts. A citation lists once: as the
+// unresolved quote it already was, or as drift, never both.
 function buildEvidenceIntegrity(artifactDir, claimAdjudicationByFinding) {
-  const sidecars = readEvidenceSidecars(artifactDir);
+  const { sidecars, malformed } = readEvidenceSidecars(artifactDir);
   if (sidecars.length === 0) return null;
 
+  const repoRoot = findCitationRoot(artifactDir);
+  const citations = [];
+  const contaminatedIterations = [];
   const findings = [];
   for (const { iteration, sidecar } of sidecars) {
+    const contamination = readEvidenceUseWarning(iteration, sidecar.evidenceUse);
+    if (contamination) contaminatedIterations.push(contamination);
+
+    for (const citation of Array.isArray(sidecar.citations) ? sidecar.citations : []) {
+      if (!citation || typeof citation !== 'object') continue;
+      if (citation.status === 'quote_not_found') {
+        citations.push({
+          iteration,
+          findingId: citation.findingId,
+          ref: citation.ref,
+          status: 'quote_not_found',
+        });
+        continue;
+      }
+      if (!isNonEmptyString(citation.excerptSha256)) continue;
+      if (recheckCitation(artifactDir, repoRoot, citation) === citation.excerptSha256) continue;
+      citations.push({
+        iteration,
+        findingId: citation.findingId,
+        ref: citation.ref,
+        status: 'drifted',
+      });
+    }
+
     for (const row of Array.isArray(sidecar.findings) ? sidecar.findings : []) {
       if (!row || typeof row !== 'object') continue;
       const findingId = normalizeText(row.findingId || '');
@@ -334,8 +453,14 @@ function buildEvidenceIntegrity(artifactDir, claimAdjudicationByFinding) {
   findings.sort((left, right) => rank(left.trustTier) - rank(right.trustTier)
     || left.iteration - right.iteration
     || left.findingId.localeCompare(right.findingId));
+  contaminatedIterations.sort((left, right) => left.iteration - right.iteration);
 
-  return { findings };
+  return {
+    citations,
+    findings,
+    contaminatedIterations,
+    ...(malformed.length ? { malformed } : {}),
+  };
 }
 
 function extractSection(markdown, heading) {
@@ -3144,6 +3269,31 @@ function renderDashboard(config, registry, iterationRecords, iterationFiles) {
     })
     .join('\n');
 
+  const citationIntegritySection = Array.isArray(registry.evidenceIntegrity?.citations)
+    && registry.evidenceIntegrity.citations.length > 0
+    ? [
+      '### Citation Integrity',
+      ...registry.evidenceIntegrity.citations.map(
+        (entry) => `- WARN iteration ${entry.iteration} finding ${entry.findingId} citation ${entry.ref}: ${entry.status}`,
+      ),
+      '',
+    ]
+    : [];
+  const contaminationSection = Array.isArray(registry.evidenceIntegrity?.contaminatedIterations)
+    && registry.evidenceIntegrity.contaminatedIterations.length > 0
+    ? [
+      '### Evidence Contamination',
+      ...registry.evidenceIntegrity.contaminatedIterations.map((entry) => {
+        const declared = [
+          entry.benchmarkGold ? 'benchmarkGold' : null,
+          entry.privateData ? 'privateData' : null,
+        ].filter(Boolean).join(' and ');
+        return `- WARN contamination: iteration ${entry.iteration} declared ${declared}`;
+      }),
+      '',
+    ]
+    : [];
+
   return [
     '---',
     'title: Deep Review Dashboard',
@@ -3275,6 +3425,8 @@ function renderDashboard(config, registry, iterationRecords, iterationFiles) {
     renderSearchDebtSection(registry),
     '',
     '<!-- /ANCHOR:search-debt -->',
+    ...citationIntegritySection,
+    ...contaminationSection,
     ...renderFrontierSection(registry.frontier),
     '<!-- ANCHOR:next-focus -->',
     '## 11. NEXT FOCUS',

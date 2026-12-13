@@ -7,7 +7,7 @@ trigger_phrases:
   - "merge fanout lineages"
   - "strongest-restriction review merge"
   - "cross-model finding attribution"
-version: 1.4.10.0
+version: 1.4.11.0
 ---
 
 # Fan-out cross-lineage merge
@@ -63,14 +63,37 @@ by the two finding keys, cut to the first 50. The step only annotates: no findin
 rewritten, and the review identity and verdict count keep the existing file plus 0.5 title rule.
 
 **Lineage trust**: a lineage is untrusted when the runner's `orchestration-summary.json` rejected
-it, or when its log flags a pass `unexamined: true`. A lineage with no summary entry is not
-rejected, and a pass that cannot be judged is not flagged. Both merges keep an untrusted
+it, when its log flags a pass `unexamined: true`, or when a pass's sealed bytes no longer derive
+the reference its `evidence/iter-NNN.json` sidecar recorded. A lineage with no summary entry is not
+rejected, a pass that cannot be judged is not flagged, and a sidecar with no seal is an unsealed
+capture rather than a broken one. The seal reason names the pass it fails,
+`evidence_seal_mismatch:<n>`, so editing iteration 1's narrative after capture untrusts that
+pass's findings while a later pass with no seal stays trusted. Both merges keep an untrusted
 lineage's findings in the list and in the severity counts, so its P1 still moves the verdict, and
 label a merged finding `_untrusted` with the reasons only when every lineage that reported it is
-untrusted. An untrusted lineage claims no coverage: the review merge builds `dimensionCoverage`,
-`searchCoverage` and `candidateCoverage` from trusted lineages only, and in the research merge only
-a trusted lineage's answer resolves a question. The merged registry lists them as
-`untrustedLineages` and stdout as `untrusted_lineages`, both omitted when every lineage is trusted.
+untrusted. Coverage is withheld only from a lineage the runner rejected or whose log flags a pass:
+the review merge builds `dimensionCoverage`, `searchCoverage` and `candidateCoverage` from the
+remaining lineages, and in the research merge only such a lineage's answer resolves a question.
+The merged registry lists them as `untrustedLineages` and stdout as `untrusted_lineages`, both
+omitted when every lineage is trusted; a seal mismatch alone untrusts findings without withholding
+coverage or joining that list.
+
+**Evidence blocks**: both merges carry a merged `evidenceIntegrity.findings` list and a
+`readCoverage` list, each omitted when empty. The research merge concatenates every lineage
+registry's `evidenceIntegrity` rows after the flatten, tags each row with its lineage and orders
+the findings `strong`, `medium`, `weak`, `unrated`; its `citations`, `contaminatedIterations` and
+`malformed` rows are carried the same way and deduplicated. A research finding whose tier reads
+`strong` is read down to `medium`, because capture runs before any second executor can confirm a
+claim. The review merge reads each lineage's own `evidence/iter-NNN.json` sidecars instead and
+raises a finding to `strong` only when that lineage's `deep-review-state.jsonl` holds a later
+`claim_adjudication` row for its `findingId` with `verifierRelation: cross-executor` and
+`checkStatus: confirmed`; a row whose last adjudication for that finding refutes it keeps its
+sidecar tier, and a row from an untrusted pass stays `unrated`. `readCoverage` holds one row per
+lineage and iteration for a sidecar that recorded `readCoverage: {status: "deferred", logFormat}`,
+because a lineage writes its log only after its subprocess returns. The merge reads
+`logs/fanout-lineage.out`, takes each pass's tool calls between the previous gateway commit and its
+own, and lists the file citations no read covered as `unreadCitations`; a missing log or an
+unparsed format is recorded `unsupported`, and a miss the log cannot time is marked `uncertain`.
 
 **Review coverage surfaces**: the review merge also spreads the result of
 `mergeReviewCoverageSurfaces` into the merged registry: `dimensionCoverage`, `traceability`,
@@ -134,7 +157,7 @@ directory), 1=any other error.
 
 | File | Role |
 |---|---|
-| `scripts/fanout-merge.cjs` | `mergeResearchRegistries`, `mergeReviewRegistries`, `buildAttributionMd`, `main()` (guarded behind `require.main === module`); near-dup dedup via `nearDuplicateContentKey`, `titleOverlap` and the title-aware `getFindingBucket` behind `SPECKIT_FANOUT_NEAR_DUP_DEDUP`; review coverage surfaces via `mergeReviewCoverageSurfaces`; frontier merge and partition guard via `qualifyFrontierId` and `mergeResearchFrontier` |
+| `scripts/fanout-merge.cjs` | `mergeResearchRegistries`, `mergeReviewRegistries`, `buildAttributionMd`, `main()` (guarded behind `require.main === module`); near-dup dedup via `nearDuplicateContentKey`, `titleOverlap` and the title-aware `getFindingBucket` behind `SPECKIT_FANOUT_NEAR_DUP_DEDUP`; review coverage surfaces via `mergeReviewCoverageSurfaces`; frontier merge and partition guard via `qualifyFrontierId` and `mergeResearchFrontier`; lineage trust via `readLineageTrust`, with the seal re-derive in `readLineageSealMismatches` and the deferred coverage in `readLineageUnreadCitations`; evidence tiers via `collectResearchEvidenceFindings`, `readReviewEvidenceFindings` and `listReadCoverage` |
 
 ### Validation
 
@@ -142,6 +165,7 @@ directory), 1=any other error.
 |---|---|
 | `tests/unit/fanout-merge.vitest.ts` | Research dedup/attribution (dedup by id + cross-lineage tracking, iteration count aggregation, null registry handled), review strongest-restriction (clean+P0→FAIL, all clean→PASS, P1-only→CONDITIONAL, duplicate escalates severity, non-active excluded) and script e2e (no lineages dir → ok, 2-lineage review fixture → merged FAIL + attribution.md) |
 | `tests/unit/fanout-merge.vitest.ts` | Expansive and coverage groups: `research frontier merge`, `review frontier merge` and the `mergeReviewRegistries` coverage surfaces |
+| `tests/unit/fanout-merge-lineage-trust.vitest.ts` | Seal mismatch untrusts only the pass whose bytes moved, and a deferred pass's unread citations are computed from the lineage log at merge time |
 
 ---
 

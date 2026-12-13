@@ -58,7 +58,7 @@ The `lib/` child contains CLI-only guards and writer-lock helpers.
 | `loop-lock.cjs` | Adapts shared loop-lock acquisition, heartbeat, reclaim and release to the CLI. |
 | `opencode-version.cjs` | Resolves the OpenCode binary from `$OPENCODE_BIN`, else the first `opencode` on PATH, parses `--version` into `v2` or `unknown` and refuses a dispatch on any version other than OpenCode 2. `fanout-run.cjs` uses it to build the `run` line. |
 | `query.cjs` | Queries coverage gaps, contradictions and stored graph state. |
-| `record-iteration-evidence.cjs` | Writes the evidence sidecar per accepted iteration after post-dispatch validation: citation bindings, seal, read coverage, trust tier and evidence use. |
+| `record-iteration-evidence.cjs` | Writes the evidence sidecar per accepted iteration after post-dispatch validation: citation bindings, seal, read coverage, trust tier and evidence use. Takes `--loop-type research\|review`, `--artifact-dir <dir>`, `--iteration <N>` and `[--json]`, prints `OK evidence/iter-NNN.json` or the sidecar JSON on `--json`, and exits 0 when it writes the sidecar and 2 on a usage error or a capture failure. |
 | `reduce-state.cjs` | Reduces durable state records into a current runtime projection. |
 | `render-command-contract.cjs` | Renders the command contract used by validation and dispatch. |
 | `rereview.cjs` | Runs the bounded re-review generations of a review: `snapshot` records the reviewed tree, `plan` reads the prior generation and writes the next one's scope or refuses with exit 3, and `decide` writes a generation's outcome (`clean`, `fixAndRerun`, `stalled`, `capReached` or `notRun`) and appends it to the report. Prints one JSON line; exits 1 on a script error. |

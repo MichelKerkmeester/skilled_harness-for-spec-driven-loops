@@ -254,7 +254,62 @@ describe('bindCitations', () => {
     expect(citations[0].excerptSha256).toBe(sha256(lines.join('\n')));
   });
 
-  it('ignores rows that are not findings or carry no citations array', () => {
+  it('binds a review finding through its evidenceRefs and file', () => {
+    writeSource(['alpha line', 'beta line']);
+    const rows = [{
+      type: 'finding',
+      id: 'R1-P1-001',
+      file: 'src/example.ts:2',
+      evidenceRefs: ['src/example.ts:1-2', 'src/missing.ts:9', 'src/example.ts:1-2'],
+    }];
+
+    const citations = bindCitations(rows, { repoRoot: root });
+    expect(citations.map(
+      (citation: { ref: string, status: string }) => [citation.ref, citation.status],
+    )).toEqual([
+      ['src/example.ts:1-2', 'unbound'],
+      ['src/missing.ts:9', 'unresolved'],
+      ['src/example.ts:2', 'unbound'],
+    ]);
+    expect(citations[0].excerptSha256).toBe(sha256('alpha line\nbeta line'));
+    expect(citations[2].excerptSha256).toBe(sha256('beta line'));
+  });
+
+  it('captures a review iteration finding without a quote', () => {
+    writeSource(['alpha line', 'beta line']);
+    fs.mkdirSync(path.join(root, 'iterations'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'deltas'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'iterations', 'iteration-001.md'), '# Iteration 1\n');
+    fs.writeFileSync(
+      path.join(root, 'deltas', 'iter-001.jsonl'),
+      `${JSON.stringify({
+        type: 'finding',
+        id: 'R1-P1-002',
+        file: 'src/example.ts:2',
+        evidenceRefs: ['src/example.ts:1-2'],
+      })}\n`,
+    );
+
+    run({ loopType: 'review', artifactDir: root, iteration: 1, repoRoot: root });
+
+    const sidecar = JSON.parse(fs.readFileSync(path.join(root, 'evidence', 'iter-001.json'), 'utf8'));
+    expect(sidecar.citations).toEqual([
+      {
+        findingId: 'R1-P1-002',
+        ref: 'src/example.ts:1-2',
+        excerptSha256: sha256('alpha line\nbeta line'),
+        status: 'unbound',
+      },
+      {
+        findingId: 'R1-P1-002',
+        ref: 'src/example.ts:2',
+        excerptSha256: sha256('beta line'),
+        status: 'unbound',
+      },
+    ]);
+  });
+
+  it('ignores rows that are not findings and findings with no citation refs', () => {
     writeSource(['alpha line']);
     const rows = [
       { type: 'iteration', id: 'iter-1', citations: [{ ref: 'src/example.ts:1', quote: 'alpha line' }] },

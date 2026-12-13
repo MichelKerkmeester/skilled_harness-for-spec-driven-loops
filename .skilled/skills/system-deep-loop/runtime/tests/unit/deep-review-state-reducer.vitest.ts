@@ -11,6 +11,7 @@
 // It also covers a same-findingId content collision in the finding registry.
 
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -119,12 +120,25 @@ const { reduceReviewState, parseIterationFile } = nodeRequire('../../scripts/red
       }[];
       frontier?: FrontierProjection;
       evidenceIntegrity?: {
+        citations: {
+          iteration: number;
+          findingId: string;
+          ref: string;
+          status: string;
+        }[];
         findings: {
           findingId: string;
           iteration: number;
           oracleKind: string;
           trustTier: string;
         }[];
+        contaminatedIterations: {
+          iteration: number;
+          benchmarkGold: boolean;
+          privateData: boolean;
+          note?: string;
+        }[];
+        malformed?: { iteration: number; file: string }[];
       };
     };
     dashboard: string;
@@ -2447,10 +2461,137 @@ describe('reduceReviewState — evidence sidecar trust tiers', () => {
     const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
 
     expect(result.registry.evidenceIntegrity).toEqual({
+      citations: [],
       findings: [
         { findingId: 'R1-P1-001', iteration: 1, oracleKind: 'execution', trustTier: 'strong' },
         { findingId: 'R1-P2-001', iteration: 1, oracleKind: 'citation', trustTier: 'medium' },
       ],
+      contaminatedIterations: [],
     });
+  });
+});
+
+// A review sidecar pins the excerpt hash the capture step computed, so the reducer
+// can list the citations whose quote never matched and the ones whose cited bytes
+// moved after capture. The re-check covers every sidecar, because verify never reads
+// the last iteration's own sidecar.
+describe('reduceReviewState — evidence sidecar citations and declarations', () => {
+  function sha256(text: string): string {
+    return createHash('sha256').update(text).digest('hex');
+  }
+
+  function writeEvidenceSidecar(reviewDir: string, iteration: number, sidecar: Record<string, unknown>) {
+    mkdirSync(join(reviewDir, 'evidence'), { recursive: true });
+    writeFileSync(
+      join(reviewDir, 'evidence', `iter-${String(iteration).padStart(3, '0')}.json`),
+      `${JSON.stringify({ sidecarVersion: 1, iteration, loopType: 'review', ...sidecar })}\n`,
+    );
+  }
+
+  function writeIterationRows(reviewDir: string, iterations: number[]) {
+    const rows = iterations.map((iteration) => ({
+      type: 'iteration',
+      iteration,
+      run: iteration,
+      status: 'complete',
+      focus: 'evidence integrity',
+      newFindingsRatio: 0.5,
+      findingsSummary: { P0: 0, P1: 0, P2: 0 },
+    }));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`);
+  }
+
+  it('lists a quote_not_found citation and a citation whose file changed after capture', () => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    // The citation root is the checkout the artifact dir sits in, so the temp
+    // packet gets its own .git marker and cited file.
+    mkdirSync(join(specFolder, '.git'), { recursive: true });
+    mkdirSync(join(specFolder, 'src'), { recursive: true });
+    const citedPath = join(specFolder, 'src', 'cited.txt');
+    writeFileSync(citedPath, 'alpha line\nbeta line\n', 'utf8');
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'citation-integrity' }));
+    writeIterationRows(reviewDir, [1]);
+    writeEvidenceSidecar(reviewDir, 1, {
+      citations: [
+        {
+          findingId: 'R1-P1-001',
+          ref: 'src/cited.txt:1-2',
+          excerptSha256: sha256('alpha line\nbeta line'),
+          status: 'quote_not_found',
+        },
+        {
+          findingId: 'R1-P2-001',
+          ref: 'src/cited.txt:1-2',
+          excerptSha256: sha256('alpha line\nbeta line'),
+          status: 'bound',
+        },
+      ],
+    });
+    writeFileSync(citedPath, 'alpha line\nchanged line\n', 'utf8');
+
+    const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+
+    expect(result.registry.evidenceIntegrity?.citations).toEqual([
+      { iteration: 1, findingId: 'R1-P1-001', ref: 'src/cited.txt:1-2', status: 'quote_not_found' },
+      { iteration: 1, findingId: 'R1-P2-001', ref: 'src/cited.txt:1-2', status: 'drifted' },
+    ]);
+    expect(result.dashboard).toContain('### Citation Integrity');
+    expect(result.dashboard).toContain('- WARN iteration 1 finding R1-P1-001 citation src/cited.txt:1-2: quote_not_found');
+    expect(result.dashboard).toContain('- WARN iteration 1 finding R1-P2-001 citation src/cited.txt:1-2: drifted');
+  });
+
+  it('adds no evidenceIntegrity key when the run has no evidence folder', () => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'no-sidecar' }));
+    writeIterationRows(reviewDir, [1]);
+
+    const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+
+    expect(result.registry).not.toHaveProperty('evidenceIntegrity');
+    expect(result.dashboard).not.toContain('### Citation Integrity');
+    expect(result.dashboard).not.toContain('### Evidence Contamination');
+  });
+
+  it('lists a contamination warning for an iteration that declared an answer key or private data', () => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'contamination' }));
+    writeIterationRows(reviewDir, [1, 2]);
+    writeEvidenceSidecar(reviewDir, 1, {
+      evidenceUse: { benchmarkGold: true, privateData: false, note: 'scored against the answer key' },
+    });
+    writeEvidenceSidecar(reviewDir, 2, {
+      evidenceUse: { benchmarkGold: true, privateData: true },
+    });
+
+    const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+
+    expect(result.registry.evidenceIntegrity?.contaminatedIterations).toEqual([
+      { iteration: 1, benchmarkGold: true, privateData: false, note: 'scored against the answer key' },
+      { iteration: 2, benchmarkGold: true, privateData: true },
+    ]);
+    expect(result.dashboard).toContain('### Evidence Contamination');
+    expect(result.dashboard).toContain('- WARN contamination: iteration 1 declared benchmarkGold');
+    expect(result.dashboard).toContain('- WARN contamination: iteration 2 declared benchmarkGold and privateData');
+  });
+
+  it('carries a sidecar that does not parse as malformed instead of dropping it in silence', () => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'malformed-sidecar' }));
+    writeIterationRows(reviewDir, [1, 2]);
+    mkdirSync(join(reviewDir, 'evidence'), { recursive: true });
+    const malformedPath = join(reviewDir, 'evidence', 'iter-001.json');
+    writeFileSync(malformedPath, 'not-json-at-all\n');
+    writeEvidenceSidecar(reviewDir, 2, {
+      findings: [{ findingId: 'R2-P1-001', oracleKind: 'execution', trustTier: 'medium' }],
+    });
+
+    const result = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+
+    expect(result.registry.evidenceIntegrity?.malformed).toEqual([
+      { iteration: 1, file: malformedPath },
+    ]);
+    expect(result.registry.evidenceIntegrity?.findings).toEqual([
+      { findingId: 'R2-P1-001', iteration: 2, oracleKind: 'execution', trustTier: 'medium' },
+    ]);
   });
 });
