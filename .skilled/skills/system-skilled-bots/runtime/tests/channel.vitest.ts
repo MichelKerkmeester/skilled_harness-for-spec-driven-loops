@@ -24,6 +24,7 @@ import {
   CONFIGURED_CHANNELS,
   NETWORK_CHANNEL_NAMES,
   checkDeclared,
+  createChatPacer,
   listenLeaseFile,
   readChannelConfig,
   readListenerHealth,
@@ -317,6 +318,62 @@ describe('IO-13 listener health reads the listen lease', () => {
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
     plantLease(world, 2147483646, new Date().toISOString());
     expect(readListenerHealth(world.stateRoot, world.identity, 'telegram')).toEqual({ state: 'down' });
+  });
+});
+
+describe('per-chat send interval', () => {
+  /** A clock that only moves when the pacer sleeps, so every wait is read exactly. */
+  function heldClock(start = Date.parse('2026-12-12T10:00:00.000Z')) {
+    let at = start;
+    const sleeps: number[] = [];
+    return {
+      sleeps,
+      read: () => at,
+      clock: {
+        now: () => new Date(at),
+        sleep: async (ms: number) => {
+          sleeps.push(ms);
+          at += ms;
+        },
+      },
+    };
+  }
+
+  it('declares the interval each provider documents', () => {
+    expect(CHANNEL_DESCRIPTORS.telegram).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 3000 });
+    expect(CHANNEL_DESCRIPTORS.slack).toMatchObject({ minIntervalMs: 1000, groupMinIntervalMs: 1000 });
+    for (const name of ['terminal', 'signal', 'whatsapp'] as const) {
+      expect(CHANNEL_DESCRIPTORS[name]).toMatchObject({ minIntervalMs: 0, groupMinIntervalMs: 0 });
+    }
+  });
+
+  it('spaces posts to one chat by the interval and never delays another chat', async () => {
+    const held = heldClock();
+    const pacer = createChatPacer(CHANNEL_DESCRIPTORS.telegram, held.clock);
+    const posts: { chat: string; at: number }[] = [];
+    for (const chat of ['81234567', '81234567', '99887766', '81234567']) {
+      await pacer.wait(chat, false);
+      posts.push({ chat, at: held.read() });
+    }
+    const first = posts.filter((post) => post.chat === '81234567').map((post) => post.at);
+    expect(first[1] - first[0]).toBe(1000);
+    expect(first[2] - first[1]).toBeGreaterThanOrEqual(1000);
+    // The other chat's first post went out with no wait of its own.
+    expect(held.sleeps).toEqual([1000, 1000]);
+  });
+
+  it('spaces a group by its own interval and waits for nothing on a channel that declares none', async () => {
+    const held = heldClock();
+    const group = createChatPacer(CHANNEL_DESCRIPTORS.telegram, held.clock);
+    await group.wait('-1001234567890', true);
+    await group.wait('-1001234567890', true);
+    expect(held.sleeps).toEqual([3000]);
+
+    const none = heldClock();
+    const signal = createChatPacer(CHANNEL_DESCRIPTORS.signal, none.clock);
+    await signal.wait('+15550122', false);
+    await signal.wait('+15550122', false);
+    expect(none.sleeps).toEqual([]);
   });
 });
 

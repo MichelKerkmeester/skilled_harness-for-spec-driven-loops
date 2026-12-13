@@ -130,6 +130,10 @@ export interface ChannelDescriptor {
   redeliveryWindowMs: number | null;
   /** How well the transport proves who sent a message, which decides the verbs a chat on it may use. */
   tier: ChannelTier;
+  /** The least time between two posts to one chat, in milliseconds. Zero means the provider names no figure, so nothing waits. */
+  minIntervalMs: number;
+  /** The same floor for a group chat, which a provider may cap lower. Equal to minIntervalMs where the provider names no group figure. */
+  groupMinIntervalMs: number;
 }
 
 /**
@@ -251,11 +255,14 @@ const UNDOCUMENTED_REDELIVERY_MS = 7 * 24 * HOUR_MS;
  * 36 hours, the two windows the providers document.
  */
 export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor>> = Object.freeze({
-  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null, tier: 'a' }),
-  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS, tier: 'a' }),
-  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, tier: 'a' }),
-  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, tier: 'a' }),
-  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, tier: 'b' }),
+  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
+  // Telegram asks for at most one message a second in a chat and 20 a minute in a group.
+  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 3000, tier: 'a' }),
+  // Slack allows about one message a second per channel, a DM or a channel alike.
+  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'a' }),
+  // Signal and WhatsApp publish no per-chat figure, so they declare none until a source gives one.
+  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
+  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b' }),
 });
 
 /**
@@ -308,6 +315,41 @@ export function channelVerbCheck(channel: Pick<ChannelDescriptor, 'tier'>, verb:
 
 /** The margin a seen record is kept past its channel's redelivery window, so a late redelivery near the edge is still recognised. */
 export const SEEN_MARGIN_MS = 2 * HOUR_MS;
+
+/** Spaces the posts one transport makes to each chat, so no chat receives messages faster than its provider allows. */
+export interface ChatPacer {
+  /** Wait until one more post to this chat keeps the descriptor's interval, then count that post as made now. */
+  wait(chatId: string, group: boolean): Promise<void>;
+}
+
+/**
+ * Build the pacer one transport sends through.
+ *
+ * The pacer remembers when it last let a post through to each chat, so the
+ * chunks of one message and the next message to the same chat are spaced
+ * alike, while another chat never waits. The slot a post takes is the later of
+ * now and the previous slot plus the interval, so a clock a test holds still
+ * still yields evenly spaced slots. It lives in memory, so two processes
+ * sending to one chat are not spaced against each other.
+ */
+export function createChatPacer(
+  descriptor: Pick<ChannelDescriptor, 'minIntervalMs' | 'groupMinIntervalMs'>,
+  clock: { sleep: (ms: number) => Promise<void>; now: () => Date },
+): ChatPacer {
+  const lastSlot = new Map<string, number>();
+  return {
+    wait: async (chatId: string, group: boolean): Promise<void> => {
+      const interval = group ? descriptor.groupMinIntervalMs : descriptor.minIntervalMs;
+      if (!(interval > 0)) return;
+      const previous = lastSlot.get(chatId);
+      const at = clock.now().getTime();
+      const slot = previous === undefined ? at : Math.max(at, previous + interval);
+      // The slot is taken before the sleep, so a second wait that starts during this one queues behind it rather than sharing it.
+      lastSlot.set(chatId, slot);
+      if (slot > at) await clock.sleep(slot - at);
+    },
+  };
+}
 
 /** The capability each intent kind needs before send may do any I/O. */
 export const INTENT_CAPABILITY: Readonly<Record<ChannelIntentKind, CapabilityKey>> = Object.freeze({

@@ -35,13 +35,13 @@ The descriptor gains the interval. The transport sleeps between chunks through a
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The baseline pass count is recorded in `goal.md`
-- [ ] Phase 001 is merged or the build notes which side of the drain loop it changes
+- [x] The baseline pass count is recorded in `goal.md`
+- [x] Phase 001 is merged or the build notes which side of the drain loop it changes (not merged: the gate is a filter at the top of the send loop, and 001's refusal path sits in the error branch below it; see the seams in `implementation-summary.md`)
 
 ### Definition of Done
-- [ ] Every requirement's acceptance command exits 0
-- [ ] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
-- [ ] The channel reference names the interval per channel
+- [x] Every requirement's acceptance command exits 0
+- [x] `npx vitest run --no-coverage` exits 0 in `.skilled/skills/system-skilled-bots/runtime` and `npm run typecheck` exits 0
+- [x] The channel reference names the interval per channel
 <!-- /ANCHOR:quality-gates -->
 
 ---
