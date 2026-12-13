@@ -1160,6 +1160,36 @@ describe('bots channel dead, resend and dismiss', () => {
     expect(resend.asked).toBe(0);
   });
 
+  it('dismiss --older-than closes a pile after a typed yes, and a no closes nothing', async () => {
+    const world = temporaryStateRoot();
+    deadEntry(world, 'send-dead-p1', 'unknown');
+    deadEntry(world, 'send-dead-p2', 'failed', ['queued']);
+
+    const declined = await answered(world, ['dismiss', '--older-than', '1h'], 'no');
+    expect(declined.code).toBe(4);
+    expect(declined.stdout).toContain('bots: 2 dead letter(s) older than 1h, the oldest ');
+    expect(JSON.parse((await verb(world, ['dead', '--json'])).stdout).deadLetters).toHaveLength(2);
+
+    const closed = await answered(world, ['dismiss', '--older-than', '1h'], 'yes');
+    expect(closed.code).toBe(0);
+    expect(closed.stdout).toContain('bots: dismissed 2\n');
+    expect(JSON.parse((await verb(world, ['dead', '--json'])).stdout)).toEqual({ version: 1, deadLetters: [] });
+
+    const bad = await verb(world, ['dismiss', '--older-than', 'soon']);
+    expect(bad.code).toBe(2);
+  });
+
+  it('dead prints the oldest 50 and says how many newer ones it left out', async () => {
+    const world = temporaryStateRoot();
+    for (let at = 0; at < 52; at += 1) deadEntry(world, `send-dead-cap${String(at).padStart(2, '0')}`, 'unknown');
+
+    const text = await verb(world, ['dead']);
+    const lines = text.stdout.trimEnd().split('\n');
+    expect(lines).toHaveLength(51);
+    expect(lines.at(-1)).toBe('and 2 newer dead letters; --json lists them all');
+    expect(JSON.parse((await verb(world, ['dead', '--json'])).stdout).deadLetters).toHaveLength(52);
+  });
+
   it('dismiss and resend refuse an argument that is not a queue key before they read anything', async () => {
     const world = temporaryStateRoot();
     const refused = await verb(world, ['dismiss', '../escape']);

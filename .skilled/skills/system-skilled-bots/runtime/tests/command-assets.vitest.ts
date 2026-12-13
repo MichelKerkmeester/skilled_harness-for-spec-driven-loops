@@ -114,6 +114,7 @@ const WAIVERS: Waiver[] = [
   { verb: 'channel', option: 'remove', reason: 'setup is the guided flow a terminal runs, so the route points at it instead' },
   { verb: 'channel', option: 'tunnel', reason: 'the tunnel choice belongs to WhatsApp setup, which a terminal runs' },
   { verb: 'channel', option: 'hostname', reason: 'the hostname belongs to WhatsApp setup, which a terminal runs' },
+  { verb: 'channel', option: 'older-than', reason: 'a bulk dismiss closes dead letters after a typed yes at a terminal, so the route names the verb instead' },
   { verb: 'grants', option: 'json', reason: 'the route prints one line per grant, which is the text form' },
   { verb: 'workflow', option: 'json', reason: 'the route reads the id from bots workflow check, so it prints no document' },
   { verb: 'skill', option: 'name', reason: 'the draft takes the run bot id as its name unless the operator names one' },

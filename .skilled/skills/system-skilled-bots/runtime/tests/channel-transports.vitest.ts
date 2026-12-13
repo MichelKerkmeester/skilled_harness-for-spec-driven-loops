@@ -25,7 +25,7 @@ import { CHANNEL_OFFLINE } from '../lib/channel-errors.js';
 import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, queueEntryFile, readQueueEntry, replyKey } from '../lib/channel-queue.js';
 import { BOT_UNKNOWN_REPLY as SIGNAL_BOT_UNKNOWN_REPLY, createSignalTransport, SIGNAL_RECONNECT_MS } from '../lib/channel-signal.js';
-import { BOT_UNKNOWN_REPLY as SLACK_BOT_UNKNOWN_REPLY, createSlackTransport, escapeSlackText, SLACK_CHUNK_CHARS, SLACK_RECONCILE_PAGES, splitSlackText } from '../lib/channel-slack.js';
+import { BOT_UNKNOWN_REPLY as SLACK_BOT_UNKNOWN_REPLY, createSlackTransport, escapeSlackText, SLACK_CHUNK_CHARS, SLACK_RECONCILE_PAGES, slackNoMetadataFile, splitSlackText } from '../lib/channel-slack.js';
 import { BOT_UNKNOWN_REPLY as TELEGRAM_BOT_UNKNOWN_REPLY, createTelegramTransport, splitUtf8Bytes, TELEGRAM_CHUNK_BYTES, TELEGRAM_CONFLICT_RETRY_MS } from '../lib/channel-telegram.js';
 import { BOT_UNKNOWN_REPLY as TERMINAL_BOT_UNKNOWN_REPLY, createTerminalTransport } from '../lib/channel-terminal.js';
 import { BOT_UNKNOWN_REPLY as WHATSAPP_BOT_UNKNOWN_REPLY, createWhatsAppTransport } from '../lib/channel-whatsapp.js';
@@ -5032,7 +5032,7 @@ describe('slack reconcile looks a part up by the metadata it was posted with', (
     }]);
   });
 
-  it('slack reconcile answers not sent only after it read every page, and reads a thread through its replies', async () => {
+  it('slack reconcile reads every page and a thread through its replies, and still never reads an absent post as not sent', async () => {
     const world = tokenWorld();
     const wire = historyFetch([
       { ok: true, messages: [posted('1.1', 'send-abc', 0)], has_more: true, response_metadata: { next_cursor: 'page2' } },
@@ -5041,7 +5041,8 @@ describe('slack reconcile looks a part up by the metadata it was posted with', (
 
     const answer = await slackTransport(world, world.identity, wire, fakeSockets().factory).reconcile?.({ ...query, threadId: '1765000000.000100' });
 
-    expect(answer).toEqual({ kind: 'not-sent' });
+    // A person may have deleted the post, or the host clock may have started the read after it, so no match proves nothing.
+    expect(answer?.kind).toBe('unresolved');
     expect(wire.forms.map((call) => [call.method, call.form.ts, call.form.cursor])).toEqual([
       ['conversations.replies', '1765000000.000100', undefined],
       ['conversations.replies', '1765000000.000100', 'page2'],
@@ -5059,7 +5060,7 @@ describe('slack reconcile looks a part up by the metadata it was posted with', (
       state: 'unknown',
       nextAttemptAt: null,
       updatedAt: stopped.toISOString(),
-      parts: [{ text: 'hello', state: 'unknown', platformMessageIds: [] }],
+      parts: [{ text: 'hello', state: 'unknown', platformMessageIds: [], postedIn: { conversationId: SLACK_CHAT, threadId: null } }],
     });
 
     const json = recordedFetch({
@@ -5113,5 +5114,34 @@ describe('slack reconcile looks a part up by the metadata it was posted with', (
       detail: `conversations.history holds more than ${SLACK_RECONCILE_PAGES} pages since the send`,
     });
     expect(endless.forms).toHaveLength(SLACK_RECONCILE_PAGES);
+
+    const bodiless = historyFetch([{ ok: true, has_more: false }]);
+    expect(await slackTransport(world, world.identity, bodiless, fakeSockets().factory).reconcile?.(query)).toEqual({
+      kind: 'unresolved',
+      detail: 'conversations.history answered with no message list',
+    });
+  });
+
+  it('slack posts again without metadata once a workspace refuses it, remembers that, and stops looking posts up', async () => {
+    const world = tokenWorld();
+    const wire = recordedFetch({
+      'chat.postMessage': [
+        { body: { ok: false, error: 'invalid_metadata_format' } },
+        { body: { ok: true, channel: 'C0SLACK', ts: '1.1' } },
+        { body: { ok: true, channel: 'C0SLACK', ts: '1.2' } },
+      ],
+    });
+    const transport = slackTransport(world, world.identity, wire, fakeSockets().factory);
+
+    const first = await transport.send({ kind: 'text', idempotencyKey: 'send-meta1', conversationId: 'C0SLACK', text: 'one', itemId: null, choices: null });
+    expect(first).toEqual({ ok: true, receipt: { platformMessageIds: ['1.1'], primaryPlatformMessageId: '1.1' } });
+    // A transport built later, as the next process would, reads the refusal from the state file.
+    const later = slackTransport(world, world.identity, wire, fakeSockets().factory);
+    const second = await later.send({ kind: 'text', idempotencyKey: 'send-meta2', conversationId: 'C0SLACK', text: 'two', itemId: null, choices: null });
+    expect(second.ok).toBe(true);
+
+    expect(wire.calls.map((call) => call.payload.metadata !== undefined)).toEqual([true, false, false]);
+    expect(existsSync(slackNoMetadataFile(world.stateRoot, world.identity, 'slack'))).toBe(true);
+    expect(await later.reconcile?.(query)).toEqual({ kind: 'unresolved', detail: 'this workspace refuses message metadata, so a post cannot be looked up' });
   });
 });

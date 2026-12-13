@@ -24,6 +24,7 @@ import {
   createReconciler,
   createRetentionSweeper,
   dismissDeadLetter,
+  dismissDeadLettersOlderThan,
   drainQueue,
   enqueueChannel,
   failDeliveredEntry,
@@ -38,6 +39,7 @@ import {
   readQueueEntry,
   RECONCILE_INTERVAL_MS,
   RECONCILE_SETTLE_MS,
+  RECONCILE_SKEW_MS,
   reconcileUnknown,
   resendDeadLetter,
   resendKey,
@@ -1388,7 +1390,7 @@ describe('the read-time migration of an entry written before parts', () => {
     expect(written.schemaVersion).toBe(2);
     expect(written.state).toBe('delivered');
     expect(written.platformMessageIds).toEqual(['m-1', 'm-2']);
-    expect(written.parts).toEqual([{ text: 'A message queued before entries held parts.', state: 'delivered', platformMessageIds: ['m-1', 'm-2'] }]);
+    expect(written.parts).toEqual([{ text: 'A message queued before entries held parts.', state: 'delivered', platformMessageIds: ['m-1', 'm-2'], postedIn: { conversationId: '81234567', threadId: null } }]);
   });
 
   it('migration: reads a delivered older entry as one landed part whose first id stays the thread parent', async () => {
@@ -1500,7 +1502,8 @@ describe('reconcile asks the provider about an unknown send and moves it only on
       state,
       nextAttemptAt: null,
       updatedAt: STOPPED.toISOString(),
-      parts: parts.map(([text, partState, ids]) => ({ text, state: partState, platformMessageIds: ids })),
+      // Each part carries the place its send aimed it, as the drain records it.
+      parts: parts.map(([text, partState, ids]) => ({ text, state: partState, platformMessageIds: ids, postedIn: { conversationId: 'C0RECON', threadId: null } })),
       error,
       ...extra,
     });
@@ -1538,7 +1541,7 @@ describe('reconcile asks the provider about an unknown send and moves it only on
       part: 0,
       conversationId: 'C0RECON',
       threadId: null,
-      notBefore: new Date(STOPPED.getTime() - 1000 - 60_000),
+      notBefore: new Date(STOPPED.getTime() - 1000 - RECONCILE_SKEW_MS),
     }]);
     expect(lines).toEqual([{ key: 'send-recon1', state: 'delivered', note: 'the provider holds part 1 of 1, so the message arrived' }]);
     const entry = entryIn(world, 'send-recon1');
@@ -1614,6 +1617,93 @@ describe('reconcile asks the provider about an unknown send and moves it only on
     expect(asked.queries).toHaveLength(2);
   });
 
+  it('reconcile looks a part up only where its send aimed it, never in a thread worked out again from the queue', async () => {
+    const world = temporaryStateRoot();
+    // The run's first message A settled delivered after C was posted at the top of the chat while A was still unknown.
+    planted(world, 'send-recon-a', 'delivered', [['A', 'delivered', ['111.000']]], { runId: 'run-1' });
+    planted(world, 'send-recon-c', 'unknown', [['C', 'unknown', []]], { runId: 'run-1' });
+    const asked = lookup({ kind: 'unresolved', detail: 'probe' });
+
+    await reconcileUnknown({ stateRoot: world.stateRoot, identity: world.identity, channel: 'slack', transport: asked.transport, now: NOW });
+
+    expect(asked.queries.map((query) => [query.idempotencyKey, query.conversationId, query.threadId])).toEqual([['send-recon-c', 'C0RECON', null]]);
+  });
+
+  it('reconcile leaves a part with no recorded target unknown and asks nothing', async () => {
+    const world = temporaryStateRoot();
+    planted(world, 'send-recon-old', 'unknown', [['old', 'unknown', []]]);
+    const file = queueEntryFile(world.stateRoot, world.identity, 'send-recon-old');
+    const raw = JSON.parse(readFileSync(file, 'utf8')) as { parts: Array<Record<string, unknown>> };
+    delete raw.parts[0].postedIn;
+    writeStateFile(file, raw);
+    const asked = lookup({ kind: 'not-sent' });
+
+    const lines = await reconcileUnknown({ stateRoot: world.stateRoot, identity: world.identity, channel: 'slack', transport: asked.transport, now: NOW });
+
+    expect(lines).toEqual([{ key: 'send-recon-old', state: 'unknown', note: 'unresolved: the part has no recorded target' }]);
+    expect(asked.queries).toEqual([]);
+    expect(entryIn(world, 'send-recon-old').state).toBe('unknown');
+  });
+
+  it('the drain records the chat and thread a part was aimed at when it goes sending', async () => {
+    const world = temporaryStateRoot();
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-aim', channel: 'slack', conversationId: 'C0AIM', text: 'hi', chatThreadId: '222.000', now: NOW });
+    if (!made.ok) throw new Error(made.reason);
+    const transport: Pick<ChannelAdapter, 'send'> = {
+      send: async () => ({ ok: false, error: { kind: 'transport-error', message: 'socket hang up', unsupported: false, retryable: false, sentBeforeError: true } }),
+    };
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { slack: transport }, now: NOW });
+
+    const entry = entryIn(world, 'send-aim');
+    expect(entry.state).toBe('unknown');
+    expect(entry.parts[0].postedIn).toEqual({ conversationId: 'C0AIM', threadId: '222.000' });
+  });
+
+  it('reconcile keeps a platform failure report that arrives during the lookup', async () => {
+    const world = temporaryStateRoot();
+    planted(world, 'send-recon-race', 'unknown', [['a', 'delivered', ['wamid.r1']], ['b', 'unknown', []]], { channel: 'whatsapp' });
+    writeSentRecord({ stateRoot: world.stateRoot, identity: world.identity, channel: 'whatsapp', platformMessageId: 'wamid.r1', key: 'send-recon-race' });
+    const asked = lookup(async () => {
+      failDeliveredEntry({ stateRoot: world.stateRoot, identity: world.identity, channel: 'whatsapp', platformMessageId: 'wamid.r1', detail: 'undeliverable', now: NOW });
+      return { kind: 'sent', platformMessageId: 'wamid.r2' };
+    });
+
+    const lines = await reconcileUnknown({ stateRoot: world.stateRoot, identity: world.identity, channel: 'whatsapp', transport: asked.transport, now: NOW });
+
+    expect(lines).toEqual([{ key: 'send-recon-race', state: 'failed', note: 'unresolved: the entry moved during the lookup' }]);
+    expect(entryIn(world, 'send-recon-race').error?.kind).toBe('platform-failed');
+  });
+
+  it('reconcile starts no further lookup once its time budget is spent', async () => {
+    const world = temporaryStateRoot();
+    planted(world, 'send-recon-b1', 'unknown', [['one', 'unknown', []]]);
+    planted(world, 'send-recon-b2', 'unknown', [['two', 'unknown', []]]);
+    let wall = NOW.getTime();
+    const asked = lookup(async () => {
+      wall += 5_000;
+      return { kind: 'unresolved', detail: 'slow' };
+    });
+
+    await reconcileUnknown({ stateRoot: world.stateRoot, identity: world.identity, channel: 'slack', transport: asked.transport, now: NOW, wallClock: () => new Date(wall), budgetMs: 1_000 });
+
+    expect(asked.queries).toHaveLength(1);
+  });
+
+  it('a failure report that comes before its part\'s receipt still leaves that part out of the landed parts', () => {
+    const world = temporaryStateRoot();
+    planted(world, 'send-early', 'sending', [['a', 'delivered', ['wamid.e1']], ['b', 'queued', []]], { channel: 'whatsapp' });
+    writeSentRecord({ stateRoot: world.stateRoot, identity: world.identity, channel: 'whatsapp', platformMessageId: 'wamid.e2', key: 'send-early' });
+
+    failDeliveredEntry({ stateRoot: world.stateRoot, identity: world.identity, channel: 'whatsapp', platformMessageId: 'wamid.e2', detail: 'undeliverable', now: NOW });
+    // The drain then writes the second part's receipt onto the entry as it stands.
+    const after = entryIn(world, 'send-early');
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, 'send-early'), { ...after, parts: [after.parts[0], { ...after.parts[1], state: 'delivered', platformMessageIds: ['wamid.e2'] }] });
+
+    expect(entryIn(world, 'send-early').failedMessageId).toBe('wamid.e2');
+    expect(listDeadLetters(world.stateRoot, world.identity, NOW)[0]?.landedParts).toEqual([1]);
+  });
+
   it('a platform failure report on a part of an unknown entry fails it and leaves that part out of the landed parts', () => {
     const world = temporaryStateRoot();
     planted(world, 'send-recon9', 'unknown', [['a', 'delivered', ['wamid.a']], ['b', 'delivered', ['wamid.b']], ['c', 'unknown', []]], { channel: 'whatsapp' });
@@ -1687,6 +1777,41 @@ describe('the dead-letter view lists every send that may not have arrived until 
     expect(resendDeadLetter({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead7', now: NOW })).toEqual({ ok: false, reason: 'queue-not-dead-letter', detail: 'send-dead7 is delivered' });
     expect(dismissDeadLetter({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead8', now: NOW })).toEqual({ ok: false, reason: 'queue-entry-unknown', detail: 'send-dead8' });
     expect(listQueueEntries(world.stateRoot, world.identity)).toHaveLength(1);
+  });
+
+  it('refuses to close an entry a drain or a reconcile holds, and leaves it open', () => {
+    const world = temporaryStateRoot();
+    settled(world, 'send-dead-busy', 'unknown');
+    writeFileSync(join(queueFolder(world.stateRoot, world.identity), 'send-dead-busy.claim'), `${JSON.stringify({ pid: process.pid, at: new Date().toISOString() })}\n`);
+
+    expect(dismissDeadLetter({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead-busy', now: NOW })).toEqual({ ok: false, reason: 'queue-entry-busy', detail: 'send-dead-busy' });
+    expect(resendDeadLetter({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead-busy', now: NOW })).toEqual({ ok: false, reason: 'queue-entry-busy', detail: 'send-dead-busy' });
+    expect(listDeadLetters(world.stateRoot, world.identity, NOW).map((dead) => dead.key)).toEqual(['send-dead-busy']);
+  });
+
+  it('a resend cut short after it queued the new entry finishes on a rerun without queuing twice', () => {
+    const world = temporaryStateRoot();
+    settled(world, 'send-dead-cut', 'unknown');
+    // The first run queued the new entry and stopped before it closed the old one.
+    const first = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: resendKey('send-dead-cut'), channel: 'telegram', conversationId: '81234567', text: 'send-dead-cut', now: NOW });
+    expect(first.ok).toBe(true);
+
+    const rerun = resendDeadLetter({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead-cut', now: NOW });
+
+    expect(rerun.ok && rerun.value.entry.idempotencyKey).toBe(resendKey('send-dead-cut'));
+    expect(listQueueEntries(world.stateRoot, world.identity).map((entry) => entry.idempotencyKey).sort()).toEqual([resendKey('send-dead-cut'), 'send-dead-cut'].sort());
+    expect(listDeadLetters(world.stateRoot, world.identity, NOW)).toEqual([]);
+  });
+
+  it('a bulk dismiss closes every dead letter older than the age and leaves a newer one open', () => {
+    const world = temporaryStateRoot();
+    settled(world, 'send-dead-old', 'unknown');
+    settled(world, 'send-dead-new', 'failed', { updatedAt: new Date(NOW.getTime() - 60_000).toISOString() });
+
+    const report = dismissDeadLettersOlderThan({ stateRoot: world.stateRoot, identity: world.identity, olderThanMs: 30 * 60_000, now: NOW });
+
+    expect(report).toEqual({ dismissed: ['send-dead-old'], busy: [] });
+    expect(listDeadLetters(world.stateRoot, world.identity, NOW).map((dead) => dead.key)).toEqual(['send-dead-new']);
   });
 
   it('refuses to resend a prompt whose item is no longer open', () => {

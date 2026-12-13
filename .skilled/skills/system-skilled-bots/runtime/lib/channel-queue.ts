@@ -77,6 +77,20 @@ export interface QueuePart {
   state: PartState;
   /** The platform ids this part produced, written as it lands. One id, except for an entry read from the older schema, whose one part holds them all. */
   platformMessageIds: string[];
+  /**
+   * Where the send that posted this part aimed it: the chat and the thread, or
+   * null for the chat itself. Written when the part goes sending, so a later
+   * lookup searches the place the post went and never a thread worked out
+   * again from a queue that has moved on. Absent on a part written before it
+   * was kept, which a lookup then cannot settle.
+   */
+  postedIn?: PartTarget;
+}
+
+/** The chat and the thread inside it one part was posted to. */
+export interface PartTarget {
+  conversationId: string;
+  threadId: string | null;
 }
 
 /**
@@ -121,6 +135,8 @@ export interface QueueEntry {
   resentAs?: string;
   /** The zero-based part a platform reported failed after it was posted. Absent unless one was reported. */
   failedPart?: number;
+  /** The platform id a failure report named, kept so the part it belongs to is found even when the report came before the part's receipt was written. */
+  failedMessageId?: string;
 }
 
 /** The form a prompt goes out in, chosen per prompt. */
@@ -266,6 +282,15 @@ function partIds(parts: readonly QueuePart[]): string[] {
   return parts.flatMap((part) => part.platformMessageIds);
 }
 
+/** Read a part's recorded target: undefined when absent, false when it is not whole. */
+function readTarget(value: unknown): PartTarget | undefined | false {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const fields = value as Record<string, unknown>;
+  if (typeof fields.conversationId !== 'string' || !isNullableString(fields.threadId)) return false;
+  return { conversationId: fields.conversationId, threadId: fields.threadId };
+}
+
 /**
  * Read the parts of an entry written in the current schema, or null when the
  * list is missing, empty or holds a part that is not whole, so a torn list is
@@ -280,7 +305,9 @@ function readParts(value: unknown): QueuePart[] | null {
     if (typeof fields.text !== 'string') return null;
     if (typeof fields.state !== 'string' || !(PART_STATES as readonly string[]).includes(fields.state)) return null;
     if (!isStringArray(fields.platformMessageIds)) return null;
-    parts.push({ text: fields.text, state: fields.state as PartState, platformMessageIds: [...fields.platformMessageIds] });
+    const target = readTarget(fields.postedIn);
+    if (target === false) return null;
+    parts.push({ text: fields.text, state: fields.state as PartState, platformMessageIds: [...fields.platformMessageIds], ...(target !== undefined ? { postedIn: target } : {}) });
   }
   return parts;
 }
@@ -367,8 +394,9 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
   if (error !== null && !isSendError(error)) return invalidEntry(key);
 
   // The operator's marks are written only once set, so an entry without them keeps the shape it always had.
-  const { dismissedAt, resentAs, failedPart } = file;
+  const { dismissedAt, resentAs, failedPart, failedMessageId } = file;
   if (dismissedAt !== undefined && typeof dismissedAt !== 'string') return invalidEntry(key);
+  if (failedMessageId !== undefined && typeof failedMessageId !== 'string') return invalidEntry(key);
   if (resentAs !== undefined && typeof resentAs !== 'string') return invalidEntry(key);
   if (failedPart !== undefined && (typeof failedPart !== 'number' || !Number.isSafeInteger(failedPart) || failedPart < 0)) return invalidEntry(key);
 
@@ -402,6 +430,7 @@ export function readQueueEntry(stateRoot: string, identity: string, key: string)
       ...(dismissedAt !== undefined ? { dismissedAt } : {}),
       ...(resentAs !== undefined ? { resentAs } : {}),
       ...(failedPart !== undefined ? { failedPart } : {}),
+      ...(failedMessageId !== undefined ? { failedMessageId } : {}),
     },
   };
 }
@@ -1077,12 +1106,6 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: entry.error.message });
         continue;
       }
-      const before = entry.attempts;
-      advance(entry, 'sending');
-      entry.attempts = before + 1;
-      if (from !== -1) entry.parts[from].state = 'sending';
-      write(entry);
-
       const edit = entry.editMessageId !== null;
       const kind: ChannelIntentKind = edit ? 'edit' : choices !== null && promptForm(entry.channel, choices) === 'buttons' ? 'buttons' : 'text';
       const intent: ChannelOutboundIntent = {
@@ -1098,6 +1121,21 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         threadId: edit ? null : threadOf(entry, listed),
         chatThreadId: edit ? null : entry.chatThreadId ?? null,
       };
+      // Where every part of this send goes, by the rule a transport applies: a chat thread first, then the run's thread.
+      const chatThread = intent.chatThreadId ?? null;
+      const target: PartTarget = {
+        conversationId: entry.conversationId,
+        threadId: chatThread !== null && chatThread !== '' ? chatThread : intent.threadId ?? null,
+      };
+
+      const before = entry.attempts;
+      advance(entry, 'sending');
+      entry.attempts = before + 1;
+      if (from !== -1) {
+        entry.parts[from].state = 'sending';
+        entry.parts[from].postedIn = { ...target };
+      }
+      write(entry);
 
       // Once a part landed the cut is fixed, so a resumed send posts the stored parts from the first open one. Before that the transport cuts the text itself.
       const fixed = entry.parts.some((part) => part.state === 'delivered');
@@ -1107,7 +1145,9 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         fromPart: fixed ? from : 0,
         plan: (texts) => {
           if (fixed || texts.length === 0) return;
-          entry.parts = texts.map((text, at) => ({ text, state: at === 0 ? 'sending' : 'queued', platformMessageIds: [] }));
+          entry.parts = texts.map((text, at): QueuePart => (at === 0
+            ? { text, state: 'sending', platformMessageIds: [], postedIn: { ...target } }
+            : { text, state: 'queued', platformMessageIds: [] }));
         },
         landed: (part, platformMessageId) => {
           const landedPart = entry.parts[part];
@@ -1120,6 +1160,7 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           if (next === undefined) return;
           // The next part is marked posting in the same write, so a drain that stops before its outcome never posts it again.
           next.state = 'sending';
+          next.postedIn = { ...target };
           recordParts(entry);
         },
       };
@@ -1169,6 +1210,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           if (open !== undefined) open.state = result.error.sentBeforeError ? 'unknown' : 'queued';
         }
         onDisk.parts = entry.parts;
+        // A report that came before its part's receipt names the part now that the receipt is written.
+        resolveFailedPart(onDisk);
         write(onDisk);
         Object.assign(entry, onDisk);
         report.lines.push({ key: onDisk.idempotencyKey, channel: onDisk.channel, state: 'failed', note: onDisk.error?.message ?? null });
@@ -1296,6 +1339,17 @@ export function writeSentRecord(input: {
   writeStateFile(sentRecordFile(input.stateRoot, input.identity, input.channel, input.platformMessageId), record);
 }
 
+/** Name the part a failure report refused, once that part's receipt is on the entry. */
+function resolveFailedPart(entry: QueueEntry): void {
+  if (entry.failedMessageId === undefined || entry.failedPart !== undefined) return;
+  const part = entry.parts.findIndex((candidate) => candidate.platformMessageIds.includes(entry.failedMessageId as string));
+  if (part === -1) return;
+  entry.failedPart = part;
+  if (entry.error !== null && entry.parts.length > 1 && !entry.error.message.startsWith('part ')) {
+    entry.error = { ...entry.error, message: `part ${part + 1} of ${entry.parts.length}: ${entry.error.message}` };
+  }
+}
+
 /**
  * Move a delivered, sending or unknown entry to failed on the platform's own later report.
  *
@@ -1345,6 +1399,7 @@ export function failDeliveredEntry(input: {
   // The transport writes the sent record before it reports the part landed, so the id may name a part the entry has not recorded yet.
   const part = entry.parts.findIndex((candidate) => candidate.platformMessageIds.includes(input.platformMessageId));
   if (part !== -1) entry.failedPart = part;
+  entry.failedMessageId = input.platformMessageId;
   const where = part !== -1 && entry.parts.length > 1 ? `part ${part + 1} of ${entry.parts.length}: ` : '';
 
   // Only the platform's own later report can say a message never arrived, so this moves an entry out of a state no send leaves.
@@ -1522,7 +1577,8 @@ export interface DeadLetter {
 function landedPartsOf(entry: QueueEntry): number[] {
   const landed: number[] = [];
   entry.parts.forEach((part, at) => {
-    if (part.state === 'delivered' && entry.failedPart !== at) landed.push(at + 1);
+    const refused = entry.failedPart === at || (entry.failedMessageId !== undefined && part.platformMessageIds.includes(entry.failedMessageId));
+    if (part.state === 'delivered' && !refused) landed.push(at + 1);
   });
   return landed;
 }
@@ -1588,11 +1644,51 @@ function withDeadLetter<T>(input: DeadLetterInput, act: (entry: QueueEntry) => C
 export function dismissDeadLetter(input: DeadLetterInput): ChannelResult<QueueEntry> {
   return withDeadLetter(input, (entry) => {
     const stamp = (input.now ?? new Date()).toISOString();
-    entry.dismissedAt = stamp;
-    entry.updatedAt = stamp;
-    writeStateFile(queueEntryFile(input.stateRoot, input.identity, entry.idempotencyKey), entry);
-    return { ok: true, value: entry };
+    const closed = closeOnDisk(input, entry, (fresh) => {
+      fresh.dismissedAt = stamp;
+      fresh.updatedAt = stamp;
+    });
+    return { ok: true, value: closed };
   });
+}
+
+/**
+ * Write the operator's close onto the entry as it stands on disk now, not the
+ * copy read earlier, so a platform failure report written meanwhile, which
+ * takes no claim, is kept. The entry is read again just before the write.
+ */
+function closeOnDisk(input: DeadLetterInput, read: QueueEntry, close: (fresh: QueueEntry) => void): QueueEntry {
+  const again = readQueueEntry(input.stateRoot, input.identity, read.idempotencyKey);
+  const fresh = again.ok ? again.value : read;
+  close(fresh);
+  writeStateFile(queueEntryFile(input.stateRoot, input.identity, fresh.idempotencyKey), fresh);
+  return fresh;
+}
+
+/** What one bulk dismiss closed. */
+export interface BulkDismissReport {
+  dismissed: string[];
+  /** Keys a drain or a reconcile held at that moment, left open. */
+  busy: string[];
+}
+
+/**
+ * Close every dead letter that last moved more than `olderThanMs` ago, so a
+ * pile left by a removed chat or a revoked credential is closed in one act.
+ * Only the operator calls it, after a typed yes. An entry held by a drain or
+ * a reconcile is left open and named.
+ */
+export function dismissDeadLettersOlderThan(input: { stateRoot: string; identity: string; olderThanMs: number; channel?: ChannelName; now?: Date; wallClock?: () => Date }): BulkDismissReport {
+  const now = input.now ?? new Date();
+  const report: BulkDismissReport = { dismissed: [], busy: [] };
+  for (const dead of listDeadLetters(input.stateRoot, input.identity, now)) {
+    if (input.channel !== undefined && dead.channel !== input.channel) continue;
+    if (dead.ageSeconds * 1000 < input.olderThanMs) continue;
+    const closed = dismissDeadLetter({ stateRoot: input.stateRoot, identity: input.identity, key: dead.key, now, ...(input.wallClock !== undefined ? { wallClock: input.wallClock } : {}) });
+    if (closed.ok) report.dismissed.push(dead.key);
+    else if (closed.reason === 'queue-entry-busy') report.busy.push(dead.key);
+  }
+  return report;
 }
 
 /**
@@ -1642,11 +1738,12 @@ export function resendDeadLetter(input: DeadLetterInput): ChannelResult<{ entry:
     });
     if (!made.ok) return made;
     const stamp = now.toISOString();
-    old.dismissedAt = stamp;
-    old.resentAs = made.value.entry.idempotencyKey;
-    old.updatedAt = stamp;
-    writeStateFile(queueEntryFile(input.stateRoot, input.identity, old.idempotencyKey), old);
-    return { ok: true, value: { entry: made.value.entry, previous: old } };
+    const previous = closeOnDisk(input, old, (fresh) => {
+      fresh.dismissedAt = stamp;
+      fresh.resentAs = made.value.entry.idempotencyKey;
+      fresh.updatedAt = stamp;
+    });
+    return { ok: true, value: { entry: made.value.entry, previous } };
   });
 }
 
@@ -1659,8 +1756,16 @@ export const RECONCILE_WINDOW_MS = 24 * 3_600_000;
 /** The least time between two reconcile passes of one listener, so a 60 s tick asks a provider at most every few minutes. */
 export const RECONCILE_INTERVAL_MS = 5 * 60_000;
 
-/** How far before an entry was queued a lookup still searches, so a clock that runs a little apart from the provider's misses no post. */
-const RECONCILE_MARGIN_MS = 60_000;
+/**
+ * How far before an entry was queued a lookup still searches, the clock skew
+ * allowed between this host and the provider. A host clock further ahead than
+ * this would start the search after the post, so a provider must never read
+ * an empty search as proof that nothing was sent.
+ */
+export const RECONCILE_SKEW_MS = 10 * 60_000;
+
+/** How long one reconcile pass may spend before it asks about no further entry, so a slow provider never holds a listener for long. */
+export const RECONCILE_BUDGET_MS = 60_000;
 
 /** What one reconcile pass asks for. */
 export interface ReconcileInput {
@@ -1672,6 +1777,8 @@ export interface ReconcileInput {
   hooks?: Pick<DrainHooks, 'afterFailed'>;
   now?: Date;
   wallClock?: () => Date;
+  /** How long the pass may spend on the wall clock before it starts no further lookup. Defaults to RECONCILE_BUDGET_MS. */
+  budgetMs?: number;
 }
 
 /** One entry's outcome in a reconcile pass. */
@@ -1740,9 +1847,13 @@ export async function reconcileUnknown(input: ReconcileInput): Promise<Reconcile
   const clock = input.wallClock ?? (() => new Date());
   const lines: ReconcileLine[] = [];
   let recorded = false;
+  const startedAt = clock().getTime();
+  const budgetMs = input.budgetMs ?? RECONCILE_BUDGET_MS;
 
   const listed = listQueueEntries(input.stateRoot, input.identity);
   for (const listedEntry of listed) {
+    // The pass starts no lookup once its budget is spent; the next pass picks up where this one stopped.
+    if (clock().getTime() - startedAt > budgetMs) break;
     if (listedEntry.channel !== input.channel || listedEntry.state !== 'unknown' || listedEntry.dismissedAt !== undefined) continue;
     // An edit rewrites a message already on record, so it posts nothing a lookup could find.
     if (listedEntry.editMessageId !== null) continue;
@@ -1756,21 +1867,33 @@ export async function reconcileUnknown(input: ReconcileInput): Promise<Reconcile
       const entry = read.value;
       const part = entry.parts.findIndex((candidate) => candidate.state === 'unknown');
       if (part === -1) continue;
+      // Only the place the send aimed the part is searched. A part with no recorded target is never looked for somewhere worked out again.
+      const target = entry.parts[part].postedIn;
+      if (target === undefined) {
+        lines.push({ key, state: 'unknown', note: 'unresolved: the part has no recorded target' });
+        continue;
+      }
       const queuedAt = Date.parse(entry.enqueuedAt);
       let answer: Awaited<ReturnType<NonNullable<ChannelAdapter['reconcile']>>>;
       try {
         answer = await lookup({
           idempotencyKey: key,
           part,
-          conversationId: entry.conversationId,
-          threadId: entry.chatThreadId ?? threadOf(entry, listed),
-          notBefore: new Date((Number.isFinite(queuedAt) ? queuedAt : moved) - RECONCILE_MARGIN_MS),
+          conversationId: target.conversationId,
+          threadId: target.threadId,
+          notBefore: new Date((Number.isFinite(queuedAt) ? queuedAt : moved) - RECONCILE_SKEW_MS),
         });
       } catch (error: unknown) {
         answer = { kind: 'unresolved', detail: error instanceof Error ? error.message : String(error) };
       }
       if (answer.kind === 'unresolved') {
         lines.push({ key, state: 'unknown', note: `unresolved: ${answer.detail}` });
+        continue;
+      }
+      // The lookup took time and a platform failure report takes no claim, so the entry is read again and settled only if it did not move.
+      const again = readQueueEntry(input.stateRoot, input.identity, key);
+      if (!again.ok || again.value.state !== 'unknown' || again.value.updatedAt !== entry.updatedAt || again.value.dismissedAt !== undefined) {
+        lines.push({ key, state: again.ok ? again.value.state : 'unknown', note: 'unresolved: the entry moved during the lookup' });
         continue;
       }
       const note = settleUnknown(entry, part, answer);

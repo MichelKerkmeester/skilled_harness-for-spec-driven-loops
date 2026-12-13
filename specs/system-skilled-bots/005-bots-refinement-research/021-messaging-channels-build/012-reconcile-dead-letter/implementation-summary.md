@@ -61,7 +61,9 @@ A dead letter is an entry in `unknown` or `failed` that carries no `dismissedAt`
 
 The transport contract gains an optional `reconcile(query)` that answers `sent` with the platform id, `not-sent`, or `unresolved`. A listener's tick runs it at most every 5 minutes for its own channel's `unknown` entries that stood still for 2 minutes and moved less than 24 hours ago, asking about the part that may have landed. `sent` records the part and makes the entry `delivered` when no part is left, or `failed` with `reconcile-incomplete` when later parts were never posted. `not-sent` makes it `failed` with `reconcile-not-sent`. Anything else leaves it as it was. The run record and the status stamp follow each move, and a failed prompt drops its holder through the same hook the drain uses.
 
-Slack is the one transport with a lookup. Every posted part now carries message metadata of type `skilled_bots_send` with its key and part, and the lookup reads `conversations.history`, or `conversations.replies` for a thread, as a form post with `include_all_metadata`, from a minute before the entry was queued, up to 5 pages. A full read with no match is `not-sent`; a refused read or a longer history is unresolved.
+Slack is the one transport with a lookup. Every posted part carries message metadata of type `skilled_bots_send` with its key and part, and the lookup reads `conversations.history`, or `conversations.replies` for a thread, as a form post with `include_all_metadata`, from 10 minutes before the entry was queued, up to 5 pages. A match is `sent`. Nothing else is definite on Slack: no match stays unresolved, because a deleted post and a skewed clock look the same as a post that never went. A workspace that refuses metadata gets the post again once without it, is recorded in a state file so later posts skip metadata, and every lookup there stays unresolved.
+
+The drain records on each part the chat and thread it aimed the part at, in the write that marks the part `sending`, and reconcile searches only there. A part with no recorded target stays unresolved.
 
 WhatsApp writes its sent record before it reports a part landed, so a later `failed` status webhook now names the part (`part 2 of 3: ...`), records it as `failedPart` so the view does not count it as landed, and also fails an `unknown` entry, since the report settles that the message did not arrive whole.
 
@@ -79,6 +81,7 @@ WhatsApp writes its sent record before it reports a part landed, so a later `fai
 | `runtime/tests/cli-channel.vitest.ts` | Modified | The three verbs and the `dead` line in `channel list` |
 | `skilled-bot-execution/references/messaging-channels.md` | Modified | A Dead Letters subsection, each adapter's lookup answer, the retention and list rows |
 | `.skilled/commands/doctor/bots.md`, `assets/doctor-bots-auto.yaml`, `assets/doctor-bots-confirm.yaml`, `assets/doctor-bots-presentation.txt` | Modified | The listener leg names each channel with a dead letter and its repair |
+| `review/review.md` | Created by the reviewer | The independent review this summary's review fixes answer |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -100,6 +103,9 @@ Built in worktree `723-r021-012` on branch `worktrees/723-r021-012`, fast-forwar
 | A resend posts the whole message, after a typed yes that names the landed parts | A part's stored text is the transport's escaped cut, so resending only the open parts would escape them twice. The confirmation is the at-most-once guard the spec's risk row names |
 | The resend key is derived from the old key | It is never the old key, and a resend cut short and run again finds its own entry instead of queuing the message twice |
 | Reconcile fails a message whose uncertain part landed while later parts were never sent | Goal D1 forbids any automatic post, even of parts that never went out, so the operator decides on the rest |
+| Reconcile searches only the recorded target of the part | The thread a run's later message goes to depends on the queue at send time, which moves on; a target worked out again could search the wrong place and read a landed post as missing |
+| Slack never answers not sent | Absence in a history read cannot tell a deleted post or a skewed clock from a post that never went, and a wrong not sent invites a duplicate resend |
+| Dead letters are bounded by a bulk close, not by deletion | The operator asked that they stay until an explicit action, so the text list caps at the oldest 50 and `dismiss --older-than` closes a pile after a typed yes |
 | The `dead` line and the JSON `dead` list appear only when a dead letter exists | Decision D004: an old verb keeps its output, so a list with no dead letter reads exactly as before |
 | Slack looks a part up through message metadata | It is the client id a Slack post can carry and a history read returns, so a match is definite |
 | Status needed no change | `bots status` already shows each run's delivery row; reconcile and a delivered resend update that row through the run record |
@@ -120,6 +126,9 @@ Built in worktree `723-r021-012` on branch `worktrees/723-r021-012`, fast-forwar
 | The 22 targeted files, final state | PASS, 698 passed (678 plus 20 new), exit 0 |
 | `npm run typecheck` | PASS, exit 0 |
 | Comment hygiene grep on the diff | Prints nothing |
+| The 22 targeted files after the review fixes | 710 tests: 708 passed, 2 timed out under load in files this change does not touch (`channel-imessage` row poll at 120 s, `pull-request` reroute refusal at 60 s); each passed when rerun alone, exit 0 |
+| The reviewer's F1 probe as a test, on the reviewed code | Fails: the lookup is asked in thread `111.000` |
+| `npm run typecheck` after the review fixes | PASS, exit 0 |
 | `validate.sh --strict` on this folder | RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
@@ -130,8 +139,25 @@ Built in worktree `723-r021-012` on branch `worktrees/723-r021-012`, fast-forwar
 
 1. **The whole suite was not run here.** The builder brief keeps it for the coordinator's merge gate, so T008 ran the 22 files that touch or import the changed modules.
 2. **The Slack lookup's API shape is read from Slack's documentation, not from a live call.** No real credential may be used, so `metadata` on `chat.postMessage` and `include_all_metadata` on the history reads are pinned by fakes only. A workspace that rejects metadata would fail every Slack send, so the first real send after the merge is the check.
-3. **A lookup is unresolved for a thread whose first message was pruned.** The thread is worked out from the run's first delivered message; reconcile only asks within 24 hours, well inside the 14-day retention.
-4. **Retention of a dead letter is unbounded until it is closed.** That is the operator's ask; a host that never closes them keeps every file.
+3. **A part sent before its target was recorded is never looked up.** Reconcile searches only the chat and thread the drain wrote on the part when it went out, so an `unknown` entry from an older build stays unresolved for the operator.
+4. **Open dead letters are bounded by the operator, not by the sweep.** The text list caps at 50 and `dismiss --older-than` closes a pile, but a host where nobody closes them keeps every file.
+5. **Slack settles an unknown send only when it finds it.** An unknown Slack send whose post is not found stays unknown until the operator acts.
+6. **A failure report can still race a close by a moment.** Dismiss, resend and reconcile read the entry again just before they write and keep a report found there, but a report written between that read and the write is lost, because the webhook takes no claim.
+
+### Review fixes
+
+The review found one P0, one P1 and eight P2s. Each is fixed in the follow-up commit:
+
+- **F1 (P0):** each part records the chat and thread its send aimed it at, and reconcile searches only there; a part with no record is unresolved. The reviewer's probe, a message posted outside any thread looked up in thread `111.000`, is a queue test that fails on the reviewed code.
+- **F2 (P1):** a Slack refusal naming metadata posts the part once more without it, records the workspace in a state file first, and every later post and lookup there follows it. A transport test covers the refusal, a later process and the lookup.
+- **F3:** Slack never answers not sent; a missing message list is unresolved; the search starts 10 minutes before the entry was queued.
+- **F4:** `dismiss --older-than <age>` with a typed yes, and the text list caps at the oldest 50.
+- **F5:** a failure report keeps the platform id it named, so the part is left out of the landed parts once its receipt is written.
+- **F6:** dismiss and resend write onto the entry read again just before the write, and reconcile writes only when the entry did not move during its lookup.
+- **F7:** reconcile runs on its own chain in the listener, with a 60 second budget per pass.
+- **F8:** the dead-letter helpers sit above the listener's comment again.
+- **F9:** tests for a held claim and for a resend rerun after it was cut short.
+- **F10:** limitation 3 now matches the code.
 
 ### Seams for the merge
 
