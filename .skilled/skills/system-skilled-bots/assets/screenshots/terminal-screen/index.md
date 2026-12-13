@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui terminal captures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.6.1.0
+version: 1.6.2.0
 ---
 
 # Terminal screen captures
@@ -32,6 +32,8 @@ bots-ui: bots-ui 0.1.0 contract 2, release build sha256 6029834bb018fdc5ea2e2281
 taken: 2026-12-12, one headless run of the desktop set from 21:27 to 21:31 UTC and the phone set at 21:31 UTC, with shots 52, 55, 77 to 81, 94, 102 and 103 retaken from the same binary after their waits and expected text were fitted to the one-screen layout, and shots 118 and 119 added in two more runs; 2026-12-12, one more headless run of both sets from 23:20 to 23:23 UTC on the later binary, with shots 102 and 103 retaken from the harness folder, of which the 61 pictures this change draws differently were kept
 font: JetBrainsMono Nerd Font 15, line height 1.33, the fallbacks Menlo, Apple Symbols, Arial Unicode and Apple Color Emoji
 window: skipped
+
+A later headless run retook shots 27, 118, 119, 120 and 121 and added shot 122, all with `capture.sh --no-window` on 2026-12-13 from the release build of `7582690e1c7` (shots 119 and 122 from that build plus the folded-ask fix committed after it), for the screen without tabs: one status bar with `Tab bots` in place of the page's own hint line, a page title of the bot, its state word and when that state began with `Alt+N next waiting` at its right, the schedule line under it, and a page that holds only the shown bot's own turns. Shot 122 shows `digest`'s page while the fixture CLI answers every transcript read with `hello`'s conversation: the page refuses the other bot's turns and says why, rather than drawing them. Shots 118 and 119 start from the scenario `inbox=fresh-expiry`, which moves the fixture's expiry past the real clock so the card can arm and send. Every other picture still shows the tabbed screen until the full retake.
 
 This set retakes every frame for the one-screen layout: the grouped bots panel down the left, with its Needs you, Failed and folded Done groups, beside the shown surface or the bot page, and a header line in place of the tab strip. The bot page draws its schedule line under the title and a waiting question as a card in its timeline. Every picture is a headless capture with `--no-window`; none is a photograph of a real window. All 129 pictures kept from the last set, 113 desktop and 16 phone, changed, the two new ones are 118 and 119, and shot 21, the tab strip, is gone with its picture because the screen no longer draws a tab strip. The set is dark only: the light theme is removed, so the light shots 92 and 104 stay out of the shot list. The screen inside the harness's tmux draws at truecolor, so each colour shows as the hex the sheet names. The reply mark is a plain white `●`, which every face of the renderer holds, so it draws in the cell's own ink as a terminal draws it.
 
@@ -84,7 +86,7 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 24 | chat-error | - | - | - | 140x40 | settled | desktop/24-chat-error.png | - |
 | 25 | chat-stale | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; scenario chat-transcript=fail ; key r ; wait Messages from the last successful read stay on screen.` | 140x40 | settled | desktop/25-chat-stale.png | - |
 | 26 | chat-empty | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter` | 140x40 | settled | desktop/26-chat-empty.png | - |
-| 27 | chat-rows | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter` | 140x40 | settled | desktop/27-chat-rows.png | - |
+| 27 | chat-rows | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday?` | 140x40 | settled | desktop/27-chat-rows.png | - |
 | 28 | chat-no-bots | - | - | - | 140x40 | settled | desktop/28-chat-no-bots.png | - |
 | 30 | chat-picker-bots | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot` | 140x40 | settled | desktop/30-chat-picker-bots.png | - |
 | 31 | chat-picker-conversations | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday? ; key b ; wait standup` | 140x40 | settled | desktop/31-chat-picker-conversations.png | - |
@@ -172,10 +174,11 @@ Shot 94 sets `TMUX` empty, so the copy goes out as OSC 52 rather than to the cap
 | 115 | palette-answer-entry | - | - | `key Escape ; key / ; wait Commands ; type a ; wait /a ; type n ; wait /an ; type s ; wait /ans ; type w ; wait /answ ; type e ; wait /answe ; type r ; wait /answer` | 140x40 | settled | desktop/115-palette-answer-entry.png | - |
 | 116 | chat-failed-ask-footer | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday?` | 140x40 | settled | desktop/116-chat-failed-ask-footer.png | - |
 | 117 | chat-failed-ask-draft | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait a ask ; key a` | 140x40 | settled | desktop/117-chat-failed-ask-draft.png | - |
-| 118 | card-armed | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter` | 140x40 | settled | desktop/118-card-armed.png | - |
-| 119 | card-receipt | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter ; wait armed: Approve once ; key Enter` | 140x40 | settled | desktop/119-card-receipt.png | - |
+| 118 | card-armed | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter ; wait armed` | 140x40 | settled | desktop/118-card-armed.png | - |
+| 119 | card-receipt | - | - | `wait Message archive ; key Escape ; wait Enter to type ; key M-n ; wait hello asks ; pause 1 ; key Enter ; wait armed ; key Enter ; wait Approved once` | 140x40 | settled | desktop/119-card-receipt.png | - |
 | 120 | stacked-list | - | - | `wait Message archive ; key Escape ; wait Enter to type` | 80x24 | settled | desktop/120-stacked-list.png | - |
 | 121 | stacked-page | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Down ; key Enter ; wait what changed on main since yesterday?` | 80x24 | settled | desktop/121-stacked-page.png | - |
+| 122 | bot-page-digest | - | - | `wait Message archive ; key Escape ; key b ; wait choose a bot ; key Down ; key Enter ; wait digest  Needs you` | 140x40 | settled | desktop/122-bot-page-digest.png | - |
 
 Phone shots were taken in the same run from the same binary. They sit at 46x36 in portrait and 92x12 in landscape.
 

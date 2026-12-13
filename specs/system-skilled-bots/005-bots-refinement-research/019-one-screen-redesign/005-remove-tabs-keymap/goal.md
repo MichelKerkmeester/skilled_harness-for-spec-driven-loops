@@ -8,7 +8,7 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap"
-    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_at: "2026-12-13T03:00:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Authored the durable directive"
     next_safe_action: "Execute against the completion criteria"
@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-019-005"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -54,9 +54,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -c 'Tab::' $C/src $C/tests` prints nothing.
-- [ ] `cargo test --locked --test render_keys` prints 0 failed with no Alt+digit row.
-- [ ] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
+- [x] `rg -c 'Tab::' $C/src $C/tests` prints nothing.
+- [x] `cargo test --locked --test render_keys` prints 0 failed with no Alt+digit row.
+- [x] `cargo test --locked --no-fail-fast` reports 0 failed and clippy exits 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,6 +73,10 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Baseline | Done | At `303919a79f0`: cargo 1309 passed, 0 failed, 1 ignored; 631 `Tab::` uses |
+| Tabs removed, keymap on panel and page | Done | `rg -c 'Tab::' src tests` prints nothing; cargo 1154 passed, 0 failed, 2 ignored; fmt and clippy exit 0 |
+| Answer tests on the card | Done | answer_flow 53 passed, 2 ignored with reasons |
+| Palette homes | Open | `conversations` and `health` only; `is:answered`, `ask @a @b`, `settings` not built |
 
 ### Deviations and findings
 

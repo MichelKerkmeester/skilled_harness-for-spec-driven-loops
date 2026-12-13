@@ -18,7 +18,8 @@
       "remove tabs keymap plan",
       "remove tabs keymap tasks",
       "remove tabs keymap acceptance criteria",
-      "remove tabs keymap goal"
+      "remove tabs keymap goal",
+      "remove tabs keymap implementation summary"
     ],
     "key_topics": [
       "remove",
@@ -35,13 +36,15 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      "scratch/test-map.md",
       ".skilled/bin/bots.cjs"
     ],
     "entities": [
@@ -76,6 +79,18 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "test-map.md",
+        "kind": "doc",
+        "path": "scratch/test-map.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -100,6 +115,12 @@
         "source": "derived"
       },
       {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -107,12 +128,6 @@
       },
       {
         "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -176,23 +191,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "After 004 the panel, page and card do every job the tabs did, but the tabbed model is still compiled in: `Tab::` appears 691 times across the crate and its tests, the key table holds 197 rows with tab, cycle and inbox duplicates, and the event loop has no Tab key, so focus cannot move between the panel and the page",
     "created_at": "2026-12-12T16:56:12Z",
-    "last_save_at": "2026-12-12T20:54:44.450Z",
+    "last_save_at": "2026-12-13T02:50:37.800Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +203,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fc3b9c92fbf6b67578fb9bbb874dbba15aa89390b20d1acab372f661366c3614",
+    "source_fingerprint": "sha256:57f9d57c9a6e78f22ffe5b55378df6cf2a7252cfbe5c658f307dc6cf06bbe6f6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a6e23dc71f22929718510e37ce326ee4de18da9396e48439ebed7328eebdf249",
+      "spec.md": "893afccddab2b7297ee6cd7ea6264f72e72f8a500d72709b97d0f8453ef38240",
       "plan.md": "442b2c5f3c27a179d9f6708e4c4a43c03d2e7707c1bc535435fca6b96944fe3f",
-      "tasks.md": "0b4c92f2d4ad19d9eb0f8e437eb6e2009b75f1438f660ba1e28fc5993d5a0d80"
+      "tasks.md": "971532a3a30b2bc325e55a7d495387306f3845240cd9e7fecf69feef9906afb3",
+      "implementation-summary.md": "9c39fdb2efe81672543c806d5d2bc00603cb83c3f32c193fb016a104863e5725"
     },
     "last_active_at": null
   }
