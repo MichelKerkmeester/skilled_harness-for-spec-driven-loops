@@ -10,7 +10,7 @@
 # FAKE_CODEX_STATE_DIR; without it, status answers the final state at once.
 #
 # Like the real parser, exec reads an argument that starts with `-` as a flag
-# unless it follows `--`. FAKE_CODEX_BAD_URL=1 makes exec exit 0 with a URL
+# unless it follows `--` or is bound to its flag (`--env=<id>`). FAKE_CODEX_BAD_URL=1 makes exec exit 0 with a URL
 # line that does not parse. FAKE_PROBE_FILE=<path> records the task exec got
 # and whether the trigger token reached it.
 set -eu
@@ -27,8 +27,15 @@ case "${1:-}" in
     query=""
     while [ "$#" -gt 0 ]; do
       case "$1" in
+        --env=*)
+          env_id="${1#--env=}"
+          shift
+          ;;
         --env)
           [ "$#" -ge 2 ] || break
+          case "$2" in
+            -*) echo "error: a value is required for '--env <ENV_ID>' but none was supplied" >&2; exit 2 ;;
+          esac
           env_id="$2"
           shift 2
           ;;
@@ -52,7 +59,7 @@ case "${1:-}" in
       exit 2
     fi
     if [ -n "${FAKE_PROBE_FILE:-}" ]; then
-      printf 'task=%s\ntoken=%s\n' "$query" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" > "$FAKE_PROBE_FILE"
+      printf 'task=%s\ntoken=%s\nenv=%s\n' "$query" "${BOTS_SPIKE_ROUTINE_TOKEN:+present}" "$env_id" > "$FAKE_PROBE_FILE"
     fi
     if [ -n "${FAKE_CODEX_BAD_URL:-}" ]; then
       printf 'https://[fake-not-a-host/codex/tasks/%s\n' "$task_id"

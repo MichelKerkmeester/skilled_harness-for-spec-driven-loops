@@ -64,4 +64,42 @@ Not checked: real vendor CLIs (no live run, by design), and Claude's argv parsin
 
 Review status: REQUESTED_CHANGES
 
-COUNTS p0=0 p1=2
+First-pass counts: p0=0, p1=2.
+
+## Re-check after the fix
+
+Re-read `git diff 045b1c25212..dec07db2ff1` (the fix) and the merge `abcbdffe42b`. The merge touches no file of this child: its only changes under `scripts/` are a new bot-check fixture and `recipe-instantiate.cjs`. I ran only fakes, loopback servers and throwaway temp folders, with no real vendor CLI, real token or outside service. One probe used a throwaway stand-in that is not a fake, under `--live`. It is a temp shell script, not a vendor binary.
+
+### Status of the first-pass findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F1 | fixed | The fix sets `redirect: 'manual'` and refuses any 3xx with exit 2. Probe: a loopback trigger answering 301, 302, 303, 307 and 308, each with a Location to another loopback port (`127.0.0.1:<other>`) and to `[::ffff:127.0.0.1]:<other>`. All ten runs exited 2 with one refusal line, and the redirect target received 0 requests. Test `never follows a redirect ...` covers it. |
+| F2 | fixed for the paths it names | Each case exited 5 (`started-unknown`):<br>- codex status with an unreadable label (`FAKE_CODEX_FINAL=BOGUS`), `id` and `url` kept<br>- exec URL that does not parse (`FAKE_CODEX_BAD_URL`), `url` and `raw` kept<br>- claude unusable id (`FAKE_CLOUD_BAD_ID`), `url` kept<br>- trigger 2xx with a non-JSON body, with `{"x":1}`, with a bad id and with `null`<br><br>A 500 and a refused connection stay `unavailable` (exit 3), which is right. The `plan.md` mapping now matches the code for these paths. The paths that remain are F10. |
+| F3 | fixed | Tokens tried: `ab"cd-secret`, `ab\cd-secret`, `ab/cd+e=secret` and `sk-ant-oat01-plain`. A 401 echoed each one raw, JSON-escaped, URL-encoded and as base64, and no form reached stdout or stderr (16 of 16 runs). A token with a control character fails before sending, and its reason holds no token. |
+| F4 | fixed | The fakes' `FAKE_PROBE_FILE` recorded `token=` empty for claude and codex across 14 runs. A throwaway stand-in `claude` under `--live` dumped its environment: no `BOTS_SPIKE_ROUTINE_TOKEN`, and other variables were kept. |
+| F5 | fixed | Refused with exit 2: `localhost`, `0.0.0.0`, `[::]`, `[::ffff:127.0.0.1]` (IPv4-mapped, normalized to `[::ffff:7f00:1]`) and `127.0.0.1.nip.io`. Accepted, all real loopback: `[::1]`, `[0:0:0:0:0:0:0:1]`, `127.1`, `2130706433` and `0x7f.1`. The URL parser normalizes each of those to `127.0.0.1` or `::1`. |
+| F6 | fixed | Claude now gets `--cloud=<task>`, and Codex gets `exec --env <id> -- <task>` and `status -- <id>`. Tasks passed through `--task=<value>`: `-x`, `--dangerously-skip-permissions`, `a=b`, `--env=prod`, `--attempts=4 extra`, `-` and `--`. Both fakes recorded each one as the task text, unchanged. Whether the real Claude CLI accepts `--cloud=<task>` is still inferred, as the summary says. OA6 confirms it. |
+| F7 | fixed | The result now carries `binary` (the resolved path), `fake` and `live`. With the fakes first on PATH, `--live` exits 2 for claude and for codex, and also through a symlink outside the folder that points at a fake. |
+| F8 | fixed | `implementation-summary.md` limitation 3 and the `goal.md` log row cite `https://code.claude.com/docs/en/self-hosted-environments-testing.md`, section "Ephemeral CI runners". The code comment now says the Stop-hook signal is documented for self-hosted runners. |
+| F9 | open, coordinator's | This is a hand-off outside the child's write scope, unchanged by design. The summary's merge seams name it. |
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| F10 | P1 | `.skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs:305, 321, 359-376` | Three paths still return `unavailable` (exit 3) after the vendor may have accepted the task:<br>(a) The start call is killed at the 60 s bound. Probe: a stand-in `claude` under `--live` recorded that it accepted the task, then hung. The result was exit 3, `reason: "claude --cloud: killed by SIGKILL after 60s"`.<br>(b) The trigger times out after sending. Probe: the loopback server received the POST and never answered, and the result was exit 3, "aborted due to timeout".<br>(c) The trigger sends 2xx headers, then the connection drops while the body is read. Probe: exit 3, "terminated". This third path is not among the builder's documented limitations.<br>`plan.md` says `unavailable` means no vendor task exists, and asks 008 to treat (a) and (b) as `started-unknown`. The result gives 008 no field to tell them apart from a real `unavailable` except the wording of `reason`. | This is the F2 defect class: a task that may be running is recorded as a refused dispatch, and nothing stops it. Reach: a live `claude --cloud` that bundles and uploads a large checkout can pass 60 s, and so can a slow or proxied trigger. The coordinator asked whether these must be `started-unknown`. Yes: once the request or the start command has been handed over, the honest state is "may exist". | Map a timed-out start call (claude or codex exec) to `startedUnknown`. In `runRoutine`, keep `unavailable` for failures before sending (connection refused, DNS, an invalid header value). Map a timeout or reset after the request went out, and any body-read failure after a 2xx, to `startedUnknown`. Case (c) can be tested instantly with a loopback server that resets mid-body. Cases (a) and (b) need a way to lower `CALL_TIMEOUT_MS` in tests, for example an env override read only by the harness. Then drop limitation 5 and the matching sentence in the plan mapping. |
+| F11 | P2 | `.skilled/skills/system-skilled-bots/scripts/cloud-spike.cjs:320` | `--codex-env` is still passed as a separate argv element after `--env`. A value that starts with `-` reaches the real Codex parser as a flag or an error. This was inferred from the fake, which accepts it, so the real parser was not exercised. | The value is operator-supplied and the path fails closed in clap, so reach is low. The fix is the same one the task text already got. | Pass `--env=<id>`, or check `--codex-env` against `SAFE_ID` in `readOptions`. |
+
+### Checks run
+
+- `(cd runtime && npx vitest run --no-coverage tests/cloud-spike.vitest.ts tests/bot-check.vitest.ts)`: 2 files passed, 97 tests passed (97), exit 0. Of those, 21 cases are in `cloud-spike.vitest.ts`. Load average was near 16.
+- `npm run typecheck` in the runtime: exit 0.
+- Bypass and label grep over the added code lines of the fix (spec paths, phase, task and finding ids, bypass flags): no match.
+- Probes from throwaway scratchpad scripts, removed after each run: all ten F1 redirect cases, eleven F5 hosts, sixteen F3 scrub cases plus the control character, fourteen F6 task texts, the F4 env dump, the F7 refusals and fields, nine F2 paths, and the two 60 s edges for F10.
+
+Not checked: the whole bots suite (the machine is loaded, and the brief limits the run to these files), and whether real Claude and Codex binaries accept `--cloud=<task>` and `--` (no live run, by design).
+
+Review status: REQUESTED_CHANGES
+
+COUNTS p0=0 p1=1

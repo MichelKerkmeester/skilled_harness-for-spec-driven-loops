@@ -73,10 +73,18 @@ function fireUrl(port: number, host = '127.0.0.1'): string {
   return `http://${host}:${port}/v1/claude_code/routines/trig_fake/fire`;
 }
 
-/** What a fake recorded about its call: the task text it got and whether the trigger token was in its environment. */
-function probe(file: string): { task: string; token: string } {
-  const lines = Object.fromEntries(readFileSync(file, 'utf8').trim().split('\n').map((line) => line.split(/=(.*)/s).slice(0, 2)));
-  return { task: lines.task, token: lines.token };
+/** What a fake recorded about its call: the task text it got, whether the trigger token was in its environment, and the codex env id. */
+function probe(file: string): Record<string, string> {
+  return Object.fromEntries(readFileSync(file, 'utf8').trim().split('\n').map((line) => line.split(/=(.*)/s).slice(0, 2)));
+}
+
+/** A port nothing listens on: bound once, then released. */
+async function closedPort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const { port } = server.address() as AddressInfo;
+  await new Promise((done) => server.close(done));
+  return port;
 }
 
 describe('claude cloud sessions', () => {
@@ -95,6 +103,14 @@ describe('claude cloud sessions', () => {
     const run = await harness(['--vendor', 'claude', '--task=--version', ...FAST], { PATH: fakesPath(), FAKE_PROBE_FILE: file, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN });
     expect(run.code, run.stderr).toBe(4);
     expect(probe(file)).toEqual({ task: '--version', token: '' });
+  });
+
+  it('reports started-unknown with the printed session when the start call is killed at its bound', async () => {
+    const run = await harness(['--vendor', 'claude', '--task', 'noop', '--call-seconds', '0.5', ...FAST], { PATH: fakesPath(), FAKE_CLOUD_HANG: '1' });
+    expect(run.code, run.stderr).toBe(5);
+    const out = result(run);
+    expect(out).toMatchObject({ state: 'started-unknown', sent: true, finished: false, id: 'session_01FAKECLOUDSPIKE0001', url: 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001' });
+    expect(String(out.reason)).toContain('killed by SIGKILL after 0.5s');
   });
 
   it('reports started-unknown, not unavailable, when the CLI exits 0 without a usable session id', async () => {
@@ -152,7 +168,21 @@ describe('codex cloud tasks', () => {
       PATH: fakesPath(), FAKE_PROBE_FILE: file, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
     });
     expect(run.code, run.stderr).toBe(0);
-    expect(probe(file)).toEqual({ task: '-x leading dash', token: '' });
+    expect(probe(file)).toEqual({ task: '-x leading dash', token: '', env: 'env-fake' });
+  });
+
+  it('binds the environment id to --env, so one that starts with a dash is never read as a flag', async () => {
+    const file = join(tempDir('spike-probe-'), 'probe');
+    const run = await harness(['--vendor', 'codex', '--task', 'noop', '--codex-env=-env-fake', ...FAST], { PATH: fakesPath(), FAKE_PROBE_FILE: file });
+    expect(run.code, run.stderr).toBe(0);
+    expect(probe(file)['env']).toBe('-env-fake');
+  });
+
+  it('refuses an environment id with characters no id has', async () => {
+    const run = await harness(['--vendor', 'codex', '--task', 'noop', '--codex-env', 'env fake;x', ...FAST], { PATH: fakesPath() });
+    expect(run.code).toBe(2);
+    expect(run.stdout).toBe('');
+    expect(run.stderr).toContain('--codex-env');
   });
 
   it('maps an ERROR task to a finished, failed result', async () => {
@@ -191,7 +221,7 @@ describe('scheduled task API trigger', () => {
     });
     expect(run.code).toBe(3);
     const out = result(run);
-    expect(out).toMatchObject({ state: 'unavailable', finished: false });
+    expect(out).toMatchObject({ state: 'unavailable', finished: false, sent: true });
     expect(out.reason).toContain('HTTP 401');
     expect(run.stdout + run.stderr).not.toContain(TOKEN);
   });
@@ -224,6 +254,40 @@ describe('scheduled task API trigger', () => {
     });
     expect(run.code).toBe(5);
     expect(result(run)).toMatchObject({ state: 'started-unknown', id: null, url: 'https://claude.ai/code/session_01FAKENOID' });
+  });
+
+  it('reports unavailable with sent false when the connection is refused before anything went out', async () => {
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
+      PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: fireUrl(await closedPort()), BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
+    });
+    expect(run.code, run.stdout).toBe(3);
+    expect(result(run)).toMatchObject({ state: 'unavailable', sent: false });
+  });
+
+  it('reports started-unknown when the trigger received the fire and never answered', async () => {
+    let received = '';
+    const url = fireUrl(await fakeTrigger((_request, body) => { received = body; }));
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', '--call-seconds', '0.5', ...FAST], {
+      PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
+    });
+    expect(run.code, run.stdout).toBe(5);
+    expect(received).toBe('{"text":"noop"}');
+    expect(result(run)).toMatchObject({ state: 'started-unknown', sent: true, id: null });
+  });
+
+  it('reports started-unknown when a 2xx answer breaks off mid-body', async () => {
+    const url = fireUrl(await fakeTrigger((request, _body, response) => {
+      response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': '500' });
+      response.write('{"claude_code_session_id":"session_01FAKE');
+      setTimeout(() => request.socket.destroy(), 20);
+    }));
+    const run = await harness(['--vendor', 'routine', '--task', 'noop', ...FAST], {
+      PATH: SYSTEM_PATH.join(delimiter), BOTS_SPIKE_ROUTINE_URL: url, BOTS_SPIKE_ROUTINE_TOKEN: TOKEN,
+    });
+    expect(run.code, run.stdout).toBe(5);
+    const out = result(run);
+    expect(out).toMatchObject({ state: 'started-unknown', sent: true });
+    expect(String(out.reason)).toContain('HTTP 200, then its body broke off');
   });
 
   it('never follows a redirect from a loopback trigger to a host the guard refuses', async () => {
@@ -300,13 +364,14 @@ describe('unavailable vendors', () => {
     const run = await harness(['--vendor', 'codex', '--task', 'noop', '--codex-env', 'env-fake'], { PATH: tempDir('spike-empty-') });
     expect(run.code).toBe(3);
     expect(run.stderr).toBe('');
-    expect(result(run)).toMatchObject({ vendor: 'codex', state: 'unavailable', finished: false, reason: 'codex was not found on PATH' });
+    expect(result(run)).toMatchObject({ vendor: 'codex', state: 'unavailable', finished: false, sent: false, reason: 'codex was not found on PATH' });
   });
 
   it('reports a binary that exits nonzero as unavailable with its reason', async () => {
     const run = await harness(['--vendor', 'claude', '--task', 'noop'], { PATH: fakesPath(), FAKE_CLOUD_FAIL: '1' });
     expect(run.code).toBe(3);
-    expect(result(run)).toMatchObject({ state: 'unavailable', finished: false });
+    // The CLI ran and refused on its own, so the start went out but no task exists.
+    expect(result(run)).toMatchObject({ state: 'unavailable', finished: false, sent: true });
     expect(String(result(run).reason)).toContain("disabled by your organization's policy");
   });
 });

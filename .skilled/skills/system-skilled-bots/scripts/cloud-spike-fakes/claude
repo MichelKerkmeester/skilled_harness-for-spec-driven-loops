@@ -14,8 +14,10 @@
 # Test switches: FAKE_CLOUD_FAIL=1 exits 1 with an error line on stderr, as a
 # disabled organization policy does. FAKE_CLOUD_NO_REPLY=1 starts a session
 # that never finishes. FAKE_CLOUD_BAD_ID=1 exits 0 but prints a session id
-# with characters no real id has. FAKE_PROBE_FILE=<path> writes the task it
-# received and whether the trigger token reached it.
+# with characters no real id has. FAKE_CLOUD_HANG=1 prints the started
+# session, then hangs as a slow upload would, until the harness kills it.
+# FAKE_PROBE_FILE=<path> writes the task it received and whether the trigger
+# token reached it.
 set -eu
 
 cloud=""
@@ -75,4 +77,8 @@ if [ "$format" = "json" ]; then
   printf '{"ok":true,"session_id":"%s","url":"%s"}\n' "$session" "$url"
 else
   printf 'Sent to cloud session.\nSession ID: %s\nView: %s?from=cli&m=0\n' "$session" "$url"
+fi
+if [ -n "${FAKE_CLOUD_HANG:-}" ]; then
+  # exec, so the kill reaches the sleeping process and no orphan holds the output pipe open.
+  exec sleep 30
 fi

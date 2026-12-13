@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/001-vendor-sandbox-spike"
     last_updated_at: "2026-12-13T07:10:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Fixed the review findings"
+    recent_action: "Fixed the second review findings"
     next_safe_action: "Review, then merge into the integration branch; OA6 runs the harness live"
     blockers: []
     key_files:
@@ -54,15 +54,15 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-`scripts/cloud-spike.cjs` takes `--vendor claude|codex|routine` and `--task`, starts one task and prints one JSON line with `vendor`, `id`, `url`, `state`, `finished`, `polls`, `completion`, `binary`, `fake` and `live`, plus `raw` (the last vendor text) and `reason` when it did not finish. Exit codes: 0 done, 1 failed, 2 refused or bad usage, 3 unavailable (no vendor task exists), 4 unfinished, 5 started-unknown (the vendor accepted the task but a later step failed).
+`scripts/cloud-spike.cjs` takes `--vendor claude|codex|routine` and `--task`, starts one task and prints one JSON line with `vendor`, `id`, `url`, `state`, `finished`, `polls`, `completion`, `sent`, `binary`, `fake` and `live`, plus `raw` (the last vendor text) and `reason` when it did not finish. Exit codes: 0 done, 1 failed, 2 refused or bad usage, 3 unavailable (no vendor task exists), 4 unfinished, 5 started-unknown (the start went out and then something failed, so the vendor may hold the task). `--call-seconds` (default 60) bounds each CLI call and the trigger request.
 
 - **claude** runs `claude --cloud=<task> --output-format json` and reads `{ok, session_id, url}`, or the `Session ID:` and `View:` lines if the CLI prints text. The Claude CLI has no status call for a cloud session, so completion comes from the reply file a Stop hook writes, `<session_id>.txt` in `BOTS_SPIKE_REPLY_DIR`. Without that folder the run reports `started` and unfinished.
-- **codex** runs `codex cloud exec --env <id> -- <task>`, takes the task id from the URL it prints and polls `codex cloud status -- <id>`. The status command exits 1 for every state but READY, so the label line decides: PENDING polls again, READY or APPLIED is done, ERROR is failed.
+- **codex** runs `codex cloud exec --env=<id> -- <task>`, with `<id>` checked against the id pattern, takes the task id from the URL it prints and polls `codex cloud status -- <id>`. The status command exits 1 for every state but READY, so the label line decides: PENDING polls again, READY or APPLIED is done, ERROR is failed.
 - **routine** POSTs `{"text": <task>}` to `BOTS_SPIKE_ROUTINE_URL` with `Authorization: Bearer $BOTS_SPIKE_ROUTINE_TOKEN` and the `experimental-cc-routine-2026-04-01` beta header, reads `claude_code_session_id` and `claude_code_session_url`, then waits on the same reply file.
 
 Without `--live` the harness refuses any vendor binary whose real path is outside `scripts/cloud-spike-fakes/`, and any trigger URL whose host is not a loopback address (127.0.0.0/8 or ::1; the name `localhost` is not trusted), with exit 2 and one stderr line. The trigger request never follows a redirect: any 3xx is refused with exit 2, because a redirect would carry the POST past the loopback check. With `--live` it refuses a fake first on PATH, so a fake answer cannot pass as live evidence. The trigger token is removed from the environment the vendor CLIs get, and every printed field is scrubbed of the token in its raw, JSON-escaped, URL-encoded and base64 forms before serializing. Task text is bound to its flag (`--cloud=<task>`) or follows `--`, so text that starts with `-` cannot be read as a vendor flag.
 
-`state: "unavailable"` (exit 3) now means no vendor task exists: a missing binary, a nonzero start exit, an `ok: false` answer or a non-2xx trigger answer. Once the vendor accepted the start, a later failure gives `state: "started-unknown"` (exit 5) with the id, URL and raw text that came back: a failed or unreadable `codex cloud status`, a task URL that does not parse, an unusable session id from `claude --cloud`, or a 2xx trigger answer without a usable session id. An unexpected error is caught into the `unavailable` shape.
+`state: "unavailable"` (exit 3) now means no vendor task exists: nothing went out (`sent: false`: a missing binary, a spawn failure, a refused or unreachable connection), or the vendor answered with a definite refusal (`sent: true`: a nonzero start exit, an `ok: false` answer, an HTTP 4xx or 5xx). Once the start went out, any other failure gives `state: "started-unknown"` (exit 5, `sent: true`) with the id, URL and raw text that came back: a start call killed at its bound (with the session or task it had already printed), a trigger request that timed out or was reset after it went out, a 2xx answer that broke off mid-body, a failed or unreadable `codex cloud status`, a task URL that does not parse, an unusable session id from `claude --cloud`, or a 2xx trigger answer without a usable session id. An unexpected error is caught into the `unavailable` shape with `sent: false`.
 
 ### Files Changed
 
@@ -95,6 +95,8 @@ The baseline suite ran on the base tree before the first edit. The vendor shapes
 | The fakes live in `scripts/cloud-spike-fakes/`, not `scripts/fixtures/cloud-spike/` | `bot-check.vitest.ts` asserts the fixtures folder holds exactly the bot-check fixtures, so a new folder there fails the suite. Moving the fakes kept that guard intact instead of weakening it |
 | The fakes are POSIX sh | `.skilled/package.json` sets `"type": "module"`, so how Node loads an extensionless JavaScript file there depends on the Node version. sh avoids that and needs no node on PATH |
 | A non-loopback trigger URL is refused without `--live` | REQ-003 covers binaries only; the trigger is the same plan-usage risk, so it gets the same switch |
+| A `sent` field beside `state` | 008 has to tell a refused dispatch from a task that may be running; the reason text is for people, so the distinction is a field. A fetch counts as unsent only for connection errors (refused, DNS, unreachable, connect timeout); every other failure fails toward "may exist" |
+| A CLI that exits nonzero on its own stays `unavailable` | It is the vendor's own definite answer, the CLI analogue of an HTTP 4xx, and REQ-005 names it; only a call killed at the bound is ambiguous |
 | A failure after the vendor accepted the task is `started-unknown`, not `unavailable` | The plan mapping turns `unavailable` into a refused dispatch, so a task that kept running and spending plan usage would be left with nothing to close it. A distinct state with its own exit code keeps the id and URL for stopping it |
 | Any trigger redirect is refused, not re-checked and followed | The spike has no need to follow one, and refusing keeps the loopback guard a single check on the one URL the operator set |
 | Claude gets the task as `--cloud=<task>` rather than after `--` | `--cloud` takes the task as its own option value, so `--` would end option parsing before it; the `=` form binds the value in any parser that accepts it. That the real Claude CLI accepts `--cloud=<task>` is inferred from its option parser, not run, and OA6 confirms it |
@@ -120,6 +122,8 @@ The baseline suite ran on the base tree before the first edit. The vendor shapes
 | Review fixes: the new cases against the previous harness | 11 failed, 10 passed (21): the ten new cases and the extended happy case, each for its own defect |
 | Review fixes: `npx vitest run --no-coverage tests/cloud-spike.vitest.ts` | 21 passed (21), exit 0; delta +10 tests, +10 passed, 0 failed |
 | Review fixes: `npm run typecheck`, `shellcheck` on both fakes | exit 0, exit 0 |
+| Second review fixes: `npx vitest run --no-coverage tests/cloud-spike.vitest.ts` | 27 passed (27), exit 0; delta +6 tests over the first fix round |
+| Second review fixes: the file against the first-round harness | 9 failed, 18 passed (27). The mid-body case fails on the defect itself (exit 3); the hang and never-answers cases fail there on the missing `--call-seconds` flag, and the others on the missing `sent` field |
 | Full suite after the review fixes | Not rerun here: the builder brief leaves the whole suite to the coordinator at merge. No other file imports the harness or the fakes |
 | Final `npx vitest run --no-coverage` (first build) | 2 failed, 2038 passed (2040), 108 files, exit 1. The 11 new tests pass. The two failures are the baseline's: the same `queue-property` test timing out at 120 s and the same `race` hook timing out at 10 s, at a load average near 11. Rerun alone once, both files failed again the same way (2 failed, 3 passed of 5, exit 1) at a load average near 10. Delta against the baseline: +1 file, +11 tests, +11 passed, failures unchanged at 2 |
 <!-- /ANCHOR:verification -->
@@ -133,14 +137,14 @@ The baseline suite ran on the base tree before the first edit. The vendor shapes
 2. **Claude completion needs a hook bots does not have yet.** On Anthropic-managed cloud VMs, the Stop hook would most likely have to come from the repository's `.claude/settings.json` and post to bots intake through the VM's egress allowlist; this is inferred from the docs, not checked. That wiring belongs to phase 008 and the intake ingress work. Until then the pull request seen by intake is the only signal.
 3. **Cloud-session control does not work with `claude setup-token`.** Source: `https://code.claude.com/docs/en/self-hosted-environments-testing.md`, section "Ephemeral CI runners": the `user:sessions:claude_code` scope that controls cloud sessions is capped server-side at 30 days, and `setup-token` mints a one-year inference-only token. So the one-year setup-token planned for the VM (OA3) cannot start cloud sessions; delegation from the VM needs an interactive `claude auth login` renewed within 30 days. This affects phase 002 and OA3 as well as 008.
 4. **The start output of `claude --cloud <task> --output-format json` is not documented.** The docs publish that JSON for a follow-up send and for `--environment` dispatch. The harness accepts JSON or the text lines; OA6 records what the real CLI prints.
-5. **Two edges still read `unavailable` although a task may exist.** A start call killed after its 60-second bound, and a trigger POST that timed out after sending, may each have started a task. Neither is covered here because a test would wait out the 60-second bound. Phase 008 should treat both as `started-unknown`.
+5. **An unexpected internal error reads `unavailable` with `sent: false`.** The catch-all does not know how far the run got. No known path reaches it after the start goes out; 008 should still treat its reason text as a bug report, not a refusal.
 6. **The trigger guard is the spike's, not a general fetch policy.** It refuses every redirect, including one between two loopback ports. Phase 008 decides its own policy if a real trigger ever answers with one.
 7. **The full suite has not exited 0 on this host.** Two load timeouts in untouched files (`queue-property`, `race`) fail it, on the base commit and after this change alike, and they failed again when rerun alone under the same load. The goal criterion for the full suite and T009 stay open, so completion reads 95 percent here and in goal.md.
 
 ### Seams for the merge
 
 - None in code: nothing imports the harness, and no runtime, dispatch or definition file changed.
-- Phase 008 should read the field mapping in `plan.md` section 3 (now with `started-unknown`, exit 5, and the `binary`, `fake` and `live` fields) and limitations 1 to 6 above before building the delegated executor, and carry the dash-safe task-text rule into its own dispatch.
+- Phase 008 should read the field mapping in `plan.md` section 3 (now with `started-unknown`, exit 5, and the `sent`, `binary`, `fake` and `live` fields) and limitations 1 to 6 above before building the delegated executor, and carry the dash-safe task-text rule into its own dispatch.
 - The 008 spec and the parent's OA3 and OA6 notes still name `codex cloud exec` and plan `setup-token` for the VM login; the review hands that amendment to the coordinator, outside this child's write scope.
 - Files likely to conflict with siblings: only `scripts/README.md` (its directory tree and key-files table), if another child adds a script.
 <!-- /ANCHOR:limitations -->
