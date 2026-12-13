@@ -15,6 +15,8 @@ import { basename, dirname, join } from 'node:path';
 
 import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
 
+import type { PartForm } from './channel-format.js';
+
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
 // ───────────────────────────────────────────────────────────────────
@@ -89,6 +91,10 @@ export interface ChannelOutboundIntent {
   threadId?: string | null;
   /** The platform thread the chat message that started the run came from, so every reply of that run lands in the same thread. Absent or null outside a thread. */
   chatThreadId?: string | null;
+  /** True when the text is Markdown the transport renders in its own dialect. Absent, null or false sends the text as it is. */
+  markdown?: boolean | null;
+  /** Set on a file intent: the file to upload, which the transport checks against its allowed roots before it reads a byte. Absent or null on every other kind. */
+  filePath?: string | null;
 }
 
 /** What a successful send produced, so a later edit can address the same messages. */
@@ -104,6 +110,14 @@ export interface ChannelSendError {
   unsupported: boolean;
   retryable: boolean;
   sentBeforeError: boolean;
+  /**
+   * Set only where the provider's answer proves nothing was posted, for a
+   * reason the rich form can cause, so the part may go out once more as its
+   * fallback. Each transport sets it from its own list of such answers, and
+   * an answer off that list, however final it looks, never sets it. Read by
+   * the drain and never stored.
+   */
+  formRefused?: boolean;
 }
 
 /** A send either produced a receipt or a named error. */
@@ -128,8 +142,8 @@ export interface SendCursor {
   fromPart: number;
   /** Told the cut once, before the first post, when parts is null. */
   plan(parts: readonly string[]): void;
-  /** Told each part as it lands, with the platform id it produced, before the next part is posted. */
-  landed(part: number, platformMessageId: string): void;
+  /** Told each part as it lands, with the platform id it produced, before the next part is posted. A transport that sent the part in a lower form than asked names that form, so the receipt says what went out. */
+  landed(part: number, platformMessageId: string, form?: PartForm): void;
 }
 
 /**
@@ -180,7 +194,20 @@ export interface ChannelDescriptor {
   minIntervalMs: number;
   /** The same floor for a group chat, which a provider may cap lower. Equal to minIntervalMs where the provider names no group figure. */
   groupMinIntervalMs: number;
+  /** How a reply to a run is kept together in the chat. */
+  threadModel: ThreadModel;
 }
+
+/**
+ * How a transport keeps a run's replies together: a native thread under the
+ * run's first message, a forum topic the chat message came from, a reply that
+ * quotes the message it answers, or none, where every message stands alone in
+ * the chat.
+ */
+export type ThreadModel = 'native-thread' | 'forum-topic' | 'reply-quote' | 'none';
+
+/** Every thread model, so a check can tell a declared one from a typo. */
+export const THREAD_MODELS: readonly ThreadModel[] = ['native-thread', 'forum-topic', 'reply-quote', 'none'];
 
 /**
  * How well a transport proves who sent a message, strongest first: (a) a
@@ -287,7 +314,7 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     groupKnown: true,
     edit: true,
     react: false,
-    file: false,
+    file: true,
   }),
   slack: Object.freeze({
     sendText: true,
@@ -297,7 +324,7 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     groupKnown: true,
     edit: true,
     react: false,
-    file: false,
+    file: true,
   }),
   signal: Object.freeze({
     sendText: true,
@@ -402,29 +429,29 @@ const UNDOCUMENTED_REDELIVERY_MS = 7 * 24 * HOUR_MS;
  * 36 hours, the two windows the providers document.
  */
 export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor>> = Object.freeze({
-  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
+  terminal: Object.freeze({ name: 'terminal', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
   // Telegram asks for at most one message a second in a chat and 20 a minute in a group.
-  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 3000, tier: 'a' }),
+  telegram: Object.freeze({ name: 'telegram', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'after-seen-record', redeliveryWindowMs: 24 * HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 3000, tier: 'a', threadModel: 'forum-topic' }),
   // Slack allows about one message a second per channel, a DM or a channel alike.
-  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'a' }),
+  slack: Object.freeze({ name: 'slack', chunkLimit: 3900, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'a', threadModel: 'native-thread' }),
   // Signal and WhatsApp publish no per-chat figure, so they declare none until a source gives one.
-  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
-  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b' }),
+  signal: Object.freeze({ name: 'signal', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
+  whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b', threadModel: 'none' }),
   // A notice is one post and ntfy publishes no per-topic figure, so it declares no interval.
-  ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
+  ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd', threadModel: 'none' }),
   // Discord paces each route by its rate-limit headers and names no per-chat figure, so it declares none. A resume replays
   // what a dropped socket missed and Discord documents no bound on that replay, so its seen records are kept a week.
-  discord: Object.freeze({ name: 'discord', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a' }),
+  discord: Object.freeze({ name: 'discord', chunkLimit: 2000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'a', threadModel: 'none' }),
   // Teams allows a bot 7 posts a second and 60 in 30 seconds in one conversation, so half a second keeps the tighter window.
   // Every inbound call carries a token Microsoft signed, the signed-webhook tier.
-  teams: Object.freeze({ name: 'teams', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 500, groupMinIntervalMs: 500, tier: 'b' }),
+  teams: Object.freeze({ name: 'teams', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 500, groupMinIntervalMs: 500, tier: 'b', threadModel: 'none' }),
   // A push service publishes no per-device figure and a prompt is one push, so web push declares no interval.
-  webpush: Object.freeze({ name: 'webpush', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
+  webpush: Object.freeze({ name: 'webpush', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd', threadModel: 'none' }),
   // A handle can be spoofed or recycled, so iMessage is tier e. Apple names no rate, and every post goes out as the operator's own Apple ID, so it keeps the chat apps' one a second. The database never redelivers: a seen record only covers a stop between taking a row and saving the cursor.
-  imessage: Object.freeze({ name: 'imessage', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e' }),
+  imessage: Object.freeze({ name: 'imessage', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e', threadModel: 'none' }),
   // Twilio joins a text of up to 1600 characters and a long code sends about one segment a second. A phone number can be spoofed or recycled, so SMS sits at tier e.
   // A Twilio signature carries no timestamp, so a replayed request is told apart only by its seen record, which is kept for good: a prompt can stay open longer than any window.
-  sms: Object.freeze({ name: 'sms', chunkLimit: 1600, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: null, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e' }),
+  sms: Object.freeze({ name: 'sms', chunkLimit: 1600, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: null, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e', threadModel: 'none' }),
 });
 
 /**

@@ -18,7 +18,8 @@
       "degradation ladder plan",
       "degradation ladder tasks",
       "degradation ladder acceptance criteria",
-      "degradation ladder goal"
+      "degradation ladder goal",
+      "degradation ladder implementation summary"
     ],
     "key_topics": [
       "degradation",
@@ -35,15 +36,19 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
+      "review/review.md",
+      "runtime/lib/README.md",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -77,6 +82,24 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
@@ -86,6 +109,12 @@
         "name": "messaging-channels.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -165,35 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Telegram sends every chunk as plain text with no parse mode, and no transport can send a file, so rich output either loses its structure or fails",
     "created_at": "2026-12-12T19:16:54Z",
-    "last_save_at": "2026-12-12T19:38:25.859Z",
+    "last_save_at": "2026-12-13T07:43:40.619Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +206,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1e4fa55442e37fc4c01c99a87efa535daeadd12492066820702f539c361179ec",
+    "source_fingerprint": "sha256:008c800cab404525ff53e843a07583e87a920e45b3c93566b80a76363db86635",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "11a37a6fc2f6c718fd8e7cc86255244629195658677ac0aba5e83252b7c6e3e6",
+      "spec.md": "d1e4114e4405195562db3d276360ee7b35a65e9229058c5ec9527cfa5950ec89",
       "plan.md": "4283db98b2ba73900f193aea73d3d95b8d4663cd627006e294222920dda4b3d1",
-      "tasks.md": "daf0df26c0d29e187c8fadedd5e9abfe96129b69e55fee94abfdb4f814dc7a09"
+      "tasks.md": "a0c1bef6ce30bc0e3899c048ee0adcfa88f2e2ad36d313a75f73eeb8082dd4f1",
+      "implementation-summary.md": "51a9d81448286a63b95b84793efbc1fa21aa36c1627149b020beff45211f6fd7"
     },
     "last_active_at": null
   }

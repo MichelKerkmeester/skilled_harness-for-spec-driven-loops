@@ -22,6 +22,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   capabilityMatrix,
   conformanceCases,
+  conformanceFile,
   conformanceIntent,
   conformanceTransport,
   fakePlatform,
@@ -36,9 +37,9 @@ import {
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
-import { CHANNEL_NAMES, REPLIES, RUN_RECEIPT_REPLY } from '../lib/channel.js';
+import { CHANNEL_NAMES, REPLIES, RUN_RECEIPT_REPLY, THREAD_MODELS } from '../lib/channel.js';
 import { pairChat, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
-import { drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from '../lib/channel-queue.js';
+import { chatTarget, drainQueue, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from '../lib/channel-queue.js';
 import { deliverRecord } from '../lib/delivery.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
@@ -46,6 +47,7 @@ import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 
+import type { ChannelName, ThreadModel } from '../lib/channel.js';
 import type { DrainHooks } from '../lib/channel-queue.js';
 import type { DiscordTransport } from '../lib/channel-discord.js';
 import type { SignalTransport } from '../lib/channel-signal.js';
@@ -80,6 +82,8 @@ async function runCase(name: string): Promise<void> {
   const platform = fakePlatform(found.channel);
   const transport = keyedAdapter(conformanceTransport(world, found.channel, platform), platform);
   const intent = conformanceIntent(found);
+  // A file case uploads a real file, written where a send may read it.
+  if (found.operation === 'file') intent.filePath = conformanceFile(world);
   const result = await transport.send(intent);
 
   if (!found.declared) {
@@ -113,8 +117,8 @@ describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
     expect(cases).toHaveLength(55);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(34);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(21);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(32);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(23);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -133,9 +137,7 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('terminal react R1 R2', () => runCase('terminal react R1 R2'), 120_000);
   it('terminal file R1 R2', () => runCase('terminal file R1 R2'), 120_000);
   it('telegram react R1 R2', () => runCase('telegram react R1 R2'), 120_000);
-  it('telegram file R1 R2', () => runCase('telegram file R1 R2'), 120_000);
   it('slack react R1 R2', () => runCase('slack react R1 R2'), 120_000);
-  it('slack file R1 R2', () => runCase('slack file R1 R2'), 120_000);
   it('signal buttons R1 R2', () => runCase('signal buttons R1 R2'), 120_000);
   it('signal edit R1 R2', () => runCase('signal edit R1 R2'), 120_000);
   it('signal react R1 R2', () => runCase('signal react R1 R2'), 120_000);
@@ -169,9 +171,11 @@ describe('declared operations return a receipt under one key', () => {
   it('telegram sendText R3 R4 R5', () => runCase('telegram sendText R3 R4 R5'), 120_000);
   it('telegram buttons R3 R4 R5', () => runCase('telegram buttons R3 R4 R5'), 120_000);
   it('telegram edit R3 R4 R5', () => runCase('telegram edit R3 R4 R5'), 120_000);
+  it('telegram file R3 R4 R5', () => runCase('telegram file R3 R4 R5'), 120_000);
   it('slack sendText R3 R4 R5', () => runCase('slack sendText R3 R4 R5'), 120_000);
   it('slack buttons R3 R4 R5', () => runCase('slack buttons R3 R4 R5'), 120_000);
   it('slack edit R3 R4 R5', () => runCase('slack edit R3 R4 R5'), 120_000);
+  it('slack file R3 R4 R5', () => runCase('slack file R3 R4 R5'), 120_000);
   it('signal sendText R3 R4 R5', () => runCase('signal sendText R3 R4 R5'), 120_000);
   it('whatsapp sendText R3 R4 R5', () => runCase('whatsapp sendText R3 R4 R5'), 120_000);
   it('ntfy sendText R3 R4 R5', () => runCase('ntfy sendText R3 R4 R5'), 120_000);
@@ -186,6 +190,41 @@ describe('declared operations return a receipt under one key', () => {
   it('webpush buttons R3 R4 R5', () => runCase('webpush buttons R3 R4 R5'), 120_000);
   it('imessage sendText R3 R4 R5', () => runCase('imessage sendText R3 R4 R5'), 120_000);
   it('sms sendText R3 R4 R5', () => runCase('sms sendText R3 R4 R5'), 120_000);
+});
+
+/** The thread model each adapter keeps, copied by hand from the design so the suite checks the code against it. */
+const THREAD_DESIGN: Readonly<Record<ChannelName, ThreadModel>> = Object.freeze({
+  terminal: 'none',
+  telegram: 'forum-topic',
+  slack: 'native-thread',
+  signal: 'none',
+  whatsapp: 'none',
+  ntfy: 'none',
+  discord: 'none',
+  teams: 'none',
+  webpush: 'none',
+  imessage: 'none',
+  sms: 'none',
+});
+
+describe('every adapter declares one thread model', () => {
+  it('thread: each adapter declares one known model, the one the design names', () => {
+    const world = temporaryStateRoot();
+    storeConformanceSecrets(world);
+    for (const channel of CHANNEL_NAMES) {
+      const model = conformanceTransport(world, channel, fakePlatform(channel)).descriptor().threadModel;
+      expect(THREAD_MODELS).toContain(model);
+      expect([channel, model]).toEqual([channel, THREAD_DESIGN[channel]]);
+    }
+  }, 120_000);
+
+  it('thread: a delivery target names a thread only on a channel whose model keeps one', () => {
+    expect(chatTarget('slack', 'C07CONFORM1', '1764104700.000001')).toBe('slack:C07CONFORM1#1764104700.000001');
+    expect(chatTarget('telegram', '-1001234', '42')).toBe('telegram:-1001234#42');
+    // A channel with no thread model posts every reply in the chat itself, so the thread is dropped.
+    expect(chatTarget('discord', '1090000000000000001', '42')).toBe('discord:1090000000000000001');
+    expect(chatTarget('signal', '+15550101', '42')).toBe('signal:+15550101');
+  });
 });
 
 /** The question a parked run asks, with two options, so a prompt carries a choice block. */

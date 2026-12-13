@@ -34,6 +34,7 @@ import {
   m21Line,
   noticeKey,
   postedOutsideThread,
+  promptSent,
   queueEntryFile,
   queueFolder,
   readQueueEntry,
@@ -46,8 +47,10 @@ import {
   RETENTION_SWEEP_INTERVAL_MS,
   splitChatThread,
   sweepChannelState,
+  uploadLinkKey,
   writeSentRecord,
 } from '../lib/channel-queue.js';
+import { attachmentsFolder, UPLOAD_MAY_HAVE_LANDED_LINE } from '../lib/channel-format.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
 import { createTelegramTransport, TELEGRAM_CHUNK_BYTES } from '../lib/channel-telegram.js';
 import { createWhatsAppTransport, WHATSAPP_PAIR_RATE_LIMIT_CODE } from '../lib/channel-whatsapp.js';
@@ -1390,7 +1393,8 @@ describe('the read-time migration of an entry written before parts', () => {
     expect(written.schemaVersion).toBe(2);
     expect(written.state).toBe('delivered');
     expect(written.platformMessageIds).toEqual(['m-1', 'm-2']);
-    expect(written.parts).toEqual([{ text: 'A message queued before entries held parts.', state: 'delivered', platformMessageIds: ['m-1', 'm-2'], postedIn: { conversationId: '81234567', threadId: null } }]);
+    // The part now records the form it went out in, plain for a message with no rich form, and where it was posted.
+    expect(written.parts).toEqual([{ text: 'A message queued before entries held parts.', state: 'delivered', platformMessageIds: ['m-1', 'm-2'], form: 'plain', postedIn: { conversationId: '81234567', threadId: null } }]);
   });
 
   it('migration: reads a delivered older entry as one landed part whose first id stays the thread parent', async () => {
@@ -1483,6 +1487,187 @@ describe('the identity retention sweep a listener tick runs', () => {
     writeConfig(broken, {});
     writeFileSync(join(broken, 'bots', 'config.json'), '{ not json');
     expect(createRetentionSweeper().run({ stateRoot, identity, checkoutRoot: broken })).toEqual({ agentLogsTrimmed: [], conversationsDeleted: [] });
+  });
+});
+
+describe('every rich part carries a fallback', () => {
+  /** A drain hook that hands over the prompt's choices, as the approval index does when a prompt goes out. */
+  const choicesHook = (choices: string[]): DrainHooks => ({ beforeSend: () => ({ ok: true, value: { choices } }) });
+
+  /** A refusal that names nothing landed and no retry, the platform saying no outright. */
+  const refused = (kind: string): ChannelSendResult => ({ ok: false, error: { kind, message: `${kind} by the platform`, unsupported: false, retryable: false, sentBeforeError: false, formRefused: true } });
+
+  it('fallback: refuses a buttons part with no fallback, an empty one, or one that answers no item, and queues nothing', () => {
+    const world = temporaryStateRoot();
+    const base = { stateRoot: world.stateRoot, identity: world.identity, channel: 'telegram' as const, conversationId: '81234567', text: 'Deploy?\n\nPress a button to answer.', itemId: 'ny-fallback-1' };
+    const missing = enqueueChannel({ ...base, key: 'notice-fallback-1', rich: { kind: 'buttons', fallback: undefined as unknown as string } });
+    expect(missing).toEqual({ ok: false, reason: 'queue-fallback-missing', detail: 'buttons' });
+    expect(enqueueChannel({ ...base, key: 'notice-fallback-2', rich: { kind: 'buttons', fallback: '  \n ' } })).toEqual({ ok: false, reason: 'queue-fallback-missing', detail: 'buttons' });
+    expect(enqueueChannel({ ...base, key: 'notice-fallback-3', itemId: null, rich: { kind: 'buttons', fallback: 'Deploy?\n\nReply YES or NO.' } })).toMatchObject({ ok: false, reason: 'queue-rich-invalid' });
+    expect(listQueueEntries(world.stateRoot, world.identity)).toEqual([]);
+  });
+
+  it('fallback: refuses a Markdown or file part with no fallback, and a file outside the allowed roots', () => {
+    const world = temporaryStateRoot();
+    const outside = tempDir('bots-fallback-out-');
+    writeFileSync(join(outside, 'report.txt'), 'report');
+    const base = { stateRoot: world.stateRoot, identity: world.identity, channel: 'slack' as const, conversationId: 'C07FALLBACK', text: 'Report' };
+    expect(enqueueChannel({ ...base, key: 'send-fallback-md', rich: { kind: 'markdown', fallback: '' } })).toEqual({ ok: false, reason: 'queue-fallback-missing', detail: 'markdown' });
+    expect(enqueueChannel({ ...base, key: 'send-fallback-file', rich: { kind: 'file', fallback: '', path: join(outside, 'report.txt') } })).toEqual({ ok: false, reason: 'queue-fallback-missing', detail: 'file' });
+    expect(enqueueChannel({ ...base, key: 'send-fallback-out', rich: { kind: 'file', fallback: 'Report: report.txt', path: join(outside, 'report.txt') } })).toMatchObject({ ok: false, reason: 'queue-file-refused' });
+    // The same file inside a root the caller names is taken, and the entry keeps its resolved path.
+    const taken = enqueueChannel({ ...base, key: 'send-fallback-in', rich: { kind: 'file', fallback: 'Report: report.txt', path: join(outside, 'report.txt') }, fileRoots: [outside] });
+    expect(taken.ok && taken.value.entry.rich).toEqual({ kind: 'file', fallback: 'Report: report.txt', path: join(outside, 'report.txt') });
+  });
+
+  it('fallback: a buttons part the platform refuses outright goes out once more as its fallback in the same pass, and says numbered', async () => {
+    const world = temporaryStateRoot();
+    const fallback = 'Deploy?\n\nReply with a number:\n1  now\n2  later';
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-fallback-run', channel: 'telegram', conversationId: '81234567', text: 'Deploy?\n\nPress a button to answer.', itemId: 'ny-fallback-run', rich: { kind: 'buttons', fallback } });
+    expect(queued.ok).toBe(true);
+    const fake = fakeTransport({ sends: [refused('rejected')] });
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake }, hooks: choicesHook(['now', 'later']) });
+
+    expect(sends(fake).map((call) => [call.intent?.kind, call.intent?.text])).toEqual([
+      ['buttons', 'Deploy?\n\nPress a button to answer.'],
+      ['text', fallback],
+    ]);
+    expect(report.lines.map((line) => line.state)).toEqual(['delivered']);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'notice-fallback-run');
+    expect(entry.ok && entry.value.attempts).toBe(1);
+    expect(entry.ok && entry.value.parts.map((part) => [part.form, part.state])).toEqual([['numbered', 'delivered']]);
+  });
+
+  it('fallback: a send that may have landed or is due a retry never falls to the fallback', async () => {
+    const world = temporaryStateRoot();
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-fallback-maybe', channel: 'telegram', conversationId: '81234567', text: 'Deploy?', itemId: 'ny-fallback-maybe', rich: { kind: 'buttons', fallback: 'Deploy? Reply YES or NO.' } });
+    const fake = fakeTransport({ sends: [{ ok: false, error: { kind: 'transport-error', message: 'socket hang up', unsupported: false, retryable: false, sentBeforeError: true } }] });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake }, hooks: choicesHook(['YES', 'NO']) });
+    expect(sends(fake)).toHaveLength(1);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'notice-fallback-maybe');
+    expect(entry.ok && entry.value.state).toBe('unknown');
+  });
+
+  it('fallback: a server error, a timeout, a rate limit or a refusal the transport did not name a form refusal each make exactly one send', async () => {
+    const world = temporaryStateRoot();
+    const error = (kind: string, retryable: boolean, sentBeforeError: boolean): ChannelSendResult => ({ ok: false, error: { kind, message: kind, unsupported: false, retryable, sentBeforeError } });
+    const cases: Array<[string, ChannelSendResult, string]> = [
+      ['server', error('server-error', false, true), 'unknown'],
+      ['timeout', error('transport-error', false, true), 'unknown'],
+      ['limited', error('rate-limited', true, false), 'queued'],
+      ['unlisted', error('rejected', false, false), 'failed'],
+    ];
+    for (const [name, sent, state] of cases) {
+      const key = `notice-one-send-${name}`;
+      enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: key, text: 'Deploy?', itemId: `ny-${key}`, rich: { kind: 'buttons', fallback: 'Deploy? Reply YES or NO.' } });
+      const fake = fakeTransport({ sends: [sent] });
+      await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake }, hooks: choicesHook(['YES', 'NO']), only: key });
+      expect(sends(fake), name).toHaveLength(1);
+      const entry = readQueueEntry(world.stateRoot, world.identity, key);
+      expect(entry.ok && entry.value.state, name).toBe(state);
+    }
+  });
+
+  it('fallback: the fallback is on record as posting before it posts, so a stop mid-send leaves a receipt that names it', async () => {
+    const world = temporaryStateRoot();
+    const fallback = 'Deploy?\n\nReply with a number:\n1  now\n2  later';
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-fallback-record', channel: 'telegram', conversationId: '81234567', text: 'Deploy?\n\nPress a button to answer.', itemId: 'ny-fallback-record', rich: { kind: 'buttons', fallback } });
+    const fake = fakeTransport({ sends: [refused('rejected')] });
+    const seen: unknown[] = [];
+    const watching: ChannelAdapter = {
+      ...fake,
+      send: async (intent, cursor) => {
+        const onDisk = readQueueEntry(world.stateRoot, world.identity, 'notice-fallback-record');
+        seen.push(onDisk.ok ? onDisk.value.parts.map((part) => [part.form ?? null, part.state, part.text]) : onDisk.reason);
+        return fake.send(intent, cursor);
+      },
+    };
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: watching }, hooks: choicesHook(['now', 'later']) });
+    expect(seen).toEqual([
+      [['buttons', 'sending', 'Deploy?\n\nPress a button to answer.']],
+      [['numbered', 'sending', fallback]],
+    ]);
+  });
+
+  it('fallback: once a part landed, a later part refused outright ends the entry failed and sends no fallback, so nothing shows twice', async () => {
+    const world = temporaryStateRoot();
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-fallback-landed', channel: 'telegram', conversationId: '81234567', text: '**one**', rich: { kind: 'markdown', fallback: 'one' } });
+    const fake = fakeTransport();
+    const landedThenRefused: ChannelAdapter = {
+      ...fake,
+      send: async (intent, cursor) => {
+        fake.calls.push({ op: 'send', intent });
+        cursor?.plan(['**one**', '**two**']);
+        cursor?.landed(0, 'm-1', 'markdown');
+        return refused('rejected');
+      },
+    };
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: landedThenRefused } });
+    expect(report.lines.map((line) => line.state)).toEqual(['failed']);
+    expect(sends(fake)).toHaveLength(1);
+    const entry = readQueueEntry(world.stateRoot, world.identity, 'send-fallback-landed');
+    expect(entry.ok && entry.value.parts.map((part) => [part.form, part.state, part.platformMessageIds])).toEqual([['markdown', 'delivered', ['m-1']], ['markdown', 'queued', []]]);
+  });
+
+  it('upload: an entry a stopped drain left mid-upload ends unknown and queues its link, and is never uploaded again', async () => {
+    const world = temporaryStateRoot();
+    const folder = attachmentsFolder(world.stateRoot, world.identity);
+    mkdirSync(folder, { recursive: true });
+    const path = join(folder, 'report.txt');
+    writeFileSync(path, 'report');
+    const key = 'send-upload-stopped';
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: '81234567', text: 'Report', rich: { kind: 'file', fallback: `Report: ${path}`, path } });
+    const queued = readQueueEntry(world.stateRoot, world.identity, key);
+    if (!queued.ok) throw new Error(queued.reason);
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, key), { ...queued.value, state: 'sending', attempts: 1, parts: [{ text: 'Report', state: 'sending', platformMessageIds: [], form: 'upload' }] });
+
+    const fake = fakeTransport();
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake } });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake } });
+
+    expect(sends(fake).map((call) => [call.intent?.kind, call.intent?.text])).toEqual([['text', `${UPLOAD_MAY_HAVE_LANDED_LINE}\nReport: ${path}`]]);
+    const entry = readQueueEntry(world.stateRoot, world.identity, key);
+    expect(entry.ok && entry.value.state).toBe('unknown');
+    const link = readQueueEntry(world.stateRoot, world.identity, uploadLinkKey(key));
+    expect(link.ok && link.value.state).toBe('delivered');
+  });
+
+  it('fallback: a parked run queues its buttons prompt with the text form as the fallback, and a text channel with none', async () => {
+    const world = botWorld();
+    const { runId } = await parked(world, 'ask-rich', '{targets: [telegram:81234567, signal:+15550101]}');
+    const buttons = entryOf(world, noticeKey(runId, 'telegram'));
+    expect(buttons.rich?.kind).toBe('buttons');
+    expect(buttons.rich?.fallback).toBe(buttons.text.replace('Press a button to answer.', 'Reply with a number:\n1  email\n2  chat'));
+    // The text channel's prompt is already in its text form, so it carries no rich part.
+    expect(entryOf(world, noticeKey(runId, 'signal')).rich).toBeUndefined();
+  });
+
+  it('fallback: a prompt that fell to its text form is rewritten from that text, and a buttons one from its own', async () => {
+    const world = temporaryStateRoot();
+    const fallback = 'Deploy?\n\nReply YES or NO.';
+    for (const [key, sendsScript] of [['notice-sent-fell', [refused('rejected')]], ['notice-sent-buttons', []]] as const) {
+      enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: key, text: 'Deploy?\n\nPress a button to answer.', itemId: `ny-${key}`, rich: { kind: 'buttons', fallback } });
+      await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fakeTransport({ sends: [...sendsScript] }) }, hooks: choicesHook(['YES', 'NO']), only: key });
+    }
+    const sent = (key: string): unknown => {
+      const read = readQueueEntry(world.stateRoot, world.identity, key);
+      return read.ok ? promptSent(read.value) : read.reason;
+    };
+    expect(sent('notice-sent-fell')).toEqual({ text: fallback, form: 'text' });
+    expect(sent('notice-sent-buttons')).toEqual({ text: 'Deploy?\n\nPress a button to answer.', form: 'buttons' });
+  });
+
+  it('form: a plain message records plain, and a prompt queued before rich parts existed records the rung it took', async () => {
+    const world = temporaryStateRoot();
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-form-plain', channel: 'telegram', conversationId: '81234567', text: 'Done.' });
+    enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-form-legacy', channel: 'telegram', conversationId: '81234568', text: 'Deploy?\n\nPress a button to answer.', itemId: 'ny-form-legacy' });
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fakeTransport() }, hooks: choicesHook(['YES', 'NO']) });
+    const forms = (key: string): unknown => {
+      const read = readQueueEntry(world.stateRoot, world.identity, key);
+      return read.ok ? read.value.parts.map((part) => part.form) : read.reason;
+    };
+    expect(forms('send-form-plain')).toEqual(['plain']);
+    expect(forms('notice-form-legacy')).toEqual(['buttons']);
   });
 });
 
