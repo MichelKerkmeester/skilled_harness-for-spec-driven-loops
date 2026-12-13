@@ -87,7 +87,7 @@ A post runs `/usr/bin/osascript` by `execFile`, never a shell, with a fixed eigh
 | `runtime/lib/delivery.ts` | Modified | `imessage` acknowledges a post |
 | `.skilled/bin/bots.cjs` | Modified | The `listen` transport row, the usage line and a `refused` probe kind that exits 4 |
 | `runtime/lib/README.md` | Modified | A module row and the setup edge |
-| `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 9 for iMessage: the gate, the terms caveat, Full Disk Access, the live check; tier e names iMessage |
+| `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 10 for iMessage, after Discord's section 9: the gate, the terms caveat, Full Disk Access, the live check; tier e names iMessage |
 | `feature-catalog/operator-loop/messaging-channels.md`, `feature-catalog/scheduling/launchd-installer.md` | Modified | The listener channel lists name imessage |
 | `runtime/tests/channel-imessage.vitest.ts` | Created | 19 cases over a fixture database and a fake sender |
 | `runtime/tests/channel-support.ts`, `channel-conformance.vitest.ts` | Modified | iMessage in the conformance matrix: four undeclared cases and one declared |

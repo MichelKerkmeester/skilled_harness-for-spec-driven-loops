@@ -6,7 +6,7 @@ trigger_phrases:
   - "bot definition fields"
   - "bot template"
   - "/bots:create"
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # BOT.md definition contract (/bots:create)
@@ -31,7 +31,7 @@ A bot declares when it runs with a `trigger` or with a `routine`. A `trigger` ha
 
 ### Delivery, Posture And Precheck
 
-`delivery` is either `local-only`, which sends nothing, or an object holding a `targets` list with an optional separate `onFailure` list. The posture fields declare isolation (`worktree` or `shared`) and a sandbox class. `secrets` names one vault entry in lowercase letters, digits and hyphens with at most 64 characters: the operator stores it with `bots secret set <name>`, a run gives the value to its child as `SKILLED_BOT_SECRET_<NAME>` and records only the name, a name outside the grammar is refused `secret-name-invalid` and a name the vault does not hold refuses the run `secret-unknown`. A missing isolation falls back to the repository default, and with no default either it is refused as `isolation-undeclared`. `precheck` names a command whose non-zero exit or `[SILENT]` output skips the run, and `spec_folder` binds a spec folder before dispatch. Three refusals catch a setting that would run nothing: a runtime key other than `kind`, `model`, `reasoningEffort` and `serviceTier` is refused `unknown-key` as `runtime.<key>` with a did-you-mean hint, a `spec_folder` that is absolute or holds a `..` segment or a control character is refused `spec_folder-invalid`, and the checker fails `spec-folder-missing` unless the folder sits under `specs/` and holds `spec.md`. The checker also fails a `git-hook` bot `trigger.git-hook-disabled` while `bots/config.json` leaves `gitHookTrigger` false.
+`delivery` is either `local-only`, which sends nothing, or an object holding a `targets` list with an optional separate `onFailure` list and an optional `escalateAfter`, a whole number of minutes or hours from `1m` to `24h` that reaches a parked question's later chat targets one at a time (any other value is refused `delivery.escalateAfter-invalid`; see [Messaging Channels](../../skilled-bot-execution/references/messaging-channels.md#escalation-to-more-chats)). Any other `delivery` key is refused `unknown-key`. The posture fields declare isolation (`worktree` or `shared`) and a sandbox class. `secrets` names one vault entry in lowercase letters, digits and hyphens with at most 64 characters: the operator stores it with `bots secret set <name>`, a run gives the value to its child as `SKILLED_BOT_SECRET_<NAME>` and records only the name, a name outside the grammar is refused `secret-name-invalid` and a name the vault does not hold refuses the run `secret-unknown`. A missing isolation falls back to the repository default, and with no default either it is refused as `isolation-undeclared`. `precheck` names a command whose non-zero exit or `[SILENT]` output skips the run, and `spec_folder` binds a spec folder before dispatch. Three refusals catch a setting that would run nothing: a runtime key other than `kind`, `model`, `reasoningEffort` and `serviceTier` is refused `unknown-key` as `runtime.<key>` with a did-you-mean hint, a `spec_folder` that is absolute or holds a `..` segment or a control character is refused `spec_folder-invalid`, and the checker fails `spec-folder-missing` unless the folder sits under `specs/` and holds `spec.md`. The checker also fails a `git-hook` bot `trigger.git-hook-disabled` while `bots/config.json` leaves `gitHookTrigger` false.
 
 ### Template
 

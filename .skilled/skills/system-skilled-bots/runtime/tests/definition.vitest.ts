@@ -152,6 +152,29 @@ describe('rejected definitions', () => {
   });
 });
 
+describe('delivery escalateAfter', () => {
+  const bot = (delivery: string) => `---\nid: b\ntrigger: {kind: manual}\ndelivery: ${delivery}\n---\nbody\n`;
+
+  it('escalateAfter reads minutes or hours as milliseconds, and its absence leaves the delivery as it always was', () => {
+    expect(parseDefinition(bot('{targets: [telegram:1, slack:C1], escalateAfter: 10m}'))).toMatchObject({
+      ok: true,
+      value: { delivery: { mode: 'targets', targets: ['telegram:1', 'slack:C1'], onFailure: null, escalateAfterMs: 600_000 } },
+    });
+    expect(parseDefinition(bot('{targets: [telegram:1], escalateAfter: 2h}'))).toMatchObject({ ok: true, value: { delivery: { escalateAfterMs: 7_200_000 } } });
+    const plain = parseDefinition(bot('{targets: [telegram:1]}'));
+    if (!plain.ok) throw new Error(plain.reason);
+    expect(plain.value.delivery).toEqual({ mode: 'targets', targets: ['telegram:1'], onFailure: null });
+    expect(parseDefinition(bot('{targets: [telegram:1], escalateAfter: null}'))).toMatchObject({ ok: true, value: { delivery: { mode: 'targets', targets: ['telegram:1'], onFailure: null } } });
+  });
+
+  it('escalateAfter refuses a bare number, a zero, seconds and anything past a day', () => {
+    for (const value of ['10', '0m', '30s', '25h', '1441m', '"ten minutes"', '[10m]']) {
+      expect(parseDefinition(bot(`{targets: [telegram:1], escalateAfter: ${value}}`)), value).toMatchObject({ ok: false, reason: 'delivery.escalateAfter-invalid' });
+    }
+    expect(parseDefinition(bot('{targets: [telegram:1], escalateAfter: 24h}'))).toMatchObject({ ok: true, value: { delivery: { escalateAfterMs: 86_400_000 } } });
+  });
+});
+
 describe('runtime keys and spec_folder', () => {
   const bot = (lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', ...lines, '---', 'body', ''].join('\n');
 

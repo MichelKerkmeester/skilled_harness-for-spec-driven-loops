@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, writeChannelConfig } from '../lib/channel.js';
+import { createDiscordTransport } from '../lib/channel-discord.js';
 import { createIMessageTransport } from '../lib/channel-imessage.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
@@ -287,6 +288,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    discord: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     imessage: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
   });
 }
@@ -320,6 +322,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   signal: '+15550101',
   whatsapp: '15550102',
   ntfy: 'skilled-conformance',
+  discord: '1090000000000000001',
   imessage: '+15550103',
 });
 
@@ -339,6 +342,7 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['ntfy', 'test-ntfy-token-conformance-1'],
   ['ntfy-server', UNREACHABLE_BASE],
   ['ntfy-link', 'https://bots.example.com/conformance'],
+  ['discord', 'test-discord-token-conformance-1'],
 ] as const);
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
@@ -474,6 +478,20 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       }
       return json(404, {});
     }
+    if (channel === 'discord') {
+      const posted = /^\/channels\/(\d+)\/messages$/.exec(path);
+      if (init?.method === 'POST' && posted !== null) {
+        observe(payload.components !== undefined ? 'buttons' : 'sendText', posted[1] as string);
+        sent += 1;
+        return json(200, { id: `10900000000000010${String(sent).padStart(2, '0')}`, channel_id: posted[1], content: payload.content });
+      }
+      const edited = /^\/channels\/(\d+)\/messages\/(\d+)$/.exec(path);
+      if (init?.method === 'PATCH' && edited !== null) {
+        observe('edit', edited[1] as string);
+        return json(200, { id: edited[2], channel_id: edited[1], content: payload.content });
+      }
+      return json(404, { message: '404: Not Found', code: 0 });
+    }
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
@@ -578,6 +596,19 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
     case 'ntfy':
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
+    case 'discord':
+      return createDiscordTransport({
+        ...shared,
+        secretName: 'discord',
+        fetch: platform.fetch,
+        socket: () => {
+          throw new Error('the conformance suite opens no socket');
+        },
+        apiBase: UNREACHABLE_BASE,
+        gatewayUrl: 'ws://127.0.0.1:9',
+        sleep: async () => {},
+        log: () => {},
+      });
     case 'imessage':
       // The gate needs a Mac and the operator's terms review, so the case declares both; a send never opens the database.
       writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { imessage: { secret: 'imessage', enabled: true, termsReviewed: true } } });
@@ -613,6 +644,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   signal: '1764104700001',
   whatsapp: 'wamid.conformance-1',
   ntfy: 'ntfyconformance1',
+  discord: '1090000000000000101',
   imessage: 'imessage-conformance-1',
 });
 
