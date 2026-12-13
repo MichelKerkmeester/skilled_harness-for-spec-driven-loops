@@ -852,6 +852,37 @@ test('a real change on a trials item records verified', (t) => {
   assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'done');
 });
 
+test('a trials item recaptures a baseline written before its trials line', (t) => {
+  const rows = [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -f done.txt'],
+  ];
+  const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop(rows), { git: true });
+
+  // The item is graded by one run first, so its baseline holds no trial counts.
+  const next = runCli(['next', '--packet', packetDir]);
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(readStateRows(packetDir)[0].verify.trials, undefined);
+
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop(rows, { extraLines: ['trials: inspect 4'] }), 'utf8');
+  const rebound = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(rebound.status, 0, rebound.stderr);
+
+  // A baseline with no counts can never be cleared, so the next offer captures a
+  // counted one instead of grading every later record against one run.
+  const recounted = runCli(['next', '--packet', packetDir]);
+  assert.equal(recounted.status, 0, recounted.stderr);
+  const stateRows = readStateRows(packetDir);
+  assert.deepEqual(stateRows.map((row) => row.kind), ['baseline', 'rebind', 'baseline']);
+  assert.deepEqual(stateRows[2].verify.trials, { runs: 4, passes: 0, exits: [1, 1, 1, 1] });
+
+  fs.writeFileSync(path.join(packetDir, 'done.txt'), 'done\n', 'utf8');
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.deepEqual(row.verify.trials, { runs: 4, passes: 4, exits: [0, 0, 0, 0] });
+});
+
 test('a plain item runs its verify once', (t) => {
   const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
     ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'node plain.cjs'],
@@ -994,6 +1025,44 @@ test('a refused rebind leaves the store unchanged', (t) => {
   assert.equal(readJsonResult(refused).ok, false);
   assert.equal(fs.existsSync(storeCopy), false);
   assert.equal(fs.readFileSync(statePath, 'utf8'), before);
+});
+
+test('rebind refreshes the pinned store after a protected file changes', (t) => {
+  const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'node check-scorer.cjs "$LOOP_PINNED_DIR"'],
+  ], { extraLines: ['protected: scorer.cjs', 'verify from: pinned'] }), { git: true });
+  fs.writeFileSync(path.join(packetDir, 'scorer.cjs'), 'module.exports = 1;\n', 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'check-scorer.cjs'), [
+    "const fs = require('node:fs');",
+    "const path = require('node:path');",
+    "const text = fs.readFileSync(path.join(process.argv[2], 'scorer.cjs'), 'utf8');",
+    "process.exit(text === 'module.exports = 2;\\n' ? 0 : 1);",
+  ].join('\n') + '\n', 'utf8');
+  const storeCopy = path.join(packetDir, '.loop-pinned', 'scorer.cjs');
+
+  const next = runCli(['next', '--packet', packetDir]);
+  assert.equal(next.status, 0, next.stderr);
+  assert.equal(fs.readFileSync(storeCopy, 'utf8'), 'module.exports = 1;\n');
+  assert.equal(readStateRows(packetDir)[0].verify.exit, 1);
+
+  // The live scorer changes on purpose, so the next command refuses until the
+  // operator re-approves the new bytes with a rebind.
+  fs.writeFileSync(path.join(packetDir, 'scorer.cjs'), 'module.exports = 2;\n', 'utf8');
+  const refused = runCli(['next', '--packet', packetDir]);
+  assert.equal(refused.status, 1, refused.stderr);
+  assert.deepEqual(readJsonResult(refused).errors, [
+    'protected file "scorer.cjs" changed since the loop was approved; run rebind to re-approve',
+  ]);
+
+  // The rebind row approves the new bytes, so the store has to hold them. A store
+  // left at the old approval refuses every later run and names this same rebind.
+  const rebound = runCli(['rebind', '--packet', packetDir]);
+  assert.equal(rebound.status, 0, rebound.stderr);
+  assert.equal(fs.readFileSync(storeCopy, 'utf8'), 'module.exports = 2;\n');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.equal(readJsonResult(recorded).status, 'verified');
 });
 
 test('pinned mode fails closed on an unlisted scorer import', (t) => {
@@ -1734,6 +1803,8 @@ test('deep-loop workflow offers the scorer isolation lines', () => {
   const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
   const draft = workflow.slice(workflow.indexOf('step_draft_packet:'), workflow.indexOf('step_check_contract:'));
   const dispatch = workflow.slice(workflow.indexOf('step_dispatch_ready:'), workflow.indexOf('step_baseline_passed:'));
+  const runRule = dispatch.slice(dispatch.indexOf('run_rule:'), dispatch.indexOf('after_record:'));
+  const statusRules = dispatch.slice(dispatch.indexOf('status_rules:'), dispatch.indexOf('recovery:'));
 
   assert.match(draft, /`trials: <id> <n>`/);
   assert.match(draft, /`verify from: pinned`/);
@@ -1741,6 +1812,10 @@ test('deep-loop workflow offers the scorer isolation lines', () => {
   assert.match(draft, /node_modules/);
   assert.match(dispatch, /workspace\.path/);
   assert.match(dispatch, /working directory/);
+  assert.match(runRule, /`trials:` line[\s\S]*Wilson comparison/);
+  assert.match(runRule, /last of its n runs/);
+  assert.match(statusRules, /Wilson lower bound[\s\S]*last of its n runs/);
+  assert.match(statusRules, /read `verify\.trials` with the exit/);
 });
 
 test('deep-loop workflow reads stalls and a failed final verify in step_report', () => {
@@ -3671,9 +3746,11 @@ test('start copies uncommitted live files into the workspace', (t) => {
   assert.equal(path.basename(row.workspace.path).startsWith('loop-workspace-'), true);
   assert.equal(row.workspace.live_fingerprint.scope_sha256.length, 64);
 
-  const statePath = path.join(packetDir, 'loop-state.jsonl');
-  const stateRow = JSON.parse(fs.readFileSync(statePath, 'utf8').trim());
-  assert.deepEqual(stateRow.workspace, row.workspace);
+  const stateRows = readStateRows(packetDir);
+  // The baseline is captured before the copy, so the fingerprint the copy stores
+  // already covers the runner's own baseline run.
+  assert.deepEqual(stateRows.map((stateRow) => stateRow.kind), ['baseline', 'started']);
+  assert.deepEqual(stateRows[1].workspace, row.workspace);
 });
 
 test('start on a unit that is not ready is refused', (t) => {
@@ -3966,6 +4043,144 @@ test('an isolated failure removes its copy', (t) => {
   assert.equal(fs.existsSync(startRow.workspace.path), false);
 });
 
+// A copy's base commit is the tree it started from, so the live repo needs a
+// commit helper of its own once a test edits files it tracks.
+function commitAll(packetDir, message) {
+  childProcess.execFileSync('git', [
+    '-c', 'user.name=loop-test', '-c', 'user.email=loop-test@localhost', '-c', 'commit.gpgsign=false',
+    'add', '-A',
+  ], { cwd: packetDir, stdio: 'ignore' });
+  childProcess.execFileSync('git', [
+    '-c', 'user.name=loop-test', '-c', 'user.email=loop-test@localhost', '-c', 'commit.gpgsign=false',
+    'commit', '--no-verify', '-q', '-m', message,
+  ], { cwd: packetDir, stdio: 'ignore' });
+}
+
+test('an isolated baseline runs before the copy so its own write is not live drift', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'node score.cjs'],
+  ], { extraLines: ['isolate: inspect'] });
+  // The verify writes beside itself, so a baseline run taken after the copy's
+  // fingerprint would look like a live edit and refuse an honest pass.
+  fs.writeFileSync(path.join(packetDir, 'score.cjs'), [
+    "const fs = require('node:fs');",
+    "fs.writeFileSync('verify-runs.txt', 'ran\\n');",
+    "process.exit(fs.existsSync('made.txt') ? 0 : 1);",
+  ].join('\n') + '\n', 'utf8');
+
+  const started = runCli(['start', '--packet', packetDir, '--item', 'inspect']);
+  assert.equal(started.status, 0, started.stderr);
+  const startRow = readJsonResult(started);
+  t.after(() => fs.rmSync(startRow.workspace.path, { recursive: true, force: true }));
+  const stateRows = readStateRows(packetDir);
+  assert.deepEqual(stateRows.map((stateRow) => stateRow.kind), ['baseline', 'started']);
+  assert.equal(stateRows[0].verify.exit, 1);
+  assert.equal(fs.existsSync(path.join(startRow.workspace.path, 'verify-runs.txt')), true);
+
+  fs.writeFileSync(path.join(startRow.workspace.path, 'made.txt'), 'from the copy\n', 'utf8');
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.equal(row.workspace.applied, true);
+  assert.deepEqual(row.workspace.files, ['made.txt']);
+  assert.equal(fs.readFileSync(path.join(packetDir, 'made.txt'), 'utf8'), 'from the copy\n');
+});
+
+test('an isolated pass applies a change the copy committed', (t) => {
+  const packetDir = isolatedListPacket(t);
+  fs.writeFileSync(path.join(packetDir, 'a.txt'), 'old a\n', 'utf8');
+  commitAll(packetDir, 'live base');
+  assert.equal(runCli(['next', '--packet', packetDir]).status, 0);
+  const startRow = readJsonResult(runCli(['start', '--packet', packetDir, '--item', 'inspect']));
+  t.after(() => fs.rmSync(startRow.workspace.path, { recursive: true, force: true }));
+  const copy = startRow.workspace.path;
+  fs.writeFileSync(path.join(copy, 'a.txt'), 'new a\n', 'utf8');
+  commitAll(copy, 'the executor committed its edit');
+  fs.writeFileSync(path.join(copy, 'made.txt'), 'from the copy\n', 'utf8');
+
+  // The diff is read against the copy's base commit, so an edit the executor
+  // committed in the copy is still part of what gets applied.
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.deepEqual(row.workspace.files, ['a.txt', 'made.txt']);
+  assert.equal(fs.readFileSync(path.join(packetDir, 'a.txt'), 'utf8'), 'new a\n');
+  assert.equal(fs.readFileSync(path.join(packetDir, 'made.txt'), 'utf8'), 'from the copy\n');
+});
+
+test('an isolated pass applies a tracked file the copy ignores', (t) => {
+  const packetDir = isolatedListPacket(t);
+  fs.writeFileSync(path.join(packetDir, '.gitignore'), 'ignored.txt\n', 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'ignored.txt'), 'old ignored\n', 'utf8');
+  childProcess.execFileSync('git', ['add', '-f', '.gitignore', 'ignored.txt'], { cwd: packetDir, stdio: 'ignore' });
+  commitAll(packetDir, 'live base');
+  assert.equal(runCli(['next', '--packet', packetDir]).status, 0);
+  const startRow = readJsonResult(runCli(['start', '--packet', packetDir, '--item', 'inspect']));
+  t.after(() => fs.rmSync(startRow.workspace.path, { recursive: true, force: true }));
+  const copy = startRow.workspace.path;
+  fs.writeFileSync(path.join(copy, 'ignored.txt'), 'new ignored\n', 'utf8');
+  fs.writeFileSync(path.join(copy, 'made.txt'), 'from the copy\n', 'utf8');
+
+  // The live repo tracks a file its own ignore rules match, so the copy has to
+  // index that file by force or its edit never enters the diff.
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.deepEqual(row.workspace.files, ['ignored.txt', 'made.txt']);
+  assert.equal(fs.readFileSync(path.join(packetDir, 'ignored.txt'), 'utf8'), 'new ignored\n');
+});
+
+test('an isolated pass with no copy change records an empty write set', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -e .git'],
+  ], { extraLines: ['isolate: inspect', 'baseline: skip inspect because the verify needs external state'] });
+  const started = runCli(['start', '--packet', packetDir, '--item', 'inspect']);
+  assert.equal(started.status, 0, started.stderr);
+  const startRow = readJsonResult(started);
+  t.after(() => fs.rmSync(startRow.workspace.path, { recursive: true, force: true }));
+
+  // An empty patch is not a patch git will take, so the pass is recorded as the
+  // empty write set rather than refused with a message about a diff.
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.equal(row.workspace.applied, true);
+  assert.deepEqual(row.workspace.files, []);
+  assert.equal(row.workspace.diff_sha256, crypto.createHash('sha256').update('').digest('hex'));
+  assert.equal(fs.existsSync(startRow.workspace.path), false);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'done');
+});
+
+test('an isolated start in a packet outside the project root lists its files', (t) => {
+  const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-project-'));
+  t.after(() => fs.rmSync(projectRoot, { recursive: true, force: true }));
+  childProcess.execFileSync('git', ['init', '-q'], { cwd: projectRoot, stdio: 'ignore' });
+  fs.writeFileSync(path.join(projectRoot, 'probe.txt'), 'in the project\n', 'utf8');
+  const packetDir = createPacket(t, makeGoal('list', '3 rounds'), makeLoop([
+    ['inspect', '', 'local agent', 'yes', 'the change passes its verify', 'test -f made.txt'],
+  ], { extraLines: ['isolate: inspect'] }));
+
+  // The packet sits outside the git project the verify runs in, so a pathspec
+  // that excludes its own log would climb out of the repository and refuse.
+  const started = runCli(['start', '--packet', packetDir, '--item', 'inspect'], { cwd: projectRoot });
+  assert.equal(started.status, 0, started.stderr);
+  const startRow = readJsonResult(started);
+  t.after(() => fs.rmSync(startRow.workspace.path, { recursive: true, force: true }));
+  assert.equal(fs.readFileSync(path.join(startRow.workspace.path, 'probe.txt'), 'utf8'), 'in the project\n');
+  fs.writeFileSync(path.join(startRow.workspace.path, 'made.txt'), 'from the copy\n', 'utf8');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'), { cwd: projectRoot });
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.deepEqual(row.workspace.files, ['made.txt']);
+  assert.equal(fs.readFileSync(path.join(projectRoot, 'made.txt'), 'utf8'), 'from the copy\n');
+});
+
 test('record without an open workspace refuses', (t) => {
   const packetDir = isolatedListPacket(t);
   const statePath = path.join(packetDir, 'loop-state.jsonl');
@@ -4083,7 +4298,12 @@ test('the SKILL.md self-improvement example passes check', (t) => {
   const protectedLine = loopText.split('\n').find((line) => line.startsWith('protected:'));
   assert.ok(protectedLine, 'the example loop has no protected line');
   const protectedPaths = protectedLine.slice('protected:'.length).split(',').map((value) => value.trim()).filter(Boolean);
-  assert.ok(protectedPaths.length >= 2, 'the example protects the held-out files and the scorer');
+  assert.ok(protectedPaths.includes('grade/held-out.jsonl'), 'the example protects the held-out set it scores on');
+  assert.ok(protectedPaths.includes('grade/score.cjs'), 'the example protects the scorer it grades with');
+
+  const improveRow = loopText.split('\n').find((line) => line.startsWith('| improve |'));
+  assert.ok(improveRow, 'the example loop has no improve row');
+  assert.ok(improveRow.includes('--set held-out'), 'the improve row is graded on the held-out set');
 
   const packetDir = createPacket(t, makeGoal('list', '3 rounds'), loopText, { git: true });
   for (const relativePath of protectedPaths) {

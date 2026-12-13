@@ -1155,11 +1155,15 @@ function treeFingerprint(projectRoot, paths, statePath) {
 
 // The packet's log and pinned store are runner-owned, so a copy that carried
 // them would hold state the copy's own runs never wrote. Both are excluded from
-// the copy and from the fingerprint that decides whether the live tree moved.
+// the copy and from the fingerprint that decides whether the live tree moved. A
+// packet outside the project root has neither inside the copy, and git refuses
+// an exclusion pathspec that climbs out of the repository.
 function workspaceExcludedPaths(projectRoot, packetPath) {
   const root = path.resolve(projectRoot);
   const packetDir = path.resolve(root, packetPath === undefined || packetPath === null ? '.' : packetPath);
-  const relative = path.relative(root, packetDir).split(path.sep).join('/');
+  const relativePath = path.relative(root, packetDir);
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) return [];
+  const relative = relativePath.split(path.sep).join('/');
   const prefix = relative.length === 0 || relative === '.' ? '' : relative.replace(/\/+$/, '') + '/';
   return [prefix + 'loop-state.jsonl', prefix + PINNED_STORE_DIRNAME];
 }
@@ -1215,12 +1219,15 @@ function runWorkspaceGit(workspacePath, args) {
 // An isolated item's verify runs in a throwaway copy, so a failed edit never
 // reaches the live tree. The copy carries committed and uncommitted files
 // alike, and one private commit records the tree it started from so the diff
-// later holds only the item's own edits.
+// later holds only the item's own edits. The commit is forced, because a copied
+// ignore pattern would otherwise leave a listed file out of the base and every
+// later diff would report it as unchanged.
 function createWorkspace(projectRoot, packetPath, item) {
   const root = path.resolve(projectRoot);
   const scopePaths = item && Array.isArray(item.scope) ? item.scope : [];
   const files = listWorkspaceFiles(root, packetPath);
   const workspacePath = fs.mkdtempSync(path.join(os.tmpdir(), WORKSPACE_PREFIX));
+  let base;
   try {
     for (const file of files) {
       const source = path.join(root, file);
@@ -1243,14 +1250,18 @@ function createWorkspace(projectRoot, packetPath, item) {
       }
     }
     runWorkspaceGit(workspacePath, ['init', '-q']);
-    runWorkspaceGit(workspacePath, ['add', '-A']);
+    runWorkspaceGit(workspacePath, ['add', '-A', '-f']);
     runWorkspaceGit(workspacePath, ['commit', '--no-verify', '-q', '-m', 'base']);
+    // The base commit is named on the row, because the diff must be read against
+    // the tree the copy started from rather than whatever HEAD later holds.
+    base = runWorkspaceGit(workspacePath, ['rev-parse', 'HEAD']).trim();
   } catch (error) {
     fs.rmSync(workspacePath, { recursive: true, force: true });
     throw error;
   }
   return {
     path: workspacePath,
+    base,
     live_fingerprint: liveTreeFingerprint(root, packetPath, scopePaths),
   };
 }
@@ -1276,14 +1287,16 @@ function removeUnitWorkspace(rows, itemId, area) {
 
 // The diff is read as a buffer because a path in it need not be valid UTF-8,
 // and git is handed the same bytes back. The name list is what the row reports,
-// so a reader can see the write set without parsing the patch.
-function workspaceDiff(workspacePath) {
-  const diff = childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, 'diff', '--cached', '--binary'], {
+// so a reader can see the write set without parsing the patch. The base commit
+// is named, so a commit the executor made in the copy stays in the diff instead
+// of vanishing into the copy's new HEAD.
+function workspaceDiff(workspacePath, base) {
+  const diff = childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, 'diff', '--cached', '--binary', base], {
     cwd: workspacePath,
     stdio: ['ignore', 'pipe', 'ignore'],
     maxBuffer: 64 * 1024 * 1024,
   });
-  const files = childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, 'diff', '--cached', '--name-only', '-z'], {
+  const files = childProcess.execFileSync('git', [...WORKSPACE_GIT_CONFIG, 'diff', '--cached', '--name-only', '-z', base], {
     cwd: workspacePath,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
@@ -1295,14 +1308,21 @@ function workspaceDiff(workspacePath) {
 // A pass lands only while the live tree still holds the bytes the copy was
 // taken from, so a concurrent edit is refused instead of overwritten. A diff
 // the live tree will not take is refused the same way, and both refusals keep
-// the copy so the work it holds can still be inspected.
+// the copy so the work it holds can still be inspected. A pass that changed
+// nothing has no patch to hand git and is applied as the empty write set.
 function applyWorkspace(workspace, projectRoot, item) {
   const root = path.resolve(projectRoot);
   const copy = workspace.path;
   const scopePaths = item && Array.isArray(item.scope) ? item.scope : [];
   const packetPath = item && item.packet_path !== undefined ? item.packet_path : '.';
-  runWorkspaceGit(copy, ['add', '-A']);
-  const { diff, files } = workspaceDiff(copy);
+  if (typeof workspace.base !== 'string' || workspace.base.length === 0) {
+    throw new RefusalError(
+      'isolated item ' + item.id + ' is refused: its workspace records no base commit; run start again',
+      ['workspace copy kept at ' + copy],
+    );
+  }
+  runWorkspaceGit(copy, ['add', '-A', '-f']);
+  const { diff, files } = workspaceDiff(copy, workspace.base);
 
   const expected = workspace.live_fingerprint || {};
   const current = liveTreeFingerprint(root, packetPath, scopePaths);
@@ -1314,22 +1334,24 @@ function applyWorkspace(workspace, projectRoot, item) {
     );
   }
 
-  try {
-    childProcess.execFileSync('git', ['apply', '--check', '-'], {
-      cwd: root,
-      input: diff,
-      stdio: ['pipe', 'ignore', 'ignore'],
-    });
-    childProcess.execFileSync('git', ['apply', '--binary', '-'], {
-      cwd: root,
-      input: diff,
-      stdio: ['pipe', 'ignore', 'ignore'],
-    });
-  } catch (error) {
-    throw new RefusalError(
-      'isolated item ' + item.id + ' is refused: its diff does not apply to the live tree',
-      ['workspace copy kept at ' + copy],
-    );
+  if (diff.length > 0) {
+    try {
+      childProcess.execFileSync('git', ['apply', '--check', '-'], {
+        cwd: root,
+        input: diff,
+        stdio: ['pipe', 'ignore', 'ignore'],
+      });
+      childProcess.execFileSync('git', ['apply', '--binary', '-'], {
+        cwd: root,
+        input: diff,
+        stdio: ['pipe', 'ignore', 'ignore'],
+      });
+    } catch (error) {
+      throw new RefusalError(
+        'isolated item ' + item.id + ' is refused: its diff does not apply to the live tree',
+        ['workspace copy kept at ' + copy],
+      );
+    }
   }
 
   fs.rmSync(copy, { recursive: true, force: true });
@@ -1396,11 +1418,16 @@ function contractProtectedFiles(contract) {
 
 // The store is filled once from the live protected files and a copy that already
 // exists is never rewritten, so an edit made after approval is caught by the next
-// run instead of being healed from the live tree.
-function ensurePinnedCopy(packetDir, contract, digests) {
+// run instead of being healed from the live tree. A rebind has just approved the
+// live bytes, so it asks for a refresh: without one the store keeps the old bytes
+// and every later run refuses with advice the rebind cannot act on.
+function ensurePinnedCopy(packetDir, contract, digests, options = {}) {
   if (!contract || contract.verifyFrom !== 'pinned') return;
   const storeDir = pinnedStoreDir(packetDir);
   const projectRoot = resolveBinding(packetDir).project_root;
+  if (options.refresh === true) {
+    fs.rmSync(storeDir, { recursive: true, force: true });
+  }
   for (const protectedFile of contractProtectedFiles(contract)) {
     const copyPath = pinnedCopyPath(storeDir, protectedFile);
     if (copyPath === null || fs.existsSync(copyPath)) continue;
@@ -2487,9 +2514,20 @@ function baselineFor(rows, itemId, area) {
   return baseline;
 }
 
+// A baseline stands as the comparison point only when it measured the same thing
+// the item is graded by. A trials item needs trial counts on both sides, so a
+// baseline row written before its trials line, which holds one run, holds nothing
+// to compare and a fresh one is captured instead.
+function usableBaselineFor(contract, rows, itemId, area) {
+  const baseline = baselineFor(rows, itemId, area);
+  if (baseline === null) return null;
+  if (trialRunsFor(contract, itemId) === undefined) return baseline;
+  return baseline.verify && baseline.verify.trials ? baseline : null;
+}
+
 function captureBaselineIfNeeded(contract, rows, unit, round, statePath, binding, digests) {
   if (!unit.mutates || Object.prototype.hasOwnProperty.call(contract.baselineSkips || {}, unit.id)) return null;
-  const existingBaseline = baselineFor(rows, unit.id, unit.area);
+  const existingBaseline = usableBaselineFor(contract, rows, unit.id, unit.area);
   if (existingBaseline !== null) return existingBaseline;
 
   const item = contract.items.find((candidate) => candidate.id === unit.id);
@@ -2814,7 +2852,9 @@ function runRunner(command, argv) {
 
     // The store is filled only once the approved contract matches the live
     // files, and a copy that is already stored is left alone, so a tampered store
-    // is refused rather than rewritten from bytes no one approved.
+    // is refused rather than rewritten from bytes no one approved. A rebind is
+    // the one command that may replace it, because its row approves the live
+    // bytes it just read.
     if (command === 'next' || command === 'record' || command === 'start') {
       ensurePinnedCopy(options.packet, contract, digests);
     }
@@ -2881,9 +2921,11 @@ function runRunner(command, argv) {
       assertRegularStateFile(statePath);
       ensureTrailingNewline(statePath);
       fs.appendFileSync(statePath, JSON.stringify(row) + '\n', 'utf8');
-      // The row now approves the current protected bytes, so a missing store copy
-      // is filled from them for the runs that follow, after every refusal passed.
-      ensurePinnedCopy(options.packet, contract, digests);
+      // The row now approves the current protected bytes, so the store is
+      // refreshed from them for the runs that follow, after every refusal
+      // passed. Only this branch replaces an existing copy, because every other
+      // caller must still see a tampered store as a refusal.
+      ensurePinnedCopy(options.packet, contract, digests, { refresh: true });
       printResult(row);
       return 0;
     }
@@ -2920,6 +2962,18 @@ function runRunner(command, argv) {
       // refused start writes no row and leaves no directory behind. The copy
       // replaces an earlier one for the unit, whose base commit is already old.
       if (Array.isArray(contract.isolate) && contract.isolate.includes(item.id)) {
+        // The baseline is captured before the copy, so the fingerprint taken with
+        // the copy covers the runner's own baseline run. A baseline run afterwards
+        // would move the live tree and make every later apply refuse a good pass.
+        captureBaselineIfNeeded(
+          contract,
+          rows,
+          { id: item.id, area, mutates: item.mutates },
+          status.round,
+          statePath,
+          binding,
+          digests,
+        );
         removeUnitWorkspace(rows, item.id, area);
         row.workspace = createWorkspace(binding.project_root, binding.packet_path, {
           ...item,
@@ -3018,6 +3072,13 @@ function runRunner(command, argv) {
     let tree = null;
     if (options.run) {
       if (item.mutates) {
+        // An isolated item's baseline has to exist already, because running one
+        // now would move the live tree its copy's fingerprint was taken from.
+        // start captures it before the copy for that reason.
+        const baselineSkipped = Object.prototype.hasOwnProperty.call(contract.baselineSkips || {}, item.id);
+        if (isolated && !baselineSkipped && usableBaselineFor(contract, rows, item.id, area) === null) {
+          throw new RefusalError('isolated item ' + item.id + ' has no baseline for its workspace; run next to capture it, then start again');
+        }
         captureBaselineIfNeeded(contract, rows, { id: item.id, area, mutates: item.mutates }, status.round, statePath, binding, digests);
       }
       const command = effectiveVerifyCommand(item, rows, area);
@@ -3037,11 +3098,15 @@ function runRunner(command, argv) {
         // One lucky pass cannot stand in for a real change, so a trials item is
         // graded by its pass rate against the baseline counts instead.
         const observed = runTrials(command, trialRuns, verifyOptions(contract, binding, item, digests, workspacePath));
-        const baseline = baselineFor(rows, item.id, area);
-        const baselineTrials = baseline && baseline.verify ? baseline.verify.trials : null;
-        const passed = Boolean(baselineTrials) && compareTrials(
+        const baseline = usableBaselineFor(contract, rows, item.id, area);
+        // A baseline without counts can never be cleared, so it refuses the
+        // record by name instead of writing a failure the runs did not earn.
+        if (baseline === null) {
+          throw new RefusalError('trials item ' + item.id + ' has no baseline with trial counts; run next to capture one');
+        }
+        const passed = compareTrials(
           { passes: observed.passes, runs: observed.runs },
-          { passes: baselineTrials.passes, runs: baselineTrials.runs },
+          { passes: baseline.verify.trials.passes, runs: baseline.verify.trials.runs },
         ).passed;
         recordedStatus = passed ? 'verified' : 'failed';
         verify = {

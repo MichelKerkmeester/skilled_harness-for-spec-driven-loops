@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -54,7 +54,7 @@ Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`
 1. Working directory is the repository root.
 2. `node` is available and the shell is POSIX compatible.
 3. The packet exists at `.skilled/skills/system-deep-loop/deep-loop/`.
-4. `scripts/loop.cjs` and `scripts/loop-patterns.cjs` are present beside `SKILL.md`.
+4. `scripts/loop.cjs`, `scripts/loop-patterns.cjs` and `scripts/trial-stats.cjs` are present beside `SKILL.md`, because the runner requires all three when it loads and a missing one fails every subcommand.
 5. The `/deep:loop` command exists at `.skilled/commands/deep/loop.md` with its presentation and workflow assets.
 6. Conversation scenarios run from the repository root through the shared runner and need `tmux`, an installed and logged-in runtime and quota to spend. Missing pieces record `SKIP` with the missing piece named as the blocker.
 7. No scenario writes inside the repository. Runner fixtures use `/tmp/dlm-NNN`, and conversation runs use a scratch directory outside the repository.
