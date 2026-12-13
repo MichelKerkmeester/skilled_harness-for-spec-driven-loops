@@ -292,7 +292,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     slack: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
-    ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    ntfy: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
     discord: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
@@ -356,6 +356,8 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   ['ntfy', 'test-ntfy-token-conformance-1'],
   ['ntfy-server', UNREACHABLE_BASE],
   ['ntfy-link', 'https://bots.example.com/conformance'],
+  ['ntfy-reply', 'skilled-reply-conformance'],
+  ['ntfy-answer-key', 'test-ntfy-answer-key-conformance-0123456789'],
   ['discord', 'test-discord-token-conformance-1'],
   ['teams', 'test-teams-password-conformance-1'],
   ['teams-app-id', '00000000-0000-4000-8000-00000000c0f1'],
@@ -413,6 +415,19 @@ export function seedEmailLink(world: ConformanceWorld, address: string = CONFORM
     // No links file yet, so the address's link is the first.
   }
   links.links[linkKey('email', address)] = { channel: 'email', chatId: address, senderId: address, actor, linkedAt: new Date().toISOString() };
+  writeStateFile(linksFile(world.stateRoot, world.identity), links);
+}
+
+/** Link the conformance ntfy reply topic to one actor, written straight to the links file, because a button's token is bound to that actor. */
+export function seedNtfyReplyLink(world: ConformanceWorld, actor = 'ada'): void {
+  const topic = 'skilled-reply-conformance';
+  let links: { schemaVersion: 1; links: Record<string, unknown>; codes: Record<string, unknown>; lockouts: Record<string, unknown> } = { schemaVersion: 1, links: {}, codes: {}, lockouts: {} };
+  try {
+    links = JSON.parse(readFileSync(linksFile(world.stateRoot, world.identity), 'utf8')) as typeof links;
+  } catch {
+    // No links file yet, so the reply topic's link is the first.
+  }
+  links.links[linkKey('ntfy', topic)] = { channel: 'ntfy', chatId: topic, senderId: topic, actor, linkedAt: new Date().toISOString() };
   writeStateFile(linksFile(world.stateRoot, world.identity), links);
 }
 
@@ -545,7 +560,8 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       if (!authorised) return json(403, { code: 40301, http: 403, error: 'forbidden' });
       if (path === '/v1/account') return json(200, { username: 'conformance' });
       if (init?.method === 'POST' && path === '/') {
-        observe('sendText', String(payload.topic));
+        // A prompt notice draws its buttons as actions on the one post.
+        observe(Array.isArray(payload.actions) ? 'buttons' : 'sendText', String(payload.topic));
         sent += 1;
         return json(200, { id: `ntfyconformance${sent}`, event: 'message', topic: payload.topic });
       }
@@ -714,6 +730,7 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
         log: () => {},
       });
     case 'ntfy':
+      seedNtfyReplyLink(world);
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
     case 'discord':

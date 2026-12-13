@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.97.0
+version: 1.2.99.0
 ---
 
 # Skilled Bots User Guide
@@ -574,7 +574,7 @@ FAIL: definition.cursor-invalid: bots/digest/BOT.md: cursor-invalid (expected tr
 
 ### 3.9 Start from a recipe
 
-Six recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
+Seven recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
 
 | Recipe | Starts | What it is for |
 |---|---|---|
@@ -584,8 +584,9 @@ Six recipes ship with the runtime, each a complete bot definition in `bot.txt` w
 | `commit-reviewer` | cron `0 * * * *` | writes one review file per new commit on a branch |
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
+| `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
 
-Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default.
+Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default, apart from `scheduled-deep-review`'s `spec_folder`: the review keeps its state in a spec folder you already have, so the copy refuses `parameter-missing` without one.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses its defaults.
 
@@ -597,12 +598,16 @@ node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs nightly-
 
 ```text
 WROTE: <path>
+PASS: config: bots/config.json reads cleanly
+PASS: identity: <owner/name> (from config)
+PASS: definition: bots/nightly-report/BOT.md parses as nightly-report
+...
 COMMAND: bots schedule install nightly-report
 COMMAND: bots enable nightly-report
 COMMAND: bots status
 ```
 
-The script refuses a bot that already exists and a value outside letters, digits, space and `. _ / * , @ + -`. The gate form `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` fills every recipe in a temp checkout and checks each copy, printing one `PASS: <recipe>` line per recipe.
+After it writes the file, the script runs `bot-check.cjs --bot <id>` on it and prints those lines between `WROTE` and the commands. When that check fails, it prints every `FAIL` line, then `INFO: kept: <path> was written and kept`, with how to fix the file or remove its folder, prints no `COMMAND` lines and exits 1. A second fill of the same id is refused as `bot-exists` with the same advice. The script refuses a bot that already exists and a value outside letters, digits, space and `. _ / * , @ + -`. The gate form `node .skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs --check` fills every recipe in a temp checkout and checks each copy, printing one `PASS: <recipe>` line per recipe.
 
 The copy keeps the recipe's origin comment, so a later change to the recipe never reaches a bot already made from it.
 
@@ -2403,7 +2408,7 @@ The bare line is for `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `re
 
 **Uses:** The shipped recipe `clickup-code-review`, an event start on ClickUp, the secret `clickup-webhook`, the intake listener with its health check and the drain job.
 
-The recipe writes one file, `bots/clickup-code-review/BOT.md`. Each completed run writes one review to `reviews/clickup-<task-id>.md` and changes nothing outside `reviews/`.
+The recipe writes one file, `bots/clickup-code-review/BOT.md`. Each completed run works in a numbered worktree of its own, because the event text is not yours, writes one review to `reviews/clickup-<task-id>.md` in that tree and changes nothing outside `reviews/`.
 
 **The BOT.md:**
 
@@ -2414,7 +2419,7 @@ id: clickup-code-review
 trigger: {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}
 runtime: {kind: cli-codex}
 budget: {maxIterations: 6, timeoutSeconds: 900}
-isolation: shared
+isolation: worktree
 delivery: local-only
 version: 1.0.0.0
 ---
@@ -2434,6 +2439,8 @@ node .skilled/skills/system-skilled-bots/scripts/bot-check.cjs .
 
 ```text
 WROTE: <path>
+PASS: definition: bots/clickup-code-review/BOT.md parses as clickup-code-review
+...
 COMMAND: bots secret set clickup-webhook
 COMMAND: bots enable clickup-code-review
 COMMAND: bots schedule install intake:clickup
@@ -2445,7 +2452,7 @@ PASS: config: bots/config.json reads cleanly
 PASS: identity: local/bots-guide (from config)
 PASS: definition: bots/clickup-code-review/BOT.md parses as clickup-code-review
 PASS: executor-bounds: bots/clickup-code-review/BOT.md: runtime cli-codex within the executor's bounds
-PASS: isolation: bots/clickup-code-review/BOT.md: shared
+PASS: isolation: bots/clickup-code-review/BOT.md: worktree
 PASS: posture: bots/clickup-code-review/BOT.md: cli-codex honors sandbox workspace-write
 ```
 
@@ -2853,7 +2860,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (paused)` | `bots pause <id>` was run | `bots resume <id>` |
 | `bots: <id> refused before dispatch (precheck-failed)` | the precheck exited non-zero, was killed or ran past 60 seconds, and the detail reads `exit <n>`, `killed by <signal>` or `timed out after 60000 ms; its process group was ended` | run the `precheck` command by hand in the checkout |
 | `bots: <id> refused before dispatch (precheck-silent)` | the precheck printed `[SILENT]`, so the run was skipped on purpose | nothing, the skip is the outcome you asked for |
-| `bots: <id> refused before dispatch (posture-refused)` | the declared posture cannot be honored, and the detail reads `<reason>: <detail>`. The reason is one of `isolation-undeclared`, `executor-kind-unknown`, `executor-kind-native`, `executor-kind-not-allowed`, `sandbox-invalid`, `posture-unhonorable`, `decision-marker-unreadable` or `executor-config-invalid` | change `isolation`, `sandbox` or `runtime` in the `BOT.md` |
+| `bots: <id> refused before dispatch (posture-refused)` | the declared posture cannot be honored, and the detail reads `<reason>: <detail>`. The reason is one of `isolation-undeclared`, `executor-kind-unknown`, `executor-kind-native`, `runtime-undeclared` (the `BOT.md` has no runtime block), `executor-kind-not-allowed`, `sandbox-invalid`, `posture-unhonorable`, `decision-marker-unreadable` or `executor-config-invalid` | change `isolation`, `sandbox` or `runtime` in the `BOT.md` |
 | `bots: <id> refused before dispatch (apps-unenforceable)` | `apps` is declared and `isolation` is `shared`, so a filtered config has no tree to narrow | set `isolation: worktree` |
 | `bots: <id> refused before dispatch (apps-refused)` | the connector config did not read or write, and the detail names the reason | check `.utcp_config.json` |
 | `bots: <id> refused before dispatch (body-secret)` | the body, a memory block, the question, the answer or the request prompt holds a stored secret, and the detail names the block and the secret | remove the literal from that file |
@@ -2973,7 +2980,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the runtime up, builds the terminal screen and checks the install.
 - [README.md](./README.md) is the folder's front door and names the four modes.
 - [assets/bot-template.txt](./assets/bot-template.txt) is the `BOT.md` template with every key and its default.
-- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery: six recipes, each with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
+- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery: seven recipes, each with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
 - [skilled-bot-creation/references/bot-definition.md](./skilled-bot-creation/references/bot-definition.md) is every field a `BOT.md` may carry and what the runtime does with it.
 - [skilled-bot-creation/SKILL.md](./skilled-bot-creation/SKILL.md) writes or edits a `BOT.md` from that template.
 - [skilled-bot-execution/SKILL.md](./skilled-bot-execution/SKILL.md) starts a run, queues or drains a request and answers a needs-you item.

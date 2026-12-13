@@ -106,4 +106,14 @@ describe('posture matrix', () => {
     const config = { ...defaultRepoConfig(), allowedExecutorKinds: ['cli-cursor'] };
     expect(validatePosture(definition('cli-codex', null), config)).toMatchObject({ ok: false, reason: 'executor-kind-not-allowed' });
   });
+
+  // Only an executor flag handed to a deep-loop command counts, so a body that
+  // names another CLI for any other reason is left alone.
+  it('refuses a deep-loop executor flag that names another kind, and only that', () => {
+    const withBody = (body: string) => ({ ...definition('cli-codex', null), body });
+    expect(validatePosture(withBody('Follow .skilled/commands/deep/review.md with --executor=cli-claude-code.'), defaultRepoConfig()))
+      .toMatchObject({ ok: false, reason: 'executor-runtime-mismatch' });
+    expect(validatePosture(withBody('Run /deep:research with --executor=cli-codex.'), defaultRepoConfig()).ok).toBe(true);
+    expect(validatePosture(withBody('Compare runs where --executor=cli-claude-code was used.'), defaultRepoConfig()).ok).toBe(true);
+  });
 });

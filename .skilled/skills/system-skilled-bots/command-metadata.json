@@ -13,7 +13,10 @@
         "write a bot",
         "new bot.md",
         "make a workflow",
-        "bot recipe"
+        "bot recipe",
+        "post to slack",
+        "bot on every commit",
+        "when a commit lands"
       ]
     },
     "choreography": [
@@ -66,7 +69,10 @@
         "chat with the bot",
         "manage bot channels",
         "remember for the bot",
-        "propose a bot skill"
+        "propose a bot skill",
+        "start the bot",
+        "launch the bot",
+        "standing approval"
       ]
     },
     "choreography": [
@@ -116,7 +122,8 @@
         "schedule a bot",
         "bot schedule",
         "preview a bot schedule",
-        "pause the bot"
+        "pause the bot",
+        "schedule a nightly bot"
       ]
     },
     "choreography": [
