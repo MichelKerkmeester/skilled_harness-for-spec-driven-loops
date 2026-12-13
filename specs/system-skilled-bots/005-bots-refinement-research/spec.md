@@ -167,6 +167,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 20 | 020-bots-logic-build/ | All 28 bots logic and integration fixes from the 016 research, built in 14 phases by a /deep:loop graph that builds, reviews and merges each phase | Planned |
 | 21 | 021-messaging-channels-build/ | All 19 messaging channel recommendations from the 017 research, built in 17 phases by a /deep:loop graph | Planned |
 | 22 | 022-cloud-hosting-build/ | All 12 cloud hosting recommendations from the 018 research, built in 15 phases by a /deep:loop graph, with operator-only steps listed apart | Planned |
+| 23 | 023-omega-research/ | A 10-iteration deep research on what bots can take from the Omega agent framework, re-synthesized after verification into 17 ranked recommendations | Complete |
+| 24 | 024-omega-recs-build/ | The 15 Omega recommendations not amended into 022/010, built in 12 phases by a /deep:loop graph, each gated on the merge it builds on | Planned |
 
 ### Phase Transition Rules
 
@@ -200,4 +202,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | 016-skilled-integration-research | 020-bots-logic-build | The operator asked to build every recommendation; the re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
 | 017-messaging-channels-research | 021-messaging-channels-build | The operator asked to build every recommendation; the re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
 | 018-cloud-hosting-research | 022-cloud-hosting-build | The operator chose one always-on Linux VM; operator-only steps stay outside the loop | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
+| 018-cloud-hosting-research | 023-omega-research | None: independent research runs on different topics | Each child passes `validate.sh --strict` on its own |
+| 023-omega-research | 024-omega-recs-build | The operator asked to build the recommendations, and the verified re-synthesis is the source | Each phase passes its review with no P0 or P1 open, merges here with its suites passing, and the loop runner reports done |
 <!-- /ANCHOR:phase-map -->

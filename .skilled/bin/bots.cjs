@@ -172,7 +172,7 @@ const USAGE = [
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
   '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
-  '                 teams, webpush, imessage, sms or terminal',
+  '                 teams, webpush, imessage, sms, email or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1180,6 +1180,21 @@ function writeRefusal(stream, rt, result, json, prose = describeRefusal(result))
   stream.write(`${json ? JSON.stringify(refusalObject(rt, result)) : prose}\n`);
 }
 
+// The prose form of the stderr a read wrote in the machine form: each refusal object becomes the line
+// a plain call of that read prints, and every other line passes unchanged.
+function proseRefusals(text) {
+  return text.replace(/^\{.*\}$/gm, (line) => {
+    let object;
+    try {
+      object = JSON.parse(line);
+    } catch {
+      return line;
+    }
+    if (object === null || typeof object.reason !== 'string' || !('class' in object)) return line;
+    return describeRefusal({ reason: object.reason, detail: object.detail ?? undefined });
+  });
+}
+
 function printEnqueued(prefix, result) {
   const { status, requestId } = result.value;
   process.stdout.write(`bots: ${prefix}${status === 'duplicate' ? 'duplicate' : 'enqueued'} ${requestId}\n`);
@@ -2101,9 +2116,9 @@ const CHANNEL_TRANSPORTS = Object.freeze({});
 // The transports bots channel listen can run, keyed by channel name: the runtime module and the
 // factory it exports. Each later transport adds one row. A row marked announces prints its own ready
 // line once it has bound its port, so listen prints none for it. A row marked private prints its ready
-// line without the probed name, because that name is the account's phone number and the job writes
-// this line to its log. A row marked messagesIo is handed the Messages database and the osascript
-// sender here, explicitly, because its transport has no default for either.
+// line without the probed name, because that name is the account's phone number or mailbox address
+// and the job writes this line to its log. A row marked messagesIo is handed the Messages database
+// and the osascript sender here, explicitly, because its transport has no default for either.
 const LISTEN_TRANSPORTS = Object.freeze({
   telegram: Object.freeze({ module: 'channel-telegram', create: 'createTelegramTransport' }),
   slack: Object.freeze({ module: 'channel-slack', create: 'createSlackTransport' }),
@@ -2115,6 +2130,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   webpush: Object.freeze({ module: 'channel-webpush', create: 'createWebPushTransport' }),
   imessage: Object.freeze({ module: 'channel-imessage', create: 'createIMessageTransport', private: true, messagesIo: true }),
   sms: Object.freeze({ module: 'channel-sms', create: 'createSmsTransport', announces: true }),
+  email: Object.freeze({ module: 'channel-email', create: 'createEmailTransport', private: true }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -3858,6 +3874,12 @@ function jsonPart(parsed) {
   return { ...parsed, options };
 }
 
+// The machine form of a read that folds others and must write nothing, so the status and activity
+// reads it runs answer a missing or stale index from memory instead of building or refreshing it.
+function readOnlyPart(parsed) {
+  return { ...jsonPart(parsed), readOnly: true };
+}
+
 // Run one read verb into memory, so its bytes, its exit code and its stderr can be kept or folded.
 // A verb that throws is reported the way the entry point reports one.
 async function captureRead(verb) {
@@ -3878,9 +3900,11 @@ async function captureRead(verb) {
 }
 
 // The document a captured read printed, or null when it failed. Its stderr is passed on either way,
-// so a note such as an unreadable item still reaches the operator.
-function capturedDocument(read) {
-  process.stderr.write(read.stderr);
+// so a note such as an unreadable item still reaches the operator. The capture always ran in the
+// machine form, so a refusal object it wrote is turned back into the prose line unless the outer
+// call asked for --json itself.
+function capturedDocument(read, json) {
+  process.stderr.write(json ? read.stderr : proseRefusals(read.stderr));
   if (read.code !== 0) return null;
   try {
     return JSON.parse(read.stdout);
@@ -3892,7 +3916,7 @@ function capturedDocument(read) {
 // Every bot of this checkout once, in its most urgent group. It folds the four reads the screen
 // already makes, each run exactly as its own verb runs, so the board can never disagree with them.
 async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
-  const part = jsonPart(parsed);
+  const part = readOnlyPart(parsed);
   const reads = [
     ['inbox', await captureRead((io) => inboxVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io))],
     ['status', await captureRead((io) => statusVerb(rt, part, checkoutRoot, resolveEnv, io))],
@@ -3901,7 +3925,7 @@ async function boardVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   ];
   const documents = {};
   for (const [name, read] of reads) {
-    const document = capturedDocument(read);
+    const document = capturedDocument(read, parsed.options.json === true);
     // A board missing one source would place bots in the wrong group, so a failed source fails the read.
     if (document === null) return read.code === 0 ? rt.runner.EXIT_CODES.runFailure : read.code;
     documents[name] = document;
@@ -3935,6 +3959,8 @@ async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   const json = parsed.options.json === true;
   const resolved = rt.conversation.resolveBotAddress(checkoutRoot, parsed.id);
   if (!resolved.ok) {
+    // Under --json this is the usage object every other mistyped call gets, with the typed id masked.
+    if (json) return usageExit(resolved.reason === 'bot-unknown' ? `no bot named ${parsed.id}` : `${resolved.reason}: ${parsed.id}`);
     const name = rt.conversation.cleanMessageText(parsed.id);
     process.stderr.write(resolved.reason === 'bot-unknown' ? `bots: no bot named ${name}\n` : `bots: ${resolved.reason}: ${name}\n`);
     return 2;
@@ -3946,10 +3972,10 @@ async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     return rt.runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
-  const part = jsonPart(parsed);
-  const inbox = capturedDocument(await captureRead((io) => inboxVerb(rt, { ...part, options: { ...part.options, all: true } }, checkoutRoot, skilledTree, resolveEnv, io)));
-  const activity = capturedDocument(await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io)));
-  const routines = capturedDocument(await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io)));
+  const part = readOnlyPart(parsed);
+  const inbox = capturedDocument(await captureRead((io) => inboxVerb(rt, { ...part, options: { ...part.options, all: true } }, checkoutRoot, skilledTree, resolveEnv, io)), json);
+  const activity = capturedDocument(await captureRead((io) => activityVerb(rt, part, checkoutRoot, resolveEnv, io)), json);
+  const routines = capturedDocument(await captureRead((io) => routinesVerb(rt, part, checkoutRoot, skilledTree, resolveEnv, io)), json);
   let messages = null;
   try {
     const file = rt.conversation.conversationFile(stateRoot, identity, botId);
@@ -4024,7 +4050,7 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
   }
   // The state root the installed jobs use, resolved under the job's environment like every other verb.
   const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
-  const input = { stateRoot, env: process.env, includeRetired: options.all === true };
+  const input = { stateRoot, env: process.env, includeRetired: options.all === true, readOnly: parsed.readOnly === true };
   const indexFailure = (result) => {
     writeRefusal(io.stderr, rt, result, options.json === true);
     return rt.runner.EXIT_CODES.runFailure;
@@ -4092,7 +4118,7 @@ async function activityVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout:
   }
   // The state root the installed jobs use, resolved under the job's environment like every other verb.
   const stateRoot = stateRootModule.userStateRoot(config.value, resolveEnv);
-  const report = status.activityReport({ stateRoot, env: process.env });
+  const report = status.activityReport({ stateRoot, env: process.env, readOnly: parsed.readOnly === true });
   if (!report.ok) {
     writeRefusal(io.stderr, rt, report, options.json === true);
     return rt.runner.EXIT_CODES.runFailure;

@@ -14,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
+import { EMAIL_AUTHSERV_NONE_WARNING } from '../lib/channel-email.js';
 import { LINK_CODE_TTL_MS, linksFile, pairChat, readLinks } from '../lib/channel-link.js';
 import { acquireListenLease, readChannelConfig } from '../lib/channel.js';
 import { channelScope, checkChannel, planChannel, removeChannel, setupChannel } from '../lib/channel-setup.js';
@@ -43,6 +44,8 @@ const METHOD_SCOPES: Readonly<Record<string, readonly string[]>> = {
   'apps.connections.open': [],
   'chat.postMessage': ['chat:write'],
   'chat.update': ['chat:write'],
+  'files.getUploadURLExternal': ['files:write'],
+  'files.completeUploadExternal': ['files:write'],
 };
 
 /** One method of the transport's own call sites, so a new one fails the manifest check until its scope is granted. */
@@ -342,6 +345,7 @@ describe('CS-04 the shipped Slack manifest and step sheets', () => {
     const scopes = botScopes();
     expect(scopes).toContain('chat:write');
     expect(scopes).toContain('im:history');
+    expect(scopes).toContain('files:write');
   });
 
   it('grants a bot scope for every Slack method the transport calls', () => {
@@ -358,7 +362,7 @@ describe('CS-04 the shipped Slack manifest and step sheets', () => {
   });
 
   it('ships a step sheet per channel whose manual steps setup prints', () => {
-    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'sms']) {
+    for (const channel of ['telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'sms', 'email']) {
       const text = readFileSync(resolve(ASSETS, `${channel}.md`), 'utf8');
       expect(text, channel).toContain('## Manual steps');
       expect(text, channel).not.toContain('0.0.0.0');
@@ -415,6 +419,37 @@ describe('CS-05 secrets walked through the vault', () => {
     writeFileSync(path, '#!/bin/sh\nexit 1\n');
     chmodSync(path, 0o755);
   }
+
+  it('email: makes the reference key itself, and warns whenever the stored authserv-id is none, however it was stored', async () => {
+    const cases = [
+      { label: 'stored by setup', authserv: 'none', beforehand: false, warned: true },
+      { label: 'set beforehand with bots secret set', authserv: 'None', beforehand: true, warned: true },
+      { label: 'a named server', authserv: 'mx.example.net', beforehand: false, warned: false },
+    ];
+    for (const { label, authserv, beforehand, warned } of cases) {
+      const world = setupWorld('email');
+      if (beforehand) {
+        expect(setSecret({ stateRoot: world.stateRoot, identity: world.options.identity, name: 'email-authserv-id', value: authserv, store: 'file', setBy: null, env: { PATH: world.binDir } }).ok).toBe(true);
+      }
+      world.answers.secrets = beforehand
+        ? ['test-setup-email-credential-4d2e', 'bots@example.net', 'imap.example.net', 'smtp.example.net']
+        : ['test-setup-email-credential-4d2e', 'bots@example.net', authserv, 'imap.example.net', 'smtp.example.net'];
+
+      const outcome = await setupChannel(world.options);
+
+      // No mail library is bound, so the run stops at the probe once every value is stored.
+      expect(outcome, label).toMatchObject({ step: 'probe' });
+      expect(world.prompts, label).toEqual(beforehand ? ['email', 'email-address', 'email-imap', 'email-smtp'] : ['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-smtp']);
+      expect(storedNames(world), label).toEqual(['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-reference-key', 'email-smtp']);
+      const key = resolveSecret(world.stateRoot, world.options.identity, 'email-reference-key', world.options.secretOptions);
+      expect(key.ok && key.value, label).toMatch(/^[0-9a-f]{64}$/);
+      expect(world.out.join('\n'), label).not.toContain(key.ok ? key.value : 'unreachable');
+      // The probe prints the warning, so a value set before setup earns it exactly as one setup stored.
+      expect(world.out.filter((line) => line === EMAIL_AUTHSERV_NONE_WARNING), label).toHaveLength(warned ? 1 : 0);
+    }
+    expect(EMAIL_AUTHSERV_NONE_WARNING).toContain('cloud-only Exchange Online mailbox');
+    expect(EMAIL_AUTHSERV_NONE_WARNING).toContain('no inbound connectors or hybrid routing');
+  });
 
   it('stores the Slack tokens from the prompt under the transport names', async () => {
     const world = setupWorld('slack');

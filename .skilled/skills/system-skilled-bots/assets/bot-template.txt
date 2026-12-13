@@ -63,6 +63,15 @@ precheck: null
 # stays out of the failure streak. cli-pi, cli-cursor, cli-devin and cli-mistral-vibe write nothing until they end,
 # so the key is refused for them. Default: none.
 # stall_minutes: 30
+# How many times in a row the child may report the same tool error before the run is ended as stuck-repeating-error,
+# a whole number from 3 to 50. An error whose text changes between tries starts the count again, and a successful
+# tool call between two errors resets it. The run records only the count, never the error's text.
+# The drain never runs such a request again. Refused for the same kinds as stall_minutes. Default: none.
+# stuck_repeats: 5
+# What a cron fire that comes late for its slot does: run (the default) runs it, skip refuses it once it is past the
+# grace window (half the schedule period, from 2 minutes to 2 hours), and a number of minutes from 1 to 10080 refuses
+# it once it is later than that. A refused fire is recorded as misfire-skipped and the next slot runs as usual.
+# catch_up: skip
 # Default: false. true runs a request again when the drain that started its run died, at most twice a day, and tells
 # the run it recovers the interrupted one so it checks what already happened before it acts.
 # recovery: true

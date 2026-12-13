@@ -25,7 +25,7 @@
 // the scheduled drain job watches.
 
 import { randomBytes } from 'node:crypto';
-import { readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { linkSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ownerAlive, processStartToken } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
@@ -89,7 +89,8 @@ const OWNER_SUFFIX = '.owner.json';
 /**
  * How long a claimed request with no owner sidecar is given before it reads as
  * orphaned. A claim from before owners were recorded has no sidecar, so only
- * the age of its claimed file can say the drain that took it is gone.
+ * the age of its claimed file can say the drain that took it is gone. A claim
+ * sets that age to its claim time, so the wait starts when it was claimed.
  */
 const CLAIM_GRACE_MS = 5 * 60_000;
 
@@ -140,6 +141,8 @@ interface ClaimOwner {
   claimedAt: string;
   /** The drain's start time as `ps -o lstart=` prints it, which tells it apart from a later process that reuses its pid. Absent on a sidecar written before tokens were recorded. */
   startToken?: string;
+  /** A random id, so no two claims write the same bytes and a claimer can tell its own sidecar from another's. Absent on a sidecar written before ids were recorded. */
+  claimId?: string;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -586,11 +589,26 @@ function ownerFile(folders: QueueFolders, name: string): string {
   return join(folders.claimed, `${name}${OWNER_SUFFIX}`);
 }
 
+/** A sidecar's bytes, or null when there is no file to read. */
+function readOwnerText(path: string): string | null {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
 /** The pid and start token a sidecar names, or null when the file is missing or names no pid. */
 function readOwner(path: string): { pid: number; startToken: string | null } | null {
+  const text = readOwnerText(path);
+  return text === null ? null : parseOwner(text);
+}
+
+/** The pid and start token in a sidecar's bytes, or null when they name no pid. */
+function parseOwner(text: string): { pid: number; startToken: string | null } | null {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(readFileSync(path, 'utf8'));
+    parsed = JSON.parse(text);
   } catch {
     return null;
   }
@@ -601,28 +619,80 @@ function readOwner(path: string): { pid: number; startToken: string | null } | n
   return { pid, startToken: typeof startToken === 'string' && startToken !== '' ? startToken : null };
 }
 
+/** A sidecar this claimer wrote: its path and the bytes that make it this claimer's. */
+interface OwnSidecar {
+  path: string;
+  text: string;
+}
+
+/**
+ * Take a stale sidecar out of the way, but only the one that was judged stale.
+ * Deleting by path would delete whatever is there now: a second claimer that
+ * read the same dead holder could delete the sidecar the first one has just
+ * written for a live claim. A rename moves exactly one file and only one
+ * claimer can make it, so the moved file is compared with the bytes that were
+ * judged, and anything else is linked back, refusing to replace a file, and
+ * the claim is lost.
+ *
+ * @returns Whether the judged sidecar was removed.
+ */
+function removeStaleOwner(folders: QueueFolders, path: string, judged: string): boolean {
+  const aside = join(folders.tmp, `${process.pid}-${randomBytes(6).toString('hex')}.stale-owner`);
+  try {
+    renameSync(path, aside);
+  } catch {
+    // Gone already: another claimer removed it, so the next exclusive write decides.
+    return true;
+  }
+  const moved = readOwnerText(aside);
+  if (moved === judged) {
+    rmSync(aside, { force: true });
+    return true;
+  }
+  try {
+    linkSync(aside, path);
+  } catch {
+    // A third claimer wrote in the gap; its sidecar stands, and this claim is lost either way.
+  }
+  rmSync(aside, { force: true });
+  return false;
+}
+
 /**
  * Write the owner sidecar of a claim. A sidecar already there belongs to a
  * claim in flight, unless its drain died before the rename, which leaves the
  * request in the watched folder and the sidecar stale.
  */
-function writeOwner(folders: QueueFolders, name: string): Result<string> {
+function writeOwner(folders: QueueFolders, name: string): Result<OwnSidecar> {
   const path = ownerFile(folders, name);
   const token = ownStartToken();
-  const owner: ClaimOwner = { pid: process.pid, claimedAt: new Date().toISOString(), ...(token !== null ? { startToken: token } : {}) };
+  const owner: ClaimOwner = {
+    pid: process.pid,
+    claimedAt: new Date().toISOString(),
+    ...(token !== null ? { startToken: token } : {}),
+    claimId: randomBytes(8).toString('hex'),
+  };
   const text = `${JSON.stringify(owner, null, 2)}\n`;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       writeFileSync(path, text, { flag: 'wx', mode: FILE_MODE });
-      return { ok: true, value: path };
+      return { ok: true, value: { path, text } };
     } catch (error: unknown) {
       if (errorCode(error) !== 'EEXIST') return { ok: false, reason: 'claim-owner-failed', detail: errorCode(error) };
-      const holder = readOwner(path);
+      const judged = readOwnerText(path);
+      // Vanished between the write and the read: the next exclusive write decides.
+      if (judged === null) continue;
+      const holder = parseOwner(judged);
       if (holder !== null && ownerAlive(holder.pid, holder.startToken)) return { ok: false, reason: 'claim-lost' };
-      rmSync(path, { force: true });
+      if (!removeStaleOwner(folders, path, judged)) return { ok: false, reason: 'claim-lost' };
     }
   }
   return { ok: false, reason: 'claim-lost' };
+}
+
+/** Remove a claimer's own sidecar after its rename lost, and only while it still holds this claimer's bytes. */
+function removeOwnSidecar(own: OwnSidecar): void {
+  if (readOwnerText(own.path) === own.text) rmSync(own.path, { force: true });
 }
 
 /** Remove the owner sidecar of a claim that has left the claimed folder. */
@@ -634,14 +704,23 @@ function removeOwner(folders: QueueFolders, name: string): void {
  * Claim one entry by renaming it out of the watched folder before anything reads it.
  * The claim writes an owner sidecar first, so a later pass can tell a live claim from one a dead drain left behind.
  * The sidecar leaves with the request, so a claimed entry with no owner is a claim from before owners were recorded.
+ * A rename keeps the file's mtime, which for a request that waited is its enqueue, so the claim sets it to now
+ * first: a claim with no sidecar then ages from when it was claimed.
  *
  * @returns The claimed path, or `claim-lost` when another consumer renamed it first.
  */
 export function claimRequest(folders: QueueFolders, name: string): Result<string> {
   const owner = writeOwner(folders, name);
   if (!owner.ok) return owner;
-  const claimed = move(join(folders.inbox, name), join(folders.claimed, name), 'claim-lost');
-  if (!claimed.ok) rmSync(owner.value, { force: true });
+  const inboxPath = join(folders.inbox, name);
+  try {
+    const now = new Date();
+    utimesSync(inboxPath, now, now);
+  } catch {
+    // A file another consumer already took cannot be touched; the rename below says so.
+  }
+  const claimed = move(inboxPath, join(folders.claimed, name), 'claim-lost');
+  if (!claimed.ok) removeOwnSidecar(owner.value);
   return claimed;
 }
 

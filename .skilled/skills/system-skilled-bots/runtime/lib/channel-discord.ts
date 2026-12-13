@@ -287,6 +287,9 @@ interface InboundEvent {
   raw: unknown;
 }
 
+/** The JSON error code of a 400 that refuses a message's form body, its components or content, and posts nothing. */
+const DISCORD_INVALID_FORM_BODY = 50035;
+
 /** What one REST call returned. A body that reads is either ok or refused, and a body that does not read is told apart from a call that never arrived. */
 type CallResult =
   | { kind: 'ok'; status: number; body: Record<string, unknown> }
@@ -1415,7 +1418,10 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
       return { kind: 'unreadable-response', message, unsupported: false, retryable: false, sentBeforeError: true };
     }
 
-    return { kind: 'rejected', message, unsupported: false, retryable: false, sentBeforeError: landed };
+    const refusal: SendErrorWithWait = { kind: 'rejected', message, unsupported: false, retryable: false, sentBeforeError: landed };
+    // Only Discord's invalid form body, which refuses the components or content and posts nothing, lets the part fall to its fallback.
+    if (!landed && result.kind === 'refused' && result.status === 400 && result.body.code === DISCORD_INVALID_FORM_BODY) refusal.formRefused = true;
+    return refusal;
   };
 
   /** A send error with no wire call behind it. */

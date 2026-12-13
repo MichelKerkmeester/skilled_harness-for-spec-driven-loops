@@ -16,7 +16,8 @@ import { answeredPromptLine, listenHealthFile, listenLeaseFile, readChannelConfi
 import { countNotApprover, readApprovalIndex, writeEscalation, writePromptEntry } from '../lib/channel-approval.js';
 import { pairChat, readLinks, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
 import { slackNoMetadataFile } from '../lib/channel-slack.js';
-import { enqueueChannel, listQueueEntries, noticeKey, queueEntryFile, readQueueEntry, sendKey } from '../lib/channel-queue.js';
+import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, queueEntryFile, readQueueEntry, sendKey } from '../lib/channel-queue.js';
+import { attachmentsFolder } from '../lib/channel-format.js';
 import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { setSecret } from '../lib/secrets.js';
 import { newRunId } from '../lib/runner.js';
@@ -1143,6 +1144,37 @@ describe('bots channel dead, resend and dismiss', () => {
     const old = readQueueEntry(world.stateRoot, world.identity, 'send-dead-d');
     expect(old.ok && old.value.resentAs).toBe(fresh);
     expect((await verb(world, ['dead', '--json'])).stdout).toBe('{"version":1,"deadLetters":[]}\n');
+  });
+
+  it('resend of a file part queues its fallback text naming the link and no upload, after the typed yes', async () => {
+    const world = temporaryStateRoot();
+    const folder = attachmentsFolder(world.stateRoot, world.identity);
+    mkdirSync(folder, { recursive: true });
+    const path = join(folder, 'report.txt');
+    writeFileSync(path, 'report');
+    const then = new Date(Date.now() - 2 * 3_600_000);
+    const made = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'send-dead-file', channel: 'telegram', conversationId: '81234567', text: 'The nightly report', rich: { kind: 'file', fallback: `The nightly report: ${path}`, path }, now: then });
+    if (!made.ok) throw new Error(made.reason);
+    writeStateFile(queueEntryFile(world.stateRoot, world.identity, 'send-dead-file'), {
+      ...made.value.entry,
+      state: 'unknown',
+      nextAttemptAt: null,
+      updatedAt: then.toISOString(),
+      parts: [{ text: 'The nightly report', state: 'unknown', platformMessageIds: [], form: 'upload' }],
+      error: { kind: 'transport-error', message: 'upload timed out', unsupported: false, retryable: false, sentBeforeError: true },
+    });
+
+    const resent = await answered(world, ['resend', 'send-dead-file'], 'yes');
+    expect(resent.code).toBe(0);
+    expect(resent.asked).toBe(1);
+    const fresh = listQueueEntries(world.stateRoot, world.identity).find((entry) => entry.idempotencyKey.startsWith('resend-'));
+    expect(fresh?.text).toBe(`The nightly report: ${path}`);
+    expect(fresh?.rich).toBeUndefined();
+
+    // The resend goes out as one plain message, and nothing is uploaded.
+    const fake = fakeTransport();
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake }, only: fresh?.idempotencyKey });
+    expect(fake.calls.filter((call) => call.op === 'send').map((call) => [call.intent?.kind, call.intent?.text, call.intent?.filePath])).toEqual([['text', `The nightly report: ${path}`, undefined]]);
   });
 
   it('dismiss closes a dead letter so it leaves the list, and refuses one that is not a dead letter', async () => {

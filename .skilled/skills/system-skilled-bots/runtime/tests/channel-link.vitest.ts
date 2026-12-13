@@ -658,15 +658,15 @@ describe('the channel verb policy', () => {
   it('keeps every verb of every chat channel, and the roster verdict as before', () => {
     const world = temporaryStateRoot();
     expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
-    // ntfy and web push are tier d and iMessage and sms tier e, so each grants answer alone; the tier is asked before the roster.
+    // ntfy and web push are tier d, iMessage and sms tier e and email tier c, so each grants answer alone; the tier is asked before the roster.
     // sms grants it only to a linked number; its own suite covers it.
-    for (const name of CHANNEL_NAMES.filter((channel) => CHANNEL_DESCRIPTORS[channel].tier !== 'd' && CHANNEL_DESCRIPTORS[channel].tier !== 'e')) {
+    for (const name of CHANNEL_NAMES.filter((channel) => !['c', 'd', 'e'].includes(CHANNEL_DESCRIPTORS[channel].tier))) {
       for (const verb of ['answer', 'start', 'chat'] as const) {
         expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('approver');
         expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], verb), `${name} ${verb}`).toBe('not-approver');
       }
     }
-    for (const name of ['ntfy', 'webpush'] as const) {
+    for (const name of ['ntfy', 'webpush', 'email'] as const) {
       expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', CHANNEL_DESCRIPTORS[name], 'answer'), name).toBe('approver');
       expect(mayStartFromChat(world.stateRoot, world.identity, 'bob', CHANNEL_DESCRIPTORS[name], 'answer'), name).toBe('not-approver');
       for (const verb of ['start', 'chat'] as const) {

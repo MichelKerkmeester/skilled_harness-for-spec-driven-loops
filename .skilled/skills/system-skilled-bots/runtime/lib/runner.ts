@@ -105,12 +105,13 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES, resolveBotContext } fro
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { readRunCost } from './run-cost.js';
-import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { createSecretMatcher } from './secret-matcher.js';
 import { resolveSecret, secretEnvKey } from './secrets.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
-import { HELD_SLOT_REASON, recordScheduledFire } from './slot-accounting.js';
+import { HELD_SLOT_REASON, misfireDetail, recordScheduledFire } from './slot-accounting.js';
+import { createStuckJudge } from './stuck-judge.js';
 import {
   ensureIdentityState,
   generationStampFile,
@@ -186,7 +187,7 @@ const LEASE_HEARTBEAT_INTERVAL_MS = 15_000;
 const MINUTE_MS = 60_000;
 const WORKFLOW = 'system-skilled-bots';
 /** Failed exits whose record keeps the dispatch's detail, because the reason alone does not say what happened. */
-const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED]);
+const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR]);
 /** How often a run's control timer reads its stop request and its output log. */
 const CONTROL_POLL_MS = 1_000;
 
@@ -331,6 +332,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   'dispatch_receipt_write_failed',
   STALLED,
   STOPPED_BY_OPERATOR,
+  STUCK_REPEATING_ERROR,
   'action-kind-invalid',
   'decision-marker-empty',
   POSTCHECK_FAILED,
@@ -1725,6 +1727,7 @@ async function runSeeded(
 
   // A fire is accounted before any later check can refuse it, so a held,
   // disabled or paused fire still counts its slot once and never again.
+  let misfire: string | null = null;
   if (request.kind === 'scheduled') {
     const fired = recordScheduledFire({
       stateRoot: context.stateRoot,
@@ -1744,6 +1747,7 @@ async function runSeeded(
     const { scheduledAt, latenessSeconds, latenessClass, skippedSlots } = fired.value;
     seed.slot = { scheduledAt, latenessSeconds, latenessClass, skippedSlots, heldSlot: null };
     seed.firedSlot = scheduledAt;
+    misfire = misfireDetail(definition.catchUp, fired.value);
   }
 
   // A bot the fatigue threshold switched off reads as fatigued rather than disabled, decided here because
@@ -1756,6 +1760,8 @@ async function runSeeded(
   if (readSwitch(context.stateRoot, context.identity, input.botId, 'completed') !== null) {
     return refusalRecord(context.stateRoot, seed, 'routine-completed', null, null, null);
   }
+  // A bot that set a misfire policy refuses a fire too late for its slot, read after the switches so a bot that is off says so first.
+  if (misfire !== null) return refusalRecord(context.stateRoot, seed, 'misfire-skipped', misfire, null, null);
 
   let resumeItem: NeedsYouItem | null = null;
   if (request.kind === 'resume') {
@@ -2276,6 +2282,9 @@ async function runSeeded(
     if (watch.ending.aborted) onSignalled();
     else watch.ending.addEventListener('abort', onSignalled, { once: true });
     const stallMs = definition.stallMinutes === null ? null : definition.stallMinutes * minuteMs;
+    // A bot that sets stuck_repeats has its child's output read for the same tool error repeating.
+    const stuckJudge = definition.stuckRepeats === null ? null : createStuckJudge(definition.stuckRepeats);
+    let stuckByExecutor = false;
     const stdoutLog = join(runFolderPath, 'stdout.log');
     let lastSize = -1;
     let lastGrowth = Date.now();
@@ -2284,6 +2293,13 @@ async function runSeeded(
       const stop = readStopRequest(lease, runId);
       if (stop !== null) {
         ended = { reason: STOPPED_BY_OPERATOR, class: 'operator', detail: `by ${stop.by}` };
+        control.abort();
+        return;
+      }
+      const stuck = stuckJudge === null ? null : stuckJudge.readLog(stdoutLog);
+      if (stuck !== null) {
+        stuckByExecutor = stuck.executorError;
+        ended = { reason: STUCK_REPEATING_ERROR, class: 'author', detail: stuck.detail };
         control.abort();
         return;
       }
@@ -2359,7 +2375,10 @@ async function runSeeded(
       if (tree !== null && treeOriginal !== undefined) restoreTreeUtcpConfig(tree.path, treeOriginal);
     }
     const why = ended as { reason: string; class: FailureClass; detail: string } | null;
-    if (why !== null) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
+    // A provider outage the executor itself kept reporting is still the provider's, so it keeps the wait and retry
+    // the queue gives it. A repeated tool error stays stuck even when a provider word shows up elsewhere in the output.
+    const providerKept = why?.reason === STUCK_REPEATING_ERROR && stuckByExecutor && outcome.reason === PROVIDER_UNAVAILABLE;
+    if (why !== null && !providerKept) outcome = { ...outcome, clean: false, reason: why.reason, class: why.class, detail: why.detail };
 
     // The builder resolved the agent a read-only OpenCode child would run and found a
     // write action left open, so no child was started: a refusal, not a failed run.
@@ -2388,6 +2407,7 @@ async function runSeeded(
       || outcome.reason === 'maxDurationReached'
       || outcome.reason === STOPPED_BY_OPERATOR
       || outcome.reason === STALLED
+      || outcome.reason === STUCK_REPEATING_ERROR
       || outcome.reason === RUNNER_KILLED
       || outcome.reason === VIBE_RUN_UNFINISHED
       || outcome.runnerExit !== 0;

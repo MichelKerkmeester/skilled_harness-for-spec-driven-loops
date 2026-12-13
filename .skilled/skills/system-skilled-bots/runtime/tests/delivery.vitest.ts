@@ -86,8 +86,8 @@ describe('target resolution', () => {
     const delivery = { mode: 'targets' as const, targets: ['desktop:team'], onFailure: ['desktop:oncall', 'desktop:oncall'] };
     expect(resolveDeliveryEntries(delivery, failed)).toEqual([{ channel: 'desktop', target: 'desktop:oncall', state: 'queued', evidence: null }]);
     expect(resolveDeliveryEntries(delivery, completed)).toEqual([{ channel: 'desktop', target: 'desktop:team', state: 'queued', evidence: null }]);
-    expect(resolveDeliveryEntries({ mode: 'targets', targets: ['email:ops'], onFailure: null }, completed)).toEqual([
-      { channel: 'email', target: 'email:ops', state: 'not-attempted', evidence: 'channel-unsupported' },
+    expect(resolveDeliveryEntries({ mode: 'targets', targets: ['pager:ops'], onFailure: null }, completed)).toEqual([
+      { channel: 'pager', target: 'pager:ops', state: 'not-attempted', evidence: 'channel-unsupported' },
     ]);
   });
 });

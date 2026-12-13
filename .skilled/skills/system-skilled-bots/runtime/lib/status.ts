@@ -46,6 +46,7 @@ import {
   identityRowCount,
   indexRunRecord,
   openIndex,
+  openIndexInMemory,
   readGeneration,
   readIndex,
   readRecords,
@@ -229,6 +230,8 @@ export interface StatusInput extends IndexOptions {
   seams?: Partial<InstallerSeams>;
   /** Show retired identities too. */
   includeRetired?: boolean;
+  /** Write nothing: a missing or stale index is answered from a copy in memory, never built or brought up to date on disk. */
+  readOnly?: boolean;
 }
 
 /** What an activity read takes: the status input plus the phrase source for a schedule's start. */
@@ -501,7 +504,7 @@ function refreshStale(index: StatusIndex, stateRoot: string, snapshot: IndexSnap
  * retention is applied here and the index is never rebuilt.
  */
 function readSnapshot(input: StatusInput, now: Date): Result<{ path: string; snapshot: IndexSnapshot }> {
-  const opened = openIndex(input.stateRoot, input);
+  const opened = input.readOnly === true ? openIndexInMemory(input.stateRoot, { ...input, now }) : openIndex(input.stateRoot, input);
   if (!opened.ok) return opened;
   try {
     let snapshot = readIndex(opened.value);
@@ -528,7 +531,8 @@ function withHint<T>(result: Result<T>): Result<T> {
 
 /**
  * Open the index and read it, building it once when it does not exist yet. An
- * existing index is never rebuilt here, so a read applies no retention. Both
+ * existing index is never rebuilt here, so a read applies no retention. A
+ * read-only input builds nothing and refreshes only its copy in memory. Both
  * reports open the index through this one path, so neither can drift from the
  * other about when a build happens or what a refusal says.
  *
@@ -536,7 +540,7 @@ function withHint<T>(result: Result<T>): Result<T> {
  */
 function openSnapshot(input: StatusInput, now: Date): Result<{ path: string; snapshot: IndexSnapshot }> {
   let read = readSnapshot(input, now);
-  if (!read.ok && read.reason === 'index-missing') {
+  if (!read.ok && read.reason === 'index-missing' && input.readOnly !== true) {
     const built = rebuildIndex(input.stateRoot, input);
     if (!built.ok) return { ok: false, reason: built.reason, detail: hinted(built.detail) };
     read = readSnapshot(input, now);

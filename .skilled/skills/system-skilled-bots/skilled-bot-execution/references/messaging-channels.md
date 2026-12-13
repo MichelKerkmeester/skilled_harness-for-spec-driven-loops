@@ -11,9 +11,10 @@ trigger_phrases:
   - "web push channel"
   - "discord gateway channel"
   - "microsoft teams channel"
+  - "email channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.32.0
+version: 1.0.35.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -28,7 +29,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage or sms is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms or email is refused `listen-channel-invalid`. `listen:imessage` installs only as a launchd job: on a Linux host, where the installer writes systemd units, it is refused `listen-platform-refused` and nothing is written.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -97,6 +98,35 @@ An entry written before parts existed is read as one part holding the whole text
 
 A listener loads the runtime once when it starts, so restart every `bots channel listen` job after upgrading to this format, or it keeps reading the new entries with the old code. Before reverting to a version without parts, stop the drain and listener jobs. The older code refuses an entry in this format, so such an entry is neither sent nor pruned, a later message of its chat can overtake it and its run's thread can break. Decide each leftover file by hand: one whose parts are all `queued` can be sent again, and one with any `delivered` part must not be, because those parts already arrived.
 
+### Rich Parts and the Degradation Ladder
+
+A queue entry can carry one rich part: buttons, Markdown or a file. Every rich part carries a fallback text, and the queue refuses one without it with `queue-fallback-missing`, so the bottom rung of its ladder always has something to send. The drain sends the best rung the channel shows and records it on each part as `form`:
+
+| Rich part | Rungs, best first | What decides the rung |
+|-----------|-------------------|-----------------------|
+| Buttons | `buttons`, `numbered`, `code` | Buttons where the channel draws them for this prompt: it declares buttons, the prompt has no more choices than it draws (Discord 25) and every drawn label fits its cap (Slack 75, Discord 80). Else `numbered` where a chat can type a reply: the fallback text, which lists the choices by number or as YES and NO, and a typed number answers either. Else `code`: the fallback plus a line naming `bots answer <item>` on the host |
+| Markdown | `markdown`, `plain` | Telegram renders it in its HTML parse mode, Slack as mrkdwn and Discord as written. Every other channel gets the fallback as plain text |
+| File | `upload`, `link` | Telegram uploads it with `sendDocument` up to 50 MB and Slack with its three-step external upload up to 1 GB. Every other channel, and a file over the cap or gone, gets the fallback, which names the link or host path |
+
+A rung goes out once more in the same pass as its fallback only when the platform's answer proves nothing was posted, for a reason the form can cause, and none of the entry's parts landed yet. Each transport keeps its own list of such answers. On Telegram it is a 400 whose description names the markup, the keyboard or the length, and any refused upload. On Slack it is an error code such as `invalid_blocks`, `invalid_arguments`, `too_many_attachments`, `msg_too_long` or `missing_scope`. On Discord it is a 400 with code 50035, an invalid form body, on Teams a 400 whose JSON body carries the Bot Connector's error code, never a proxy's page, and on ntfy a 400. Web push carries its buttons inside an encrypted payload that no push service reads, so it keeps no list. Email keeps none either: its buttons rung is the numbered choices and the reply reference in the mail itself, an SMTP refusal never proves the form caused it, and its numbered rung would carry no reference to answer by, so a refused prompt mail ends `failed` and no second mail follows. The other channels send no rich form. Every other answer, however final it looks, never sends a second message: a 5xx, a timeout, a dropped connection, a rate limit, Slack's `internal_error`, `fatal_error`, `request_timeout` and `service_unavailable`, and any code the transport does not know read as a send that may have landed or is due a retry, and keep their rows in the Long Messages table. Once a part landed, a later refused part ends the entry `failed` with the landed parts on record, so the chat never shows the same content twice. The fallback is on record as posting before it posts, so a drain that stops mid-send leaves a receipt that names it. On Telegram a Markdown chunk the provider cannot parse is sent again as plain text by the transport itself, and only that part's `form` reads `plain`. A part with no `form`, written before forms were recorded, reads as `plain`.
+
+A prompt a parked run sends to a buttons channel is queued with its text form as the fallback, and so is an escalation target that draws buttons. A prompt for a text channel is queued in its text form already and carries no rich part. An answered prompt that fell to its text form is rewritten from that text, so the rewrite matches what the chat holds.
+
+A file part must name a regular file inside the identity's attachments folder, `<identity>/channels/attachments/`, or inside a root the caller passes. Nothing else in the state root is ever sent, so the secret vault, the queue and the approval index stay out of reach even when a caller names the state root itself. The path itself must not be a symbolic link, and its resolved path must still lie inside an allowed folder. The attachments folder counts only when no folder from the state root down to it, the attachments folder included, is a link, and a file with a second hard link is refused, so neither can name a vault file from inside the folder. The queue checks it when the part is queued. The transport checks it again, opens the file once without following a link, checks the size cap on that descriptor and reads at most that many bytes. A path outside is refused `queue-file-refused` at the queue and `file-path-refused` at the transport, and the transport's refusal sends the link instead.
+
+An upload gets the send timeout plus one second for every 256 KiB, about 2 Mbit/s, so a 50 MB Telegram document has about 230 seconds and a 1 GB Slack file about 68 minutes. A Slack upload that fails or times out before the share step has shown nothing in the chat, so the part goes out as its link at once rather than spending its attempts. A Telegram upload and a Slack share that fail in a way that may have reached the platform end `unknown` and are never uploaded again. Their link follows as a message of its own, under the key `uploadlink-<key>`, also when a drain stopped mid-upload and the next drain finds the entry still posting, which opens with a line saying the file may already be in the chat. On Telegram, a part whose text is longer than the 1,024-character caption sends the rest as messages after the document. A Slack file part's receipt is the share's message ts, so a later reply threads under the file.
+
+### Threads
+
+Each transport declares one thread model in its descriptor, and a delivery target names a thread only on a channel whose model keeps one:
+
+| Model | Channels | Where a run's reply goes |
+|-------|----------|--------------------------|
+| `native-thread` | Slack | Under the run's first message, or in the thread the run was started from |
+| `forum-topic` | Telegram | In the forum topic the run was started from |
+| `reply-quote` | None yet | A reply that quotes the message it answers |
+| `none` | Terminal, Signal, WhatsApp, ntfy, Discord, Teams, web push, iMessage, SMS and email | In the chat itself |
+
 ### What the State Keeps
 
 Each tick of `bots channel listen <channel>` sweeps that channel's own state after its drain pass, so the queue and the seen records stay bounded:
@@ -133,7 +163,7 @@ bots: channel telegram: send-77b0... dismissed
 | Verb | What it does |
 |------|--------------|
 | `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId` and `error`. It writes nothing, so a bot run may call it |
-| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A prompt whose item is no longer open is refused with `queue-item-closed` |
+| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed` |
 | `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
 | `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
 
@@ -189,11 +219,11 @@ What a chat may do also depends on how well its channel proves who sent a messag
 |------|-----------------------------------|----------|-------|
 | a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal, Discord | answer, start, chat |
 | b | A signed webhook | WhatsApp, Microsoft Teams | answer, start, chat |
-| c | Mail authentication results | none yet | answer only |
+| c | Mail authentication results | email (answers by a reply that carries the prompt's reference) | answer only |
 | d | A shared secret in a request from the phone | ntfy (answers through its reply topic once linked), web push (answers on its own page) | answer only |
 | e | A handle that can be spoofed or recycled, such as a phone number | iMessage, SMS | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped before iMessage and SMS is tier a or b, so none of them lost a verb. ntfy is tier d: a press on its reply topic answers a prompt and nothing else, and passes the tier check, the roster and the per-item lock. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. SMS is tier e too: a linked phone answers a prompt it was sent, and a text never starts a run or chats. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped before iMessage and SMS is tier a or b, so none of them lost a verb. ntfy is tier d: a press on its reply topic answers a prompt and nothing else, and passes the tier check, the roster and the per-item lock. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. iMessage is tier e: a linked handle may answer a prompt it was sent, and nothing it sends starts a run. SMS is tier e too: a linked phone answers a prompt it was sent, and a text never starts a run or chats. Email is tier c: a reply answers the prompt it was sent and nothing else, so a mail that asks for a run gets the start-verb line and queues nothing. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -224,6 +254,12 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `sms` | `<secret>-account-sid` | The Twilio account SID | the send URL and the send credential |
 | `sms` | `<secret>-from` | The Twilio number every text is sent from | every send |
 | `sms` | `<secret>-webhook-url` | The public https address Twilio calls, the exact address it signs | the webhook check |
+| `email` | `<secret>` | The mailbox's app password | the mail client, never a log |
+| `email` | `<secret>-address` | The bot's mailbox address | the From of every notice and the IMAP login |
+| `email` | `<secret>-authserv-id` | The authserv-id your mail server writes into `Authentication-Results` | the trust check of every inbound mail |
+| `email` | `<secret>-imap` | The IMAP server, `host` or `host:port` (993 when no port is given) | the listener |
+| `email` | `<secret>-smtp` | The SMTP submission server, `host` or `host:port` (465 when no port is given) | every send |
+| `email` | `<secret>-reference-key` | 256 random bits as 64 hex digits, which setup makes; rotating it leaves every open prompt unanswerable by mail | every prompt reference, made and checked |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
@@ -264,7 +300,7 @@ Then send `482913` to the bot from the chat to link. The bot answers `Linked. Th
 | Item | Detail |
 |------|--------|
 | Credentials | Two. An app-level `xapp-` token from Socket Mode, and a bot `xoxb-` token from installing the app |
-| Scopes | Bot token: `chat:write`, `im:history` and `channels:history`. Events: `message.im` and `message.channels`. This is the subset that direct messages and one channel need. Its other scopes serve reactions and slash commands, which this phase does not use. The app-level token needs `connections:write`, which no reference file states and the Slack app settings page asks for when Socket Mode is enabled. **Confirm on the settings page** |
+| Scopes | Bot token: `chat:write`, `files:write`, `im:history` and `channels:history`. `files:write` lets a file part upload and share its file. Without it every Slack file part goes out as its link. Events: `message.im` and `message.channels`. This is the subset that direct messages and one channel need. Its other scopes serve reactions and slash commands, which this phase does not use. The app-level token needs `connections:write`, which no reference file states and the Slack app settings page asks for when Socket Mode is enabled. **Confirm on the settings page** |
 | Interactivity | Interactivity must be on, so a button press arrives as `block_actions` over the socket |
 | Public URL | None. Socket Mode opens an outbound socket |
 
@@ -579,7 +615,45 @@ bots: sms listening on 127.0.0.1:8788
 
 ---
 
-## 14. WHEN SOMETHING FAILS
+## 14. EMAIL
+
+Email reaches every operator, and its sender is the easiest of any channel to forge: a From header proves nothing, and an `Authentication-Results` header "contains no integrity or validation mechanism of its own" ([RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.txt)). So the channel trusts only the verdict your own mail server wrote, and it is answer-only.
+
+| Item | Detail |
+|------|--------|
+| Credentials | A mailbox with IMAP and SMTP access, an app password for it, your mail server's authserv-id and the two server names. No mail library is approved for the runtime yet, so the mail client sits behind an interface with a test fake only: until the operator approves one, `listen email` and setup stop at the probe with `email-client-missing`, and a queued notice ends `failed` with the same kind |
+| The trust rule | Only the topmost `Authentication-Results` header is read. It must carry the authserv-id stored in `<secret>-authserv-id`, and it must hold a `dkim=pass` whose signer equals the domain of the mail's one From address, the signer being `header.d` or, when a server such as Gmail writes no `header.d`, the domain of `header.i`. A `dmarc=pass` is never read as proof, because DMARC passes on SPF alone and on a relaxed match with a sibling domain. A conforming server deletes any instance carrying its own id that arrived with the mail, so the topmost one is the server's, and an instance a sender forged lower down is never read. Comments are removed before the header is read, a result may follow a semicolon with no space, and a quoted value may hold spaces. A mail that fails any part is refused `email-auth-missing`, `email-auth-malformed`, `email-authserv-mismatch`, `email-dkim-unaligned` or `email-from-invalid` |
+| A server with no authserv-id | Microsoft 365 writes its topmost header with no authserv-id, starting with a result such as `spf=pass`. The channel reads that shape, and setup pins it by storing `none` as the authserv-id. The topmost-only rule is unchanged: with `none` stored, only a topmost header that names no server is read, and one that names any server is refused. The pin trusts that your server stamps every mail it takes in. Use `none` only for a cloud-only Exchange Online mailbox that receives mail straight from the internet, with no inbound connectors or hybrid routing: on any path that leaves a mail unstamped, only the prompt reference protects an answer. Setup and the listener print this warning whenever the stored authserv-id is `none`, whether setup stored it or `bots secret set` did. |
+| The reference | Every prompt mail carries a reference, `bots-` and 32 hex digits, in its subject and on its last line. It is an HMAC of a random record id keyed by `<secret>-reference-key`, 256 random bits setup makes and uses for nothing else, cut to 128 bits, for one prompt sent to one address. Nothing on disk outside the vault holds it: the store keeps only its digest in `channels/email/tokens.json`, and the parts the queue keeps carry a placeholder that names the record, filled in only for the mail itself. The store gives no way to test a guess at the app password, which keys nothing here. A send resumed after a crash rebuilds the same reference and reuses the notice id its record holds. Rotating the reference key leaves every open prompt unanswerable by mail, refused `email-token-key-rotated`, so answer those on the host. The subject copy is visible to anything that logs or previews subjects, such as a mail server's log or a phone's notification. The reference is read without case. A reply must carry it, in the subject or anywhere in the body, quoted or not. A reply with none is told `This reply carried no prompt reference`, and one whose reference is unknown, spent, expired, issued to another address, or another prompt's on a reply to this prompt's mail is told it did not match an open prompt. The compare runs in constant time over every stored digest. A reference burns only once the answer it carried is recorded through the tier check, the roster and the per-item lock, so a refused answer burns nothing |
+| Answers | Only a strict bare answer counts: the first non-empty line of the plain-text body must be a bare number, or YES or NO on a yes or no prompt. `1st`, `1.5`, `2 please`, a quoted `> 2`, a signature, a non-ASCII digit or the HTML part never answer, and a byte order mark before the number is ignored. A mail with no plain-text line, such as an HTML-only reply, is told to answer in plain text. A number past the last choice is told the range. Any other first line asks to start or chat, which the mail tier never grants, so it gets `This email chat lacks the start verb, so no run was started.` and nothing is queued |
+| Who is written to | Only a linked address that passed the trust rule ever gets a reply, so the bot can never be used to send mail to an address someone else chose. A forged or unlinked sender is refused with no reply, and an automatic mail is never answered, so an autoresponder and the bot cannot loop. A mail is automatic when its `Auto-Submitted` value is anything but `no`, its `Precedence` is `bulk`, `junk`, `list` or `auto_reply`, it carries `X-Autoreply`, `List-Id` or `List-Unsubscribe`, its `Return-Path` is empty or `<>`, or it is from a `mailer-daemon` or `postmaster` address. Every notice carries `Auto-Submitted: auto-generated`. A send to an address that is not linked ends `failed` with `channel-unlinked` before any mail is written, and a target must be written in lowercase |
+| Linking | `bots channel link email` prints a six-digit code. Email it alone on the first line, from the address you will answer from, to the bot's mailbox. The mail must pass the trust rule like any other, and only the confirmation of the link it made is ever sent to that address. Six digits sent while no code waits are dropped before pairing, so a stranger writes nothing to `links.json` then. While a code waits, five wrong guesses from any senders void it, so strangers add at most five lockout entries per code the operator mints, and a lock that has run out is dropped on the next pairing write. Strangers who own a domain can still void a waiting code; mint a new one with `bots channel link email` |
+| The inbox | The listener reads the inbox over IMAP IDLE and issues the IDLE again every 29 minutes, as [RFC 2177](https://www.rfc-editor.org/rfc/rfc2177.txt) asks, reading the inbox at every wake, a re-issue too. A dropped connection waits 5 seconds, doubling to a minute, then reconnects and reads the mail that arrived while it was down once. The read position is `channels/email/mailbox.json`, and each mail's seen record is keyed by its UIDVALIDITY and UID, so a mail is never answered twice. A first connect starts at the server's next UID, so mail that was in the box before the channel never answers anything. A mail over 256 KiB, or one that does not parse, is refused unread with no reply |
+| Sends | One mail per part, cut at 64,000 characters, under the same 30-second limit and send classifier as the other channels: a pre-connect cause code keeps the entry queued as `channel-offline`, an SMTP 5xx ends `failed` as `rejected`, a 4xx waits as `server-busy`, and a timeout or any other error ends `unknown`. A sent mail cannot be rewritten, so an answered prompt held by email is told with the answered-via note. Email uploads no file and shows no Markdown, so a file part goes out as its link text and is resent as that text, and a Markdown part goes out plain. A resent prompt goes out with its numbered choices and a fresh reference |
+| Logs | No log line names an address, a subject, a body or a reference. A refusal logs its kind alone |
+
+```text
+$ printf '%s\n' "$EMAIL_APP_PASSWORD" | bots secret set email
+$ printf '%s\n' 'bots@example.net'    | bots secret set email-address
+$ printf '%s\n' 'mx.example.net'      | bots secret set email-authserv-id
+$ printf '%s\n' 'imap.example.net'    | bots secret set email-imap
+$ printf '%s\n' 'smtp.example.net'    | bots secret set email-smtp
+$ openssl rand -hex 32                 | bots secret set email-reference-key
+$ bots channel listen email
+bots: email probe failed: email-client-missing: no mail library is approved for this runtime yet, so the email channel cannot reach a mail server
+```
+
+A bot names the address in its delivery targets, for example `delivery.targets: ["email:ops@example.com"]`. `bots channel setup email` stores the five values, makes the reference key, writes the config and stops at the probe until a mail library is approved.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `email`, `email-address`, `email-authserv-id`, `email-imap`, `email-smtp` and `email-reference-key` are listed |
+| Health | `listen email` | Once a mail library is approved, the first stderr line reads `bots: email ready`, with no address. Today it reads the `email-client-missing` line above |
+| Rotation | Create a new app password at your mail provider, then set `email` again | The next connect and the next send read it |
+
+---
+
+## 15. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|

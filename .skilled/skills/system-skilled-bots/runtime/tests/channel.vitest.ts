@@ -76,7 +76,7 @@ function buttonsIntent(): ChannelOutboundIntent {
 
 describe('bots channel', () => {
   it('refuses an undeclared operation', async () => {
-    const fake = fakeTransport({ name: 'telegram', capabilities: { buttons: false, receiveText: false, groupKnown: false, edit: false } });
+    const fake = fakeTransport({ name: 'telegram', capabilities: { buttons: false, receiveText: false, groupKnown: false, edit: false, file: false } });
 
     const declared = fake.declaredCapabilities();
     for (const key of CAPABILITY_KEYS) expect(declared[key]).toBe(key === 'sendText');
@@ -104,7 +104,8 @@ describe('bots channel', () => {
       expect(CAPABILITY_MATRIX[name].sendText).toBe(true);
       expect(CAPABILITY_MATRIX[name].edit).toBe(name === 'slack' || name === 'telegram' || name === 'discord' || name === 'teams');
       expect(CAPABILITY_MATRIX[name].react).toBe(false);
-      expect(CAPABILITY_MATRIX[name].file).toBe(false);
+      // Only the two transports that upload a file declare one; every other channel sends a file part as its link.
+      expect(CAPABILITY_MATRIX[name].file).toBe(name === 'slack' || name === 'telegram');
     }
 
     expect(checkDeclared('signal', CAPABILITY_MATRIX.signal, buttonsIntent())).toEqual(UNSUPPORTED);
@@ -418,7 +419,7 @@ describe('the channel names come from one list', () => {
     // The one list in the channel module is the only one allowed.
     const files = [...readdirSync(LIB).filter((file) => file.endsWith('.ts')).map((file) => join(LIB, file)), CLI];
     const lists = files.flatMap((file) => channelLists(readFileSync(file, 'utf8')).map((list) => `${file.slice(file.lastIndexOf('/') + 1)}: ${list}`));
-    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms']"]);
+    expect(lists).toEqual(["channel.ts: ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'imessage', 'sms', 'email']"]);
   });
 
   it('the drift check sees a list written over several lines and a union type', () => {
@@ -429,7 +430,7 @@ describe('the channel names come from one list', () => {
 });
 
 describe('the channel trust tier', () => {
-  it('declares a tier on every channel descriptor: the chat channels at a and b, send-only ntfy and web push at d, signed-webhook teams at b, iMessage and spoofable sms at e', () => {
+  it('declares a tier on every channel descriptor: the chat channels at a and b, send-only ntfy and web push at d, signed-webhook teams at b, iMessage and spoofable sms at e, email at c', () => {
     for (const name of CHANNEL_NAMES) {
       expect(Object.keys(TIER_VERBS), name).toContain(CHANNEL_DESCRIPTORS[name].tier);
     }
@@ -445,6 +446,7 @@ describe('the channel trust tier', () => {
       webpush: 'd',
       imessage: 'e',
       sms: 'e',
+      email: 'c',
     });
   });
 
