@@ -152,6 +152,15 @@ const USAGE = [
   '                 each configured channel with its linked chats, queued sends and listener,',
   '                 then one held line per chat holding a prompt and one notApprover line',
   '                 per actor a chat refused; --json prints one document',
+  '  channel dead [--json]',
+  '                 every send that may not have arrived: unknown or failed and not yet',
+  '                 dismissed, with its key, channel, chat, age and the parts that landed',
+  '  channel resend <key>',
+  '                 after a typed yes, queue a dead letter again under a new key and close',
+  '                 the old one; the whole message goes again, so a part that landed repeats',
+  '  channel dismiss <key> | --older-than <age>',
+  '                 close a dead letter without sending it again; --older-than 7d closes',
+  '                 every one that last moved that long ago, after a typed yes',
   '  channel send <channel> <conversation> <text>',
   '                 queue one test message to a linked chat and send it now',
   '  channel drain',
@@ -377,7 +386,7 @@ const VERB_SPECS = {
   grants: { ids: 2, options: ['json'] },
   chat: { ids: 1, options: ['message', 'transcript', 'list', 'conversation', 'json', 'reset', 'delete', 'prune', 'older-than', 'search', 'rename'] },
   remember: { ids: 1, options: REMEMBER_OPTIONS },
-  channel: { ids: 0, options: ['role', 'secret', 'as', 'json', 'check', 'remove', 'tunnel', 'hostname'] },
+  channel: { ids: 0, options: ['role', 'secret', 'as', 'json', 'check', 'remove', 'tunnel', 'hostname', 'older-than'] },
   intake: { ids: 2, options: ['port', 'secret', 'team'] },
   secret: { ids: 0, options: ['store'] },
   'git-credential': { ids: 1, options: ['run-id'] },
@@ -715,16 +724,20 @@ function readStdinText() {
   return text.replace(/\r?\n$/, '');
 }
 
+// The shape of a channel queue key, the same one the queue module accepts.
+const QUEUE_KEY_PATTERN = /^[a-z]+-[A-Za-z0-9._-]+$/;
+
 // The channel group takes a subverb and its operands, so its argv is checked here rather than by
 // the id count every other verb uses.
 function parseChannel(verb, ids, options) {
   const [sub, ...rest] = ids;
-  if (!sub) return { error: 'channel needs link, unlink, roster, list, send, drain, listen or setup' };
+  if (!sub) return { error: 'channel needs link, unlink, roster, list, send, drain, listen, dead, resend, dismiss or setup' };
   // setup reads --json itself, so the refusal every other sub gets must not take it first.
-  if (options.json !== undefined && sub !== 'list' && sub !== 'setup') return { error: `channel ${sub} takes no --json` };
+  if (options.json !== undefined && sub !== 'list' && sub !== 'dead' && sub !== 'setup') return { error: `channel ${sub} takes no --json` };
   // These options describe setup's own steps, so no other sub reads them as its own.
   const setupOnly = ['check', 'remove', 'tunnel', 'hostname'].find((name) => options[name] !== undefined);
   if (setupOnly !== undefined && sub !== 'setup') return { error: `channel ${sub} takes no --${setupOnly}` };
+  if (options['older-than'] !== undefined && sub !== 'dismiss') return { error: `channel ${sub} takes no --older-than` };
   // A name the vault refuses would only fail at the store, after the operator typed the value.
   if (options.secret !== undefined && (!SECRET_NAME_PATTERN.test(options.secret) || options.secret.length > SECRET_NAME_MAX)) {
     return { error: '--secret takes a secret name' };
@@ -761,6 +774,28 @@ function parseChannel(verb, ids, options) {
     const given = ['role', 'secret', 'as'].find((name) => options[name] !== undefined);
     if (given) return { error: `channel list takes no --${given}` };
     return { verb, id: undefined, args: ['list'], options };
+  }
+  if (sub === 'dead') {
+    if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
+    const given = ['role', 'secret', 'as'].find((name) => options[name] !== undefined);
+    if (given) return { error: `channel dead takes no --${given}` };
+    return { verb, id: undefined, args: ['dead'], options };
+  }
+  if (sub === 'dismiss' && options['older-than'] !== undefined) {
+    if (rest.length > 0) return { error: 'channel dismiss takes a key or --older-than, not both' };
+    const given = ['role', 'secret', 'as'].find((name) => options[name] !== undefined);
+    if (given) return { error: `channel dismiss takes no --${given}` };
+    if (!/^[0-9]+[mhd]$/.test(String(options['older-than']))) return { error: '--older-than takes a whole number and m, h or d, for example 7d' };
+    return { verb, id: undefined, args: [sub], options };
+  }
+  if (sub === 'resend' || sub === 'dismiss') {
+    if (rest.length === 0) return { error: `channel ${sub} needs the key bots channel dead printed` };
+    if (rest.length > 1) return { error: `unexpected argument: ${rest[1]}` };
+    const given = ['role', 'secret', 'as'].find((name) => options[name] !== undefined);
+    if (given) return { error: `channel ${sub} takes no --${given}` };
+    // A key names its own queue file, so one that is not a key shape could reach outside the queue folder.
+    if (!QUEUE_KEY_PATTERN.test(rest[0])) return { error: `channel ${sub} takes a queue key: ${rest[0]}` };
+    return { verb, id: undefined, args: [sub, rest[0]], options };
   }
   if (sub === 'send') {
     const given = ['role', 'secret', 'as'].find((name) => options[name] !== undefined);
@@ -2089,8 +2124,18 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
         until: window.state === 'open' ? window.until : null,
         since: window.state === 'closed' ? window.since : null,
       }));
+    // A send that may not have arrived is counted per channel, and only a channel that has one is named, so a list with none reads as it always did.
+    const deadByChannel = new Map();
+    for (const dead of queue.listDeadLetters(stateRoot, identity, now)) deadByChannel.set(dead.channel, (deadByChannel.get(dead.channel) ?? 0) + 1);
+    const dead = [...deadByChannel.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)).map(([name, count]) => ({ channel: name, count }));
+    // A Slack workspace that refused message metadata posts without it and can settle no unknown send, so it is named, with the file whose removal turns lookups back on.
+    const noMetadata = (await runtimeModule('channel-slack')).readSlackNoMetadata(stateRoot, identity)
+      .map((flag) => ({ secret: flag.secret, since: flag.since, error: flag.error, file: flag.file }));
     if (parsed.options.json === true) {
-      io.stdout.write(`${JSON.stringify({ version: 1, channels: rows, notApprover: refusedActors.map((actor) => ({ actor, failures: notApprover[actor].failures, lastAttemptAt: notApprover[actor].lastAt })), windows })}\n`);
+      const document = { version: 1, channels: rows, notApprover: refusedActors.map((actor) => ({ actor, failures: notApprover[actor].failures, lastAttemptAt: notApprover[actor].lastAt })), windows };
+      if (dead.length > 0) document.dead = dead;
+      if (noMetadata.length > 0) document.slackNoMetadata = noMetadata;
+      io.stdout.write(`${JSON.stringify(document)}\n`);
       return 0;
     }
     if (rows.length === 0) {
@@ -2127,8 +2172,14 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     for (const actor of refusedActors) {
       io.stdout.write(`notApprover ${actor} ${notApprover[actor].failures}\n`);
     }
+    for (const row of dead) io.stdout.write(`dead ${row.channel} ${row.count}\n`);
+    for (const flag of noMetadata) {
+      io.stdout.write(`slack-no-metadata ${flag.secret} since ${flag.since ?? 'unknown'}: unknown Slack sends cannot be looked up; once the Slack app accepts message metadata, delete ${flag.file}\n`);
+    }
     return 0;
   }
+  if (sub === 'dead') return deadVerb(queue, { stateRoot, identity }, parsed, io);
+  if (sub === 'resend' || sub === 'dismiss') return closeDeadVerb(rt, queue, { stateRoot, identity, sub, key: first, olderThan: parsed.options['older-than'] }, io);
   if (sub === 'drain') {
     const table = transports === CHANNEL_TRANSPORTS ? await sendTransports(channel, stateRoot, identity, checkoutRoot, resolveEnv, io) : { ok: true, value: transports };
     if (!table.ok) {
@@ -2390,6 +2441,122 @@ function rejectionExit(name, secretName, rejection, io) {
   return 0;
 }
 
+// How many dead letters the text list prints, oldest first. --json carries every one.
+const DEAD_LIST_CAP = 50;
+
+// An age the bulk dismiss takes: a whole number and one unit, m, h or d.
+function parseAge(text) {
+  const match = /^([0-9]+)([mhd])$/.exec(text);
+  if (match === null) return null;
+  const unit = { m: 60_000, h: 3_600_000, d: 86_400_000 }[match[2]];
+  return Number(match[1]) * unit;
+}
+
+// A dead letter's age in the largest two units, so a line stays short.
+function deadAge(seconds) {
+  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86_400) return `${Math.floor(seconds / 3600)}h${Math.floor((seconds % 3600) / 60)}m`;
+  return `${Math.floor(seconds / 86_400)}d${Math.floor((seconds % 86_400) / 3600)}h`;
+}
+
+// The chat a dead letter went to, with its thread when it went to one.
+function deadChat(dead) {
+  return dead.chatThreadId === null ? dead.conversationId : `${dead.conversationId}#${dead.chatThreadId}`;
+}
+
+// Every send that may not have arrived, one line each, oldest first. It reads and writes nothing,
+// so a doctor or a bot run may call it.
+function deadVerb(queue, ctx, parsed, io) {
+  const letters = queue.listDeadLetters(ctx.stateRoot, ctx.identity, new Date());
+  if (parsed.options.json === true) {
+    io.stdout.write(`${JSON.stringify({ version: 1, deadLetters: letters })}\n`);
+    return 0;
+  }
+  if (letters.length === 0) {
+    io.stderr.write('bots: no dead letters: every queued send landed, is still on its way, or was closed\n');
+    return 0;
+  }
+  // The oldest come first and the list stops at a cap, so a pile never buries the line that says how to close it.
+  for (const dead of letters.slice(0, DEAD_LIST_CAP)) {
+    const why = dead.error === null ? '' : ` (${dead.error.message})`;
+    io.stdout.write(`${dead.key} ${dead.channel} ${deadChat(dead)} ${dead.state} age ${deadAge(dead.ageSeconds)} landed ${dead.landedParts.length}/${dead.partCount}${why}\n`);
+  }
+  if (letters.length > DEAD_LIST_CAP) io.stdout.write(`and ${letters.length - DEAD_LIST_CAP} newer dead letters; --json lists them all\n`);
+  io.stderr.write('bots: resend one with bots channel resend <key>, close it with bots channel dismiss <key>, or close a pile with bots channel dismiss --older-than <age>\n');
+  return 0;
+}
+
+// Resend or dismiss one dead letter. A resend shows what already landed and asks a typed yes,
+// because the whole message goes again; nothing in the runtime ever resends on its own.
+function closeDeadVerb(rt, queue, ctx, io) {
+  const refused = rt.runner.EXIT_CODES.refused;
+  const { stateRoot, identity, sub, key } = ctx;
+  if (sub === 'dismiss' && ctx.olderThan !== undefined) {
+    const olderThanMs = parseAge(ctx.olderThan);
+    const now = new Date();
+    const pile = queue.listDeadLetters(stateRoot, identity, now).filter((dead) => dead.ageSeconds * 1000 >= olderThanMs);
+    if (pile.length === 0) {
+      io.stderr.write(`bots: no dead letter is older than ${ctx.olderThan}\n`);
+      return 0;
+    }
+    const oldest = pile[0];
+    io.stdout.write(`bots: ${pile.length} dead letter(s) older than ${ctx.olderThan}, the oldest ${oldest.key} on ${oldest.channel}, ${deadAge(oldest.ageSeconds)} old\n`);
+    io.stdout.write('bots: dismissing closes them without sending anything again\n');
+    io.stderr.write(`Type yes to dismiss ${pile.length}: `);
+    const answer = (io.readLine ?? readTerminalLine)().replace(/\r+$/, '').trim();
+    if (answer !== 'yes') {
+      io.stderr.write('bots: nothing dismissed\n');
+      return refused;
+    }
+    // Only the entries the prompt counted are closed, so the typed yes never covers one it did not name.
+    const report = queue.dismissDeadLettersOlderThan({ stateRoot, identity, olderThanMs, now, keys: pile.map((dead) => dead.key) });
+    io.stdout.write(`bots: dismissed ${report.dismissed.length}\n`);
+    for (const busy of report.busy) io.stderr.write(`bots: ${busy} is held by a drain or a reconcile and stays open\n`);
+    return report.busy.length > 0 ? 1 : 0;
+  }
+  if (sub === 'dismiss') {
+    const closed = queue.dismissDeadLetter({ stateRoot, identity, key });
+    if (!closed.ok) {
+      io.stderr.write(`${describeRefusal(closed)}\n`);
+      return refused;
+    }
+    io.stdout.write(`bots: channel ${closed.value.channel}: ${key} dismissed\n`);
+    return 0;
+  }
+  const read = queue.readQueueEntry(stateRoot, identity, key);
+  if (!read.ok) {
+    io.stderr.write(`${describeRefusal(read)}\n`);
+    return refused;
+  }
+  if (!queue.isDeadLetter(read.value)) {
+    const why = read.value.dismissedAt !== undefined ? 'dismissed' : read.value.state;
+    io.stderr.write(`bots: queue-not-dead-letter: ${key} is ${why}\n`);
+    return refused;
+  }
+  const dead = queue.listDeadLetters(stateRoot, identity, new Date()).find((letter) => letter.key === key);
+  const entry = read.value;
+  io.stdout.write(`bots: ${key} to ${entry.channel} ${dead === undefined ? entry.conversationId : deadChat(dead)} is ${entry.state}${entry.error === null ? '' : `: ${entry.error.message}`}\n`);
+  const landed = dead === undefined ? [] : dead.landedParts;
+  io.stdout.write(landed.length === 0 ? `bots: no part of ${entry.parts.length} is on record as landed\n` : `bots: parts ${landed.join(', ')} of ${entry.parts.length} landed\n`);
+  const uncertain = entry.parts.findIndex((part) => part.state === 'unknown');
+  if (uncertain !== -1) io.stdout.write(`bots: part ${uncertain + 1} may have landed too\n`);
+  io.stdout.write('bots: a resend posts the whole message again under a new key, so a part that landed arrives twice\n');
+  io.stderr.write('Type yes to resend it: ');
+  const answer = (io.readLine ?? readTerminalLine)().replace(/\r+$/, '').trim();
+  if (answer !== 'yes') {
+    io.stderr.write('bots: nothing resent\n');
+    return refused;
+  }
+  const resent = queue.resendDeadLetter({ stateRoot, identity, key });
+  if (!resent.ok) {
+    io.stderr.write(`${describeRefusal(resent)}\n`);
+    return refused;
+  }
+  io.stdout.write(`bots: channel ${entry.channel}: ${key} resent as ${resent.value.entry.idempotencyKey}; it goes out on the next drain\n`);
+  return 0;
+}
+
 // One transport runs until it is stopped, so a chat reaches a bot with no public URL and no daemon.
 // The lease is taken before the transport is built and released on every exit path, because two
 // Telegram pollers draw HTTP 409 and two Slack sockets double every event. Each inbound turn starts
@@ -2547,6 +2714,12 @@ async function listenVerb(rt, ctx, io) {
     // The identity's job logs and old conversations are bounded here too, at most every few minutes,
     // because the listener is the one process that runs all day and its own log is the one that grows.
     const retention = queue.createRetentionSweeper();
+    // An unknown send is put to the provider every few minutes, on a transport that can look a send up,
+    // and only a definite answer moves it. Nothing is posted here. The lookups run on their own chain,
+    // each under its entry's claim and inside a time budget, so a slow provider never holds the drain
+    // that sends a chat's replies.
+    const reconciler = queue.createReconciler();
+    let reconciling = Promise.resolve();
     const tick = () => {
       drainOwn();
       draining = draining.then(() => {
@@ -2554,6 +2727,14 @@ async function listenVerb(rt, ctx, io) {
         retention.run({ stateRoot, identity, checkoutRoot });
       }).catch((error) => {
         io.stderr.write(`bots: channel ${name} sweep failed: ${error instanceof Error ? error.message : String(error)}\n`);
+      });
+      reconciling = reconciling.then(async () => {
+        const settled = await reconciler.run({ stateRoot, identity, channel: name, transport, hooks: drainHooks(approval, stateRoot, identity) });
+        for (const line of settled ?? []) {
+          if (line.state !== 'unknown') io.stdout.write(`bots: channel ${name}: ${line.key} ${line.state} (${line.note})\n`);
+        }
+      }).catch((error) => {
+        io.stderr.write(`bots: channel ${name} reconcile failed: ${error instanceof Error ? error.message : String(error)}\n`);
       });
       return draining;
     };
@@ -2595,6 +2776,7 @@ async function listenVerb(rt, ctx, io) {
     await transport.start(sink);
     if (timer !== null) clearInterval(timer);
     await draining;
+    await reconciling;
     const rejection = typeof transport.rejection === 'function' ? transport.rejection() : null;
     if (rejection !== null) return rejectionExit(name, secretName, rejection, io);
     // A transport that stopped itself because the provider closed it for good, such as a Discord Gateway
@@ -2940,7 +3122,7 @@ async function runChannelVerb(argv, transports, io = {}) {
   if (problem) { stderr.write(`bots: ${problem}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }
   // A bot child that linked a chat or wrote the roster could answer its own questions, so the
   // channel group writes nothing inside a bot run. Listing the roster is a read and stays open.
-  const read = (parsed.args[0] === 'roster' && parsed.args[1] === 'list') || parsed.args[0] === 'list';
+  const read = (parsed.args[0] === 'roster' && parsed.args[1] === 'list') || parsed.args[0] === 'list' || parsed.args[0] === 'dead';
   if (!read && isBotChild(env)) { stderr.write('bots: child-write-refused: channel runs no write inside a bot run\n'); return 2; }
   const actorProblem = checkActorOptions(parsed);
   if (actorProblem) { stderr.write(`bots: ${actorProblem.message}\n`); stderr.write(`${SHORT_USAGE}\n`); return 2; }

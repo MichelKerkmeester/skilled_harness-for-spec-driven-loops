@@ -208,6 +208,32 @@ export interface ChannelStatus {
   startedAt: string | null;
 }
 
+/**
+ * One part of a send whose outcome is not known, put to the provider: the
+ * client id the runtime sent with it and where it was posted.
+ */
+export interface ReconcileQuery {
+  /** The queue key the part was sent under, the client id a provider may hold. */
+  idempotencyKey: string;
+  /** The zero-based index of the part in its message. */
+  part: number;
+  conversationId: string;
+  /** The platform thread the part was posted in, or null when it was posted in the chat itself. */
+  threadId: string | null;
+  /** No post of the part is older than this instant, so a lookup searches no further back. */
+  notBefore: Date;
+}
+
+/**
+ * What a provider said about one part. Only `sent` and `not-sent` are
+ * definite. `unresolved` covers every lookup that could not settle it, and
+ * leaves the entry as it was.
+ */
+export type ReconcileAnswer =
+  | { kind: 'sent'; platformMessageId: string }
+  | { kind: 'not-sent' }
+  | { kind: 'unresolved'; detail: string };
+
 /** The one contract every chat transport implements. */
 export interface ChannelAdapter {
   descriptor(): ChannelDescriptor;
@@ -217,6 +243,13 @@ export interface ChannelAdapter {
   /** Post one intent. A cursor makes a long message resumable part by part. An edit is always one part and ignores it. */
   send(intent: ChannelOutboundIntent, cursor?: SendCursor): Promise<ChannelSendResult>;
   status(): ChannelStatus;
+  /**
+   * Ask the provider whether one part whose send may have landed did land.
+   * Only a transport whose provider can look a message up by the client id the
+   * runtime sent implements it; the queue leaves an entry on every other one
+   * for the operator.
+   */
+  reconcile?(query: ReconcileQuery): Promise<ReconcileAnswer>;
 }
 
 /** The result shape every channel helper returns, the same shape the rest of the runtime uses. */

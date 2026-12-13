@@ -28,6 +28,9 @@
 // An answered prompt is rewritten in place with chat.update, so the chat
 // shows who answered and how and the buttons are gone.
 
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { answerItem } from './answer.js';
 import { actionIdFor, answerFromChat } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
@@ -39,6 +42,7 @@ import { createListenerBackoff } from './listener-backoff.js';
 import { raiseListenerRejection, readNeedsYouItem } from './needs-you.js';
 import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
+import { channelFolder, writeStateFile } from './state-root.js';
 
 import type { SendErrorWithWait } from './channel-queue.js';
 import type { ListenerRejection } from './needs-you.js';
@@ -53,6 +57,8 @@ import type {
   ChannelSink,
   ChannelStatus,
   ConfiguredChannel,
+  ReconcileAnswer,
+  ReconcileQuery,
   SendCursor,
 } from './channel.js';
 
@@ -74,6 +80,70 @@ export const SLACK_BUTTONS_PER_BLOCK = 5;
 
 /** How long the loop waits before it opens a fresh socket, so a provider outage is not a busy loop. After a failed connect each further failure doubles it up to the shared cap. */
 export const SLACK_RECONNECT_MS = 2_000;
+
+/**
+ * The event type of the metadata every posted part carries. Its payload names
+ * the queue key and the part, the client id a later lookup finds the part by.
+ */
+export const SLACK_SEND_EVENT = 'skilled_bots_send';
+
+/**
+ * The file that records a workspace refused message metadata, one per bot
+ * token name, so every later post in that workspace goes without it and a
+ * lookup never reads its absence as proof. Creates nothing.
+ */
+export function slackNoMetadataFile(stateRoot: string, identity: string, secretName: string): string {
+  return join(channelFolder(stateRoot, identity), `slack-no-metadata-${secretName}.json`);
+}
+
+/** One workspace recorded as refusing message metadata, as `bots channel list` and the doctor show it. */
+export interface SlackNoMetadata {
+  secret: string;
+  since: string | null;
+  error: string | null;
+  file: string;
+}
+
+/**
+ * Every workspace this identity recorded as refusing message metadata. Posts
+ * there go without it and no lookup can settle an unknown send, so the
+ * operator is told, and told that deleting the file once the Slack app
+ * accepts metadata turns lookups back on. Reads only.
+ */
+export function readSlackNoMetadata(stateRoot: string, identity: string): SlackNoMetadata[] {
+  const folder = channelFolder(stateRoot, identity);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return [];
+  }
+  const found: SlackNoMetadata[] = [];
+  for (const name of names.sort()) {
+    const match = /^slack-no-metadata-(.+)\.json$/.exec(name);
+    if (match === null) continue;
+    const file = join(folder, name);
+    let since: string | null = null;
+    let error: string | null = null;
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      since = typeof parsed.at === 'string' ? parsed.at : null;
+      error = typeof parsed.error === 'string' ? parsed.error : null;
+    } catch {
+      // A torn flag still turns metadata off, so it is shown with what could be read.
+    }
+    found.push({ secret: match[1], since, error, file });
+  }
+  return found;
+}
+
+/** Whether a Slack refusal names message metadata: nothing was posted, and the same post without metadata may go. */
+export function isMetadataRefusal(error: unknown): boolean {
+  return typeof error === 'string' && error.includes('metadata');
+}
+
+/** How many history pages one lookup reads before it gives up unresolved, at 200 messages a page. */
+export const SLACK_RECONCILE_PAGES = 5;
 
 /** The Web API error codes that mean the provider rejected the token. */
 export const SLACK_REJECTED_ERRORS: readonly string[] = Object.freeze(['invalid_auth', 'not_authed', 'account_inactive', 'token_revoked', 'token_expired']);
@@ -185,6 +255,9 @@ interface SlackBody {
   url?: unknown;
   ts?: unknown;
   user_id?: unknown;
+  messages?: unknown;
+  has_more?: unknown;
+  response_metadata?: unknown;
 }
 
 /**
@@ -359,11 +432,15 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
    * read is told apart from a body that reads and refuses. The token is a
    * parameter of this call and is never stored.
    */
-  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal): Promise<CallResult> => {
+  const call = async (method: string, token: string, payload: Record<string, unknown>, signal?: AbortSignal, form = false): Promise<CallResult> => {
+    // The history reads take no JSON body, so they post their arguments as a form.
+    const encoded = form
+      ? new URLSearchParams(Object.entries(payload).map(([name, value]) => [name, String(value)])).toString()
+      : JSON.stringify(payload);
     const init: { method: 'POST'; headers: Record<string, string>; body: string; signal?: AbortSignal } = {
       method: 'POST',
-      headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload),
+      headers: { 'content-type': form ? 'application/x-www-form-urlencoded' : 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
+      body: encoded,
     };
     if (signal !== undefined) init.signal = signal;
 
@@ -957,6 +1034,24 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     }
   };
 
+  // ─── the metadata flag ───
+
+  const noMetadataFile = slackNoMetadataFile(options.stateRoot, options.identity, options.secretName);
+  let metadataOff = false;
+
+  /** Whether this workspace refused message metadata, read from the state file so every process of the host agrees. */
+  const metadataRefused = (): boolean => {
+    if (!metadataOff && existsSync(noMetadataFile)) metadataOff = true;
+    return metadataOff;
+  };
+
+  /** Record that this workspace refuses message metadata. A write that fails throws, so the send ends before any post goes without it. */
+  const refuseMetadata = (error: string): void => {
+    writeStateFile(noMetadataFile, { schemaVersion: 1, error, at: now().toISOString() });
+    metadataOff = true;
+    log(`bots: slack refused message metadata (${error}); posts go without it, and an uncertain post can no longer be looked up`);
+  };
+
   // ─── the send ───
 
   /** The blocks one button message carries: the section that holds the text, then one actions block per row of buttons. */
@@ -1101,7 +1196,9 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     const platformMessageIds: string[] = [];
     for (let index = fromPart; index < chunks.length; index += 1) {
       const chunk = chunks[index];
+      // The metadata names the key and the part, so a lookup can later tell whether a post whose answer was lost landed.
       const payload: Record<string, unknown> = { channel: intent.conversationId, text: chunk };
+      if (!metadataRefused()) payload.metadata = { event_type: SLACK_SEND_EVENT, event_payload: { key: intent.idempotencyKey, part: index } };
       // A run started from a thread answers in that thread. Otherwise a later message of a run is posted under the run's first message, so one thread holds the run.
       const thread = typeof intent.chatThreadId === 'string' && intent.chatThreadId !== '' ? intent.chatThreadId : intent.threadId;
       if (typeof thread === 'string' && thread !== '') payload.thread_ts = thread;
@@ -1110,7 +1207,31 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       }
 
       await pacer.wait(intent.conversationId, false);
-      const result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
+      let result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
+      if (result.kind === 'refused' && result.status === 200 && payload.metadata !== undefined && isMetadataRefusal(result.body.error)) {
+        // A refusal of the metadata is a definite answer that nothing was posted. The workspace is recorded first,
+        // so no post ever goes without metadata while a lookup could still read its absence as proof, then the
+        // same post goes once more without it. A record that cannot be written stops here: this post was refused,
+        // so it is reported as not posted rather than as one that may have landed.
+        try {
+          refuseMetadata(String(result.body.error));
+        } catch (error: unknown) {
+          const why = error instanceof Error ? error.message : String(error);
+          return {
+            ok: false,
+            error: {
+              kind: 'slack-metadata-flag-unwritable',
+              message: `Slack refused message metadata (${String(result.body.error)}) and the record of that could not be written: ${why}`,
+              unsupported: false,
+              retryable: false,
+              sentBeforeError: landedUnrecorded(cursor, platformMessageIds.length),
+            },
+          };
+        }
+        delete payload.metadata;
+        await pacer.wait(intent.conversationId, false);
+        result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));
+      }
       if (result.kind !== 'ok') return { ok: false, error: sendError(result, bot, landedUnrecorded(cursor, platformMessageIds.length)) };
 
       const ts = String(result.body.ts);
@@ -1121,6 +1242,62 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     return { ok: true, receipt: { platformMessageIds, primaryPlatformMessageId: platformMessageIds[0] } };
   };
 
+  // ─── the lookup ───
+
+  /** The ts of the message in one history page that carries the part's metadata, or null when none does. */
+  const findPart = (messages: unknown, query: ReconcileQuery): string | null => {
+    if (!Array.isArray(messages)) return null;
+    for (const message of messages as unknown[]) {
+      const fields = asRecord(message);
+      const metadata = asRecord(fields?.metadata);
+      const payload = asRecord(metadata?.event_payload);
+      if (metadata?.event_type !== SLACK_SEND_EVENT || payload === null) continue;
+      if (payload.key === query.idempotencyKey && payload.part === query.part && typeof fields?.ts === 'string') return fields.ts;
+    }
+    return null;
+  };
+
+  /**
+   * Look one part up by the metadata its post carried: the chat's history, or
+   * the thread's replies when it was posted in a thread, from just before the
+   * entry was queued, less the allowed clock skew. A match is a definite sent.
+   * Nothing else is definite: no match proves nothing, because a person may
+   * have deleted the post and a skewed clock may have started the read after
+   * it, so Slack never answers not sent. A refused call, a body with no
+   * message list, a history longer than the page cap and a workspace that
+   * refuses metadata are unresolved too.
+   */
+  const reconcile = async (query: ReconcileQuery): Promise<ReconcileAnswer> => {
+    // A post made without metadata carries nothing to match, so no read could find it.
+    if (metadataRefused()) return { kind: 'unresolved', detail: 'this workspace refuses message metadata, so a post cannot be looked up' };
+    const secret = resolveSecret(options.stateRoot, options.identity, `${options.secretName}-bot`, secretOptions);
+    if (!secret.ok) return { kind: 'unresolved', detail: secret.reason };
+    const bot = secret.value;
+    const method = query.threadId !== null && query.threadId !== '' ? 'conversations.replies' : 'conversations.history';
+    const payload: Record<string, unknown> = {
+      channel: query.conversationId,
+      oldest: (query.notBefore.getTime() / 1000).toFixed(6),
+      inclusive: true,
+      limit: 200,
+      include_all_metadata: true,
+    };
+    if (method === 'conversations.replies') payload.ts = query.threadId;
+    for (let page = 0; page < SLACK_RECONCILE_PAGES; page += 1) {
+      const result = await call(method, bot, payload, AbortSignal.timeout(sendTimeoutMs), true);
+      if (result.kind !== 'ok') return { kind: 'unresolved', detail: redactToken(describe(method, result), bot) };
+      if (!Array.isArray(result.body.messages)) return { kind: 'unresolved', detail: `${method} answered with no message list` };
+      const ts = findPart(result.body.messages, query);
+      if (ts !== null) return { kind: 'sent', platformMessageId: ts };
+      const next = asRecord(result.body.response_metadata)?.next_cursor;
+      // A whole read with no match is still no proof: a person may have deleted the post, and a host clock ahead of Slack's may have started the read after it.
+      if (result.body.has_more !== true) return { kind: 'unresolved', detail: `${method} holds no post with this key; a deleted post or a skewed clock looks the same, so this proves nothing` };
+      // More messages wait, but no cursor leads to them, so the read is not whole.
+      if (typeof next !== 'string' || next === '') return { kind: 'unresolved', detail: `${method} said more messages wait but gave no cursor` };
+      payload.cursor = next;
+    }
+    return { kind: 'unresolved', detail: `${method} holds more than ${SLACK_RECONCILE_PAGES} pages since the send` };
+  };
+
   return {
     descriptor: (): ChannelDescriptor => CHANNEL_DESCRIPTORS.slack,
     declaredCapabilities: (): ChannelCapabilities => CAPABILITY_MATRIX.slack,
@@ -1128,6 +1305,7 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
     start,
     stop,
     send,
+    reconcile,
     probe,
     receive,
     rejection: () => rejected,

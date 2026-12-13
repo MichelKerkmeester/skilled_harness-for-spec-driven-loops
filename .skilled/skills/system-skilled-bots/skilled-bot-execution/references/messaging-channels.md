@@ -13,7 +13,7 @@ trigger_phrases:
   - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.30.0
+version: 1.0.32.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -103,7 +103,7 @@ Each tick of `bots channel listen <channel>` sweeps that channel's own state aft
 
 | State | Kept for | Why |
 |-------|----------|-----|
-| A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age |
+| A queue entry that ended `delivered`, `failed` or `unknown` | 14 days after its last move | Recent outcomes stay readable. An entry still `queued` or `sending` is never deleted, whatever its age, and neither is a dead letter until you dismiss or resend it. The 14 days then count from that close |
 | A Telegram seen record | 26 hours | Telegram keeps an undelivered update for at most 24 hours, and the record outlives that by a 2-hour margin |
 | A WhatsApp seen record | 38 hours | Meta retries a webhook over 36 hours, plus the same margin |
 | A Slack, Signal or Discord seen record | 7 days plus the margin | None of the three documents a redelivery window, and a Discord resume replays what a dropped socket missed, so the record is kept a week until a source gives one |
@@ -111,9 +111,56 @@ Each tick of `bots channel listen <channel>` sweeps that channel's own state aft
 
 A seen record is what makes a redelivered message a duplicate, so each is kept past its provider's window and a deleted record can no longer meet a redelivery. Conversations are not swept here.
 
+### Dead Letters
+
+A dead letter is a send that may not have arrived: an entry that ended `unknown` or `failed` and that you have not closed yet. A queued prompt ended `failed` with `item-answered`, because its item was answered first, is no dead letter. Nothing resends a dead letter on its own, because a part that may have landed is never posted again by the runtime.
+
+```text
+$ bots channel dead
+send-3f2a... telegram 81234567 unknown age 2h0m landed 1/3 (Telegram sendMessage failed: socket hang up)
+bots: resend one with bots channel resend <key>, or close it with bots channel dismiss <key>
+$ bots channel resend send-3f2a...
+bots: send-3f2a... to telegram 81234567 is unknown: Telegram sendMessage failed: socket hang up
+bots: parts 1 of 3 landed
+bots: part 2 may have landed too
+bots: a resend posts the whole message again under a new key, so a part that landed arrives twice
+Type yes to resend it: yes
+bots: channel telegram: send-3f2a... resent as resend-9c1e...; it goes out on the next drain
+$ bots channel dismiss send-77b0...
+bots: channel telegram: send-77b0... dismissed
+```
+
+| Verb | What it does |
+|------|--------------|
+| `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId` and `error`. It writes nothing, so a bot run may call it |
+| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A prompt whose item is no longer open is refused with `queue-item-closed` |
+| `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
+| `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
+
+The text list prints the oldest 50 and a line naming how many newer ones it left out; `--json` carries every one. A dead letter stays on disk until it is closed, so a pile left by a removed chat or a revoked credential grows until you close it with `--older-than`.
+
+Both close verbs refuse an entry that is no dead letter with `queue-not-dead-letter` and exit 4, and refuse an entry a drain or a reconcile holds at that moment with `queue-entry-busy`. The run's delivery row in `bots status` keeps the outcome the send ended with. A resend that is delivered updates that row.
+
+**Reconcile.** A listener whose provider can look a send up by the key the runtime posted it with asks about each `unknown` entry of its channel, at most every 5 minutes, once the entry has stood still for 2 minutes and for up to 24 hours after. It asks about the part that may have landed, only in the chat and thread the drain recorded on that part when it went out; a part written before that record existed is left as it is. Lookups run apart from the listener's drain, and one pass stops starting lookups after 60 seconds, so a slow provider never holds a chat's replies. An entry that moved during its lookup, for example under a platform failure report, keeps that move. The entry moves only on a definite answer:
+
+| The provider says | Entry | The dead-letter view |
+|-------------------|-------|----------------------|
+| It holds the part, and no later part is left | `delivered`, with the part's id recorded | Leaves the list |
+| It holds the part, and later parts were never posted | `failed`, `reconcile-incomplete` | Stays, with that part counted as landed |
+| It holds no such part, and can prove the part never existed | `failed`, `reconcile-not-sent` | Stays, ready to resend. No current provider gives this answer |
+| It cannot tell, or the lookup fails | `unknown`, unchanged | Stays |
+
+Reconcile never posts anything. Which providers answer:
+
+| Channel | Lookup |
+|---------|--------|
+| Slack | Sent only. Every posted part carries message metadata of type `skilled_bots_send` naming its key and part, and reconcile reads `conversations.history`, or `conversations.replies` for a part posted in a thread, from 10 minutes before the entry was queued, the clock skew it allows. A match settles the part as landed. No match stays unresolved, never not sent, because a post a person deleted and a host clock further ahead than the skew look the same as a post that never went. A read refused for scope, a body with no message list, or a history longer than 5 pages of 200 messages stays unresolved too. It needs the `channels:history` or `im:history` scope the chat already needs. If the workspace refuses message metadata (an error naming `metadata`), the post goes again once without it, the workspace is recorded in `channels/slack-no-metadata-<secret>.json`, every later post goes without metadata, and every lookup in that workspace stays unresolved. `bots channel list` and the doctor name the file; once the Slack app accepts metadata, delete it. If that record cannot be written, the refused post ends `failed` with `slack-metadata-flag-unwritable`, because nothing was posted |
+| WhatsApp | No lookup. A status webhook that reports a part `failed` after it was posted fails the entry, an `unknown` one included, and names that part, which no longer counts as landed |
+| Telegram, Signal, ntfy, Discord, Teams, web push, iMessage, SMS | No lookup by a client id, so an `unknown` entry waits for you |
+
 ### What `bots channel list` Shows
 
-`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, and a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`.
+`bots channel list` prints one row per configured channel, then a `listener <channel> up since <instant>` or `listener <channel> down` line for it. After the rows it prints one `held <channel> <conversation> <count>` line per chat holding a prompt, where a prompt several chats hold counts once in each, then one `window whatsapp <chatId> open until <instant>`, `window whatsapp <chatId> closed since <instant>` or `window whatsapp <chatId> unknown` line per linked WhatsApp chat, then one `notApprover <actor> <count>` line per actor a chat refused, then one `dead <channel> <count>` line per channel that has a dead letter, then one `slack-no-metadata <secret> since <instant>` line per Slack workspace recorded as refusing message metadata, naming the file to delete once the app accepts it. `--json` carries `held`, `listener` and `listenerSince` on each row, a top-level `notApprover` list of `actor`, `failures` and `lastAttemptAt`, a top-level `windows` list of `channel`, `chatId`, `state`, `until` and `since`, and, only while a dead letter exists, a top-level `dead` list of `channel` and `count`, and, only while a workspace is recorded, a top-level `slackNoMetadata` list of `secret`, `since`, `error` and `file`. The doctor warns when one channel holds 500 or more dead letters, because every drain pass reads every queue file.
 
 ---
 
@@ -539,7 +586,7 @@ bots: sms listening on 127.0.0.1:8788
 | `bots: channel-roster-missing` on `link` | stderr, exit 4 | Section 2 step 1 |
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
-| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp, ntfy, Discord, Teams or SMS send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
+| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried on its own. On Slack the listener asks the provider and settles it once it finds the post; otherwise check the chat by hand, then close it with `bots channel resend <key>` or `bots channel dismiss <key>` from `bots channel dead`. A Telegram, Slack, WhatsApp, ntfy, Discord, Teams or SMS send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
 | `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp, ntfy, Discord, Teams or Twilio API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
 | A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
@@ -549,6 +596,7 @@ bots: sms listening on 127.0.0.1:8788
 | `invalid-request-guard` on a Discord entry | the queue entry's `error.kind` | Discord refused 1,000 calls in 10 minutes, so every call is held until the window moves on. The entry is retried after the wait it carries. Look for a bad token or a chat the bot cannot post in |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |
 | `waits for <key> in its chat` on `bots channel drain`, or `bots channel send` prints `queued` | the drain line, the queue entry | An earlier message to the same chat is in back-off or in flight, so this one keeps its place behind it. It goes once the earlier one is delivered, failed or unknown. With no listener running, run `bots channel drain` after the wait. Section 1 under Pacing and Order |
+| `dead <channel> <count>` in `bots channel list` | the dead line | That many sends on the channel may not have arrived. `bots channel dead` lists them; resend or dismiss each. Section 1 under Dead Letters |
 | `listener <channel> down` in `bots channel list` | the listener line | No listener holds that channel's lease. Run `bots channel listen <channel>` by hand, or install the kept-alive job with `bots schedule install listen:<channel>` and lift its first-install hold with `bots enable listen:<channel>` |
 | `held <channel> <conversation> <count>` above 0 in `bots channel list` | the held line | That chat holds a prompt that waits for an answer. Answer it from the chat or on the host with `bots answer` |
 | A prompt sits `queued` with no `listen` running | the queue folder | `bots channel listen <channel>` drains its own channel after every inbound turn and on a 60 s tick, so a prompt leaves the queue while a listener runs. With no listener, run `bots channel drain` by hand, or install the drain job or the channel's kept-alive listener job |
