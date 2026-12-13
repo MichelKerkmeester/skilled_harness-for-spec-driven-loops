@@ -1,7 +1,7 @@
 ---
 title: "DLR-024 -- Fan-out worker pool concurrency cap"
 description: "Validate runCappedPool respects the concurrency cap, isolates per-item failures from the pool, returns ordered results, emits ledger events, and reports all_failed when every item fails."
-version: 1.4.0.4
+version: 1.4.1.0
 ---
 
 # DLR-024 -- Fan-out worker pool concurrency cap
@@ -45,7 +45,7 @@ weak executor cancels all other lineages.
 
 ### Commands
 
-1. Inspect `scripts/fanout-pool.cjs` — confirm `runCappedPool` pump loop clamps concurrency to ≥1 and pre-sizes results array.
+1. Inspect `scripts/fanout-pool.cjs` — confirm `runCappedPool` refuses a set concurrency that is not a finite positive integer with a `TypeError` naming `concurrency` and the received value, runs one item at a time when it is unset, and pre-sizes the results array.
 2. `bash: cd .skilled/skills/system-deep-loop/runtime && npx vitest run tests/unit/fanout-pool.vitest.ts`
 3. Confirm 10 tests pass.
 4. Note: gated-worker test verifies `maxActive()` ≤ concurrency; failure-isolation test verifies pool continues when one item throws.

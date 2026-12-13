@@ -803,6 +803,29 @@ describe('fan-out schema hard ceilings', () => {
     ).toBe(8);
   });
 
+  it('rejects concurrency 0, 9, "3" and 2.5 with two lineages, naming the field', () => {
+    // A width the pool can never run must fail the run as bad input; substituting a serial
+    // width would start work nobody asked for and hide the caller's mistake.
+    const executors = [
+      { kind: 'native' as const, label: 'opus' },
+      { kind: 'native' as const, label: 'sonnet' },
+    ];
+    for (const concurrency of [0, 9, '3', 2.5]) {
+      expect(() => parseFanoutConfig({ concurrency, executors })).toThrow(ExecutorConfigError);
+      expect(() => parseFanoutConfig({ concurrency, executors })).toThrowError(/concurrency/);
+    }
+  });
+
+  it('accepts concurrency 3 with two lineages', () => {
+    expect(parseFanoutConfig({
+      concurrency: 3,
+      executors: [
+        { kind: 'native', label: 'opus' },
+        { kind: 'native', label: 'sonnet' },
+      ],
+    }).concurrency).toBe(3);
+  });
+
   it('rejects maxRetries above the hard max of 5', () => {
     expect(() =>
       parseFanoutConfig({ maxRetries: 6, executors: [{ kind: 'native', label: 'opus' }] }),
@@ -984,6 +1007,89 @@ describe('expandLineages', () => {
       branches: Array.from({ length: 16 }, (_, index) => ({ id: `branch-${index}` })),
       replicas: 2,
     })).toThrowError(/expands to 512 lineages; maximum is 256/);
+  });
+});
+
+describe('fan-out priority and preempt controls', () => {
+  it('accepts a lineage priority 0, 9 or null and defaults an unset one to null', () => {
+    for (const priority of [0, 9, null]) {
+      expect(parseFanoutConfig({
+        executors: [{ kind: 'native', label: 'opus', priority }],
+      }).executors[0].priority).toBe(priority);
+    }
+    expect(parseFanoutConfig({ executors: [{ kind: 'native', label: 'opus' }] }).executors[0].priority).toBeNull();
+  });
+
+  it('rejects priority 10, -1, 1.5 and "1" with an error naming priority', () => {
+    // A rank outside the band is a caller's arithmetic error, and a coerced rank would run
+    // the pool in an order nobody asked for; the path in the message names the field.
+    for (const priority of [10, -1, 1.5, '1']) {
+      const parse = () => parseFanoutConfig({ executors: [{ kind: 'native', label: 'opus', priority }] });
+      expect(parse).toThrow(ExecutorConfigError);
+      expect(parse).toThrowError(/priority/);
+    }
+  });
+
+  it('defaults the aging window to ten minutes and refuses a non-positive one', () => {
+    // Aging bounds a starvation, so a window of zero or less would let one lineage hold the
+    // front forever; the default keeps a rank-9 wait under ninety minutes.
+    expect(parseFanoutConfig({
+      executors: [{ kind: 'native', label: 'opus' }],
+    }).priorityAgeUpMs).toBe(600000);
+    expect(parseFanoutConfig({
+      priorityAgeUpMs: 60_000,
+      executors: [{ kind: 'native', label: 'opus' }],
+    }).priorityAgeUpMs).toBe(60_000);
+    for (const priorityAgeUpMs of [0, -1, 1.5]) {
+      const parse = () => parseFanoutConfig({
+        priorityAgeUpMs,
+        executors: [{ kind: 'native', label: 'opus' }],
+      });
+      expect(parse).toThrow(ExecutorConfigError);
+      expect(parse).toThrowError(/priorityAgeUpMs/);
+    }
+  });
+
+  it('defaults the preempt grace to thirty minutes and refuses a non-positive one', () => {
+    expect(parseFanoutConfig({
+      executors: [{ kind: 'native', label: 'opus' }],
+    }).preemptGraceMs).toBe(1800000);
+    expect(parseFanoutConfig({
+      preemptGraceMs: 90_000,
+      executors: [{ kind: 'native', label: 'opus' }],
+    }).preemptGraceMs).toBe(90_000);
+    for (const preemptGraceMs of [0, -1]) {
+      expect(() => parseFanoutConfig({
+        preemptGraceMs,
+        executors: [{ kind: 'native', label: 'opus' }],
+      })).toThrow(ExecutorConfigError);
+    }
+  });
+
+  it('carries a manifest branch priority to its compiled lineages and replicas', () => {
+    const config = parseFanoutConfig({
+      models: [{ id: 'glm', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' }],
+      branches: [{ id: 'urgent', priority: 1 }, { id: 'later' }],
+      replicas: 2,
+    });
+    expect(config.executors.map(({ label, priority }) => ({ label, priority }))).toEqual([
+      { label: 'urgent-glm-r1', priority: 1 },
+      { label: 'urgent-glm-r2', priority: 1 },
+      { label: 'later-glm-r1', priority: null },
+      { label: 'later-glm-r2', priority: null },
+    ]);
+    expect(expandLineages(config).map((lineage) => lineage.priority)).toEqual([1, 1, null, null]);
+  });
+
+  it('lets every replica of a legacy lineage inherit its priority', () => {
+    const config = parseFanoutConfig({
+      executors: [{ kind: 'native', label: 'opus', count: 3, priority: 3 }],
+    });
+    expect(expandLineages(config).map(({ label, priority }) => ({ label, priority }))).toEqual([
+      { label: 'opus-1', priority: 3 },
+      { label: 'opus-2', priority: 3 },
+      { label: 'opus-3', priority: 3 },
+    ]);
   });
 });
 

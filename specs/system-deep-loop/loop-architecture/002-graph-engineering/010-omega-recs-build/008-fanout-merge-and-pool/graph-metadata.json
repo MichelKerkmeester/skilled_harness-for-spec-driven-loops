@@ -47,7 +47,8 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
-      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md"
+      "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+      "scratch/handoff-notes.md"
     ],
     "entities": [
       {
@@ -84,6 +85,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "handoff-notes.md",
+        "kind": "doc",
+        "path": "scratch/handoff-notes.md",
         "source": "derived"
       },
       {
@@ -171,25 +178,19 @@
         "source": "derived"
       },
       {
+        "name": "Test Files",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Supported Claims",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
         "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Checklist",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verification Protocol",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Impact",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -197,7 +198,7 @@
     ],
     "causal_summary": "The pool turns any concurrency below 1 or not a number into 1 [SOURCE: .skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs:45-51], so a direct caller gets a serial run nobody asked for",
     "created_at": "2026-12-13T06:28:27Z",
-    "last_save_at": "2026-12-13T07:57:56.188Z",
+    "last_save_at": "2026-12-13T17:39:10.424Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,12 +209,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a345aee9ac740c3b525435de0fbe1b9d89b835010809d99ca19356a9d79e243e",
+    "source_fingerprint": "sha256:dc485338d941451625bd1ee8392285e82866f951575ac4b38c6f8846119b0995",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7c1c3e0cb914d9d83ca704f25e34ec206914096e252383cf323d7808ddc2087f",
       "plan.md": "24336ee2346a9d2cd2895712ef66eece33fed3f8683bd544182360424f7f43b3",
-      "tasks.md": "7e7d874bcbc4a1d1a371dc2f4365424b1b7620155d2648243f561bdc8ff73d53",
+      "tasks.md": "50ae90c5cb8e92c48870987e8c69ee32d4b537ccfea84815d06f7527b53d04c1",
       "decision-record.md": "fe9af9756a9b32305cffb2b6901b07bf74e1fa8e9f6ab65911a7704c4cd6e254",
       "implementation-summary.md": "9039c0d6144f446c974479afdb64fceb7b208bd88410e32319a8a59df4127202"
     },

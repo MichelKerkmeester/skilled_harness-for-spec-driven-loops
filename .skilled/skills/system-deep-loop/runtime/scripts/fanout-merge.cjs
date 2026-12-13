@@ -27,7 +27,7 @@ const {
 } = require('../lib/deep-loop/iteration-findings.cjs');
 const { assertKnownFlags } = require('./lib/cli-guards.cjs');
 const { deriveEvidenceSeal } = require('./record-iteration-evidence.cjs');
-const { countDistinctFindings } = require('../lib/deep-loop/finding-identity.cjs');
+const { countDistinctFindings, groupFindingClusters } = require('../lib/deep-loop/finding-identity.cjs');
 const {
   readLineageProviderCostUsd,
   summarizeProviderCost,
@@ -349,6 +349,10 @@ function contentIdentityKey(record) {
     _conflict_id: undefined,
     _conflicts: undefined,
     _lineages: undefined,
+    _severity_by_lineage: undefined,
+    _cluster_id: undefined,
+    _corroboration: undefined,
+    _uncorroborated: undefined,
     severity: undefined,
     status: undefined,
   });
@@ -456,6 +460,10 @@ function comparableRecord(record) {
   delete copy._conflict_id;
   delete copy._conflicts;
   delete copy._lineages;
+  delete copy._severity_by_lineage;
+  delete copy._cluster_id;
+  delete copy._corroboration;
+  delete copy._uncorroborated;
   return copy;
 }
 
@@ -597,35 +605,77 @@ function addResearchFinding(bucket, finding, label, options = {}) {
   bucket.push({ ...finding, _lineages: [label] });
 }
 
+// Each lineage's severity call is kept beside the one strongest-restriction keeps, so a
+// disagreement between reviewers stays readable after the merge has picked a winner.
+function severityByLineage(record) {
+  const stored = record && record._severity_by_lineage;
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {};
+  return { ...stored };
+}
+
+// One call per lineage, and the stronger of two calls from the same lineage wins: a later
+// weaker restatement must not overwrite the rating the merge rules by.
+function addSeverityCall(calls, label, severity) {
+  const value = typeof severity === 'string' ? severity.trim() : '';
+  if (value === '') return calls;
+  const previous = calls[label];
+  if (previous === undefined || (SEVERITY_RANK[value] ?? 0) >= (SEVERITY_RANK[previous] ?? 0)) {
+    calls[label] = value;
+  }
+  return calls;
+}
+
+function sortedSeverityCalls(calls) {
+  return Object.fromEntries(Object.keys(calls).sort(compareText).map((label) => [label, calls[label]]));
+}
+
+function mergeSeverityCalls(existing, incoming, label) {
+  const calls = severityByLineage(existing);
+  for (const [entryLabel, severity] of Object.entries(severityByLineage(incoming))) {
+    addSeverityCall(calls, entryLabel, severity);
+  }
+  addSeverityCall(calls, label, incoming.severity);
+  return sortedSeverityCalls(calls);
+}
+
+function withSeverityCalls(record, calls) {
+  return Object.keys(calls).length > 0 ? { ...record, _severity_by_lineage: calls } : record;
+}
+
 function addReviewFinding(bucket, finding, label, options = {}) {
   const matches = options.enableNearDuplicateDedup
     ? (entry) => nearDuplicateMatches(entry, finding)
     : (entry) => contentIdentityKey(entry) === contentIdentityKey(finding);
   const existing = bucket.find(matches);
   if (!existing) {
-    bucket.push({ ...finding, _lineages: [label] });
+    bucket.push(withSeverityCalls({ ...finding, _lineages: [label] }, mergeSeverityCalls(null, finding, label)));
     return;
   }
 
+  const severityCalls = mergeSeverityCalls(existing, finding, label);
   if (options.enableNearDuplicateDedup) {
     replaceRecord(
       existing,
       chooseReviewCanonicalRecord(existing, finding, ['findingId', 'title']),
       mergeLineageLabels(existing, finding, label),
     );
+    // Assign after the replace so the field's key order does not depend on which record
+    // was kept, keeping the serialized registry identical across arrival orders.
+    if (Object.keys(severityCalls).length > 0) existing._severity_by_lineage = severityCalls;
     return;
   }
 
   const incomingRank = SEVERITY_RANK[finding.severity] ?? 0;
   const existingRank = SEVERITY_RANK[existing.severity] ?? 0;
   if (incomingRank > existingRank) {
-    Object.assign(existing, {
+    Object.assign(existing, withSeverityCalls({
       ...finding,
       _lineages: mergeLineageLabels(existing, finding, label),
-    });
+    }, severityCalls));
     return;
   }
   addLineage(existing, label);
+  if (Object.keys(severityCalls).length > 0) existing._severity_by_lineage = severityCalls;
 }
 
 function flattenFindingBuckets(findingById, idKey, sortKeys) {
@@ -1067,6 +1117,7 @@ function mergeResearchRegistries(lineageData, options = {}) {
     ? flattenFindingBucketIndex(findingById, 'id', ['id', 'title'])
     : flattenFindingBuckets(findingById, 'id', ['id', 'title']);
   labelUntrustedFindings(mergedFindings, lineageData, untrustByLineage, 'id');
+  const { findingClusters, clusterCandidates } = annotateFindingClusters(mergedFindings, lineageData, untrustByLineage, 'id');
   const evidenceIntegrity = collectResearchEvidenceIntegrity(lineageData);
   const untrustedLineages = listUntrustedLineages(lineageData);
   const readCoverage = listReadCoverage(lineageData);
@@ -1133,6 +1184,8 @@ function mergeResearchRegistries(lineageData, options = {}) {
     openQuestions: sortByContentThenId([...openQuestionsById.values()], ['id', 'question', 'text']),
     resolvedQuestions: sortByContentThenId([...resolvedQuestionsById.values()], ['id', 'question', 'text']),
     keyFindings: mergedFindings,
+    findingClusters,
+    clusterCandidates,
     ruledOutDirections: sortByContentThenId([...ruledOutById.values()], ['id', 'direction']),
     ...(evidenceIntegrity ? { evidenceIntegrity } : {}),
     metrics: {
@@ -1622,6 +1675,16 @@ function recordUntrustReason(untrustByLineage, label, id, reason) {
   untrustByLineage.get(label).set(id, reason);
 }
 
+// Why one lineage's own report of a merged finding is untrusted, or null when it is trusted.
+// Dedup keeps one source's id, so the entry for that id is read first and a lineage with no
+// entry is judged at the lineage level, the same lookup the untrusted label uses.
+function lineageReportUntrustReason(record, label, idKey, untrustByLineage, lineageByLabel) {
+  const id = record._conflictOf || record[idKey] || record.title;
+  const perId = untrustByLineage.get(label);
+  if (perId && perId.has(id)) return perId.get(id);
+  return findingUntrustReason(lineageByLabel.get(label), undefined);
+}
+
 // A merged finding is untrusted only when every lineage that reported it is: one accepted
 // lineage on an unflagged pass is enough to vouch for it. Untrusted findings stay in the
 // list and in every count. The reasons are read back after the merge because dedup keeps
@@ -1629,18 +1692,70 @@ function recordUntrustReason(untrustByLineage, label, id, reason) {
 function labelUntrustedFindings(mergedFindings, lineageData, untrustByLineage, idKey) {
   const lineageByLabel = new Map(lineageData.map((lineage) => [lineage.label, lineage]));
   for (const record of mergedFindings) {
-    const id = record._conflictOf || record[idKey] || record.title;
-    const reasons = (record._lineages || []).map((label) => {
-      const perId = untrustByLineage.get(label);
-      const reason = perId && perId.has(id)
-        ? perId.get(id)
-        : findingUntrustReason(lineageByLabel.get(label), undefined);
-      return { lineage: label, reason };
-    });
+    const reasons = (record._lineages || []).map((label) => ({
+      lineage: label,
+      reason: lineageReportUntrustReason(record, label, idKey, untrustByLineage, lineageByLabel),
+    }));
     if (reasons.length > 0 && reasons.every((entry) => entry.reason !== null)) {
       record._untrusted = reasons.sort((a, b) => compareText(a.lineage, b.lineage));
     }
   }
+}
+
+// Clusters answer whether two lineages described one gap in their own words; identity answers
+// whether they filed one defect. The step annotates and never merges, so the merged list keeps
+// one record per finding. A lineage whose own report of a member carries an untrust reason
+// still joins the cluster but does not count toward corroboration, and a cluster holding one
+// lineage is marked uncorroborated.
+function annotateFindingClusters(findings, lineageData, untrustByLineage, idKey) {
+  const lineageByLabel = new Map(lineageData.map((lineage) => [lineage.label, lineage]));
+  const rows = [];
+  const findingIndexByRow = [];
+  findings.forEach((finding, findingIndex) => {
+    const key = finding._conflictOf || finding[idKey] || finding.title;
+    if (!key) return;
+    for (const label of finding._lineages || []) {
+      rows.push({ key, lineage: label, record: finding });
+      findingIndexByRow.push(findingIndex);
+    }
+  });
+
+  const { clusters, candidates } = groupFindingClusters(rows);
+  const annotations = new Map();
+  const findingClusters = clusters.map((cluster) => {
+    const trustedLineages = new Set();
+    for (const rowIndex of cluster.members) {
+      const label = rows[rowIndex].lineage;
+      const reason = lineageReportUntrustReason(
+        findings[findingIndexByRow[rowIndex]], label, idKey, untrustByLineage, lineageByLabel,
+      );
+      if (reason === null) trustedLineages.add(label);
+    }
+    const annotation = {
+      clusterId: cluster.clusterKey,
+      corroboration: trustedLineages.size,
+      uncorroborated: cluster.lineages.length === 1,
+    };
+    for (const rowIndex of cluster.members) {
+      const findingIndex = findingIndexByRow[rowIndex];
+      if (!annotations.has(findingIndex)) annotations.set(findingIndex, annotation);
+    }
+    return {
+      clusterKey: cluster.clusterKey,
+      lineageCount: cluster.lineageCount,
+      lineages: cluster.lineages,
+      findingKeys: cluster.findingKeys,
+    };
+  });
+
+  for (const [findingIndex, annotation] of annotations) {
+    const finding = findings[findingIndex];
+    finding._cluster_id = annotation.clusterId;
+    finding._corroboration = annotation.corroboration;
+    if (annotation.uncorroborated) finding._uncorroborated = true;
+  }
+
+  return { findingClusters, clusterCandidates: candidates };
 }
 
 function listUntrustedLineages(lineageData) {
@@ -1680,6 +1795,40 @@ function mergeReviewCoverageSurfaces(lineageData) {
     divergenceByLineage: mergeDivergenceByLineage(lineages),
     ruledOutCandidates: mergeRuledOutCandidates(lineages),
   };
+}
+
+// Strongest-restriction keeps one severity per finding, so the losing calls would leave no
+// trace. One id that lineages rated differently is listed against that id; a difference
+// between the member ids of one identity is listed once against the identity rather than
+// once per member.
+function buildSeverityDisagreements(findings, identities) {
+  const recordById = new Map();
+  for (const finding of findings) {
+    const id = finding.findingId || finding.title;
+    if (id) recordById.set(id, finding);
+  }
+
+  const disagreements = [];
+  for (const [id, finding] of recordById) {
+    const calls = severityByLineage(finding);
+    if (new Set(Object.values(calls)).size < 2) continue;
+    disagreements.push({ id, kept: finding.severity, calls: sortedSeverityCalls(calls) });
+  }
+
+  for (const identity of identities) {
+    const members = identity.findingIds.map((id) => recordById.get(id)).filter(Boolean);
+    if (members.length < 2) continue;
+    if (new Set(members.map((member) => member.severity)).size < 2) continue;
+    const calls = {};
+    for (const member of members) {
+      for (const [label, severity] of Object.entries(severityByLineage(member))) {
+        addSeverityCall(calls, label, severity);
+      }
+    }
+    disagreements.push({ identityKey: identity.identityKey, kept: identity.severity, calls: sortedSeverityCalls(calls) });
+  }
+
+  return disagreements.sort((left, right) => compareText(left.id ?? left.identityKey, right.id ?? right.identityKey));
 }
 
 /**
@@ -1761,6 +1910,7 @@ function mergeReviewRegistries(lineageData, options = {}) {
     : flattenFindingBuckets(findingById, 'findingId', ['findingId', 'title']);
   // Untrusted findings keep their severity, so a rejected lineage's P1 still moves the verdict.
   labelUntrustedFindings(mergedFindings, lineageData, untrustByLineage, 'findingId');
+  const { findingClusters, clusterCandidates } = annotateFindingClusters(mergedFindings, lineageData, untrustByLineage, 'findingId');
   const evidenceFindings = sortEvidenceFindings(
     lineageData.flatMap((lineage) => readReviewEvidenceFindings(lineage)),
   );
@@ -1773,6 +1923,7 @@ function mergeReviewRegistries(lineageData, options = {}) {
   // rows. The verdict keeps reading the raw rows; the distinct counts are what a
   // round-over-round progress check compares, so a repeat is not read as no progress.
   const distinct = countDistinctFindings(mergedFindings.filter((f) => (f.disposition ?? f.status) === 'active'));
+  const severityDisagreements = buildSeverityDisagreements(mergedFindings, distinct.identities);
 
   const failedRequiredGateIds = [...new Set(lineageData.flatMap((lineage) => lineageFailedRequiredGateIds(lineage)))].sort();
 
@@ -1825,6 +1976,8 @@ function mergeReviewRegistries(lineageData, options = {}) {
     mergedVerdict,
     failedRequiredGateIds,
     openFindings: mergedFindings,
+    findingClusters,
+    clusterCandidates,
     resolvedFindings: mergedResolvedFindings,
     findingsBySeverity: { P0: activeP0, P1: activeP1, P2: activeP2 },
     openFindingsCount: mergedFindings.length,
@@ -1836,6 +1989,7 @@ function mergeReviewRegistries(lineageData, options = {}) {
     distinctActiveP1: distinct.P1,
     distinctActiveP2: distinct.P2,
     findingIdentities: distinct.identities.map(({ identityKey, file, severity, findingIds }) => ({ identityKey, file, severity, findingIds })),
+    severityDisagreements,
     searchDebt: mergedSearchDebt,
     ...mergeReviewCoverageSurfaces(lineageData),
     ...(evidenceFindings.length > 0 ? { evidenceIntegrity: { findings: evidenceFindings } } : {}),
@@ -1856,6 +2010,10 @@ function mergeReviewRegistries(lineageData, options = {}) {
  * `options.refusedLineages` labels the lineages whose registries the merge refused;
  * their verdict cell reads REFUSED, so the table cannot present a lineage as merged
  * when the payload reports it refused.
+ *
+ * `options.mergedRegistry` lets a merge print what the registry already records: the
+ * cross-lineage clusters with their lineage counts, and, for a review merge, the severity
+ * splits, so the losing call reads beside the one the merge kept.
  */
 function buildAttributionMd(lineageData, loopType, options = {}) {
   const refusedLineages = new Set(options.refusedLineages ?? []);
@@ -1895,6 +2053,60 @@ function buildAttributionMd(lineageData, loopType, options = {}) {
     lines.push(`| ${label} | ${cost === null ? 'unknown' : cost} |`);
   }
   lines.push('', `Total provider cost (USD): ${providerCost.total === null ? 'unknown' : providerCost.total}`);
+
+  if (options.mergedRegistry) {
+    const clusters = Array.isArray(options.mergedRegistry.findingClusters)
+      ? options.mergedRegistry.findingClusters
+      : [];
+    const mergedFindings = loopType === 'review'
+      ? (Array.isArray(options.mergedRegistry.openFindings) ? options.mergedRegistry.openFindings : [])
+      : (Array.isArray(options.mergedRegistry.keyFindings) ? options.mergedRegistry.keyFindings : []);
+    const uncorroborated = mergedFindings.filter((finding) => finding?._uncorroborated === true).length;
+    const corroborated = mergedFindings.length - uncorroborated;
+    lines.push(
+      '',
+      '## Corroboration',
+      '',
+      'Counts below are lineages, not executor identities: a finding raised by one lineage',
+      'counts once however many executors ran inside it.',
+      '',
+      `- Clusters: ${clusters.length}`,
+      `- Findings: ${mergedFindings.length} (corroborated: ${corroborated})`,
+      `- Uncorroborated: ${uncorroborated} (not corroborated by this rule)`,
+    );
+    const topClusters = [...clusters]
+      .sort((a, b) => (
+        (b?.lineageCount ?? 0) - (a?.lineageCount ?? 0)
+        || compareText(a?.clusterKey ?? '', b?.clusterKey ?? '')
+      ))
+      .slice(0, 5);
+    if (topClusters.length > 0) {
+      lines.push('', 'Top clusters by lineage count:', '');
+      for (const cluster of topClusters) {
+        const lineages = Array.isArray(cluster.lineages) ? cluster.lineages.join(', ') : '';
+        lines.push(`- ${cluster.clusterKey}: ${cluster.lineageCount} lineages (${lineages})`);
+      }
+    }
+  }
+
+  if (loopType === 'review' && options.mergedRegistry) {
+    const disagreements = Array.isArray(options.mergedRegistry.severityDisagreements)
+      ? options.mergedRegistry.severityDisagreements
+      : [];
+    lines.push('', '## Severity disagreements', '');
+    if (disagreements.length === 0) {
+      lines.push('- none recorded');
+    } else {
+      for (const entry of disagreements) {
+        const key = entry.id ?? entry.identityKey;
+        const calls = Object.entries(entry.calls ?? {})
+          .map(([label, severity]) => `${label}=${severity}`)
+          .join(', ');
+        lines.push(`- ${key}: kept ${entry.kept}; calls: ${calls}`);
+      }
+    }
+  }
+
   lines.push('');
   return lines.join('\n');
 }
@@ -2422,7 +2634,7 @@ async function main() {
   // Write attribution markdown atomically (same torn-write guarantee; text, not JSON).
   const attributionPath = path.join(artifactDir, 'fanout-attribution.md');
   assertSafeOutputPath(artifactRoot, attributionPath, 'fan-out attribution');
-  writeTextAtomic(attributionPath, buildAttributionMd(lineageData, loopType, { refusedLineages: refusedProvenance }));
+  writeTextAtomic(attributionPath, buildAttributionMd(lineageData, loopType, { refusedLineages: refusedProvenance, mergedRegistry }));
 
   if (mergedRegistry.frontier?.partitionGuard && !mergedRegistry.frontier.partitionGuard.passed) {
     process.stderr.write(`${JSON.stringify({ warning: 'frontier_partition_guard_failed', missing: mergedRegistry.frontier.partitionGuard.missing })}\n`);

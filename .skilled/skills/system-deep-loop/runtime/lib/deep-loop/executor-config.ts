@@ -1032,6 +1032,9 @@ const MAX_EXPANDED_LINEAGES = 256;
 
 const lineageMetadataShape = {
   iterations: z.number().int().positive().nullable().default(null),
+  // 0 is the most urgent rank and null sets none, so a run that names no priority keeps
+  // index order. The band is narrow because it is read at a glance, not computed on.
+  priority: z.number().int().min(0).max(9).nullable().default(null),
   promptFramework: z.string().min(1).nullable().default(null),
   assignment_model: z.enum(FANOUT_ASSIGNMENT_MODELS).default('flat_pool'),
   depends_on: z.array(z.string().trim().min(1)).default([]),
@@ -1044,6 +1047,8 @@ const lineageMetadataShape = {
  * - `label`: directory-safe id for the lineage's isolated sub-packet.
  * - `count`: number of replicas of THIS config to run (e.g. 5x the same model).
  * - `iterations`: per-lineage max-iterations override; null = packet default.
+ * - `priority`: scheduling rank from 0 (most urgent) to 9; null = none, which keeps the
+ *   pool's plain index order unless another queued lineage sets one.
  * - `promptFramework`: optional per-model prompt framing key (e.g. "costar",
  *   "tidd-ec") resolved against sk-prompt when a consumer renders the
  *   lineage prompt. null = consumer default. Loop-type-agnostic and optional, so
@@ -1086,6 +1091,14 @@ const fanoutControlShape = {
   // timeout. Capped at 5 minutes; zero (the old opt-out) is now rejected, not accepted.
   lagCeilingMs: z.number().int().positive().max(300000).default(300000),
   progressHeartbeatSeconds: z.number().nonnegative().default(60),
+  // Aging bounds a starvation: one rank step per full window waited, so a low-priority
+  // lineage still reaches the front in a bounded time. Ten minutes makes the worst case
+  // (rank 9) ninety minutes, long enough that priority wins the opening of a run.
+  priorityAgeUpMs: z.number().int().positive().default(600000),
+  // A preempt request asks a lineage to stop at its next safe point; it is never killed.
+  // This bounds how long the operator's request stands unanswered, after which the
+  // runner withdraws it rather than leaving a pause sentinel nobody is acting on.
+  preemptGraceMs: z.number().int().positive().default(1800000),
   // Preserve is the default because attribution on a shared checkout is a guess, and a
   // restore acts on that guess by overwriting the bytes found on disk; restore is opt-in.
   // Strict: an unknown key in this block is usually a removed option the caller still
@@ -1146,6 +1159,8 @@ export interface FanoutConfig {
   readonly maxRetries: number;
   readonly lagCeilingMs: number;
   readonly progressHeartbeatSeconds: number;
+  readonly priorityAgeUpMs: number;
+  readonly preemptGraceMs: number;
   readonly containment: {
     readonly mode: 'preserve' | 'restore';
     readonly churnThreshold: number;
@@ -1285,6 +1300,8 @@ export function parseFanoutConfig(raw: unknown): FanoutConfig {
     maxRetries: parsedConfig.maxRetries,
     lagCeilingMs: parsedConfig.lagCeilingMs,
     progressHeartbeatSeconds: parsedConfig.progressHeartbeatSeconds,
+    priorityAgeUpMs: parsedConfig.priorityAgeUpMs,
+    preemptGraceMs: parsedConfig.preemptGraceMs,
     containment: parsedConfig.containment,
   };
 
@@ -1295,6 +1312,7 @@ export function parseFanoutConfig(raw: unknown): FanoutConfig {
         label: _label,
         count: _count,
         iterations: _iterations,
+        priority: _priority,
         promptFramework: _promptFramework,
         assignment_model: _assignmentModel,
         depends_on: _dependsOn,

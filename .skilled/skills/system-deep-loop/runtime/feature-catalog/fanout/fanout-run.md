@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.33.0
+version: 1.4.34.0
 ---
 
 # Fan-out CLI lineage driver
@@ -167,6 +167,29 @@ prints `{status, stopped, survivors, refused, spared}`, each `stopped` and `surv
 `{label, pid}`, and exits 0 with `status: ok`, or 2 with `status: partial` when a lineage still
 answers or was refused. The pool reads a `stopped` row as a closed
 lineage, so its rerun is not requeued as an orphan or charged a retry.
+
+### Preempt
+
+`--preempt <label>` pauses one live lineage at its next iteration boundary. A label that is
+not live is refused. The verb writes that lineage's own pause sentinel
+(`lineages/<label>/.deep-research-pause` for research, `.deep-review-pause` for review) and
+appends a `preempt_requested` row naming the label. No preempt path sends a signal: the
+lineage checks the sentinel at each iteration boundary and stops itself there.
+
+A lineage whose state log then holds its loop's pause record (`event: "userPaused"` for
+research, a `deep_review.pause_recorded` row with `data.normalizedStopReason: "userPaused"`
+for review) settles as `preempted`. That outcome is not counted failed and keeps its retry
+count; the pool requeues it, and its next dispatch removes the sentinel, writes
+`resumed_after_preempt` and resumes its stored session with its iterations kept. A `preempted`
+row consumes its request, so a later exit of the resumed lineage settles as usual, and it
+closes the attempt for the ledger readers, so a restart neither marks the lineage orphaned nor
+charges it a retry.
+
+The running runner reads `preempt_requested` rows for its live lineages on each progress
+heartbeat. Once `preemptGraceMs` has passed since a request with no `preempted` row after it,
+it removes the sentinel and appends `preempt_expired`; the lineage is never killed. When a
+preempt lands after an iteration was written but before it was recorded, the runner appends
+`preempt_uncertain` to record the gap for the operator rather than repair it.
 
 The bootstrap forwards SIGHUP beside SIGINT and SIGTERM, the signal a closed terminal or a
 dropped SSH session sends. The runner stops its lineages and exits 129 on SIGHUP, 130 on SIGINT

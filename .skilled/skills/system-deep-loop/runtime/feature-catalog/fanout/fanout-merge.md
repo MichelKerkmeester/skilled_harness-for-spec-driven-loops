@@ -7,7 +7,7 @@ trigger_phrases:
   - "merge fanout lineages"
   - "strongest-restriction review merge"
   - "cross-model finding attribution"
-version: 1.4.9.0
+version: 1.4.10.0
 ---
 
 # Fan-out cross-lineage merge
@@ -41,6 +41,26 @@ required gate in `failedRequiredGateIds`, CONDITIONAL if `activeP1 > 0` or open 
 PASS otherwise). The merge also unions `searchDebt` across lineages, one entry per bug class. Non-active
 findings (resolved,
 `resolved_false_positive`) are excluded from counts.
+
+**Severity by lineage**: a merged review finding keeps `_severity_by_lineage`, each lineage's
+call on it. `severityDisagreements` lists every finding id or identity key whose lineages gave
+different severities, with the kept severity and each call, so a later step reads the split
+without parsing markdown. The merged verdict rule is unchanged.
+
+**Cross-lineage clusters**: both merges annotate every finding with a `_cluster_id` and a
+`_corroboration` count of the distinct lineages whose own report of a cluster member carries
+no untrust reason, and mark a finding whose cluster holds one lineage `_uncorroborated: true`.
+Two findings join a cluster when the Jaccard overlap of their token sets is at least 0.15 and
+they share at least one anchor. The anchors are the `sources` entries plus, for a review row,
+`file` joined with `line` when both are present, normalized by removing a leading `./` and
+turning backslashes into slashes; an entry that does not end in `:<line>` is not an anchor,
+and one ending in `:1` is dropped. The tokens are the first of `title`, `summary`, `text`,
+`finding` and `description` present, with `[SOURCE: ...]` tags removed, lowercased and split
+on non-alphanumerics, keeping tokens of five or more characters. The merged registry lists
+`findingClusters` sorted by lineage count then key, and `clusterCandidates`, the cross-lineage
+pairs that meet one signal of the rule but not both, sorted by text overlap descending and then
+by the two finding keys, cut to the first 50. The step only annotates: no finding is removed or
+rewritten, and the review identity and verdict count keep the existing file plus 0.5 title rule.
 
 **Lineage trust**: a lineage is untrusted when the runner's `orchestration-summary.json` rejected
 it, or when its log flags a pass `unexamined: true`. A lineage with no summary entry is not
@@ -82,7 +102,10 @@ Both modes write `{artifact_dir}/fanout-attribution.md`: a per-lineage Markdown 
 label, kind, model, iterations, convergence score, salvaged event count, and verdict, followed
 by a provider cost table (USD per lineage, `unknown` for a missing log or one with no cost
 record, so a native lineage reads `unknown`) and a run total that reads `unknown` while any
-lineage is unknown.
+lineage is unknown. A merge handed the merged registry also prints a corroboration section
+listing each cluster and its lineage count, and, for a review merge, a severity disagreement
+section with the kept severity and every lineage's call. A caller that passes no registry keeps
+the per-lineage and cost tables alone.
 
 ### Why This Matters
 

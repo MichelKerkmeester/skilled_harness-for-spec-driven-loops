@@ -35,7 +35,7 @@ const FANOUT_FLAGS = [
   'preDispatchWaitMs', 'stallWatchdogMs', 'maxCostUnitsPerLineage',
   'maxAggregateCostUnits', 'maxTokensPerLineage', 'maxTokenBudget', 'maxTokenBudgetPerLineage',
   'costUnitsPerIteration', 'estimatedTokensPerIteration', 'onlyLineage', 'preview', 'status',
-  'stop', 'maxIterations',
+  'stop', 'preempt', 'maxIterations',
 ];
 
 const {
@@ -761,6 +761,18 @@ function updateLineageSnapshot(snapshots, event) {
     snapshots.set(event.label, { ...existing, status: 'requeued', updated_at_iso: event.at });
     return;
   }
+  if (event.event === 'preempted') {
+    // A preempted attempt returned to the queue with its work kept rather than ending,
+    // so the snapshot reads as queued until the pool dispatches it again.
+    snapshots.set(event.label, { ...existing, status: 'queued', updated_at_iso: event.at });
+    return;
+  }
+  if (event.event === 'preempt_requested' || event.event === 'preempt_expired' || event.event === 'resumed_after_preempt') {
+    // None of these ends an attempt: a request and its expiry both leave the lineage in
+    // its slot, and a resume puts it back in one.
+    snapshots.set(event.label, { ...existing, status: 'running', updated_at_iso: event.at });
+    return;
+  }
   if (event.event === 'progress') {
     snapshots.set(event.label, {
       ...existing,
@@ -841,6 +853,11 @@ function observabilityPathForLedger(ledgerPath) {
  * @returns {string} The row's own status, else the status its event implies, else `unknown`.
  */
 function statusForLedgerEvent(entry) {
+  // A preempt never ends the attempt: a request, its expiry and a resume all arrive while
+  // the lineage still runs, and a preempted attempt is back in the queue with its work
+  // kept. These read before the row's own status, which names the preempt outcome itself.
+  if (entry && entry.event === 'preempted') return 'queued';
+  if (entry && (entry.event === 'preempt_requested' || entry.event === 'preempt_expired' || entry.event === 'resumed_after_preempt')) return 'running';
   if (entry && typeof entry.status === 'string' && entry.status.trim() !== '') {
     return entry.status;
   }
@@ -892,6 +909,15 @@ const LINEAGE_CONFIG_BY_LOOP_TYPE = {
   research: 'deep-research-config.json',
   review: 'deep-review-config.json',
 };
+// Each loop's workflow checks its own pause sentinel between iterations, and a fan-out
+// lineage's artifact dir is its own lineage folder, so the request lands inside that folder.
+const PAUSE_SENTINEL_BY_LOOP_TYPE = {
+  research: '.deep-research-pause',
+  review: '.deep-review-pause',
+};
+// A label names the lineage's folder, so the verb that writes there accepts exactly the
+// shape the fan-out schema accepts for a lineage label.
+const LINEAGE_LABEL_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const ACTIVE_FANOUT_LOOP_TYPES = new Set(['research', 'review']);
 const DEPRECATED_CONTEXT_FANOUT_MESSAGE = 'loopType must be "research" or "review"; context fan-out is deprecated. Use @context for one-shot retrieval, /deep:research or /deep:review bounded snapshots for iterative work, or /speckit:plan for implementation planning.';
 
@@ -1586,6 +1612,242 @@ function stoppedLineageRow({ label, pid, argv, signal }) {
     at: new Date().toISOString(),
     rerun_command: rerunCommandFor(label, argv),
   };
+}
+
+/**
+ * Ask one live lineage to pause at its next iteration boundary.
+ *
+ * The pause is cooperative: the loop's own workflow checks the sentinel before it
+ * dispatches, so no signal is sent and the attempt is not ended here. The ledger row is
+ * what the runner reads back to settle the attempt as preempted and what an expiry cancels.
+ *
+ * @param {Object} params - The request inputs.
+ * @param {string} params.label - The live lineage's label.
+ * @param {string} params.loopType - `research` or `review`, which picks the sentinel name.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {string} params.lineagesDir - The run's lineages directory.
+ * @returns {{label: string, sentinel_path: string, at: string}} The sentinel and row written.
+ */
+function requestLineagePreempt({ label, loopType, ledgerPath, lineagesDir }) {
+  const sentinelPath = path.join(lineagesDir, label, PAUSE_SENTINEL_BY_LOOP_TYPE[loopType]);
+  fs.mkdirSync(path.dirname(sentinelPath), { recursive: true });
+  // The workflows test the sentinel for existence, so its bytes are never read.
+  fs.writeFileSync(sentinelPath, '');
+  const at = new Date().toISOString();
+  appendFanoutStatusLedger(ledgerPath, { event: 'preempt_requested', label, at });
+  return { label, sentinel_path: sentinelPath, at };
+}
+
+/**
+ * Cancel a preempt request whose pause never landed within its grace.
+ *
+ * The loop reads the sentinel only at an iteration boundary, so a request written during a
+ * long iteration can wait far past the point the operator wanted the slot back. Left in
+ * place, the sentinel would pause the lineage on a later attempt instead, and the request
+ * would settle as a preempt the lineage never answered. Expiring it clears the sentinel and
+ * records the row the settle path reads as "not a preempt". The attempt keeps running and
+ * is never signalled or killed: freeing a slot early is the operator's --stop, not this.
+ *
+ * @param {Object} params - The expiry inputs.
+ * @param {string} params.loopType - `research` or `review`, which pick the sentinel name.
+ * @param {string} params.lineagesDir - The run's lineages directory.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {number} params.graceMs - How long a request may wait for its pause.
+ * @param {number} [params.nowMs=Date.now()] - The clock, injectable so a test needs no wait.
+ * @returns {Array<{label: string, at: string}>} The requests this pass expired.
+ */
+function expireStalePreemptRequests({ loopType, lineagesDir, ledgerPath, graceMs, nowMs = Date.now() }) {
+  if (!Number.isFinite(graceMs) || graceMs <= 0) return [];
+  const records = readLedgerRecords(ledgerPath);
+  // Only a running lineage can answer a request, so a request left behind by a finished
+  // one is history rather than something to cancel.
+  const liveLabels = new Set(detectLiveLineages(records).map((lineage) => lineage.label));
+  if (liveLabels.size === 0) return [];
+  const pending = new Map();
+  for (const record of records) {
+    if (!isRecord(record) || typeof record.label !== 'string' || !liveLabels.has(record.label)) continue;
+    if (record.event === 'preempt_requested') pending.set(record.label, record);
+    // A settle or an earlier expiry consumes the request, so only one still standing expires.
+    else if (record.event === 'preempted' || record.event === 'preempt_expired') pending.delete(record.label);
+  }
+  const sentinelName = PAUSE_SENTINEL_BY_LOOP_TYPE[loopType];
+  const expired = [];
+  for (const [label, request] of pending) {
+    const requestedAtMs = Date.parse(request.at);
+    if (!Number.isFinite(requestedAtMs) || nowMs - requestedAtMs < graceMs) continue;
+    fs.rmSync(path.join(lineagesDir, label, sentinelName), { force: true });
+    const at = new Date(nowMs).toISOString();
+    appendFanoutStatusLedger(ledgerPath, {
+      event: 'preempt_expired',
+      label,
+      requested_at: request.at,
+      grace_ms: graceMs,
+      at,
+    });
+    expired.push({ label, at });
+  }
+  return expired;
+}
+
+/**
+ * The latest time the lineage's own pause records carry, or null when its state log holds none.
+ *
+ * Research writes the `userPaused` row itself. Review hands the gateway a
+ * `deep_review.pause_recorded` stem that the state projection writes back as the same
+ * `userPaused` row, so either shape proves the safe point the workflow reached. The latest
+ * row is read, not the first, so an older pause from an earlier attempt cannot mask the one
+ * the pending request produced.
+ *
+ * @param {string} loopType - `research` or `review`, which pick the pause record.
+ * @param {Array<Object>} records - Rows read from the lineage's state log.
+ * @returns {number|null} The newest pause row's time in ms, or null when there is none.
+ */
+function latestPauseRecordAtMs(loopType, records) {
+  let latestMs = null;
+  for (const record of records) {
+    if (!isRecord(record)) continue;
+    const userPaused = record.type === 'event'
+      && record.event === 'userPaused'
+      && (loopType === 'research' || record.stopReason === 'userPaused');
+    const reviewStemPause = loopType === 'review'
+      && record.stem === 'deep_review.pause_recorded'
+      && isRecord(record.data)
+      && record.data.normalizedStopReason === 'userPaused';
+    if (!userPaused && !reviewStemPause) continue;
+    const atMs = Date.parse(record.timestamp);
+    if (Number.isFinite(atMs) && (latestMs === null || atMs > latestMs)) latestMs = atMs;
+  }
+  return latestMs;
+}
+
+/**
+ * Settle a lineage that stopped at its own pause record as a preempted attempt.
+ *
+ * Only an unconsumed request makes the halt a preempt: the request must follow this
+ * attempt's latest `started` row, no `preempted` or `preempt_expired` row may follow the
+ * request, and the pause record must be stamped after it. Any other halt is the failed
+ * attempt it has always been, so the caller keeps its failure gates for that case.
+ *
+ * @param {Object} params - The settle inputs.
+ * @param {string} params.loopType - `research` or `review`, which pick the pause record.
+ * @param {string} params.label - The lineage's label.
+ * @param {Array<Object>} params.stateRecords - Rows read from the lineage's state log.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {number} params.attempt - The one-based attempt this dispatch ran.
+ * @param {string} params.runId - The run id carried on the appended row.
+ * @returns {{label:string, exitCode:number, timedOut:boolean, preempted:boolean}|null}
+ *   The worker output that requeues the lineage, or null when the halt is not a preempt.
+ */
+function settlePreemptedLineage({ loopType, label, stateRecords, ledgerPath, attempt, runId }) {
+  const records = readLedgerRecords(ledgerPath);
+  let startedIndex = -1;
+  let requestIndex = -1;
+  records.forEach((record, index) => {
+    if (!isRecord(record) || record.label !== label) return;
+    if (record.event === 'started') {
+      startedIndex = index;
+      requestIndex = -1;
+      return;
+    }
+    if (record.event === 'preempt_requested' && startedIndex !== -1) requestIndex = index;
+  });
+  if (startedIndex === -1 || requestIndex === -1) return null;
+  for (let index = requestIndex + 1; index < records.length; index += 1) {
+    const record = records[index];
+    if (!isRecord(record) || record.label !== label) continue;
+    // A settle or expiry consumes the request, so the resumed lineage's later exit is its
+    // own verdict; an expiry says the pause never landed, which is also not a preempt.
+    if (record.event === 'preempted' || record.event === 'preempt_expired') return null;
+  }
+  const requestAtMs = Date.parse(records[requestIndex].at);
+  if (!Number.isFinite(requestAtMs)) return null;
+  const pausedAtMs = latestPauseRecordAtMs(loopType, stateRecords);
+  if (pausedAtMs === null || pausedAtMs <= requestAtMs) return null;
+  appendFanoutStatusLedger(ledgerPath, {
+    event: 'preempted',
+    status: 'preempted',
+    label,
+    attempt,
+    run_id: runId,
+    at: new Date().toISOString(),
+  });
+  return { label, exitCode: 0, timedOut: false, preempted: true };
+}
+
+/**
+ * The latest ledger row a label wrote before this dispatch, ignoring its own `started` row.
+ *
+ * The pool announces an attempt before the worker runs, so the state the dispatch inherits
+ * is the newest row behind that announcement rather than the newest row overall.
+ *
+ * @param {Array<Object>} records - Rows read from the run's orchestration-status.log.
+ * @param {string} label - The lineage's label.
+ * @returns {Object|null} The newest inherited row, or null when the label has none.
+ */
+function latestPreDispatchLineageRow(records, label) {
+  for (let index = records.length - 1; index >= 0; index -= 1) {
+    const record = records[index];
+    if (!isRecord(record) || record.label !== label) continue;
+    if (record.event === 'started') continue;
+    return record;
+  }
+  return null;
+}
+
+/**
+ * Resume a lineage whose latest attempt settled preempted.
+ *
+ * A cooperative pause leaves the request's sentinel in place, so the next dispatch would stop
+ * at the same boundary before doing any work; clearing it here lets that dispatch run, and the
+ * stored session id keeps the iterations the paused attempt recorded. A pause can land between
+ * an iteration file and its state row, and no later step reconciles the two, so the mismatch is
+ * recorded for the operator instead of being repaired here.
+ *
+ * @param {Object} params - The resume inputs.
+ * @param {string} params.loopType - `research` or `review`, which pick the sentinel and log.
+ * @param {string} params.label - The lineage's label.
+ * @param {string} params.lineageDir - The lineage's artifact directory.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @param {number} params.attempt - The one-based attempt this dispatch runs.
+ * @param {string} params.runId - The run id carried on the appended rows.
+ * @returns {{resumed: boolean, sessionId?: string|null}} Whether the attempt was resumed.
+ */
+function resumePreemptedLineage({ loopType, label, lineageDir, ledgerPath, attempt, runId }) {
+  const previous = latestPreDispatchLineageRow(readLedgerRecords(ledgerPath), label);
+  if (!previous || (previous.event !== 'preempted' && previous.status !== 'preempted')) {
+    return { resumed: false };
+  }
+  const sentinelPath = path.join(lineageDir, PAUSE_SENTINEL_BY_LOOP_TYPE[loopType]);
+  const sentinelRemoved = fs.existsSync(sentinelPath);
+  fs.rmSync(sentinelPath, { force: true });
+  const sessionId = readStoredLineageSessionId(loopType, lineageDir);
+  const stateRead = readLineageStateRecords(loopType, lineageDir);
+  const iterationsOnDisk = iterationNumbersOnDisk(lineageDir).length;
+  const iterationsRecorded = retainIterationRecords(stateRead.records).size;
+  const at = new Date().toISOString();
+  appendFanoutStatusLedger(ledgerPath, {
+    event: 'resumed_after_preempt',
+    status: 'resumed',
+    label,
+    attempt,
+    run_id: runId,
+    session_id: sessionId,
+    sentinel_removed: sentinelRemoved,
+    at,
+  });
+  if (iterationsOnDisk > iterationsRecorded) {
+    appendFanoutStatusLedger(ledgerPath, {
+      event: 'preempt_uncertain',
+      status: 'preempt_uncertain',
+      label,
+      attempt,
+      run_id: runId,
+      iterations_on_disk: iterationsOnDisk,
+      iterations_recorded: iterationsRecorded,
+      at,
+    });
+  }
+  return { resumed: true, sessionId };
 }
 
 function expectedLineageArtifactPaths(loopType, lineageDir) {
@@ -2634,6 +2896,24 @@ function collectTimestampAnomalies(results) {
   return results
     .filter((result) => result && result.status === 'fulfilled' && result.output && result.output.timestamp_anomaly)
     .map((result) => result.output.timestamp_anomaly);
+}
+
+// The mean in flight divides two live clocks, so its low-order digits follow machine load
+// rather than the pool, and a second run of the same input cannot agree with them.
+const MEAN_IN_FLIGHT_DECIMALS = 1;
+
+/**
+ * Hold the measured width block to digits a rerun of the same input can reproduce.
+ *
+ * @param {Object} concurrency - The pool summary's width block.
+ * @returns {Object} The block with the mean rounded to the reported precision.
+ */
+function stableConcurrencyReport(concurrency) {
+  if (!isRecord(concurrency) || !Number.isFinite(concurrency.mean_in_flight)) return concurrency;
+  return {
+    ...concurrency,
+    mean_in_flight: Number(concurrency.mean_in_flight.toFixed(MEAN_IN_FLIGHT_DECIMALS)),
+  };
 }
 
 function normalizeNonNegativeDelayMs(value) {
@@ -5177,6 +5457,30 @@ async function main() {
     jsonOut({ status: stopExitCode === 0 ? 'ok' : 'partial', ...stopOutcome });
     process.exit(stopExitCode);
   }
+  // Beside --stop and before the live-lineage refusal for the same reason. A label is
+  // checked before any path is built from it, and only a live lineage may be asked to
+  // pause, so an unknown or finished label writes nothing.
+  if (args.preempt !== undefined) {
+    if (typeof args.preempt !== 'string') throw inputError('--preempt takes a lineage label');
+    if (!LINEAGE_LABEL_PATTERN.test(args.preempt)) {
+      throw inputError('--preempt label must match /^[a-z0-9][a-z0-9-]*$/ (lowercase, digits, hyphens; dir-safe)');
+    }
+    const liveLabels = new Set(detectLiveLineages(readLedgerRecords(ledgerPath))
+      .map((lineage) => lineage.label));
+    if (!liveLabels.has(args.preempt)) {
+      throw inputError(`--preempt refused: lineage ${args.preempt} is not live`);
+    }
+    jsonOut({
+      status: 'ok',
+      ...requestLineagePreempt({
+        label: args.preempt,
+        loopType,
+        ledgerPath,
+        lineagesDir,
+      }),
+    });
+    process.exit(0);
+  }
   const summaryPath = path.join(baseArtifactDir, 'orchestration-summary.json');
   // This process appends to its own ledgers throughout every lineage's dispatch —
   // a heartbeat on a timer, plus each start and settle. They sit above every
@@ -5581,12 +5885,22 @@ async function main() {
     ]).map(({ label, pid }) => ({ label, pid }));
     const survivorLabels = new Set(survivors.map((survivor) => survivor.label));
     const stoppedAtIso = new Date().toISOString();
-    // Each lineage still running is closed with its own row, so the next run neither
-    // requeues it as an orphan nor charges it a retry, and the summary reads it as stopped.
-    // A survivor gets no row: it is still running, and a later --stop or rerun must see it live.
+    // Each lineage still running, or waiting in the queue after a preempt, is closed with
+    // its own row, so the next run neither requeues it as an orphan nor charges it a retry,
+    // and the summary reads it as stopped. A survivor gets no row: it is still running, and
+    // a later --stop or rerun must see it live.
     for (const lineage of cliLineages) {
       const snapshot = lineageSnapshots.get(lineage.label);
-      if (!snapshot || snapshot.status !== 'running' || survivorLabels.has(lineage.label)) continue;
+      // A preempted attempt is closed in the ledger while its lineage waits in the queue
+      // with its work kept, so a stop closes it too: the ledger's last word on it must be
+      // the stop, not a preempt a later reader would take for a lineage still in flight.
+      const latestRow = ledgerRecords.filter((record) => record
+        && record.label === lineage.label).at(-1);
+      const queuedAfterPreempt = latestRow !== undefined
+        && (latestRow.event === 'preempted' || latestRow.status === 'preempted');
+      const open = queuedAfterPreempt
+        || (snapshot !== undefined && (snapshot.status === 'running' || snapshot.status === 'queued'));
+      if (!open || survivorLabels.has(lineage.label)) continue;
       const spawnedRow = ledgerRecords.filter((record) => record
         && record.event === 'spawned'
         && record.label === lineage.label).at(-1);
@@ -5596,7 +5910,7 @@ async function main() {
         signal,
       }));
       redactTerminalLineageLogs(path.join(lineagesDir, lineage.label));
-      lineageSnapshots.set(lineage.label, { ...snapshot, status: 'stopped', stopped_at_iso: stoppedAtIso });
+      lineageSnapshots.set(lineage.label, { ...snapshot, label: lineage.label, status: 'stopped', stopped_at_iso: stoppedAtIso });
     }
     const partial = summarizeSnapshots(cliLineages, lineageSnapshots);
     const gauges = {
@@ -5625,6 +5939,9 @@ async function main() {
       stopped_at_iso: stoppedAtIso,
       status: 'partial',
       ...partial.summary,
+      // A stopped run never measured the width it held, so it reports the configured
+      // width alone rather than a peak and a mean the partial run did not observe.
+      concurrency: { configured: fanoutConfig.concurrency },
       gauges,
       survivors,
       results: partial.results,
@@ -5640,6 +5957,8 @@ async function main() {
     items: cliLineages,
     concurrency: fanoutConfig.concurrency,
     maxRetries: fanoutConfig.maxRetries,
+    priorityOf: (lineage) => lineage.priority ?? null,
+    ageUpMs: fanoutConfig.priorityAgeUpMs,
     lagCeilingMs: fanoutConfig.lagCeilingMs,
     postExitGraceMs,
     initialRetryCounts,
@@ -5683,6 +6002,7 @@ async function main() {
         process.stderr.write(`[fanout-run] lineage ${lineage.label} skipped: ${skipReason}\n`);
         return { label: lineage.label, exitCode: 0, timedOut: false, skipped: true, skipReason };
       }
+      resumePreemptedLineage({ loopType, label: lineage.label, lineageDir, ledgerPath, attempt, runId });
       if (frontierPartition) writeLineageFrontierStore(lineageDir, frontierPartition[lineage.label] || [], { inbox: loopType !== 'review' });
       const frontierScope = frontierPartition ? (frontierPartition[lineage.label] || []).map((node) => node.nodeId) : [];
 
@@ -5984,7 +6304,17 @@ async function main() {
         getGauges: () => latestGauges,
         onProgress: () => {
           sampleSharedCheckoutChurn();
-
+          try {
+            expireStalePreemptRequests({
+              loopType,
+              lineagesDir,
+              ledgerPath,
+              graceMs: fanoutConfig.preemptGraceMs,
+            });
+          } catch {
+            // A bookkeeping beat must not end the run it beats for: a torn ledger or a
+            // sentinel it cannot remove is retried on the next beat by every live lineage.
+          }
         },
         getProgress: () => readLineageProgressFields(lineageDir, liveStdout),
       });
@@ -6200,6 +6530,20 @@ async function main() {
         lineageDir,
       });
       const gatewayProjectionRefusal = readGatewayProjectionRefusal(lineageDir, slotWindowStartIso);
+
+      // A lineage that stopped at its own pause record after an unconsumed preempt request
+      // kept every iteration it had written, so it frees its slot without counting as a
+      // failure. This runs before every verdict gate below, because the missing-artifact
+      // and terminal-stop checks both read a deliberate pause as an ordinary failed exit.
+      const preempted = settlePreemptedLineage({
+        loopType,
+        label: lineage.label,
+        stateRecords: stateRead.records,
+        ledgerPath,
+        attempt,
+        runId,
+      });
+      if (preempted) return preempted;
 
       // A lineage whose CLI exits non-zero or is killed by the timeout is a FAILURE,
       // not a success. Throw so the pool settles this item as rejected and counts it
@@ -6494,6 +6838,9 @@ async function main() {
   const timestampAnomalies = collectTimestampAnomalies(results);
   const finalSummary = {
     ...summary,
+    // The width block lands in both the summary file and the run envelope, so it is held
+    // to the precision two runs of the same input can share.
+    concurrency: stableConcurrencyReport(summary.concurrency),
     lineages: buildLineageOutcomes(results, { loopType, lineagesDir }),
     ...(timestampAnomalies.length > 0 ? { timestamp_anomalies: timestampAnomalies } : {}),
     provider_cost_usd: summarizeProviderCost(Object.fromEntries(cliLineages.map((lineage) => (

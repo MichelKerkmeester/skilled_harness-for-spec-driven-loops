@@ -8027,3 +8027,481 @@ describe('fanout-run.cjs — research post-attempt stop rows', () => {
       .toMatchObject({ complete: false, failure: 'max_iterations_unproven' });
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// --preempt asks a lineage to pause at its own iteration boundary, so the verb
+// writes the sentinel and its request row and nothing else; it never signals.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — --preempt asks one live lineage to pause', () => {
+  // Every entry under the tree keyed by its relative path: a directory's marker or a
+  // file's bytes' hash. Comparing two snapshots names exactly what a command changed.
+  function snapshotTree(root: string): Map<string, string> {
+    const entries = new Map<string, string>();
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir).sort()) {
+        const full = join(dir, name);
+        const rel = relative(root, full);
+        if (lstatSync(full).isDirectory()) {
+          entries.set(rel, 'dir');
+          walk(full);
+        } else {
+          entries.set(rel, createHash('sha256').update(readFileSync(full)).digest('hex'));
+        }
+      }
+    };
+    walk(root);
+    return entries;
+  }
+
+  function changedPaths(before: Map<string, string>, after: Map<string, string>): string[] {
+    const changed = [...after.keys()].filter((rel) => before.get(rel) !== after.get(rel));
+    for (const rel of before.keys()) {
+      if (!after.has(rel)) changed.push(rel);
+    }
+    return changed.sort();
+  }
+
+  function liveRows(label: string): Array<Record<string, unknown>> {
+    const at = new Date().toISOString();
+    // The test worker's own pid answers the liveness probe, so the ledger names a
+    // lineage that is really still running without starting a second process.
+    return [
+      { event: 'started', label, index: 0, attempt: 1, at },
+      { event: 'spawned', label, attempt: 1, pid: process.pid, at, status: 'running' },
+    ];
+  }
+
+  function writeLedger(ledgerPath: string, rows: Array<Record<string, unknown>>): void {
+    writeFileSync(ledgerPath, rows.map((row) => `${JSON.stringify(row)}\n`).join(''));
+  }
+
+  function preemptRun(testId: string, loopType: 'research' | 'review') {
+    const hermetic = useHermeticEnv(testId);
+    const specFolder = `specs/test-fanout-run-${testId}`;
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, loopType);
+    return {
+      baseDir,
+      ledgerPath: join(baseDir, 'orchestration-status.log'),
+      run: (label: string) => spawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder,
+        '--loop-type', loopType,
+        '--fanout-config-json', JSON.stringify({
+          executors: [
+            { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+            { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+          ],
+          concurrency: 2,
+        }),
+        '--base-artifact-dir', baseDir,
+        '--preempt', label,
+      ], { cwd: hermetic.tmpDir, env: hermetic.env, timeoutMs: 15_000 }),
+    };
+  }
+
+  it('refuses a label that escapes the lineages directory and writes nothing', async () => {
+    const fixture = preemptRun('preempt-traversal', 'research');
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('../x');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('--preempt label must match');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+    expect(existsSync(join(fixture.baseDir, 'x'))).toBe(false);
+  });
+
+  it('refuses an empty label and writes nothing', async () => {
+    const fixture = preemptRun('preempt-empty', 'research');
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('--preempt label must match');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+  });
+
+  it('refuses an unknown label and writes nothing', async () => {
+    const fixture = preemptRun('preempt-unknown', 'research');
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('gamma');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('lineage gamma is not live');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+  });
+
+  it('refuses a finished label and writes nothing', async () => {
+    const fixture = preemptRun('preempt-finished', 'research');
+    writeLedger(fixture.ledgerPath, [
+      ...liveRows('alpha'),
+      { event: 'completed', label: 'alpha', attempt: 1, at: new Date().toISOString(), status: 'completed' },
+    ]);
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('alpha');
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    expect(result.stdout).toContain('lineage alpha is not live');
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([]);
+  });
+
+  it('writes a research lineage its sentinel and one request row and changes nothing else', async () => {
+    const fixture = preemptRun('preempt-research', 'research');
+    mkdirSync(join(fixture.baseDir, 'lineages', 'alpha'), { recursive: true });
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+    const before = snapshotTree(fixture.baseDir);
+
+    const result = await fixture.run('alpha');
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as Record<string, unknown>;
+    const sentinelPath = join(fixture.baseDir, 'lineages', 'alpha', '.deep-research-pause');
+    expect(payload).toMatchObject({ status: 'ok', label: 'alpha', sentinel_path: sentinelPath });
+    expect(existsSync(sentinelPath)).toBe(true);
+    expect(readFileSync(sentinelPath, 'utf8')).toBe('');
+
+    const ledgerRows = readFileSync(fixture.ledgerPath, 'utf8').split('\n').filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(ledgerRows).toHaveLength(3);
+    expect(ledgerRows.at(-1)).toMatchObject({ event: 'preempt_requested', label: 'alpha' });
+    expect(String(ledgerRows.at(-1)?.at)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+
+    const events = readFileSync(join(fixture.baseDir, 'observability-events.jsonl'), 'utf8')
+      .split('\n').filter(Boolean).map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(events).toHaveLength(1);
+    expect(events.at(-1)).toMatchObject({
+      event: 'preempt_requested',
+      subject: expect.objectContaining({ label: 'alpha' }),
+    });
+
+    // The sentinel and the two append-only streams are the whole write set.
+    expect(changedPaths(before, snapshotTree(fixture.baseDir))).toEqual([
+      'lineages/alpha/.deep-research-pause',
+      'observability-events.jsonl',
+      'orchestration-status.log',
+    ]);
+  });
+
+  it('writes the review sentinel for a review lineage', async () => {
+    const fixture = preemptRun('preempt-review', 'review');
+    mkdirSync(join(fixture.baseDir, 'lineages', 'alpha'), { recursive: true });
+    writeLedger(fixture.ledgerPath, liveRows('alpha'));
+
+    const result = await fixture.run('alpha');
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-review-pause'))).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-research-pause'))).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A preempt request is honoured only while it is unconsumed: the lineage stops at
+// its own pause record after the request, keeps its iterations and goes back to
+// the queue instead of settling as the failed exit a halted lineage otherwise is.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — a preempt request consumes itself at the lineage pause record', () => {
+  type PauseStubOptions = {
+    loopType: 'research' | 'review';
+    request: boolean;
+    extraIterationFile?: boolean;
+  };
+
+  // The stub halts like a real lineage: it records its iteration, then its loop's own
+  // pause record, and exits without a terminal stop row. A requeued dispatch finishes the
+  // way a resumed lineage does.
+  function writePauseStubBinary(binDir: string, options: PauseStubOptions): string {
+    const { loopType, request, extraIterationFile = false } = options;
+    const stateLog = loopType === 'research' ? 'deep-research-state.jsonl' : 'deep-review-state.jsonl';
+    const report = loopType === 'research' ? 'research.md' : 'review-report.md';
+    const config = loopType === 'research' ? 'deep-research-config.json' : 'deep-review-config.json';
+    const sentinel = loopType === 'research' ? '.deep-research-pause' : '.deep-review-pause';
+    // Distinct from the id a fresh dispatch mints, so a resumed attempt reusing it proves
+    // the stored session was read back rather than built again.
+    const storedSessionId = 'session-alpha-stored';
+    const pauseRow = loopType === 'research'
+      ? "{ type: 'event', event: 'userPaused', stopReason: 'userPaused',"
+        + ' timestamp: new Date(now + 1000).toISOString() }'
+      : "{ stem: 'deep_review.pause_recorded',"
+        + ' scope: { runId: label, sessionId: label, generation: 1 },'
+        + " data: { normalizedStopReason: 'userPaused' },"
+        + ' timestamp: new Date(now + 1000).toISOString() }';
+    const stubPath = join(binDir, 'opencode');
+    writeFileSync(
+      stubPath,
+      [
+        '#!/usr/bin/env node',
+        OPENCODE_NODE_VERSION_PROBE,
+        'const fs = require("node:fs");',
+        'const path = require("node:path");',
+        'const lineageDir = path.dirname(process.env.SPECKIT_OPENCODE_STATE_DIR);',
+        'const label = process.env.SPECKIT_FANOUT_LINEAGE_ID;',
+        'const baseDir = path.dirname(path.dirname(lineageDir));',
+        'const marker = path.join(lineageDir, ".pause-once");',
+        `const statePath = path.join(lineageDir, ${JSON.stringify(stateLog)});`,
+        'fs.writeFileSync(path.join(lineageDir, "dispatch-prompt.txt"), process.argv[process.argv.length - 1] || "");',
+        'if (!fs.existsSync(marker)) {',
+        '  fs.writeFileSync(marker, "");',
+        '  fs.mkdirSync(path.join(lineageDir, "iterations"), { recursive: true });',
+        '  fs.writeFileSync(path.join(lineageDir, "iterations", "iteration-001.md"), "# Iteration 1\\n");',
+        ...(extraIterationFile
+          ? ['  fs.writeFileSync(path.join(lineageDir, "iterations", "iteration-002.md"), "# Iteration 2\\n");']
+          : []),
+        `  fs.writeFileSync(path.join(lineageDir, ${JSON.stringify(config)}), `
+          + `JSON.stringify({ status: "active", sessionId: ${JSON.stringify(storedSessionId)} }) + "\\n");`,
+        '  const now = Date.now();',
+        '  fs.writeFileSync(statePath, [',
+        '    { type: "config", timestamp: new Date(now - 2000).toISOString() },',
+        '    { type: "iteration", iteration: 1, run: 1, status: "complete",'
+          + ' timestamp: new Date(now - 1000).toISOString() },',
+        '  ].map((row) => JSON.stringify(row)).join("\\n") + "\\n");',
+        ...(request
+          ? [
+            `  fs.writeFileSync(path.join(lineageDir, ${JSON.stringify(sentinel)}), "");`,
+            '  fs.appendFileSync(path.join(baseDir, "orchestration-status.log"), '
+              + '`${JSON.stringify({ event: "preempt_requested", label, at: new Date(now).toISOString() })}\\n`);',
+          ]
+          : []),
+        `  fs.appendFileSync(statePath, JSON.stringify(${pauseRow}) + "\\n");`,
+        '  console.log("paused");',
+        '  process.exit(0);',
+        '}',
+        `fs.writeFileSync(path.join(lineageDir, ${JSON.stringify(report)}), "ok\\n");`,
+        `require(${JSON.stringify(completedLineageStateHelper)}).writeCompletedLineageState(lineageDir, `
+          + `[${JSON.stringify(loopType)}]);`,
+        'console.log("finished");',
+        'process.exit(0);',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    return stubPath;
+  }
+
+  function readLedgerRows(baseDir: string): Array<Record<string, unknown>> {
+    return readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  }
+
+  function pauseRun(testId: string, options: PauseStubOptions) {
+    const binDir = makeTempDir(`fanout-run-${testId}-bin-`);
+    writePauseStubBinary(binDir, options);
+    const specFolder = `specs/test-fanout-run-${testId}`;
+    const hermetic = useHermeticEnv(testId);
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, options.loopType);
+    return {
+      baseDir,
+      run: () => spawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder,
+        '--loop-type', options.loopType,
+        '--fanout-config-json', JSON.stringify({
+          executors: [{ label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+          concurrency: 1,
+          maxRetries: 0,
+        }),
+        '--base-artifact-dir', baseDir,
+      ], {
+        cwd: hermetic.tmpDir,
+        env: envWithBin(hermetic, binDir),
+        timeoutMs: 20_000,
+      }),
+    };
+  }
+
+  it('settles a halted research lineage as preempted and keeps its iteration files', async () => {
+    const fixture = pauseRun('preempt-settle-research', { loopType: 'research', request: true });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows.filter((row) => row.event === 'started' && row.label === 'alpha')).toHaveLength(2);
+    expect(rows.some((row) => row.event === 'preempted' && row.label === 'alpha')).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-001.md'))).toBe(true);
+
+    // The requeued dispatch clears the request's sentinel, records the resume and runs on
+    // the session the paused attempt stored, so its iterations stay in one lineage.
+    const resumed = rows.find((row) => row.event === 'resumed_after_preempt' && row.label === 'alpha');
+    expect(resumed).toMatchObject({ session_id: 'session-alpha-stored', sentinel_removed: true });
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-research-pause'))).toBe(false);
+    expect(rows.some((row) => row.event === 'preempt_uncertain')).toBe(false);
+    expect(readFileSync(join(fixture.baseDir, 'lineages', 'alpha', 'dispatch-prompt.txt'), 'utf8'))
+      .toContain('session_id: session-alpha-stored');
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string; retry_attempts?: number }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'fulfilled', retry_attempts: 0 });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(fixture.baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 1, failed: 0, succeeded: 1 });
+  });
+
+  it('records preempt_uncertain when iteration files outnumber the state rows', async () => {
+    const fixture = pauseRun('preempt-uncertain', { loopType: 'research', request: true, extraIterationFile: true });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows).toContainEqual(expect.objectContaining({
+      event: 'preempt_uncertain',
+      label: 'alpha',
+      iterations_on_disk: 2,
+      iterations_recorded: 1,
+    }));
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-002.md'))).toBe(true);
+  });
+
+  it('settles a halted review lineage as preempted and keeps its iteration files', async () => {
+    const fixture = pauseRun('preempt-settle-review', { loopType: 'review', request: true });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows.filter((row) => row.event === 'started' && row.label === 'alpha')).toHaveLength(2);
+    expect(rows.some((row) => row.event === 'preempted' && row.label === 'alpha')).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-001.md'))).toBe(true);
+    expect(rows.some((row) => row.event === 'resumed_after_preempt' && row.label === 'alpha')).toBe(true);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', '.deep-review-pause'))).toBe(false);
+
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(fixture.baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 1, failed: 0, succeeded: 1 });
+  });
+
+  it('settles a paused lineage with no preempt request exactly as today', async () => {
+    const fixture = pauseRun('preempt-settle-sentinel', { loopType: 'research', request: false });
+
+    const result = await fixture.run();
+
+    expect(result.exitCode, result.stderr).toBe(3);
+    const rows = readLedgerRows(fixture.baseDir);
+    expect(rows.some((row) => row.event === 'preempted')).toBe(false);
+    expect(existsSync(join(fixture.baseDir, 'lineages', 'alpha', 'iterations', 'iteration-001.md'))).toBe(true);
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'rejected' });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; all_failed?: boolean }>(
+      join(fixture.baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 0, failed: 1, all_failed: true });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A request the lineage never answers stops asking: once its grace passes the
+// sentinel is cleared and the expiry recorded, while the attempt runs on and is
+// never signalled.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — a preempt request expires when its grace passes unanswered', () => {
+  // The stub asks to be paused, then keeps working long enough for several progress
+  // heartbeats to pass the grace, and finally finishes the way a live lineage does.
+  function writeExpiringStubBinary(binDir: string): string {
+    const stubPath = join(binDir, 'opencode');
+    writeFileSync(
+      stubPath,
+      [
+        '#!/usr/bin/env node',
+        OPENCODE_NODE_VERSION_PROBE,
+        'const fs = require("node:fs");',
+        'const path = require("node:path");',
+        'const lineageDir = path.dirname(process.env.SPECKIT_OPENCODE_STATE_DIR);',
+        'const baseDir = path.dirname(path.dirname(lineageDir));',
+        'const label = process.env.SPECKIT_FANOUT_LINEAGE_ID;',
+        // The expiry must leave the attempt alone, so any signal it could receive leaves
+        // a marker instead of ending the run silently.
+        'for (const signal of ["SIGTERM", "SIGINT"]) {',
+        '  process.on(signal, () => fs.writeFileSync(path.join(lineageDir, ".signalled"), signal));',
+        '}',
+        'fs.mkdirSync(path.join(lineageDir, "iterations"), { recursive: true });',
+        'fs.writeFileSync(path.join(lineageDir, "iterations", "iteration-001.md"), "# Iteration 1\\n");',
+        'const now = Date.now();',
+        'fs.writeFileSync(path.join(lineageDir, "deep-research-state.jsonl"), [',
+        '  { type: "config", timestamp: new Date(now - 2000).toISOString() },',
+        '  { type: "iteration", iteration: 1, run: 1, status: "complete",'
+          + ' timestamp: new Date(now - 1000).toISOString() },',
+        '].map((row) => JSON.stringify(row)).join("\\n") + "\\n");',
+        'fs.writeFileSync(path.join(lineageDir, ".deep-research-pause"), "");',
+        'fs.appendFileSync(path.join(baseDir, "orchestration-status.log"), '
+          + '`${JSON.stringify({ event: "preempt_requested", label, at: new Date(now - 60000).toISOString() })}\\n`);',
+        'setTimeout(() => {',
+        '  fs.writeFileSync(path.join(lineageDir, "research.md"), "ok\\n");',
+        `  require(${JSON.stringify(completedLineageStateHelper)}).writeCompletedLineageState(lineageDir, ["research"]);`,
+        '  console.log("finished");',
+        '}, 1200);',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    return stubPath;
+  }
+
+  it('clears the sentinel and records one expiry without signalling the lineage', async () => {
+    const binDir = makeTempDir('fanout-run-preempt-expiry-bin-');
+    writeExpiringStubBinary(binDir);
+    const specFolder = 'specs/test-fanout-run-preempt-expiry';
+    const hermetic = useHermeticEnv('preempt-expiry');
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+
+    const result = await spawnCjs(fanoutRunScript, [
+      '--spec-folder', specFolder,
+      '--loop-type', 'research',
+      '--fanout-config-json', JSON.stringify({
+        executors: [{ label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+        concurrency: 1,
+        maxRetries: 0,
+        progressHeartbeatSeconds: 0.1,
+        preemptGraceMs: 200,
+      }),
+      '--base-artifact-dir', baseDir,
+    ], {
+      cwd: hermetic.tmpDir,
+      env: envWithBin(hermetic, binDir),
+      timeoutMs: 20_000,
+    });
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .split('\n').filter(Boolean).map((line) => JSON.parse(line) as Record<string, unknown>);
+    const requested = rows.find((row) => row.event === 'preempt_requested' && row.label === 'alpha');
+    expect(requested).toBeDefined();
+    // Every beat after the first finds the request consumed, so it is cancelled once.
+    const expired = rows.filter((row) => row.event === 'preempt_expired' && row.label === 'alpha');
+    expect(expired).toHaveLength(1);
+    expect(expired[0]).toMatchObject({ requested_at: requested?.at, grace_ms: 200 });
+
+    // The pause the request asked for is gone, and the lineage's later exit is its own
+    // verdict rather than a preempt it never answered.
+    expect(existsSync(join(baseDir, 'lineages', 'alpha', '.deep-research-pause'))).toBe(false);
+    expect(rows.some((row) => row.event === 'preempted')).toBe(false);
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'fulfilled' });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 0, failed: 0, succeeded: 1 });
+
+    // No signal reached the lineage: the expiry only cancelled the request.
+    expect(existsSync(join(baseDir, 'lineages', 'alpha', '.signalled'))).toBe(false);
+  });
+});
+

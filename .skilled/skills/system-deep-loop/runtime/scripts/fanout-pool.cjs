@@ -23,6 +23,9 @@ const WAVE_PLANNER_DORMANT_MESSAGE = 'wave planner is dormant until conflict-saf
 const POST_EXIT_ORPHAN_REASON = 'orphaned_after_subprocess_exit';
 // One literal shared by the emitting CLI and the pool that counts it, so the two cannot drift.
 const CONTAINMENT_ADVISORY_STATUS = 'completed_with_containment_advisory';
+const DEFAULT_PRIORITY_AGE_UP_MS = 600000;
+const UNSET_PRIORITY_RANK = 5;
+const MAX_PRIORITY = 9;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -42,12 +45,36 @@ function normalizeTimestamp(value) {
   return new Date().toISOString();
 }
 
+/**
+ * Resolve the pool width: unset means one at a time, and a set value that cannot be
+ * a width is refused rather than quietly turned into a serial run nobody asked for.
+ */
 function normalizeConcurrency(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < 1) {
+  if (value === undefined || value === null) {
     return 1;
   }
-  return Math.floor(n);
+  if (!Number.isInteger(value) || value < 1) {
+    const received = Number.isNaN(value) ? 'NaN' : JSON.stringify(value);
+    throw new TypeError(`concurrency must be a positive integer, received ${received}`);
+  }
+  return value;
+}
+
+/**
+ * Read a lineage priority as an integer inside the 0-9 band. Anything else counts as
+ * unset: the config schema owns refusing an out-of-range value, and the pool only ranks.
+ *
+ * @param {*} value - Candidate priority.
+ * @returns {number|null} The priority, or null when unset.
+ */
+function normalizePriority(value) {
+  return Number.isInteger(value) && value >= 0 && value <= MAX_PRIORITY ? value : null;
+}
+
+/** Age a rank one step per full age-up window waited, floored at 0 so waiting only helps an entry. */
+function effectivePriorityRank(priority, waitedMs, ageUpMs) {
+  const base = priority === null ? UNSET_PRIORITY_RANK : priority;
+  return Math.max(0, base - Math.floor(Math.max(0, waitedMs) / ageUpMs));
 }
 
 function labelFor(item, index) {
@@ -331,7 +358,13 @@ function collectOpenLineages(records) {
     if (!isRecord(record) || typeof record.label !== 'string' || !record.label) {
       continue;
     }
-    if (record.event === 'started') {
+    // A preempted attempt ended with its work kept and the lineage went back to the
+    // queue, so the attempt is closed: a restart must not requeue it as an orphan or
+    // charge the next try a retry it never failed.
+    if (record.event === 'preempted' || record.status === 'preempted') {
+      open.delete(record.label);
+      spawnedPids.delete(record.label);
+    } else if (record.event === 'started') {
       open.set(record.label, record);
       // A new attempt invalidates the pid of the attempt before it, so only a
       // spawned row after the latest started row may decide liveness.
@@ -446,6 +479,8 @@ function markOrphanedLineages(ledgerPath, options = {}) {
  * @param {boolean} [params.emitSettledEvent] - False when the caller emits terminal events.
  * @param {string} [params.startedAtIso] - Stable started timestamp for synthetic settlement.
  * @param {number} [params.startedAtMs] - Stable started clock for duration accounting.
+ * @param {number|null} [params.priority] - The lineage's priority, when the pool orders by rank.
+ * @param {number|null} [params.effectiveRank] - The aged rank the entry started at, when priorities order the queue.
  * @returns {Promise<Object>} Result with label, status, timing, output|error.
  */
 async function settleItem({
@@ -460,6 +495,8 @@ async function settleItem({
   reportProgress,
   startedAtIso: rawStartedAtIso,
   startedAtMs: rawStartedAtMs,
+  priority,
+  effectiveRank,
 }) {
   const attempt = Number.isFinite(Number(rawAttempt)) ? Number(rawAttempt) : 1;
   const emitSettledEvent = shouldEmitSettledEvent !== false;
@@ -468,7 +505,16 @@ async function settleItem({
   const startedAtMs = Number.isFinite(Number(rawStartedAtMs)) ? Number(rawStartedAtMs) : Date.now();
 
   if (typeof onEvent === 'function') {
-    onEvent({ event: 'started', label, index, attempt, at: startedAtIso });
+    onEvent({
+      event: 'started',
+      label,
+      index,
+      attempt,
+      at: startedAtIso,
+      ...(Number.isFinite(effectiveRank)
+        ? { priority: Number.isInteger(priority) ? priority : null, effective_rank: effectiveRank }
+        : {}),
+    });
   }
 
   try {
@@ -520,14 +566,23 @@ async function settleItem({
  *
  * @param {Object} options - Pool configuration.
  * @param {Array} options.items - Work items (each ideally has a `label`).
- * @param {number} options.concurrency - Max items in flight (clamped to >= 1).
+ * @param {number} [options.concurrency] - Max items in flight; unset runs one at a
+ *   time, and a set value is refused unless it is a positive integer.
  * @param {Function} options.worker - Async worker: (item, { index, signal? }) => output.
+ *   An output `{ preempted: true }` requeues the item with no retry charge.
  * @param {Function} [options.now] - Callable returning a Date/ISO timestamp.
- * @param {Function} [options.onEvent] - Optional ledger-event callback.
+ * @param {Function} [options.onEvent] - Optional ledger-event callback; a `started` event
+ *   carries `priority` and `effective_rank` while a queued priority orders the pick.
+ * @param {Function} [options.priorityOf] - Maps an item and its index to an integer
+ *   priority from 0 (most urgent) to 9, or null when the lineage sets none.
+ * @param {number} [options.ageUpMs] - Drop one rank step per full window an entry waits;
+ *   defaults to 600000.
+ * @param {Function} [options.nowMs] - Numeric clock priority aging reads; defaults to Date.now.
  * @param {string} [options.lagCeilingAction] - Optional `abort-requeue` action.
  * @returns {Promise<Object>} { results: [...ordered], summary: { total,
- *   succeeded, failed, all_failed } }.
- * @throws {TypeError} If items is not an array or worker is not a function.
+ *   succeeded, failed, all_failed, concurrency, preempted } }.
+ * @throws {TypeError} If items is not an array, worker is not a function, or a set
+ *   concurrency is not a positive integer.
  */
 function runCappedPool(options) {
   if (!isRecord(options)) {
@@ -544,10 +599,22 @@ function runCappedPool(options) {
   const concurrency = normalizeConcurrency(options.concurrency);
   const now = typeof options.now === 'function' ? options.now : () => new Date();
   const onEvent = typeof options.onEvent === 'function' ? options.onEvent : undefined;
+  // `now` renders ledger timestamps; `nowMs` is the numeric clock priority aging reads, and
+  // stays injectable so a caller can place the pool at any point after its first enqueue.
+  const readNowMs = typeof options.nowMs === 'function' ? options.nowMs : Date.now;
+  const priorityOf = typeof options.priorityOf === 'function' ? options.priorityOf : null;
+  const ageUpMs = normalizePositiveDuration(options.ageUpMs, DEFAULT_PRIORITY_AGE_UP_MS);
   const maxRetries = normalizeMaxRetries(options.maxRetries);
   const retryCounts = normalizeRetryCountMap(options.initialRetryCounts);
   const results = new Array(items.length);
   const queue = items.map((_item, index) => index);
+  const itemPriorities = priorityOf
+    ? items.map((item, index) => normalizePriority(priorityOf(item, index)))
+    : null;
+  // Every entry joins the queue at pool start and a retry requeues it without refreshing
+  // that first wait, so aging is measured from one shared enqueue instant.
+  const firstEnqueuedAtMs = itemPriorities ? readNowMs() : 0;
+  const poolStartedAtMs = Date.now();
   const lagCeilingMs = normalizeNonNegativeDuration(options.lagCeilingMs ?? options.lag_ceiling_ms ?? options.lag_ceiling);
   const lagCeilingAction = normalizeLagCeilingAction(options.lagCeilingAction ?? options.lag_ceiling_action);
   const shouldAbortStalledLineages = lagCeilingAction === LAG_CEILING_ACTION_ABORT_REQUEUE;
@@ -569,6 +636,8 @@ function runCappedPool(options) {
   let postExitWatchdogTimer = null;
   let lagCeilingExceeded = false;
   let nextAttemptId = 1;
+  // Preempted lineages settle outside `failed`, so the summary reports them separately.
+  let preemptedCount = 0;
 
   // STALL DETECTOR (not queue backpressure). The lag metric is the time since the pool
   // last made progress — i.e. since the last item settled (or pool start if nothing has
@@ -602,14 +671,60 @@ function runCappedPool(options) {
     });
   };
 
+  // Priority ordering engages only while some queued entry sets a priority, so a run that
+  // sets none keeps the plain queue head and today's index order. A rank ages by one step
+  // per full window waited and an equal rank falls to the lower item index, which keeps the
+  // pick deterministic when every rank floors to 0.
+  const pickQueuedIndex = () => {
+    const anyQueuedPriority = itemPriorities !== null
+      && queue.some((index) => itemPriorities[index] !== null);
+    if (!anyQueuedPriority) {
+      return { index: queue.shift(), priority: null, effectiveRank: null };
+    }
+    const waitedMs = Math.max(0, readNowMs() - firstEnqueuedAtMs);
+    let position = 0;
+    let rank = effectivePriorityRank(itemPriorities[queue[0]], waitedMs, ageUpMs);
+    for (let candidate = 1; candidate < queue.length; candidate += 1) {
+      const candidateRank = effectivePriorityRank(itemPriorities[queue[candidate]], waitedMs, ageUpMs);
+      if (candidateRank < rank || (candidateRank === rank && queue[candidate] < queue[position])) {
+        position = candidate;
+        rank = candidateRank;
+      }
+    }
+    const [index] = queue.splice(position, 1);
+    return { index, priority: itemPriorities[index], effectiveRank: rank };
+  };
+
   return new Promise((resolve) => {
     if (items.length === 0) {
-      resolve(buildPoolSummary(results));
+      // No slots were ever held, so the width is configuration only and the mean is 0.
+      resolve(buildPoolSummary(results, {
+        configured: concurrency,
+        peakActive: 0,
+        occupancyMs: 0,
+        wallMs: 0,
+      }, preemptedCount));
       return;
     }
 
     let active = 0;
+    let peakActive = 0;
+    // Slot-time integral: each occupancy change contributes the workers in flight times
+    // the interval they held their slots, so the mean reflects held time, not a sample.
+    let occupancyMs = 0;
+    let occupancyMarkMs = Date.now();
     let resolved = false;
+
+    const changeActive = (delta) => {
+      const nowMs = Date.now();
+      occupancyMs += active * Math.max(0, nowMs - occupancyMarkMs);
+      occupancyMarkMs = nowMs;
+      active += delta;
+      if (active > peakActive) {
+        peakActive = active;
+      }
+    };
+
     const activeAttempts = new Map();
     const clearLagCeilingTimer = () => {
       if (lagCeilingTimer) {
@@ -735,6 +850,25 @@ function runCappedPool(options) {
     const handleSettledResult = (activeAttempt, result) => {
       const { index, label, retryCount } = activeAttempt;
       result.index = index;
+      // A preempted attempt stopped at the lineage's own pause point with its work kept, so
+      // it returns to the queue without spending a retry and the summary counts it outside
+      // `failed`. Requeuing leaves the entry's original wait intact for priority aging.
+      if (result.status === 'fulfilled' && isRecord(result.output) && result.output.preempted === true) {
+        preemptedCount += 1;
+        if (emitEvent) {
+          emitEvent({
+            event: 'preempted',
+            label,
+            index,
+            attempt: result.attempt,
+            at: result.completed_at_iso,
+            duration_ms: result.duration_ms,
+            terminal: false,
+          });
+        }
+        queue.push(index);
+        return;
+      }
       if (result.status === 'fulfilled') {
         result.retry_attempts = retryCount;
         results[index] = result;
@@ -788,7 +922,7 @@ function runCappedPool(options) {
       activeAttempt.settled = true;
       activeAttempts.delete(activeAttempt.id);
       handleSettledResult(activeAttempt, result);
-      active -= 1;
+      changeActive(-1);
       // Every settlement (success, failure, or retry re-queue) is forward progress:
       // reset the stall clock so a healthy pool's steady completions keep the lag
       // metric small and only a true stall (no settlement) lets it grow.
@@ -903,11 +1037,16 @@ function runCappedPool(options) {
         resolved = true;
         clearLagCeilingTimer();
         clearPostExitWatchdogTimer();
-        resolve(buildPoolSummary(results));
+        resolve(buildPoolSummary(results, {
+          configured: concurrency,
+          peakActive,
+          occupancyMs,
+          wallMs: Date.now() - poolStartedAtMs,
+        }, preemptedCount));
         return;
       }
       while (active < concurrency && queue.length > 0) {
-        const index = queue.shift();
+        const { index, priority, effectiveRank } = pickQueuedIndex();
         const label = labelFor(items[index], index);
         const retryCount = retryCounts.get(label) || 0;
         const attempt = retryCount + 1;
@@ -927,7 +1066,7 @@ function runCappedPool(options) {
         };
         nextAttemptId += 1;
         activeAttempts.set(activeAttempt.id, activeAttempt);
-        active += 1;
+        changeActive(1);
         // A non-streaming worker (e.g. a CLI print mode that returns output only at
         // the end) produces no incremental signal, so the stall/orphan guards would
         // judge a genuinely-working lineage idle. Let the worker report real forward
@@ -953,6 +1092,8 @@ function runCappedPool(options) {
           reportProgress,
           startedAtIso,
           startedAtMs,
+          priority,
+          effectiveRank,
         })
           .then((result) => {
             settleActiveAttempt(activeAttempt, result);
@@ -979,10 +1120,15 @@ function runCappedPool(options) {
  * otherwise invisible to a reader of the summary.
  *
  * @param {Array<Object>} results - Per-item settlement results (ordered).
+ * @param {Object} [widthRecord] - The width the pool ran at: the `configured` width,
+ *   the `peakActive` slots actually held, the slot-time integral `occupancyMs` and the
+ *   pool `wallMs`.
+ * @param {number} [preempted] - Lineages that settled preempted, outside `failed`.
  * @returns {Object} { results, summary: { total, succeeded, failed, all_failed,
- *   completed_with_containment_advisory } }.
+ *   completed_with_containment_advisory, concurrency, preempted, gauges,
+ *   failure_classes } }.
  */
-function buildPoolSummary(results) {
+function buildPoolSummary(results, widthRecord = null, preempted = 0) {
   const total = results.length;
   const succeeded = results.filter((result) => result && result.status === 'fulfilled').length;
   const failed = total - succeeded;
@@ -992,6 +1138,11 @@ function buildPoolSummary(results) {
     }
     return result.output.status === CONTAINMENT_ADVISORY_STATUS;
   }).length;
+  const width = isRecord(widthRecord) ? widthRecord : {};
+  const configured = normalizeConcurrency(width.configured);
+  const observedPeak = normalizeNonNegativeDuration(width.peakActive);
+  const occupancyMs = normalizeNonNegativeDuration(width.occupancyMs);
+  const wallMs = normalizeNonNegativeDuration(width.wallMs);
   const gauges = buildPoolGauges({ total, settled: total, pending: 0, failed });
   const failureClasses = buildFailureClassRollup(results);
   return {
@@ -1002,6 +1153,12 @@ function buildPoolSummary(results) {
       failed,
       all_failed: total > 0 && failed === total,
       completed_with_containment_advisory: completedWithContainmentAdvisory,
+      concurrency: {
+        configured,
+        observed_peak: observedPeak,
+        mean_in_flight: wallMs > 0 ? occupancyMs / wallMs : 0,
+      },
+      preempted: normalizeNonNegativeDuration(preempted),
       gauges,
       failure_classes: failureClasses,
     },
