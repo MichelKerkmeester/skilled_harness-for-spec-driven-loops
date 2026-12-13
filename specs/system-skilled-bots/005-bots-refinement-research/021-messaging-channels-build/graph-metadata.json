@@ -51,7 +51,7 @@
       "loop"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The bots runtime has a sound local-first channel layer with five transports, but its send queue misbehaves on an ordinary laptop day",
     "created_at": "2026-12-12T19:16:21Z",
-    "last_save_at": "2026-12-12T19:37:17.548Z",
+    "last_save_at": "2026-12-13T01:37:15.477Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,11 +218,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:a5efd93d3f7b5775947f6bebd194a6489f0528b9c7afd4fceda5e68d208eb7c2",
+    "source_fingerprint": "sha256:e094447ed8ef70d0f86836f8cb08785b612b337536d31da97f287543b025f2d2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0519d3a8c6a69fadbb831cbd7c46e85071088926e7321d7b83d21b3be5e4cb08",
-      "decision-record.md": "2ecfaeada059779829aeb33fb876b1c0a05d79f4fc9bb6ad3005f256c682b7c0"
+      "decision-record.md": "49bcd29d008780cba06a80e635422793893772e43e7ac1d05e28d7c912b3a3b9"
     },
     "last_active_at": null
   }

@@ -30,6 +30,7 @@ fixtures/
 ├── naming-stub/               # Stand-ins for sk-git's worktree numbering script
 ├── chat-standin.ts           # Feeds a typed line through a network transport's inbound path
 ├── drain-race-driver.cjs
+├── queue-v1-entry.json        # A channel queue entry in the schema written before parts
 ├── launchctl-intercept.cjs
 ├── osascript-stub.sh          # Stand-in for the desktop notice binary
 ├── run-bot-child.ts
@@ -99,6 +100,10 @@ fixtures/
 | `slack-` | Seven files: `auth.test`, `apps.connections.open`, Socket Mode frames, `chat.postMessage`, `channel_not_found`, `invalid_auth` and `ratelimited`. |
 | `telegram-` | Ten files: `getMe`, `getUpdates` with and without updates, `sendMessage`, `answerCallbackQuery`, `deleteWebhook`, bad request, conflict, too many requests and unauthorized. |
 | `whatsapp-` | Seven files: the Graph API send, a bad request, a rate limit and four webhook bodies for text, statuses, a failed status and another number. |
+
+### Queue Entry
+
+`queue-v1-entry.json` is one channel queue entry in the schema the queue wrote before entries held parts. `channel-queue.vitest.ts` copies it into a temp queue folder to check that it reads as one part, is left as written until its state moves and drains with the same receipt.
 
 ### Setup Recordings
 

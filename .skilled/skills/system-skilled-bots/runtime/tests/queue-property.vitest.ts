@@ -9,6 +9,8 @@
 // dispatched again once a run of it completed or a drain died holding it after a
 // run of it started, its
 // attempts never pass the bound, and it always ends in done or quarantine.
+// A second suite drives the channel send queue through random failure points
+// in a long message and checks that no part reaches the provider twice.
 // The seed and the run count are fixed, so a failure repeats exactly.
 
 import { spawnSync } from 'node:child_process';
@@ -18,14 +20,20 @@ import { join } from 'node:path';
 import fc from 'fast-check';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { drainQueue, enqueueChannel, queueEntryFile, queueFolder, readQueueEntry } from '../lib/channel-queue.js';
+import { createTelegramTransport, TELEGRAM_CHUNK_BYTES } from '../lib/channel-telegram.js';
 import { CHAT_SOURCE } from '../lib/conversation.js';
 import { claimRequest, enqueueFromCheckout, listInbox, RETRY_BOUND } from '../lib/request-queue.js';
+import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths } from '../lib/state-root.js';
+import { temporaryStateRoot } from './channel-support.js';
 import { drain, entries, plantDispatchEvidence, queueOf } from './queue-support.js';
 import { botWorld, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
+import type { FetchLike } from '../lib/channel-telegram.js';
 import type { RunBotInput, RunOutcome } from '../lib/runner.js';
+import type { TemporaryStateRoot } from './channel-support.js';
 import type { BotWorld } from './runner-support.js';
 
 /** What one fake run does when the drain hands it a request. */
@@ -195,4 +203,112 @@ describe('request queue laws', () => {
     // Sixty sequences each start real processes, which takes past two minutes
     // when the whole suite shares a loaded machine.
   }, 300_000);
+});
+
+describe('channel queue parts', () => {
+  /** What the fake provider does with one post. */
+  type Post = 'ok' | 'offline' | 'limited' | 'uncertain' | 'rejected';
+  const POSTS: Post[] = ['ok', 'ok', 'ok', 'offline', 'limited', 'uncertain', 'rejected'];
+
+  /** One drain pass: alone or beside a second drain over the same queue, and whether the process dies at one post of it. */
+  interface Pass {
+    concurrent: boolean;
+    /** The post of this pass the process dies at, counted from 1, or 0 for none. */
+    crashAt: number;
+  }
+
+  const passArb: fc.Arbitrary<Pass> = fc.record({
+    concurrent: fc.boolean(),
+    crashAt: fc.oneof(fc.constant(0), fc.integer({ min: 1, max: 6 })),
+  });
+
+  let partWorld: TemporaryStateRoot;
+
+  beforeAll(() => {
+    partWorld = temporaryStateRoot();
+    const stored = setSecret({ stateRoot: partWorld.stateRoot, identity: partWorld.identity, name: 'telegram', value: 'test-telegram-token-property-1', store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+  });
+
+  it('never lets a part reach the provider twice where it may have landed, over random failures, crashes and concurrent drains', async () => {
+    let run = 0;
+    await fc.assert(
+      fc.asyncProperty(
+        fc.integer({ min: 1, max: 6 }),
+        fc.array(fc.constantFrom(...POSTS), { minLength: 1, maxLength: 16 }),
+        fc.array(passArb, { minLength: 1, maxLength: 8 }),
+        async (partCount, script, passes) => {
+          run += 1;
+          rmSync(queueFolder(partWorld.stateRoot, partWorld.identity), { recursive: true, force: true });
+          const key = `send-${String(run).padStart(32, '0')}`;
+          const text = Array.from({ length: partCount }, (_, at) => String.fromCharCode(0x61 + at).repeat(TELEGRAM_CHUNK_BYTES)).join('');
+          // The entry is queued at the sequence's own start, so it is due on the first pass whatever the wall clock reads.
+          let clock = Date.parse('2026-12-13T00:00:00.000Z');
+          const queued = enqueueChannel({ stateRoot: partWorld.stateRoot, identity: partWorld.identity, key, channel: 'telegram', conversationId: '81234567', text, now: new Date(clock) });
+          if (!queued.ok) throw new Error(queued.reason);
+          const file = queueEntryFile(partWorld.stateRoot, partWorld.identity, key);
+
+          // Every post that reached the provider and may have landed, per part.
+          const mayHaveLanded = new Map<string, number>();
+          const landed: string[] = [];
+          let call = 0;
+          // The pass's own post count, the post it dies at, and the entry file as it stood at that moment.
+          let passPosts = 0;
+          let crashAt = 0;
+          let snapshot: string | null = null;
+          const fetch: FetchLike = async (_url, init) => {
+            // A process that died sends nothing more, so a later post of the pass never reaches the provider.
+            if (snapshot !== null) throw new Error('the process is gone');
+            passPosts += 1;
+            if (crashAt !== 0 && passPosts === crashAt) snapshot = readFileSync(file, 'utf8');
+            const post = script[call % script.length] as Post;
+            call += 1;
+            if (post === 'offline') throw new TypeError('fetch failed', { cause: Object.assign(new Error('connect ENETUNREACH'), { code: 'ENETUNREACH' }) });
+            const part = (JSON.parse(init.body) as { text: string }).text[0] as string;
+            if (post === 'limited') return { status: 429, headers: { get: () => null }, text: async () => JSON.stringify({ ok: false, error_code: 429, parameters: { retry_after: 1 } }) };
+            if (post === 'rejected') return { status: 400, headers: { get: () => null }, text: async () => JSON.stringify({ ok: false, error_code: 400, description: 'Bad Request' }) };
+            mayHaveLanded.set(part, (mayHaveLanded.get(part) ?? 0) + 1);
+            if (post === 'uncertain') return { status: 502, headers: { get: () => null }, text: async () => 'bad gateway' };
+            landed.push(part);
+            return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ ok: true, result: { message_id: landed.length } }) };
+          };
+          const telegram = createTelegramTransport({
+            stateRoot: partWorld.stateRoot,
+            identity: partWorld.identity,
+            checkoutRoot: partWorld.checkoutRoot,
+            env: partWorld.env,
+            resolveEnv: partWorld.env,
+            log: () => {},
+            secretName: 'telegram',
+            fetch,
+            sleep: async () => {},
+          });
+
+          for (const pass of passes) {
+            passPosts = 0;
+            crashAt = pass.crashAt;
+            snapshot = null;
+            const drainOnce = () => drainQueue({ stateRoot: partWorld.stateRoot, identity: partWorld.identity, transports: { telegram }, now: new Date(clock) });
+            if (pass.concurrent) await Promise.all([drainOnce(), drainOnce()]);
+            else await drainOnce();
+            // A drain that died leaves the file as it stood at the post it died at, and its claim is gone with its process.
+            if (snapshot !== null) writeFileSync(file, snapshot);
+            clock += 15 * 60_000;
+          }
+
+          // No part reaches the provider twice where it may have landed.
+          for (const [part, count] of mayHaveLanded) expect(count, `part ${part}`).toBeLessThanOrEqual(1);
+          const read = readQueueEntry(partWorld.stateRoot, partWorld.identity, key);
+          if (!read.ok) throw new Error(read.reason);
+          const entry = read.value;
+          const states = new Map(entry.parts.map((part) => [part.text[0] as string, part.state]));
+          // A part recorded as landed did land, and a part that landed is recorded as landed or as one that may have.
+          for (const part of entry.parts) if (part.state === 'delivered') expect(landed, `part ${part.text[0]}`).toContain(part.text[0]);
+          for (const part of landed) expect(['delivered', 'unknown', 'sending'], `part ${part}`).toContain(states.get(part));
+          if (entry.state === 'delivered') expect(landed.join('')).toBe(text.split('').filter((_, at) => at % TELEGRAM_CHUNK_BYTES === 0).join(''));
+        },
+      ),
+      { seed: 20261213, numRuns: 80, endOnFailure: true },
+    );
+  }, 180_000);
 });
