@@ -10,7 +10,7 @@
 // stub executor is the fixture that gives the channel a prompt to answer.
 
 import { createHmac } from 'node:crypto';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -37,6 +37,7 @@ import { queuePaths } from '../lib/request-queue.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
+import { operatorsFile } from '../lib/state-root.js';
 import { botWorld, IDENTITY, waitFor, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
@@ -573,6 +574,29 @@ describe('the sms webhook', () => {
     expect(answerOf(world, itemId)).toBe('chat');
     expect(replies(world)).toHaveLength(SMS_REFUSAL_REPLIES_MAX + 2);
     expect(replies(world)).toContain(REPLIES.M07({ choice: '2', itemId, actor: 'ada' }));
+
+    await transport.stop();
+    await done;
+    await twilio.close();
+  }, 120_000);
+
+  it('answer: a stale link whose actor left the roster earns at most the capped refusals, however many numbers it sends', async () => {
+    const world = botWorld();
+    storeSmsSecrets(world);
+    const twilio = await fakeTwilio();
+    linkPhone(world);
+    const itemId = await parked(world, 'ask-sms', `{targets: [sms:${PHONE}]}`);
+    await deliverPrompts(world, twilio.base);
+    // The roster is handed to another owner by hand, so the phone's link outlives its actor's place on it.
+    writeFileSync(operatorsFile(world.stateRoot, IDENTITY), `${JSON.stringify({ schemaVersion: 1, owner: 'zed', members: [] })}\n`);
+    const transport = smsTransport(world, { now: () => new Date('2026-12-13T10:00:00Z') });
+    const { base, done } = await listening(transport);
+
+    for (let at = 0; at < SMS_REFUSAL_REPLIES_MAX + 2; at += 1) {
+      expect((await postText(base, inboundForm(`SMstale${String(at).padStart(25, '0')}`, PHONE, '1'))).status).toBe(200);
+    }
+    expect(replies(world)).toEqual(Array.from({ length: SMS_REFUSAL_REPLIES_MAX }, () => REPLIES.M14({ actor: 'ada' })));
+    expect(answerOf(world, itemId)).toBeNull();
 
     await transport.stop();
     await done;

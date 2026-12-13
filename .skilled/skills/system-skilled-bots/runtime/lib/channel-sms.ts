@@ -105,6 +105,9 @@ export const EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Re
 /** The most refusal replies one phone gets in SMS_REPLY_WINDOW_MS. A sender spoofing the linked phone cannot turn its texts into paid texts beyond this. */
 export const SMS_REFUSAL_REPLIES_MAX = 3;
 
+/** The answer outcomes that refuse the sender and leave the prompt open, so they would repeat on every text and count against the cap. */
+const SENDER_REFUSALS: ReadonlySet<string> = new Set(['answer-not-approver', 'channel-roster-missing']);
+
 /** The window SMS_REFUSAL_REPLIES_MAX counts over. */
 export const SMS_REPLY_WINDOW_MS = 60 * 60 * 1000;
 
@@ -437,9 +440,10 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
 
   /**
    * Claim one refusal reply to one phone, so a phone is told at most
-   * SMS_REFUSAL_REPLIES_MAX times an hour and silent after. Only a reply no
-   * answer attempt produced counts: the start refusal, the out-of-range hint and
-   * the two-prompts-open reply. Every reply costs a
+   * SMS_REFUSAL_REPLIES_MAX times an hour and silent after. A reply counts when
+   * no answer attempt produced it (the start refusal, the out-of-range hint and
+   * the two-prompts-open reply) or when it refuses the sender (not an approver,
+   * no roster), since neither settles the item. Every reply costs a
    * fee and a spoofed sender could otherwise make the host text the operator
    * once per message it sends. The phone is hashed, so no number reaches a path.
    *
@@ -509,7 +513,9 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
     let replyText: string | null = null;
     // A reply that follows a real answer attempt is never capped: it confirms the answer, or it is the one line that says the
     // answer was not recorded or must be sent again, and a sender who can reach the answer call answers the prompt anyway.
+    // A refusal of the sender itself is the exception: it changes nothing, so it would repeat on every text.
     let answerAttempted = false;
+    let senderRefused = false;
 
     if (choice === null) {
       // A text addressed to a bot asks to start a run, which this channel's tier never grants, so the number is told why.
@@ -559,12 +565,15 @@ export function createSmsTransport(options: SmsTransportOptions): SmsTransport {
       });
       if (!outcome.ok) throw new Error(`${outcome.reason}: ${outcome.detail ?? ''}`);
       // A number with no prompt open answers nothing, and the chat path it would take is one this channel lacks, so it gets no reply.
-      if (outcome.value.kind === 'reply') replyText = outcome.value.text;
+      if (outcome.value.kind === 'reply') {
+        replyText = outcome.value.text;
+        senderRefused = outcome.value.reason !== null && SENDER_REFUSALS.has(outcome.value.reason);
+      }
     }
 
     // S5. The seen record is written before Twilio is told the text was taken.
     markSeen(inbound.messageId);
-    if (replyText !== null && (answerAttempted || claimRefusalReply(inbound.from))) queueReply(replyText, inbound);
+    if (replyText !== null && ((answerAttempted && !senderRefused) || claimRefusalReply(inbound.from))) queueReply(replyText, inbound);
 
     const event: ChannelInbound = {
       channel: CHANNEL,

@@ -81,4 +81,52 @@ Read every `--cc` hunk under `runtime/lib`, `runtime/tests` and `.skilled/bin/bo
 - Comment hygiene over `git diff -U0 d6c9f6da70b d5ef7985e66 -- runtime`: no match, exit 1.
 - Not run: the whole suite (integration branch only) and any live Twilio call.
 
+## Post-merge check
+
+Reviewed `45105b4a91b` (the F-010 fix) and the merge `5c90f2bfa41`, which brought in integration `018b7a49cbb` (iMessage, Teams, web push, the ntfy-free and push work, and the advisor work), with 23 conflicted files. Every probe and run used a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME` under the scratchpad, deleted afterwards. Nothing opened, listed or stat'ed `~/Library/Messages` and nothing ran `osascript`. iMessage was checked only through its own fixture tests and by reading code and specs.
+
+### F-010
+
+Fixed. The cap is no longer decided by matching reply text: `answerAttempted` is set inside the `answer` seam (`lib/channel-sms.ts:542`), and the queue line (`:567`) skips the cap whenever the answer call ran. So the start refusal, the out-of-range hint and the two-prompts-open reply are capped, and every outcome after a real answer attempt goes out. The new case sends three slips (`3`, out of range) and expects 3 replies. The host then answers the item, and the phone's `2` still gets M18 (`Your answer was not recorded.`) as the fourth reply. The builder reports that the case fails on the code before the fix (3 replies, expected 4).
+
+### New finding
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| F-011 | P2 | `.skilled/skills/system-skilled-bots/runtime/lib/channel-sms.ts:567`, `.skilled/skills/system-skilled-bots/runtime/lib/channel-approval.ts` (`settle`, the `answer-not-approver` and `channel-roster-missing` cases) | Now that every reply after an answer call skips the cap, M14 (not an approver) and M17 (no roster) are uncapped. Neither case removes the prompt's index entry, so they repeat on every text. `rosterRemove` keeps the removed member's links. So if a phone stays linked to a removed member and still holds a delivered prompt, a sender spoofing it gets one paid M14 per `1` it sends, with no limit. M18, M15 and M08 remove the entry, so each fires once. | A narrow way around the cost cap; it needs a stale link plus a delivered prompt. It is not a security hole: nothing gets answered. | Exempt from the cap only outcomes that settle or change the item (M07, M08, M15, M18, M19), and count M14 and M17 against it. Or remove a member's links in `rosterRemove`. |
+
+### Merge (23 conflicted files)
+
+For each conflicted file, I listed every line either side added since the merge base `5960b41cef6` and checked it against the merged file. Every line missing from the merge is one that was combined with the other side's version of the same line (channel lists, counts, usage lines, version stamps, section numbers). None was dropped:
+
+- **Channel list.** `CHANNEL_NAMES` ends `discord, teams, webpush, imessage, sms`, with iMessage and SMS both at tier e.
+- **`NUMBERED_ANSWERS_ONLY`.** It is one table, `{ imessage: true, sms: true }` (`lib/channel.ts:495`), and its comment carries both reasons.
+- **Ports.** 8788 appears once in `RESERVED_INTAKE_PORTS`, beside 8787, 8789 and 8790. `event-intake` has the no-two-ports-equal case, which also checks that every `*_LISTEN_PORT` is reserved, plus the five-port refusal case.
+- **Setup.** `channel-setup.ts` holds both probes and the full channel condition, and `ProbeAnswer` names WebPush, IMessage and Sms.
+- **Tests.** Conformance expects 55 cases (35 undeclared, 20 declared), 11 channels by 5 operations. First-run answers 9 `no` replies for 9 channel offers (iMessage is not offered at first run on either side). `INSTALL-GUIDE.md`'s first-run JSON lists the same 9.
+- **References.** `messaging-channels.md` keeps iMessage (section 12) and SMS (section 13), the failure section is now 14, the fixed addresses name five ports, and the tier e row names iMessage and SMS.
+- **Advisor, push and ntfy-free work.** The 40 integration commits were not in the conflicted set except through these shared files, and no line of theirs is missing.
+- **One older gap, not new.** The launchd-installer listener list still omits teams and webpush, exactly as the integration side had it.
+
+### Ruling: SMS delivery rule, sms only or the whole tier
+
+The finisher limited `targetLinkedWhereRequired` to `channel !== 'sms'` (`lib/delivery.ts:88`). iMessage's reviewed design did not require a linked handle for delivery:
+
+- `014-imessage-host-mac/spec.md` scope says "Send notices and numbered choices through `osascript`". Its REQ-004 links only inbound answers.
+- Its implementation summary checks the handle's form only (a `+` number or an email, no leading hyphen).
+- Its review raised no finding about outbound targets.
+- `lib/channel-imessage.ts` has no link check on send.
+
+A tier-wide rule would change iMessage's reviewed behaviour without its review, so the coordinator's question is answered: **keep sms only** for this merge.
+
+I would still raise one point with the iMessage owner, as an open question rather than a finding against this child. An iMessage post goes out under the operator's own Apple ID, to whatever handle a bot definition names. A recycled number would get run details from the operator. That is a privacy reason, rather than SMS's cost reason, to want the same link requirement. If they agree, the change is one line, `channel !== 'sms' && channel !== 'imessage'`, plus an iMessage test.
+
+### Runs (final state, worktree HEAD `5c90f2bfa41`)
+
+- `npx vitest run --no-coverage` on `channel-sms`, `channel-conformance`, `channel`, `delivery`, `first-run-setup`, `channel-imessage`, `channel-link`, `channel-setup`, `cli-setup`, `import-closure`, `installer` and `event-intake`: 12 files, 574 passed, exit 0.
+- `npx vitest run --no-coverage tests/cli-channel-setup.vitest.ts` (also conflicted): 22 passed, exit 0.
+- `npm run typecheck`: exit 0.
+- Comment hygiene on `channel-sms.ts` and `delivery.ts` over `git diff -U0 5960b41cef6 5c90f2bfa41`: no match, exit 1.
+- Not run: the whole suite (integration branch only), any live Twilio call and anything that touches real Messages data.
+
 COUNTS p0=0 p1=0

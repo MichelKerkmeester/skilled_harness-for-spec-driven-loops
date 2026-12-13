@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.98.0
+version: 1.2.99.0
 ---
 
 # Skilled Bots User Guide
@@ -1556,7 +1556,7 @@ owner <name>
 member <name>
 ```
 
-`--role` takes `owner` or `member` and defaults to `member`. An owner add replaces the owner and keeps the members exactly as they were. The previous owner leaves the roster, so add them again as a member if they should still answer. `bots channel roster remove <name>` removes a member and leaves the owner alone. Those three verbs are the only way the roster is written.
+`--role` takes `owner` or `member` and defaults to `member`. An owner add replaces the owner and keeps the members exactly as they were. The previous owner leaves the roster, so add them again as a member if they should still answer. `bots channel roster remove <name>` removes a member and leaves the owner alone. It also drops that member's links and pending link codes on every channel, so a chat or phone linked to them no longer speaks for anyone. Those three verbs are the only way the roster is written.
 
 The rest of the group:
 
