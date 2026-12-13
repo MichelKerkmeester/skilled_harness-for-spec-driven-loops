@@ -71,6 +71,7 @@ describe('worked shapes', () => {
       catchUp: 'run',
       stuckRepeats: null,
       specFolder: null,
+      specValidate: false,
       runtimeUndeclared: true,
       body: 'Tidy the notes folder when asked.',
     });

@@ -9,7 +9,7 @@ trigger_phrases:
   - "commit subject length rules"
 importance_tier: normal
 contextType: implementation
-version: 1.3.5.0
+version: 1.3.6.0
 ---
 
 # Commit Message Template - Repository-Specific Contract
@@ -52,7 +52,9 @@ when the work belongs to a packet (the packet's path below `specs/`, including
 nested phases, and without the `specs/` segment), then `Commit-Id: NNNNNNN`,
 then `Refs:` for external links only.
 The `prepare-commit-msg` hook stamps both machine keys, so never type a
-`Commit-Id:` by hand.
+`Commit-Id:` by hand. A commit a bot run makes also carries
+`Skilled-Bot: <id> run <runId>` in the same paragraph, which the hook stamps
+from the run's environment.
 
 The rules block in section 7 is what the `commit-msg` and `pre-push` hooks, the
 agent gate and CI enforce. There is no bypass switch.
@@ -262,7 +264,7 @@ Git-generated subjects listed in `passthroughSubjects` skip every rule.
   },
   "trailers": {
     "looseKeys": ["Co-Authored-By", "Signed-off-by", "Reviewed-by", "Tested-by", "Refs", "Fixes", "Closes", "Related to"],
-    "strictKeys": ["Spec", "Commit-Id"],
+    "strictKeys": ["Spec", "Commit-Id", "Skilled-Bot"],
     "machineKeys": ["Spec", "Commit-Id"],
     "machineKeysInFinalParagraph": true,
     "commitId": {

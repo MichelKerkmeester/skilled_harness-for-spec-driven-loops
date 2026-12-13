@@ -84,6 +84,10 @@ verbs:
                  queue one request per bot with a git-hook trigger, when
                  bots/config.json sets gitHookTrigger (the post-commit hook); --json prints
                  one document with a row per request
+  enqueue --git-rewrite <amend|rebase> [--json]
+                 read git's old and new commit pairs on stdin and supersede each
+                 waiting request of an old commit with one for its new commit
+                 (the post-rewrite hook); --json prints one document
   drain [--scheduled]
                  claim every queued request once, run it, and route the outcome;
                  --scheduled backs off after a setup fault (the drain job uses it)

@@ -84,7 +84,11 @@ precheck: null
 # budget is never run again, whatever this says.
 # retry_timeout: true
 # Spec folder bound before dispatch: a checkout-relative folder under specs/ that holds spec.md. Default: none.
+# The prompt carries the folder's goal slice, read through the goal hook, when the folder holds a goal.md.
 spec_folder: null
+# Default: false. true runs validate.sh --strict on the bound spec folder after a clean run that changed it, and a
+# run whose validate prints no RESULT: PASSED is recorded as postcheck-failed. Needs spec_folder.
+# spec_validate: true
 version: 1.0.0.0
 ---
 Write the standing instructions for every run here. The body must not be empty.

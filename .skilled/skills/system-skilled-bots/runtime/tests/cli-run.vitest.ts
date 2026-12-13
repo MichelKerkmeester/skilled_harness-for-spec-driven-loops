@@ -203,6 +203,12 @@ describe('bots argument refusals', () => {
     expect(parseArgs(['enqueue', 'one', '--source', 'manual', '--key', 'k']).error).toBeUndefined();
   });
 
+  it('refuses an enqueue --git-rewrite kind git never passes, and any other enqueue option beside it', () => {
+    expect(parseArgs(['enqueue', '--git-rewrite', 'squash'])).toEqual({ error: '--git-rewrite takes amend or rebase' });
+    expect(parseArgs(['enqueue', '--git-rewrite', 'amend', '--key', 'k'])).toEqual({ error: '--git-rewrite takes no --key' });
+    expect(parseArgs(['enqueue', '--git-rewrite', 'rebase']).error).toBeUndefined();
+  });
+
   it('refuses --as on channel setup --remove, which names no operator', () => {
     expect(parseArgs(['channel', 'setup', 'telegram', '--remove', '--as', 'alice'])).toEqual({
       error: 'channel setup --remove takes no --as',
@@ -1998,6 +2004,27 @@ describe('the write verbs under --json', () => {
     const again = runCli(world, ['enqueue', 'manual-ok', '--source', 'manual', '--key', 'json-1', '--json']);
     expect(again.status).toBe(0);
     expect(oneDocument(again, 'duplicate')).toEqual({ version: 1, requests: [{ ...document.requests[0], status: 'duplicate' }] });
+  }, 60_000);
+
+  it('enqueue --git-rewrite supersedes the old commit request from the pairs on stdin', () => {
+    const world = botWorld();
+    writeConfig(world.checkoutRoot, { identity: 'acme/tool', gitHookTrigger: true });
+    writeBot(world, 'on-commit', ['---', 'id: on-commit', 'trigger: {kind: git-hook}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Review the commit.', ''].join('\n'));
+    const [oldSha, newSha] = ['c'.repeat(40), 'd'.repeat(40)];
+    expect(runCli(world, ['enqueue', '--git-commit', oldSha]).status).toBe(0);
+    const rewrite = (input: string) => spawnSync(process.execPath, [BOTS_CLI, 'enqueue', '--git-rewrite', 'amend', '--json', '--repo', world.checkoutRoot, '--skilled-tree', world.skilledTree], {
+      cwd: world.checkoutRoot,
+      env: world.env,
+      encoding: 'utf8',
+      input,
+      timeout: 60_000,
+    });
+    const done = rewrite(`${oldSha} ${newSha}\n`);
+    expect(done.status).toBe(0);
+    expect(JSON.parse(done.stdout)).toMatchObject({ version: 1, superseded: [{ botId: 'on-commit', oldSha, newSha, replacement: { ok: true, status: 'enqueued' } }] });
+    const bad = rewrite('not a pair\n');
+    expect(bad.status).toBe(EXIT_CODES.refused);
+    expect(JSON.parse(bad.stderr)).toMatchObject({ reason: 'rewrite-pairs-invalid' });
   }, 60_000);
 
   it('stop --json prints the run it ended, and nothing to stop as a refusal object', async () => {

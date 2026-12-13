@@ -66,6 +66,10 @@ const USAGE = [
   '                 queue one request per bot with a git-hook trigger, when',
   '                 bots/config.json sets gitHookTrigger (the post-commit hook); --json prints',
   '                 one document with a row per request',
+  '  enqueue --git-rewrite <amend|rebase> [--json]',
+  '                 read git\'s old and new commit pairs on stdin and supersede each',
+  '                 waiting request of an old commit with one for its new commit',
+  '                 (the post-rewrite hook); --json prints one document',
   '  drain [--scheduled]',
   '                 claim every queued request once, run it, and route the outcome;',
   '                 --scheduled backs off after a setup fault (the drain job uses it)',
@@ -286,7 +290,7 @@ const SHORT_USAGE = [
  * for the old reads go on as before. When a person types one, one line on stderr names the new
  * verb. Under --json, or inside a scheduled fire, nothing is said: stdout and job logs stay clean.
  * The forms installed jobs and the git hook run, run --schedule-index, drain --scheduled, channel
- * listen, intake listen and enqueue --git-commit, are current names and are never listed here.
+ * listen, intake listen, enqueue --git-commit and enqueue --git-rewrite, are current names and are never listed here.
  */
 const VERB_ALIASES = Object.freeze([
   { words: ['channel', 'setup'], now: 'setup channel' },
@@ -315,7 +319,11 @@ const SKILL_ACTIONS = ['propose'];
 // The name grammar a skill folder must match, mirroring SKILL_NAME_PATTERN in the runtime's skills
 // module. The pattern is repeated here because these refusals run before the runtime loads.
 const SKILL_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
-const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit'];
+const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite'];
+// The rewrite kinds git passes its post-rewrite hook.
+const GIT_REWRITE_KINDS = ['amend', 'rebase'];
+// One line of the pairs git writes to post-rewrite: the old SHA, the new SHA and, after a rebase, extra data.
+const REWRITE_PAIR_PATTERN = /^([0-9a-f]{40}|[0-9a-f]{64}) ([0-9a-f]{40}|[0-9a-f]{64})(?: .*)?$/;
 const STATUS_OPTIONS = ['rebuild', 'json', 'all', 'unregister'];
 // The reads --with may name, in the order the screen draws them.
 const WITH_NAMES = ['status', 'activity', 'routines'];
@@ -665,6 +673,13 @@ function checkEnqueue(options, ids) {
     const extra = ENQUEUE_OPTIONS.find((name) => name !== 'git-commit' && options[name] !== undefined);
     if (extra) return `--git-commit takes no --${extra}`;
     if (ids.length > 0) return 'enqueue --git-commit takes no bot id';
+    return null;
+  }
+  if (options['git-rewrite'] !== undefined) {
+    const extra = ENQUEUE_OPTIONS.find((name) => name !== 'git-rewrite' && options[name] !== undefined);
+    if (extra) return `--git-rewrite takes no --${extra}`;
+    if (ids.length > 0) return 'enqueue --git-rewrite takes no bot id';
+    if (!GIT_REWRITE_KINDS.includes(options['git-rewrite'])) return `--git-rewrite takes ${GIT_REWRITE_KINDS.join(' or ')}`;
     return null;
   }
   if (ids.length === 0) return 'enqueue needs a bot id';
@@ -1192,9 +1207,52 @@ function enqueueRow(rt, botId, result) {
   return { botId, ok: false, reason, class: refusalClass, detail };
 }
 
+// The pairs git writes to post-rewrite, one per line. A line that is not a pair is a refusal, so a
+// caller that pipes the wrong text learns it rather than superseding nothing in silence.
+function readRewritePairs() {
+  const pairs = [];
+  for (const line of require('node:fs').readFileSync(0, 'utf8').split('\n')) {
+    if (line.trim() === '') continue;
+    const match = REWRITE_PAIR_PATTERN.exec(line.trim());
+    if (match === null) return { ok: false, reason: 'rewrite-pairs-invalid', detail: 'each stdin line must be <old sha> <new sha>' };
+    pairs.push({ oldSha: match[1], newSha: match[2] });
+  }
+  return { ok: true, value: pairs };
+}
+
+function rewriteVerb(rt, json, checkoutRoot, resolveEnv) {
+  const pairs = readRewritePairs();
+  const result = pairs.ok ? rt.queue.supersedeRewritten(checkoutRoot, pairs.value, resolveEnv) : pairs;
+  if (!result.ok) {
+    writeRefusal(process.stderr, rt, result, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const refused = result.value.some(({ replacement }) => !replacement.ok);
+  if (json) {
+    const superseded = result.value.map(({ botId, oldSha, newSha, requestId, replacement }) => ({
+      botId,
+      oldSha,
+      newSha,
+      requestId,
+      replacement: enqueueRow(rt, botId, replacement),
+    }));
+    process.stdout.write(`${JSON.stringify({ version: 1, superseded })}\n`);
+    return refused ? rt.runner.EXIT_CODES.refused : 0;
+  }
+  for (const { botId, requestId, replacement } of result.value) {
+    if (replacement.ok) {
+      process.stdout.write(`bots: ${botId} superseded ${requestId} by ${replacement.value.requestId}\n`);
+    } else {
+      process.stderr.write(`${describeRefusal(replacement)} (${botId})\n`);
+    }
+  }
+  return refused ? rt.runner.EXIT_CODES.refused : 0;
+}
+
 function enqueueVerb(rt, parsed, checkoutRoot, resolveEnv) {
   const { options } = parsed;
   const json = options.json === true;
+  if (options['git-rewrite'] !== undefined) return rewriteVerb(rt, json, checkoutRoot, resolveEnv);
   if (options['git-commit'] !== undefined) {
     const result = rt.queue.enqueueCommit(checkoutRoot, options['git-commit'], resolveEnv);
     if (!result.ok) {

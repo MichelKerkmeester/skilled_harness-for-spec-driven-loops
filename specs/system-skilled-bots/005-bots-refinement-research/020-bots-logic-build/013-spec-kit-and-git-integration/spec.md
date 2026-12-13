@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -128,6 +128,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-002 | A spec-bound bot's prompt holds the packet's goal slice within the budget; a packet with no goal adds nothing. | `npx vitest run --no-coverage tests/dispatch.vitest.ts -t 'goal slice'` prints 0 failed |
 | REQ-003 | With the postcheck on, a run that changed spec documents fails as `postcheck-failed` when validate does not print RESULT: PASSED. | `npx vitest run --no-coverage tests/postcheck.vitest.ts -t 'validate'` prints 0 failed |
 | REQ-004 | After an amend, exactly one live request per git-hook bot remains, for the new SHA. | `bash $R/tests/post-rewrite-leg.test.sh` exits 0 |
+| REQ-005 | A commit a bot run makes carries `Skilled-Bot: <id> run <runId>`, and the commit-msg hook accepts it. | `npx vitest run --no-coverage tests/runner.vitest.ts -t 'trailer'` prints 0 failed |
 
 The build checks these against `acceptance-criteria.md`, which the loop treats as this phase's evidence bar.
 <!-- /ANCHOR:requirements -->

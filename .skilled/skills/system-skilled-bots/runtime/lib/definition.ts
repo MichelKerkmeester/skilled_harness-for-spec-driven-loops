@@ -130,6 +130,8 @@ export interface BotDefinition {
   stuckRepeats: number | null;
   /** Spec folder bound before dispatch. */
   specFolder: string | null;
+  /** Whether a completed run that changed the bound spec folder is checked with validate.sh --strict. Absent reads as false. */
+  specValidate: boolean;
   /** The pull request a completed run's commits are delivered as. Absent for a bot that does not opt in. */
   pullRequest?: PullRequestDelivery;
   /**
@@ -237,6 +239,7 @@ const FRONTMATTER_KEYS = new Set([
   'catch_up',
   'stuck_repeats',
   'spec_folder',
+  'spec_validate',
   'deliver',
   'base',
   // The document edition sk-doc stamps on every authored asset, the template
@@ -569,7 +572,7 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (raw.version !== undefined && !(typeof raw.version === 'string' && DOC_VERSION_PATTERN.test(raw.version))) {
     refuse('version-invalid', 'expected X.Y.Z.W');
   }
-  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'retry_timeout', 'cursor']) {
+  for (const key of ['enabled', 'memory', 'recovery', 'metered', 'retry_timeout', 'cursor', 'spec_validate']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'boolean') refuse(`${key}-invalid`, 'expected true or false');
   }
   // A cursor marks where the last poll stopped, and only a cron fire comes back to read it.
@@ -589,6 +592,10 @@ export function collectDefinition(text: string): DefinitionCheck {
   if (typeof strings.spec_folder === 'string') {
     const unsafe = specFolderDefect(strings.spec_folder);
     if (unsafe !== null) refuse('spec_folder-invalid', unsafe);
+  }
+  // The validator checks the bound folder, so a bot that binds none has nothing to validate.
+  if (raw.spec_validate === true && typeof strings.spec_folder !== 'string') {
+    refuse('spec_validate-needs-spec_folder', 'spec_validate checks the bound spec folder, so it needs spec_folder');
   }
 
   // The name becomes a file name, a keychain account and an environment key, so only the bot id grammar is safe for all three.
@@ -658,6 +665,7 @@ export function collectDefinition(text: string): DefinitionCheck {
       catchUp: catchUp ?? 'run',
       stuckRepeats: typeof stuck === 'number' ? stuck : null,
       specFolder: strings.spec_folder ?? null,
+      specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),
       ...(raw.runtime === undefined ? { runtimeUndeclared: true as const } : {}),
       body,

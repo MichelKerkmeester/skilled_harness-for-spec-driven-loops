@@ -79,6 +79,9 @@ export const PROVIDER_WAIT_MIN_MS = 10 * 60_000;
 /** The quarantine reason of a file in the watched folder that is not a request. */
 export const MALFORMED_REQUEST_REASON = 'malformed-request';
 
+/** The quarantine reason of a commit's waiting request once a rewrite replaced its commit. */
+export const SUPERSEDED_REASON = 'superseded';
+
 const FILE_MODE = 0o600;
 const REASON_SUFFIX = '.reason.json';
 const OWNER_SUFFIX = '.owner.json';
@@ -306,17 +309,92 @@ export function enqueueCommit(
   return {
     ok: true,
     value: bots.map((botId) => {
-      const request = buildRequest({
-        kind: 'run',
-        workflowId: botId,
-        source: COMMIT_SOURCE,
-        eventId: commitSha,
-        origin: `commit ${commitSha}`,
-        target: { identity, path: checkoutRoot },
-      });
+      const request = commitRequest(botId, commitSha, identity, checkoutRoot);
       return { botId, result: request.ok ? enqueueRequest(stateRoot, request.value) : request };
     }),
   };
+}
+
+/** One commit a rewrite replaced: the SHA it had and the SHA that replaced it. */
+export interface RewrittenCommit {
+  oldSha: string;
+  newSha: string;
+}
+
+/** One waiting request a rewrite superseded, and what happened to the request for the commit that replaced it. */
+export interface SupersededRequest {
+  botId: string;
+  oldSha: string;
+  newSha: string;
+  /** The superseded request, now in quarantine under the superseded reason. */
+  requestId: string;
+  /** The request for the new SHA: enqueued, or a duplicate of the one post-commit already queued, or a refusal. */
+  replacement: Result<EnqueueResult>;
+}
+
+/** The request a commit-triggered bot gets for one commit, built the same way for the commit and for its rewrite. */
+function commitRequest(botId: string, commitSha: string, identity: string, checkoutRoot: string): Result<QueuedRequest> {
+  return buildRequest({
+    kind: 'run',
+    workflowId: botId,
+    source: COMMIT_SOURCE,
+    eventId: commitSha,
+    origin: `commit ${commitSha}`,
+    target: { identity, path: checkoutRoot },
+  });
+}
+
+/**
+ * Supersede the waiting requests of commits a rewrite replaced. An amend and
+ * each commit a rebase replays fire post-commit for the new SHA, so the request
+ * for the old SHA would run as well. For each commit-triggered bot and each
+ * pair, a request for the old SHA still in the watched folder is claimed, so no
+ * drain takes it at the same moment, and quarantined under the superseded
+ * reason with the new SHA as its detail. Its replacement is then enqueued,
+ * which reads as a duplicate when post-commit queued it already, so a rewrite
+ * that post-commit did not see still leaves the new commit its request. A
+ * request already claimed, finished or quarantined is left alone: a running
+ * bot is not stopped, and a finished one is history. A repository that has
+ * not set `gitHookTrigger` gets nothing, and no identity is asked for.
+ *
+ * @returns One row per superseded request, or a refusal for a bad config or an unknown identity.
+ */
+export function supersedeRewritten(
+  checkoutRoot: string,
+  commits: readonly RewrittenCommit[],
+  env: NodeJS.ProcessEnv = process.env,
+  now: Date = new Date(),
+): Result<SupersededRequest[]> {
+  const config = readRepoConfig(checkoutRoot);
+  if (!config.ok) return config;
+  if (!config.value.gitHookTrigger || commits.length === 0) return { ok: true, value: [] };
+  const bots = commitTriggeredBots(checkoutRoot);
+  if (bots.length === 0) return { ok: true, value: [] };
+  const context = queueContext(checkoutRoot, env);
+  if (!context.ok) return context;
+  const { identity, stateRoot } = context.value;
+  const folders = queuePaths(stateRoot, identity);
+  const waiting = new Set(listInbox(folders));
+  const rows: SupersededRequest[] = [];
+  for (const botId of bots) {
+    for (const { oldSha, newSha } of commits) {
+      if (oldSha === newSha) continue;
+      const old = commitRequest(botId, oldSha, identity, checkoutRoot);
+      if (!old.ok) return old;
+      const name = `${old.value.id}.json`;
+      if (!waiting.has(name)) continue;
+      // Taking the request through a claim means a drain that reached it first keeps it, and runs it.
+      if (!claimRequest(folders, name).ok) continue;
+      const moved = quarantineRequest(folders, name, old.value.id, SUPERSEDED_REASON, `rewritten as ${newSha}`, now);
+      if (!moved.ok) {
+        releaseClaim(folders, name);
+        continue;
+      }
+      const fresh = commitRequest(botId, newSha, identity, checkoutRoot);
+      rows.push({ botId, oldSha, newSha, requestId: old.value.id, replacement: fresh.ok ? enqueueRequest(stateRoot, fresh.value) : fresh });
+    }
+  }
+  return { ok: true, value: rows };
 }
 
 // ───────────────────────────────────────────────────────────────────

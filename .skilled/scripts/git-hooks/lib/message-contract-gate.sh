@@ -62,7 +62,20 @@ mcg_validator_path() {
 # template. A configured directory that does not exist is a broken contract the
 # validator reports, so it counts as declared and the gate stays closed.
 mcg_repo_declares_rules() {
-  local repo_root="$1" template="$2" dir="" candidate
+  local repo_root="$1" template="$2" dir="" rc=0
+  dir="$(mcg_rules_dir "$repo_root")" || rc=$?
+  (( rc == 2 )) && return 0
+  (( rc == 0 )) || return 1
+  [[ -f "$dir/$template" ]] || return 1
+  # The validator's heading test: one to six hashes, whitespace, then "Enforced rules"
+  # as whole words, in any case.
+  grep -qiE '^#{1,6}[[:space:]]+(.*[^[:alnum:]_])?Enforced rules([^[:alnum:]_]|$)' "$dir/$template"
+}
+
+# The directory the validator reads rules from, printed. Returns 1 when the
+# repository has none, and 2 when a configured skgit.contractDir does not exist.
+mcg_rules_dir() {
+  local repo_root="$1" dir="" candidate
   # Same rule as the validator: a command-scope setting (git -c, GIT_CONFIG_*) does not count.
   dir="$(git -C "$repo_root" config --show-scope --get-all skgit.contractDir 2>/dev/null \
     | grep -v "^command$(printf '\t')" | tail -n 1 | cut -f 2- || true)"
@@ -71,7 +84,7 @@ mcg_repo_declares_rules() {
       /*) ;;
       *) dir="$repo_root/$dir" ;;
     esac
-    [[ -e "$dir" ]] || return 0
+    [[ -e "$dir" ]] || return 2
   else
     for candidate in \
       "$repo_root/.sk-git" \
@@ -83,10 +96,19 @@ mcg_repo_declares_rules() {
     done
     [[ -n "$dir" ]] || return 1
   fi
-  [[ -f "$dir/$template" ]] || return 1
-  # The validator's heading test: one to six hashes, whitespace, then "Enforced rules"
-  # as whole words, in any case.
-  grep -qiE '^#{1,6}[[:space:]]+(.*[^[:alnum:]_])?Enforced rules([^[:alnum:]_]|$)' "$dir/$template"
+  printf '%s\n' "$dir"
+}
+
+# True when a trailer key may stand in the final trailer paragraph of the
+# repository at $1: its commit rules list the key in strictKeys or looseKeys,
+# or it declares no commit rules at all. A rulebook that predates the key reads
+# the line as prose beside the machine keys and refuses the commit.
+mcg_rules_allow_trailer_key() {
+  local repo_root="$1" key="$2" dir="" rc=0
+  mcg_repo_declares_rules "$repo_root" commit-message-template.md || return 0
+  dir="$(mcg_rules_dir "$repo_root")" || rc=$?
+  (( rc == 0 )) || return 1
+  grep -Eq "\"(strict|loose)Keys\"[[:space:]]*:[[:space:]]*\\[[^]]*\"$key\"" "$dir/commit-message-template.md"
 }
 
 # Why the validator cannot run, or nothing when it can.
