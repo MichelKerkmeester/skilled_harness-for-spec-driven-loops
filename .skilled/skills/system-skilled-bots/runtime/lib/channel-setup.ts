@@ -18,6 +18,7 @@ import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, 
 import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { createIMessageTransport, realIMessageDatabasePath } from './channel-imessage.js';
 import { channelSecretMax, readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
+import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_REFERENCE_KEY_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
@@ -862,7 +863,11 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (options.channel === 'sms') {
         options.io.out(`bots: sms webhook: point the VM's ingress at http://${SMS_LISTEN_HOST}:${SMS_LISTEN_PORT} and the Twilio number's incoming message webhook at the address in secret ${base}${SMS_WEBHOOK_URL_SUFFIX}`);
       }
-      if (origin !== null && origin.ok) {
+      // A mail is linked by the code it carries from the address that will answer, so the line names the mailbox to send it to.
+      const mailbox = options.channel === 'email' ? resolveSecret(options.stateRoot, options.identity, `${base}${EMAIL_ADDRESS_SUFFIX}`, options.secretOptions) : null;
+      if (mailbox !== null && mailbox.ok) {
+        options.io.out(`bots: within five minutes, email this code alone on the first line to ${mailbox.value.trim().toLowerCase()} from the address you will answer from: ${started.value.code}`);
+      } else if (origin !== null && origin.ok) {
         // The page takes its code only from this link, so the code is never typed and a six-digit one never exists.
         options.io.out('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
         options.io.out(`bots: ${webpushLinkUrl(origin.value, started.value.code)}`);
@@ -1003,6 +1008,20 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'email') {
+    // No mail library is bound yet, so this probe checks the six stored values and then names the missing client.
+    // Its log reaches the operator, so the warning a stored `none` authserv-id earns prints here, however it was stored.
+    return createEmailTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      log: (line) => options.io.out(line),
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   if (options.channel === 'webpush') {
     return createWebPushTransport({
       stateRoot: options.stateRoot,
@@ -1121,7 +1140,10 @@ export function channelScope(channel: ConfiguredChannel): string {
  * never gets an entry or a job.
  * SMS stores its four values, the auth token first because the other names
  * derive from its base, then walks the chat order; the operator's ingress
- * forwards the webhook, so setup installs no tunnel.
+ * forwards the webhook, so setup installs no tunnel. Email stores the app
+ * password, the mailbox address, the server's authserv-id and the two
+ * servers, makes a reference key of its own, and links the address a code
+ * is mailed from.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -1138,7 +1160,8 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'teams' &&
     options.channel !== 'webpush' &&
     options.channel !== 'imessage' &&
-    options.channel !== 'sms'
+    options.channel !== 'sms' &&
+    options.channel !== 'email'
   ) {
     return [];
   }
@@ -1202,6 +1225,21 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       rosterStep(filled),
       jobStep(filled, 'listen:teams', ingress),
+      linkStep(filled, base, probed),
+    ];
+  }
+  if (filled.channel === 'email') {
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${EMAIL_ADDRESS_SUFFIX}`),
+      secretStep(filled, `${base}${EMAIL_AUTHSERV_SUFFIX}`),
+      secretStep(filled, `${base}${EMAIL_IMAP_SUFFIX}`),
+      secretStep(filled, `${base}${EMAIL_SMTP_SUFFIX}`),
+      generatedSecretStep(filled, `${base}${EMAIL_REFERENCE_KEY_SUFFIX}`, () => filled.host.randomHex(32)),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:email'),
       linkStep(filled, base, probed),
     ];
   }
@@ -1500,6 +1538,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'teams') return ['bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them'];
   if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
   if (channel === 'imessage') return ['bots: remove Full Disk Access from the node binary in System Settings, Privacy & Security, if nothing else needs it'];
+  if (channel === 'email') return ['bots: revoke the app password at your mail provider, and delete the mailbox if you no longer need it'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 

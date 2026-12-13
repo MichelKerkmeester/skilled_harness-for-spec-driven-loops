@@ -1,0 +1,19 @@
+Return-Path: <ops@example.com>
+Authentication-Results: mx.example.net;
+	dkim=pass header.d=example.com header.s=sel1;
+	spf=pass smtp.mailfrom=ops@example.com;
+	dmarc=pass header.from=example.com
+Received: from mail.example.com (mail.example.com [192.0.2.10])
+	by mx.example.net with ESMTPS id jkl012
+	for <bots@example.net>; Sun, 13 Dec 2026 10:03:00 +0000
+From: Ops <ops@example.com>
+To: bots@example.net
+Subject: Re: Skilled bot ops
+Date: Sun, 13 Dec 2026 10:03:00 +0000
+Message-ID: <reply-no-token@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+2
+
+> Which channel?

@@ -1194,6 +1194,25 @@ describe('the answered fan-out', () => {
     expect(listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'))).toEqual([]);
   });
 
+  it('answered via a chat: an email address that holds the prompt beside the chat is told by a note, because a sent mail cannot be rewritten', async () => {
+    const made = world();
+    const i = item(made, ['merge', 'open a PR']);
+    const start = new Date();
+    escalating(made, i, { channel: 'telegram', conversation: '81234567' }, [target('email', 'ops@example.com')], start);
+    const transports = { telegram: fakeTransport(), email: fakeTransport({ name: 'email' }) };
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
+    await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+    expect(holdersOf(made, i.id)).toEqual(['telegram:81234567', 'email:ops@example.com']);
+
+    const won = ask(made, { channel: 'telegram', conversation: { id: '81234567', isGroup: false }, actionId: actionIdFor(i.id, 1), answer: answererVia(made, 'telegram') });
+    expect(won).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }), reason: null });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes.map((note) => [note.channel, note.conversationId, note.text])).toEqual([['email', 'ops@example.com', `Prompt ${i.id} was answered via telegram: Answered merge by ada.`]]);
+    // The chat's own prompt is rewritten in place, and the mail, which cannot be, gets no rewrite entry.
+    expect(readQueueEntry(made.stateRoot, IDENTITY, promptEditKey('telegram', '81234567', i.id))).toMatchObject({ ok: true });
+    expect(readQueueEntry(made.stateRoot, IDENTITY, promptEditKey('email', 'ops@example.com', i.id)).ok).toBe(false);
+  });
+
   it('answered via the terminal: every holder the rewrite cannot reach is told once, over any number of passes', async () => {
     const made = world();
     const i = item(made, ['merge', 'open a PR']);
