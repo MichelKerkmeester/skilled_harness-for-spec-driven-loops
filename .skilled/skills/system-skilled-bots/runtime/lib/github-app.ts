@@ -27,6 +27,7 @@ import { createPrivateKey, sign } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { IDENTITY_PATTERN } from './repo-config.js';
 import { resolveSecret } from './secrets.js';
 import { identityStatePaths, isSafeSegment, writeStateFile } from './state-root.js';
@@ -143,6 +144,11 @@ const TEMP_FILE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*\.json\.(\d+)\.[0-9a-f]+\.
 // How many withRunToken calls of this process hold each token file, so one that ends early never
 // removes a file another still works with.
 const holders = new Map<string, number>();
+
+// The signal listeners token holds add. A run's own signal handler leaves the signal to a listener
+// the process added for itself, and a hold's listener is not one: it removes its file and lets
+// the signal go on to whoever ends the process.
+const tokenListeners = new WeakSet<object>();
 
 // This process's own start time, read once.
 let ownStart: string | null | undefined;
@@ -492,6 +498,14 @@ async function mintFromVault(input: RunTokenInput, now: Date): Promise<Result<In
 }
 
 /**
+ * Whether a process signal listener is one a token hold added, so a reader of the process's
+ * listeners can tell a hold's cleanup from a listener that ends the process its own way.
+ */
+export function isRunTokenListener(listener: object): boolean {
+  return tokenListeners.has(listener);
+}
+
+/**
  * Hold a token for the length of one piece of run work, and remove its file when the work ends,
  * whether it returned or threw. Holds of one run in this process are counted, so the file goes
  * when the last of them ends. While a hold lasts, SIGTERM, SIGINT and SIGHUP remove the file
@@ -502,10 +516,16 @@ async function mintFromVault(input: RunTokenInput, now: Date): Promise<Result<In
  * calls ensureRunToken again before each git command, because the credential helper serves no
  * token inside that margin.
  *
- * @returns The work's value, or the mint refusal when no token could be had and the work never ran.
+ * A process already told to end starts no hold: it mints nothing, adds no listener and runs no
+ * work, so a push cannot begin after the stop and the signal is not held up by a hold's listener.
+ *
+ * @returns The work's value, the mint refusal when no token could be had and the work never ran,
+ *   or `process-stopping` when the process was told to end before the hold began.
  * @throws Error `run-id-invalid` when the run id could escape its folder, and whatever the work throws.
  */
 export async function withRunToken<T>(input: RunTokenInput, work: (token: RunToken) => Promise<T>): Promise<Result<T>> {
+  const stopping = processStopping();
+  if (stopping !== null) return { ok: false, reason: PROCESS_STOPPING, detail: `the process was told to end by ${stopping}` };
   const file = runTokenFile(input.stateRoot, input.identity, input.runId);
   holders.set(file, (holders.get(file) ?? 0) + 1);
   const listeners = new Map<NodeJS.Signals, () => void>();
@@ -527,6 +547,7 @@ export async function withRunToken<T>(input: RunTokenInput, work: (token: RunTok
       if (process.listenerCount(signal) === 0) process.kill(process.pid, signal);
     };
     listeners.set(signal, listener);
+    tokenListeners.add(listener);
     process.on(signal, listener);
   }
   const release = (): void => {

@@ -8,7 +8,7 @@
 // this file. No real remote, App, key or token is used, and git runs with no
 // system or global config, so nothing the host keeps is consulted.
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -19,13 +19,16 @@ import { ensureRunToken, runTokenFile } from '../lib/github-app.js';
 import { commitSubject, configBaseline, deliverPullRequest, gitPins, pushArgs, readConfigBaseline, sweepConfigBaselines, transportArgs, transportEnv, writeConfigBaseline } from '../lib/pull-request.js';
 import { DEFAULT_GITHUB_KEY_SECRET_NAME } from '../lib/repo-config.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
-import { pullRequestLine, readRunRecord } from '../lib/run-record.js';
+import { enqueueFromCheckout, listInbox, queueFolders } from '../lib/request-queue.js';
+import { pullRequestLine, readRunRecord, RUNNER_KILLED } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { identityStatePaths } from '../lib/state-root.js';
-import { BOTS_CLI, botWorld, commitAll, IDENTITY, writeBot } from './runner-support.js';
+import { approveBots, BOTS_CLI, botWorld, commitAll, IDENTITY, stubRunCount, waitFor, writeBot } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo, writeConfig } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
+
+import type { ChildProcess } from 'node:child_process';
 
 import type { PullRequestStepInput } from '../lib/pull-request.js';
 import type { GithubConfig } from '../lib/repo-config.js';
@@ -354,6 +357,96 @@ describe('pull request step through the runner', () => {
     expect(Object.keys(recordOf(world, outcome.runId as string).evidence)).not.toContain('pullRequest');
     expect(api.requests).toEqual([]);
   }, 60_000);
+});
+
+const DRIVER = join(import.meta.dirname, 'support', 'pr-signal-driver.cjs');
+
+/** Run the bot, or drain the queue, in a process of its own that a test can signal. */
+function startDriver(world: BotWorld, args: Record<string, string>): ChildProcess {
+  return spawn(process.execPath, [DRIVER, JSON.stringify({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, ...args })], {
+    cwd: world.checkoutRoot,
+    env: world.env,
+    stdio: 'ignore',
+  });
+}
+
+function exitOf(child: ChildProcess): Promise<{ code: number | null; signal: NodeJS.Signals | null }> {
+  return new Promise((done) => child.once('exit', (code, signal) => done({ code, signal })));
+}
+
+/** The ids of the runs the stub saw start. */
+function stubRuns(world: BotWorld): string[] {
+  const folder = join(world.home, 'stub-receipts');
+  return existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.json')).map((name) => name.replace(/\.json$/, '')) : [];
+}
+
+describe('a pull request run whose process is signalled', () => {
+  it('ends at a signal while the token is held: the file goes, nothing is pushed and the process dies by the signal', async () => {
+    // A token inside the re-mint margin is minted again before the push, and the slow second mint is where the signal lands.
+    const api = await fake({ tokenTtlMs: 4 * 60_000, slowRemintMs: 15_000 });
+    const world = prWorld(api);
+    const remote = bareRemote();
+    writeBot(world, 'fixer', prBot('fixer', 'STUB:commit=fix.txt\n'));
+    const driver = startDriver(world, { mode: 'run', botId: 'fixer', pushUrl: remote });
+    const exited = exitOf(driver);
+    await waitFor(() => tokenFiles(world.stateRoot).length === 1, 60_000);
+    driver.kill('SIGTERM');
+    expect(await exited).toEqual({ code: null, signal: 'SIGTERM' });
+
+    expect(tokenFiles(world.stateRoot)).toEqual([]);
+    expect(remoteHeads(remote)).toEqual({});
+    expect(pullCalls(api)).toBe(0);
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).leases)).toEqual([]);
+    const [runId] = stubRuns(world);
+    expect(recordOf(world, runId as string).exit).toMatchObject({ reason: RUNNER_KILLED, detail: 'SIGTERM' });
+  }, 90_000);
+
+  it('skips the step without minting when the signal comes before it starts', async () => {
+    const api = await fake();
+    const world = prWorld(api);
+    const remote = bareRemote();
+    const marker = join(tempDir('bots-pr-hold-'), 'waiting');
+    writeBot(world, 'fixer', prBot('fixer', 'STUB:commit=fix.txt\n'));
+    const driver = startDriver(world, { mode: 'run', botId: 'fixer', pushUrl: remote, holdBeforeEvent: marker });
+    const exited = exitOf(driver);
+    await waitFor(() => existsSync(marker), 60_000);
+    driver.kill('SIGTERM');
+    expect(await exited).toEqual({ code: null, signal: 'SIGTERM' });
+
+    expect(api.requests).toEqual([]);
+    expect(tokenFiles(world.stateRoot)).toEqual([]);
+    expect(remoteHeads(remote)).toEqual({});
+    expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).leases)).toEqual([]);
+    const [runId] = stubRuns(world);
+    const record = recordOf(world, runId as string);
+    expect(record.evidence.pullRequest).toMatchObject({ state: 'skipped', reason: 'stopping', pushed: false });
+    expect(pullRequestLine(record.evidence.pullRequest as PullRequestEvidence)).toBe('pr-skipped: stopping: the process is ending, so no token was minted');
+  }, 90_000);
+
+  it('ends a drain at a signal during the first push: one stub run, the second request stays in the inbox', async () => {
+    const api = await fake({ tokenTtlMs: 4 * 60_000, slowRemintMs: 15_000 });
+    const world = prWorld(api);
+    const remote = bareRemote();
+    writeBot(world, 'fixer', prBot('fixer', 'STUB:commit=fix.txt\n'));
+    commitAll(world.checkoutRoot);
+    approveBots(world);
+    for (const eventId of ['evt-1', 'evt-2']) {
+      const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: 'fixer', source: 'test', eventId }, world.env);
+      if (!sent.ok) throw new Error(sent.reason);
+    }
+    const folders = queueFolders(world.stateRoot, IDENTITY);
+    const driver = startDriver(world, { mode: 'drain', pushUrl: remote });
+    const exited = exitOf(driver);
+    await waitFor(() => tokenFiles(world.stateRoot).length === 1, 60_000);
+    driver.kill('SIGTERM');
+    expect(await exited).toEqual({ code: null, signal: 'SIGTERM' });
+
+    expect(stubRunCount(world)).toBe(1);
+    expect(listInbox(folders)).toHaveLength(1);
+    expect(tokenFiles(world.stateRoot)).toEqual([]);
+    expect(remoteHeads(remote)).toEqual({});
+    expect(pullCalls(api)).toBe(0);
+  }, 90_000);
 });
 
 describe('pull request step', () => {

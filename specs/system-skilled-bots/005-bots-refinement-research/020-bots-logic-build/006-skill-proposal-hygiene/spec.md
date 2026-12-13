@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-12 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -46,7 +46,7 @@ This is **Phase 6** of the bots logic build, which lands the ranked fixes of the
 
 **Deliverables**:
 - Confirm refused while the placeholder description remains
-- The draft names `bots runs show <runId>` instead of the absolute run folder
+- The draft names the run by id and points the operator at `bots show <botId>`, the current command that lists the bot's runs, instead of the absolute run folder
 - An ADR in this phase's decision-record.md choosing between a bots-owned folder and an advisor-visible install, and the chosen location built
 <!-- /ANCHOR:phase-context -->
 
@@ -88,7 +88,7 @@ Measured on `5bd376a5991`, 2026-12-12, from the checkout root. Lines 129 to 165 
 
 ### In Scope
 - Refuse confirm with a named reason while the description still holds the placeholder sentence.
-- Write `bots runs show <runId>` in the draft wherever it wrote the absolute run folder.
+- Write the run id and `bots show <botId>`, operator-facing, in the draft wherever it wrote the absolute run folder. The research named `bots runs show <runId>`, which is now a deprecated alias of `bots show <bot>` that also refuses inside a bot run.
 - Record an ADR choosing the install location: a bots-owned folder outside the advisor, or the skills tree with generated graph-metadata.json and the skill validator run before install.
 - Build the chosen location and its check, with a test that installs a proposal and finds it where the ADR says.
 
@@ -118,7 +118,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-001 | Confirm is refused with a named reason while the placeholder sentence is in the description. | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'placeholder'` prints 0 failed |
-| REQ-002 | A new draft holds no absolute path and names `bots runs show <runId>`. | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'run reference'` prints 0 failed |
+| REQ-002 | A new draft holds no absolute path and names the run id and `bots show <botId>`. | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'run reference'` prints 0 failed |
 | REQ-003 | An ADR in decision-record.md records the location choice, its reason and the rejected option. | `rg -n '^### ADR-001' $P/decision-record.md` prints one line |
 
 ### P1 - Required (complete OR user-approved deferral)

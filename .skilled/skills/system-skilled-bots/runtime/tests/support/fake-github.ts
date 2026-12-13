@@ -57,6 +57,8 @@ export interface FakeGithubOptions {
   redirectTokenTo?: string;
   /** Answer every create-pull-request call with this status and no pull, to play a refused create. */
   refuseCreate?: number;
+  /** Hold the answer to every token request after the first this long, to play a slow re-mint. */
+  slowRemintMs?: number;
 }
 
 /** A running fake, its base URL and what it saw. */
@@ -164,6 +166,7 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         return response.end();
       }
       if (request.method === 'POST' && tokenRoute !== null) {
+        if (options.slowRemintMs !== undefined && tokens.length > 0) await new Promise((done) => setTimeout(done, options.slowRemintMs));
         const checked = checkJwt(authorization, options, Math.floor(now().getTime() / 1000));
         if ('refusal' in checked) {
           entry.refusal = checked.refusal;

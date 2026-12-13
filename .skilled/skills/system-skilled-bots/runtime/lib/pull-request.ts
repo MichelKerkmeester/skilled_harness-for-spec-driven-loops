@@ -40,6 +40,7 @@ import { join, resolve } from 'node:path';
 import { BRANCH_NAME_PATTERN } from './definition.js';
 import { ensureRunToken, withRunToken } from './github-app.js';
 import { PINNED_IDENTITY_ENV } from './identity.js';
+import { PROCESS_STOPPING } from './process-stop.js';
 import { IDENTITY_PATTERN } from './repo-config.js';
 import { identityStatePaths, PINNED_STATE_ROOT_ENV, writeStateFile } from './state-root.js';
 
@@ -587,5 +588,8 @@ export async function deliverPullRequest(input: PullRequestStepInput): Promise<P
     if (pull === null) return end('failed', 'pr-api-failed', apiFailure(created));
     return { ...evidence, state: 'opened', number: pull.number, url: pull.url };
   });
-  return held.ok ? held.value : end('failed', held.reason, held.detail ?? null);
+  if (held.ok) return held.value;
+  // The hold refuses before it mints once the process is told to end, so the step was stopped, not failed.
+  if (held.reason === PROCESS_STOPPING) return end('skipped', 'stopping', 'the process is ending, so no token was minted');
+  return end('failed', held.reason, held.detail ?? null);
 }
