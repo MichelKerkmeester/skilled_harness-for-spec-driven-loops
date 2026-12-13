@@ -17,7 +17,8 @@
       "imessage host mac plan",
       "imessage host mac tasks",
       "imessage host mac acceptance criteria",
-      "imessage host mac goal"
+      "imessage host mac goal",
+      "imessage host mac implementation summary"
     ],
     "key_topics": [
       "imessage",
@@ -31,18 +32,21 @@
       "acceptance",
       "criteria",
       "goal",
-      "channel"
+      "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "implementation-summary.md",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
+      "runtime/lib/README.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -76,15 +80,33 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
         "source": "derived"
       },
       {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "runtime/lib/README.md",
+        "source": "derived"
+      },
+      {
         "name": "messaging-channels.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -170,29 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "There is no iMessage channel and no public API for one",
     "created_at": "2026-12-12T19:17:02Z",
-    "last_save_at": "2026-12-12T19:38:44.972Z",
+    "last_save_at": "2026-12-13T03:11:52.520Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,14 +204,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f22edd3faf2829541fbdadbb439579dc712339e7c94af1a5bcb35aaf6964c4f2",
+    "source_fingerprint": "sha256:b810f5cd1b16a87f71d1fedabd6c725b16844e2af05c58429a0cfe8c55b2b6ca",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "184604b352f0576721801b9c656834fd7d3ee006aa729c3de82b0f8e1221ef5c",
+      "spec.md": "501c50aad1a743bfd36a742fbfa98f9321e678c8a0e8527720450a491f21f385",
       "plan.md": "5476f79753c0de67495a294909fb7c701069b5e6780f06e858bd966542c8c1bd",
-      "tasks.md": "e8bc053549045a2d93fa206d4f0e0f92ee152fcf8ecfba7f47e525f46e4eb8b8"
+      "tasks.md": "489691197d684cce394a2f899462a30820a841a2e917e85565be14df52a63f39",
+      "implementation-summary.md": "a90dc8724d54b2479f169dce4c3faf6b2498434c9bb6b7f9c3a8bc290e33f9cb"
     },
     "last_active_at": null
   }

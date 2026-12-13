@@ -1,0 +1,641 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: iMessage Channel Tests
+// ───────────────────────────────────────────────────────────────────
+//
+// The iMessage transport against a fixture database each test builds in a
+// temp folder, in the shape of the Messages database, and a fake sender in
+// place of osascript. No test opens the account's own database, runs
+// osascript or reaches Messages: every transport here is handed a fixture
+// path and a recorder, and the one CLI run stops at the gate before either.
+
+import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { writePromptEntry } from '../lib/channel-approval.js';
+import {
+  createIMessageTransport,
+  createOsascriptSender,
+  IMESSAGE_DATABASE_UNREADABLE,
+  IMESSAGE_GATE_REFUSED,
+  IMESSAGE_SEND_SCRIPT,
+  imessageGate,
+  messageText,
+  OSASCRIPT_PATH,
+} from '../lib/channel-imessage.js';
+import { readLinks, rosterAdd, startLink, unlinkChannel } from '../lib/channel-link.js';
+import { drainQueue, enqueueChannel, listQueueEntries } from '../lib/channel-queue.js';
+import { channelSteps } from '../lib/channel-setup.js';
+import { CHANNEL_DESCRIPTORS, readChannelConfig, readSeenRecord, REPLIES, verbRefusedReply, writeChannelConfig } from '../lib/channel.js';
+import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { queuePaths } from '../lib/request-queue.js';
+import { newRunId } from '../lib/runner.js';
+import { runBots, temporaryStateRoot } from './channel-support.js';
+import { cleanupTemp, tempDir } from './support.js';
+
+import type { ExecFileLike, IMessageSender, IMessageSendOutcome, IMessageTransport, IMessageTransportOptions } from '../lib/channel-imessage.js';
+import type { ChannelSetupOptions } from '../lib/channel-setup.js';
+import type { NeedsYouItem } from '../lib/needs-you.js';
+import type { TemporaryStateRoot } from './channel-support.js';
+
+afterEach(cleanupTemp);
+
+// ───────────────────────────────────────────────────────────────────
+// 1. FIXTURES
+// ───────────────────────────────────────────────────────────────────
+
+/** The handle that links and answers. */
+const LINKED = '+15550190';
+
+/** A handle that never links, as anyone who texts the operator. */
+const STRANGER = '+15550191';
+
+/** The write side of better-sqlite3, which only the fixture builder uses. */
+interface WriteDb {
+  exec(source: string): unknown;
+  prepare(source: string): { run(...params: readonly unknown[]): { lastInsertRowid: number | bigint } };
+  close(): unknown;
+}
+
+const Database = createRequire(import.meta.url)('better-sqlite3') as new (path: string) => WriteDb;
+
+/** The tables and columns of the Messages database the transport reads, and nothing more. */
+const FIXTURE_SCHEMA = `
+CREATE TABLE handle (ROWID INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL, service TEXT);
+CREATE TABLE chat (ROWID INTEGER PRIMARY KEY AUTOINCREMENT, guid TEXT, style INTEGER, chat_identifier TEXT);
+CREATE TABLE message (ROWID INTEGER PRIMARY KEY AUTOINCREMENT, guid TEXT UNIQUE NOT NULL, text TEXT, attributedBody BLOB,
+  handle_id INTEGER DEFAULT 0, date INTEGER, is_from_me INTEGER DEFAULT 0, cache_roomnames TEXT);
+CREATE TABLE chat_message_join (chat_id INTEGER, message_id INTEGER, PRIMARY KEY (chat_id, message_id));`;
+
+/** One row a test adds. */
+interface FixtureRow {
+  handle: string;
+  text?: string | null;
+  body?: Buffer | null;
+  fromMe?: boolean;
+  group?: boolean;
+}
+
+/** A fixture database in a temp folder, and the call that adds a row the way Messages would. */
+interface Fixture {
+  path: string;
+  /** Add one row and return its guid. */
+  add(row: FixtureRow): string;
+  addMany(rows: number, handle: string): void;
+  /** Hold a write lock, as Messages may for a moment, until release is called. */
+  lock(): { release(): void };
+}
+
+let guidCounter = 0;
+
+function fixtureDatabase(): Fixture {
+  const path = join(tempDir('bots-imessage-'), 'chat.db');
+  const setup = new Database(path);
+  setup.exec(FIXTURE_SCHEMA);
+  setup.close();
+
+  /** Nanoseconds since 2001, the stamp current systems write. */
+  const stamp = (): number => (Date.now() - 978_307_200_000) * 1e6;
+
+  const insert = (db: WriteDb, row: FixtureRow): string => {
+    const handleId = Number(db.prepare('INSERT INTO handle (id, service) VALUES (?, ?)').run(row.handle, 'iMessage').lastInsertRowid);
+    guidCounter += 1;
+    const messageId = Number(
+      db
+        .prepare('INSERT INTO message (guid, text, attributedBody, handle_id, date, is_from_me, cache_roomnames) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(`fixture-guid-${guidCounter}`, row.text === undefined ? null : row.text, row.body ?? null, handleId, stamp(), row.fromMe === true ? 1 : 0, row.group === true ? 'chat-room-1' : null)
+        .lastInsertRowid,
+    );
+    const chatId = Number(db.prepare('INSERT INTO chat (guid, style, chat_identifier) VALUES (?, ?, ?)').run(`chat-${guidCounter}`, row.group === true ? 43 : 45, row.handle).lastInsertRowid);
+    db.prepare('INSERT INTO chat_message_join (chat_id, message_id) VALUES (?, ?)').run(chatId, messageId);
+    return `fixture-guid-${guidCounter}`;
+  };
+
+  return {
+    path,
+    add: (row) => {
+      const db = new Database(path);
+      try {
+        return insert(db, row);
+      } finally {
+        db.close();
+      }
+    },
+    addMany: (rows, handle) => {
+      const db = new Database(path);
+      try {
+        db.exec('BEGIN');
+        for (let index = 0; index < rows; index += 1) insert(db, { handle, text: `filler ${index}` });
+        db.exec('COMMIT');
+      } finally {
+        db.close();
+      }
+    },
+    lock: () => {
+      const db = new Database(path);
+      db.exec('BEGIN EXCLUSIVE');
+      return {
+        release: () => {
+          db.exec('COMMIT');
+          db.close();
+        },
+      };
+    },
+  };
+}
+
+/** A sender that records every call and runs nothing, answering from a script and then with a clean exit. */
+function recordingSender(script: IMessageSendOutcome[] = []): IMessageSender & { calls: string[][] } {
+  const calls: string[][] = [];
+  const send: IMessageSender = async (args) => {
+    calls.push([...args]);
+    return script.shift() ?? { kind: 'exit', status: 0 };
+  };
+  return Object.assign(send, { calls });
+}
+
+/** Write the channel's config entry, with or without the operator's terms review. */
+function configure(world: TemporaryStateRoot, termsReviewed: boolean | undefined): void {
+  const entry = termsReviewed === undefined ? { secret: 'imessage', enabled: true } : { secret: 'imessage', enabled: true, termsReviewed };
+  writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { imessage: entry } });
+}
+
+/** The transport over a fixture, on a Mac unless the test says otherwise, with a recording sender and no real sleep. */
+function transportFor(world: TemporaryStateRoot, fixture: Fixture, extra: Partial<IMessageTransportOptions> = {}): IMessageTransport & { sender: ReturnType<typeof recordingSender>; sleeps: number[] } {
+  const sender = recordingSender();
+  const sleeps: number[] = [];
+  const transport = createIMessageTransport({
+    stateRoot: world.stateRoot,
+    identity: world.identity,
+    checkoutRoot: world.checkoutRoot,
+    env: world.env,
+    resolveEnv: world.env,
+    platform: 'darwin',
+    databasePath: fixture.path,
+    sender,
+    sleep: async (ms) => { sleeps.push(ms); },
+    log: () => {},
+    ...extra,
+  });
+  return Object.assign(transport, { sender: (extra.sender as ReturnType<typeof recordingSender> | undefined) ?? sender, sleeps });
+}
+
+/** A parked run's open item asking yes or no. */
+function openItem(world: TemporaryStateRoot): NeedsYouItem {
+  const now = new Date();
+  const id = newRunId(now);
+  const item: NeedsYouItem = {
+    id,
+    runId: id,
+    botId: 'digest',
+    identity: world.identity,
+    question: 'Ship the release?',
+    options: [],
+    createdAt: now.toISOString(),
+    expiresAt: needsYouExpiry(now, 7),
+    evidence: [],
+    prompt: 'The parked prompt.',
+    specFolder: null,
+    answer: null,
+    resumeRequestId: null,
+  };
+  const written = writeNeedsYouItem(world.stateRoot, item);
+  if (!written.ok) throw new Error(written.reason);
+  return item;
+}
+
+/** Link the handle the way an operator does: a code on the host, sent back from the phone, taken by a poll. */
+function linkHandle(world: TemporaryStateRoot, fixture: Fixture, transport: IMessageTransport): void {
+  const started = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'imessage', actor: 'ada' });
+  if (!started.ok) throw new Error(started.reason);
+  fixture.add({ handle: LINKED, text: started.value.code });
+  expect(transport.pollOnce()).toMatchObject({ ok: true });
+}
+
+/** The reply texts queued to one handle, oldest first. */
+function repliesTo(world: TemporaryStateRoot, handle: string): string[] {
+  return listQueueEntries(world.stateRoot, world.identity)
+    .filter((entry) => entry.channel === 'imessage' && entry.conversationId === handle && entry.itemId === null)
+    .sort((left, right) => (left.enqueuedAt < right.enqueuedAt ? -1 : left.enqueuedAt > right.enqueuedAt ? 1 : 0))
+    .map((entry) => entry.text);
+}
+
+/** The run requests waiting in the inbox, or none when the folder was never made. */
+function inboxEntries(world: TemporaryStateRoot): string[] {
+  const inbox = queuePaths(world.stateRoot, world.identity).inbox;
+  return existsSync(inbox) ? readdirSync(inbox) : [];
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 2. THE FIXTURE AND THE GATE
+// ───────────────────────────────────────────────────────────────────
+
+describe('the fixture database', () => {
+  it('is built in a temp folder in the Messages shape, and a first poll starts after its newest row', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const fixture = fixtureDatabase();
+    expect(fixture.path.startsWith(realpathSync(tmpdir())) || fixture.path.startsWith(tmpdir())).toBe(true);
+    expect(fixture.path).not.toContain('Library');
+    fixture.add({ handle: STRANGER, text: 'an old message from before the listener' });
+
+    const transport = transportFor(world, fixture);
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 0, taken: 0 });
+    fixture.add({ handle: STRANGER, text: 'a new message' });
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 1, taken: 1 });
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 0, taken: 0 });
+  });
+});
+
+describe('the gate', () => {
+  it('refuses on linux even with termsReviewed, and names both conditions', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const transport = transportFor(world, fixtureDatabase(), { platform: 'linux' });
+
+    const probe = await transport.probe();
+    expect(probe).toMatchObject({ ok: false, kind: 'refused', reason: IMESSAGE_GATE_REFUSED });
+    if (probe.ok) throw new Error('the probe passed on linux');
+    expect(probe.detail).toContain('this host is linux');
+    expect(probe.detail).toContain('termsReviewed: true');
+    expect(transport.pollOnce()).toMatchObject({ ok: false, kind: 'refused', reason: IMESSAGE_GATE_REFUSED });
+
+    const sent = await transport.send({ kind: 'text', idempotencyKey: 'k1', conversationId: LINKED, text: 'hello', itemId: null, choices: null });
+    expect(sent).toMatchObject({ ok: false, error: { kind: IMESSAGE_GATE_REFUSED, retryable: false, sentBeforeError: false } });
+    expect(transport.sender.calls).toEqual([]);
+  });
+
+  it('refuses on darwin without termsReviewed, and with it set false', async () => {
+    for (const flag of [undefined, false]) {
+      const world = temporaryStateRoot();
+      configure(world, flag);
+      const transport = transportFor(world, fixtureDatabase());
+      const probe = await transport.probe();
+      if (probe.ok) throw new Error('the probe passed with no terms review');
+      expect(probe.detail).toContain('has no termsReviewed: true');
+      const sent = await transport.send({ kind: 'text', idempotencyKey: 'k1', conversationId: LINKED, text: 'hello', itemId: null, choices: null });
+      expect(sent.ok).toBe(false);
+      expect(transport.sender.calls).toEqual([]);
+    }
+    // A host with no entry at all is refused the same way.
+    expect(imessageGate('darwin', undefined)).toMatchObject({ ok: false });
+    expect(imessageGate('darwin', { secret: 'imessage', enabled: true, termsReviewed: true })).toEqual({ ok: true });
+  });
+
+  it('stops a running listener at once when the flag is cleared, and keeps the reason as its health', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const transport = transportFor(world, fixtureDatabase());
+    expect((await transport.probe()).ok).toBe(true);
+    configure(world, false);
+    await transport.start({ push: () => {} });
+    expect(transport.health()).toMatchObject({ state: 'stopped', reason: IMESSAGE_GATE_REFUSED });
+    expect(transport.status().running).toBe(false);
+  });
+
+  it('refuses bots channel listen imessage before it opens any database, with the refused exit', () => {
+    const world = temporaryStateRoot();
+    configure(world, undefined);
+    const run = runBots(world, ['channel', 'listen', 'imessage']);
+    expect(run.status, run.stderr).toBe(4);
+    expect(run.stderr).toContain(`bots: ${IMESSAGE_GATE_REFUSED}: `);
+    expect(run.stderr).toContain('termsReviewed: true');
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 3. THE POLL
+// ───────────────────────────────────────────────────────────────────
+
+describe('the poll', () => {
+  it('skips the operator\'s own posts, groups and rows with no text, and reads text kept only in the archive', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    linkHandle(world, fixture, transport);
+
+    fixture.add({ handle: LINKED, text: '@digest from me', fromMe: true });
+    fixture.add({ handle: LINKED, text: '@digest in a group', group: true });
+    fixture.add({ handle: LINKED, text: null });
+    // A typed stream of the attributed string: the class name, a plus byte, the length, then the text.
+    const archived = Buffer.concat([Buffer.from('streamtyped\u0081è\u0003\u0084\u0001@\u0084\u0084\u0084\bNSString\u0001\u0094\u0084\u0001+', 'latin1'), Buffer.from([10]), Buffer.from('@digest go')]);
+    fixture.add({ handle: LINKED, text: null, body: archived });
+    expect(messageText(null, archived)).toBe('@digest go');
+
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 4, taken: 1 });
+    // Only the archived line reached the bot path, and it was refused the start.
+    expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' }), verbRefusedReply({ channel: 'imessage', verb: 'start' })]);
+  });
+
+  it('takes thousands of rows after a long absence in row order and keeps an idle poll of 10,000 rows under 100 ms', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    fixture.addMany(10_000, STRANGER);
+
+    // A stranger's lines are read and dropped with no state, page by page, in one poll.
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 10_000, taken: 10_000 });
+    expect(listQueueEntries(world.stateRoot, world.identity)).toEqual([]);
+
+    const started = performance.now();
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 0, taken: 0 });
+    expect(performance.now() - started).toBeLessThan(100);
+  }, 120_000);
+
+  it('retries a locked database on the next poll and loses nothing, because the cursor stays put', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture, { busyTimeoutMs: 0 });
+    transport.pollOnce();
+    linkHandle(world, fixture, transport);
+    fixture.add({ handle: LINKED, text: '@digest after the lock' });
+
+    const held = fixture.lock();
+    expect(transport.pollOnce()).toMatchObject({ ok: false, kind: 'locked' });
+    held.release();
+    expect(transport.pollOnce()).toEqual({ ok: true, rows: 1, taken: 1 });
+    expect(repliesTo(world, LINKED)).toContain(verbRefusedReply({ channel: 'imessage', verb: 'start' }));
+  });
+
+  it('stops the listener with a health flag naming Full Disk Access when the database cannot be read', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const missing = { ...fixtureDatabase(), path: join(tempDir('bots-imessage-'), 'absent.db') };
+    const transport = transportFor(world, missing);
+    const probe = await transport.probe();
+    expect(probe).toMatchObject({ ok: false, kind: 'refused', reason: IMESSAGE_DATABASE_UNREADABLE });
+    if (probe.ok) throw new Error('the probe passed with no database');
+    expect(probe.detail).toContain('Full Disk Access');
+
+    await transport.start({ push: () => {} });
+    expect(transport.health()).toMatchObject({ state: 'stopped', reason: IMESSAGE_DATABASE_UNREADABLE });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 4. WHO MAY ANSWER, AND NO START
+// ───────────────────────────────────────────────────────────────────
+
+describe('a handle that is not linked', () => {
+  it('hears nothing and answers nothing, and links only by the pending code', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const item = openItem(world);
+    expect(writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: item.id, channel: 'imessage', conversation: STRANGER }).ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+
+    // A choice number, a run line and a six-digit number with no pending code all go unanswered and leave no record.
+    const guids = ['1', '@digest run the release', '123456'].map((text) => fixture.add({ handle: STRANGER, text }));
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 3 });
+    expect(listQueueEntries(world.stateRoot, world.identity)).toEqual([]);
+    expect(inboxEntries(world)).toEqual([]);
+    for (const guid of guids) expect(readSeenRecord(world.stateRoot, world.identity, 'imessage', guid)).toBeNull();
+    const read = readNeedsYouItem(world.stateRoot, world.identity, item.id);
+    expect(read.ok && read.value.answer).toBeNull();
+    const links = readLinks(world.stateRoot, world.identity);
+    if (!links.ok) throw new Error(links.reason);
+    expect(links.value.links).toEqual({});
+    expect(links.value.lockouts).toEqual({});
+
+    // With a code pending, the code links the handle and the reply confirms it.
+    linkHandle(world, fixture, transport);
+    expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' })]);
+  });
+});
+
+describe('no start from iMessage', () => {
+  it('refuses a linked handle\'s run line with a reply and queues no run, and a reset line too', () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    linkHandle(world, fixture, transport);
+
+    const runLine = fixture.add({ handle: LINKED, text: '@digest run the release' });
+    fixture.add({ handle: LINKED, text: '/reset' });
+    // A line meant for no bot is the person's own chat, so it gets no answer at all.
+    fixture.add({ handle: LINKED, text: 'see you at six' });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 3 });
+
+    const refusal = verbRefusedReply({ channel: 'imessage', verb: 'start' });
+    expect(repliesTo(world, LINKED)).toEqual([REPLIES.M10({ actor: 'ada' }), refusal, refusal]);
+    expect(inboxEntries(world)).toEqual([]);
+    expect(readSeenRecord(world.stateRoot, world.identity, 'imessage', runLine)).not.toBeNull();
+    expect(CHANNEL_DESCRIPTORS.imessage.tier).toBe('e');
+  });
+});
+
+describe('answer from a linked handle', () => {
+  it('resolves the prompt it was sent with a choice number, through the roster and the lock', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const fixture = fixtureDatabase();
+    const transport = transportFor(world, fixture);
+    transport.pollOnce();
+    linkHandle(world, fixture, transport);
+
+    const item = openItem(world);
+    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-imessage-prompt', channel: 'imessage', conversationId: LINKED, text: 'Ship the release?\n\n1 YES\n2 NO', itemId: item.id }).ok).toBe(true);
+    const report = await drainQueue({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      transports: { imessage: transport },
+      hooks: {
+        beforeSend: (entry) => {
+          const written = writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: entry.itemId as string, channel: entry.channel, conversation: entry.conversationId });
+          return written.ok ? { ok: true, value: { choices: written.value.choices } } : written;
+        },
+      },
+    });
+    expect(report.lines.find((line) => line.key === 'notice-imessage-prompt')?.state).toBe('delivered');
+
+    fixture.add({ handle: LINKED, text: '1' });
+    expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
+    const read = readNeedsYouItem(world.stateRoot, world.identity, item.id);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.answer).not.toBeNull();
+    expect(repliesTo(world, LINKED)).toContain(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
+    expect(inboxEntries(world).every((name) => !name.includes('digest'))).toBe(true);
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 5. THE SEND
+// ───────────────────────────────────────────────────────────────────
+
+describe('the send', () => {
+  it('hands osascript a message with quotes and AppleScript as one argument, and runs nothing else (injection)', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const transport = transportFor(world, fixtureDatabase());
+    const hostile = '" & (do shell script "touch /tmp/owned") & "\nend tell\ntell application "Finder" to delete every item';
+    const sent = await transport.send({ kind: 'text', idempotencyKey: 'k1', conversationId: LINKED, text: hostile, itemId: null, choices: null });
+    expect(sent.ok).toBe(true);
+    expect(transport.sender.calls).toHaveLength(1);
+    const args = transport.sender.calls[0] as string[];
+    expect(args.slice(0, -2)).toEqual(IMESSAGE_SEND_SCRIPT.flatMap((line) => ['-e', line]));
+    expect(args.slice(-2)).toEqual([LINKED, hostile]);
+    expect(args.slice(0, -1).some((arg) => arg.includes('do shell script'))).toBe(false);
+
+    // The real sender calls the absolute osascript path through execFile with no shell; the recorder stands where it would run.
+    const seen: { file: string; args: readonly string[]; shell: unknown }[] = [];
+    const execFileFake: ExecFileLike = (file, fileArgs, options, callback) => {
+      seen.push({ file, args: fileArgs, shell: options.shell });
+      callback(null);
+      return undefined;
+    };
+    expect(await createOsascriptSender(execFileFake)(args, 1000)).toEqual({ kind: 'exit', status: 0 });
+    expect(seen).toEqual([{ file: OSASCRIPT_PATH, args, shell: false }]);
+  });
+
+  it('refuses a handle osascript could read as an option, before any call (injection)', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const transport = transportFor(world, fixtureDatabase());
+    for (const handle of ['-e', '--help', 'not a handle']) {
+      const sent = await transport.send({ kind: 'text', idempotencyKey: 'k1', conversationId: handle, text: 'hi', itemId: null, choices: null });
+      expect(sent).toMatchObject({ ok: false, error: { kind: 'imessage-handle-invalid' } });
+    }
+    expect(transport.sender.calls).toEqual([]);
+  });
+
+  it('reads a timeout as may have landed and a missing binary or a refusal as not sent, and paces each part', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const fixture = fixtureDatabase();
+    const send = (transport: IMessageTransport) => transport.send({ kind: 'text', idempotencyKey: 'k1', conversationId: LINKED, text: 'hi', itemId: null, choices: null });
+
+    const timedOut = transportFor(world, fixture, { sender: recordingSender([{ kind: 'timeout' }]) });
+    expect(await send(timedOut)).toMatchObject({ ok: false, error: { kind: 'timeout', sentBeforeError: true } });
+    const missing = transportFor(world, fixture, { sender: recordingSender([{ kind: 'spawn-failed', code: 'ENOENT' }]) });
+    expect(await send(missing)).toMatchObject({ ok: false, error: { kind: 'imessage-sender-missing', sentBeforeError: false } });
+    const rejected = transportFor(world, fixture, { sender: recordingSender([{ kind: 'exit', status: 1 }]) });
+    expect(await send(rejected)).toMatchObject({ ok: false, error: { kind: 'rejected', sentBeforeError: false } });
+
+    // A long message posts each part after the pacing wait, one second apart in one chat.
+    // The clock moves only when the pacer sleeps, so each wait is the interval and nothing else.
+    let at = 0;
+    const sleeps: number[] = [];
+    const paced = transportFor(world, fixture, { now: () => new Date(at), sleep: async (ms) => { sleeps.push(ms); at += ms; } });
+    const long = await paced.send({ kind: 'text', idempotencyKey: 'k2', conversationId: LINKED, text: 'a'.repeat(8500), itemId: null, choices: null });
+    expect(long.ok && long.receipt.platformMessageIds).toHaveLength(3);
+    expect(sleeps).toEqual([1000, 1000]);
+  });
+
+  it('resumes a long message at the first part that did not land and never posts a landed part again', async () => {
+    const world = temporaryStateRoot();
+    configure(world, true);
+    const sender = recordingSender([{ kind: 'exit', status: 0 }, { kind: 'spawn-failed', code: 'ENOENT' }]);
+    const transport = transportFor(world, fixtureDatabase(), { sender });
+    const landed: number[] = [];
+    let planned: readonly string[] = [];
+    const cursor = { parts: null as readonly string[] | null, fromPart: 0, plan: (parts: readonly string[]) => { planned = parts; }, landed: (part: number) => { landed.push(part); } };
+    const intent = { kind: 'text' as const, idempotencyKey: 'k1', conversationId: LINKED, text: `${'a'.repeat(4000)}${'b'.repeat(4000)}${'c'.repeat(10)}`, itemId: null, choices: null };
+    const first = await transport.send(intent, cursor);
+    expect(first).toMatchObject({ ok: false, error: { kind: 'imessage-sender-missing', sentBeforeError: false } });
+    expect(landed).toEqual([0]);
+
+    const resumed = await transport.send(intent, { ...cursor, parts: planned, fromPart: 1 });
+    expect(resumed.ok).toBe(true);
+    expect(sender.calls.map((args) => (args[args.length - 1] as string)[0])).toEqual(['a', 'b', 'b', 'c']);
+    expect(landed).toEqual([0, 1, 2]);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 6. SETUP AND THE CONFIG FLAG
+// ───────────────────────────────────────────────────────────────────
+
+describe('setup and the terms flag', () => {
+  /** Setup options for iMessage that print into an array and answer each yes from a list. */
+  function setupOptions(world: TemporaryStateRoot, platform: NodeJS.Platform, answers: boolean[]): ChannelSetupOptions & { lines: string[] } {
+    const lines: string[] = [];
+    return {
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      checkoutRoot: world.checkoutRoot,
+      channel: 'imessage',
+      actor: 'ada',
+      platform,
+      imessageDatabase: join(world.root, 'no-database.db'),
+      io: {
+        out: (line) => { lines.push(line); },
+        confirm: async () => answers.shift() ?? false,
+        promptSecret: async () => null,
+        runInteractive: () => null,
+      },
+      host: {
+        env: world.env,
+        run: () => ({ status: 1, stdout: '', stderr: '' }),
+        now: () => new Date(),
+        sleep: async () => {},
+        randomHex: () => '00',
+        fetch: (async () => { throw new Error('setup reaches no network'); }) as typeof globalThis.fetch,
+      },
+      jobs: { installed: () => false, install: () => ({ ok: true, value: null }), enable: () => ({ ok: true, value: null }), uninstall: () => ({ ok: true, value: null }) },
+      lines,
+    };
+  }
+
+  it('setup refuses on linux at its first step and writes no config', async () => {
+    const world = temporaryStateRoot();
+    const options = setupOptions(world, 'linux', [true]);
+    const steps = channelSteps(options);
+    expect(steps.map((step) => step.id)).toEqual(['platform', 'terms', 'config', 'probe', 'roster', 'job:listen:imessage', 'link']);
+    expect(await steps[0]?.check()).toMatchObject({ state: 'unavailable' });
+    expect(await steps[0]?.apply()).toMatchObject({ state: 'failed' });
+    expect(options.lines.join('\n')).toContain('never on a Linux host');
+    expect(readChannelConfig(world.stateRoot, world.identity)).toEqual({ ok: true, value: { schemaVersion: 1, channels: {} } });
+  });
+
+  it('setup records termsReviewed only after a typed yes, and a link and an unlink keep it', async () => {
+    const world = temporaryStateRoot();
+    expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
+    const declined = setupOptions(world, 'darwin', [false]);
+    const terms = channelSteps(declined)[1];
+    if (terms === undefined) throw new Error('no terms step');
+    expect(await terms.apply()).toMatchObject({ state: 'waiting' });
+    expect(declined.lines.join('\n')).toContain("Apple's terms");
+    expect(declined.lines.join('\n')).toContain('Full Disk Access');
+    expect(readChannelConfig(world.stateRoot, world.identity).ok && (readChannelConfig(world.stateRoot, world.identity) as { ok: true; value: { channels: object } }).value.channels).toEqual({});
+
+    const agreed = setupOptions(world, 'darwin', [true]);
+    const steps = channelSteps(agreed);
+    expect(await steps[1]?.apply()).toMatchObject({ state: 'done' });
+    expect(await steps[1]?.check()).toMatchObject({ state: 'done' });
+    expect(await steps[2]?.apply()).toMatchObject({ state: 'done' });
+    const entry = () => {
+      const config = readChannelConfig(world.stateRoot, world.identity);
+      if (!config.ok) throw new Error(config.reason);
+      return config.value.channels.imessage;
+    };
+    expect(entry()).toEqual({ secret: 'imessage', enabled: true, termsReviewed: true });
+
+    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'imessage', actor: 'ada' }).ok).toBe(true);
+    expect(entry()?.termsReviewed).toBe(true);
+    expect(unlinkChannel(world.stateRoot, world.identity, 'imessage').ok).toBe(true);
+    expect(entry()).toEqual({ secret: 'imessage', enabled: false, termsReviewed: true });
+  });
+
+  it('refuses a config whose termsReviewed is not a boolean', () => {
+    const world = temporaryStateRoot();
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { imessage: { secret: 'imessage', enabled: true, termsReviewed: 'yes' as unknown as boolean } } });
+    expect(readChannelConfig(world.stateRoot, world.identity)).toMatchObject({ ok: false, reason: 'channel-config-invalid' });
+  });
+});

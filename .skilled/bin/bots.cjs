@@ -152,7 +152,7 @@ const USAGE = [
   '                 send every due queued message once; exits 1 when one failed or may',
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
-  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy or terminal',
+  '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, imessage or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1894,6 +1894,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   signal: Object.freeze({ module: 'channel-signal', create: 'createSignalTransport', private: true }),
   whatsapp: Object.freeze({ module: 'channel-whatsapp', create: 'createWhatsAppTransport', announces: true }),
   ntfy: Object.freeze({ module: 'channel-ntfy', create: 'createNtfyTransport' }),
+  imessage: Object.freeze({ module: 'channel-imessage', create: 'createIMessageTransport', private: true }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 
@@ -2293,6 +2294,10 @@ async function listenVerb(rt, ctx, io) {
         return rejectionExit(name, secretName, raised.ok ? { itemId: raised.value.itemId, detail: probe.detail } : { itemId: null, detail: raised.detail === undefined ? raised.reason : `${raised.reason}: ${raised.detail}` }, io);
       } else if (probe.kind === 'unreachable') {
         io.stderr.write(`bots: channel-daemon-unreachable: ${probe.detail}; start it with bots enable daemon:signal\n`);
+        return refused;
+      } else if (probe.kind === 'refused') {
+        // A gate the host does not pass, such as iMessage off a Mac or before the operator's terms review, is a refusal and not a crash.
+        io.stderr.write(`bots: ${probe.reason}: ${probe.detail}\n`);
         return refused;
       } else {
         io.stderr.write(`bots: ${name} probe failed: ${probe.detail}\n`);

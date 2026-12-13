@@ -442,7 +442,8 @@ export function startLink(input: StartLinkInput): ChannelResult<{ code: string; 
       if (!read.ok) return read;
       const name = secret ?? read.value.channels[input.channel]?.secret ?? input.channel;
       const channels = { ...read.value.channels };
-      channels[input.channel] = { secret: name, enabled: true };
+      // The rest of the entry, an operator's terms review among it, is kept, so a link never resets what setup recorded.
+      channels[input.channel] = { ...read.value.channels[input.channel], secret: name, enabled: true };
       writeChannelConfig(input.stateRoot, input.identity, { schemaVersion: 1, channels });
       return { ok: true, value: null };
     },
@@ -492,7 +493,7 @@ export function unlinkChannel(
     const entry = read.value.channels[channel];
     if (entry !== undefined) {
       const channels = { ...read.value.channels };
-      channels[channel] = { secret: entry.secret, enabled: false };
+      channels[channel] = { ...entry, enabled: false };
       writeChannelConfig(stateRoot, identity, { schemaVersion: 1, channels });
     }
     return { ok: true, value: null };

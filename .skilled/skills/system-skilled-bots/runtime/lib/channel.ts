@@ -24,7 +24,7 @@ import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, wri
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'imessage'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -297,6 +297,17 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A typed number answers a prompt in a direct chat; a group is never read, so none is known.
+  imessage: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: false,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -323,6 +334,8 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   whatsapp: Object.freeze({ name: 'whatsapp', chunkLimit: 4096, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: 36 * HOUR_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'b' }),
   // A notice is one post and ntfy publishes no per-topic figure, so it declares no interval.
   ntfy: Object.freeze({ name: 'ntfy', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
+  // A handle can be spoofed or recycled, so iMessage is tier e. Apple names no rate, and every post goes out as the operator's own Apple ID, so it keeps the chat apps' one a second. The database never redelivers: a seen record only covers a stop between taking a row and saving the cursor.
+  imessage: Object.freeze({ name: 'imessage', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: HOUR_MS, minIntervalMs: 1000, groupMinIntervalMs: 1000, tier: 'e' }),
 });
 
 /**
@@ -481,6 +494,8 @@ export type ConfiguredChannel = NetworkChannelName;
 export interface ChannelConfigEntry {
   secret: string;
   enabled: boolean;
+  /** Set true only by the operator, after reading the provider's terms for a channel that automates their own account. Absent reads as not reviewed. */
+  termsReviewed?: boolean;
 }
 
 /** Which channels are on, and the name of the secret each one reads. */
@@ -545,14 +560,19 @@ export function readChannelConfig(stateRoot: string, identity: string): ChannelR
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
-    const fields = entry as { secret?: unknown; enabled?: unknown };
+    const fields = entry as { secret?: unknown; enabled?: unknown; termsReviewed?: unknown };
     if (typeof fields.secret !== 'string' || fields.secret.length === 0) {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
     if (typeof fields.enabled !== 'boolean') {
       return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
     }
-    channels[key as ConfiguredChannel] = { secret: fields.secret, enabled: fields.enabled };
+    if (fields.termsReviewed !== undefined && typeof fields.termsReviewed !== 'boolean') {
+      return { ok: false, reason: 'channel-config-invalid', detail: `entry ${key}` };
+    }
+    channels[key as ConfiguredChannel] = fields.termsReviewed === undefined
+      ? { secret: fields.secret, enabled: fields.enabled }
+      : { secret: fields.secret, enabled: fields.enabled, termsReviewed: fields.termsReviewed };
   }
 
   return { ok: true, value: { schemaVersion: 1, channels } };

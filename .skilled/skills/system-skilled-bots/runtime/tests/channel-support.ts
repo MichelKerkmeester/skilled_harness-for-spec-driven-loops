@@ -18,7 +18,8 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
-import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
+import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, writeChannelConfig } from '../lib/channel.js';
+import { createIMessageTransport } from '../lib/channel-imessage.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
@@ -41,6 +42,7 @@ import type {
   ChannelSink,
   ChannelStatus,
 } from '../lib/channel.js';
+import type { IMessageSender } from '../lib/channel-imessage.js';
 import type { TelegramTransport } from '../lib/channel-telegram.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -283,6 +285,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     signal: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     whatsapp: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
     ntfy: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
+    imessage: Object.freeze({ sendText: true, buttons: false, edit: false, react: false, file: false }),
   });
 }
 
@@ -315,6 +318,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   signal: '+15550101',
   whatsapp: '15550102',
   ntfy: 'skilled-conformance',
+  imessage: '+15550103',
 });
 
 /** Every transport is pointed at a dead loopback port, so a call the fake does not catch fails on the host instead of leaving it. */
@@ -377,6 +381,8 @@ export interface FakePlatform {
   readonly telegramUpdates: unknown[][];
   /** No transport puts the key on the wire, so the fake tags every message call made while one send runs with that send's key. */
   withKey<T>(key: string, run: () => Promise<T>): Promise<T>;
+  /** Stands where osascript stands for iMessage: it records the arguments and runs nothing. */
+  readonly imessageSender: IMessageSender;
 }
 
 /** A fake platform for one channel, so a conformance case runs the real transport with no network. */
@@ -482,6 +488,12 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       },
     },
     telegramUpdates,
+    imessageSender: async (args) => {
+      requests.push({ channel, url: 'osascript', body: args.join('\n') });
+      // The handle is the script's first argument, second from the end.
+      observe('sendText', args[args.length - 2] ?? '');
+      return { kind: 'exit', status: 0 };
+    },
     withKey: async <T>(key: string, run: () => Promise<T>): Promise<T> => {
       activeKey = key;
       try {
@@ -564,6 +576,18 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
     case 'ntfy':
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
+    case 'imessage':
+      // The gate needs a Mac and the operator's terms review, so the case declares both; a send never opens the database.
+      writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { imessage: { secret: 'imessage', enabled: true, termsReviewed: true } } });
+      return createIMessageTransport({
+        ...shared,
+        secretName: 'imessage',
+        platform: 'darwin',
+        databasePath: join(world.stateRoot, 'no-messages-database.db'),
+        sender: platform.imessageSender,
+        sleep: async () => {},
+        log: () => {},
+      });
   }
 }
 
@@ -587,6 +611,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   signal: '1764104700001',
   whatsapp: 'wamid.conformance-1',
   ntfy: 'ntfyconformance1',
+  imessage: 'imessage-conformance-1',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */

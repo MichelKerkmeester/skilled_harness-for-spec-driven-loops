@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/014-imessage-host-mac"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T05:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion Met with the evidence from the final state"
+    next_safe_action: "Coordinator review and merge"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-014"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 014-imessage-host-mac
 **Level:** 2
-**Status:** Draft
+**Status:** Complete
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,11 +51,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001 | Given `linux`, or `darwin` without `termsReviewed: true`, When the listener starts, Then it refuses with a message naming the missing condition | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t gate` exits 0 | Unmet | - |
-| AC-002 | REQ-002 | Given a linked handle, When it sends `@bot run`, Then no run starts and a refusal goes back | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t "no start"` exits 0 | Unmet | - |
-| AC-003 | REQ-003 | Given the test files, When they are searched for the real database path, Then none is found | `rg -n "Library/Messages" .skilled/skills/system-skilled-bots/runtime/tests` prints nothing | Unmet | - |
-| AC-004 | REQ-004 | Given a linked handle, When it replies with a choice number, Then the prompt resolves | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t answer` exits 0 | Unmet | - |
-| AC-005 | REQ-005 | Given a message containing quotes and AppleScript, When it is sent, Then the stub sees it as one argument and runs nothing else | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t injection` exits 0 | Unmet | - |
+| AC-001 | REQ-001 | Given `linux`, or `darwin` without `termsReviewed: true`, When the listener starts, Then it refuses with a message naming the missing condition | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t gate` exits 0: 4 passed. Each refusal names `darwin` and `termsReviewed: true`, and the CLI run exits 4; cases at `.skilled/skills/system-skilled-bots/runtime/tests/channel-imessage.vitest.ts:253` | Met | - |
+| AC-002 | REQ-002 | Given a linked handle, When it sends `@bot run`, Then no run starts and a refusal goes back | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t "no start"` exits 0: 1 passed. The refusal reply is queued and the request inbox stays empty; case at `.skilled/skills/system-skilled-bots/runtime/tests/channel-imessage.vitest.ts:419` | Met | - |
+| AC-003 | REQ-003 | Given the test files, When they are searched for the real database path, Then none is found | `rg -n "Library/Messages" .skilled/skills/system-skilled-bots/runtime/tests` prints nothing and exits 1; every test builds its fixture under the system temp folder; fixture builder at `.skilled/skills/system-skilled-bots/runtime/tests/channel-imessage.vitest.ts:237` | Met | - |
+| AC-004 | REQ-004 | Given a linked handle, When it replies with a choice number, Then the prompt resolves | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t answer` exits 0: 2 passed. A prompt drained to the linked handle resolves on `1` and the handle is queued the answered line; case at `.skilled/skills/system-skilled-bots/runtime/tests/channel-imessage.vitest.ts:443` | Met | - |
+| AC-005 | REQ-005 | Given a message containing quotes and AppleScript, When it is sent, Then the stub sees it as one argument and runs nothing else | `npx vitest run --no-coverage tests/channel-imessage.vitest.ts -t injection` exits 0: 2 passed. The text is the last argument and in no script line, and the real sender uses `execFile` with no shell; cases at `.skilled/skills/system-skilled-bots/runtime/tests/channel-imessage.vitest.ts:483` | Met | - |
 
 ### Status values
 
@@ -80,7 +80,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is met by a check that ran on the final state in worktree `715-r021-014`. The live run on a Mac is operator action OA-5 and is not one of these criteria.
 <!-- /ANCHOR:closure -->
