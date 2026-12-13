@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7862,
-    "ok": 21557,
+    "ok": 21561,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 31052,
+  "documentsScanned": 31056,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "7f11fc93951b108395eeb3a4951d4814d3a95dc88a43e62d719b2f78b6d484d0",
+  "manifestHash": "8d558d3b1ff1e2aec06ffbd03fd38db1a2dc1dc0308af2e4404559538c5aeba6",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 31,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 47787,
+      "ok": 47793,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -60346,6 +60346,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/scratch",
       "reason": "excluded directory"
     },
     {

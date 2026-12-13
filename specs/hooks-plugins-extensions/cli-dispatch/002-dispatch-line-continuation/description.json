@@ -1,0 +1,30 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation",
+  "description": "Let the stdin-redirect-required dispatch lint rule accept a redirected command split with backslash line continuations",
+  "keywords": [
+    "let",
+    "stdin-redirect-required",
+    "dispatch",
+    "lint",
+    "rule",
+    "accept",
+    "redirected",
+    "command",
+    "split",
+    "backslash",
+    "line",
+    "continuations"
+  ],
+  "lastUpdated": "2026-12-13T10:05:48.267Z",
+  "specId": "002",
+  "folderSlug": "dispatch-line-continuation",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "cli-dispatch"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "13-12-26_11-05__shellsegments-now-joins-an-unquoted-backslash.md"
+  ]
+}

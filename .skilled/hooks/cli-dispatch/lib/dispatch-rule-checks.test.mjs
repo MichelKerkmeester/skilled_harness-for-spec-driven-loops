@@ -104,6 +104,18 @@ test('stdin-redirect-required covers every headless CLI shape, not just opencode
   assert.equal(CHECKS['stdin-redirect-required']('npm test'), true); // not a dispatch → n/a
 });
 
+test('stdin-redirect-required reads a dispatch split with backslash line continuations', () => {
+  const check = CHECKS['stdin-redirect-required'];
+  assert.equal(check('claude -p \\\n  "say hi" </dev/null'), true);
+  assert.equal(check('claude -p "say hi" \\\n  </dev/null'), true);
+  assert.equal(check('opencode run \\\n  -m opencode-go/deepseek-v4.1-flash#max \\\n  "go" </dev/null'), true);
+  assert.equal(check('claude -p \\\n  "say hi"'), false);
+  // An escaped backslash before the newline is literal, so the next line is its own dispatch.
+  assert.equal(check("echo done </dev/null \\\\\nclaude -p 'hi'"), false);
+  // The shell deletes the continuation, so a word split across it is one word.
+  assert.equal(resolveDispatchPacket('open\\\ncode run -m opencode-go/deepseek-v4.1-flash#max "go" </dev/null')?.skill, 'cli-opencode');
+});
+
 test('stdin and model checks ignore flags and redirects inside a quoted prompt', () => {
   const stdin = CHECKS['stdin-redirect-required'];
   const model = CHECKS['explicit-model-required'];

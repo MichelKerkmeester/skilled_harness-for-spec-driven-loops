@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2ad02086e701d02b0f18823d8c531bb783d94da19dd27f38031539d7b5c45eb9",
+  "corpusHash": "c6786e5748ebd0244e608dcdc7a7375240f6acb45331d58bf099bd789a3a15d3",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31052,
+  "includedPathCount": 31056,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -10655,6 +10655,10 @@
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/plan.md",
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/spec.md",
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/tasks.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/implementation-summary.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/plan.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/spec.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/goal.md",
@@ -31076,7 +31080,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "7f11fc93951b108395eeb3a4951d4814d3a95dc88a43e62d719b2f78b6d484d0",
+  "manifestHash": "8d558d3b1ff1e2aec06ffbd03fd38db1a2dc1dc0308af2e4404559538c5aeba6",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32784,6 +32788,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/scratch",
       "reason": "excluded directory"
     },
     {
