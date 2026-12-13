@@ -2213,11 +2213,16 @@ export function classifyIntent(request) {
       // may also already name a folder ("fix the login bug, use the auth
       // folder") -- validate it before falling back to asking again, rather
       // than opening the gate and denying the very next Write for a turn
-      // that already answered its own question.
+      // that already answered its own question. Only a folder the prompt names
+      // alone and that already exists counts: a pasted report or an agent
+      // notification can quote paths that say nothing about where this work
+      // lives, and a new folder is chosen by answering the question.
       const candidatePath = extractSpecFolderCandidate(prompt);
-      if (candidatePath) {
+      const quotedPaths = new Set((String(prompt).match(SPEC_PATH_GLOBAL_REGEX) || [])
+        .map((match) => match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/\/+$/, '')));
+      if (candidatePath && quotedPaths.size <= 1) {
         const accepted = acceptPriorAnswerBinding(candidatePath, dir);
-        if (accepted.accepted) {
+        if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) {
           const answeredAtMs = Date.now();
           writeGateStateAtomic(stateDir, sessionID, {
             status: 'satisfied',

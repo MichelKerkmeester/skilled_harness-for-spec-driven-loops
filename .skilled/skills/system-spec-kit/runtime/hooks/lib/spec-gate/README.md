@@ -42,7 +42,7 @@ The concern key is `spec-gate`. Its switch is `SYSTEM_SPEC_GATE_DISABLED`. The m
 
 ## 2. HOW IT WORKS
 
-`classifyIntent()` uses the shared classifier and saves the session's gate state. It opens the gate when a turn triggers Gate 3. A valid folder answer satisfies the gate. A skip answer records a skipped state.
+`classifyIntent()` uses the shared classifier and saves the session's gate state. It opens the gate when a turn triggers Gate 3. A valid folder answer satisfies the gate. A skip answer records a skipped state. The turn that opens the gate satisfies it at once only when it names one existing spec folder and no other spec path. A path quoted among others, such as in a pasted report or an agent notification, or a folder that does not exist yet keeps the question, because a new folder is chosen by answering it.
 
 `evaluateMutation()` reads that state and checks the target path. It allows closed, satisfied, skipped, child, disabled and exempt cases. With an open gate it advises by default. It denies a non-exempt `write` or `edit` only when `SYSTEM_SPEC_GATE_ENFORCE=1`. It can advise on `bash` but never denies it.
 

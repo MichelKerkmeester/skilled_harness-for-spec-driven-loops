@@ -1900,6 +1900,44 @@ test('WS2 self-bind: a trigger prompt naming an INVALID folder still opens the g
   }
 });
 
+test('self-bind: a quoted path to a folder that does not exist yet opens the gate instead of binding', () => {
+  // A pasted report or an agent notification can quote a well-formed packet
+  // path that names no real folder. Mentioning it is not choosing it.
+  const { root } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: 'fix the login bug. The reviewer reproduced it on a session bound to `.opencode/specs/001-planned-packet`.',
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+    assert.ok(result.question && result.question.includes('SPEC FOLDER QUESTION'));
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a prompt naming two existing spec folders opens the gate instead of binding the first', () => {
+  const { root, folderRel } = makeWorkspace();
+  const otherRel = '.opencode/specs/998-other-folder';
+  mkdirSync(join(root, otherRel), { recursive: true });
+  writeFileSync(join(root, otherRel, 'spec.md'), '# Test Spec\n\n| **Status** | Active |\n');
+  writeFileSync(join(root, otherRel, 'description.json'), '{}\n');
+  writeFileSync(join(root, otherRel, 'graph-metadata.json'), '{}\n');
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug the way ${folderRel} fixed it in ${otherRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'open');
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('WS2 self-bind: a trigger prompt naming no folder at all still opens the gate (unchanged)', () => {
   const { root } = makeWorkspace();
   try {
