@@ -92,7 +92,7 @@ import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_T
 import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
-import { configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
+import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
 import { markProcessStopping, processStopping } from './process-stop.js';
 import { readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
@@ -1992,7 +1992,8 @@ async function runSeeded(
 
     // The tree is made after every refusal but the executor's own, which finishes it.
     let tree: BotWorktree | null = null;
-    // The checkout config as it stood before the bot ran, which the pull request step leaves to the operator.
+    // The checkout config as it stood before the bot ran. Any run can write the operator's shared
+    // repository config, so every run is compared with it, and the pull request step leaves it alone.
     let prBaseline: string[] | null = null;
     const wantsTree = posture.value.posture.isolation === 'worktree';
     const parkedTree = resumeItem !== null ? parkedTreeFor(context, resumeItem, wantsTree) : null;
@@ -2022,7 +2023,7 @@ async function runSeeded(
       }
       tree = parkedHandle;
       // A resumed tree was in a bot's hands already, so only the baseline its first run kept counts.
-      if (definition.pullRequest !== undefined) prBaseline = readConfigBaseline(context.stateRoot, context.identity, tree);
+      prBaseline = readConfigBaseline(context.stateRoot, context.identity, tree);
       seed.evidence = {
         ...seed.evidence,
         worktreePath: tree.path,
@@ -2053,15 +2054,13 @@ async function runSeeded(
         return refusalRecord(context.stateRoot, seed, 'worktree-setup-failed', detail, null, nonce);
       }
       tree = made.value;
-      if (definition.pullRequest !== undefined) {
-        // Taken before the child starts, held in this process, and kept in state for a resumed run.
-        const taken = configBaseline(tree.path, env);
-        prBaseline = taken.ok ? taken.value : null;
-        try {
-          if (prBaseline !== null) writeConfigBaseline(context.stateRoot, context.identity, tree, prBaseline);
-        } catch (error: unknown) {
-          observe(seed, 'pull-request-baseline', 'unwritten', { detail: error instanceof Error ? error.message : String(error) });
-        }
+      // Taken before the child starts, held in this process, and kept in state for a resumed run.
+      const taken = configBaseline(tree.path, env);
+      prBaseline = taken.ok ? taken.value : null;
+      try {
+        if (prBaseline !== null) writeConfigBaseline(context.stateRoot, context.identity, tree, prBaseline);
+      } catch (error: unknown) {
+        observe(seed, 'pull-request-baseline', 'unwritten', { detail: error instanceof Error ? error.message : String(error) });
       }
       seed.evidence = { ...seed.evidence, worktreePath: tree.path, branch: tree.branch, worktree: activeTreeEvidence(tree, postureSource) };
       // A run killed from here on is closed by whoever reclaims the lease, so the side file must name the tree.
@@ -2069,6 +2068,12 @@ async function runSeeded(
       observe(seed, 'worktree', 'running', { branch: tree.branch, setup_ms: tree.setupMs });
     }
     const workDir = tree?.path ?? context.checkoutRoot;
+    if (tree === null) {
+      // A run in the checkout itself has no tree to resume in, so its baseline stays in this process.
+      // A checkout that is not a git repository has no config to compare.
+      const taken = configBaseline(workDir, env);
+      prBaseline = taken.ok ? taken.value : null;
+    }
 
     // A tree keeps the branch it was made on, so only a shared run reads git. One value feeds the record and the prompt, so they cannot disagree.
     const branch = tree !== null ? tree.branch : checkoutBranch(context.checkoutRoot, env);
@@ -2545,15 +2550,16 @@ async function runSeeded(
       if (skippedProposal !== null) observe(seed, 'remember', 'skipped', { reason: skippedProposal });
       else observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
     }
+    // The operator's own repository config is shared with a tree and is the checkout's own for a run
+    // without one, so a key any run wrote there is told to the operator, and it stops an opted-in
+    // run's push. It is reported, never reverted.
+    const changed = prBaseline !== null ? sharedConfigChanges(workDir, env, prBaseline) : null;
+    const changedKeys = changed !== null && changed.ok ? changed.value : [];
     // An opted-in bot's completed work becomes a pull request before its tree is settled, because
     // the push reads the tree's refs. Whatever the step meets, the run keeps its own exit.
     const pullRequest = definition.pullRequest;
     if (pullRequest !== undefined) {
       const base = pullRequest.base;
-      // The operator's own repository config is shared with the tree, so a key the run wrote there
-      // is told to the operator and stops this run's push. It is reported, never reverted.
-      const changed = tree !== null && prBaseline !== null ? sharedConfigChanges(tree.path, env, prBaseline) : null;
-      const changedKeys = changed !== null && changed.ok ? changed.value : [];
       let pull: PullRequestEvidence;
       if (result.kind !== 'completed') {
         pull = { state: 'none', reason: 'run-not-completed', detail: null, branch: tree?.branch ?? null, base, pushed: false, number: null, url: null };
@@ -2596,24 +2602,27 @@ async function runSeeded(
       }
       seed.evidence = { ...seed.evidence, pullRequest: pull };
       observe(seed, 'pull-request', pull.state, { reason: pull.reason, number: pull.number });
-      // A parked run's item already holds this run id, and its resume compares against the same baseline.
-      if (changedKeys.length > 0 && exit.needsYouItemId === null) {
-        const shown = changedKeys.length > 5 ? `${changedKeys.slice(0, 5).join(', ')} and ${changedKeys.length - 5} more` : changedKeys.join(', ');
-        const notice = raiseFailureNotice({
-          stateRoot: context.stateRoot,
-          identity: context.identity,
-          botId: input.botId,
-          runId,
-          reason: `push-config-changed (it wrote ${shown} into this repository's git config)`,
-          prompt,
-          expiryDays: context.config.needsYou.expiryDays,
-        });
-        if (notice.ok && notice.value !== null) writeGenerationStamp(context.stateRoot, context.identity);
-        observe(seed, 'config-changed', notice.ok ? 'raised' : 'refused', notice.ok ? { item: notice.value } : { reason: notice.reason });
-      }
-      // Only a tree that waits for an answer is worked in again, so only its baseline is kept.
-      if (tree !== null && exit.needsYouItemId === null) removeConfigBaseline(context.stateRoot, context.identity, tree);
     }
+    // A parked run is told when its resume ends, which compares with the same kept baseline. The
+    // notice has an id of its own, so the run's failure notice is still raised beside it.
+    if (changedKeys.length > 0 && exit.needsYouItemId === null) {
+      const shown = changedKeys.length > 5 ? `${changedKeys.slice(0, 5).join(', ')} and ${changedKeys.length - 5} more` : changedKeys.join(', ');
+      const notice = raiseFailureNotice({
+        stateRoot: context.stateRoot,
+        identity: context.identity,
+        botId: input.botId,
+        runId,
+        noticeId: `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`,
+        reason: CONFIG_CHANGED,
+        question: `Bot ${input.botId} wrote ${shown} into this repository's git config in run ${runId}${seed.evidence.pullRequest?.reason === 'push-config-changed' ? ', so its branch was not sent' : ''}. Nothing was undone. Reply dismiss once you have looked.`,
+        prompt,
+        expiryDays: context.config.needsYou.expiryDays,
+      });
+      if (notice.ok && notice.value !== null) writeGenerationStamp(context.stateRoot, context.identity);
+      observe(seed, 'config-changed', notice.ok ? 'raised' : 'refused', notice.ok ? { item: notice.value } : { reason: notice.reason });
+    }
+    // Only a tree that waits for an answer is worked in again, so only its baseline is kept.
+    if (tree !== null && exit.needsYouItemId === null) removeConfigBaseline(context.stateRoot, context.identity, tree);
     if (tree !== null && seed.evidence.worktree && exit.needsYouItemId !== null) {
       // The answer resumes this run in this same tree, so the tree waits with the item.
       seed.evidence.worktree = { ...seed.evidence.worktree, disposition: 'kept', keptReason: AWAITING_DECISION_KEPT_REASON };

@@ -16,10 +16,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { ensureRunToken, runTokenFile } from '../lib/github-app.js';
-import { commitSubject, configBaseline, deliverPullRequest, gitPins, pushArgs, readConfigBaseline, sweepConfigBaselines, transportArgs, transportEnv, writeConfigBaseline } from '../lib/pull-request.js';
+import { commitSubject, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, gitPins, pushArgs, readConfigBaseline, sweepConfigBaselines, transportArgs, transportEnv, writeConfigBaseline } from '../lib/pull-request.js';
 import { DEFAULT_GITHUB_KEY_SECRET_NAME } from '../lib/repo-config.js';
-import { readNeedsYouItem } from '../lib/needs-you.js';
+import { listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
 import { enqueueFromCheckout, listInbox, queueFolders } from '../lib/request-queue.js';
+import { failureNoticeQuestion } from '../lib/routine-state.js';
 import { pullRequestLine, readRunRecord, RUNNER_KILLED } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
@@ -310,9 +311,9 @@ describe('pull request step through the runner', () => {
       expect(outcome.kind, keys).toBe('completed');
       expect(recordOf(world, outcome.runId as string).evidence.pullRequest, keys).toMatchObject({ state: 'refused', reason: 'push-config-changed', detail: keys });
       expect(remoteHeads(remote), keys).toEqual({});
-      const notice = readNeedsYouItem(world.stateRoot, IDENTITY, outcome.runId as string);
+      const notice = readNeedsYouItem(world.stateRoot, IDENTITY, `${outcome.runId as string}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
       if (!notice.ok) throw new Error(notice.reason);
-      expect(notice.value.question, keys).toContain(`it wrote ${keys} into this repository's git config`);
+      expect(notice.value.question, keys).toContain(`wrote ${keys} into this repository's git config in run ${outcome.runId as string}, so its branch was not sent`);
     }
   }, 180_000);
 
@@ -324,7 +325,7 @@ describe('pull request step through the runner', () => {
     writeBot(world, 'planter', prBot('planter', `STUB:commit=fix.txt\n${plant}\n`));
     const first = await runBot(world.input('planter', { senders: {}, pushUrl: remote }));
     expect(recordOf(world, first.runId as string).evidence.pullRequest).toMatchObject({ state: 'refused', reason: 'push-config-changed', detail: 'http.*.proxy, http.*.sslverify' });
-    const notice = readNeedsYouItem(world.stateRoot, IDENTITY, first.runId as string);
+    const notice = readNeedsYouItem(world.stateRoot, IDENTITY, `${first.runId as string}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
     if (!notice.ok) throw new Error(notice.reason);
     expect(notice.value).toMatchObject({ kind: 'failure-notice', botId: 'planter' });
     expect(notice.value.question).toContain('http.*.proxy, http.*.sslverify');
@@ -347,6 +348,24 @@ describe('pull request step through the runner', () => {
     expect(sweepConfigBaselines(world.stateRoot, IDENTITY)).toHaveLength(1);
     expect(readConfigBaseline(world.stateRoot, IDENTITY, kept)).toEqual([]);
     expect(readConfigBaseline(world.stateRoot, IDENTITY, gone)).toBeNull();
+  }, 60_000);
+
+  it('tells a local-only run that failed and wrote the shared config with both notices, though it does not opt in', async () => {
+    const world = botWorld();
+    writeBot(world, 'crasher', ['---', 'id: crasher', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', 'delivery: local-only', '---', 'Report on the notes.', 'STUB:git-config=core.fsmonitor=/tmp/run-me', 'STUB:exit=4', ''].join('\n'));
+    const outcome = await runBot(world.input('crasher', { senders: {} }));
+    expect(outcome.kind).toBe('failed');
+    const runId = outcome.runId as string;
+    expect(git(world.checkoutRoot, ['config', '--get', 'core.fsmonitor'])).toBe('/tmp/run-me');
+
+    const items = listNeedsYouItems(world.stateRoot, IDENTITY).items.map((listing) => listing.item);
+    expect(items.map((item) => item.id).sort()).toEqual([runId, `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`]);
+    for (const item of items) expect(item).toMatchObject({ kind: 'failure-notice', botId: 'crasher' });
+    const failure = items.find((item) => item.id === runId);
+    expect(failure?.question).toBe(failureNoticeQuestion('crasher', recordOf(world, runId).exit.reason, runId));
+    const changed = items.find((item) => item.id !== runId);
+    expect(changed?.question).toBe(`Bot crasher wrote core.fsmonitor into this repository's git config in run ${runId}. Nothing was undone. Reply dismiss once you have looked.`);
+    expect(Object.keys(recordOf(world, runId).evidence)).not.toContain('pullRequest');
   }, 60_000);
 
   it('keeps the record of a bot that does not opt in free of any pull request field', async () => {

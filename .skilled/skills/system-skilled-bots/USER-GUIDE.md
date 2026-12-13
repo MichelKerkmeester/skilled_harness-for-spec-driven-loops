@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.92.0
+version: 1.2.93.0
 ---
 
 # Skilled Bots User Guide
@@ -2789,6 +2789,8 @@ The record keeps the number and URL under `evidence.pullRequest`, and the run's 
 The push trusts nothing the bot could have changed in its checkout. A bot tree is a linked worktree, so it shares your checkout's git config. When bots makes the tree, before the bot runs, it takes a baseline of that config and of the tree's own worktree config. It keeps the baseline in the run's state, outside the tree. Keys you had before the run, such as `speckit.worktreeBase` or `core.fsmonitor`, are yours and pass.
 
 After the run, bots compares your repository's shared config with that baseline. When the run added or changed a key there, bots refuses the push as `pr-refused: push-config-changed: <keys>` and raises one inbox item that names the keys. It does not undo the change, so look at your `.git/config` and remove what you did not set. Keys are shown as section and name, with any part the bot chose replaced by `*`, such as `http.*.proxy`.
+
+This comparison runs for every bot, not only one that opts in, because any run can write your repository's config: a bot with a tree writes the shared config through it, and a bot without one works in your checkout. A bot that does not opt in has no push to refuse, so it gets only the inbox item. The item has an id of its own, the run id followed by `.config-changed`, so a local-only bot's first-failure notice for the same run still appears beside it. A run that parked a question is told when its resume ends, against the same baseline.
 
 A baseline only says what the shared config held when the tree was made, and an earlier run may have written it. So it never vouches for a key that steers where the push and its credential go: any `http.*` key, scoped by URL or not, `url.*`, `credential.*`, `protocol.*`, `remote.*`, `core.sshCommand`, `core.gitProxy` and `core.askPass`. On every run, the only such keys that pass are `remote.origin.url` naming the run's own repository on GitHub and `remote.origin.fetch` in the form a clone writes. Any other one refuses the step, even one you set yourself, so keep settings such as `http.postBuffer` or a second remote out of a checkout whose bots open pull requests.
 

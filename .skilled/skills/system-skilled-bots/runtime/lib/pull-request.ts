@@ -87,6 +87,12 @@ export interface PullRequestStepInput extends Pick<SecretStoreOptions, 'platform
   configBaseline?: readonly string[] | null;
 }
 
+/** The reason a run that wrote the operator's shared repository config is told in the inbox. */
+export const CONFIG_CHANGED = 'config-changed';
+
+/** Added to the run id to name that notice, so it never takes the place of the run's failure notice. */
+export const CONFIG_CHANGED_NOTICE_SUFFIX = '.config-changed';
+
 /** The folder under an identity's state that holds the config baseline of each bot tree. */
 export const CONFIG_BASELINE_FOLDER = 'pr-config-baselines';
 
