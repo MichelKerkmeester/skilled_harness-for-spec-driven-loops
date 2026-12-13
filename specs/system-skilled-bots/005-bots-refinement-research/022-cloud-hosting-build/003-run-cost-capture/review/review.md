@@ -93,4 +93,37 @@ I re-read `git diff c8332a265a6..6f0c140755f` and every changed code and test fi
 
 Open now: P0 none. P1: F-13. P2: F-05, F-10, F-11, F-12, F-14, F-15.
 
-COUNTS p0=0 p1=1
+Counts after the 6f0c140755f re-check: p0=0 p1=1.
+
+## Re-check of 93f85f60e4d (merged with 679 in 34bc35231f0)
+
+I re-read `git diff 6f0c140755f..93f85f60e4d` in full and checked that merge `34bc35231f0` does not touch this child's code. I compared the plain formatters against the child's base `d9d0b2f1724` and against the integration head `f09cda52a7b`.
+
+Each probe ran with a throwaway `HOME`, `SKILLED_BOTS_STATE_ROOT` and `TMPDIR`, all inside one scratchpad subfolder. Test worlds came from the suite's own `botWorld` helper, with stub builders and fixtures only: no real executor and no paid call. The throwaway state root stayed empty. The throwaway `HOME` gained only the npm cache that `npm run typecheck` writes.
+
+### Status of each finding
+
+| ID | Severity | Status | Evidence |
+|----|----------|--------|----------|
+| F-13 | P1 | Fixed | `formatRunLine` and `formatRunDetail` are textually unchanged from both `d9d0b2f1724` and `f09cda52a7b`. The only run-history diff is the additive `costSource` field on `RunHistoryEntry` and `RunDetail`, and `.skilled/bin/bots.cjs` has no diff against `f09cda52a7b`. I ran a CLI probe through the real runner and `bots` binary: a Claude stub run recorded `executor@subscription`, and the plain `bots runs` line ended `cost $0.0421`. I then rewrote the record with `costSource: null`: `bots runs` stdout was byte-identical (`true`), and so was `bots runs show` stdout (`true`), whose line is `duration 0m cost $0.0421`. `bots runs --json` and `bots runs show --json` both carry `costSource: "executor@subscription"`. |
+| F-10 | P2 | Fixed | `readRunCost` returns `unreported` for OpenCode, Codex and DeepSeek Harness when the stdout file is larger than 20 MB (`run-cost.ts:426-433,471`). The runner passes the size of the same `stdout.log` the audited runner writes (`runner.ts:2205,2728`). Runner-level probes, each with a stub child, gave: Codex printing 1.1 MB of `turn.completed` lines recorded `tokens@2026-12-12@subscription` $33, the hand-checked sum of 11,000 turns at $0.003. Codex at 22.1 MB recorded `unreported`, never a smaller sum. Claude Code at 22 MB of filler with its `result` last recorded `executor@subscription` $0.5, read from the tail. Unit probes: over the limit, all three summed kinds read `unreported` and Claude still reads its total. At exactly 20 MB, Codex is priced, which matches `readStdoutTail` returning the whole file at 20 MB or less. One residual is filed as F-16. |
+| F-14 | P2 | Fixed | Probes: a zero with no usage reads `unreported` for OpenCode (no `tokens`), Claude Code (no `usage`, or `usage: null`) and Vibe (no `usage`). An OpenCode run with one priced step and one zero step with no tokens reads `unreported`, not the partial sum. A $0 is kept only beside all-zero counts: OpenCode and Claude `executor@unknown` 0, Vibe `executor@unknown` 0, DSH `tokens@...` 0. One residual is filed as F-17. |
+| F-15 | P2 | Fixed | `METERED_KEYS` now adds `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `ANTHROPIC_BEDROCK_BASE_URL` and `ANTHROPIC_VERTEX_PROJECT_ID` for Claude Code, and `AZURE_OPENAI_API_KEY` and `OPENAI_BASE_URL` for Codex. The unit case asserts `metered` for each, and `subscription` for a blank `ANTHROPIC_API_KEY`. |
+| F-12 | P2 | Open, recorded follow-up | Implementation summary item 8 records it as out of scope for this child, because the fix changes how `bots runs` prints cost. |
+| F-05, F-11 | P2 | Open, recorded | Unchanged since the last re-check. |
+| F-16 | P2 | New, open | `run-cost.ts:432` restates the 20 MB read bound as its own `STDOUT_READ_BYTES`. The bound it must match is the unexported `STDOUT_READ_BYTES` at `executor-audit.ts:1561`. If someone changes one and not the other, the guard drifts. A larger audit bound with a stale guard would report `unreported` for streams the runner did read whole. A smaller one would let a smaller sum through. Fix: export the audit constant and import it here, or have the audited runner report whether it truncated. |
+| F-17 | P2 | New, open | An empty usage object counts as all-zero, so a printed zero beside it is kept as a known $0. Probe: Vibe `{"cost_usd":0,"usage":{}}` reads `executor@unknown` 0. The same holds for Claude `usage: {}` and OpenCode `tokens: {}` by the same `amounts` default of 0 for an absent key (`run-cost.ts:162-170`). No recorded or documented output prints an empty usage object, so I know of no real case that reaches this. Fix: keep a zero only when at least one count key is present and every present count is 0. |
+
+### The environment check reads presence only
+
+A search of `lib/run-cost.ts` for environment reads finds one: `(env[key] ?? '').trim() !== ''` at `run-cost.ts:449`. The value is loaded in memory only to test that it is not blank. It is not stored, returned, compared with anything else, or written: the function returns one of three basis words. A search of the same file for logging or file writes (`console.`, `stderr`, `stdout.write`, `appendFile`, `writeFile`) finds nothing. Strictly, the blank test does look at the value, so the guide's "never its value" is true in effect rather than to the letter. I do not count that as a finding. If the operator wants a pure presence check, use `key in env`, at the cost of reading a blank variable as set.
+
+### Checks run
+
+- `vitest run --no-coverage` over `run-cost`, `run-history`, `runner`, `dispatch`, `import-closure`, `cli-logic` and `cli-verb-aliases`, with a throwaway `HOME` and `SKILLED_BOTS_STATE_ROOT`: 7 files, 215 passed, 0 failed, exit 0. Per file: run-cost 23/23, run-history 9/9, runner 91/91, dispatch 37/37, import-closure 35/35, cli-logic 11/11, cli-verb-aliases 9/9. Duration 758 s, at load average 44 to 69. `cli-golden-output` was not run: the coordinator named it as known, failing on the integration branch's `sms` help text, and not this child's.
+- `npm run typecheck`: exit 0, 0 `error TS` lines.
+- Over `git diff -U0 6f0c140755f..93f85f60e4d -- .skilled`, the ephemeral-label grep and the bypass-flag grep each printed nothing (rc 1).
+
+Open now: P0 none. P1 none. P2: F-05, F-11, F-12 (recorded follow-up), F-16, F-17.
+
+COUNTS p0=0 p1=0
