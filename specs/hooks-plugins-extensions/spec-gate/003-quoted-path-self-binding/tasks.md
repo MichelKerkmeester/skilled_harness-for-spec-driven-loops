@@ -49,6 +49,8 @@ contextType: "implementation"
 - [x] T006 Describe the rule (`hooks/lib/spec-gate/README.md`). Verify: `validate_document.py` prints `VALID` with 0 issues. [EVIDENCE: VALID, 0 issues]
 - [x] T010 Add the bare-name and folder-plus-file tests for the round 1 review finding (`spec-gate-core.test.mjs`). Verify: on the code that counted only spec paths, the bare-name test prints `actual: 'satisfied'` and the folder-plus-file test prints `actual: 'open'`. [EVIDENCE: both failed with the committed core swapped back in]
 - [x] T011 Count distinct folder references through `countFolderReferences()` (`spec-gate-core.mjs`, README). Verify: `rg -n 'countFolderReferences' <file>` prints the definition and the call. [EVIDENCE: git diff]
+- [x] T013 Add the round 2 tests: a subfolder file, a bare token that names no folder, and one folder named three ways (`spec-gate-core.test.mjs`). Verify: on the round 1 code the first two fail, and with the `.opencode/` strip or the last-segment filter removed alone the third fails. [EVIDENCE: committed core and two mutants swapped in]
+- [x] T014 Cut a quoted path after its last `NNN-name` segment and count a bare token only when it names an existing spec folder (`spec-gate-core.mjs`, README). Verify: `rg -n 'folderOfSpecPath|existingBareFolders' <file>` prints the helper and the count. [EVIDENCE: git diff]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -61,6 +63,7 @@ contextType: "implementation"
 - [x] T008 Replay the real notification against the fixed core (`spec-gate-core.mjs`). Verify: a fresh session prints `open`, and `fix the login bug, use specs/track/001-bound` prints `satisfied`. [EVIDENCE: temp-repo replay, this session]
 - [ ] T009 Rerun the core suite on main after the merge (`spec-gate-core.test.mjs`). Verify: the same counts, exit 0.
 - [x] T012 Rerun the core suite after the review fixes (`spec-gate-core.test.mjs`). Verify: 162 tests, 159 pass, 0 fail, 3 skipped. [EVIDENCE: worktree run, exit 0]
+- [x] T015 Rerun every spec-gate suite after the round 2 fixes. Verify: core 166 tests, 163 pass, 0 fail, 3 skipped; the other runtimes' spec-gate tests 88 of 88; the OpenCode plugin 14 of 14. [EVIDENCE: worktree run, exit 0]
 <!-- /ANCHOR:phase-3 -->
 
 ---

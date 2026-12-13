@@ -1975,6 +1975,53 @@ test('self-bind: a folder and a file inside it name one folder, so the turn bind
   }
 });
 
+test('self-bind: a file in a subfolder of the named folder still names that folder', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug in ${folderRel}, notes at ${folderRel}/research/research.md`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: one folder named with and without .opencode/ and by bare name counts once', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the login bug in ${folderRel}, the same folder as specs/999-test-folder (999-test-folder)`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('self-bind: a bare token that names no spec folder does not block the bind', () => {
+  const { root, folderRel } = makeWorkspace();
+  try {
+    const sessionID = nextSessionID();
+    const result = core.classifyIntent({
+      prompt: `fix the 404-not-found page bug in ${folderRel}`,
+      sessionID,
+      projectDir: root,
+    });
+    assert.equal(result.status, 'satisfied');
+    const { stateDir } = core.resolveGuardPaths(root);
+    assert.equal(core.readGateState(stateDir, sessionID).boundSpecFolder?.path, folderRel);
+  } finally {
+    cleanup(root);
+  }
+});
+
 function agentReport(text) {
   return `<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>${text}</result>\n</task-notification>`;
 }

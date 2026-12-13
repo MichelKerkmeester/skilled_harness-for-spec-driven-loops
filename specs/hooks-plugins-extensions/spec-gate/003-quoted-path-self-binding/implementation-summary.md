@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding"
-    last_updated_at: "2026-12-13T08:29:10Z"
+    last_updated_at: "2026-12-13T08:51:03Z"
     last_updated_by: "generate-context"
-    recent_action: "Round 1 review fix: self-bind counts distinct folder references"
-    next_safe_action: "Review round 2, then merge to main and tick T009"
+    recent_action: "Round 2 review fix: subfolder files and non-folder tokens no longer block the bind"
+    next_safe_action: "Commit, then merge to main and tick T009"
     packet_purpose: "Purpose: The turn that opens the gate binds itself only to a folder it names alone and that already exists."
     blockers: []
     key_files:
@@ -19,14 +19,14 @@ _memory:
       - ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs"
       - ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md"
     session_dedup:
-      fingerprint: "sha256:7afb5430e6f0528eaf47cafc28bb60962308e30d7e2bb6d137cab3f37625cc4f"
+      fingerprint: "sha256:6c989e0c457801a2e23d80666b8c0c1eb646b51e2b5e44a3d55c0f31adb73133"
       session_id: "scaffold-003-quoted-path-self-binding"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "4be10227-6279-47eb-ac53-8332091624a6"
       workspace: "/Users/michelkerkmeester/worktrees/public/696-answer-binding-provenance"
-      savedAt: "2026-12-13T08:29:10Z"
+      savedAt: "2026-12-13T08:51:03Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 90
@@ -62,14 +62,14 @@ A pasted report or an agent notification no longer picks a fresh session's spec 
 
 ### Bind on the same turn only to a spec folder the prompt names alone and that exists
 
-The self-binding branch of `classifyIntent()` now counts the distinct spec folders the prompt names through `countFolderReferences()` and checks that the accepted folder exists as a directory. A bare `NNN-name` token counts as a folder unless it is the last segment of a quoted path. A path, the same path under `.opencode/` and a file inside that folder count as one. The planned-folder acceptance in `acceptPriorAnswerBinding` is unchanged, so a typed or question-tool answer can still name a new folder.
+The self-binding branch of `classifyIntent()` now counts the distinct spec folders the prompt names through `countFolderReferences()` and checks that the accepted folder exists as a directory. A bare `NNN-name` token counts as a folder when it names an existing spec folder and is not the last segment of a quoted path. A quoted path is cut after its last `NNN-name` segment, so a path, the same path under `.opencode/` and a file or subfolder inside that folder count as one. The planned-folder acceptance in `acceptPriorAnswerBinding` is unchanged, so a typed or question-tool answer can still name a new folder.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
 | `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs` | Modified | Guard the same-turn self-binding |
-| `.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs` | Modified | Four cases that fail on the old code |
+| `.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs` | Modified | Six cases that fail on the old code, and one that pins the folder normalization |
 | `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md` | Modified | Describe the same-turn rule |
 <!-- /ANCHOR:what-built -->
 
@@ -79,7 +79,7 @@ The self-binding branch of `classifyIntent()` now counts the distinct spec folde
 ## How It Was Delivered
 <!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-The binding was traced to the round 3 reviewer notification by matching the gate state's mtime to the transcript, then reproduced on current main in a temporary repository with the real notification text. Both new tests failed on the old code with `actual: 'satisfied'`, then passed with the guard, in worktree 696. A round 1 review then found that the guard counted only full spec paths: two bare folder names still bound the first, and a folder named with a file inside it counted as two. Two more tests failed on that code and pass with the folder count.
+The binding was traced to the round 3 reviewer notification by matching the gate state's mtime to the transcript, then reproduced on current main in a temporary repository with the real notification text. Both new tests failed on the old code with `actual: 'satisfied'`, then passed with the guard, in worktree 696. A round 1 review then found that the guard counted only full spec paths: two bare folder names still bound the first, and a folder named with a file inside it counted as two. Two more tests failed on that code and pass with the folder count. A round 2 review found that the count still asked too often: a `404-not-found` token beside a packet counted as a second folder, and so did a file in a subfolder such as `research/`. Two tests failed on that code and pass now that a path is cut after its last `NNN-name` segment and a bare token counts only when it names an existing folder. A third test pins the `.opencode/` and last-segment rules, which no test held: removing either alone fails it. Round 2 found more than round 1, so the review loop stopped there.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -92,7 +92,8 @@ The binding was traced to the round 3 reviewer notification by matching the gate
 |----------|-----|
 | Check existence at the call site, not in `acceptPriorAnswerBinding` | The validator also serves answers to the question, which must still be able to name a new folder |
 | Count bare `NNN-name` tokens beside full spec paths | Two existing folders named by bare name both pass the existence check, so counting only paths let the first one bind |
-| Treat a path and a file inside it as one folder | A prompt that names a packet and then one of its docs names one place to work, and asking again there is noise |
+| Treat a path and a file or subfolder inside it as one folder | A prompt that names a packet and then one of its docs names one place to work, and asking again there is noise |
+| Count a bare token only when it names an existing spec folder | Prose such as `404-not-found` has the folder-token shape, and counting it asked again on a prompt that named one packet |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -110,6 +111,10 @@ The binding was traced to the round 3 reviewer notification by matching the gate
 | One existing folder named alone | `satisfied` on the same turn |
 | Bare-name and folder-plus-file tests, code that counted only paths | Both fail, `actual: 'satisfied'` and `actual: 'open'` |
 | Core suite, after the review fix | 162 tests, 159 pass, 0 fail, 3 skipped, exit 0 |
+| Subfolder-file and `404-not-found` tests, round 1 code | Both fail |
+| Folder-named-three-ways test, `.opencode/` strip or last-segment filter removed alone | FAIL each time |
+| Core suite, after the round 2 fix | 166 tests, 163 pass, 0 fail, 3 skipped, exit 0 |
+| Other runtimes' spec-gate tests, OpenCode plugin | 88 of 88, 14 of 14 |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -119,7 +124,7 @@ The binding was traced to the round 3 reviewer notification by matching the gate
 <!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
 1. **One existing folder mentioned in passing still binds.** A first prompt that quotes exactly one real packet path, such as a review report about that packet, binds the session to it. Answer the question again, or type the intended path, to move the session.
-2. **Any `NNN-name` token counts as a folder.** A prompt that names a packet beside a token such as `404-not-found` gets the question instead of binding. The gate fails toward asking, and answering it binds as usual.
+2. **An answer to an open gate is not held to the one-folder rule.** The count runs only on the turn that opens the gate. Once the question is open, an answer that names several folders binds the first, as it did before this packet.
 <!-- /ANCHOR:limitations -->
 
 ---

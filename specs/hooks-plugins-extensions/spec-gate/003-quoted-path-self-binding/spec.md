@@ -64,7 +64,7 @@ $ node --test --test-name-pattern='^self-bind: ' spec-gate-core.test.mjs   # new
 <!-- FILL: List three to five things this change does, each starting with a verb. Before you list a new file, module, option, layer or dependency, name what fails today without it, or drop it. GOOD: Add a `--keep <n>` option that deletes all but the newest n archives in `logs/archive/`. WEAK: Update the script and docs. -->
 
 ### In Scope
-- Skip the same-turn self-binding when the prompt names more than one distinct spec folder. A bare `NNN-name` token counts as a folder, and a path, the same path under `.opencode/` and a file inside that folder count as one.
+- Skip the same-turn self-binding when the prompt names more than one distinct spec folder. A bare `NNN-name` token counts as a folder when it names an existing spec folder, and a path, the same path under `.opencode/` and a file or subfolder inside that folder count as one.
 - Skip it when the candidate resolves to a folder that does not exist on disk.
 - Add one test per case to `spec-gate-core.test.mjs` and describe the rule in the spec-gate README.
 
@@ -78,7 +78,7 @@ $ node --test --test-name-pattern='^self-bind: ' spec-gate-core.test.mjs   # new
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs` | Modify | Self-binding needs one distinct spec folder and an existing folder |
-| `.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs` | Modify | Four cases that fail on the old code |
+| `.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs` | Modify | Six cases that fail on the old code, and one that pins the folder normalization |
 | `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/README.md` | Modify | Describe the same-turn binding rule |
 <!-- /ANCHOR:scope -->
 
@@ -102,6 +102,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|---------------------|
 | REQ-003 | A prompt naming one existing folder alone still binds on the same turn | The existing `WS2 self-bind` tests pass, and the replay with `fix the login bug, use specs/track/001-bound` prints `satisfied` |
 | REQ-004 | Two folders named by bare name leave the gate open, and a folder named with a file inside it still binds | The tests `self-bind: a prompt naming two existing folders by bare name opens the gate instead of binding the first` and `self-bind: a folder and a file inside it name one folder, so the turn binds` pass, and both fail on the code that counted only spec paths |
+| REQ-005 | A file in a subfolder of the named folder, or a bare token that names no spec folder, does not block the bind | The tests `self-bind: a file in a subfolder of the named folder still names that folder` and `self-bind: a bare token that names no spec folder does not block the bind` pass, and both fail on the code that counted every bare token and folded only a direct file |
 <!-- /ANCHOR:requirements -->
 
 ---

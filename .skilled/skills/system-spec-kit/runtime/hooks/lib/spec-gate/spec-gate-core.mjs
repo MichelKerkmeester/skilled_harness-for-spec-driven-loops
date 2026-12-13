@@ -1521,31 +1521,51 @@ export function extractSpecFolderCandidate(promptText) {
 }
 
 const BARE_FOLDER_TOKEN_GLOBAL_REGEX = new RegExp(BARE_FOLDER_TOKEN_REGEX.source, 'gi');
-// Spec folder names carry no dot, so a last segment with one is a file inside
-// the folder the rest of the path names.
+const FOLDER_SEGMENT_REGEX = /^\d{3}-[a-z0-9][a-z0-9-]*$/i;
+// Spec folder names carry no dot, so a last segment with one is a file.
 const FILE_SEGMENT_REGEX = /\/[^/]*\.[^/]*$/;
 
 /**
+ * Reduce a quoted spec path to the folder it points into. The path is cut
+ * after its last `NNN-name` segment, so a file or a subfolder such as
+ * `research/` inside a packet names that packet. A path with no such segment
+ * only loses a trailing file.
+ *
+ * @param {string} match
+ * @returns {string}
+ */
+function folderOfSpecPath(match) {
+  const segments = match.replace(TRAILING_PUNCTUATION_REGEX, '').replace(/^\.opencode\//, '')
+    .split('/').filter(Boolean);
+  const lastFolder = segments.findLastIndex((segment) => FOLDER_SEGMENT_REGEX.test(segment));
+  if (lastFolder >= 0) return segments.slice(0, lastFolder + 1).join('/');
+  return segments.join('/').replace(FILE_SEGMENT_REGEX, '');
+}
+
+/**
  * Count the distinct spec folders a prompt names. A folder path, the same
- * path under `.opencode/`, with a trailing slash or with a file inside it all
- * name one folder. A bare `NNN-name` token counts as another folder unless it
- * is the last segment of a quoted path.
+ * path under `.opencode/`, with a trailing slash or with a file or subfolder
+ * inside it all name one folder. A bare `NNN-name` token counts only when it
+ * resolves to an existing spec folder, so prose such as `404-not-found` does
+ * not, and not again when it is the last segment of a quoted path.
  *
  * @param {string} promptText
+ * @param {string} workspaceRoot
  * @returns {number}
  */
-function countFolderReferences(promptText) {
+function countFolderReferences(promptText, workspaceRoot) {
   const text = typeof promptText === 'string' ? promptText : '';
-  const paths = new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || []).map((match) => match
-    .replace(TRAILING_PUNCTUATION_REGEX, '')
-    .replace(/^\.opencode\//, '')
-    .replace(/\/+$/, '')
-    .replace(FILE_SEGMENT_REGEX, '')));
+  const paths = new Set((text.match(SPEC_PATH_GLOBAL_REGEX) || []).map(folderOfSpecPath));
   const lastSegments = new Set([...paths].map((path) => path.slice(path.lastIndexOf('/') + 1).toLowerCase()));
   const bareTokens = new Set((text.replace(SPEC_PATH_GLOBAL_REGEX, ' ').match(BARE_FOLDER_TOKEN_GLOBAL_REGEX) || [])
     .map((token) => token.toLowerCase())
     .filter((token) => !lastSegments.has(token)));
-  return paths.size + bareTokens.size;
+  let existingBareFolders = 0;
+  for (const token of bareTokens) {
+    const accepted = acceptPriorAnswerBinding(token, workspaceRoot);
+    if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) existingBareFolders += 1;
+  }
+  return paths.size + existingBareFolders;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -2276,7 +2296,7 @@ export function classifyIntent(request) {
       // notification can quote paths that say nothing about where this work
       // lives, and a new folder is chosen by answering the question.
       const candidatePath = extractSpecFolderCandidate(prompt);
-      if (candidatePath && countFolderReferences(prompt) <= 1) {
+      if (candidatePath && countFolderReferences(prompt, dir) <= 1) {
         const accepted = acceptPriorAnswerBinding(candidatePath, dir);
         if (accepted.accepted && directoryExists(accepted.resolvedAbsolutePath)) {
           const answeredAtMs = Date.now();
