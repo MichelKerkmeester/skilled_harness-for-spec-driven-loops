@@ -8,7 +8,7 @@ trigger_phrases:
   - "loop state JSONL"
 importance_tier: important
 contextType: reference
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Loop Contract
@@ -147,7 +147,7 @@ repeat: inspect, repair over source files, test files
 
 ## 4. THE LOOP-STATE.JSONL LOG
 
-Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loop.cjs record`, `loop.cjs start`, `loop.cjs rollback`, `loop.cjs rebind` and `loop.cjs review` write it. Each line is one JSON object with these fields:
+Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loop.cjs next`, `loop.cjs record`, `loop.cjs start`, `loop.cjs rollback`, `loop.cjs rebind` and `loop.cjs review` write it. `next` writes the baseline and final rows; the others write the row kinds named below. Each line is one JSON object with these fields:
 
 | Field | Value |
 | --- | --- |
@@ -156,7 +156,7 @@ Place `loop-state.jsonl` beside `goal.md`. The file is append-only and only `loo
 | `worktree` | Absolute repository top level |
 | `kind` | `"rebind"` on a rebind row, `"baseline"` on a baseline row, `"verify_review"` on a review row, `"started"` on a start row, `"final"` on a final-verify row or `"rollback"` on a rollback row, absent on a work row |
 | `round` | Round number |
-| `item` | Loop item id |
+| `item` | Loop item id, or `null` on a rollback of a final row |
 | `area` | Area name or `null` |
 | `status` | `verified`, `failed` or `repaired` on a work row, `baseline` on a baseline row, or `passed` or `failed` on a final row |
 | `verify` | An object with `cmd` and `exit`. A `record --run`, baseline or final row also carries `timed_out`, `output_tail` and `duration_ms`; `output_tail` holds the last 2000 characters of the command's output and `duration_ms` holds how long the run took. A record row also carries `source`, an object with `from` set to `loop.md` or `repair` and `approved_line` set to the line of the latest rebind row or `null` when none exists. A failed `record --run` row also carries `failure_signature`, a 16-character hex digest of the normalised output tail |
@@ -206,7 +206,7 @@ A rollback row names one line and takes it back. The named line stops counting a
 
 Rolling back an item that another verified item depended on leaves that dependent verified. A dependent whose files are named on a `scope:` line shows up under `stale` when the taken-back work changed them, and the final verify is the whole-loop gate that decides `done`.
 
-Every runner command reads the log through the same state reader, which checks that each superseded line still hashes to its `supersedes_sha256`. A hand-edited line is refused with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, and a missing line is refused with `loop-state.jsonl line <n> rolls back line <m>, which is missing`. `check` applies the same hash check without reading the rest of the log.
+Every runner command that reads the log (`next`, `record`, `status`, `start`, `rollback`, `rebind` and `review`) checks that each superseded line still hashes to its `supersedes_sha256`. A hand-edited line is refused with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, and a missing line is refused with `loop-state.jsonl line <n> rolls back line <m>, which is missing`. `check` applies the same hash check without reading the rest of the log. `review-prompt` reads no state file by design, because it describes a contract that may not be pinned yet, so the hash check does not apply to it.
 
 ### What the counts mean
 
@@ -250,7 +250,7 @@ The runner binds every row to its checkout. `packet_path` is relative to the Git
 
 ### Roll back a row
 
-Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rollback --packet <dir> --line <n> --reason <text>` to take back one verified work row or one passed final row. It appends one row with `kind` set to `"rollback"`, `supersedes_line`, `supersedes_sha256`, `item`, `area` and `reason`, then prints that row. The line is the 1-based line of `loop-state.jsonl`, and the hash is taken over that line's exact text. A rollback changes the log only: it reverts no file, so the worktree is left as it is.
+Run `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs rollback --packet <dir> --line <n> --reason <text>` to take back one verified work row or one passed final row. It appends one row with `kind` set to `"rollback"`, `supersedes_line`, `supersedes_sha256`, `item`, `area` and `reason`, then prints that row. A rollback of a final row carries `item` and `area` as `null`, because a final row names no unit. The line is the 1-based line of `loop-state.jsonl`, and the hash is taken over that line's exact text. A rollback changes the log only: it reverts no file, so the worktree is left as it is.
 
 A rollback is accepted at any stop, including `done`, `capped` and `no_progress`, because that is how a finished loop is reopened. `--line` must be a positive integer and `--reason` must not be empty. A missing or invalid value exits `2` with `missing --line value`, `--line must be a positive integer`, `missing --reason value` or `--reason must not be empty`. A refusal exits `1` and leaves the state file unchanged.
 

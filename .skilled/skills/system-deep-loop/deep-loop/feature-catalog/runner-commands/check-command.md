@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs check"
   - "validate loop contract"
   - "loop check JSON"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Check command (loop.cjs check)
@@ -15,7 +15,7 @@ version: 1.0.1.0
 
 Validates goal.md, loop.md, verify commands and protected file declarations before work starts.
 
-`check` is the read-only gate at the start of a loop. It reads `goal.md` and `loop.md`, applies the shape rules, checks each verify command and checks that every optional protected path resolves to a readable file. It does not read `loop-state.jsonl`.
+`check` is the read-only gate at the start of a loop. It reads `goal.md` and `loop.md`, applies the shape rules, checks each verify command and checks that every optional protected path resolves to a readable file. After the contract passes, it reads `loop-state.jsonl` for the superseded-line hash check only: no row changes the contract result, but a line that is not valid JSON or a rollback row whose target no longer matches refuses the command.
 
 ---
 
@@ -23,15 +23,17 @@ Validates goal.md, loop.md, verify commands and protected file declarations befo
 
 ### Valid Output
 
-A valid packet prints `ok: true` with `shape`, `cap`, `items` and `repeat`. Each item carries `id`, `after`, `executor`, `mutates` as a boolean, `evidenceBar` and `verify`. A rotation includes a repeat object with the repeated item ids and ordered areas. A packet without a repeat line prints `repeat: null`. When configured, the result also includes `protectedFiles` and `baselineSkips`. It includes `failureCap` only when `loop.md` sets a value other than the default of 3.
+A valid packet prints `ok: true` with `shape`, `cap`, `items` and `repeat`. Each item carries `id`, `after`, `executor`, `mutates` as a boolean, `evidenceBar` and `verify`. A rotation includes a repeat object with the repeated item ids and ordered areas. A packet without a repeat line prints `repeat: null`. When configured, the result also includes `protectedFiles` and `baselineSkips`. It includes `failureCap` only when `loop.md` sets a value other than the default of 3. A declared `final verify:` line appears as `finalVerify`, and `scope:` lines appear as a `scopes` object keyed by item id, such as `{"inspect":["src/a.cjs","docs"]}`. Neither key is printed when its line is absent.
 
 ### Invalid Output
 
 A contract failure prints `ok: false` with an `errors` array and exits 1. An empty or whitespace-only verify produces `loop.md item "<id>" has an empty verify value ""`. A command the runner recognizes as always true produces `loop.md item "<id>" has an always-true verify command "<command>"`. A missing or unreadable protected file produces `protected file "<path>" is missing or unreadable`, while a directory produces `protected path "<path>" is not a file`. The parser also rejects empty, duplicate or absolute protected paths, a protected line with a pipe, an invalid `failure cap`, a `baseline: skip` with no known item or reason, and the existing table, dependency, repeat and shape errors.
 
+A state log failure prints the same `ok: false` shape and exits 1. `check` refuses a line that is not valid JSON with `loop-state.jsonl contains invalid JSON on line <n>`, a symlinked state file with `loop-state.jsonl must be a regular file, not a symlink`, and any other non-regular path with `loop-state.jsonl must be a regular file`. A rollback row whose target line changed is refused with `loop-state.jsonl line <n> rolls back line <m>, whose text no longer matches its recorded sha256`, and a target line that is gone is refused with `loop-state.jsonl line <n> rolls back line <m>, which is missing`. The hash check runs only once the contract itself is valid.
+
 ### Exit Codes
 
-The command exits 0 for a valid contract, 1 when a contract rule fails and 2 for a usage error. Usage errors include an unknown subcommand, a missing `--packet` value, a packet path that is not a directory, a packet without `goal.md` or `loop.md`, and an unknown flag. The check reads no state rows, so a state problem cannot block the initial contract check.
+The command exits 0 for a valid contract, 1 when a contract rule fails and 2 for a usage error. Usage errors include an unknown subcommand, a missing `--packet` value, a packet path that is not a directory, a packet without `goal.md` or `loop.md`, and an unknown flag. The check reads no state rows for progress, readiness or findings, so a state row never changes the contract result. The superseded-line hash check still runs after a valid contract and refuses the command when the log fails it.
 
 ---
 

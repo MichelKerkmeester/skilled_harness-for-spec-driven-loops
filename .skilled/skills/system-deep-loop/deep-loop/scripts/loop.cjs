@@ -487,6 +487,12 @@ function parseScopes(loopText, items, errors) {
       if (path.isAbsolute(file)) {
         addError(errors, 'scope path "' + file + '" must be relative to the project root');
       }
+      // The fingerprint fallback walks and reads each scope path, so one that
+      // normalizes above the project root would be read outside it.
+      const normalized = path.posix.normalize(file.replace(/\\/g, '/'));
+      if (normalized === '..' || normalized.startsWith('../')) {
+        addError(errors, 'scope path "' + file + '" must stay inside the project root');
+      }
     }
     scopes[itemId] = paths.filter((file) => file.length > 0);
   }
@@ -870,6 +876,8 @@ function listScopeFiles(root, scopePaths) {
       return;
     }
     if (stat.isDirectory()) {
+      // Git metadata changes on ordinary commands and is never scoped content.
+      if (path.basename(absolutePath) === '.git') return;
       let children = [];
       try {
         children = fs.readdirSync(absolutePath);
@@ -894,9 +902,25 @@ function listScopeFiles(root, scopePaths) {
   return [...files];
 }
 
+// The packet log lives inside the tree a scope may name, so it has to be
+// dropped from the scoped content. Both sides are resolved first, because a
+// symlinked temp root can spell the same directory another way.
+function stateRelativePath(root, statePath) {
+  try {
+    const absolute = path.resolve(statePath);
+    const realParent = fs.realpathSync(path.dirname(absolute));
+    const realRoot = fs.realpathSync(path.resolve(root));
+    return path.relative(realRoot, path.join(realParent, path.basename(absolute))).split(path.sep).join('/');
+  } catch (error) {
+    return null;
+  }
+}
+
 // Tracked and untracked files are both listed, because a scoped item often
-// owns a file its first pass created and never added to the index.
-function scopeSha256(projectRoot, scopePaths) {
+// owns a file its first pass created and never added to the index. The git
+// listing skips ignored files, so whatever is on disk under a scope path is
+// added to it rather than trusting the index to be exhaustive.
+function scopeSha256(projectRoot, scopePaths, statePath) {
   if (!Array.isArray(scopePaths) || scopePaths.length === 0) return null;
   const root = path.resolve(projectRoot);
   let files;
@@ -912,11 +936,20 @@ function scopeSha256(projectRoot, scopePaths) {
       },
     ).split('\0').filter((file) => file.length > 0);
   } catch (error) {
-    files = listScopeFiles(root, scopePaths);
+    files = [];
+  }
+
+  const listed = new Set(files);
+  for (const file of listScopeFiles(root, scopePaths)) listed.add(file);
+  // The runner writes the log after every fingerprint, so a scope that names
+  // the packet folder would otherwise read stale against its own row.
+  if (typeof statePath === 'string') {
+    const stateRelative = stateRelativePath(root, statePath);
+    if (stateRelative !== null) listed.delete(stateRelative);
   }
 
   const digest = crypto.createHash('sha256');
-  for (const file of [...new Set(files)].sort()) {
+  for (const file of [...listed].sort()) {
     digest.update(file);
     digest.update('\0');
     let content = null;
@@ -935,10 +968,10 @@ function scopeSha256(projectRoot, scopePaths) {
   return digest.digest('hex');
 }
 
-function treeFingerprint(projectRoot, paths) {
+function treeFingerprint(projectRoot, paths, statePath) {
   return {
     head: gitHead(projectRoot),
-    scope_sha256: scopeSha256(projectRoot, paths),
+    scope_sha256: scopeSha256(projectRoot, paths, statePath),
   };
 }
 
@@ -1540,7 +1573,7 @@ function isNonRepeatDone(latestByItem, itemId) {
 // A verified item is stale only when its row recorded a scoped fingerprint and
 // the current content no longer matches it. An unscoped item and a row written
 // before fingerprints existed have nothing to compare, so they cost no read.
-function staleItems(contract, latestByItem, projectRoot) {
+function staleItems(contract, latestByItem, projectRoot, statePath) {
   const scopes = contract.scopes;
   if (!scopes || typeof projectRoot !== 'string') return [];
   const stale = [];
@@ -1551,7 +1584,7 @@ function staleItems(contract, latestByItem, projectRoot) {
     if (!row || row.status !== 'verified') continue;
     const recorded = row.tree && row.tree.scope_sha256;
     if (typeof recorded !== 'string') continue;
-    if (scopeSha256(projectRoot, scopePaths) === recorded) continue;
+    if (scopeSha256(projectRoot, scopePaths, statePath) === recorded) continue;
     const line = rowLineNumbers.get(row);
     stale.push({ item: item.id, line: line === undefined ? null : line });
   }
@@ -1614,8 +1647,9 @@ function inFlightUnits(contract, rows, now = Date.now()) {
 // The final verify covers the whole loop, so it decides `done` only once every
 // unit is finished. A final row written before the latest work row describes a
 // tree that has changed since, and a rollback takes a final row back with the
-// line it names, so neither can hold `done`. Repeated failures count under the
-// same cap as unit failures.
+// line it names, so neither can hold `done`. Only the failures after that row
+// count under the same cap as unit failures, because a failure from before it
+// tested a tree the recovery has already replaced.
 function finalVerifyGate(rows, failureCap) {
   let latestWorkLine = 0;
   for (const row of rows) {
@@ -1630,15 +1664,18 @@ function finalVerifyGate(rows, failureCap) {
     if (row.kind !== 'final') continue;
     const line = rowLineNumbers.get(row);
     if (line === undefined || supersededLines.has(line)) continue;
+    if (line <= latestWorkLine) continue;
     if (row.status === 'failed') failedFinals += 1;
-    if (line > latestWorkLine && (latestFinal === null || line > latestFinal.line)) {
-      latestFinal = { line, row };
-    }
+    if (latestFinal === null || line > latestFinal.line) latestFinal = { line, row };
   }
 
   if (latestFinal === null) {
     return { stop: 'continue', reason: 'the final verify has not passed' };
   }
+  // A passing final row closes the loop even when earlier final rows failed:
+  // that is the state the rollback and re-record recovery produces, and the
+  // cap must not keep it open.
+  if (latestFinal.row.status === 'passed') return null;
   if (failedFinals >= failureCap) {
     return {
       stop: 'no_progress',
@@ -1648,11 +1685,10 @@ function finalVerifyGate(rows, failureCap) {
   if (latestFinal.row.status === 'failed') {
     return { stop: 'blocked', reason: 'final verify failed' };
   }
-  if (latestFinal.row.status === 'passed') return null;
   return { stop: 'continue', reason: 'the final verify has not passed' };
 }
 
-function getStatus(contract, rows, projectRoot) {
+function getStatus(contract, rows, projectRoot, statePath) {
   const latestByItem = latestRowsByItem(rows);
   const repeatSet = repeatItemSet(contract);
   const failedItem = contract.items.find((item) => {
@@ -1766,7 +1802,7 @@ function getStatus(contract, rows, projectRoot) {
     completedRounds: completed,
     stalls: stalledUnits(contract, rows),
     in_flight: inFlightUnits(contract, rows),
-    stale: staleItems(contract, latestByItem, projectRoot),
+    stale: staleItems(contract, latestByItem, projectRoot, statePath),
   };
 }
 
@@ -2201,12 +2237,12 @@ function runRunner(command, argv) {
     }
 
     if (command === 'status') {
-      const { completedRounds: completed, final_gate: finalGate, ...status } = getStatus(contract, rows, binding.project_root);
+      const { completedRounds: completed, final_gate: finalGate, ...status } = getStatus(contract, rows, binding.project_root, statePath);
       printResult(status);
       return 0;
     }
     if (command === 'next') {
-      let status = getStatus(contract, rows, binding.project_root);
+      let status = getStatus(contract, rows, binding.project_root, statePath);
       const ready = getReadyItems(contract, rows, status);
       if (ready.length > 0 && ready[0].mutates) {
         captureBaselineIfNeeded(contract, rows, ready[0], status.round, statePath, binding, digests);
@@ -2216,7 +2252,7 @@ function runRunner(command, argv) {
         // carries no work status, and the recomputed status is what the caller
         // reads: done only when the command passed.
         appendFinalVerifyRow(contract, rows, statePath, binding, digests);
-        status = getStatus(contract, rows, binding.project_root);
+        status = getStatus(contract, rows, binding.project_root, statePath);
       }
       printResult({ round: status.round, ready, stop: status.stop, in_flight: status.in_flight });
       return 0;
@@ -2278,7 +2314,7 @@ function runRunner(command, argv) {
     // what a record would and never writes a work row of its own.
     if (command === 'start') {
       const { item } = validateUnitOptions(contract, options);
-      const status = getStatus(contract, rows, binding.project_root);
+      const status = getStatus(contract, rows, binding.project_root, statePath);
       const area = options.area === undefined ? null : options.area;
       assertRecordAllowed(contract, rows, status, item, area, 'start');
       const row = {
@@ -2306,15 +2342,22 @@ function runRunner(command, argv) {
     // failure cap and the vacuity guard count.
     if (command === 'rollback') {
       const contents = fs.existsSync(statePath) ? fs.readFileSync(statePath, 'utf8') : '';
-      const lineTexts = contents.split(/\r?\n/);
+      const lineTexts = contents === '' ? [] : contents.split(/\r?\n/);
+      // A final newline leaves one empty entry after the last line, and an empty
+      // or missing log holds no line at all, so both stand past the end.
+      if (contents.endsWith('\n')) {
+        lineTexts.pop();
+      }
       const lineText = lineTexts[options.line - 1];
       const target = rows.find((row) => rowLineNumbers.get(row) === options.line);
       const refuse = (why) => new RefusalError('rollback refuses line ' + options.line + ': ' + why);
+      // readState skips blank physical lines, so the target lookup alone reports
+      // one as past the end. The physical line text is what decides.
+      if (lineText !== undefined && lineText.trim().length === 0) {
+        throw refuse('the line is blank');
+      }
       if (target === undefined) {
         throw refuse('it is past the end of loop-state.jsonl');
-      }
-      if (lineText === undefined || lineText.trim().length === 0) {
-        throw refuse('the line is blank');
       }
       if (supersededLines.has(options.line)) {
         throw refuse('a rollback row already supersedes it');
@@ -2335,7 +2378,9 @@ function runRunner(command, argv) {
         kind: 'rollback',
         supersedes_line: options.line,
         supersedes_sha256: crypto.createHash('sha256').update(lineText).digest('hex'),
-        item: target.item,
+        // A final row names no unit, so its rollback states the absence rather
+        // than dropping the key every rollback reader expects to find.
+        item: target.item === undefined ? null : target.item,
         area: unitArea(target),
         reason: options.reason,
         contract: digests,
@@ -2348,7 +2393,7 @@ function runRunner(command, argv) {
     }
 
     const { item, isRepeat } = validateRecordOptions(contract, rows, options);
-    const status = getStatus(contract, rows, binding.project_root);
+    const status = getStatus(contract, rows, binding.project_root, statePath);
     const area = options.area === undefined ? null : options.area;
     assertRecordAllowed(contract, rows, status, item, area);
 
@@ -2386,7 +2431,7 @@ function runRunner(command, argv) {
       // The fingerprint is taken after the verify, so it names the content the
       // observed result actually covered rather than the tree it started on.
       const scopePaths = contract.scopes && contract.scopes[item.id] ? contract.scopes[item.id] : [];
-      tree = treeFingerprint(binding.project_root, scopePaths);
+      tree = treeFingerprint(binding.project_root, scopePaths, statePath);
     }
 
     if (recordedStatus === 'verified' && item.mutates

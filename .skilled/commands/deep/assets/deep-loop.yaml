@@ -128,7 +128,7 @@ workflow:
       step_dispatch_ready:
         for_each: "item in next.ready, in returned order"
         action: "The AI dispatches item.executor with item.evidence_bar."
-        start_command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs start --packet '{spec_folder}' --item {item.id} --owner {item.executor}"
+        start_command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs start --packet '{spec_folder}' --item {item.id} --owner '{item.executor}'"
         start_rule: "Run start once for each item right before it is dispatched, adding --area '{item.area}' only when item.area is not null. The started row marks the work as in flight on a resume; it never replaces the record that closes the item."
         constraints:
           - "Do not use loop.cjs to launch an executor or worker."
@@ -141,7 +141,7 @@ workflow:
         failed_record_command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet '{spec_folder}' --item {item.id} --status failed --verify-cmd '{item.verify}' --note '{note}'"
         repaired_record_command: "node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs record --packet '{spec_folder}' --item {item.id} --status repaired --verify-cmd '{item.verify}' --exit {verify_exit} --old-cmd '{old_verify}' --reason '{repair_reason}' --new-cmd '{new_verify}'"
         exit_argument: "Add --exit {verify_exit} only to a record whose verify the runner already ran, using the exit code its last row printed. Never supply an exit code nothing observed."
-        quoting_rule: "Single-quote every free-text value: the spec folder, the verify command, the area, the note and the repair values. Inside a single-quoted argument, write each embedded single quote as the four-character shell sequence '\\''. Never wrap a free-text value in double quotes: the shell would expand $, backticks and variables, or end the argument at an embedded double quote before loop.cjs sees the value."
+        quoting_rule: "Single-quote every free-text value: the spec folder, the verify command, the owner, the area, the note and the repair values. Inside a single-quoted argument, write each embedded single quote as the four-character shell sequence '\\''. Never wrap a free-text value in double quotes: the shell would expand $, backticks and variables, or end the argument at an embedded double quote before loop.cjs sees the value."
         area_argument: "Add --area '{item.area}' only when item.area is not null."
         note_argument: "Add --note '{note}' only to a failed or repaired record, such as naming a missing COUNTS line."
         repair_arguments: "When status is repaired, append --old-cmd '{old_verify}' --reason '{repair_reason}' --new-cmd '{new_verify}'. Do not append these for other statuses."

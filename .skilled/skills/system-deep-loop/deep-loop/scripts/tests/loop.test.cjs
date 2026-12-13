@@ -1324,7 +1324,7 @@ test('deep-loop workflow records findings and shell-quotes free-text arguments',
   assert.ok(workflow.includes('area_argument: "Add --area \'{item.area}\' only when item.area is not null."'));
   assert.ok(workflow.includes('repair_arguments: "When status is repaired, append --old-cmd \'{old_verify}\' --reason \'{repair_reason}\' --new-cmd \'{new_verify}\'. Do not append these for other statuses."'));
   assert.ok(workflow.includes("the four-character shell sequence '\\\\''"));
-  assert.match(workflow, /quoting_rule: "[^\n]*Never wrap a free-text value in double quotes/);
+  assert.match(workflow, /quoting_rule: "[^\n]*the verify command, the owner, the area[^\n]*Never wrap a free-text value in double quotes/);
 });
 
 test('deep-loop workflow stops on runner error exits instead of reporting an undefined stop', () => {
@@ -1379,7 +1379,7 @@ test('deep-loop workflow starts each dispatched item and reports in-flight work 
   const dispatch = workflow.slice(workflow.indexOf('step_dispatch_ready:'), workflow.indexOf('step_baseline_passed:'));
 
   assert.match(dispatch, /loop\.cjs start --packet '\{spec_folder\}' --item \{item\.id\}/);
-  assert.match(dispatch, /--owner \{item\.executor\}/);
+  assert.match(dispatch, /--owner '\{item\.executor\}'/);
   assert.match(resume, /in_flight/);
   assert.match(resume, /owner, started_at and lease_expired/);
 });
@@ -2607,6 +2607,43 @@ test('rollback refuses rows it may not supersede', (t) => {
   assert.equal(readJsonResult(passedFinal).supersedes_line, 9);
 });
 
+test('rollback names a blank line instead of a line past the end', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+    ['repair', 'inspect', 'local agent', 'no', 'each fix has a diff', 'node repair.cjs'],
+  ]);
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { item: 'repair', status: 'verified' }),
+  ]);
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  const lines = fs.readFileSync(statePath, 'utf8').trimEnd().split('\n');
+  // readState skips the blank line, so it has no row to target and only the
+  // physical line text can tell it apart from a position past the end.
+  fs.writeFileSync(statePath, [lines[0], '', ...lines.slice(1), ''].join('\n'), 'utf8');
+  const before = fs.readFileSync(statePath);
+
+  const blank = runCli(['rollback', '--packet', packetDir, '--line', '2', '--reason', 'the line is blank']);
+  assert.equal(blank.status, 1, blank.stderr);
+  const blankOutput = readJsonResult(blank);
+  assert.equal(blankOutput.ok, false);
+  assert.ok(blankOutput.errors.some((error) => error.includes('line 2') && error.includes('the line is blank')), blankOutput.errors.join('\n'));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+
+  const beyond = runCli(['rollback', '--packet', packetDir, '--line', '10', '--reason', 'the row no longer holds']);
+  assert.equal(beyond.status, 1, beyond.stderr);
+  const beyondOutput = readJsonResult(beyond);
+  assert.equal(beyondOutput.ok, false);
+  assert.ok(beyondOutput.errors.some((error) => error.includes('line 10') && error.includes('past the end')), beyondOutput.errors.join('\n'));
+  assert.deepEqual(fs.readFileSync(statePath), before);
+
+  // The blank line still counts as a physical line, so the row after it keeps
+  // the line number the log shows and remains a valid target.
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '3', '--reason', 'the repair no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+  assert.equal(readJsonResult(rolledBack).supersedes_line, 3);
+});
+
 test('a hand-edited superseded line is refused', (t) => {
   const packetDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
@@ -2673,6 +2710,62 @@ test('a failing final verify blocks and then caps', (t) => {
   const capped = readJsonResult(runCli(['status', '--packet', packetDir]));
   assert.equal(capped.stop, 'no_progress');
   assert.equal(capped.reason, 'the final verify failed 3 times, reaching the failure cap of 3');
+});
+
+test('a passing final verify closes the loop after earlier failed finals', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [
+    runnerRow(packetDir, { item: 'inspect', status: 'verified' }),
+    runnerRow(packetDir, { kind: 'final', status: 'failed' }),
+    runnerRow(packetDir, { kind: 'final', status: 'failed' }),
+    runnerRow(packetDir, { kind: 'final', status: 'failed' }),
+  ]);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'no_progress');
+
+  // The documented recovery reopens the item, so its next work row starts a
+  // tree that the earlier final failures never tested.
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '1', '--reason', 'the verify no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+  assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'continue');
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  assert.equal(readJsonResult(recorded).status, 'verified');
+
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), 'process.exitCode = 0;\n', 'utf8');
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'done');
+
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  const lastRow = rows[rows.length - 1];
+  assert.equal(lastRow.kind, 'final');
+  assert.equal(lastRow.status, 'passed');
+  assert.equal(lastRow.verify.exit, 0);
+
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.equal(status.stop, 'done');
+  assert.equal(status.reason, 'every item is verified');
+});
+
+test('next records a failing final verify as failed and stops blocked', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'verified' })]);
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), 'process.exitCode = 1;\n', 'utf8');
+
+  const next = readJsonResult(runCli(['next', '--packet', packetDir]));
+  assert.equal(next.stop, 'blocked');
+  assert.deepEqual(next.ready, []);
+
+  const rows = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1].kind, 'final');
+  assert.equal(rows[1].status, 'failed');
+  assert.equal(rows[1].verify.cmd, 'node final.cjs');
+  assert.equal(rows[1].verify.exit, 1);
+  assert.equal(rows[1].verify.timed_out, false);
 });
 
 test('next runs the final verify and status reaches done', (t) => {
@@ -2814,6 +2907,28 @@ test('rolling back a passed final row returns continue and the next next reruns 
   assert.equal(rows[3].status, 'passed');
 });
 
+test('rolling back a final row written by next carries a null item', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'node inspect.cjs'],
+  ], { extraLines: ['final verify: node final.cjs'] });
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'verified' })]);
+  fs.writeFileSync(path.join(packetDir, 'final.cjs'), 'process.exitCode = 0;\n', 'utf8');
+  assert.equal(readJsonResult(runCli(['next', '--packet', packetDir])).stop, 'done');
+
+  const rolledBack = runCli(['rollback', '--packet', packetDir, '--line', '2', '--reason', 'the final gate no longer holds']);
+  assert.equal(rolledBack.status, 0, rolledBack.stderr);
+  const row = readJsonResult(rolledBack);
+  assert.equal(row.kind, 'rollback');
+  assert.equal(row.supersedes_line, 2);
+  assert.equal(Object.prototype.hasOwnProperty.call(row, 'item'), true);
+  assert.equal(row.item, null);
+  assert.equal(row.area, null);
+
+  const lines = fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.equal(Object.prototype.hasOwnProperty.call(lines[2], 'item'), true);
+  assert.equal(lines[2].item, null);
+});
+
 
 test('a run row carries duration, producer and verify source', (t) => {
   const packetDir = listPacket(t, [
@@ -2919,6 +3034,26 @@ test('check rejects an absolute scope path', (t) => {
   assert.deepEqual(fs.readFileSync(statePath), before);
 });
 
+test('check rejects a scope path that escapes the project root', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect .., src/../.., ../outside.cjs, src/../../outside.cjs'] });
+  const statePath = path.join(packetDir, 'loop-state.jsonl');
+  writeState(packetDir, [runnerRow(packetDir, { item: 'inspect', status: 'failed' })]);
+  const before = fs.readFileSync(statePath);
+
+  const result = runCli(['check', '--packet', packetDir]);
+  assert.equal(result.status, 1);
+  const errors = readJsonResult(result).errors;
+  for (const file of ['..', 'src/../..', '../outside.cjs', 'src/../../outside.cjs']) {
+    assert.ok(
+      errors.some((error) => error.includes('scope path "' + file + '" must stay inside the project root')),
+      errors.join('\n'),
+    );
+  }
+  assert.deepEqual(fs.readFileSync(statePath), before);
+});
+
 test('check rejects a scope line with a pipe without breaking the table', (t) => {
   const packetDir = listPacket(t, [
     ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
@@ -2966,6 +3101,55 @@ test('editing an unrelated file leaves stale empty', (t) => {
   assert.equal(recorded.status, 0, recorded.stderr);
 
   fs.writeFileSync(unrelatedPath, 'changed but still unrelated\n', 'utf8');
+  const status = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(status.stale, []);
+});
+
+test('editing an ignored scoped file marks its item stale', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect build/out.txt'] });
+  fs.writeFileSync(path.join(packetDir, '.gitignore'), 'build/\n', 'utf8');
+  fs.mkdirSync(path.join(packetDir, 'build'), { recursive: true });
+  const scopedPath = path.join(packetDir, 'build', 'out.txt');
+  fs.writeFileSync(scopedPath, 'first build\n', 'utf8');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.match(row.tree.scope_sha256, /^[a-f0-9]{64}$/);
+
+  const fresh = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(fresh.stale, []);
+
+  // An ignored file never reaches the git listing, so only the on-disk walk can
+  // see the edit that happened after the fingerprint was taken.
+  fs.writeFileSync(scopedPath, 'second build\n', 'utf8');
+  const changed = readJsonResult(runCli(['status', '--packet', packetDir]));
+  assert.deepEqual(changed.stale, [{ item: 'inspect', line: 1 }]);
+});
+
+test('a scope that contains the packet folder stays fresh after a record', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-scope-packet-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  childProcess.execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
+  const packetDir = path.join(root, 'loop-packet');
+  fs.mkdirSync(packetDir);
+  fs.writeFileSync(path.join(packetDir, 'goal.md'), makeGoal('list', '3 rounds'), 'utf8');
+  fs.writeFileSync(path.join(packetDir, 'loop.md'), makeLoop([
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'test -e .git'],
+  ], { extraLines: ['scope: inspect loop-packet'] }), 'utf8');
+
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'));
+  assert.equal(recorded.status, 0, recorded.stderr);
+  const row = readJsonResult(recorded);
+  assert.equal(row.status, 'verified');
+  assert.match(row.tree.scope_sha256, /^[a-f0-9]{64}$/);
+
+  // The record appends its own row inside the scoped folder, so the log must not
+  // count as scoped content or every item would read stale after its own write.
+  assert.equal(fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim().split('\n').length, 1);
   const status = readJsonResult(runCli(['status', '--packet', packetDir]));
   assert.deepEqual(status.stale, []);
 });
