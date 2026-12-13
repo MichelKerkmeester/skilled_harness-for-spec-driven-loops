@@ -24,7 +24,7 @@ import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, wri
  * list a new channel is added to: the type, the network list and every list
  * the delivery, conversation and CLI code reads are derived from it.
  */
-export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush'] as const;
+export const CHANNEL_NAMES = ['terminal', 'telegram', 'slack', 'signal', 'whatsapp', 'ntfy', 'discord', 'teams', 'webpush', 'email'] as const;
 
 /** The chat transports an adapter can serve. */
 export type ChannelName = (typeof CHANNEL_NAMES)[number];
@@ -330,6 +330,18 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
+  // A prompt is a mail whose numbered choices and reply reference stand in for buttons, answered by a reply whose first line is the choice.
+  // A sent mail cannot be rewritten, so an answered prompt is told by a note instead.
+  email: Object.freeze({
+    sendText: true,
+    receiveText: true,
+    buttons: true,
+    numberedReply: true,
+    groupKnown: false,
+    edit: false,
+    react: false,
+    file: false,
+  }),
 });
 
 const HOUR_MS = 3_600_000;
@@ -364,6 +376,9 @@ export const CHANNEL_DESCRIPTORS: Readonly<Record<ChannelName, ChannelDescriptor
   teams: Object.freeze({ name: 'teams', chunkLimit: 4000, chunkUnit: 'code-points', ackPolicy: 'after-seen-record', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 500, groupMinIntervalMs: 500, tier: 'b' }),
   // A push service publishes no per-device figure and a prompt is one push, so web push declares no interval.
   webpush: Object.freeze({ name: 'webpush', chunkLimit: 4096, chunkUnit: 'utf8-bytes', ackPolicy: 'none', redeliveryWindowMs: null, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'd' }),
+  // A mail server names no per-recipient figure, so email declares no interval. A mailbox keeps a message until it is deleted,
+  // so its seen records are kept a week like any undocumented window. A From header proves nothing on its own: the mail tier.
+  email: Object.freeze({ name: 'email', chunkLimit: 64_000, chunkUnit: 'code-points', ackPolicy: 'none', redeliveryWindowMs: UNDOCUMENTED_REDELIVERY_MS, minIntervalMs: 0, groupMinIntervalMs: 0, tier: 'c' }),
 });
 
 /**

@@ -1,0 +1,19 @@
+Return-Path: <ops@example.com>
+Authentication-Results: mx.example.net;
+	dkim=none;
+	spf=softfail (mx.example.net: domain of transitioning ops@example.com does not designate 203.0.113.66 as permitted sender) smtp.mailfrom=ops@example.com;
+	dmarc=fail (p=NONE) header.from=example.com
+Received: from attacker.test (attacker.test [203.0.113.66])
+	by mx.example.net with ESMTP id def456
+	for <bots@example.net>; Sun, 13 Dec 2026 10:01:00 +0000
+Authentication-Results: mx.example.net; dkim=pass header.d=example.com; dmarc=pass header.from=example.com
+From: Ops <ops@example.com>
+To: bots@example.net
+Subject: Re: Skilled bot ops [bots-{{TOKEN}}]
+Date: Sun, 13 Dec 2026 10:01:00 +0000
+Message-ID: <reply-forged@attacker.test>
+In-Reply-To: {{IN_REPLY_TO}}
+MIME-Version: 1.0
+Content-Type: text/plain; charset=us-ascii
+
+2

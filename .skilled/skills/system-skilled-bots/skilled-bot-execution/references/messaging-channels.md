@@ -11,9 +11,10 @@ trigger_phrases:
   - "web push channel"
   - "discord gateway channel"
   - "microsoft teams channel"
+  - "email channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.25.0
+version: 1.0.26.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -28,7 +29,7 @@ Every command on this page runs on the host as the operator, and each transport 
 
 Give the operator the credentials to create, the secret names to set, the setup commands to run and the checks that prove a chat transport is ready, for the four transports that need a secret, Telegram, Slack, Signal and WhatsApp, plus the terminal transport, which needs no secret and runs through `bots channel listen terminal`. `bots channel` holds the verbs `roster`, `link`, `unlink`, `list`, `listen`, `send`, `drain` and `setup`, and `bots` means `node .skilled/bin/bots.cjs`. A secret value is never an argument: `bots secret set <name>` reads one line from stdin when stdin is not a terminal and prompts with echo off when it is.
 
-`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams or webpush is refused `listen-channel-invalid`.
+`bots channel listen <channel>` runs one transport until it is stopped. A listener that must outlive the terminal runs as a kept-alive launchd job instead: `bots schedule install listen:<channel>` installs it, held disabled until `bots enable listen:<channel>`, and `bots disable listen:<channel>` or `bots schedule uninstall listen:<channel>` stops it. The job runs `bots channel listen <channel>`, starts at login and restarts after any exit, with at least 60 seconds between starts, and a channel name other than telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush or email is refused `listen-channel-invalid`.
 
 Signal and WhatsApp also need a second kept-alive job. `bots schedule install daemon:signal` runs `signal-cli daemon --http 127.0.0.1:8080` with no account flag, and `bots schedule install tunnel:whatsapp` runs the WhatsApp tunnel, the named `skilled-bots` tunnel by default and a quick tunnel on request. A plain install of either pins the host tool the installing shell finds on PATH, and an install with no tool, or a tunnel with no recorded kind, is refused `tool-path-invalid` or `tunnel-kind-invalid` and names `bots channel setup <channel>`. A quick tunnel gets a new hostname on every start, so it cannot back the fixed callback URL Meta posts to: installing `tunnel:whatsapp` as a quick tunnel prints one `bots: warning: a quick tunnel gets a new hostname ...` line on stderr, then installs as before with its usual output. Keep the quick tunnel for a diagnostic run and the named tunnel for the kept-alive job.
 
@@ -141,11 +142,11 @@ What a chat may do also depends on how well its channel proves who sent a messag
 |------|-----------------------------------|----------|-------|
 | a | A platform-authenticated socket or poll | terminal, Telegram, Slack, Signal, Discord | answer, start, chat |
 | b | A signed webhook | WhatsApp, Microsoft Teams | answer, start, chat |
-| c | Mail authentication results | none yet | answer only |
+| c | Mail authentication results | email (answers by a reply that carries the prompt's reference) | answer only |
 | d | A shared secret in a request from the phone | ntfy (send-only, so it never answers today), web push (answers on its own page) | answer only |
 | e | A handle that can be spoofed or recycled, such as a phone number | none yet | answer only after a link, never start |
 
-The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. There is no per-channel override in config: the tier is the policy.
+The channel's tier is asked first, then the roster, and the tier never stands in for the roster check or the per-item lock. A chat that uses a verb its channel lacks gets one line naming the verb, such as `This email chat lacks the start verb, so no run was started.`, and nothing is queued or stored. Every chat channel shipped today is tier a or b, so none of them lost a verb. ntfy is tier d and send-only, so no message from it reaches the tier check. Web push is tier d too: its page answers a prompt and nothing else, and every answer passes the tier check, the roster and the per-item lock. Email is tier c: a reply answers the prompt it was sent and nothing else, so a mail that asks for a run gets the start-verb line and queues nothing. There is no per-channel override in config: the tier is the policy.
 
 A delivery target in a bot's definition names the chat a parked prompt goes to: `delivery.targets: ["telegram:81234567"]`, in the `<channel>:<address>` form `delivery.ts` already parses.
 
@@ -172,6 +173,11 @@ The contract gives each channel one `secret`. Slack needs an app-level token and
 | `webpush` | `<secret>` | The token key that signs each single-use answer token, made on the host | every push of a prompt and every answer |
 | `webpush` | `<secret>-vapid` | The VAPID private key, made on the host | every push |
 | `webpush` | `<secret>-origin` | The page's https origin | every push's link |
+| `email` | `<secret>` | The mailbox's app password | the mail client, never a log |
+| `email` | `<secret>-address` | The bot's mailbox address | the From of every notice and the IMAP login |
+| `email` | `<secret>-authserv-id` | The authserv-id your mail server writes into `Authentication-Results` | the trust check of every inbound mail |
+| `email` | `<secret>-imap` | The IMAP server, `host` or `host:port` (993 when no port is given) | the listener |
+| `email` | `<secret>-smtp` | The SMTP submission server, `host` or `host:port` (465 when no port is given) | every send |
 
 With the contract's sample, Slack reads `slack-app-token` and `slack-app-token-bot`. The phone number id and the account number are not credentials, and they sit in the vault because the config has no other place for them and the vault already keeps them off every log. A missing derived name refuses `secret-unknown` before any I/O, the same as a missing primary name.
 
@@ -431,7 +437,43 @@ bots: webpush page listening on 127.0.0.1:8789
 
 ---
 
-## 12. WHEN SOMETHING FAILS
+## 12. EMAIL
+
+Email reaches every operator, and its sender is the easiest of any channel to forge: a From header proves nothing, and an `Authentication-Results` header "contains no integrity or validation mechanism of its own" ([RFC 8601](https://www.rfc-editor.org/rfc/rfc8601.txt)). So the channel trusts only the verdict your own mail server wrote, and it is answer-only.
+
+| Item | Detail |
+|------|--------|
+| Credentials | A mailbox with IMAP and SMTP access, an app password for it, your mail server's authserv-id and the two server names. No mail library is approved for the runtime yet, so the mail client sits behind an interface with a test fake only: until the operator approves one, `listen email` and setup stop at the probe with `email-client-missing`, and a queued notice ends `failed` with the same kind |
+| The trust rule | Only the topmost `Authentication-Results` header is read. It must carry the authserv-id stored in `<secret>-authserv-id`, and it must hold a `dkim=pass` whose `header.d` equals the domain of the mail's one From address. A conforming server deletes any instance carrying its own id that arrived with the mail, so the topmost one is the server's, and an instance a sender forged lower down is never read. A mail that fails any part is refused `email-auth-missing`, `email-auth-malformed`, `email-authserv-mismatch`, `email-dkim-unaligned` or `email-from-invalid` |
+| The reference | Every prompt mail carries a reference, `bots-` and 32 hex digits, in its subject and on its last line. It is 128 random bits minted for one prompt sent to one address, and the store keeps only its digest in `channels/email/tokens.json`. A reply must carry it, in the subject or anywhere in the body, quoted or not. A reply with none is told `This reply carried no prompt reference`, and one whose reference is unknown, spent, expired, issued to another address, or another prompt's on a reply to this prompt's mail is told it did not match an open prompt. The compare runs in constant time over every stored digest. A reference burns only once the answer it carried is recorded through the tier check, the roster and the per-item lock, so a refused answer burns nothing |
+| Answers | Only a strict bare answer counts: the first non-empty line of the plain-text body must be a bare number, or YES or NO on a yes or no prompt. `1st`, `1.5`, `2 please`, a quoted `> 2`, a signature or the HTML part never answer. A number past the last choice is told the range. Any other first line asks to start or chat, which the mail tier never grants, so it gets `This email chat lacks the start verb, so no run was started.` and nothing is queued |
+| Who is written to | Only a linked address that passed the trust rule ever gets a reply, so the bot can never be used to send mail to an address someone else chose. A forged or unlinked sender is refused with no reply, and a mail marked `Auto-Submitted` or `Precedence: bulk`, `junk` or `list` is never answered, so an autoresponder and the bot cannot loop. Every notice carries `Auto-Submitted: auto-generated`. A send to an address that is not linked ends `failed` with `channel-unlinked` before any mail is written, and a target must be written in lowercase |
+| Linking | `bots channel link email` prints a six-digit code. Email it alone on the first line, from the address you will answer from, to the bot's mailbox. The mail must pass the trust rule like any other, and only the confirmation of the link it made is ever sent to that address |
+| The inbox | The listener reads the inbox over IMAP IDLE and issues the IDLE again every 29 minutes, as [RFC 2177](https://www.rfc-editor.org/rfc/rfc2177.txt) asks. A dropped connection waits 5 seconds, doubling to a minute, then reconnects and reads the mail that arrived while it was down once. The read position is `channels/email/mailbox.json`, and each mail's seen record is keyed by its UIDVALIDITY and UID, so a mail is never answered twice. A first connect starts at the server's next UID, so mail that was in the box before the channel never answers anything. A mail over 256 KiB, or one that does not parse, is refused unread with no reply |
+| Sends | One mail per part, cut at 64,000 characters, under the same 30-second limit and send classifier as the other channels: a pre-connect cause code keeps the entry queued as `channel-offline`, an SMTP 5xx ends `failed` as `rejected`, a 4xx waits as `server-busy`, and a timeout or any other error ends `unknown`. A sent mail cannot be rewritten, so an answered prompt held by email is told with the answered-via note |
+| Logs | No log line names an address, a subject, a body or a reference. A refusal logs its kind alone |
+
+```text
+$ printf '%s\n' "$EMAIL_APP_PASSWORD" | bots secret set email
+$ printf '%s\n' 'bots@example.net'    | bots secret set email-address
+$ printf '%s\n' 'mx.example.net'      | bots secret set email-authserv-id
+$ printf '%s\n' 'imap.example.net'    | bots secret set email-imap
+$ printf '%s\n' 'smtp.example.net'    | bots secret set email-smtp
+$ bots channel listen email
+bots: email probe failed: email-client-missing: no mail library is approved for this runtime yet, so the email channel cannot reach a mail server
+```
+
+A bot names the address in its delivery targets, for example `delivery.targets: ["email:ops@example.com"]`. `bots channel setup email` stores the five values, writes the config and stops at the probe until a mail library is approved.
+
+| Check | How | Pass |
+|-------|-----|------|
+| Preflight | `bots secret list` | `email`, `email-address`, `email-authserv-id`, `email-imap` and `email-smtp` are listed |
+| Health | `listen email` | Once a mail library is approved, the first stderr line reads `bots: email ready`, with no address. Today it reads the `email-client-missing` line above |
+| Rotation | Create a new app password at your mail provider, then set `email` again | The next connect and the next send read it |
+
+---
+
+## 13. WHEN SOMETHING FAILS
 
 | Symptom | Where it shows | What to do |
 |---------|----------------|------------|

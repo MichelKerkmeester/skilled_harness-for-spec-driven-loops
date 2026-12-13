@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { channelLockFile, readChannelConfig, readListenerHealth, withStateLock, writeChannelConfig } from './channel.js';
 import { clearDiscordHealth, createDiscordTransport } from './channel-discord.js';
 import { readLinks, readRoster, rosterAdd, startLink, unlinkChannel } from './channel-link.js';
+import { createEmailTransport, EMAIL_ADDRESS_SUFFIX, EMAIL_AUTHSERV_SUFFIX, EMAIL_IMAP_SUFFIX, EMAIL_SMTP_SUFFIX } from './channel-email.js';
 import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX } from './channel-ntfy.js';
 import { createSignalTransport, SIGNAL_DAEMON_URL } from './channel-signal.js';
 import { createSlackTransport } from './channel-slack.js';
@@ -785,7 +786,11 @@ function linkStep(options: ChannelSetupOptions, base: string, probed: ProbedName
       if (!started.ok) return { state: 'failed', detail: started.reason };
 
       if (options.channel === 'whatsapp') options.io.out(callbackLine(options));
-      if (origin !== null && origin.ok) {
+      // A mail is linked by the code it carries from the address that will answer, so the line names the mailbox to send it to.
+      const mailbox = options.channel === 'email' ? resolveSecret(options.stateRoot, options.identity, `${base}${EMAIL_ADDRESS_SUFFIX}`, options.secretOptions) : null;
+      if (mailbox !== null && mailbox.ok) {
+        options.io.out(`bots: within five minutes, email this code alone on the first line to ${mailbox.value.trim().toLowerCase()} from the address you will answer from: ${started.value.code}`);
+      } else if (origin !== null && origin.ok) {
         // The page takes its code only from this link, so the code is never typed and a six-digit one never exists.
         options.io.out('bots: open this link on the phone within five minutes and turn on notices; on an iPhone, add the page to the home screen first and paste the link there');
         options.io.out(`bots: ${webpushLinkUrl(origin.value, started.value.code)}`);
@@ -915,6 +920,18 @@ function createProbe(options: ChannelSetupOptions, base: string): () => Promise<
       ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
     }).probe;
   }
+  if (options.channel === 'email') {
+    // No mail library is bound yet, so this probe checks the five stored values and then names the missing client.
+    return createEmailTransport({
+      stateRoot: options.stateRoot,
+      identity: options.identity,
+      checkoutRoot: options.checkoutRoot,
+      secretName: base,
+      env: options.host.env,
+      resolveEnv: options.host.env,
+      ...(options.secretOptions ? { secretOptions: options.secretOptions } : {}),
+    }).probe;
+  }
   if (options.channel === 'webpush') {
     return createWebPushTransport({
       stateRoot: options.stateRoot,
@@ -1011,7 +1028,9 @@ export function channelScope(channel: ConfiguredChannel): string {
  * tunnel for it.
  * Web push makes its token key and its VAPID key on the host, asks only for
  * the page's https origin, and links a device by the code its printed link
- * carries to the page.
+ * carries to the page. Email stores the app password, the mailbox address,
+ * the server's authserv-id and the two servers, and links the address a code
+ * is mailed from.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -1026,7 +1045,8 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
     options.channel !== 'ntfy' &&
     options.channel !== 'discord' &&
     options.channel !== 'teams' &&
-    options.channel !== 'webpush'
+    options.channel !== 'webpush' &&
+    options.channel !== 'email'
   ) {
     return [];
   }
@@ -1077,6 +1097,20 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       probeStep(filled, base, probed),
       rosterStep(filled),
       jobStep(filled, 'listen:teams', ingress),
+      linkStep(filled, base, probed),
+    ];
+  }
+  if (filled.channel === 'email') {
+    return [
+      secretStep(filled, base),
+      secretStep(filled, `${base}${EMAIL_ADDRESS_SUFFIX}`),
+      secretStep(filled, `${base}${EMAIL_AUTHSERV_SUFFIX}`),
+      secretStep(filled, `${base}${EMAIL_IMAP_SUFFIX}`),
+      secretStep(filled, `${base}${EMAIL_SMTP_SUFFIX}`),
+      configStep(filled, base),
+      probeStep(filled, base, probed),
+      rosterStep(filled),
+      jobStep(filled, 'listen:email'),
       linkStep(filled, base, probed),
     ];
   }
@@ -1347,6 +1381,7 @@ function removalLines(channel: ConfiguredChannel): string[] {
   if (channel === 'ntfy') return ['bots: remove the user, its access token and the topic on the ntfy server if you no longer need them'];
   if (channel === 'teams') return ['bots: delete the Azure Bot resource and its app registration in the Azure portal, and remove the app from Teams, if you no longer need them'];
   if (channel === 'webpush') return ['bots: remove the page from the phone home screen and its hostname from the HTTPS ingress if you no longer need them'];
+  if (channel === 'email') return ['bots: revoke the app password at your mail provider, and delete the mailbox if you no longer need it'];
   return ['bots: remove the app in the Meta developer dashboard if you no longer need it'];
 }
 

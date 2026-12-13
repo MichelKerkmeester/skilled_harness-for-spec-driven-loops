@@ -155,7 +155,7 @@ const USAGE = [
   '                 have landed, and never resends a message that may have landed',
   '  channel listen <channel>',
   '                 run one transport until stopped: telegram, slack, signal, whatsapp, ntfy, discord,',
-  '                 teams, webpush or terminal',
+  '                 teams, webpush, email or terminal',
   '  setup channel <channel> [--check [--json]] [--remove] [--secret <name>] [--as <name>]',
   '                 [--tunnel quick|named|own] [--hostname <host>]',
   '                 take a channel from nothing to a linked chat: store its secrets, start its jobs',
@@ -1889,8 +1889,8 @@ const CHANNEL_TRANSPORTS = Object.freeze({});
 // The transports bots channel listen can run, keyed by channel name: the runtime module and the
 // factory it exports. Each later transport adds one row. A row marked announces prints its own ready
 // line once it has bound its port, so listen prints none for it. A row marked private prints its ready
-// line without the probed name, because that name is the account's phone number and the job writes
-// this line to its log.
+// line without the probed name, because that name is the account's phone number or mailbox address
+// and the job writes this line to its log.
 const LISTEN_TRANSPORTS = Object.freeze({
   telegram: Object.freeze({ module: 'channel-telegram', create: 'createTelegramTransport' }),
   slack: Object.freeze({ module: 'channel-slack', create: 'createSlackTransport' }),
@@ -1900,6 +1900,7 @@ const LISTEN_TRANSPORTS = Object.freeze({
   discord: Object.freeze({ module: 'channel-discord', create: 'createDiscordTransport' }),
   teams: Object.freeze({ module: 'channel-teams', create: 'createTeamsTransport', announces: true }),
   webpush: Object.freeze({ module: 'channel-webpush', create: 'createWebPushTransport' }),
+  email: Object.freeze({ module: 'channel-email', create: 'createEmailTransport', private: true }),
   terminal: Object.freeze({ module: 'channel-terminal', create: 'createTerminalTransport' }),
 });
 

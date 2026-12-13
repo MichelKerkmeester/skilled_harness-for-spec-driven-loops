@@ -89,6 +89,7 @@ const CHANNEL_ACKNOWLEDGES: Readonly<Record<DeliveryChannel, boolean>> = Object.
   discord: true,
   teams: true,
   webpush: true,
+  email: true,
 });
 
 /** The one entry of a run that sends nothing: local-only, no target, or a refusal that is not a failure. */

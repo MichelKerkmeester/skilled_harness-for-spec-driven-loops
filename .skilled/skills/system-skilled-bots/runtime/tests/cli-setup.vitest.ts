@@ -336,6 +336,7 @@ describe('FS-09 the check document lists every step and names one next command',
       'channel:discord',
       'channel:teams',
       'channel:webpush',
+      'channel:email',
       'executor-login',
     ]);
     for (const step of doc.steps) expect(Object.keys(step).sort()).toEqual(['by', 'detail', 'id', 'state']);

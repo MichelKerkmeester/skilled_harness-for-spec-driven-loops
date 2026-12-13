@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/010-email-channel"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T05:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built and verified the email channel against a local fake mail client"
+    next_safe_action: "Coordinator reviews and merges into the integration branch, then runs the whole suite there"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-010"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,8 +53,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel-email.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with the genuine, forged, token and idle cases.
-- [ ] `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t email` exits 0.
+- [x] `npx vitest run --no-coverage tests/channel-email.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with the genuine, forged, token and idle cases.
+- [x] `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t email` exits 0.
 - [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
 <!-- /ANCHOR:completion -->
 
@@ -71,11 +71,20 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Baseline | Done | baseline on `BASE` = `4507185e285` (integration head with channel children 001 to 008, 015 web push, 016 Teams and listener health): 11 targeted test files 426 passed, exit 0. The builder brief forbids the whole suite in a build worktree |
+| Measured behavior | Done | measured: re-run 2026-12-13 on `BASE`, no drift. The searches of `channel.ts`, `delivery.ts` and `bots.cjs` and the `lib` listing each exit 1 |
+| Build | Done | `channel-email.ts` behind an injected mail client, `email` at tier c in the one list, the trust rule, the per-prompt reference, the strict bare answer, the IDLE listener with health records, setup steps, the CLI listen row, the step sheet, the reference section and the install guide rows |
+| Final gates | Done | Batch A, the 11 baseline files: 435 passed (+9), exit 0. `channel-email.vitest.ts`: 12 passed, exit 0. Batch B, 15 files that import the changed modules: 624 passed, exit 0. `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | The third completion criterion names the whole suite. The builder brief keeps it for the coordinator's merge gate, so it waits for that merge |
+| `installer.ts` | Named in the spec's file list but unchanged. `listen:email` follows from the one channel list, and IMAP is an outbound connection, so no listen port is taken and `SERVICE_PORTS` is untouched |
+| Mail client | No mail library is approved (OA-3), so the client is an interface with a test fake only. The probe, setup and a send say `email-client-missing` on a real host instead of pretending |
+| Reference placement | The spec says the body holds the token. A reply may carry it in the subject or anywhere in the body, because a mail client may drop the quoted body but keeps the subject. Only the answer line is strict |
+| Linking | An unlinked address is never written to, so linking by a mailed six-digit code sends only the confirmation of the link it made, after the mail passed the trust rule |
+| Docs past the spec list | `assets/channels/email.md` and its README row, `INSTALL-GUIDE.md`, `runtime/lib/README.md` and the feature catalog's listener sentence changed so setup prints a sheet and the guides list the eighteenth setup step |
 <!-- /ANCHOR:log -->

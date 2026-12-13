@@ -20,6 +20,7 @@ import { Readable } from 'node:stream';
 
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES } from '../lib/channel.js';
 import { createDiscordTransport } from '../lib/channel-discord.js';
+import { createEmailTransport } from '../lib/channel-email.js';
 import { createNtfyTransport } from '../lib/channel-ntfy.js';
 import { createSignalTransport } from '../lib/channel-signal.js';
 import { createSlackTransport } from '../lib/channel-slack.js';
@@ -46,6 +47,7 @@ import type {
   ChannelSink,
   ChannelStatus,
 } from '../lib/channel.js';
+import type { EmailMailClient, EmailOutbound } from '../lib/channel-email.js';
 import type { TelegramTransport } from '../lib/channel-telegram.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -291,6 +293,7 @@ export function capabilityMatrix(): Readonly<Record<ChannelName, Readonly<Record
     discord: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     teams: Object.freeze({ sendText: true, buttons: true, edit: true, react: false, file: false }),
     webpush: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
+    email: Object.freeze({ sendText: true, buttons: true, edit: false, react: false, file: false }),
   });
 }
 
@@ -326,6 +329,7 @@ export const CONFORMANCE_CONVERSATION: Readonly<Record<ChannelName, string>> = O
   discord: '1090000000000000001',
   teams: 'a:1conformance-teams',
   webpush: 'skilled-conformance',
+  email: 'ops@example.com',
 });
 
 /** The app token the fake Teams login endpoint hands out, a made-up value. */
@@ -355,6 +359,11 @@ export const CONFORMANCE_SECRETS: ReadonlyArray<readonly [string, string]> = Obj
   // The application server key of the published web push example, a throwaway key that signs nothing real.
   ['webpush-vapid', 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'],
   ['webpush-origin', 'https://bots.example.com'],
+  ['email', 'test-email-app-password-conformance-1'],
+  ['email-address', 'bots@example.net'],
+  ['email-authserv-id', 'mx.example.net'],
+  ['email-imap', '127.0.0.1:9'],
+  ['email-smtp', '127.0.0.1:9'],
 ] as const);
 
 /**
@@ -387,6 +396,18 @@ export function seedWebPushDevice(world: ConformanceWorld, actor = 'ada', endpoi
   links.links[linkKey('webpush', deviceId)] = { channel: 'webpush', chatId: deviceId, senderId: deviceId, actor, linkedAt: at };
   writeStateFile(linksFile(world.stateRoot, world.identity), links);
   return deviceId;
+}
+
+/** Link one address on the email channel, written straight to the links file the transport reads, because a mail goes only to a linked address. */
+export function seedEmailLink(world: ConformanceWorld, address: string = CONFORMANCE_CONVERSATION.email, actor = 'ada'): void {
+  let links: { schemaVersion: 1; links: Record<string, unknown>; codes: Record<string, unknown>; lockouts: Record<string, unknown> } = { schemaVersion: 1, links: {}, codes: {}, lockouts: {} };
+  try {
+    links = JSON.parse(readFileSync(linksFile(world.stateRoot, world.identity), 'utf8')) as typeof links;
+  } catch {
+    // No links file yet, so the address's link is the first.
+  }
+  links.links[linkKey('email', address)] = { channel: 'email', chatId: address, senderId: address, actor, linkedAt: new Date().toISOString() };
+  writeStateFile(linksFile(world.stateRoot, world.identity), links);
 }
 
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
@@ -429,6 +450,8 @@ export interface FakePlatform {
   readonly output: { write(text: string): boolean };
   /** What each later getUpdates call answers, one array per call, then an empty list. */
   readonly telegramUpdates: unknown[][];
+  /** The mail client the email transport submits through, standing where an SMTP server stands. */
+  readonly mail: EmailMailClient;
   /** No transport puts the key on the wire, so the fake tags every message call made while one send runs with that send's key. */
   withKey<T>(key: string, run: () => Promise<T>): Promise<T>;
 }
@@ -569,10 +592,25 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
     throw new Error('the terminal has no HTTP API');
   }) as typeof globalThis.fetch;
 
+  // A notice that carries a prompt reference in its subject is the email form of a buttons prompt.
+  const mail: EmailMailClient = {
+    connect: async () => {
+      throw new Error('the conformance suite opens no mailbox');
+    },
+    fetchSince: async () => [],
+    idle: async () => 'aborted',
+    send: async (message: EmailOutbound) => {
+      requests.push({ channel, url: 'smtp', body: message.text });
+      observe(/\[bots-[0-9a-f]{32}\]/.test(message.subject) ? 'buttons' : 'sendText', message.to);
+    },
+    close: async () => {},
+  };
+
   return {
     channel,
     observations,
     requests,
+    mail,
     fetch: fetchImpl,
     output: {
       write: (text: string): boolean => {
@@ -685,6 +723,9 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
       // A push goes only to a linked device, so the conformance device is subscribed and linked first.
       seedWebPushDevice(world);
       return createWebPushTransport({ ...shared, secretName: 'webpush', fetch: platform.fetch as unknown as Parameters<typeof createWebPushTransport>[0]['fetch'], allowLoopbackEndpoints: true, listenPort: 0, log: () => {} });
+    case 'email':
+      seedEmailLink(world);
+      return createEmailTransport({ ...shared, secretName: 'email', client: () => platform.mail, sleep: async () => {}, log: () => {} });
   }
 }
 
@@ -711,6 +752,7 @@ export const CONFORMANCE_EDIT_TARGET: Readonly<Record<ChannelName, string>> = Ob
   discord: '1090000000000000101',
   teams: '1764104700001',
   webpush: 'webpush-conformance-1',
+  email: '<conformance-1@example.net>',
 });
 
 /** The intent one case sends, so every case sends the intent its operation names to the conversation its channel owns. */

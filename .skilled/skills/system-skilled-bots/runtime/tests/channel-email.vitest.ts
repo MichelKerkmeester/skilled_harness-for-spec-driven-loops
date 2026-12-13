@@ -1,0 +1,617 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Email Channel Tests
+// ───────────────────────────────────────────────────────────────────
+//
+// Every test drives the real email transport over a fake mail client that
+// stands where an SMTP and an IMAP server stand, so no test opens a socket,
+// reaches a mail server or uses a real credential. The raw replies are the
+// fixtures under fixtures/email, filled with the reference a prompt was sent.
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { removePromptEntry, writePromptEntry } from '../lib/channel-approval.js';
+import {
+  BUTTONS_PROMPT_LINE,
+  createEmailTransport,
+  EMAIL_IDLE_REISSUE_MS,
+  EMAIL_RECONNECT_MS,
+  EMAIL_TOKEN_MISSING_REPLY,
+  EMAIL_TOKEN_REFUSED_REPLY,
+  emailTokensFile,
+  readEmailTokens,
+} from '../lib/channel-email.js';
+import { rosterAdd, startLink } from '../lib/channel-link.js';
+import { drainQueue, enqueueChannel, listQueueEntries, noticeKey } from '../lib/channel-queue.js';
+import { readListenerHealthRecord, REPLIES, verbRefusedReply } from '../lib/channel.js';
+import { choiceBlock } from '../lib/delivery.js';
+import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { listInbox, queuePaths } from '../lib/request-queue.js';
+import { newRunId } from '../lib/runner.js';
+import { setSecret } from '../lib/secrets.js';
+import { seedEmailLink } from './channel-support.js';
+import { botWorld, IDENTITY } from './runner-support.js';
+import { cleanupTemp } from './support.js';
+
+import type { EmailClientFactory, EmailFetched, EmailOutbound, EmailTransport } from '../lib/channel-email.js';
+import type { ChannelInbound, SendCursor } from '../lib/channel.js';
+import type { NeedsYouItem } from '../lib/needs-you.js';
+import type { BotWorld } from './runner-support.js';
+
+afterEach(cleanupTemp);
+
+// ───────────────────────────────────────────────────────────────────
+// 1. HELPERS
+// ───────────────────────────────────────────────────────────────────
+
+/** The operator's linked address, the address every fixture is from. */
+const OPS = 'ops@example.com';
+
+/** The made-up app password, distinct so a leak into a log is found by a plain search. */
+const APP_CREDENTIAL = 'test-email-app-password-7c1e';
+
+/** The fixture folder. */
+const FIXTURES = join(import.meta.dirname, 'fixtures', 'email');
+
+/** A world with ada on the roster, the five email values stored and ops@example.com linked to ada. */
+function world(): BotWorld {
+  const made = botWorld();
+  expect(rosterAdd(made.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
+  for (const [name, value] of [['email', APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:465']]) {
+    const stored = setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(stored.reason);
+  }
+  seedEmailLink({ stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env }, OPS);
+  return made;
+}
+
+/** One open needs-you item, written straight to the state root. */
+function item(made: BotWorld, options: string[] | null): NeedsYouItem {
+  const created = new Date();
+  const id = newRunId(created);
+  const written: NeedsYouItem = {
+    id,
+    runId: id,
+    botId: 'manual-ok',
+    identity: IDENTITY,
+    question: 'Which channel?',
+    options,
+    createdAt: created.toISOString(),
+    expiresAt: needsYouExpiry(created, 7),
+    evidence: [],
+    prompt: 'The parked prompt.',
+    specFolder: null,
+    answer: null,
+    resumeRequestId: null,
+  };
+  const stored = writeNeedsYouItem(made.stateRoot, written);
+  if (!stored.ok) throw new Error(stored.reason);
+  return written;
+}
+
+/** A fake mail client: it records every submission and serves an inbox the test fills. */
+interface FakeMail {
+  factory: EmailClientFactory;
+  sent: EmailOutbound[];
+  inbox: EmailFetched[];
+  connects: number;
+  idles: number;
+  fetches: number[];
+  /** Scripted submission failures, thrown in order before the script runs out. */
+  failures: unknown[];
+  /** Add one mail with the next UID, and wake a running IDLE when asked. */
+  deliver(raw: Buffer, wake?: boolean): void;
+  /** Drop the connection under a running IDLE. */
+  drop(): void;
+}
+
+function fakeMail(): FakeMail {
+  let nextUid = 1;
+  let wake: ((value: 'exists' | 'aborted') => void) | null = null;
+  let fail: ((error: unknown) => void) | null = null;
+  const mail: FakeMail = {
+    sent: [],
+    inbox: [],
+    connects: 0,
+    idles: 0,
+    fetches: [],
+    failures: [],
+    deliver: (raw, shouldWake = false) => {
+      mail.inbox.push({ uid: nextUid, raw });
+      nextUid += 1;
+      if (shouldWake && wake !== null) wake('exists');
+    },
+    drop: () => {
+      if (fail !== null) fail(Object.assign(new Error('connection reset'), { code: 'ECONNRESET' }));
+    },
+    factory: () => ({
+      connect: async () => {
+        mail.connects += 1;
+        return { uidValidity: 7, uidNext: nextUid };
+      },
+      fetchSince: async (afterUid: number) => {
+        mail.fetches.push(afterUid);
+        return mail.inbox.filter((entry) => entry.uid > afterUid);
+      },
+      idle: (signal: AbortSignal) => {
+        mail.idles += 1;
+        return new Promise<'exists' | 'aborted'>((resolve, reject) => {
+          wake = resolve;
+          fail = reject;
+          signal.addEventListener('abort', () => resolve('aborted'), { once: true });
+        });
+      },
+      send: async (message: EmailOutbound) => {
+        const failure = mail.failures.shift();
+        if (failure !== undefined) throw failure;
+        mail.sent.push(message);
+      },
+      close: async () => {},
+    }),
+  };
+  return mail;
+}
+
+/** A clock whose waits end only when the test fires them, or when their signal aborts. */
+interface FakeClock {
+  asked: number[];
+  sleep(ms: number, signal?: AbortSignal): Promise<void>;
+  /** End every pending wait of exactly this length. */
+  fire(ms: number): void;
+  pending(ms: number): number;
+}
+
+function fakeClock(): FakeClock {
+  const waits: Array<{ ms: number; resolve: () => void }> = [];
+  return {
+    asked: [],
+    sleep(ms, signal) {
+      this.asked.push(ms);
+      return new Promise<void>((resolve) => {
+        const entry = { ms, resolve };
+        waits.push(entry);
+        signal?.addEventListener('abort', () => {
+          waits.splice(waits.indexOf(entry), 1);
+          resolve();
+        }, { once: true });
+      });
+    },
+    fire(ms) {
+      for (const entry of waits.filter((wait) => wait.ms === ms)) {
+        waits.splice(waits.indexOf(entry), 1);
+        entry.resolve();
+      }
+    },
+    pending(ms) {
+      return waits.filter((wait) => wait.ms === ms).length;
+    },
+  };
+}
+
+/** The transport under test over the fake client, with every log line kept. */
+function transportFor(made: BotWorld, mail: FakeMail, extra: { logs?: string[]; clock?: FakeClock; client?: EmailClientFactory | null } = {}): EmailTransport {
+  const logs = extra.logs ?? [];
+  return createEmailTransport({
+    stateRoot: made.stateRoot,
+    identity: IDENTITY,
+    checkoutRoot: made.checkoutRoot,
+    secretName: 'email',
+    env: made.env,
+    resolveEnv: made.env,
+    ...(extra.client === null ? {} : { client: extra.client ?? mail.factory }),
+    ...(extra.clock === undefined ? {} : { sleep: (ms: number, signal?: AbortSignal) => extra.clock?.sleep(ms, signal) ?? Promise.resolve() }),
+    log: (line) => logs.push(line),
+  });
+}
+
+/** Send one item's prompt to an address the way a drain does, so the address holds it, and return the reference and the notice's id. */
+async function sendPrompt(made: BotWorld, mail: FakeMail, asked: NeedsYouItem, to = OPS): Promise<{ token: string; messageId: string; notice: EmailOutbound }> {
+  const queued = enqueueChannel({
+    stateRoot: made.stateRoot,
+    identity: IDENTITY,
+    key: noticeKey(asked.runId, 'email'),
+    channel: 'email',
+    conversationId: to,
+    text: `Skilled bot ops: needs your decision\nWhich channel?\n\n${BUTTONS_PROMPT_LINE}`,
+    itemId: asked.id,
+    runId: asked.runId,
+  });
+  if (!queued.ok) throw new Error(queued.reason);
+  const before = mail.sent.length;
+  await drainQueue({
+    stateRoot: made.stateRoot,
+    identity: IDENTITY,
+    transports: { email: transportFor(made, mail) },
+    hooks: {
+      beforeSend: (entry) => {
+        const written = writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: entry.itemId as string, channel: entry.channel, conversation: entry.conversationId });
+        return written.ok ? { ok: true, value: { choices: written.value.choices } } : written;
+      },
+      afterFailed: (entry) => {
+        removePromptEntry(made.stateRoot, IDENTITY, entry.itemId as string, { channel: entry.channel, conversation: entry.conversationId });
+      },
+    },
+  });
+  expect(mail.sent.length).toBe(before + 1);
+  const notice = mail.sent[mail.sent.length - 1];
+  const token = /\[bots-([0-9a-f]{32})\]$/.exec(notice.subject)?.[1];
+  if (token === undefined) throw new Error('the prompt carried no reference');
+  return { token, messageId: notice.messageId, notice };
+}
+
+/** One fixture, filled with a reference and the notice it answers, with the CRLF line ends a mail server stores. */
+function fixture(name: string, fill: { token: string; inReplyTo: string; from?: string }): Buffer {
+  let text = readFileSync(join(FIXTURES, `${name}.eml`), 'utf8').split('{{TOKEN}}').join(fill.token).split('{{IN_REPLY_TO}}').join(fill.inReplyTo);
+  if (fill.from !== undefined) text = text.replace(/^From: .*$/m, `From: <${fill.from}>`);
+  return Buffer.from(text.replace(/\r?\n/g, '\r\n'), 'latin1');
+}
+
+/** A mail the operator's server authenticated, built field by field for the cases no fixture covers. */
+function authenticMail(fields: { body: string; subject?: string; from?: string; extraHeaders?: string; inReplyTo?: string; dkimDomain?: string }): Buffer {
+  const from = fields.from ?? OPS;
+  const lines = [
+    `Authentication-Results: mx.example.net; dkim=pass header.d=${fields.dkimDomain ?? from.slice(from.indexOf('@') + 1)}; dmarc=pass`,
+    `From: <${from}>`,
+    'To: bots@example.net',
+    `Subject: ${fields.subject ?? 'Re: Skilled bot ops'}`,
+    ...(fields.inReplyTo === undefined ? [] : [`In-Reply-To: ${fields.inReplyTo}`]),
+    ...(fields.extraHeaders === undefined ? [] : [fields.extraHeaders]),
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    fields.body,
+  ];
+  return Buffer.from(lines.join('\r\n'), 'utf8');
+}
+
+/** Every reply the channel queued to one address, in queue order. */
+function repliesTo(made: BotWorld, address: string): string[] {
+  return listQueueEntries(made.stateRoot, IDENTITY)
+    .filter((entry) => entry.channel === 'email' && entry.conversationId === address && entry.idempotencyKey.startsWith('reply-'))
+    .map((entry) => entry.text);
+}
+
+/** The answer an item holds, or null. */
+function answerOf(made: BotWorld, itemId: string): string | null {
+  const read = readNeedsYouItem(made.stateRoot, IDENTITY, itemId);
+  if (!read.ok) throw new Error(read.reason);
+  return read.value.answer?.text ?? null;
+}
+
+/** Let pending promise work run, a turn at a time, until a check holds. */
+async function until(check: () => boolean): Promise<void> {
+  for (let turn = 0; turn < 500; turn += 1) {
+    if (check()) return;
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  throw new Error('the condition never held');
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 2. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+describe('the email notice', () => {
+  it('notice: a prompt goes out with its numbered choices and a reference the store keeps only as a digest', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const asked = item(made, ['merge', 'open a PR']);
+    const { token, notice } = await sendPrompt(made, mail, asked);
+
+    expect(notice).toMatchObject({ from: 'bots@example.net', to: OPS, subject: `Skilled bot ops: needs your decision [bots-${token}]`, headers: { 'Auto-Submitted': 'auto-generated' } });
+    expect(notice.text).toBe(`Skilled bot ops: needs your decision\nWhich channel?\n\nReply to this email with the number of your choice alone on the first line:\n1  merge\n2  open a PR\n\nPrompt reference, keep it in the reply: bots-${token}\n`);
+    // The line delivery writes for a buttons prompt is the line the mail replaces, so the two never drift apart.
+    expect(choiceBlock({ options: ['merge'] }, 'buttons')).toBe(BUTTONS_PROMPT_LINE);
+    // The store holds a digest, never the reference itself.
+    expect(readFileSync(emailTokensFile(made.stateRoot, IDENTITY), 'utf8')).not.toContain(token);
+    expect(Object.values(readEmailTokens(made.stateRoot, IDENTITY).tokens)).toMatchObject([{ itemId: asked.id, conversation: OPS, used: false }]);
+
+    // A yes or no prompt asks for the word, and a plain notice carries no reference at all.
+    const yesNo = item(made, null);
+    const second = await sendPrompt(made, mail, yesNo);
+    expect(second.notice.text).toContain('Reply to this email with YES or NO alone on the first line.');
+    const plain = await transportFor(made, mail).send({ kind: 'text', idempotencyKey: 'plain-1', conversationId: OPS, text: 'Run finished\nAll good.', itemId: null, choices: null });
+    expect(plain.ok).toBe(true);
+    expect(mail.sent[mail.sent.length - 1]).toMatchObject({ subject: 'Run finished', text: 'Run finished\nAll good.' });
+  }, 120_000);
+
+  it('notice: an unlinked or uppercase target is refused before any mail is written, and no bound client is refused too', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const intent = { kind: 'text' as const, idempotencyKey: 'k1', conversationId: 'stranger@example.com', text: 'hello', itemId: null, choices: null };
+    expect(await transportFor(made, mail).send(intent)).toMatchObject({ ok: false, error: { kind: 'channel-unlinked', sentBeforeError: false } });
+    expect(await transportFor(made, mail).send({ ...intent, conversationId: 'OPS@example.com' })).toMatchObject({ ok: false, error: { kind: 'email-address-invalid' } });
+    const unbound = transportFor(made, mail, { client: null });
+    expect(await unbound.send({ ...intent, conversationId: OPS })).toMatchObject({ ok: false, error: { kind: 'email-client-missing', retryable: false, sentBeforeError: false } });
+    expect(await unbound.probe()).toMatchObject({ ok: false, kind: 'failed', detail: expect.stringContaining('email-client-missing') });
+    expect(await transportFor(made, mail).probe()).toEqual({ ok: true, name: 'bots@example.net' });
+    // A reference store that does not parse fails the prompt before any mail goes out, and is never overwritten blind.
+    mkdirSync(dirname(emailTokensFile(made.stateRoot, IDENTITY)), { recursive: true });
+    writeFileSync(emailTokensFile(made.stateRoot, IDENTITY), 'not json');
+    expect(await transportFor(made, mail).send({ ...intent, conversationId: OPS, kind: 'buttons', itemId: 'ny-1', choices: ['merge', 'hold'] })).toMatchObject({ ok: false, error: { kind: 'email-store-invalid', sentBeforeError: false } });
+    expect(readFileSync(emailTokensFile(made.stateRoot, IDENTITY), 'utf8')).toBe('not json');
+    // A stored value that is not usable is named, and the probe says which one, before any client is built.
+    expect(setSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name: 'email-authserv-id', value: 'mx example net', store: 'file', setBy: null }).ok).toBe(true);
+    expect(await transportFor(made, mail).send({ ...intent, conversationId: OPS })).toMatchObject({ ok: false, error: { kind: 'email-authserv-invalid', sentBeforeError: false } });
+    expect(await transportFor(made, mail).probe()).toMatchObject({ ok: false, kind: 'failed', detail: expect.stringContaining('email-authserv-invalid') });
+    expect(mail.sent).toEqual([]);
+  }, 120_000);
+
+  it('send errors: each failure is classified, and a resumed send posts only the parts that did not land', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const transport = transportFor(made, mail);
+    const intent = { kind: 'text' as const, idempotencyKey: 'k2', conversationId: OPS, text: 'hello', itemId: null, choices: null };
+    mail.failures.push(
+      Object.assign(new Error('connect refused'), { code: 'ECONNREFUSED' }),
+      Object.assign(new Error('mailbox unavailable'), { responseCode: 550 }),
+      Object.assign(new Error('try later'), { responseCode: 451 }),
+      Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }),
+    );
+    expect(await transport.send(intent)).toMatchObject({ ok: false, error: { kind: 'channel-offline', retryable: false, sentBeforeError: false } });
+    expect(await transport.send(intent)).toMatchObject({ ok: false, error: { kind: 'rejected', retryable: false, sentBeforeError: false } });
+    expect(await transport.send(intent)).toMatchObject({ ok: false, error: { kind: 'server-busy', retryable: true, sentBeforeError: false } });
+    expect(await transport.send(intent)).toMatchObject({ ok: false, error: { kind: 'transport-error', sentBeforeError: true } });
+
+    // A server that never answers is cut off by the send timeout and reads as a submission that may have landed.
+    const silent = createEmailTransport({
+      stateRoot: made.stateRoot,
+      identity: IDENTITY,
+      checkoutRoot: made.checkoutRoot,
+      secretName: 'email',
+      sendTimeoutMs: 20,
+      client: () => ({ ...mail.factory({} as never), send: () => new Promise<void>(() => {}) }),
+      log: () => {},
+    });
+    const timed = await silent.send(intent);
+    expect(timed).toMatchObject({ ok: false, error: { kind: 'timeout', sentBeforeError: true } });
+    if (!timed.ok) expect(timed.error.message).not.toContain(OPS);
+
+    const landed: number[] = [];
+    const cursor: SendCursor = { parts: ['part one', 'part two'], fromPart: 1, plan: () => {}, landed: (part) => landed.push(part) };
+    const resumed = await transport.send(intent, cursor);
+    expect(resumed.ok).toBe(true);
+    expect(mail.sent.map((message) => [message.text, message.subject])).toEqual([['part two', 'hello (2/2)']]);
+    expect(landed).toEqual([1]);
+  }, 120_000);
+});
+
+describe('the email trust rule', () => {
+  it('genuine: an authenticated reply with the reference answers its prompt once, and no log carries the reference, the address or the prompt', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const logs: string[] = [];
+    const asked = item(made, ['merge', 'open a PR']);
+    const { token, messageId } = await sendPrompt(made, mail, asked);
+    const transport = transportFor(made, mail, { logs });
+
+    const raw = fixture('genuine', { token, inReplyTo: messageId });
+    expect(transport.takeMail({ uid: 1, raw }, 7)).toEqual({ pushed: true, address: OPS });
+    // The plain part says 2 and the HTML part says 1, so the answer came from the plain text alone.
+    expect(answerOf(made, asked.id)).toBe('open a PR');
+    expect(repliesTo(made, OPS)).toEqual([REPLIES.M07({ choice: '2', itemId: asked.id, actor: 'ada' })]);
+    expect(Object.values(readEmailTokens(made.stateRoot, IDENTITY).tokens)[0]?.used).toBe(true);
+
+    // The same mail read again under its own UID is dropped, and a second copy is a spent reference.
+    expect(transport.takeMail({ uid: 1, raw }, 7)).toEqual({ pushed: false, address: null });
+    const again = Buffer.from(fixture('genuine', { token, inReplyTo: messageId }).toString('latin1').replace('\r\n\r\n2\r\n', '\r\n\r\n1\r\n'), 'latin1');
+    expect(transport.takeMail({ uid: 2, raw: again }, 7).pushed).toBe(true);
+    expect(answerOf(made, asked.id)).toBe('open a PR');
+    expect(repliesTo(made, OPS)).toEqual([REPLIES.M07({ choice: '2', itemId: asked.id, actor: 'ada' }), EMAIL_TOKEN_REFUSED_REPLY]);
+
+    const text = logs.join('\n');
+    expect(text).not.toContain(token);
+    expect(text).not.toContain(OPS);
+    expect(text).not.toContain('Which channel');
+    expect(text).not.toContain(APP_CREDENTIAL);
+  }, 120_000);
+
+  it('forged: an Authentication-Results forged below the server\'s own, another authserv-id or an unaligned signature answers nothing and gets no reply', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const logs: string[] = [];
+    const asked = item(made, ['merge', 'open a PR']);
+    const { token, messageId } = await sendPrompt(made, mail, asked);
+    const transport = transportFor(made, mail, { logs });
+
+    expect(transport.takeMail({ uid: 1, raw: fixture('forged-header', { token, inReplyTo: messageId }) }, 7).pushed).toBe(false);
+    expect(transport.takeMail({ uid: 2, raw: fixture('wrong-authserv', { token, inReplyTo: messageId }) }, 7).pushed).toBe(false);
+    // A pass for a domain other than the From domain is not aligned.
+    expect(transport.takeMail({ uid: 3, raw: authenticMail({ body: '2', subject: `Re: x [bots-${token}]`, dkimDomain: 'attacker.test' }) }, 7).pushed).toBe(false);
+    // A mail the server never stamped is not trusted at all.
+    const unstamped = authenticMail({ body: '2', subject: `Re: x [bots-${token}]` }).toString('utf8').replace(/^Authentication-Results:.*\r\n/, '');
+    expect(transport.takeMail({ uid: 4, raw: Buffer.from(unstamped) }, 7).pushed).toBe(false);
+
+    expect(logs).toEqual([
+      'bots: email message refused: email-dkim-unaligned',
+      'bots: email message refused: email-authserv-mismatch',
+      'bots: email message refused: email-dkim-unaligned',
+      'bots: email message refused: email-auth-missing',
+    ]);
+    expect(answerOf(made, asked.id)).toBeNull();
+    expect(repliesTo(made, OPS)).toEqual([]);
+    // The reference was never spent, so the operator's genuine reply still answers.
+    expect(transport.takeMail({ uid: 5, raw: fixture('genuine', { token, inReplyTo: messageId }) }, 7).pushed).toBe(true);
+    expect(answerOf(made, asked.id)).toBe('open a PR');
+  }, 120_000);
+
+  it('token: a reply with no reference, another prompt\'s reference or another address\'s reference answers nothing', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const first = item(made, ['merge', 'open a PR']);
+    const second = item(made, ['ship', 'hold']);
+    const one = await sendPrompt(made, mail, first);
+    const two = await sendPrompt(made, mail, second);
+    seedEmailLink({ stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env }, 'dev@example.com');
+    const transport = transportFor(made, mail);
+
+    expect(transport.takeMail({ uid: 1, raw: fixture('no-token', { token: one.token, inReplyTo: one.messageId }) }, 7).pushed).toBe(true);
+    // A reply to the first prompt's mail carrying the second prompt's reference.
+    expect(transport.takeMail({ uid: 2, raw: fixture('genuine', { token: two.token, inReplyTo: one.messageId }) }, 7).pushed).toBe(true);
+    // The first prompt's reference sent back from another linked address.
+    expect(transport.takeMail({ uid: 3, raw: fixture('genuine', { token: one.token, inReplyTo: one.messageId, from: 'dev@example.com' }) }, 7).pushed).toBe(true);
+    // Two references in one reply name no one prompt.
+    expect(transport.takeMail({ uid: 4, raw: authenticMail({ body: `2\n\n> bots-${two.token}`, subject: `Re: x [bots-${one.token}]` }) }, 7).pushed).toBe(true);
+
+    expect(repliesTo(made, OPS)).toEqual([EMAIL_TOKEN_MISSING_REPLY, EMAIL_TOKEN_REFUSED_REPLY, EMAIL_TOKEN_REFUSED_REPLY]);
+    expect(repliesTo(made, 'dev@example.com')).toEqual([EMAIL_TOKEN_REFUSED_REPLY]);
+    expect(answerOf(made, first.id)).toBeNull();
+    expect(answerOf(made, second.id)).toBeNull();
+    expect(Object.values(readEmailTokens(made.stateRoot, IDENTITY).tokens).every((record) => !record.used)).toBe(true);
+  }, 120_000);
+
+  it('strict answer: only a bare first line answers, never 1st, 1.5, a quoted choice, a signature or the HTML part', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const asked = item(made, ['merge', 'open a PR']);
+    const { token, messageId } = await sendPrompt(made, mail, asked);
+    const transport = transportFor(made, mail);
+    const subject = `Re: Skilled bot ops [bots-${token}]`;
+    const bodies = ['1st', '1.5', '> 2', '-- \nOps\n2', '2 please', 'Sent from my phone\n\n2'];
+    bodies.forEach((body, index) => {
+      expect(transport.takeMail({ uid: index + 1, raw: authenticMail({ body, subject, inReplyTo: messageId }) }, 7).pushed).toBe(true);
+    });
+    const htmlOnly = authenticMail({ body: '<p>2</p>', subject, inReplyTo: messageId }).toString('utf8').replace('text/plain', 'text/html');
+    expect(transport.takeMail({ uid: 20, raw: Buffer.from(htmlOnly) }, 7).pushed).toBe(false);
+
+    expect(answerOf(made, asked.id)).toBeNull();
+    expect(repliesTo(made, OPS)).toEqual(bodies.map(() => verbRefusedReply({ channel: 'email', verb: 'start' })));
+    // A number past the last choice is told the range, and the reference stays unspent.
+    expect(transport.takeMail({ uid: 21, raw: authenticMail({ body: '3', subject, inReplyTo: messageId }) }, 7).pushed).toBe(true);
+    expect(repliesTo(made, OPS).at(-1)).toBe(REPLIES.M20({ highest: 2 }));
+    expect(Object.values(readEmailTokens(made.stateRoot, IDENTITY).tokens)[0]?.used).toBe(false);
+  }, 120_000);
+
+  it('no start: a mail that says @bot run starts no run and is told the channel lacks the start verb', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const transport = transportFor(made, mail);
+    expect(transport.takeMail({ uid: 1, raw: authenticMail({ body: '@manual-ok run the report now' }) }, 7)).toEqual({ pushed: true, address: OPS });
+    expect(listInbox(queuePaths(made.stateRoot, IDENTITY))).toEqual([]);
+    expect(repliesTo(made, OPS)).toEqual([verbRefusedReply({ channel: 'email', verb: 'start' })]);
+  }, 120_000);
+
+  it('not linked: an authenticated mail from an unlinked address answers nothing and is never written to, until its own code links it', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const asked = item(made, ['merge', 'open a PR']);
+    const { token, messageId } = await sendPrompt(made, mail, asked);
+    const transport = transportFor(made, mail);
+    const stranger = 'stranger@example.com';
+
+    expect(transport.takeMail({ uid: 1, raw: fixture('genuine', { token, inReplyTo: messageId, from: stranger }) }, 7).pushed).toBe(false);
+    expect(transport.takeMail({ uid: 2, raw: authenticMail({ body: '@manual-ok run', from: stranger }) }, 7).pushed).toBe(false);
+    expect(transport.takeMail({ uid: 3, raw: authenticMail({ body: '123456', from: stranger }) }, 7).pushed).toBe(false);
+    expect(repliesTo(made, stranger)).toEqual([]);
+    expect(answerOf(made, asked.id)).toBeNull();
+
+    // The code the host minted links the address, and only then does it hear back.
+    const started = startLink({ stateRoot: made.stateRoot, identity: IDENTITY, channel: 'email', actor: 'ada' });
+    if (!started.ok) throw new Error(started.reason);
+    expect(transport.takeMail({ uid: 4, raw: authenticMail({ body: started.value.code, from: stranger }) }, 7)).toEqual({ pushed: true, address: stranger });
+    expect(repliesTo(made, stranger)).toEqual([REPLIES.M10({ actor: 'ada' })]);
+  }, 120_000);
+
+  it('automatic: an autoresponder mail from the linked address is never answered, so two robots cannot loop', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const transport = transportFor(made, mail);
+    expect(transport.takeMail({ uid: 1, raw: authenticMail({ body: 'I am away until Monday.', extraHeaders: 'Auto-Submitted: auto-replied' }) }, 7).pushed).toBe(false);
+    expect(transport.takeMail({ uid: 2, raw: authenticMail({ body: 'Out of office', extraHeaders: 'Precedence: bulk' }) }, 7).pushed).toBe(false);
+    expect(repliesTo(made, OPS)).toEqual([]);
+  }, 120_000);
+
+  it('malformed: a mail that does not parse is refused without a crash and is never read twice', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const logs: string[] = [];
+    const transport = transportFor(made, mail, { logs });
+    const cases: Buffer[] = [
+      Buffer.from([0xff, 0xfe, 0x00, 0x01, 0x02]),
+      Buffer.from('no header here\r\n\r\n2'),
+      Buffer.from(''),
+      Buffer.from(authenticMail({ body: '2' }).toString('utf8').replace('Content-Type: text/plain; charset=utf-8', 'Content-Type: multipart/mixed; boundary="b"')),
+      Buffer.from(authenticMail({ body: '!!!not base64!!!' }).toString('utf8').replace('Content-Type: text/plain; charset=utf-8', 'Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64')),
+      Buffer.from(authenticMail({ body: '2' }).toString('utf8').replace('dkim=pass', 'dkim=pass (unclosed comment')),
+      Buffer.from(authenticMail({ body: '2' }).toString('utf8').replace('To: bots@example.net', 'From: <other@example.com>\r\nTo: bots@example.net')),
+      Buffer.from(authenticMail({ body: '2' }).toString('utf8').replace('From: <ops@example.com>', 'From: ops@example.com, dev@example.com')),
+      authenticMail({ body: '2'.repeat(300 * 1024) }),
+      authenticMail({ body: '\r\n\r\n   \r\n' }),
+    ];
+    cases.forEach((raw, index) => {
+      expect(() => transport.takeMail({ uid: index + 1, raw }, 7), `case ${index}`).not.toThrow();
+    });
+    expect(repliesTo(made, OPS)).toEqual([]);
+    expect(logs).toEqual([
+      'bots: email message refused: email-message-malformed',
+      'bots: email message refused: email-message-malformed',
+      'bots: email message refused: email-message-malformed',
+      'bots: email message refused: email-message-malformed',
+      'bots: email message refused: email-message-malformed',
+      'bots: email message refused: email-auth-malformed',
+      'bots: email message refused: email-from-invalid',
+      'bots: email message refused: email-from-invalid',
+      'bots: email message refused: email-message-too-large',
+      'bots: email message refused: email-body-empty',
+    ]);
+    // Each refused mail left a seen record, so a second read of the same UID does nothing and logs nothing.
+    transport.takeMail({ uid: 1, raw: cases[0] }, 7);
+    expect(logs).toHaveLength(cases.length);
+  }, 120_000);
+});
+
+describe('the IDLE listener', () => {
+  it('idle: IDLE is issued again after 29 minutes, and a dropped connection reconnects and reads the mail it missed once', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const clock = fakeClock();
+    const logs: string[] = [];
+    const pushedTo: ChannelInbound[] = [];
+    // A mail already in the box before the first connect is not the channel's to answer.
+    mail.deliver(authenticMail({ body: '@manual-ok old mail' }));
+    const transport = transportFor(made, mail, { clock, logs });
+    const running = transport.start({ push: (inbound) => pushedTo.push(inbound) });
+
+    await until(() => mail.idles === 1);
+    expect(mail.connects).toBe(1);
+    expect(clock.pending(EMAIL_IDLE_REISSUE_MS)).toBe(1);
+    expect(repliesTo(made, OPS)).toEqual([]);
+    expect(readListenerHealthRecord(made.stateRoot, IDENTITY, 'email')?.lastResult).toBe('ok');
+
+    // Twenty-nine minutes pass with no mail: the IDLE ends and a new one starts on the same connection.
+    clock.fire(EMAIL_IDLE_REISSUE_MS);
+    await until(() => mail.idles === 2);
+    expect(mail.connects).toBe(1);
+
+    // New mail wakes the IDLE, is read and answered, and the wake leaves no stale re-issue wait behind.
+    mail.deliver(authenticMail({ body: '@manual-ok run' }), true);
+    await until(() => mail.idles === 3);
+    expect(repliesTo(made, OPS)).toHaveLength(1);
+    expect(clock.pending(EMAIL_IDLE_REISSUE_MS)).toBe(1);
+
+    // A mail lands while the connection is down: the listener waits, reconnects and reads it once.
+    mail.deliver(authenticMail({ body: '@manual-ok missed' }));
+    mail.drop();
+    await until(() => clock.pending(EMAIL_RECONNECT_MS) === 1);
+    expect(readListenerHealthRecord(made.stateRoot, IDENTITY, 'email')?.lastResult).toBe('failed');
+    clock.fire(EMAIL_RECONNECT_MS);
+    await until(() => mail.idles === 4);
+    expect(mail.connects).toBe(2);
+    expect(repliesTo(made, OPS)).toHaveLength(2);
+    expect(readListenerHealthRecord(made.stateRoot, IDENTITY, 'email')?.lastResult).toBe('ok');
+
+    // A second drop and reconnect reads nothing new, so no mail is answered twice.
+    mail.drop();
+    await until(() => clock.pending(EMAIL_RECONNECT_MS) === 1);
+    clock.fire(EMAIL_RECONNECT_MS);
+    await until(() => mail.idles === 5);
+    expect(repliesTo(made, OPS)).toHaveLength(2);
+    expect(pushedTo.map((inbound) => inbound.conversation.id)).toEqual([OPS, OPS]);
+    expect(logs).toEqual(['bots: email connection lost (ECONNRESET); reconnecting', 'bots: email recovered after 1 failed connects', 'bots: email connection lost (ECONNRESET); reconnecting', 'bots: email recovered after 1 failed connects']);
+
+    await transport.stop();
+    await running;
+    expect(transport.status().running).toBe(false);
+  }, 120_000);
+});

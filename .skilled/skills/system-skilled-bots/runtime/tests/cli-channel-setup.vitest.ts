@@ -736,3 +736,46 @@ describe('web push setup and link', () => {
     expect(sent.stderr).toBe("bots: channel-send-only: webpush links devices, not the group a send names, so bots channel send cannot reach it; a bot's delivery target does\n");
   }, 120_000);
 });
+
+// ───────────────────────────────────────────────────────────────────
+// 10. EMAIL: THE VALUES ARE STORED, THE PROBE NAMES THE MISSING CLIENT
+// ───────────────────────────────────────────────────────────────────
+
+describe('email setup stores its five values and stops at the probe until a mail library is approved', () => {
+  /** The app password the email case stores, distinct so a leak into any printed line is found by a plain search. */
+  const EMAIL_APP_CREDENTIAL = 'test-clisetup-email-password-91af';
+
+  it('email: prints the plan with no tty and changes nothing', async () => {
+    const world = temporaryStateRoot();
+    const before = snapshot(world.root);
+
+    const run = await channelRun(world, ['channel', 'setup', 'email']);
+
+    expect(run.code).toBe(4);
+    const printed = lines(run.stdout);
+    for (const name of ['email', 'email-address', 'email-authserv-id', 'email-imap', 'email-smtp']) expect(printed).toContain(`  bots secret set ${name}`);
+    expect(printed).toContain('  bots schedule install listen:email');
+    expect(printed).toContain('  bots channel link email');
+    expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+
+  it('email: checks the stored values with no network and names the missing mail client, never the password', async () => {
+    const world = temporaryStateRoot();
+    for (const [name, value] of [['email', EMAIL_APP_CREDENTIAL], ['email-address', 'bots@example.net'], ['email-authserv-id', 'mx.example.net'], ['email-imap', 'imap.example.net'], ['email-smtp', 'smtp.example.net:587']]) {
+      const stored = setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } });
+      expect(stored.ok).toBe(true);
+    }
+
+    const run = await channelRun(world, ['channel', 'setup', 'email'], { tty: true, readLine: () => 'no' });
+
+    expect(run.code).toBe(1);
+    expect(run.stdout).toContain('bots: email probe failed: email-client-missing: no mail library is approved for this runtime yet');
+    expect(run.stderr).toContain('bots: setup-step-failed: probe');
+    // The sheet's manual steps print first, the authserv-id among them.
+    expect(run.stdout).toContain("3. Find your mail server's authserv-id");
+    expect(run.fetch).not.toHaveBeenCalled();
+    expect(`${run.stdout}${run.stderr}`).not.toContain(EMAIL_APP_CREDENTIAL);
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.email).toEqual({ secret: 'email', enabled: true });
+  }, 120_000);
+});
