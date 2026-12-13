@@ -67,3 +67,23 @@ How I checked:
 - **Regressions.** Beyond the golden rows above, no frame I took shows a change outside the menu's detail column.
 
 COUNTS p0=0 p1=1
+
+## Re-check of the word cut
+
+Re-check of `77748d1d0df` in the same worktree, judged on the bar F1-R set: no menu detail cut mid-word at 80, 70 or 60 columns, with the character cut kept only for a long token.
+
+| ID | Severity | Status | What I saw |
+|----|----------|--------|------------|
+| F1-R | P1 | Fixed | `entry_line` now calls `clip_words`. In 49 headless frames on the hello page, every cut menu row ends on the ellipsis after a whole word: 33 cut rows, none mid-word, none at 80 columns. Examples at 60 columns: `write this conversation to the…`, `read another of hello's…`, `aa11bb22 failed (git push…`, `hello: send without asking until…`. Filtered at 60x14, `d detail` reads `under the…` and `p pause` `after a…`. The revoke entry draws whole (`until 20:00 UTC`) in the filtered menu at 80x24, 70x16 and 60x14. |
+| F3, F4, F6, F7, F8 | P2 | Not in this commit | Unchanged. |
+
+How I checked:
+
+- **Fallback.** `clip_words` keeps the character cut only when the cut word is wider than half the room or no blank comes before the cut. In the unfiltered menu at 60 columns the detail column is about 33 cells wide, so only a word over about 16 cells keeps a character cut. Bot ids and paths fit that rule, and sentence words do not. No frame I took hit the fallback. The golden panels test passes and the commit leaves `tests/golden/panels.txt` unchanged, so the long-bot-id `pause` confirm rows still draw as before. `kept` is always a prefix of the text, since `clip` pushes the text's own characters, so the byte slice cannot split a character. The ascii ellipsis with a width under 3 returns before the slice. I judge the fallback reasonable and narrow.
+- **Strict tests on the old code.** I copied the crate to a temp folder, put back only `palette_panel.rs` and `text/mod.rs` from `77748d1d0df^` and ran the two tests. `run_detail_entry_names_its_run_and_fits_the_menu` failed (`70 columns: the entry is cut mid-word: "... rejected by the remote) 10…"`) and `a_narrow_menu_cuts_the_revoke_entry_on_a_word` failed (`70 columns: the entry is cut mid-word: "... until 2026-12-05 20…"`).
+- **Frames.** I ran `capture.sh --set desktop --no-window` from `004-open-items-fixes` with my own `BC_SHOTS` and `BC_OUT`, with `HOME` and `SKILLED_BOTS_STATE_ROOT` under a fresh `$TMPDIR` folder, from the release build of this HEAD. I used payloads `show-hello.json` and `grants.json` and pressed Alt+N twice to reach hello. The frames cover the menu unfiltered and filtered by `revoke`, `run`, `detail`, `pause`, `answer` and `expired`, at 80x24, 70x24, 70x16, 60x14, 80x70, 70x70 and 60x70. A script compared every cut row with the same row drawn whole at 80 columns. No PNG renderer ran; I read the text frames. The four unfiltered 24-row and shorter shots logged `expected text never showed: revoke` because the list scrolls past that row. Their frames still drew and went into the scan. I deleted the temp folders afterwards.
+- **Tests.** `cargo test --locked --no-fail-fast`: 1156 passed, 2 failed, exit 101. Both failures were pty tests in `pty_smoke`, `interposer_passes_a_paste_with_escapes_whole` and `tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up`. Rerun alone three times: 3 passed, 0 failed each time. I read them as load flakes.
+- **Clippy.** `cargo clippy --locked --all-targets -- -D warnings`: exit 0, no warning.
+- **Regressions.** `clip_words` has one caller, the palette panel, so no other sheet's drawing changed. The full suite, golden rows included, passed apart from the two pty flakes.
+
+COUNTS p0=0 p1=0
