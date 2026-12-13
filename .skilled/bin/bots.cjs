@@ -2025,8 +2025,10 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     const [name, conversation, text] = parsed.args.slice(1);
     // A send-only channel can hold no link, so the unlinked refusal below would name a command that is refused too.
     if (channel.CAPABILITY_MATRIX[name]?.receiveText !== true) {
-      // A page channel links each device by its own id while a target names the group, so no link names the conversation a send would take.
-      const why = channel.CAPABILITY_MATRIX[name]?.buttons === true ? 'links devices, not the group a send names' : 'takes no link';
+      // A page channel links each device by its own id while a target names the group, and ntfy links its reply topic, so no link names the conversation a send would take.
+      const why = name === 'ntfy'
+        ? 'links its reply topic, not the topic a send names'
+        : channel.CAPABILITY_MATRIX[name]?.buttons === true ? 'links devices, not the group a send names' : 'takes no link';
       io.stderr.write(`bots: channel-send-only: ${name} ${why}, so bots channel send cannot reach it; a bot's delivery target does\n`);
       return refused;
     }
@@ -2078,7 +2080,7 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
   }
   if (sub === 'link') {
     // A send-only channel never carries a code back, so a link on it would wait forever. A channel
-    // that draws buttons on a page of its own takes the code there, so it links too.
+    // that draws buttons on a page or a reply topic of its own links through that, so it links too.
     if (channel.CAPABILITY_MATRIX[first]?.receiveText !== true && channel.CAPABILITY_MATRIX[first]?.buttons !== true) {
       io.stderr.write(`bots: channel-send-only: ${first} takes no link, because nothing comes back on it\n`);
       return refused;
@@ -2091,6 +2093,19 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     if (!actor.ok) {
       io.stderr.write(`${describeRefusal(actor)}\n`);
       return 2;
+    }
+    // ntfy carries no code back: the host links its reply topic to the actor it resolved, and prints what the server must allow.
+    if (first === 'ntfy') {
+      const ntfy = await runtimeModule('channel-ntfy');
+      const linked = ntfy.linkNtfyReplyTopic({ stateRoot, identity, actor: actor.value, secret: parsed.options.secret ?? null });
+      if (!linked.ok) {
+        io.stderr.write(`${describeRefusal(linked)}\n`);
+        return refused;
+      }
+      io.stdout.write(`bots: ntfy answers linked to ${linked.value.actor} through reply topic ${linked.value.replyTopic}\n`);
+      io.stdout.write(`bots: on the ntfy server, let anyone publish to it and no one read it: ntfy access everyone ${linked.value.replyTopic} write-only\n`);
+      io.stdout.write(`bots: and let the user whose token is in secret ${linked.value.secretName} read it: ntfy access <that user> ${linked.value.replyTopic} read-only\n`);
+      return 0;
     }
     // The page takes a web push code only from the link it rides in, so the origin is checked before a code
     // is minted: a refused run then leaves any link printed earlier still pending.

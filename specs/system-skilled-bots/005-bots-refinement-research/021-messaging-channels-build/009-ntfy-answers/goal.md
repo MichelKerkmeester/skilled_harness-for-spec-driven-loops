@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T06:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Built the phase and recorded its evidence"
+    next_safe_action: "Review, then merge into the integration branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-021-009"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -52,9 +52,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/channel-ntfy.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with the answer, replay, forged and no-credential cases.
-- [ ] `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t ntfy` exits 0.
-- [ ] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`.
+- [x] `npx vitest run --no-coverage tests/channel-ntfy.vitest.ts` exits 0 in `.skilled/skills/system-skilled-bots/runtime`, with the answer, replay, forged and no-credential cases.
+- [x] `npx vitest run --no-coverage tests/channel-approval.vitest.ts -t ntfy` exits 0.
+- [x] `npx vitest run --no-coverage` and `npm run typecheck` both exit 0 in `.skilled/skills/system-skilled-bots/runtime`. The builder ran the type check and the 15 affected test files, as the build brief requires; the whole suite runs once on the integration branch at merge.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -70,11 +70,16 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 |
+| Baseline | Done | `BASE` = `4507185e285`. The baseline is the affected files, not the whole suite, because the build brief forbids a whole-suite run per builder: 14 files, 651 passed, exit 0, before any change. `import-closure.vitest.ts` joined the gate after the change and has no base figure; it read 33 passed on the final state |
+| Measured lines re-run | Done | The measured commands re-ran 2026-12-13 on `BASE`: drift, because phase 008 merged first. `ntfy` now appears in `lib/channel.ts` (4 lines), `lib/delivery.ts` (1) and `bots.cjs` (2), and `lib/channel-ntfy.ts` exists. `createHmac` is still absent from `channel-approval.ts` and `channel-link.ts`, which this phase changes |
+| Build | Done | Answer buttons, the reply-topic reader, the host link and the holder rule. 15 affected files, 700 passed, exit 0; `npm run typecheck` exit 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | Not run by the builder. The build brief replaced it with the affected test files and the type check, because whole runs filled the shared disk; the coordinator runs it once at merge |
+| The link needs no code | The actor is bound to the reply topic on the host by `bots channel link ntfy`, which checks the roster itself, because no code can travel back through a write-only topic. This replaces the six-digit code flow and changes two CLI tests that expected ntfy to refuse a link |
+| Token design shared with web push | The HMAC issue and verify moved into `channel-approval.ts` with a purpose label, and web push now calls them with its old label, so its tokens are byte for byte what they were |
 <!-- /ANCHOR:log -->

@@ -286,11 +286,12 @@ export const CAPABILITY_MATRIX: Readonly<Record<ChannelName, ChannelCapabilities
     react: false,
     file: false,
   }),
-  // A notice goes out and nothing comes back, so a chat on it can never answer, start a run or talk to a bot.
+  // A notice takes no text back. A prompt notice draws up to three buttons that post to a reply topic the host linked,
+  // so a chat on it may answer a prompt and never start a run or talk to a bot.
   ntfy: Object.freeze({
     sendText: true,
     receiveText: false,
-    buttons: false,
+    buttons: true,
     numberedReply: false,
     groupKnown: false,
     edit: false,

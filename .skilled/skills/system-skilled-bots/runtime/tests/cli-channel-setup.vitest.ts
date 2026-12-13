@@ -559,7 +559,7 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
     }
   }, 120_000);
 
-  it('refuses a link code on ntfy, and a test send that would name that refused link', async () => {
+  it('refuses an ntfy link with no roster before it writes anything, and a test send that names a notice topic', async () => {
     const world = temporaryStateRoot();
     const before = snapshot(world.root);
 
@@ -567,12 +567,39 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
     const sent = await channelRun(world, ['channel', 'send', 'ntfy', 'skilled-alerts', 'hello']);
 
     expect(linked.code).toBe(4);
-    expect(linked.stderr).toBe('bots: channel-send-only: ntfy takes no link, because nothing comes back on it\n');
+    expect(linked.stderr).toBe('bots: channel-roster-missing: add an owner first: run bots channel roster add <name> --role owner\n');
     expect(linked.stdout).toBe('');
     expect(sent.code).toBe(4);
-    expect(sent.stderr).toBe("bots: channel-send-only: ntfy takes no link, so bots channel send cannot reach it; a bot's delivery target does\n");
-    expect(sent.stderr).not.toContain('bots channel link');
+    expect(sent.stderr).toBe("bots: channel-send-only: ntfy links its reply topic, not the topic a send names, so bots channel send cannot reach it; a bot's delivery target does\n");
     expect(snapshot(world.root)).toEqual(before);
+  }, 120_000);
+
+  it('links the ntfy reply topic to the operator with no code, and prints what the server must allow', async () => {
+    const world = temporaryStateRoot();
+    const operator = osActor() as string;
+    expect(rosterAdd(world.stateRoot, world.identity, operator, 'owner').ok).toBe(true);
+    // Both values exist already, in the file store, so the link reads them and makes none.
+    const reply = 'skilled-reply-0123456789abcdef0123456789abcdef';
+    for (const [name, value] of [['ntfy-reply', reply], ['ntfy-answer-key', 'test-cli-ntfy-answer-key-0123456789abcdef']]) {
+      expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
+    }
+
+    const linked = await channelRun(world, ['channel', 'link', 'ntfy']);
+
+    expect(linked.stderr).toBe('');
+    expect(linked.code).toBe(0);
+    expect(lines(linked.stdout)).toEqual([
+      `bots: ntfy answers linked to ${operator} through reply topic ${reply}`,
+      `bots: on the ntfy server, let anyone publish to it and no one read it: ntfy access everyone ${reply} write-only`,
+      `bots: and let the user whose token is in secret ntfy read it: ntfy access <that user> ${reply} read-only`,
+    ]);
+    expect(linked.stdout).not.toContain('test-cli-ntfy-answer-key');
+    const links = readLinks(world.stateRoot, world.identity);
+    expect(links.ok && links.value.links[`ntfy:${reply}`]).toMatchObject({ channel: 'ntfy', chatId: reply, actor: operator });
+    // No code is minted, because nothing carries one back.
+    expect(links.ok && links.value.codes.ntfy).toBeUndefined();
+    const config = readChannelConfig(world.stateRoot, world.identity);
+    expect(config.ok && config.value.channels.ntfy).toEqual({ secret: 'ntfy', enabled: true });
   }, 120_000);
 });
 
@@ -705,7 +732,7 @@ describe('web push setup and link', () => {
     expect(`${run.stdout}${run.stderr}`).not.toContain('test-cli-webpush-token-key');
   }, 120_000);
 
-  it('webpush: prints a link carrying a 128-bit code the page takes, where ntfy is still refused one', async () => {
+  it('webpush: prints a link carrying a 128-bit code the page takes', async () => {
     const world = temporaryStateRoot();
     storeWebPush(world);
     // The link verb names the operator who runs it, the OS user here, so that user owns the roster.
@@ -729,7 +756,6 @@ describe('web push setup and link', () => {
     expect(refusedLink.stderr).toBe('bots: webpush-origin-invalid: set the page origin with bots secret set webpush-origin, then link again\n');
     const kept = readLinks(world.stateRoot, world.identity);
     expect(kept.ok && kept.value.codes.webpush?.code).toBe(printed?.[1]);
-    expect((await channelRun(world, ['channel', 'link', 'ntfy'])).code).toBe(4);
     // A send names a group while a link names a device, so the test send is still refused, with the reason.
     const sent = await channelRun(world, ['channel', 'send', 'webpush', 'phone', 'hello']);
     expect(sent.code).toBe(4);

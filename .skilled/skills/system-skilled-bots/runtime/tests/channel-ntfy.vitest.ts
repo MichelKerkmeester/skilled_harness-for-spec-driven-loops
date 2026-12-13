@@ -5,22 +5,40 @@
 // The ntfy transport against a fake ntfy server on a loopback port, so no
 // test reaches the network or a real ntfy server. The fake records every
 // request it receives, method, path, headers and body, so a case can prove
-// what left the host and what did not.
+// what left the host and what did not. A press is made the way the phone
+// makes it: the case reads the action off the posted notice and posts its
+// body to the fake's reply topic with no credential.
 
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createServer } from 'node:http';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { writePromptEntry } from '../lib/channel-approval.js';
+import { rosterAdd, rosterRemove } from '../lib/channel-link.js';
 import { drainQueue, enqueueChannel, listQueueEntries, readQueueEntry } from '../lib/channel-queue.js';
-import { createNtfyTransport, NTFY_LINK_SUFFIX, NTFY_SERVER_SUFFIX, NTFY_TITLE_MAX } from '../lib/channel-ntfy.js';
+import {
+  answerTokensFile,
+  createNtfyTransport,
+  linkNtfyReplyTopic,
+  NTFY_ACTION_MAX,
+  NTFY_ANSWER_KEY_SUFFIX,
+  NTFY_LINK_SUFFIX,
+  NTFY_REPLY_SUFFIX,
+  NTFY_SERVER_SUFFIX,
+  NTFY_TITLE_MAX,
+  readAnswerTokens,
+} from '../lib/channel-ntfy.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
-import type { IncomingHttpHeaders, Server } from 'node:http';
+import type { IncomingHttpHeaders, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { DrainHooks } from '../lib/channel-queue.js';
 import type { ChannelOutboundIntent } from '../lib/channel.js';
 import type { NtfyTransport } from '../lib/channel-ntfy.js';
 import type { BotWorld } from './runner-support.js';
@@ -50,13 +68,29 @@ interface SeenRequest {
 interface FakeNtfy {
   url: string;
   requests: SeenRequest[];
+  /** How many reply streams are open now. */
+  streams(): number;
+  /** Drop every open reply stream, as a network change does. */
+  dropStreams(): void;
   close(): Promise<void>;
+}
+
+/** One message the fake's reply topic keeps, in the shape ntfy streams it. */
+interface ReplyMessage {
+  id: string;
+  time: number;
+  event: 'message';
+  topic: string;
+  message: string;
 }
 
 const servers: Server[] = [];
 
 afterEach(async () => {
-  await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
+  await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => {
+    server.closeAllConnections();
+    server.close(() => resolve());
+  })));
   cleanupTemp();
 });
 
@@ -71,10 +105,13 @@ afterEach(async () => {
  * the root with a 307 to another address.
  */
 async function fakeNtfy(
-  options: { open?: boolean; anonymousWrite?: boolean; readableTopic?: string; publishStatus?: number; redirectTo?: string } = {},
+  options: { open?: boolean; anonymousWrite?: boolean; readableTopic?: string; publishStatus?: number; redirectTo?: string; reply?: string } = {},
 ): Promise<FakeNtfy> {
   const requests: SeenRequest[] = [];
   let published = 0;
+  // The reply topic takes anonymous posts and refuses anonymous reads, and streams every kept message to the token's holder.
+  const kept: ReplyMessage[] = [];
+  const open = new Set<ServerResponse>();
   const server = createServer((request, response) => {
     let body = '';
     request.on('data', (chunk: Buffer) => {
@@ -88,6 +125,24 @@ async function fakeNtfy(
         response.end(JSON.stringify(value));
       };
       const path = (request.url ?? '').split('?')[0] ?? '';
+      if (options.reply !== undefined && path === `/${options.reply}/json` && request.method === 'GET') {
+        if (!authorised) return options.readableTopic === options.reply ? reply(200, {}) : reply(403, { code: 40301, http: 403, error: 'forbidden' });
+        const query = new URL(request.url ?? '/', 'http://fake.invalid').searchParams;
+        const since = query.get('since');
+        const from = since === null || since === 'all' ? 0 : kept.findIndex((message) => message.id === since) + 1;
+        response.writeHead(200, { 'content-type': 'application/x-ndjson' });
+        response.write(`${JSON.stringify({ id: 'open00000001', time: 1764104700, event: 'open', topic: options.reply })}\n`);
+        for (const message of kept.slice(from)) response.write(`${JSON.stringify(message)}\n`);
+        open.add(response);
+        response.on('close', () => open.delete(response));
+        return undefined;
+      }
+      if (options.reply !== undefined && path === `/${options.reply}` && request.method === 'POST') {
+        const message: ReplyMessage = { id: `reply${String(kept.length + 1).padStart(7, '0')}`, time: 1764104700 + kept.length, event: 'message', topic: options.reply, message: body };
+        kept.push(message);
+        for (const stream of open) stream.write(`${JSON.stringify(message)}\n`);
+        return reply(200, message);
+      }
       if (request.method === 'GET' && path === '/v1/account') {
         if (!authorised) return reply(401, { code: 40101, http: 401, error: 'unauthorized' });
         return reply(200, { username: 'ada', role: 'user' });
@@ -120,6 +175,11 @@ async function fakeNtfy(
   return {
     url: `http://127.0.0.1:${port}`,
     requests,
+    streams: () => open.size,
+    dropStreams: () => {
+      for (const stream of open) stream.destroy();
+      open.clear();
+    },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }
@@ -398,5 +458,346 @@ describe('an offline server', () => {
     expect(report.refusal?.detail).not.toContain(TOKEN);
     const entry = readQueueEntry(world.stateRoot, IDENTITY, 'ntfy-offline-1');
     expect(entry).toMatchObject({ ok: true, value: { state: 'queued', attempts: 0 } });
+  }, 120_000);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 7. ANSWERS FROM THE PHONE
+// ───────────────────────────────────────────────────────────────────
+
+/** The reply topic every answering world stores, so the fake server knows it before the link reads it. */
+const REPLY = 'skilled-reply-0123456789abcdef0123456789abcdef';
+
+/** The answer key every answering world stores, distinct so a leak anywhere is found by a plain search. */
+const ANSWER_KEY = 'test-ntfy-answer-key-0123456789abcdefABCDEF';
+
+/** The question the answering worlds park. No byte of it may leave the host. */
+const QUESTION = 'Rotate the production database password tonight?';
+
+/** One `http` action a prompt notice carries. */
+interface PostedAction {
+  action: string;
+  label: string;
+  url: string;
+  method: string;
+  headers?: Record<string, string>;
+  body: string;
+  clear?: boolean;
+}
+
+/** Store the reply topic and the answer key in the file store, then link the reply topic to an actor on the roster. */
+function linkReply(world: BotWorld, actor = 'ada'): void {
+  for (const [name, value] of [[`ntfy${NTFY_REPLY_SUFFIX}`, REPLY], [`ntfy${NTFY_ANSWER_KEY_SUFFIX}`, ANSWER_KEY]] as const) {
+    const stored = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
+    if (!stored.ok) throw new Error(`${name}: ${stored.reason}`);
+  }
+  const linked = linkNtfyReplyTopic({ stateRoot: world.stateRoot, identity: IDENTITY, actor, store: 'file', secretOptions: { env: { PATH: '' } } });
+  if (!linked.ok) throw new Error(linked.reason);
+  expect(linked.value.replyTopic).toBe(REPLY);
+}
+
+/** The hooks the CLI's drain runs, so a prompt's holder is written before it is sent. */
+function hooksFor(world: BotWorld): DrainHooks {
+  return {
+    beforeSend: (entry) => {
+      const written = writePromptEntry({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: entry.itemId as string, channel: entry.channel, conversation: entry.conversationId });
+      return written.ok ? { ok: true, value: { choices: written.value.choices } } : written;
+    },
+  };
+}
+
+/** A world whose roster names ada and bob, whose ntfy reply topic is linked, and whose fake server takes presses. */
+async function answeringWorld(actor = 'ada', serverOptions: { readableTopic?: string } = {}): Promise<{ world: BotWorld; server: FakeNtfy }> {
+  const world = botWorld();
+  expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
+  expect(rosterAdd(world.stateRoot, IDENTITY, 'bob', 'member').ok).toBe(true);
+  const server = await fakeNtfy({ reply: REPLY, ...serverOptions });
+  storeNtfySecrets(world, server.url);
+  linkReply(world, actor);
+  return { world, server };
+}
+
+/** Park a run whose prompt goes to the ntfy topic, drain it, and return the item id and the notice the server took. */
+async function parkAndNotify(world: BotWorld, server: FakeNtfy, options: string[] = ['rotate', 'postpone']): Promise<{ itemId: string; notice: Record<string, unknown>; actions: PostedAction[]; post: SeenRequest }> {
+  const park = `STUB:decide=${QUESTION}\n${options.map((option) => `STUB:option=${option}\n`).join('')}`;
+  writeBot(world, 'ask-phone', `---\nid: ask-phone\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\ndelivery: {targets: [ntfy:${TOPIC}]}\n---\nReport on the notes folder.\n${park}`);
+  const outcome = await runBot(world.input('ask-phone'));
+  if (outcome.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${outcome.kind}`);
+  const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { ntfy: transportFor(world) }, hooks: hooksFor(world) });
+  expect(report.lines.map((line) => line.state)).toEqual(['delivered']);
+  const posts = noticePosts(server);
+  const post = posts[posts.length - 1] as SeenRequest;
+  const notice = JSON.parse(post.body) as Record<string, unknown>;
+  return { itemId: outcome.itemId, notice, actions: (notice.actions ?? []) as PostedAction[], post };
+}
+
+/** Start the listener with a checkout to answer in, and wait until its reply stream is open. */
+async function listen(world: BotWorld, server: FakeNtfy, logs: string[]): Promise<{ transport: NtfyTransport; running: Promise<void> }> {
+  const transport = createNtfyTransport({
+    stateRoot: world.stateRoot,
+    identity: IDENTITY,
+    secretName: 'ntfy',
+    sendTimeoutMs: 5_000,
+    checkoutRoot: world.checkoutRoot,
+    env: world.env,
+    resolveEnv: world.env,
+    log: (line) => logs.push(line),
+  });
+  const running = transport.start({ push: () => {} });
+  await until(() => server.streams() > 0, 5_000, 'the reply stream to open');
+  return { transport, running };
+}
+
+/** Poll a condition every 10 ms until it holds or the wait runs out. */
+async function until(condition: () => boolean, ms: number, what: string): Promise<void> {
+  const deadline = Date.now() + ms;
+  while (!condition()) {
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
+/** Press one action the way the phone does: post its body to its URL with its headers and no credential. */
+async function press(action: Pick<PostedAction, 'url' | 'body' | 'headers'>): Promise<number> {
+  const response = await fetch(action.url, { method: 'POST', headers: action.headers ?? {}, body: action.body });
+  await response.text();
+  return response.status;
+}
+
+/** The answer an item holds now, or null. */
+function answerOf(world: BotWorld, itemId: string): { text: string; surface?: string | null; by?: string | null } | null {
+  const item = readNeedsYouItem(world.stateRoot, IDENTITY, itemId);
+  if (!item.ok) throw new Error(item.reason);
+  return item.value.answer;
+}
+
+/** How many presses the reader took, refused or recorded, read off its log. */
+function taken(logs: string[]): number {
+  return logs.filter((line) => line.startsWith('bots: ntfy answer refused') || line.startsWith('bots: ntfy answer recorded')).length;
+}
+
+describe('an ntfy prompt notice', () => {
+  it('no credential: carries the title, the link and one button per choice, and no access token, answer key or question anywhere', async () => {
+    const { world, server } = await answeringWorld();
+
+    const { itemId, notice, actions, post } = await parkAndNotify(world, server);
+
+    expect(Object.keys(notice).sort()).toEqual(['actions', 'click', 'message', 'title', 'topic']);
+    expect(notice).toMatchObject({ topic: TOPIC, title: 'Skilled bot ask-phone: needs your decision', message: LINK, click: LINK });
+    expect(actions.map((action) => action.label)).toEqual(['1  rotate', '2  postpone']);
+    for (const [index, action] of actions.entries()) {
+      expect(Object.keys(action).sort()).toEqual(['action', 'body', 'clear', 'headers', 'label', 'method', 'url']);
+      expect(action).toMatchObject({ action: 'http', method: 'POST', url: `${server.url}/${REPLY}`, headers: { firebase: 'no' }, clear: true });
+      expect(action.body).toMatch(new RegExp(`^${itemId}:${index + 1}:[-_A-Za-z0-9]{22}\\.[-_A-Za-z0-9]{43}$`));
+    }
+    // The access token rides only the post's own header; the notice body, its actions and their headers carry no credential at all.
+    const actionWire = JSON.stringify(actions);
+    for (const secret of [TOKEN, ANSWER_KEY, 'authorization', 'Bearer']) expect(actionWire.toLowerCase()).not.toContain(secret.toLowerCase());
+    expect(post.body).not.toContain(TOKEN);
+    expect(post.body).not.toContain(ANSWER_KEY);
+    for (const request of server.requests) {
+      expect(request.url).not.toContain(TOKEN);
+      expect(wire(request)).not.toContain(ANSWER_KEY);
+      expect(wire(request)).not.toContain(QUESTION);
+    }
+    // The tokens are kept by nonce on the host, each bound to its item, its choice and the notice topic.
+    const tokens = Object.values(readAnswerTokens(world.stateRoot, IDENTITY).tokens);
+    expect(tokens.map((token) => [token.itemId, token.choice, token.conversation])).toEqual([[itemId, 1, TOPIC], [itemId, 2, TOPIC]]);
+  }, 120_000);
+
+  it('fails a prompt before any post when the token store cannot be read, so no button is sent without its token kept', async () => {
+    const { world, server } = await answeringWorld();
+    mkdirSync(dirname(answerTokensFile(world.stateRoot, IDENTITY)), { recursive: true });
+    writeFileSync(answerTokensFile(world.stateRoot, IDENTITY), 'not json');
+
+    const sent = await transportFor(world).send({ kind: 'buttons', idempotencyKey: 'ntfy-store-1', conversationId: TOPIC, text: 'Skilled bot ask-phone', itemId: 'ny-store-1', choices: ['rotate', 'postpone'] });
+
+    expect(sent).toMatchObject({ ok: false, error: { kind: 'ntfy-store-invalid', retryable: false, sentBeforeError: false } });
+    expect(noticePosts(server)).toEqual([]);
+  }, 120_000);
+
+  it('draws three buttons and leaves the deep link for the rest when a prompt has more than three choices', async () => {
+    const { world, server } = await answeringWorld();
+
+    const { actions, notice } = await parkAndNotify(world, server, ['one', 'two', 'three', 'four', 'five']);
+
+    expect(actions).toHaveLength(NTFY_ACTION_MAX);
+    expect(actions.map((action) => action.label)).toEqual(['1  one', '2  two', '3  three']);
+    expect(notice.click).toBe(LINK);
+  }, 120_000);
+});
+
+describe('the reply-topic reader', () => {
+  it('answer: a press posts the item, the choice and a token, and the reader resolves the prompt once with that choice', async () => {
+    const { world, server } = await answeringWorld();
+    const { itemId, actions } = await parkAndNotify(world, server);
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+
+    const pressedAt = Date.now();
+    expect(await press(actions[1] as PostedAction)).toBe(200);
+    await until(() => answerOf(world, itemId) !== null, 2_000, 'the press to be answered');
+
+    expect(Date.now() - pressedAt).toBeLessThan(2_000);
+    expect(answerOf(world, itemId)).toMatchObject({ text: 'postpone', surface: 'channel:ntfy', by: 'ada' });
+    expect(logs).toContain(`bots: ntfy answer recorded for ${itemId}`);
+    // The answer burned every token of the item, so the store holds none of them.
+    expect(Object.values(readAnswerTokens(world.stateRoot, IDENTITY).tokens).filter((token) => token.itemId === itemId)).toEqual([]);
+    // The reader read the reply topic with the bot's own token, after one anonymous read the server refused.
+    const reads = server.requests.filter((request) => request.method === 'GET' && request.url.startsWith(`/${REPLY}/json`));
+    expect(reads[0]).toMatchObject({ url: `/${REPLY}/json?poll=1` });
+    expect(reads[0]?.headers.authorization).toBeUndefined();
+    expect(reads[1]?.url).toBe(`/${REPLY}/json?since=all`);
+    expect(reads[1]?.headers.authorization).toBe(`Bearer ${TOKEN}`);
+    for (const line of logs) expect(line).not.toContain(TOKEN);
+
+    await transport.stop();
+    await running;
+  }, 120_000);
+
+  it('replay: a token posted again after its answer is refused, and no other token of the item answers either', async () => {
+    const { world, server } = await answeringWorld();
+    const { itemId, actions } = await parkAndNotify(world, server);
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+
+    await press(actions[0] as PostedAction);
+    await until(() => answerOf(world, itemId) !== null, 2_000, 'the first press to be answered');
+    const first = answerOf(world, itemId);
+    await press(actions[0] as PostedAction);
+    await press(actions[1] as PostedAction);
+    await until(() => taken(logs) === 3, 2_000, 'both later presses to be taken');
+
+    expect(logs.filter((line) => line === 'bots: ntfy answer refused: ntfy-token-unknown')).toHaveLength(2);
+    expect(answerOf(world, itemId)).toEqual(first);
+    expect(answerOf(world, itemId)).toMatchObject({ text: 'rotate' });
+    for (const line of logs) expect(line).not.toMatch(/[-_A-Za-z0-9]{22}\.[-_A-Za-z0-9]{43}/);
+
+    await transport.stop();
+    await running;
+  }, 120_000);
+
+  it('forged: a token for another item, another choice, a forged HMAC or a lapsed item is refused, and nothing is written', async () => {
+    const { world, server } = await answeringWorld();
+    const { itemId, actions } = await parkAndNotify(world, server);
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+    const storeBefore = readFileSync(answerTokensFile(world.stateRoot, IDENTITY), 'utf8');
+    const [, , token] = (actions[0] as PostedAction).body.split(':') as [string, string, string];
+    const [nonce, mac] = token.split('.') as [string, string];
+
+    await press({ url: `${server.url}/${REPLY}`, body: `${itemId}:2:${token}` });
+    await press({ url: `${server.url}/${REPLY}`, body: `ny-someone-else:1:${token}` });
+    await press({ url: `${server.url}/${REPLY}`, body: `${itemId}:1:${nonce}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}` });
+    await until(() => taken(logs) === 3, 2_000, 'three forged presses to be taken');
+
+    expect(logs.filter((line) => line === 'bots: ntfy answer refused: ntfy-token-forged')).toHaveLength(3);
+    expect(answerOf(world, itemId)).toBeNull();
+    // A guess writes nothing: the token store is byte for byte what the send left.
+    expect(readFileSync(answerTokensFile(world.stateRoot, IDENTITY), 'utf8')).toBe(storeBefore);
+
+    // A token past its expiry, as the store reads once its item's time is up, is refused as expired and answers nothing.
+    const store = readAnswerTokens(world.stateRoot, IDENTITY);
+    const lapsed = Object.fromEntries(Object.entries(store.tokens).map(([key, record]) => [key, { ...record, expiresAt: '2020-01-01T00:00:00.000Z' }]));
+    writeFileSync(answerTokensFile(world.stateRoot, IDENTITY), `${JSON.stringify({ schemaVersion: 1, tokens: lapsed }, null, 2)}\n`);
+    await press(actions[0] as PostedAction);
+    await until(() => taken(logs) === 4, 2_000, 'the lapsed press to be taken');
+    expect(logs[logs.length - 1]).toBe('bots: ntfy answer refused: ntfy-token-expired');
+    expect(answerOf(world, itemId)).toBeNull();
+
+    await transport.stop();
+    await running;
+  }, 120_000);
+
+  it('roster: a press made as an actor the roster no longer names is refused, and its token stays open for a press that may answer', async () => {
+    const { world, server } = await answeringWorld('bob');
+    const { itemId, actions } = await parkAndNotify(world, server);
+    expect(rosterRemove(world.stateRoot, IDENTITY, 'bob').ok).toBe(true);
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+
+    await press(actions[0] as PostedAction);
+    await until(() => taken(logs) === 1, 2_000, 'the refused press to be taken');
+
+    expect(logs).toContain('bots: ntfy answer refused: answer-not-approver');
+    expect(answerOf(world, itemId)).toBeNull();
+    expect(Object.values(readAnswerTokens(world.stateRoot, IDENTITY).tokens).filter((token) => token.itemId === itemId)).toHaveLength(2);
+
+    // Back on the roster, the same token answers: a refusal spent nothing.
+    expect(rosterAdd(world.stateRoot, IDENTITY, 'bob', 'member').ok).toBe(true);
+    await press(actions[0] as PostedAction);
+    await until(() => answerOf(world, itemId) !== null, 2_000, 'the press to be answered');
+    expect(answerOf(world, itemId)).toMatchObject({ text: 'rotate', by: 'bob', surface: 'channel:ntfy' });
+
+    await transport.stop();
+    await running;
+  }, 120_000);
+
+  it('malformed: a reply-topic post that is not a press is dropped and logged by its reason alone', async () => {
+    const { world, server } = await answeringWorld();
+    const { itemId } = await parkAndNotify(world, server);
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+
+    const junk = ['hello from a stranger', `${itemId}:1`, `${itemId}:x:secretlooking-value`, `../../etc:1:${'A'.repeat(22)}.${'B'.repeat(43)}`];
+    for (const body of junk) await press({ url: `${server.url}/${REPLY}`, body });
+    await until(() => taken(logs) === junk.length, 2_000, 'every junk post to be taken');
+
+    expect(logs.filter((line) => line === 'bots: ntfy answer refused: ntfy-answer-malformed')).toHaveLength(junk.length);
+    for (const line of logs) {
+      expect(line).not.toContain('stranger');
+      expect(line).not.toContain('secretlooking');
+    }
+    expect(answerOf(world, itemId)).toBeNull();
+
+    await transport.stop();
+    await running;
+  }, 120_000);
+
+  it('streams no reply topic that anyone can read, and a listener with no reply path only drains', async () => {
+    const { world, server } = await answeringWorld('ada', { readableTopic: REPLY });
+    const logs: string[] = [];
+    const transport = createNtfyTransport({ stateRoot: world.stateRoot, identity: IDENTITY, secretName: 'ntfy', sendTimeoutMs: 5_000, checkoutRoot: world.checkoutRoot, env: world.env, resolveEnv: world.env, log: (line) => logs.push(line) });
+    const running = transport.start({ push: () => {} });
+    await until(() => logs.some((line) => line.startsWith('bots: ntfy reply topic not read')), 5_000, 'the readable reply topic to be refused');
+    expect(logs).toContain('bots: ntfy reply topic not read: anyone can read the reply topic; allow everyone write-only on it');
+    expect(server.requests.filter((request) => request.url.startsWith(`/${REPLY}/json?since=`))).toEqual([]);
+    await transport.stop();
+    await running;
+
+    const bare = botWorld();
+    const plain = await fakeNtfy();
+    storeNtfySecrets(bare, plain.url);
+    const quiet: string[] = [];
+    const idle = createNtfyTransport({ stateRoot: bare.stateRoot, identity: IDENTITY, secretName: 'ntfy', sendTimeoutMs: 5_000, checkoutRoot: bare.checkoutRoot, env: bare.env, resolveEnv: bare.env, log: (line) => quiet.push(line) });
+    const idling = idle.start({ push: () => {} });
+    await until(() => quiet.length > 0, 5_000, 'the listener to say answers are off');
+    expect(quiet).toEqual(['bots: ntfy answers off: ntfy-reply-unset']);
+    expect(idle.status().running).toBe(true);
+    await idle.stop();
+    await idling;
+    expect(plain.requests).toEqual([]);
+  }, 120_000);
+
+  it('drop: a press posted while the stream is down is read on the reconnect and resolves once', async () => {
+    const { world, server } = await answeringWorld();
+    const { itemId, actions } = await parkAndNotify(world, server);
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+
+    // A first message moves the cursor, so the reconnect asks only for what came after it.
+    await press({ url: `${server.url}/${REPLY}`, body: 'before the drop' });
+    await until(() => taken(logs) === 1, 2_000, 'the first post to be taken');
+    server.dropStreams();
+    expect(await press(actions[1] as PostedAction)).toBe(200);
+    await until(() => answerOf(world, itemId) !== null, 10_000, 'the reconnect to read the press');
+
+    expect(answerOf(world, itemId)).toMatchObject({ text: 'postpone' });
+    const reads = server.requests.filter((request) => request.method === 'GET' && request.url.startsWith(`/${REPLY}/json?since=`));
+    expect(reads.map((request) => request.url)).toEqual([`/${REPLY}/json?since=all`, `/${REPLY}/json?since=reply0000001`]);
+    expect(logs.filter((line) => line === `bots: ntfy answer recorded for ${itemId}`)).toHaveLength(1);
+
+    await transport.stop();
+    await running;
   }, 120_000);
 });

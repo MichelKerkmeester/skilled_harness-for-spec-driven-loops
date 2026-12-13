@@ -103,8 +103,8 @@ describe('the capability-matrix driver', () => {
   it('yields one case per transport and operation and matches each transport', async () => {
     const cases = conformanceCases();
     expect(cases).toHaveLength(45);
-    expect(cases.filter((entry) => !entry.declared)).toHaveLength(27);
-    expect(cases.filter((entry) => entry.declared)).toHaveLength(18);
+    expect(cases.filter((entry) => !entry.declared)).toHaveLength(26);
+    expect(cases.filter((entry) => entry.declared)).toHaveLength(19);
     for (const channel of CHANNEL_NAMES) {
       const world = temporaryStateRoot();
       storeConformanceSecrets(world);
@@ -134,7 +134,6 @@ describe('R2 undeclared operations return the unsupported result and reach no pl
   it('whatsapp edit R1 R2', () => runCase('whatsapp edit R1 R2'), 120_000);
   it('whatsapp react R1 R2', () => runCase('whatsapp react R1 R2'), 120_000);
   it('whatsapp file R1 R2', () => runCase('whatsapp file R1 R2'), 120_000);
-  it('ntfy buttons R1 R2', () => runCase('ntfy buttons R1 R2'), 120_000);
   it('ntfy edit R1 R2', () => runCase('ntfy edit R1 R2'), 120_000);
   it('ntfy react R1 R2', () => runCase('ntfy react R1 R2'), 120_000);
   it('ntfy file R1 R2', () => runCase('ntfy file R1 R2'), 120_000);
@@ -158,6 +157,7 @@ describe('declared operations return a receipt under one key', () => {
   it('signal sendText R3 R4 R5', () => runCase('signal sendText R3 R4 R5'), 120_000);
   it('whatsapp sendText R3 R4 R5', () => runCase('whatsapp sendText R3 R4 R5'), 120_000);
   it('ntfy sendText R3 R4 R5', () => runCase('ntfy sendText R3 R4 R5'), 120_000);
+  it('ntfy buttons R3 R4 R5', () => runCase('ntfy buttons R3 R4 R5'), 120_000);
   it('discord sendText R3 R4 R5', () => runCase('discord sendText R3 R4 R5'), 120_000);
   it('discord buttons R3 R4 R5', () => runCase('discord buttons R3 R4 R5'), 120_000);
   it('discord edit R3 R4 R5', () => runCase('discord edit R3 R4 R5'), 120_000);

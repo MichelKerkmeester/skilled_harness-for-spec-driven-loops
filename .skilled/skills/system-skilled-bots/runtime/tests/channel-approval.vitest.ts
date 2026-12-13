@@ -20,16 +20,19 @@ import {
   approvalsFile,
   countNotApprover,
   escalatePrompts,
+  issueAnswerToken,
   mayHoldPrompt,
   queueAnsweredPromptEdits,
   queuePromptEdit,
   readApprovalIndex,
   removePromptEntry,
   replyAmbiguous,
+  verifyAnswerToken,
   writeEscalation,
   writePromptEntry,
 } from '../lib/channel-approval.js';
 import { rosterAdd } from '../lib/channel-link.js';
+import { linkNtfyReplyTopic } from '../lib/channel-ntfy.js';
 import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
 import { promptOpenElsewhereReply, REPLIES } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
@@ -1033,7 +1036,7 @@ describe('prompt holders', () => {
     // The tier table decides first: a tier that grants answer only after a link admits a linked chat alone, and a notify-only channel never answers.
     expect(mayHoldPrompt('signal', false, 'e')).toBe(false);
     expect(mayHoldPrompt('signal', true, 'e')).toBe(true);
-    expect(mayHoldPrompt('ntfy', true)).toBe(false);
+    expect(mayHoldPrompt('ntfy', false)).toBe(false);
     expect(mayHoldPrompt('telegram', false)).toBe(true);
 
     const made = world();
@@ -1353,5 +1356,96 @@ describe('review fixes for escalation', () => {
     expect(writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: i.id, channel: 'telegram', conversation: '81234567', now: minutesAfter(start, 5) }).ok).toBe(true);
     expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 11) })).toEqual({ ok: true, value: 0 });
     expect(escalatePrompts({ stateRoot: made.stateRoot, identity: IDENTITY, now: minutesAfter(start, 16) })).toEqual({ ok: true, value: 1 });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 4. NTFY: ANSWER TOKENS AND A HOLDER BESIDE A CHAT
+// ───────────────────────────────────────────────────────────────────
+
+/** A token key long enough for any channel, distinct so a leak anywhere is found by a plain search. */
+const TOKEN_KEY = 'test-ntfy-answer-key-approval-0123456789';
+
+describe('ntfy token', () => {
+  it('ntfy token: answers only the item and choice it was issued for, under its own key and purpose', () => {
+    const issued = issueAnswerToken(TOKEN_KEY, 'ntfy-answer', 'ny-item-1', 2);
+    expect(issued.token.startsWith(`${issued.nonce}.`)).toBe(true);
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', issued.token, 'ny-item-1', 2)).toBe(issued.nonce);
+    // Another item, another choice, another channel's purpose or another key: the HMAC does not verify.
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', issued.token, 'ny-item-2', 2)).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', issued.token, 'ny-item-1', 1)).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'webpush-answer', issued.token, 'ny-item-1', 2)).toBeNull();
+    expect(verifyAnswerToken(`${TOKEN_KEY}-other`, 'ntfy-answer', issued.token, 'ny-item-1', 2)).toBeNull();
+    // A forged MAC of the right shape, and a token of the wrong shape, are refused alike.
+    const [nonce, mac] = issued.token.split('.');
+    const flipped = `${nonce}.${mac.startsWith('A') ? 'B' : 'A'}${mac.slice(1)}`;
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', flipped, 'ny-item-1', 2)).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', `${issued.token}x`, 'ny-item-1', 2)).toBeNull();
+    // Every token is new: two issues for the same pair never share a nonce.
+    expect(issueAnswerToken(TOKEN_KEY, 'ntfy-answer', 'ny-item-1', 2).nonce).not.toBe(issued.nonce);
+  });
+});
+
+/** Link the world's ntfy reply topic to ada, storing the made values in the file store only. */
+function linkNtfy(made: BotWorld): string {
+  const linked = linkNtfyReplyTopic({ stateRoot: made.stateRoot, identity: IDENTITY, actor: 'ada', store: 'file', secretOptions: { env: { PATH: '' } } });
+  if (!linked.ok) throw new Error(linked.reason);
+  return linked.value.replyTopic;
+}
+
+/** Deliver a prompt to signal first and escalate it to the ntfy topic, so both hold it once the reply topic is linked. */
+async function signalThenNtfy(made: BotWorld, asked: NeedsYouItem): Promise<void> {
+  const start = new Date();
+  escalating(made, asked, { channel: 'signal', conversation: '99887766' }, [target('ntfy', 'skilled-alerts')], start);
+  const transports = { signal: fakeTransport({ name: 'signal' }), ntfy: fakeTransport({ name: 'ntfy' }) };
+  await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: start });
+  await drainQueue({ stateRoot: made.stateRoot, identity: IDENTITY, transports, hooks: cliHooks(made), now: minutesAfter(start, 11) });
+  // The ntfy prompt goes out as a prompt, with its item, so its buttons can answer it.
+  expect(transports.ntfy.calls.filter((call) => call.op === 'send').map((call) => call.intent?.kind)).toEqual(['buttons']);
+}
+
+describe('ntfy as a prompt holder', () => {
+  it('ntfy: holds a prompt beside a chat only once its reply topic is linked', async () => {
+    const made = world();
+    expect(mayHoldPrompt('ntfy', true)).toBe(true);
+    const before = item(made, ['merge', 'open a PR']);
+    prompt(made, before.id, 'signal', '99887766');
+    // Unlinked, an ntfy write holds nothing.
+    prompt(made, before.id, 'ntfy', 'skilled-alerts');
+    expect(holdersOf(made, before.id)).toEqual(['signal:99887766']);
+
+    linkNtfy(made);
+    const after = item(made, ['merge', 'open a PR']);
+    await signalThenNtfy(made, after);
+    expect(holdersOf(made, after.id)).toEqual(['signal:99887766', 'ntfy:skilled-alerts']);
+  });
+
+  it('ntfy: an answer in the chat sends the ntfy topic the answered-via note', async () => {
+    const made = world();
+    linkNtfy(made);
+    const i = item(made, ['merge', 'open a PR']);
+    await signalThenNtfy(made, i);
+
+    const delivered = (itemId: string): boolean => listQueueEntries(made.stateRoot, IDENTITY).some((entry) => entry.itemId === itemId && entry.channel === 'signal' && entry.state === 'delivered');
+    const answered = ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, text: '1', answer: answererVia(made, 'signal'), delivered });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '1', itemId: i.id, actor: 'ada' }), reason: null });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes.map((note) => [note.channel, note.conversationId, note.itemId, note.text])).toEqual([
+      ['ntfy', 'skilled-alerts', null, `Prompt ${i.id} was answered via signal: Answered merge by ada.`],
+    ]);
+  });
+
+  it('ntfy: an answer from the ntfy topic sends the chat the answered-via note', async () => {
+    const made = world();
+    linkNtfy(made);
+    const i = item(made, ['merge', 'open a PR']);
+    await signalThenNtfy(made, i);
+
+    const answered = ask(made, { channel: 'ntfy', conversation: { id: 'skilled-alerts', isGroup: false }, actionId: actionIdFor(i.id, 2), answer: answererVia(made, 'ntfy') });
+    expect(answered).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: '2', itemId: i.id, actor: 'ada' }), reason: null });
+    const notes = listQueueEntries(made.stateRoot, IDENTITY).filter((entry) => entry.idempotencyKey.startsWith('answered-'));
+    expect(notes.map((note) => [note.channel, note.conversationId, note.text])).toEqual([
+      ['signal', '99887766', `Prompt ${i.id} was answered via ntfy: Answered open a PR by ada.`],
+    ]);
   });
 });

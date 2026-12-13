@@ -16,8 +16,15 @@
 // here: the roster check and the per-item lock inside the answer call are the
 // gate, so a holder only decides which buttons are live and who is told how
 // the prompt was answered.
+//
+// A channel whose presses come back on a reply path of its own, rather than in
+// the chat the prompt went to, answers only once the host linked that path to
+// a roster actor. Until then a chat on it is sent a notice and never a prompt.
+// A press on such a path carries a single-use answer token, an HMAC over one
+// item and one choice, so whoever learns the path can post to it but cannot
+// answer anything the host did not send.
 
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -50,6 +57,16 @@ export const ESCALATION_CANCELLED = 'escalation-cancelled: item-answered';
 
 /** The two choices a prompt offers when its item names none. */
 export const YES_NO_CHOICES: readonly string[] = Object.freeze(['YES', 'NO']);
+
+/**
+ * The channels whose presses come back on a reply path the host links, not in
+ * the chat the prompt went to. A chat on one holds a prompt, and is sent one,
+ * only while that link exists.
+ */
+export const REPLY_PATH_CHANNELS: readonly ChannelName[] = Object.freeze(['ntfy']);
+
+/** An answer token: a 16-byte nonce and a 32-byte HMAC, both base64url. */
+export const ANSWER_TOKEN_PATTERN = /^([-_A-Za-z0-9]{22})\.([-_A-Za-z0-9]{43})$/;
 
 /** One chat that holds a prompt, and the instant the prompt was written for it. */
 export interface PromptHolder {
@@ -522,17 +539,39 @@ export function choicesFor(item: Pick<NeedsYouItem, 'options'>): string[] {
  * @param tier - A tier to narrow the channel's declared tier to. It can only make the channel weaker.
  */
 export function mayHoldPrompt(channel: ChannelName, linked: boolean, tier?: ChannelTier): boolean {
-  if (CAPABILITY_MATRIX[channel].receiveText !== true) return false;
+  // A press on a reply path is the only way back from such a channel, so it holds a prompt only once that path is linked.
+  if (CAPABILITY_MATRIX[channel].receiveText !== true && !(REPLY_PATH_CHANNELS.includes(channel) && linked)) return false;
   return channelVerbCheck({ tier: narrowTier(CHANNEL_DESCRIPTORS[channel].tier, tier) }, 'answer', linked) === 'allowed';
 }
 
-/** Whether one chat may hold a prompt, reading the links only when the channel's tier asks for one. */
+/** Whether one chat may hold a prompt, reading the links only when the channel's tier or its reply path asks for one. */
 export function chatMayHoldPrompt(stateRoot: string, identity: string, chat: PromptChat): boolean {
+  if (REPLY_PATH_CHANNELS.includes(chat.channel)) return mayHoldPrompt(chat.channel, replyPathLinked(stateRoot, identity, chat.channel));
   if (TIER_VERBS[CHANNEL_DESCRIPTORS[chat.channel].tier].answer !== 'after-link') return mayHoldPrompt(chat.channel, false);
   const links = readLinks(stateRoot, identity);
   // A links file that cannot be read proves no link, so the chat is not admitted.
   const linked = links.ok && Object.values(links.value.links).some((record) => record.channel === chat.channel && record.chatId === chat.conversation);
   return mayHoldPrompt(chat.channel, linked);
+}
+
+/**
+ * Whether a channel whose presses come back on a reply path holds a link for
+ * that path. A links file that cannot be read proves no link.
+ */
+export function replyPathLinked(stateRoot: string, identity: string, channel: ChannelName): boolean {
+  const links = readLinks(stateRoot, identity);
+  return links.ok && Object.values(links.value.links).some((record) => record.channel === channel);
+}
+
+/**
+ * Whether one chat is sent a notice rather than a prompt: its channel neither
+ * takes text nor draws buttons, or its presses come back on a reply path the
+ * host has not linked, so nothing it showed could be answered.
+ */
+export function chatOnlyNotifies(stateRoot: string, identity: string, chat: PromptChat): boolean {
+  const capabilities = CAPABILITY_MATRIX[chat.channel];
+  if (!capabilities.receiveText && !capabilities.buttons) return true;
+  return REPLY_PATH_CHANNELS.includes(chat.channel) && !replyPathLinked(stateRoot, identity, chat.channel);
 }
 
 /**
@@ -1403,7 +1442,55 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 8. REPLY GRAMMAR
+// 8. ANSWER TOKENS
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * The HMAC one answer token carries, over its purpose, its nonce, the item and
+ * the choice, so a token answers only the pair it was issued for and a token
+ * one channel issued never verifies on another.
+ */
+function answerTokenMac(key: string, purpose: string, nonce: string, itemId: string, choice: number): Buffer {
+  return createHmac('sha256', key).update(`${purpose}\n${nonce}\n${itemId}\n${choice}`).digest();
+}
+
+/**
+ * Issue one single-use answer token for one item and one choice.
+ *
+ * The token proves only that the host issued it for that pair. The caller
+ * stores the nonce and spends it once the answer the token carried is
+ * recorded, so a token can never answer twice.
+ *
+ * @param key - The stored token key of the channel.
+ * @param purpose - The channel's own label, so tokens never cross channels.
+ * @param itemId - The needs-you item the token answers.
+ * @param choice - The 1-based choice it answers.
+ * @returns The nonce the caller stores and the token text a press posts.
+ */
+export function issueAnswerToken(key: string, purpose: string, itemId: string, choice: number): { nonce: string; token: string } {
+  const nonce = randomBytes(16).toString('base64url');
+  return { nonce, token: `${nonce}.${answerTokenMac(key, purpose, nonce, itemId, choice).toString('base64url')}` };
+}
+
+/**
+ * Whether a token's HMAC matches the item and the choice it is posted with,
+ * and the nonce it names when it does. The compare is constant-time and runs
+ * only on equal lengths, which the pattern already fixes. Nothing is read or
+ * written here, so a wrong guess costs no file and spends no token.
+ *
+ * @returns The nonce, or null for a token that does not verify.
+ */
+export function verifyAnswerToken(key: string, purpose: string, token: string, itemId: string, choice: number): string | null {
+  const match = ANSWER_TOKEN_PATTERN.exec(token);
+  if (match === null) return null;
+  const given = Buffer.from(match[2], 'base64url');
+  const expected = answerTokenMac(key, purpose, match[1], itemId, choice);
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  return match[1];
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 9. REPLY GRAMMAR
 // ───────────────────────────────────────────────────────────────────
 
 /** What one typed line means to the reply grammar. */
