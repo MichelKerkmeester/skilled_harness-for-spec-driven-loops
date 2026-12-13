@@ -17,8 +17,8 @@ use bots_tui::components::schedule_line::{schedule_line, unread_line};
 use bots_tui::components::timeline_event::{day_line, event_line};
 use bots_tui::ids::ItemId;
 use bots_tui::layout::chat::CARD_LINES;
-use bots_tui::model::{ItemEntry, ItemState, RunEntry, ScheduleEntry};
-use bots_tui::state::{utc_day, State, Unread};
+use bots_tui::model::{InboxItem, ItemEntry, ItemState, RunEntry, ScheduleEntry};
+use bots_tui::state::{utc_day, Overlay, OverlayView, Phase, State, Unread};
 
 use crate::chat_support::now;
 use crate::Entry;
@@ -147,5 +147,39 @@ pub fn entries() -> Vec<Entry> {
         }),
         card_entry("decision", &[]),
         card_entry("choice", &["email", "chat"]),
+        // The card in front of the reader: its replies take the answer flow's lines and the
+        // cursor's mark stands on the first reply.
+        entry(
+            "question_card",
+            "the cursor on a reply",
+            8,
+            |state, look, width| {
+                let item = card(&["email", "chat"]);
+                let mut state = state.clone();
+                state.overlay = Some(Overlay {
+                    item_id: item.id.clone(),
+                    options: item.options.clone(),
+                    item: InboxItem {
+                        id: item.id.clone(),
+                        bot_id: "hello".to_string(),
+                        question: item.question.clone(),
+                        options: item.options.clone(),
+                        ..InboxItem::default()
+                    },
+                    phase: Phase::Idle,
+                    buffer: String::new(),
+                    caret: 0,
+                    rerun: None,
+                });
+                state.overlay_view = OverlayView {
+                    on_card: true,
+                    cursor: Some(0),
+                    ..OverlayView::default()
+                };
+                (0..8)
+                    .map(|row| card_line(&state, look, "hello", &item, row, width))
+                    .collect()
+            },
+        ),
     ]
 }

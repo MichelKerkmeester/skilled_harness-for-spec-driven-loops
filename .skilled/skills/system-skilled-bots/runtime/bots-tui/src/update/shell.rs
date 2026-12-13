@@ -2,21 +2,18 @@
 // MODULE: Shell Actions
 // ───────────────────────────────────────────────────────────────────
 
-//! The shell's actions in the reducer: tabs, the palette, help and quit.
+//! The shell's actions in the reducer: the palette, help and quit.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::Tab;
 use crate::keys::Action;
 use crate::layout::palette::{help_visible, palette_visible};
 
 use super::answers::send_verb;
 use super::apply;
-use super::chat::{chat_first_choice, choose_chat_bot, close_chat_lines};
-use super::lists::{clamp_scroll, open_card, reconcile_selection};
-use super::reads::refresh;
+use super::lists::open_card;
 use crate::state::status::{Toast, TOAST_MS};
 use crate::state::{
     menu_bot, palette_armed, palette_keys, palette_listed, Command, Effect, Health, Help, Palette,
@@ -69,32 +66,15 @@ pub(super) fn scroll_help(state: &mut State, up: bool, by: usize) {
     }
 }
 
-/// The shell's own actions: the tabs, the palette, the help panel and the quit a palette entry can run.
+/// The shell's own actions: the palette, the help panel and the quit a palette entry can run.
 pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
     match action {
-        Action::SelectTab(tab) => {
-            // A tab the operator picks ends the way back, so a later Esc never jumps elsewhere.
-            state.drill_origin = None;
-            close_chat_lines(state);
-            state.active_tab = tab;
-            chat_first_choice(state);
-            refresh(state)
-        }
-        Action::PrevTab => {
-            state.drill_origin = None;
-            close_chat_lines(state);
-            state.active_tab = state.active_tab.prev();
-            chat_first_choice(state);
-            refresh(state)
-        }
-        Action::NextTab => {
-            state.drill_origin = None;
-            close_chat_lines(state);
-            state.active_tab = state.active_tab.next();
-            chat_first_choice(state);
-            refresh(state)
-        }
         Action::OpenPalette => {
+            // A prompt on the card gives the keys up to the menu, keeping any typed answer for its
+            // item, so the menu opens from the card as it does from everywhere else.
+            if state.overlay.is_some() {
+                super::overlay::on_overlay_action(state, Action::Close);
+            }
             state.palette = Some(Palette::default());
             Vec::new()
         }
@@ -207,36 +187,15 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                         None => Vec::new(),
                     }
                 }
-                Command::Bot => {
-                    let Some(bot) = menu_bot(state) else {
-                        return Vec::new();
-                    };
+                Command::Conversations => {
+                    // The picker lists the shown bot's conversations under the bots, so the
+                    // command lands where `b` does.
                     state.palette = None;
-                    state.drill_origin = None;
-                    // The bot is chosen before the tab changes, so the tab opens on it and not on the picker.
-                    let effects = choose_chat_bot(state, bot);
-                    state.active_tab = Tab::Chat;
-                    effects
+                    apply(state, Action::ChatPick)
                 }
-                Command::Filter => {
-                    // The argument is everything after the command word, so a bare `filter` clears the tab.
-                    let argument = state
-                        .palette
-                        .as_ref()
-                        .and_then(|palette| palette.filter.split_once(' '))
-                        .map_or("", |(_, rest)| rest.trim())
-                        .to_string();
+                Command::Health => {
                     state.palette = None;
-                    match state.active_tab {
-                        Tab::Activity => state.filters.activity = argument,
-                        Tab::Inbox => state.filters.inbox = argument,
-                        Tab::Routines => state.filters.routines = argument,
-                        Tab::Chat => {}
-                    }
-                    if let Some(surface) = state.active_tab.surface() {
-                        reconcile_selection(state, surface);
-                    }
-                    clamp_scroll(state);
+                    state.health = Some(Health::default());
                     Vec::new()
                 }
                 Command::Print => {
@@ -297,17 +256,15 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
 #[cfg(test)]
 mod on_shell_action {
     use super::*;
-    use crate::ids::{BotId, ItemId, Surface};
+    use crate::ids::BotId;
     use crate::keys::Key;
-    use crate::model::{InboxItem, Routine};
     use crate::state::{Msg, Size};
     use crate::update::update;
 
     /// A state at a size the shell draws, so keys resolve against the shell and not the too-small context.
-    fn state_on(tab: Tab) -> State {
+    fn state_on() -> State {
         State {
             size: Size { cols: 80, rows: 24 },
-            active_tab: tab,
             ..State::default()
         }
     }
@@ -315,7 +272,7 @@ mod on_shell_action {
     /// Ctrl+P opens the palette, Esc and Ctrl+C close it, and Ctrl+C quits once it is closed.
     #[test]
     fn palette_opens_and_closes() {
-        let mut state = state_on(Tab::Activity);
+        let mut state = state_on();
         update(&mut state, Msg::Key(Key::Ctrl('p')));
         assert!(state.palette.is_some());
 
@@ -338,82 +295,39 @@ mod on_shell_action {
         assert_eq!(effects, vec![Effect::Quit { code: 0 }]);
     }
 
-    /// Alt plus a digit and the brackets switch the tab and refresh the surfaces the new tab draws.
-    #[test]
-    fn select_tab_switches_and_refreshes() {
-        let mut state = state_on(Tab::Activity);
-        let effects = update(&mut state, Msg::Key(Key::Alt('2')));
-        assert_eq!(state.active_tab, Tab::Inbox);
-        assert_eq!(
-            effects,
-            vec![
-                Effect::FetchRefresh {
-                    reads: vec![
-                        (Surface::Inbox, 1),
-                        (Surface::Activity, 1),
-                        (Surface::Status, 1)
-                    ],
-                },
-                Effect::Fetch {
-                    surface: Surface::Board,
-                    bot: None,
-                    generation: 1
-                }
-            ]
-        );
-
-        let mut state = state_on(Tab::Chat);
-        update(&mut state, Msg::Key(Key::Char(']')));
-        assert_eq!(state.active_tab, Tab::Activity);
-
-        let mut state = state_on(Tab::Activity);
-        update(&mut state, Msg::Key(Key::Char('[')));
-        assert_eq!(state.active_tab, Tab::Chat);
-    }
-
-    /// Enter runs the command the menu holds where it was opened, and the same name elsewhere runs nothing.
+    /// Enter runs the command the menu holds where it was opened, and the same name elsewhere runs
+    /// nothing: the panel's `Enter open` gives the page the keys, and the page has no such entry.
     #[test]
     fn palette_run_takes_the_row_bound_where_it_opened() {
-        // The inbox lists its open command once an item is selected there, and Enter raises that prompt.
-        let mut state = state_on(Tab::Inbox);
-        state.inbox.rows = vec![InboxItem {
-            id: ItemId("i1".to_string()),
-            ..InboxItem::default()
-        }];
-        state.inbox_view.selected = Some(ItemId("i1".to_string()));
+        let mut state = state_on();
+        state.zone = crate::state::Zone::Panel;
         update(&mut state, Msg::Key(Key::Ctrl('p')));
         for c in ['o', 'p', 'e', 'n'] {
             update(&mut state, Msg::Key(Key::Char(c)));
         }
         update(&mut state, Msg::Key(Key::Enter));
         assert!(state.palette.is_none());
-        assert!(state.overlay.is_some());
+        assert_eq!(state.zone, crate::state::Zone::Pane);
 
-        // On Activity the same entry runs the key's own action there, the drill, which raises no
-        // prompt with no needs-you row selected.
-        let mut state = state_on(Tab::Activity);
+        let mut state = state_on();
         update(&mut state, Msg::Key(Key::Ctrl('p')));
         for c in ['o', 'p', 'e', 'n'] {
             update(&mut state, Msg::Key(Key::Char(c)));
         }
         let effects = update(&mut state, Msg::Key(Key::Enter));
         assert!(effects.is_empty());
-        assert!(state.palette.is_none());
+        assert_eq!(state.zone, crate::state::Zone::Pane);
         assert!(state.overlay.is_none());
     }
 
     /// The menu selection stops at the last command and the scroll keeps it inside the drawn window.
     #[test]
     fn palette_selection_stays_in_view() {
-        let mut state = state_on(Tab::Routines);
-        // A landed routine names the bot its six verbs act on, so the menu holds rows to walk.
-        state.routines.rows = vec![Routine {
-            bot_id: BotId("digest".to_string()),
-            ..Routine::default()
-        }];
-        state.routines_view.selected = Some(BotId("digest".to_string()));
+        let mut state = state_on();
+        // The shown bot is the one the six verbs act on, so the menu holds rows to walk.
+        state.chat_view.bot = Some(BotId("digest".to_string()));
         update(&mut state, Msg::Key(Key::Ctrl('p')));
-        for _ in 0..20 {
+        for _ in 0..40 {
             update(&mut state, Msg::Key(Key::Down));
         }
         let palette = state.palette.as_ref().expect("the palette is open");
@@ -421,7 +335,7 @@ mod on_shell_action {
         assert!(palette.selected >= palette.scroll);
         assert!(palette.selected < palette.scroll + palette_visible(&state));
 
-        for _ in 0..20 {
+        for _ in 0..40 {
             update(&mut state, Msg::Key(Key::Up));
         }
         let palette = state.palette.as_ref().expect("the palette is open");

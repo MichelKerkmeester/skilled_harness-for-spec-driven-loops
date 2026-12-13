@@ -5,19 +5,11 @@
 //! What stands where on the screen, and the order the frame draws in.
 //! Every runtime string in a pane passes through the theme's sanitizer before it reaches a cell.
 
-/// The activity tab's pane.
-pub mod activity;
-/// The body band, which picks the pane of the active tab.
-pub mod body;
 /// The selected bot's page: the schedule line, one timeline of turns, runs and questions, and
-/// the composer, drawn in the chat tab's place.
+/// the composer.
 pub mod bot_page;
 /// The bots panel: every bot once under the heading of its group, the quiet groups folded.
 pub mod bot_panel;
-/// The inbox tab's pane.
-pub mod inbox;
-/// The routines tab's pane.
-pub mod routines;
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -31,8 +23,7 @@ use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::detail_block::chat_detail;
-use crate::components::{footer_keys, header, overlay_panel, panel, rule, status_line, too_small};
-use crate::ids::Tab;
+use crate::components::{footer_keys, header, panel, rule, status_line, too_small};
 use crate::layout::frame::split_in;
 use crate::layout::overlay;
 use crate::state::{Size, State};
@@ -91,7 +82,7 @@ fn draw_search_marks(frame: &mut Frame, state: &State, look: &Look) {
     let Some(search) = &state.transcript_search else {
         return;
     };
-    if search.query.is_empty() || state.active_tab != Tab::Chat || state.viewer.is_some() {
+    if search.query.is_empty() || state.viewer.is_some() {
         return;
     }
     let needle: Vec<char> = search.query.to_lowercase().chars().collect();
@@ -164,11 +155,11 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     );
     footer_keys::draw(frame, b.footer, state, &look, &status);
     let split = split_in(b.body, state, look.titles_rows());
-    // The frame lays the rule under the tab strip across the whole width before the panes,
+    // The frame lays the rule under the header line across the whole width before the panes,
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
     let kept = crate::layout::palette::pane(state, overlay::split(split.main, state).0);
     if look.titles_rows() {
-        // A titled frame keeps the rule under the tab strip on a row of its own, above every
+        // A titled frame keeps the rule under the header line on a row of its own, above every
         // pane's title row.
         frame_rules(
             frame,
@@ -190,7 +181,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     // The command menu and the help panel take the bottom of that rectangle under one rule as
     // well, so the pane above them is laid out in the rows they keep too.
     let main = crate::layout::palette::pane(state, main);
-    // The Chat tab's fields dock to the bottom of that rectangle under one rule as well, so the
+    // The page's fields dock to the bottom of that rectangle under one rule as well, so the
     // transcript and the composer above them keep the rows they leave.
     let fields = chat_fields(state, &look, split.main);
     // A fields panel that would leave the pane no transcript row above its composer docks above
@@ -214,7 +205,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         }
         None => main,
     };
-    body::draw(frame, main, state, theme);
+    draw_page(frame, main, state, theme);
     // A panel docked under the panes opens on its own rule, so the panes' bottom rule gives way
     // to it rather than stand as a second line right above it.
     if main.bottom() < split.main.bottom() && main.height >= crate::layout::pane::RULED_FROM_ROWS {
@@ -222,8 +213,6 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         frame.render_widget(Clear, row);
     }
     let panels = crate::layout::palette::panels_main(state, split.main);
-    // The overlay draws after the pane, so it covers the rows it took.
-    overlay_panel::draw(frame, split.main, state, &look);
     if state.palette.is_some() {
         crate::components::palette_panel::draw_palette(frame, panels, state, &look);
     }
@@ -245,7 +234,35 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     }
 }
 
-/// Draws the rule the frame lays across the body's first row, under the tab strip. A body too short
+/// Draws the shown bot's page into the body: its title, schedule line, timeline and composer, or
+/// the first-run block where no bot is set up yet.
+fn draw_page(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) -> usize {
+    let look = theme.look();
+    // A repository with no bot has no conversation to show, so the page says what is missing.
+    let (body, composer) = if crate::state::first_run(state) {
+        (
+            crate::components::first_run::first_run_body(state, &look, area),
+            None,
+        )
+    } else {
+        crate::screens::bot_page::chat_pane(state, &look, area)
+    };
+    // The caret marks where typing lands, so an open prompt or menu keeps it hidden.
+    let caret = composer.is_some()
+        && state.chat_view.mode == crate::state::ChatMode::Typing
+        && state.overlay.is_none()
+        && state.palette.is_none();
+    // The page draws its rule in the accent while it holds the keys, so a prompt, the menu, help,
+    // the health page or the bots panel holding them quiets it.
+    let focused = state.overlay.is_none()
+        && state.palette.is_none()
+        && state.help.is_none()
+        && state.health.is_none()
+        && state.zone == crate::state::Zone::Pane;
+    crate::components::pane_frame::paint_open(frame, area, &look, body, composer, caret, focused)
+}
+
+/// Draws the rule the frame lays across the body's first row, under the header line. A body too short
 /// for a rule above and below a row of text draws none. The rule above the
 /// status bar is laid once every panel has drawn, by `frame_rule_again`.
 fn frame_rules(frame: &mut Frame, body: Rect, look: &Look) {
@@ -324,7 +341,7 @@ fn draw_viewer(frame: &mut Frame, body: Rect, footer: Rect, state: &State, look:
     );
 }
 
-/// The Chat tab's fields while their panel is open: the conversation, its newest reply and what it
+/// The page's fields while their panel is open: the conversation, its newest reply and what it
 /// holds, laid out at the panel's width, under a title in the pane title's weight.
 fn chat_fields(state: &State, look: &Look, main: Rect) -> Option<Vec<Line<'static>>> {
     if !crate::state::chat_fields_open(state) {
@@ -349,7 +366,7 @@ fn rows_of(lines: &[Line<'static>]) -> u16 {
     u16::try_from(lines.len()).unwrap_or(u16::MAX)
 }
 
-/// Draws the Chat tab's fields docked to the bottom of the main pane under one rule.
+/// Draws the page's fields docked to the bottom of the main pane under one rule.
 fn draw_chat_fields(frame: &mut Frame, main: Rect, lines: Vec<Line<'static>>, look: &Look) {
     let (_, rect) = overlay::dock(main, rows_of(&lines));
     if rect.width == 0 || rect.height == 0 {
@@ -375,13 +392,13 @@ fn draw_sidebar(frame: &mut Frame, column: Option<Rect>, state: &State, look: &L
         return;
     };
     // The column stands open on the page, its own cells where a box once stood, behind one thin
-    // rule at its right edge that sets it off from the pane beside it on every tab.
+    // rule at its right edge that sets it off from the pane beside it on every screen.
     divider(frame, pane, look);
     let area = crate::layout::pane::inset(pane);
     // The column never holds the keys, and its count names it on its first row, in the text's
     // own columns, where a box's title stood.
     // A titled frame names the column on its own first row, and a shorter one sets the count on
-    // the rule under the tab strip, a blank at each side of it.
+    // the rule under the header line, a blank at each side of it.
     if pane.height >= crate::layout::pane::RULED_FROM_ROWS && look.titles_rows() {
         let caption = rule::caption_line(
             usize::from(area.width),
@@ -635,7 +652,7 @@ mod tests {
         }
     }
 
-    /// The dark page opens the body on one plain rule across the whole width, under the tab strip,
+    /// The dark page opens the body on one plain rule across the whole width, under the header line,
     /// and closes it on another above the status bar, in the glyph the theme names.
     #[test]
     fn rule_spans_the_width() {
@@ -653,9 +670,8 @@ mod tests {
 
     /// A state that has seen one resize and whose status read names two bots, so the frame draws
     /// the column of bots beside the pane.
-    fn with_bots(width: u16, height: u16, tab: crate::ids::Tab) -> State {
+    fn with_bots(width: u16, height: u16) -> State {
         let mut state = sized(width, height);
-        state.active_tab = tab;
         state.status.rows.rows = ["digest", "hello"]
             .iter()
             .map(|id| crate::model::StatusRow {
@@ -667,16 +683,15 @@ mod tests {
         state
     }
 
-    /// The bot list draws no box on any tab at any width: its title stands on its own first row
-    /// under the rule beneath the tab strip, and one thin rule at its right edge sets it off from
+    /// The bot list draws no box at any width: its title stands on its own first row under the
+    /// rule beneath the header line, and one thin rule at its right edge sets it off from
     /// the pane beside it, from that title row down to the rule above the status bar.
     #[test]
     fn the_bot_list_draws_no_box_and_stands_behind_one_rule() {
-        use crate::ids::Tab;
         // The column takes a quarter of the width from column 1: 35 columns at 140, 30 at 120.
         for (width, right) in [(140u16, 35usize), (120, 30)] {
-            for tab in [Tab::Activity, Tab::Inbox, Tab::Routines, Tab::Chat] {
-                let drawn = rows(&with_bots(width, 30, tab), width, 30);
+            for screen in ["page"] {
+                let drawn = rows(&with_bots(width, 30), width, 30);
                 let cell = |y: usize, x: usize| drawn[y].chars().nth(x);
                 assert!(
                     drawn[2]
@@ -684,16 +699,24 @@ mod tests {
                         .take(right)
                         .collect::<String>()
                         .contains("Bots 2"),
-                    "the title on {tab:?}: {}",
+                    "the title on {screen:?}: {}",
                     drawn[2]
                 );
-                assert_eq!(cell(1, right), Some('─'), "the top rule on {tab:?}");
-                assert_eq!(cell(28, right), Some('─'), "the bottom rule on {tab:?}");
+                assert_eq!(cell(1, right), Some('─'), "the top rule on {screen:?}");
+                assert_eq!(cell(28, right), Some('─'), "the bottom rule on {screen:?}");
                 for y in 2..28 {
-                    assert_eq!(cell(y, right), Some('│'), "the rule at row {y} on {tab:?}");
-                    assert_ne!(cell(y, 1), Some('│'), "a left side at row {y} on {tab:?}");
-                    assert_ne!(cell(y, 1), Some('╭'), "a corner at row {y} on {tab:?}");
-                    assert_ne!(cell(y, 1), Some('╰'), "a corner at row {y} on {tab:?}");
+                    assert_eq!(
+                        cell(y, right),
+                        Some('│'),
+                        "the rule at row {y} on {screen:?}"
+                    );
+                    assert_ne!(
+                        cell(y, 1),
+                        Some('│'),
+                        "a left side at row {y} on {screen:?}"
+                    );
+                    assert_ne!(cell(y, 1), Some('╭'), "a corner at row {y} on {screen:?}");
+                    assert_ne!(cell(y, 1), Some('╰'), "a corner at row {y} on {screen:?}");
                 }
             }
         }
@@ -705,24 +728,23 @@ mod tests {
     #[test]
     fn palette_panel_docks_under_one_rule_at_the_bottom_of_the_pane() {
         let mut state = sized(80, 24);
-        state.active_tab = crate::ids::Tab::Routines;
         state.palette = Some(Palette {
-            filter: "fil".to_string(),
+            filter: "hea".to_string(),
             ..Palette::default()
         });
         let drawn = rows(&state, 80, 24);
-        // The pane above keeps rows 1 to 15, its bottom row giving way to the menu's own rule, and
+        // The pane above keeps rows 1 to 14, its bottom row giving way to the menu's own rule, and
         // the menu takes the rest.
-        assert_eq!(drawn[15].trim(), "", "{}", drawn[15]);
-        assert_eq!(drawn[16].trim_end(), format!("  {}", "\u{2500}".repeat(76)));
-        assert!(drawn[17].starts_with("  Commands"), "{}", drawn[17]);
-        assert!(drawn[17].trim_end().ends_with("1 of 1"), "{}", drawn[17]);
-        assert_eq!(drawn[19].trim_end(), "  /fil");
+        assert_eq!(drawn[14].trim(), "", "{}", drawn[14]);
+        assert_eq!(drawn[15].trim_end(), format!("  {}", "\u{2500}".repeat(76)));
+        assert!(drawn[16].starts_with("  Commands"), "{}", drawn[16]);
+        assert!(drawn[16].trim_end().ends_with("1 of 2"), "{}", drawn[16]);
+        assert_eq!(drawn[18].trim_end(), "  /hea");
         assert_eq!(
-            drawn[21].trim_end(),
-            "    filter   rows whose bot id contains <text>"
+            drawn[20].trim_end(),
+            "    health       what each bot needs from you"
         );
-        for row in &drawn[16..23] {
+        for row in &drawn[15..23] {
             assert!(!row.contains('\u{256d}'), "{row}");
             assert!(!row.contains('\u{2502}'), "{row}");
         }

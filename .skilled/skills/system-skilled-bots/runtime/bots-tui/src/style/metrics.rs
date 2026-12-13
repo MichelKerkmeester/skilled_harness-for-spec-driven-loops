@@ -14,12 +14,12 @@ pub const MIN_COLS: u16 = 24;
 /// The shortest frame the shell draws, read beside `MIN_COLS` by the frame and the key logic.
 pub const MIN_ROWS: u16 = 8;
 
-/// The rows the two bands around the body take, the tab strip and the status bar, read by the key
+/// The rows the two bands around the body take, the header line and the status bar, read by the key
 /// logic to work out the body rows.
 pub const CHROME_ROWS: u16 = 2;
 
 /// The frame rows from which the frame gives each pane a title row under the rule beneath the
-/// tab strip, rather than setting the title on that rule. Read by the frame and by the key logic,
+/// header line, rather than setting the title on that rule. Read by the frame and by the key logic,
 /// so both count the row it takes.
 pub const TITLE_ROW_FROM_ROWS: u16 = 24;
 
@@ -97,7 +97,7 @@ pub fn stack_rows(rows: u16) -> Option<u16> {
 }
 
 /// Whether a frame of `rows` rows gives each pane a title row of its own, under a rule of the
-/// frame's own beneath the tab strip. A shorter frame keeps the title on that rule, so a short
+/// frame's own beneath the header line. A shorter frame keeps the title on that rule, so a short
 /// terminal loses no row of its list.
 pub fn titles_rows(rows: u16) -> bool {
     rows >= TITLE_ROW_FROM_ROWS

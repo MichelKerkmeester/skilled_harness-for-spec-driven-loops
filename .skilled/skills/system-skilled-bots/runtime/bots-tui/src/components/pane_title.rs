@@ -83,7 +83,7 @@ pub fn filtered_title(title: &str, filter: &str, look: &Look) -> String {
 /// The chat pane's caption: the conversation's bot, how many messages it holds and whether a send
 /// is out, so the state the side column used to carry is read in one line above the transcript.
 ///
-/// A caption never repeats the tab's own name, because the tab bar already says which screen this
+/// A caption never repeats the tab's own name, because the header line already says which screen this
 /// is. The picker says what a pick does and a pane with no bot says nothing at all, so the words
 /// that follow carry the whole message. The caller cuts the caption to the pane it draws in, which
 /// reads the same glyph for a cut line, and a caller that draws the caption as a title of its own

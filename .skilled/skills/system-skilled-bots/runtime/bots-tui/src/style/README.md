@@ -16,7 +16,7 @@ version: 1.0.0.2
 
 `style/` decides how bots-ui looks. `sheet.rs` holds every value the screen draws with, one line per entry, and `look.rs` holds the types behind those entries and the resolver that turns a role into a ratatui `Style`. A component takes a `Look` and names a role or a key, so the value is decided here and nowhere else.
 
-The sheet has seven parts: 22 inks, 59 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it, and two glyphs, `bot` and `branch`, are Nerd Font icons alone. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
+The sheet has seven parts: 22 inks, 55 roles, 27 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it, and two glyphs, `bot` and `branch`, are Nerd Font icons alone. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
 There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and matches Claude Code 2.1.346's dark theme element for element: its inactive grey (246, `#999999`) for every quiet ink, hint and footer label, its periwinkle (147, `#b1b9f9`) for the accent and for what waits on you, Claude orange (173, `#d77757`) for a run at work and its verb alone, its error pink (204) for a failure and its warning amber (214) for a stale reading. It draws a ruled frame with no boxes: grey `#888888` rules, bold white pane titles and no chip behind the active tab. Its two fills are the band behind the picked row, `#2a2726`, and the `#373737` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
@@ -31,7 +31,7 @@ Every change starts in `sheet.rs`, which holds one line per entry. Change the va
 ### 2.1 A colour
 
 1. Find the ink under `colors` in `src/style/sheet.rs`. The line `dim: tiers(DEFAULT, idx(246), hex("#999999")),` becomes `dim: tiers(DEFAULT, idx(246), hex("#a8a8a8")),`.
-2. Every role drawn in `Dim` follows, because a role names an ink and never a value. `tab`, `pane_rule`, `divider`, `row_closed`, `row_meta`, `tile`, `composer_rule`, `hint`, `footer`, `panel_sending`, `md_bullet` and `code_comment` read `Dim` today.
+2. Every role drawn in `Dim` follows, because a role names an ink and never a value. `pane_rule`, `divider`, `row_meta`, `tile`, `composer_rule`, `hint`, `footer`, `md_bullet` and `code_comment` read `Dim` today.
 
 See the result in every component:
 

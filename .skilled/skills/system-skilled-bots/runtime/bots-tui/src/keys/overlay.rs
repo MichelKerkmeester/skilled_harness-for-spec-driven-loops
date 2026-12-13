@@ -14,7 +14,8 @@ use super::{Action, Context, ExitKey, FooterLine, Key, KeyMatch, Row, When};
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The prompt's rows: the list keys, the typed line, the paging keys and the ways out.
+/// The prompt's rows: the list keys, the typed line, the paging keys and the ways out, then the
+/// card's own focus and menu keys, last so the answer keys lead the footer.
 pub const OVERLAY_ROWS: &[Row] = &[
     Row {
         context: Context::Overlay,
@@ -379,6 +380,24 @@ pub const OVERLAY_ROWS: &[Row] = &[
         action: Action::NextNeedsYou,
         label: "Alt+N next waiting",
         description: "Open the next question waiting on you",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::Tab),
+        when: &[],
+        action: Action::ToggleFocus,
+        label: "Tab bots",
+        description: "Take back anything armed and give the keys to the bots panel",
+        line: FooterLine::One,
+    },
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::Ctrl('p')),
+        when: &[],
+        action: Action::OpenPalette,
+        label: "Ctrl+P commands",
+        description: "Open the command menu",
         line: FooterLine::Help,
     },
 ];

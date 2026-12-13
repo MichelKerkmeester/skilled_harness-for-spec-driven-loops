@@ -2,8 +2,7 @@
 // MODULE: List Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The list panes: `group_heading`, `status_mark`, `activity_row`, `inbox_row`, `routine_row` and
-//! `detail_block`.
+//! The list parts: `group_heading`, `status_mark`, `routine_row` and `detail_block`.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -14,20 +13,17 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
-use bots_tui::components::activity_row::activity_row_line;
 use bots_tui::components::detail_block::{
     activity_detail, chat_detail, inbox_detail, routines_detail,
 };
 use bots_tui::components::group_heading;
-use bots_tui::components::inbox_row::inbox_row_line;
 use bots_tui::components::routine_row::routine_line;
 use bots_tui::components::status_mark::{marker, state_color};
 use bots_tui::ids::BotId;
 use bots_tui::model::{ActivityGroup, ActivityRow, Grant, InboxItem, ItemState, Routine, RunState};
-use bots_tui::state::{activity_key, AnswerOk, PaneState, Scope, State};
+use bots_tui::state::{PaneState, State};
 use bots_tui::style::look::Look;
 use bots_tui::style::metrics::{DETAIL_WIDTH, ROUTINE_LINES};
-use bots_tui::update::answers::on_answered;
 
 use crate::chat_support;
 use crate::pane_support;
@@ -63,8 +59,6 @@ const NO_DETAIL_ROWS: u16 = 2;
 pub fn entries() -> Vec<Entry> {
     let mut entries = group_headings();
     entries.extend(status_marks());
-    entries.extend(activity_rows());
-    entries.extend(inbox_rows());
     entries.extend(routine_rows());
     entries.extend(detail_blocks());
     entries
@@ -198,149 +192,6 @@ fn activity_group(raw: &str) -> ActivityGroup {
     }
 }
 
-/// The activity row of each run state, then the working row drawn as the marked one.
-fn activity_rows() -> Vec<Entry> {
-    let states = [
-        ("needs you", "needs_you"),
-        ("working", "working"),
-        ("scheduled", "scheduled"),
-        ("done", "done"),
-        ("stopped", "stopped"),
-        ("failed", "failed"),
-        ("recurring", "recurring"),
-        ("unknown", "some-new-state"),
-    ];
-    let mut entries: Vec<Entry> = states
-        .into_iter()
-        .map(|(state, raw)| {
-            let group = activity_group(raw);
-            paragraph_entry("activity_row", state, ROW_COLS, 1, move |width, look| {
-                let line =
-                    activity_row_line(&fixed_clock(), look, &group, &group.rows[0], None, width);
-                Paragraph::new(line)
-            })
-        })
-        .collect();
-    let group = activity_group("working");
-    let selected = activity_key(&group, &group.rows[0]);
-    entries.push(paragraph_entry(
-        "activity_row",
-        "selected",
-        ROW_COLS,
-        1,
-        move |width, look| {
-            let line = activity_row_line(
-                &fixed_clock(),
-                look,
-                &group,
-                &group.rows[0],
-                Some(&selected),
-                width,
-            );
-            Paragraph::new(line)
-        },
-    ));
-    // A failed run from a payload that carries why it ended draws the reason under its name.
-    let mut failed = activity_group("failed");
-    failed.rows[0].reason = Some("timed out after 300s".to_string());
-    failed.rows[0].detail = Some("timeout".to_string());
-    entries.push(paragraph_entry(
-        "activity_row",
-        "failed with a reason",
-        ROW_COLS,
-        2,
-        move |width, look| {
-            let line =
-                activity_row_line(&fixed_clock(), look, &failed, &failed.rows[0], None, width);
-            Paragraph::new(line)
-        },
-    ));
-    // A working run whose payload says what it is doing draws that under its name.
-    let mut doing = activity_group("working");
-    doing.rows[0].progress = Some(bots_tui::model::RunProgress {
-        output_bytes: 4096,
-        last_output_at: Some("2026-11-25T21:13:58.000Z".to_string()),
-        last_event: Some("assistant".to_string()),
-    });
-    entries.push(paragraph_entry(
-        "activity_row",
-        "working with progress",
-        ROW_COLS,
-        2,
-        move |width, look| {
-            let line = activity_row_line(&fixed_clock(), look, &doing, &doing.rows[0], None, width);
-            Paragraph::new(line)
-        },
-    ));
-    // A done run the operator has not looked at yet draws its glyph and name heavier.
-    let mut fresh = activity_group("done");
-    fresh.rows[0].run_id = Some("r2".to_string());
-    entries.push(paragraph_entry(
-        "activity_row",
-        "done, not yet seen",
-        ROW_COLS,
-        1,
-        move |width, look| {
-            let mut state = fixed_clock();
-            state
-                .seen_runs
-                .push((fresh.rows[0].bot_id.clone(), "r1".to_string()));
-            let line = activity_row_line(&state, look, &fresh, &fresh.rows[0], None, width);
-            Paragraph::new(line)
-        },
-    ));
-    entries
-}
-
-/// The fixture item in one state, so an entry draws the item the inbox pane would draw.
-fn inbox_item(state: ItemState) -> InboxItem {
-    pane_support::inbox_fixture()
-        .into_iter()
-        .find(|item| item.state == state)
-        .expect("the inbox fixture draws one item in each of its states")
-}
-
-/// A state whose inbox marks this item answered, so its row draws the outcome word and no gutter.
-fn answered(item: &InboxItem) -> State {
-    let mut state = fixed_clock();
-    on_answered(
-        &mut state,
-        item.id.clone(),
-        "approve".to_string(),
-        Scope::Once,
-        Ok(AnswerOk { warning: None }),
-    );
-    state
-}
-
-/// A state whose inbox selection names this item, so its row draws the focus mark.
-fn selected(item: &InboxItem) -> State {
-    let mut state = fixed_clock();
-    state.inbox_view.selected = Some(item.id.clone());
-    state
-}
-
-/// One inbox row entry, drawn from the state that selects or marks the item and the item itself.
-fn inbox_entry(name: &'static str, view: State, item: &InboxItem) -> Entry {
-    let item = item.clone();
-    paragraph_entry("inbox_row", name, ROW_COLS, 1, move |width, look| {
-        Paragraph::new(inbox_row_line(&view, look, &item, width))
-    })
-}
-
-/// The inbox row of an open item, an expired item, an answered item and the two marked rows.
-fn inbox_rows() -> Vec<Entry> {
-    let open = inbox_item(ItemState::Open);
-    let expired = inbox_item(ItemState::Expired);
-    vec![
-        inbox_entry("open", fixed_clock(), &open),
-        inbox_entry("expired", fixed_clock(), &expired),
-        inbox_entry("answered", answered(&open), &open),
-        inbox_entry("open selected", selected(&open), &open),
-        inbox_entry("expired selected", selected(&expired), &expired),
-    ]
-}
-
 /// A routine's four display lines, in the rows the routines pane gives one routine.
 fn routine_lines(
     routine: &Routine,
@@ -392,7 +243,10 @@ fn routine_rows() -> Vec<Entry> {
 fn detail_blocks() -> Vec<Entry> {
     let group = activity_group("needs_you");
     let row = group.rows[0].clone();
-    let open = inbox_item(ItemState::Open);
+    let open = pane_support::inbox_fixture()
+        .into_iter()
+        .find(|item| item.state == ItemState::Open)
+        .expect("the inbox fixture holds an open item");
     let granted = InboxItem {
         grants: Some(Grant {
             kind: "send".to_string(),

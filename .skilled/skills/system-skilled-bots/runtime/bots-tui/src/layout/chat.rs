@@ -10,7 +10,7 @@
 
 use unicode_width::UnicodeWidthStr;
 
-use crate::ids::{Surface, Tab};
+use crate::ids::Surface;
 use crate::layout::overlay::{card_content, card_width};
 use crate::model::{InboxItem, ItemEntry, ItemState, Role};
 use crate::state::{
@@ -130,7 +130,7 @@ pub fn chat_composer_framed(state: &State) -> bool {
 
 /// The open Inbox item the chat's bot waits on, which the chat pane folds above its composer.
 ///
-/// The row costs no read, because it comes from the inbox read the app already makes on every tab.
+/// The row costs no read, because it comes from the inbox read the app already makes on every screen.
 /// It stays away where the status row already carries the notice, which is under the width the bots
 /// sidebar draws at. It stays away too where the body cannot hold the whole sentence, so one ask is
 /// never said twice and never arrives cut in half.
@@ -199,7 +199,7 @@ pub fn chat_notice_row(state: &State) -> bool {
 /// with the key that acts on it. The status row keeps every screen-wide notice. Absent where the
 /// composer draws no rules, as on a short body, where the status row carries the failure instead.
 pub fn chat_notice(state: &State) -> Option<(&StatusLine, Option<NoticeKey>)> {
-    if state.active_tab != Tab::Chat || !chat_composer_framed(state) {
+    if !chat_composer_framed(state) {
         return None;
     }
     let line = state.last_error.as_ref()?;
@@ -238,7 +238,7 @@ pub fn chat_resend_key(state: &State) -> Option<NoticeKey> {
 /// The status row carries the failure there, so it names the same key the notice row would have
 /// carried, and the reader keeps the step that sends the line again.
 pub fn chat_status_key(state: &State) -> Option<NoticeKey> {
-    if state.active_tab != Tab::Chat || chat_composer_framed(state) {
+    if chat_composer_framed(state) {
         return None;
     }
     let line = state.last_error.as_ref()?;
@@ -270,13 +270,9 @@ pub fn rename_line(text: &str, width: usize) -> String {
 /// The search line drawn above the composer while a search is open: the transcript search's text,
 /// its place among the matches and its keys, or the history search's text and keys.
 pub fn chat_search_line(state: &State) -> Option<String> {
-    // The rename prompt stands where a search line would, on the Chat tab only, so it takes the
-    // row here. The pane draws that row through `rename_line` at its own width, and this unclipped
+    // The rename prompt stands where a search line would, so it takes the row here. The pane draws that row through `rename_line` at its own width, and this unclipped
     // form only counts the row.
     if let Some(prompt) = &state.rename {
-        if state.active_tab != Tab::Chat {
-            return None;
-        }
         return Some(rename_line(&prompt.text, usize::MAX));
     }
     if let Some(search) = &state.transcript_search {
@@ -332,21 +328,21 @@ pub fn file_list_window(state: &State) -> usize {
 }
 
 /// The rows the open file list takes above the composer: its file rows, or the one row that says
-/// it is listing or found no file, and its key row. None while it is closed or off the Chat tab.
+/// it is listing or found no file, and its key row. None while it is closed or off the page.
 pub fn chat_file_list_rows(state: &State) -> usize {
-    if state.file_list.is_none() || state.active_tab != Tab::Chat {
+    if state.file_list.is_none() {
         return 0;
     }
     let files = file_list_matches(state).len().min(file_list_window(state));
     files.max(1) + 1
 }
 
-/// The rows the framed composer takes beside its draft rows: the frame's two edges and the status
-/// line under it.
-pub const COMPOSER_FRAME_ROWS: usize = 3;
+/// The rows the framed composer takes beside its draft rows: its one rule above them, since the
+/// screen's rule under the page closes it.
+pub const COMPOSER_FRAME_ROWS: usize = 1;
 
-/// The rows the composer takes with a one-row draft: its frame, the line inside it and the status
-/// line under it, or its one bare row under the height the frame needs.
+/// The rows the composer takes with a one-row draft: its frame and the line inside it, or its one
+/// bare row under the height the frame needs.
 pub(super) fn chat_composer_rows(state: &State) -> usize {
     if chat_composer_framed(state) {
         1 + COMPOSER_FRAME_ROWS

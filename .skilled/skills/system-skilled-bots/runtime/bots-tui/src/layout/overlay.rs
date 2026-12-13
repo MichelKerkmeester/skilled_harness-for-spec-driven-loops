@@ -701,6 +701,14 @@ fn card_status(state: &State, overlay: &Overlay) -> Option<(String, Ink)> {
             Ink::Quiet,
         ));
     }
+    let ran_out = parse_utc(&overlay.item.expires_at).is_some_and(|until| until <= state.now);
+    if ran_out && matches!(overlay.phase, Phase::Idle | Phase::Refused(_)) {
+        // The keys refuse an item past its expiry, so the line never offers an Enter that cannot act.
+        return Some((
+            format!("Expired {SEPARATOR} takes no answer {SEPARATOR} Esc leaves the card"),
+            Ink::Quiet,
+        ));
+    }
     let armed = state.overlay_view.armed.as_ref() == Some(&overlay.item_id);
     let bot = crate::state::bot_name_with_id(state, &overlay.item.bot_id);
     let label = |index: usize| {

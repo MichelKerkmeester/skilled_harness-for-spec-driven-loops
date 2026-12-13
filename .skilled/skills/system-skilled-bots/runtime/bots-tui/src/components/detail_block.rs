@@ -16,13 +16,13 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::activity_row::{activity_time, state_word};
 use crate::components::clip_spans;
 use crate::components::group_heading;
-use crate::components::inbox_row::{is_open, item_word};
 use crate::components::routine_row::routine_start;
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::BotId;
 use crate::model::{parse_utc, ActivityRow, InboxItem, ItemState, Role, Routine, RunState};
 use crate::state::{
-    bot_name_with_id, chat_bots, chat_unanswered, shown_title, ChatMode, PaneState, State,
+    bot_name_with_id, chat_bots, chat_unanswered, shown_title, waiting, ChatMode, Outcome,
+    PaneState, State,
 };
 use crate::style::look::Look;
 use crate::style::metrics::DOCK_LINES;
@@ -33,6 +33,35 @@ use crate::text::{clip, count, printable};
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
+
+/// The outcome word an answered item draws, when a mark still names it.
+fn answered_word(state: &State, item: &InboxItem) -> Option<&'static str> {
+    state
+        .answered
+        .iter()
+        .find(|mark| mark.id == item.id)
+        .map(|mark| match mark.outcome {
+            Outcome::Approved => "approved",
+            Outcome::Denied => "denied",
+            Outcome::Answered => "answered",
+        })
+}
+
+/// Whether an item still waits for an answer, so its row draws the needs-you mark.
+///
+/// It reads the one waiting predicate the counts read, so an answer already out stops marking the
+/// row on the same draw that drops it from the counts.
+pub fn is_open(state: &State, item: &InboxItem) -> bool {
+    waiting(state, item)
+}
+
+/// The word an inbox row draws for its state, the answered word when one is marked.
+pub fn item_word(state: &State, item: &InboxItem) -> String {
+    match answered_word(state, item) {
+        Some(word) => word.to_string(),
+        None => printable(item.state.as_str()),
+    }
+}
 
 /// The weight a page's own name takes: the row's text with the selected row's weight added, so a
 /// name reads as the heading of the page it opens.
@@ -342,9 +371,9 @@ pub fn activity_detail(
             &asking,
         );
         let words = format!(
-            "{} {separator} {} {arrow} inbox",
+            "{} {separator} {} {arrow} answer",
             ask_word(item),
-            crate::keys::inbox_key()
+            crate::keys::next_waiting_key()
         );
         ask.extend(prose(
             &words,
@@ -482,9 +511,9 @@ pub fn activity_dock(
     let words = item.map(|item| {
         dock_said(
             &format!(
-                "{} {separator} {} {arrow} inbox",
+                "{} {separator} {} {arrow} answer",
                 ask_word(item),
-                crate::keys::inbox_key()
+                crate::keys::next_waiting_key()
             ),
             meta,
             width,
@@ -876,7 +905,7 @@ pub fn chat_detail(
             if let Some(item) = item_id(&reply.text) {
                 lines.push(chat_detail_line("item", &item, width, look));
             }
-            let answer = format!("Inbox, {}", crate::keys::inbox_key());
+            let answer = format!("the card, {}", crate::keys::next_waiting_key());
             lines.push(chat_detail_line("answer in", &answer, width, look));
         } else if let Some(reason) = reply.text.strip_prefix("failed: ") {
             let first = reason.lines().next().unwrap_or_default();
@@ -1056,8 +1085,8 @@ mod tests {
             String::new(),
             "Ship the release?".to_string(),
             format!(
-                "Wants your approval {separator} {} {arrow} inbox",
-                crate::keys::inbox_key()
+                "Wants your approval {separator} {} {arrow} answer",
+                crate::keys::next_waiting_key()
             ),
             String::new(),
             format!("asked 7d ago {separator} 18 Nov 21:12"),
@@ -1360,8 +1389,8 @@ mod tests {
                 format!("hello  needs you {separator} 7d ago"),
                 format!("{mark} Ship the release?"),
                 format!(
-                    "Wants your approval {separator} {} {arrow} inbox",
-                    crate::keys::inbox_key()
+                    "Wants your approval {separator} {} {arrow} answer",
+                    crate::keys::next_waiting_key()
                 ),
                 format!("by ada {separator} 18 Nov 21:12"),
             ][..]

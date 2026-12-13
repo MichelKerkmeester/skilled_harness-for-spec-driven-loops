@@ -11,7 +11,6 @@ use ratatui::style::{Color, Modifier};
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::ids::Tab;
 use bots_tui::model::{InboxItem, ItemState};
 use bots_tui::state::{Effect, Group, Msg, Payload, State, Zone};
 use bots_tui::style::look::{Look, Tier};
@@ -28,7 +27,7 @@ const PANEL: std::ops::Range<usize> = 2..34;
 /// The Activity tab at 140x40 with the status and inbox fixtures landed, the failed run of
 /// nightly-report not looked at yet.
 fn landed() -> State {
-    let mut state = base(SIZE.0, SIZE.1, Tab::Activity);
+    let mut state = base(SIZE.0, SIZE.1);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state
 }
@@ -230,7 +229,7 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
 /// timeline, so the page beside the panel always draws the bot the panel picked.
 #[test]
 fn panel_click_hands_the_bot_to_the_page() {
-    let mut state = base(SIZE.0, SIZE.1, Tab::Chat);
+    let mut state = base(SIZE.0, SIZE.1);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.mouse = true;
     let colour = Options {
@@ -266,7 +265,7 @@ fn panel_click_hands_the_bot_to_the_page() {
 #[test]
 fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
     let (cols, rows) = (80u16, 24u16);
-    let mut state = base(cols, rows, Tab::Chat);
+    let mut state = base(cols, rows);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.mouse = true;
     let drawn = draw_frame(&state, cols, rows, Options::default());

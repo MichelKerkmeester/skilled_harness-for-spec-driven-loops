@@ -35,27 +35,24 @@ const NO_BOT: &str = "No bot in this repository yet.";
 /// The one command that sets the repository up, which the page keeps at every height.
 const SETUP: &str = "bots setup sets up this repository and its first bot.";
 
-/// The sentence over the four tab lines, which says the page previews what each tab will hold.
-const TABS_NOTE: &str = "The tabs fill in once a bot is installed.";
+/// The sentence over the four preview lines, which says what the one screen will hold.
+const PANEL_NOTE: &str = "The bots panel fills in once a bot is installed.";
 
-/// The columns a tab's number and name take, so every tab's words start in one column.
-const TAB_LABEL: usize = 12;
+/// The columns a part's name takes, so every part's words start in one column.
+const PART_LABEL: usize = 12;
 
-/// The four tab lines of the preview: the tab, then what fills it.
-const TABS: [(&str, &str); 4] = [
-    ("1 Activity", "A run appears here once a bot has run."),
-    ("2 Inbox", "A bot that needs an answer appears here."),
-    (
-        "3 Routines",
-        "What a bot does, when it starts and when it is done.",
-    ),
-    ("4 Chat", "Write to a bot and read its reply."),
+/// The four preview lines: a part of the screen, then what fills it.
+const PARTS: [(&str, &str); 4] = [
+    ("Bots", "Each bot and what it is doing, down the left."),
+    ("Page", "The shown bot's story: its runs, asks and replies."),
+    ("Card", "A question a bot waits on, answered in place."),
+    ("Message", "Write to the shown bot under its page."),
 ];
 
-/// The body rows from which the tab preview is drawn. A shorter body keeps the checks and the
-/// setup command alone, because the words the reader acts on are worth more than a preview of the
-/// tabs that hold nothing yet.
-const TAB_ROWS: u16 = 20;
+/// The body rows from which the preview is drawn. A shorter body keeps the checks and the setup
+/// command alone, because the words the reader acts on are worth more than a preview of parts
+/// that hold nothing yet.
+const PREVIEW_ROWS: u16 = 20;
 
 /// The two columns a nested line is indented by, which hang a command under the check it closes.
 const NEST: &str = "  ";
@@ -115,7 +112,7 @@ fn checks(state: &State) -> [Check; 3] {
 }
 
 /// The body the three list panes draw while no bot is installed, as plain lines from the top left:
-/// what answered, what is still missing with the command that closes it and what each tab holds.
+/// what answered, what is still missing with the command that closes it and what each part of the screen holds.
 pub fn first_run_body(state: &State, look: &Look, area: Rect) -> Body {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let g = geometry(area, PaneKind::Page);
@@ -146,12 +143,12 @@ pub fn first_run_body(state: &State, look: &Look, area: Rect) -> Body {
     }
     rows.push(Vec::new());
     rows.push(vec![Span::styled(SETUP, row)]);
-    if area.height >= TAB_ROWS {
+    if area.height >= PREVIEW_ROWS {
         rows.push(Vec::new());
-        rows.push(vec![Span::styled(TABS_NOTE, quiet)]);
-        for (label, words) in TABS {
+        rows.push(vec![Span::styled(PANEL_NOTE, quiet)]);
+        for (label, words) in PARTS {
             rows.push(vec![
-                Span::styled(format!("{label:<width$}", width = TAB_LABEL), row),
+                Span::styled(format!("{label:<width$}", width = PART_LABEL), row),
                 Span::styled(words, quiet),
             ]);
         }
@@ -295,10 +292,10 @@ mod tests {
         assert_eq!(built_rows[5], format!("{open} bot none installed"));
     }
 
-    /// A body of twenty rows draws the tab lines under the setup command. A shorter body drops
+    /// A body of twenty rows draws the preview lines under the setup command. A shorter body drops
     /// them and keeps the setup command, because that command is the one the reader acts on.
     #[test]
-    fn a_tall_body_adds_the_tab_lines_and_a_short_one_drops_them() {
+    fn a_tall_body_adds_the_preview_lines_and_a_short_one_drops_them() {
         let look = look();
         let tall = first_run_body(&state(None), &look, Rect::new(0, 0, 80, 20));
         let rows = drawn(&tall);
@@ -306,22 +303,25 @@ mod tests {
             rows[9],
             "bots setup sets up this repository and its first bot."
         );
-        assert_eq!(rows[11], "The tabs fill in once a bot is installed.");
+        assert_eq!(rows[11], "The bots panel fills in once a bot is installed.");
         assert_eq!(
             rows[12],
-            "1 Activity  A run appears here once a bot has run."
+            "Bots        Each bot and what it is doing, down the left."
         );
         assert_eq!(
             rows[13],
-            "2 Inbox     A bot that needs an answer appears here."
+            "Page        The shown bot's story: its runs, asks and replies."
         );
         assert_eq!(
             rows[14],
-            "3 Routines  What a bot does, when it starts and when it is done."
+            "Card        A question a bot waits on, answered in place."
         );
-        assert_eq!(rows[15], "4 Chat      Write to a bot and read its reply.");
+        assert_eq!(
+            rows[15],
+            "Message     Write to the shown bot under its page."
+        );
         assert_eq!(rows.len(), 16);
-        // The padded label carries the tab's own weight and its words stay quiet, so the four tabs
+        // The padded label carries the part's own weight and its words stay quiet, so the four parts
         // read as one block under the sentence.
         assert_eq!(tall.lines[12].spans[0].style, look.role(|roles| roles.row));
         assert_eq!(
@@ -336,6 +336,6 @@ mod tests {
             "bots setup sets up this repository and its first bot."
         );
         assert_eq!(short_rows.len(), 10);
-        assert!(!short_rows.iter().any(|row| row.contains("tabs fill in")));
+        assert!(!short_rows.iter().any(|row| row.contains("panel fills in")));
     }
 }

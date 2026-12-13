@@ -21,7 +21,6 @@ use bots_tui::components::error_body::error_body;
 use bots_tui::components::first_run::first_run_body;
 use bots_tui::components::loading::loading_body;
 use bots_tui::components::pane_frame::{paint, Body, Pane};
-use bots_tui::ids::Tab;
 use bots_tui::model::StatusPayload;
 use bots_tui::state::{Payload, Size, State};
 use bots_tui::style::look::Look;
@@ -222,7 +221,6 @@ fn first_run_state(built_at: Option<&str>) -> State {
     let mut state = State {
         size: Size { cols: 80, rows: 9 },
         now: pane_support::now(),
-        active_tab: Tab::Activity,
         ..State::default()
     };
     pane_support::land(

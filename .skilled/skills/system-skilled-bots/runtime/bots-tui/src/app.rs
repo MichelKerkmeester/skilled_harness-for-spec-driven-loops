@@ -302,7 +302,7 @@ impl<'t, B: Backend> App<'t, B> {
                 Effect::Redraw => self.repaint(),
                 Effect::Copy { text } => self.copy(text),
                 Effect::OpenUrl { url } => self.open_url(url),
-                // The modes are off across the stop, so the screen is repainted and the tab read
+                // The modes are off across the stop, so the screen is repainted and the page read
                 // again once the shell hands it back. A screen with no shell to stop to says so
                 // and keeps drawing, because nothing would continue a screen that stopped itself.
                 Effect::Suspend => {
@@ -423,6 +423,9 @@ impl<'t, B: Backend> App<'t, B> {
                 }
                 self.handle(msg)
             }
+            // A Tab inside a run is a character of the paste, so a pasted tab never moves the keys
+            // to the other zone.
+            Msg::Key(Key::Tab) if self.burst.append_control_char_if_active('\t', now) => None,
             Msg::Key(_) => {
                 if let Some(code) = self.release_burst() {
                     return Some(code);
@@ -447,8 +450,7 @@ impl<'t, B: Backend> App<'t, B> {
         let state = &self.state;
         state.overlay.is_some()
             || state.palette.is_some()
-            || (state.active_tab == crate::ids::Tab::Chat
-                && state.chat_view.mode == crate::state::ChatMode::Typing)
+            || state.chat_view.mode == crate::state::ChatMode::Typing
     }
 
     /// Lets go of a held key or a finished run once its window has passed.
@@ -938,7 +940,7 @@ mod tests {
     use super::*;
     use crate::cli::{test_dir, test_program};
     use crate::event::ScriptedEvents;
-    use crate::ids::{BotId, Tab};
+    use crate::ids::BotId;
     use crate::state::{ChatMode, Palette, Verb};
     use ratatui::backend::TestBackend;
 
@@ -974,10 +976,6 @@ mod tests {
         );
         assert!(app.settle(Duration::from_secs(10)));
         assert_eq!(app.state.inbox.rows.len(), 3);
-
-        app.state.active_tab = Tab::Inbox;
-        let first = app.state.inbox.rows[0].id.clone();
-        app.state.inbox_view.selected = Some(first);
 
         assert_eq!(app.handle(Msg::InputClosed), Some(0));
 
@@ -1088,7 +1086,6 @@ mod tests {
 
         // A key resolves against the size, so the terminal is sized before one is sent.
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
-        app.state.active_tab = Tab::Chat;
         app.state.chat_view.bot = Some(BotId("hello".into()));
         app.state.chat_view.mode = ChatMode::Typing;
         app.state.chat_view.draft = "hi".into();
@@ -1123,7 +1120,6 @@ mod tests {
 
         // A key resolves against the size, so the terminal is sized before one is sent.
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
-        app.state.active_tab = Tab::Chat;
         app.state.chat_view.bot = Some(BotId("hello".into()));
         app.state.chat_view.mode = ChatMode::Typing;
         app.state.chat_view.draft = "hi".into();
@@ -1147,7 +1143,6 @@ mod tests {
         };
         let mut app = App::new(&mut terminal, program, still);
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
-        app.state.active_tab = Tab::Chat;
         app.state.chat_view.bot = Some(BotId("hello".into()));
         app.state.chat_view.mode = ChatMode::Typing;
         app.state.chat_view.draft = "hi".into();
@@ -1485,7 +1480,7 @@ mod tests {
         }
     }
 
-    /// An App on the chat tab with a bot chosen and the draft open for typing, and the folder its
+    /// An App on the page with a bot chosen and the draft open for typing, and the folder its
     /// program logs to, which the caller keeps until the App is gone.
     fn typing_app<'t>(
         terminal: &'t mut Terminal<TestBackend>,
@@ -1495,13 +1490,12 @@ mod tests {
         let program = test_program(&dir.join("argv.log"), "ok");
         let mut app = App::new(terminal, program, Options::default());
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
-        app.state.active_tab = Tab::Chat;
         app.state.chat_view.bot = Some(BotId("hello".into()));
         app.state.chat_view.mode = ChatMode::Typing;
         (app, dir)
     }
 
-    /// An App on the Activity tab with the menu's confirm line open on a pause.
+    /// An App on the page with the menu's confirm line open on a pause.
     fn confirming_app<'t>(
         terminal: &'t mut Terminal<TestBackend>,
         log: &std::path::Path,
@@ -1509,7 +1503,6 @@ mod tests {
         let program = test_program(log, "ok");
         let mut app = App::new(terminal, program, Options::default());
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
-        app.state.active_tab = Tab::Activity;
         app.state.palette = Some(Palette {
             confirm: Some((Verb::Pause, BotId("hello".to_string()))),
             ..Palette::default()
@@ -1759,17 +1752,22 @@ mod tests {
     }
 
     /// Keys that reach the loop together on a screen that takes no text are keys, not a paste:
-    /// a link that batches its writes still moves the tab and opens the item.
+    /// a link that batches its writes still moves the keys to the panel and back to the page.
     #[test]
-    fn tx_10_a_tab_key_and_a_return_together_on_a_list_both_act() {
+    fn tx_10_a_tab_key_and_a_return_together_on_the_panel_both_act() {
         let dir = test_dir("tx-10-list-enter");
         let program = test_program(&dir.join("argv.log"), "ok");
         let mut terminal = test_terminal();
         let mut app = App::new(&mut terminal, program, Options::default());
-        // These cases read a list tab, so the screen is moved off the Chat tab it opens on.
-        app.state.active_tab = Tab::Activity;
+        // These cases read the page at rest, so the composer the screen opens on is left alone.
         app.state.start_on_chat = false;
-        assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
+        assert_eq!(
+            app.handle(Msg::Resize {
+                cols: 120,
+                rows: 30
+            }),
+            None
+        );
         assert_eq!(
             app.handle(Msg::Tick {
                 now: 1_795_641_244_000
@@ -1777,47 +1775,80 @@ mod tests {
             None
         );
         assert!(app.settle(Duration::from_secs(10)));
-        assert_eq!(app.state.active_tab, Tab::Activity);
+        assert_eq!(app.state.zone, crate::state::Zone::Pane);
         let t0 = Instant::now();
-        assert_eq!(app.feed(Msg::Key(Key::Char(']')), t0), None);
+        assert_eq!(app.feed(Msg::Key(Key::Tab), t0), None);
         assert_eq!(
             app.feed(Msg::Key(Key::Enter), t0 + Duration::from_millis(5)),
             None
         );
         assert_eq!(app.flush_burst(t0 + Duration::from_millis(200)), None);
-        assert_eq!(app.state.active_tab, Tab::Inbox, "the ] was dropped");
-        assert!(app.state.overlay.is_some(), "the return opened nothing");
+        assert_eq!(
+            app.state.zone,
+            crate::state::Zone::Pane,
+            "the Tab or the return was dropped"
+        );
     }
 
-    /// Two tab keys at one instant on a screen that takes no text each move one tab.
+    /// Two Tab keys at one instant on a screen that takes no text each move the keys once, and a
+    /// Tab inside a typed run is a character of the paste, never a move.
     #[test]
     fn tx_10_two_tab_keys_at_one_instant_both_act() {
         let dir = test_dir("tx-10-two-tabs");
         let program = test_program(&dir.join("argv.log"), "ok");
         let mut terminal = test_terminal();
         let mut app = App::new(&mut terminal, program, Options::default());
-        // These cases read a list tab, so the screen is moved off the Chat tab it opens on.
-        app.state.active_tab = Tab::Activity;
         app.state.start_on_chat = false;
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
         let t0 = Instant::now();
-        assert_eq!(app.feed(Msg::Key(Key::Char(']')), t0), None);
-        assert_eq!(app.feed(Msg::Key(Key::Char(']')), t0), None);
+        assert_eq!(app.feed(Msg::Key(Key::Tab), t0), None);
         assert_eq!(app.flush_burst(t0 + Duration::from_millis(200)), None);
-        assert_eq!(app.state.active_tab, Tab::Routines);
+        assert_eq!(app.state.zone, crate::state::Zone::Panel);
+        assert_eq!(app.feed(Msg::Key(Key::Tab), t0), None);
+        assert_eq!(app.flush_burst(t0 + Duration::from_millis(400)), None);
+        assert_eq!(app.state.zone, crate::state::Zone::Pane);
     }
 
-    /// The filter a menu reads after its keys reached the loop on the Activity tab.
+    /// A paste that arrives as a run of keys and holds a tab lands as text with its tab, and the
+    /// keys never move to the panel.
+    #[test]
+    fn paste_with_tab_keeps_the_tab_in_the_draft() {
+        let dir = test_dir("tx-10-paste-tab");
+        let program = test_program(&dir.join("argv.log"), "ok");
+        let mut terminal = test_terminal();
+        let mut app = App::new(&mut terminal, program, Options::default());
+        app.state.start_on_chat = false;
+        assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
+        app.state.chat_view.bot = Some(BotId("hello".to_string()));
+        app.state.chat_view.mode = crate::state::ChatMode::Typing;
+        let t0 = Instant::now();
+        let mut at = t0;
+        for key in [
+            Key::Char('a'),
+            Key::Char('b'),
+            Key::Char('c'),
+            Key::Tab,
+            Key::Char('d'),
+            Key::Char('e'),
+        ] {
+            assert_eq!(app.feed(Msg::Key(key), at), None);
+            at += Duration::from_millis(1);
+        }
+        assert_eq!(app.flush_burst(at + Duration::from_millis(200)), None);
+        assert_eq!(app.state.chat_view.draft, "abc\tde");
+        assert_eq!(app.state.zone, crate::state::Zone::Pane);
+        assert_eq!(app.state.chat_view.mode, crate::state::ChatMode::Typing);
+    }
+
+    /// The filter a menu reads after its keys reached the loop on the page at rest.
     fn menu_filter_after(steps: &[(&str, u64)], name: &str) -> String {
         let dir = test_dir(name);
         let program = test_program(&dir.join("argv.log"), "ok");
         let mut terminal = test_terminal();
         let mut app = App::new(&mut terminal, program, Options::default());
-        // These cases read a list tab, so the screen is moved off the Chat tab it opens on.
-        app.state.active_tab = Tab::Activity;
+        // These cases read the page at rest, so the composer the screen opens on is left alone.
         app.state.start_on_chat = false;
         assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
-        assert_eq!(app.state.active_tab, Tab::Activity);
         let t0 = Instant::now();
         let mut last = t0;
         for (keys, at) in steps {
@@ -1859,10 +1890,15 @@ mod tests {
         let program = test_program(&log, "ok");
         let mut terminal = test_terminal();
         let mut app = App::new(&mut terminal, program, Options::default());
-        // These cases read a list tab, so the screen is moved off the Chat tab it opens on.
-        app.state.active_tab = Tab::Activity;
+        // The case reads the card the next-waiting key opens, so the composer is left alone.
         app.state.start_on_chat = false;
-        assert_eq!(app.handle(Msg::Resize { cols: 80, rows: 24 }), None);
+        assert_eq!(
+            app.handle(Msg::Resize {
+                cols: 120,
+                rows: 30
+            }),
+            None
+        );
         assert_eq!(
             app.handle(Msg::Tick {
                 now: 1_795_641_244_000
@@ -1871,9 +1907,9 @@ mod tests {
         );
         assert!(app.settle(Duration::from_secs(10)));
         let t0 = Instant::now();
-        assert_eq!(app.feed(Msg::Key(Key::Char(']')), t0), None);
-        assert_eq!(app.feed(Msg::Key(Key::Enter), t0), None);
+        assert_eq!(app.feed(Msg::Key(Key::Alt('n')), t0), None);
         assert_eq!(app.flush_burst(t0 + Duration::from_millis(200)), None);
+        assert!(app.settle(Duration::from_secs(10)));
         assert!(
             app.state
                 .overlay

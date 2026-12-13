@@ -16,7 +16,6 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
-use crate::ids::Tab;
 use crate::model::parse_utc;
 use crate::state::{bot_count, bots_at_work, group_counts, Group, State};
 use crate::style::look::{Look, Tier};
@@ -186,18 +185,11 @@ pub fn waiting_elsewhere(state: &State) -> u64 {
     })
 }
 
-/// How old the shown tab's own last good read is, which the tab strip carries at its right end so
-/// the status bar keeps its room for news, unless the ruled strip gives that end to what waits. A
-/// tab that has never read says nothing there, because another surface's read says nothing about
-/// this one.
+/// How old the page's own last good read is, which the header line carries at its right end so
+/// the status bar keeps its room for news. A page that has never read says nothing there, because
+/// another surface's read says nothing about this one.
 pub fn read_label(state: &State) -> String {
-    let read = match state.active_tab {
-        Tab::Activity => state.activity.last_ok_at,
-        Tab::Inbox => state.inbox.last_ok_at,
-        Tab::Routines => state.routines.last_ok_at,
-        Tab::Chat => state.chat.last_ok_at,
-    };
-    match read {
+    match state.chat.last_ok_at {
         Some(at) => format!("read {}", age_label(state.now, at)),
         None => String::new(),
     }
@@ -322,15 +314,14 @@ mod tests {
     use ratatui::backend::TestBackend;
     use ratatui::Terminal;
 
-    use crate::ids::{ItemId, Tab};
+    use crate::ids::ItemId;
     use crate::model::{InboxItem, ItemState, StatusPayload, StatusRow};
     use crate::state::Remote;
 
     /// A state on one tab with four bots behind a landed status read, one read per surface and two
     /// open inbox items, which is the frame the mockups count.
-    fn mockup(active: Tab) -> State {
+    fn mockup() -> State {
         State {
-            active_tab: active,
             status: Remote {
                 rows: StatusPayload {
                     updated_at: Some("2026-11-25T21:13:52.000Z".to_string()),
@@ -374,14 +365,14 @@ mod tests {
     }
 
     /// The same mockup, named for the strip the cases below read.
-    fn ruled(active: Tab) -> State {
-        mockup(active)
+    fn ruled() -> State {
+        mockup()
     }
 
     /// Three named bots: two wait on an answer and the third has a run at work in a fresh read,
     /// with no failed run, so the header counts two that need you and one at work.
     fn counted() -> State {
-        let mut state = mockup(Tab::Activity);
+        let mut state = mockup();
         state.status.rows.rows = ["alpha", "beta", "gamma"]
             .into_iter()
             .map(|id| StatusRow {
@@ -441,13 +432,13 @@ mod tests {
     /// count of what waits.
     #[test]
     fn the_ruled_strip_falls_back_to_the_read_age_and_yields_to_a_flag() {
-        let mut quiet = ruled(Tab::Activity);
+        let mut quiet = ruled();
         quiet.inbox.rows.clear();
         assert_eq!(
             right_text(&quiet),
             ("read 12s ago".to_string(), RoleName::Quiet)
         );
-        let mut failed = ruled(Tab::Activity);
+        let mut failed = ruled();
         failed.status.error = Some("x".to_string());
         assert_eq!(
             right_text(&failed),
@@ -460,7 +451,7 @@ mod tests {
     #[test]
     fn waiting_counts_past_the_largest_stop_there() {
         use crate::model::{CheckoutScope, WaitingElsewhere};
-        let mut state = mockup(Tab::Activity);
+        let mut state = mockup();
         state.status.rows.checkout = Some(CheckoutScope {
             waiting_elsewhere: vec![
                 WaitingElsewhere {
@@ -519,7 +510,7 @@ mod tests {
     /// The bar counts bot rows only, so a needs-you row is not a bot.
     #[test]
     fn bot_label_counts_only_bot_rows() {
-        let mut state = mockup(Tab::Activity);
+        let mut state = mockup();
         assert_eq!(bot_label(&state), "4 bots");
 
         state.status.rows.rows.truncate(1);
@@ -529,21 +520,20 @@ mod tests {
         assert_eq!(bot_label(&state), "0 bots");
     }
 
-    /// The label names the shown tab's own last good read, so a read of another surface that
-    /// landed a moment ago never passes for this one, and a tab that never read says nothing.
+    /// The label names the page's own last good read, so a read of another surface that landed a
+    /// moment ago never passes for it, and a page that never read says nothing.
     #[test]
-    fn the_label_reads_the_shown_tabs_own_read() {
+    fn the_label_reads_the_pages_own_read() {
         let now = parse_utc("2026-11-25T21:14:04.000Z").expect("the instant parses");
         let mut state = State {
             now,
-            active_tab: Tab::Activity,
             ..State::default()
         };
-        state.activity.last_ok_at = Some(now - 12_000);
+        state.activity.last_ok_at = Some(now);
         state.status.last_ok_at = Some(now);
-        assert_eq!(read_label(&state), "read 12s ago");
-
-        state.active_tab = Tab::Chat;
         assert_eq!(read_label(&state), "");
+
+        state.chat.last_ok_at = Some(now - 12_000);
+        assert_eq!(read_label(&state), "read 12s ago");
     }
 }

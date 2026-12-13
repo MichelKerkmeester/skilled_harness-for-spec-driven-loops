@@ -149,7 +149,7 @@ pub fn no_row_detail(look: &Look) -> Vec<Line<'static>> {
 
 /// The body a pane draws when its tab's filter hides every row of a payload that landed.
 ///
-/// The pane's own name stays out of the page, because the tab bar already names the pane.
+/// The pane's own name stays out of the page, because the header line already names the pane.
 pub fn filter_miss_body(look: &Look, area: Rect, _title: &str, filter: &str) -> Body {
     let g = geometry(area, PaneKind::Page);
     let title = format!("Nothing matches {}.", printable(filter));
@@ -158,21 +158,21 @@ pub fn filter_miss_body(look: &Look, area: Rect, _title: &str, filter: &str) -> 
 
 /// Builds the activity pane's empty page, below the bots list the pane draws under it.
 ///
-/// The pane's own name stays out of the page, because the tab bar already names the pane.
+/// The pane's own name stays out of the page, because the header line already names the pane.
 pub fn activity_empty_body(look: &Look, area: Rect, _title: &str) -> Body {
     empty_page(look, area, ACTIVITY_EMPTY_TITLE, ACTIVITY_EMPTY_SENTENCE)
 }
 
 /// Builds the inbox pane's empty page, which says what lands in it.
 ///
-/// The pane's own name stays out of the page, because the tab bar already names the pane.
+/// The pane's own name stays out of the page, because the header line already names the pane.
 pub fn inbox_empty_body(look: &Look, area: Rect, _title: &str) -> Body {
     empty_page(look, area, INBOX_EMPTY_TITLE, INBOX_EMPTY_SENTENCE)
 }
 
 /// Builds the routines pane's empty page, which says what a routine is made of.
 ///
-/// The pane's own name stays out of the page, because the tab bar already names the pane.
+/// The pane's own name stays out of the page, because the header line already names the pane.
 pub fn routines_empty_body(look: &Look, area: Rect, _title: &str) -> Body {
     empty_page(look, area, ROUTINES_EMPTY_TITLE, ROUTINES_EMPTY_SENTENCE)
 }

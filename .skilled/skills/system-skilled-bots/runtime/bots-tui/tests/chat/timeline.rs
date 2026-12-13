@@ -148,7 +148,9 @@ fn runs_unavailable_marks_the_page_and_keeps_the_turns() {
         "{drawn}"
     );
     assert!(drawn.contains("what changed on main"), "{drawn}");
-    assert!(drawn.contains("Two threads wait on you"), "{drawn}");
+    assert!(drawn.contains("Three merges"), "{drawn}");
+    // The other bot's turns in the same file are its own story, never this page's.
+    assert!(!drawn.contains("Two threads wait on you"), "{drawn}");
 }
 
 /// A read that fails after a good one keeps the page and marks it stale; a first read that fails

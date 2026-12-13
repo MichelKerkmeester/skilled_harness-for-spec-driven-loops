@@ -25,7 +25,7 @@ const STACK_ROWS: &[Row] = &[
         line: FooterLine::One,
     },
     Row {
-        context: Context::List,
+        context: Context::Panel,
         key: KeyMatch::Exact(Key::Down),
         when: &[],
         action: Action::MoveDown,
@@ -37,7 +37,7 @@ const STACK_ROWS: &[Row] = &[
         context: Context::Main,
         key: KeyMatch::Exact(Key::Down),
         when: &[],
-        action: Action::NextTab,
+        action: Action::ToggleFocus,
         label: "down next",
         description: "Test row",
         line: FooterLine::One,
@@ -99,7 +99,7 @@ const PALETTE_ROWS: &[Row] = &[
         line: FooterLine::One,
     },
     Row {
-        context: Context::List,
+        context: Context::Panel,
         key: KeyMatch::Exact(Key::Up),
         when: &[],
         action: Action::MoveUp,
@@ -128,7 +128,7 @@ fn resolve_walks_the_context_stack() {
     assert_eq!(
         resolve_in(
             STACK_ROWS.iter(),
-            &[Context::Inbox, Context::List],
+            &[Context::Panel, Context::Main],
             &Key::Down,
             &cond
         ),
@@ -137,14 +137,14 @@ fn resolve_walks_the_context_stack() {
     assert_eq!(
         resolve_in(
             STACK_ROWS.iter(),
-            &[Context::Main, Context::List],
+            &[Context::Main, Context::Panel],
             &Key::Down,
             &cond
         ),
-        Some(Action::NextTab)
+        Some(Action::ToggleFocus)
     );
     assert_eq!(
-        resolve_in(STACK_ROWS.iter(), &[Context::Inbox], &Key::Down, &cond),
+        resolve_in(STACK_ROWS.iter(), &[Context::Page], &Key::Down, &cond),
         None
     );
     assert_eq!(
@@ -250,7 +250,7 @@ fn palette_filter_keeps_matching_labels() {
         ["Ctrl+C exit", "Ctrl+D exit", "Alt+N next waiting"]
     );
     assert_eq!(palette_filtered("").len(), palette_entries().len());
-    assert_eq!(labels("tabs"), ["Alt+1..4 tabs"]);
+    assert!(labels("tabs").is_empty());
     assert!(palette_filtered("zzz").is_empty());
 }
 
@@ -259,15 +259,19 @@ fn palette_filter_keeps_matching_labels() {
 fn palette_action_takes_the_first_bound_row() {
     let cond = Cond::default();
     assert_eq!(
-        palette_action("Alt+1..4 tabs", &[Context::Inbox, Context::List], &cond),
-        Some(Action::SelectTab(Tab::Activity))
+        palette_action(
+            "Alt+N next waiting",
+            &[Context::Panel, Context::Main],
+            &cond
+        ),
+        Some(Action::NextNeedsYou)
     );
     assert_eq!(
-        palette_action("Alt+1..4 tabs", &[Context::Main], &cond),
-        Some(Action::SelectTab(Tab::Activity))
+        palette_action("Alt+N next waiting", &[Context::Main], &cond),
+        Some(Action::NextNeedsYou)
     );
     const LIST_ONLY: &[Row] = &[Row {
-        context: Context::List,
+        context: Context::Panel,
         key: KeyMatch::Exact(Key::Down),
         when: &[],
         action: Action::MoveDown,
@@ -283,7 +287,7 @@ fn palette_action_takes_the_first_bound_row() {
         palette_action_in(
             LIST_ONLY.iter(),
             "down move",
-            &[Context::Main, Context::List],
+            &[Context::Main, Context::Panel],
             &cond
         ),
         Some(Action::MoveDown)
@@ -296,8 +300,8 @@ fn row_holds_reads_the_conditions() {
     let gated = Row {
         context: Context::Main,
         key: KeyMatch::Exact(Key::Char('i')),
-        when: &[When::InboxTab],
-        action: Action::OpenItem,
+        when: &[When::Armed],
+        action: Action::SendArmed,
         label: "i open",
         description: "Test row",
         line: FooterLine::One,
@@ -305,7 +309,7 @@ fn row_holds_reads_the_conditions() {
     assert!(row_holds(
         &gated,
         &Cond {
-            inbox_tab: true,
+            armed: true,
             ..Cond::default()
         }
     ));
@@ -314,7 +318,7 @@ fn row_holds_reads_the_conditions() {
         context: Context::Main,
         key: KeyMatch::Exact(Key::Char('i')),
         when: &[],
-        action: Action::OpenItem,
+        action: Action::SendArmed,
         label: "i open",
         description: "Test row",
         line: FooterLine::One,
@@ -336,7 +340,8 @@ fn every_row_has_a_label() {
             matches!(
                 context,
                 Context::Main
-                    | Context::Inbox
+                    | Context::Panel
+                    | Context::Page
                     | Context::Palette
                     | Context::TooSmall
                     | Context::Help
@@ -344,63 +349,113 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 66);
+    assert_eq!(SHELL_ROWS.len(), 44);
 }
 
-/// Alt plus a digit selects the tab that digit numbers, on the main and the inbox stacks.
+/// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
+/// on the page, and a digit binds only on a card, where it picks an answer.
 #[test]
-fn alt_2_selects_inbox() {
+fn alt_digits_and_brackets_bind_nothing() {
     let cond = Cond::default();
     let stacks: [&[Context]; 2] = [
-        &[Context::Main, Context::List],
-        &[Context::Inbox, Context::List],
+        &[Context::Panel, Context::Main],
+        &[Context::Page, Context::Main],
+    ];
+    for stack in stacks {
+        for key in [
+            Key::Alt('1'),
+            Key::Alt('2'),
+            Key::Alt('3'),
+            Key::Alt('4'),
+            Key::Char('['),
+            Key::Char(']'),
+            Key::Char('1'),
+        ] {
+            assert_eq!(resolve(stack, &key, &cond), None, "{key:?} on {stack:?}");
+        }
+    }
+    let card = Cond {
+        on_card: true,
+        has_options: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(&[Context::Card, Context::Overlay], &Key::Char('2'), &card),
+        Some(Action::Pick(2))
+    );
+}
+
+/// Tab moves the keys to the other zone from the panel, the page, the message box and the card,
+/// and no row anywhere binds Tab to anything else.
+#[test]
+fn tab_toggles_focus_from_every_zone() {
+    let cond = Cond::default();
+    let stacks: [&[Context]; 4] = [
+        &[Context::Panel, Context::Main],
+        &[Context::Page, Context::Main],
+        &[Context::Composer],
+        &[Context::Card, Context::Overlay],
     ];
     for stack in stacks {
         assert_eq!(
-            resolve(stack, &Key::Alt('2'), &cond),
-            Some(Action::SelectTab(Tab::Inbox))
-        );
-        assert_eq!(
-            resolve(stack, &Key::Alt('1'), &cond),
-            Some(Action::SelectTab(Tab::Activity))
-        );
-        assert_eq!(
-            resolve(stack, &Key::Alt('3'), &cond),
-            Some(Action::SelectTab(Tab::Routines))
-        );
-        assert_eq!(
-            resolve(stack, &Key::Alt('4'), &cond),
-            Some(Action::SelectTab(Tab::Chat))
+            resolve(stack, &Key::Tab, &cond),
+            Some(Action::ToggleFocus),
+            "{stack:?}"
         );
     }
+    assert!(rows()
+        .filter(|row| row.key == KeyMatch::Exact(Key::Tab))
+        .all(|row| row.action == Action::ToggleFocus));
 }
 
-/// The right bracket moves to the next tab on the main and the inbox stacks.
+/// Esc undoes the nearest thing, never quitting: an armed card disarms, a card at rest closes, a
+/// page at rest gives the keys to the panel, and the panel at rest binds no Esc at all.
 #[test]
-fn bracket_right_cycles_forward() {
-    let cond = Cond::default();
+fn esc_ladder() {
+    let armed = Cond {
+        on_card: true,
+        armed: true,
+        ..Cond::default()
+    };
+    let card = [Context::Card, Context::Overlay];
+    assert_eq!(resolve(&card, &Key::Esc, &armed), Some(Action::Disarm));
+    let resting = Cond {
+        on_card: true,
+        ..Cond::default()
+    };
+    assert_eq!(resolve(&card, &Key::Esc, &resting), Some(Action::Close));
+    let typing = Cond {
+        typing: true,
+        ..Cond::default()
+    };
     assert_eq!(
-        resolve(&[Context::Main, Context::List], &Key::Char(']'), &cond),
-        Some(Action::NextTab)
+        resolve(&[Context::Composer], &Key::Esc, &typing),
+        Some(Action::Close)
+    );
+    let page = [Context::Page, Context::Main];
+    assert_eq!(
+        resolve(&page, &Key::Esc, &Cond::default()),
+        Some(Action::FocusPanel)
+    );
+    let expanded = Cond {
+        expanded: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(&page, &Key::Esc, &expanded),
+        Some(Action::CollapsePage)
     );
     assert_eq!(
-        resolve(&[Context::Inbox, Context::List], &Key::Char(']'), &cond),
-        Some(Action::NextTab)
+        resolve(
+            &[Context::Panel, Context::Main],
+            &Key::Esc,
+            &Cond::default()
+        ),
+        None
     );
-}
-
-/// The left bracket moves to the previous tab on the main and the inbox stacks.
-#[test]
-fn bracket_left_cycles_back() {
-    let cond = Cond::default();
-    assert_eq!(
-        resolve(&[Context::Main, Context::List], &Key::Char('['), &cond),
-        Some(Action::PrevTab)
-    );
-    assert_eq!(
-        resolve(&[Context::Inbox, Context::List], &Key::Char('['), &cond),
-        Some(Action::PrevTab)
-    );
+    assert!(rows()
+        .filter(|row| row.key == KeyMatch::Exact(Key::Esc))
+        .all(|row| !matches!(row.action, Action::Quit | Action::Exit(_))));
 }
 
 /// Ctrl+P opens the palette from the main, the inbox and the chat stacks, and the question mark opens help there.
@@ -408,8 +463,8 @@ fn bracket_left_cycles_back() {
 fn ctrl_p_opens_palette_and_question_mark_opens_help() {
     let cond = Cond::default();
     let stacks: [&[Context]; 3] = [
-        &[Context::Main, Context::List],
-        &[Context::Inbox, Context::List],
+        &[Context::Page, Context::Main],
+        &[Context::Panel, Context::Main],
         &[Context::Main],
     ];
     for stack in stacks {
@@ -430,8 +485,8 @@ fn ctrl_d_quits() {
     let cond = Cond::default();
     let stacks: [&[Context]; 4] = [
         &[Context::Main],
-        &[Context::Main, Context::List],
-        &[Context::Inbox, Context::List],
+        &[Context::Page, Context::Main],
+        &[Context::Panel, Context::Main],
         &[Context::Palette],
     ];
     for stack in stacks {
@@ -451,11 +506,11 @@ fn ctrl_d_quits() {
 fn ctrl_c_quits_and_emits_no_answer() {
     let cond = Cond::default();
     assert_eq!(
-        resolve(&[Context::Main, Context::List], &Key::Ctrl('c'), &cond),
+        resolve(&[Context::Page, Context::Main], &Key::Ctrl('c'), &cond),
         Some(Action::Exit(ExitKey::CtrlC))
     );
     assert_eq!(
-        resolve(&[Context::Inbox, Context::List], &Key::Ctrl('c'), &cond),
+        resolve(&[Context::Panel, Context::Main], &Key::Ctrl('c'), &cond),
         Some(Action::Exit(ExitKey::CtrlC))
     );
     assert_eq!(
@@ -492,7 +547,6 @@ fn palette_filter_pauses_shortcuts() {
     }
     let palette = state.palette.as_ref().expect("the palette is open");
     assert_eq!(palette.filter, "ex][?");
-    assert_eq!(state.active_tab, Tab::Activity);
     assert_eq!(
         resolve(&[Context::Palette], &Key::Char(']'), &Cond::default()),
         Some(Action::PaletteType(']'))
@@ -509,26 +563,20 @@ fn palette_up_and_down_move_the_selection() {
     // A 0x0 size is the too-small context, where only Ctrl+D is bound, so the size is set here.
     let mut state = crate::state::State {
         size: crate::state::Size { cols: 80, rows: 24 },
-        active_tab: Tab::Routines,
         ..crate::state::State::default()
     };
-    // A landed routine names the bot its six verbs act on, so the menu holds more than two entries.
-    state.routines.rows = vec![crate::model::Routine {
-        bot_id: crate::ids::BotId("digest".to_string()),
-        ..crate::model::Routine::default()
-    }];
-    state.routines_view.selected = Some(crate::ids::BotId("digest".to_string()));
+    // The shown bot names the bot its six verbs act on, so the menu holds more than two entries.
+    state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
-    // The six verbs, the filter command, the five keys of the Routines list beside its stacked
-    // detail, the next-waiting key and the health key.
+    // The six verbs, the print and health commands and the fifteen keys of the page.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 14);
+    assert_eq!(count, 23);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
     assert_eq!(palette.selected, 1);
 
-    for _ in 0..20 {
+    for _ in 0..40 {
         crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     }
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -540,7 +588,7 @@ fn palette_up_and_down_move_the_selection() {
     let palette = state.palette.as_ref().expect("the palette is open");
     assert_eq!(palette.selected, count - 2);
 
-    for _ in 0..20 {
+    for _ in 0..40 {
         crate::update::update(&mut state, crate::state::Msg::Key(Key::Up));
     }
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -548,121 +596,16 @@ fn palette_up_and_down_move_the_selection() {
     assert_eq!(palette.scroll, 0);
 }
 
-/// The list keys move each pane's selection by its row key, and the footer names them where they bind.
-#[test]
-fn list_keys_move_the_selection() {
-    use crate::ids::{ItemId, Surface};
-    use crate::model::InboxItem;
-    use crate::state::{Msg, Payload, Read, Size, State};
-    use crate::update::reads::on_fetched;
-    use crate::update::update;
-
-    let mut state = State {
-        size: Size { cols: 80, rows: 24 },
-        active_tab: Tab::Inbox,
-        ..State::default()
-    };
-    state.inbox.generation = 1;
-    let items: Vec<InboxItem> = (0..40)
-        .map(|n| InboxItem {
-            id: ItemId(format!("i{n}")),
-            ..InboxItem::default()
-        })
-        .collect();
-    on_fetched(
-        &mut state,
-        Surface::Inbox,
-        1,
-        Ok(Read {
-            payload: Payload::Inbox(items),
-            warning: None,
-        }),
-    );
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i0".to_string())));
-    assert_eq!(state.inbox_view.anchor, 0);
-
-    update(&mut state, Msg::Key(Key::Down));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i1".to_string())));
-    update(&mut state, Msg::Key(Key::Up));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i0".to_string())));
-    update(&mut state, Msg::Key(Key::Up));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i0".to_string())));
-
-    // A page is the rows the list keeps above the selected item's stacked detail.
-    update(&mut state, Msg::Key(Key::PageDown));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i12".to_string())));
-    assert_eq!(state.inbox_view.scroll, 15);
-    update(&mut state, Msg::Key(Key::PageDown));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i24".to_string())));
-    update(&mut state, Msg::Key(Key::PageUp));
-    assert_eq!(state.inbox_view.selected, Some(ItemId("i12".to_string())));
-
-    assert_eq!(
-        resolve(
-            &[Context::Inbox, Context::List],
-            &Key::Enter,
-            &Cond {
-                inbox_tab: true,
-                ..Cond::default()
-            }
-        ),
-        Some(Action::OpenItem)
-    );
-    assert_eq!(
-        resolve(
-            &[Context::Main, Context::List],
-            &Key::Enter,
-            &Cond::default()
-        ),
-        Some(Action::Drill)
-    );
-
-    assert_eq!(
-        crate::components::footer_keys::labels(&state, FooterLine::One),
-        ["Enter open", "Alt+1..4 tabs", "↑↓ select"]
-    );
-
-    state.active_tab = Tab::Activity;
-    assert_eq!(
-        crate::components::footer_keys::labels(&state, FooterLine::One),
-        ["Alt+1..4 tabs", "↑↓ select"]
-    );
-
-    state.active_tab = Tab::Routines;
-    assert_eq!(
-        crate::components::footer_keys::labels(&state, FooterLine::One),
-        ["Alt+1..4 tabs", "↑↓ select"]
-    );
-
-    state.active_tab = Tab::Chat;
-    assert_eq!(
-        crate::components::footer_keys::labels(&state, FooterLine::One),
-        ["Alt+1..4 tabs", "↑↓ scroll", "Enter type"]
-    );
-
-    let before = (
-        state.activity_view.clone(),
-        state.inbox_view.clone(),
-        state.routines_view.clone(),
-    );
-    update(&mut state, Msg::Key(Key::Down));
-    assert_eq!(
-        (
-            state.activity_view.clone(),
-            state.inbox_view.clone(),
-            state.routines_view.clone()
-        ),
-        before
-    );
-}
-
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 35);
+    assert_eq!(OVERLAY_ROWS.len(), 37);
     for row in OVERLAY_ROWS {
         let key = row.key;
-        assert_eq!(row.context, Context::Overlay, "row {key:?}");
+        assert!(
+            matches!(row.context, Context::Overlay | Context::Card),
+            "row {key:?}"
+        );
         assert!(!row.label.is_empty(), "row {key:?} has no label");
     }
 }
@@ -778,7 +721,9 @@ fn text_mode_pauses_every_single_key_row() {
             "Ctrl+L redraw",
             "Ctrl+Z suspend",
             "Ctrl+D exit",
-            "Alt+N next waiting"
+            "Alt+N next waiting",
+            "Tab bots",
+            "Ctrl+P commands"
         ]
     );
     for c in ['t', 'y', 'n', '1'] {
@@ -872,28 +817,27 @@ fn shell_split_sits_before_the_main_quit_keys() {
     );
 }
 
-/// The chat rows add no palette entry, so the palette's frame is the same on every tab.
+/// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 63);
+    assert_eq!(CHAT_ROWS.len(), 65);
     assert_eq!(
         CHAT_ROWS
             .iter()
-            .filter(|row| row.context == Context::Main)
+            .filter(|row| row.context == Context::Page)
             .count(),
         11
     );
     assert_eq!(
         CHAT_ROWS
             .iter()
-            .filter(|row| row.context == Context::Chat)
+            .filter(|row| row.context == Context::Composer)
             .count(),
-        52
+        49
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS
         .iter()
-        .chain(LIST_ROWS)
         .chain(OVERLAY_ROWS)
         .map(|row| row.label)
         .collect();
@@ -909,12 +853,6 @@ fn chat_rows_keep_their_count() {
     }
 }
 
-/// The inbox key's label is the one the key table binds to the inbox tab.
-#[test]
-fn the_inbox_key_reads_the_key_table() {
-    assert_eq!(super::inbox_key(), "Alt+2");
-}
-
 /// A composer that types resolves against its own context alone, so the health and palette pages
 /// stay one key away while a line is being written, and Alt+T opens nothing.
 #[test]
@@ -922,12 +860,11 @@ fn the_composer_binds_health_and_palette_keys() {
     // A 0x0 size is the too-small context, where only Ctrl+D is bound, so the size is set here.
     let mut state = crate::state::State {
         size: crate::state::Size { cols: 80, rows: 24 },
-        active_tab: Tab::Chat,
         ..crate::state::State::default()
     };
     state.chat_view.mode = crate::state::ChatMode::Typing;
     let stack = crate::state::context_stack(&state);
-    assert_eq!(stack, vec![Context::Chat]);
+    assert_eq!(stack, vec![Context::Composer]);
     let cond = crate::state::cond(&state);
     assert!(cond.typing, "the composer is not typing");
     assert_eq!(resolve(&stack, &Key::Alt('t'), &cond), None);
@@ -939,4 +876,51 @@ fn the_composer_binds_health_and_palette_keys() {
         resolve(&stack, &Key::Ctrl('p'), &cond),
         Some(Action::OpenPalette)
     );
+    // Ctrl+K keeps cutting to the end of the line while typing and opens no menu.
+    assert_eq!(
+        resolve(&stack, &Key::Ctrl('k'), &cond),
+        Some(Action::DeleteToEnd)
+    );
+}
+
+/// The slash opens the command menu from the panel and the page, and types a slash in the message
+/// box and in a card's typed answer, so no slash is ever lost where text is typed.
+#[test]
+fn slash_opens_the_menu_only_outside_text_fields() {
+    let rest = Cond::default();
+    for stack in [
+        &[Context::Panel, Context::Main][..],
+        &[Context::Page, Context::Main][..],
+    ] {
+        assert_eq!(
+            resolve(stack, &Key::Char('/'), &rest),
+            Some(Action::OpenPalette),
+            "{stack:?}"
+        );
+    }
+    let typing = Cond {
+        typing: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(&[Context::Composer], &Key::Char('/'), &typing),
+        Some(Action::TypeChar('/'))
+    );
+    let answering = Cond {
+        typing: true,
+        on_card: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(
+            &[Context::Card, Context::Overlay],
+            &Key::Char('/'),
+            &answering
+        ),
+        Some(Action::TypeChar('/'))
+    );
+    // Ctrl+K opens no menu anywhere.
+    assert!(rows()
+        .filter(|row| row.key == KeyMatch::Exact(Key::Ctrl('k')))
+        .all(|row| row.action != Action::OpenPalette));
 }

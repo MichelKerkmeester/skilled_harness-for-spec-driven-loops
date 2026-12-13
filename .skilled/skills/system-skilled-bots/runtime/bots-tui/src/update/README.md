@@ -29,10 +29,10 @@ update/
 ├── mod.rs             # the entry points, the mouse routes, apply and the readline edit
 ├── answers.rs         # the answer and verb replies
 ├── chat.rs            # the chat actions, sends, searches, file list and editor reply
-├── lists.rs           # the list moves, drill and back, selection and scroll
+├── lists.rs           # showing a bot, the next waiting question and the card
 ├── overlay.rs         # the answer panel's keys, paging and reply
 ├── reads.rs           # refresh, fetch replies, generations and identity
-├── shell.rs           # the tabs, the palette, the help panel, the health page and quit
+├── shell.rs           # the focus, the palette, the help panel, the health page and quit
 ├── test_support.rs    # fixtures the reducer tests share, under cfg(test)
 ├── attention_tests.rs # the keys and clicks that take the operator to what needs them, under cfg(test)
 └── README.md
@@ -47,7 +47,7 @@ update/
 | `mod.rs` | `update`, `mark_touched`, `on_tick`, `tick_exit_hint`, `on_resize`, `on_key`, `on_wheel`, `on_click`, `select_region`, `press_cell`, `open_at`, `select_rows`, `copy_selection`, `on_drag`, `on_multi_click`, `click_panel`, `click_chat`, `click_row`, `apply`, `plain_look`, `readline_edit`, `palette_on_paste` |
 | `answers.rs` | `on_answered`, `send_verb`, `on_verb_sent` |
 | `chat.rs` | `scroll_lines`, `scroll_page`, `off_rest_lines`, `close_chat_lines`, `history_search_key`, `transcript_search_key`, `transcript_search_jump`, `viewer_key`, `early_draft`, `chat_first_choice`, `start_bot`, `picker_position`, `picker_select`, `reconcile_picker`, `clear_transcript`, `choose_chat_bot`, `draft_failed_run`, `on_chat_action`, `removed_notice`, `on_chat_sent`, `draft_for_send`, `take_sent_draft`, `start_chat_send`, `restore_failed_text`, `file_list_key`, `EDITOR_UNSET`, `on_editor_done`, `restore_queued_text`, `add_send_note`, `list_conversations`, `on_conversations_listed`, `list_owed_conversations`, `open_rename`, `rename_key`, `on_renamed`, `keep_chips_whole`, `chat_on_paste` |
-| `lists.rs` | `on_list_action`, `on_drill_action`, `reconcile_selection`, `clamp_scroll`, `open_next_waiting`, `open_card` |
+| `lists.rs` | `open_next_waiting`, `show_bot`, `show_bot_step`, `refresh_now` |
 | `overlay.rs` | `on_overlay_action`, `pick_row`, `max_top`, `row_shown`, `range_shown`, `reveal_row`, `open_grant_confirm`, `move_toward_shown`, `move_range_toward_shown`, `page_view`, `reconcile_overlay`, `overlay_on_answered`, `overlay_on_paste` |
 | `reads.rs` | `refresh`, `merge_refresh`, `on_fetched`, `RowsSnapshot`, `rows_snapshot`, `rows_changed`, `seed_history`, `generation_of`, `set_in_flight`, `store_read`, `mark_read_failed`, `issue_fetch`, `issue_chat_fetch`, `keep_answered_rows`, `trim_slash`, `own_identity`, `scoped`, `learn_identity`, `keep_own_rows` |
 | `shell.rs` | `arm_first_row`, `scroll_help`, `on_shell_action` |

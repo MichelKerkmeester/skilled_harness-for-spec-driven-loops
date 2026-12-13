@@ -371,7 +371,6 @@ mod tests {
         );
         state.panel_open.push(Group::Done);
         state.chat_view.bot = Some(crate::ids::BotId("b40".to_string()));
-        state.active_tab = crate::ids::Tab::Chat;
         let window = entries(&state, 20);
         assert_eq!(window.len(), 20);
         assert!(matches!(window.first(), Some(Entry::Above(n)) if *n > 0));

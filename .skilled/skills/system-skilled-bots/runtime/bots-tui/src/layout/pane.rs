@@ -37,7 +37,7 @@ pub const RULED_FROM_ROWS: u16 = 3;
 /// stands beside it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PaneKind {
-    /// The rows body of the chat tab, which holds one pane at every width: the transcript, the
+    /// The rows body of the page, which holds one pane at every width: the transcript, the
     /// ask and the composer share its text columns.
     Chat,
     /// A body that holds no rows, such as the empty, loading, error, filter-miss and first-run

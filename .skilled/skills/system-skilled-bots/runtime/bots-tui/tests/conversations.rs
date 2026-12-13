@@ -51,10 +51,16 @@ fn conversation(name: &str) -> Transcript {
     }
 }
 
-/// A chat state at one size with one conversation fixture landed on the chat surface.
+/// A chat state at one size with one conversation fixture landed on the chat surface. The
+/// fixtures were seeded under another bot, so each turn is addressed to the bot the page shows,
+/// which keeps them on its page.
 fn state_with(name: &str, (cols, rows): (u16, u16)) -> State {
     let mut state = support::base(cols, rows);
-    support::land(&mut state, Surface::Chat, Payload::Chat(conversation(name)));
+    let mut transcript = conversation(name);
+    for message in &mut transcript.messages {
+        message.bot_id = support::HELLO.to_string();
+    }
+    support::land(&mut state, Surface::Chat, Payload::Chat(transcript));
     state
 }
 
@@ -87,7 +93,15 @@ fn assert_absent(rows: &[String], text: &str) {
 #[test]
 fn markdown_every_block_strips_inline_marks_and_draws_lists_and_code() {
     let rows = frame("markdown-every-block.json", TALL);
-    assert_drawn(&rows, "· 6 messages");
+    // The page draws no message count, so the landed state is what counts every turn.
+    assert_eq!(
+        state_with("markdown-every-block.json", TALL)
+            .chat
+            .rows
+            .messages
+            .len(),
+        6
+    );
     // Headings lose their hashes, inline marks lose their delimiters.
     assert_drawn(&rows, "● Sprint 47 Digest");
     assert_absent(&rows, "# Sprint 47");
@@ -177,7 +191,15 @@ fn markdown_link_draws_its_text_then_its_target() {
 #[test]
 fn code_languages_draw_every_block_body_without_fences_or_tags() {
     let rows = frame("code-languages.json", TALL);
-    assert_drawn(&rows, "· 12 messages");
+    // The page draws no message count, so the landed state is what counts every turn.
+    assert_eq!(
+        state_with("code-languages.json", TALL)
+            .chat
+            .rows
+            .messages
+            .len(),
+        12
+    );
     assert_drawn(
         &rows,
         "pub(crate) fn backoff_delay(attempt: u32) -> Duration {",
@@ -215,7 +237,15 @@ fn code_languages_draw_every_block_body_without_fences_or_tags() {
 #[test]
 fn long_wrapped_follows_the_tail_at_the_desktop_size() {
     let rows = frame("long-wrapped.json", DESKTOP);
-    assert_drawn(&rows, "· 40 messages");
+    // The page draws no message count, so the landed state is what counts every turn.
+    assert_eq!(
+        state_with("long-wrapped.json", DESKTOP)
+            .chat
+            .rows
+            .messages
+            .len(),
+        40
+    );
     assert_drawn(&rows, "Locked. Final checklist lands at 08:00");
     assert_absent(&rows, "Release week for 2.14.0 starts today");
 }
@@ -257,7 +287,15 @@ fn long_wrapped_wraps_every_long_paragraph_inside_the_pane() {
 #[test]
 fn cjk_and_emoji_draw_wide_text_and_the_turns_after_it() {
     let rows = frame("cjk-and-emoji.json", TALL);
-    assert_drawn(&rows, "· 8 messages");
+    // The page draws no message count, so the landed state is what counts every turn.
+    assert_eq!(
+        state_with("cjk-and-emoji.json", TALL)
+            .chat
+            .rows
+            .messages
+            .len(),
+        8
+    );
     // A wide character takes two cells and the second cell reads as a space in a row string,
     // so the wide-text checks compare the row with its spaces taken out.
     let packed: Vec<String> = rows.iter().map(|row| row.replace(' ', "")).collect();
@@ -276,7 +314,15 @@ fn cjk_and_emoji_draw_wide_text_and_the_turns_after_it() {
 #[test]
 fn failed_turn_marks_the_failure_the_park_and_the_redaction() {
     let rows = frame("failed-turn.json", TALL);
-    assert_drawn(&rows, "· 12 messages");
+    // The page draws no message count, so the landed state is what counts every turn.
+    assert_eq!(
+        state_with("failed-turn.json", TALL)
+            .chat
+            .rows
+            .messages
+            .len(),
+        12
+    );
     assert_drawn(&rows, "✗ failed: executor exited 1");
     assert_drawn(
         &rows,
@@ -295,7 +341,15 @@ fn failed_turn_marks_the_failure_the_park_and_the_redaction() {
 #[test]
 fn empty_reply_draws_a_placeholder_for_both_blank_replies() {
     let rows = frame("empty-reply.json", TALL);
-    assert_drawn(&rows, "· 6 messages");
+    // The page draws no message count, so the landed state is what counts every turn.
+    assert_eq!(
+        state_with("empty-reply.json", TALL)
+            .chat
+            .rows
+            .messages
+            .len(),
+        6
+    );
     let placeholders = rows_with(&rows, "● (empty reply)");
     assert_eq!(
         placeholders.len(),

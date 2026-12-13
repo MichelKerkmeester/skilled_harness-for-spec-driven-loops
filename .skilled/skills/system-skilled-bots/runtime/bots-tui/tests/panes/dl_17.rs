@@ -13,7 +13,7 @@ use ratatui::style::Color;
 use ratatui::Terminal;
 
 use super::support::*;
-use bots_tui::ids::{BotId, Tab};
+use bots_tui::ids::BotId;
 use bots_tui::layout::frame::{bands, body_rect};
 use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{Payload, State};
@@ -94,7 +94,7 @@ fn shell(state: &State, options: &Options) -> Buffer {
 /// The chat tab at one size with the fixture's bot chosen and its conversation emptied before it
 /// lands, so the pane draws the ready welcome block in place of the transcript.
 fn welcome_state(cols: u16, rows: u16) -> State {
-    let mut state = base(cols, rows, Tab::Chat);
+    let mut state = base(cols, rows);
     let mut transcript = chat_fixture();
     // The block stands only while the chosen bot's conversation holds no turn, so the fixture's
     // turns are cleared before the read lands rather than after it draws.

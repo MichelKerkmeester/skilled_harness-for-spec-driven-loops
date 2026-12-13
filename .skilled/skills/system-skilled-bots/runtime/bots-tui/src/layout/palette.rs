@@ -202,14 +202,12 @@ pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
 
 /// Whether the Chat pane draws its input, so a panel that would cover it docks above it instead.
 pub fn chat_input_drawn(state: &State) -> bool {
-    state.active_tab == crate::ids::Tab::Chat
-        && state.chat_view.bot.is_some()
-        && state.chat_view.mode != crate::state::ChatMode::Picking
+    state.chat_view.bot.is_some() && state.chat_view.mode != crate::state::ChatMode::Picking
 }
 
 /// The rectangle the command menu, help and the health page dock into at one main pane.
 ///
-/// On the Chat tab a body too short to keep the input under these panels gives them the rows
+/// On the page a body too short to keep the input under these panels gives them the rows
 /// above the input instead, so they take only the rows left, page their content there and never
 /// cover the input. Elsewhere, and on a body that keeps the input, they dock to the whole pane.
 pub fn panels_main(state: &State, main: Rect) -> Rect {
@@ -404,9 +402,6 @@ pub fn help_visible(state: &State) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    use crate::ids::Tab;
-    use crate::model::Routine;
     use crate::state::{Help as HelpState, Palette};
 
     /// The bot every landed case names, so the menu lists the verbs that act on it.
@@ -428,15 +423,10 @@ mod tests {
         }
     }
 
-    /// A state whose Routines tab names one bot, so the menu lists every verb that acts on it.
+    /// A state whose page shows one bot, so the menu lists every verb that acts on it.
     fn landed_state(filter: &str, selected: usize) -> State {
         let mut state = menu_state(filter);
-        state.active_tab = Tab::Routines;
-        state.routines.rows = vec![Routine {
-            bot_id: BotId(BOT.to_string()),
-            ..Routine::default()
-        }];
-        state.routines_view.selected = Some(BotId(BOT.to_string()));
+        state.chat_view.bot = Some(BotId(BOT.to_string()));
         if let Some(palette) = state.palette.as_mut() {
             palette.selected = selected;
         }
@@ -495,7 +485,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 7));
+        assert_eq!(placed.window, (0, 8));
         // A five-row pane holds the head and its rule alone, so the line is left out and the keys
         // read that as nothing to send.
         let floor = menu(&state, main(80, 5));
@@ -519,7 +509,7 @@ mod tests {
             help: Some(HelpState::default()),
             ..State::default()
         };
-        let placed = help(&state, main(80, 19));
+        let placed = help(&state, main(80, 100));
         let names: Vec<String> = placed
             .rows
             .iter()
@@ -534,8 +524,8 @@ mod tests {
             .expect("the key list names a section");
         assert_eq!(placed.rows.get(at - 1), Some(&HelpRow::Gap));
         assert_eq!(placed.room, placed.rows.len());
-        assert!(placed.panel.y > main(80, 19).y);
-        assert_eq!(pane(&state, main(80, 19)).bottom(), placed.panel.y);
+        assert!(placed.panel.y > main(80, 100).y);
+        assert_eq!(pane(&state, main(80, 100)).bottom(), placed.panel.y);
     }
 
     /// The window moves only when the selection would leave it.

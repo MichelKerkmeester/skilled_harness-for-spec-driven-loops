@@ -18,7 +18,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::status_line::without_speaker;
-use crate::keys::{Action, Context, FooterLine, Row};
+use crate::keys::{FooterLine, Row};
 use crate::state::State;
 use crate::style::look::{Look, Tier};
 use crate::style::sheet::SHEET;
@@ -53,19 +53,6 @@ fn label_rows(state: &State, line: FooterLine) -> Vec<&'static Row> {
             continue;
         }
         if !crate::keys::row_holds(row, &facts) {
-            continue;
-        }
-        if state.active_tab == crate::ids::Tab::Inbox
-            && matches!(
-                state.inbox.pane_state(),
-                crate::state::PaneState::Empty | crate::state::PaneState::Error
-            )
-            && row.context == Context::List
-            && matches!(
-                row.action,
-                Action::MoveUp | Action::MoveDown | Action::OpenItem
-            )
-        {
             continue;
         }
         // An open file list takes every key but a few for itself and names its own on its row, so
@@ -342,44 +329,49 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ids::Tab;
-    use crate::state::{Palette, Size, Source, StatusLine};
+    use crate::state::{Palette, Size, Source, StatusLine, Zone};
     use ratatui::backend::TestBackend;
     use ratatui::Terminal;
 
-    /// A state at a size that is not the too-small context, on the given tab.
-    fn state_on(tab: Tab) -> State {
+    /// A state at a size that is not the too-small context, with the keys in the given zone.
+    fn state_on(zone: Zone) -> State {
         State {
             size: Size { cols: 80, rows: 24 },
-            active_tab: tab,
+            zone,
             ..State::default()
         }
     }
 
-    /// The footer follows the context stack, so each tab and the palette draw their own keys.
+    /// The footer follows the zone that holds the keys, so the page, the panel and the palette
+    /// each draw their own keys, and no line names a tab.
     #[test]
-    fn key_line_follows_the_context() {
-        let chat = state_on(Tab::Chat);
+    fn footer_follows_focus() {
+        let page = state_on(Zone::Pane);
         assert_eq!(
-            key_line(&chat, FooterLine::One, 80),
-            "Alt+1..4 tabs \u{b7} \u{2191}\u{2193} scroll \u{b7} Enter type"
+            key_line(&page, FooterLine::One, 80),
+            "Enter type \u{b7} Tab bots \u{b7} \u{2191}\u{2193} scroll"
         );
-
-        let activity = state_on(Tab::Activity);
+        let panel = state_on(Zone::Panel);
         assert_eq!(
-            key_line(&activity, FooterLine::Two, 80),
+            key_line(&panel, FooterLine::One, 80),
+            "Enter open \u{b7} Tab page \u{b7} \u{2191}\u{2193} bot"
+        );
+        assert_eq!(
+            key_line(&page, FooterLine::Two, 80),
+            "/ commands \u{b7} ? help \u{b7} b bot \u{b7} t title \u{b7} Ctrl+D exit"
+        );
+        assert_eq!(
+            key_line(&panel, FooterLine::Two, 80),
             "/ commands \u{b7} ? help \u{b7} Ctrl+D exit"
         );
-
-        let inbox = state_on(Tab::Inbox);
-        assert_eq!(
-            key_line(&inbox, FooterLine::Two, 80),
-            "/ commands \u{b7} ? help \u{b7} Ctrl+D exit"
-        );
+        for state in [&page, &panel] {
+            assert!(!bar_line(state, 200).contains("tabs"));
+            assert!(!bar_line(state, 200).contains("Alt+1"));
+        }
 
         let palette = State {
             palette: Some(Palette::default()),
-            ..state_on(Tab::Activity)
+            ..state_on(Zone::Pane)
         };
         assert_eq!(
             key_line(&palette, FooterLine::One, 80),
@@ -394,7 +386,7 @@ mod tests {
     /// A label that does not fit is dropped whole, and a later label still takes the room it leaves.
     #[test]
     fn key_line_drops_whole_labels() {
-        let state = state_on(Tab::Activity);
+        let state = state_on(Zone::Panel);
         let line = |width: usize| key_line(&state, FooterLine::Two, width);
         assert_eq!(line(10), "? help");
         assert_eq!(line(16), "Ctrl+D exit");
@@ -410,7 +402,7 @@ mod tests {
     fn the_bar_draws_one_key_per_action_and_narrows_its_gap() {
         let palette = State {
             palette: Some(Palette::default()),
-            ..state_on(Tab::Activity)
+            ..state_on(Zone::Pane)
         };
         let wide = bar_line(&palette, 200);
         assert!(wide.contains("Esc close"), "{wide}");
@@ -429,7 +421,7 @@ mod tests {
     /// The status bar starts one column in and keeps every key that fits in W-1.
     #[test]
     fn footer_lines_start_one_column_in() {
-        let state = state_on(Tab::Activity);
+        let state = state_on(Zone::Pane);
         let mut terminal = Terminal::new(TestBackend::new(34, 1)).expect("the test terminal opens");
         terminal
             .draw(|frame| {
@@ -469,7 +461,7 @@ mod tests {
                 source: Source::Answer,
                 text: "bots-ui: answer timed out after 1s, it may have landed".to_string(),
             }),
-            ..state_on(Tab::Activity)
+            ..state_on(Zone::Pane)
         };
         let wide = drawn_status(&state, 100);
         assert!(wide.contains("bots-ui:"), "{wide}");

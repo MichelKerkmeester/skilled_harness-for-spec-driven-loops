@@ -8,7 +8,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{BotId, ItemId, Tab};
+use crate::ids::{BotId, ItemId};
 use crate::keys::{self, Action, Context, KeyMatch};
 use crate::text::printable;
 
@@ -16,7 +16,7 @@ use super::attention::waiting_items;
 use super::chat::chat_bots;
 use super::identity::bot_name;
 use super::messages::Verb;
-use super::{activity_key, cond_with, help_stack, stack_of, State};
+use super::{cond_with, help_stack, stack_of, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -40,18 +40,18 @@ pub struct Palette {
 /// One command the menu lists.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
-    /// An operator verb on the bot the opening tab names, sent after a confirm line.
+    /// An operator verb on the bot the page shows, sent after a confirm line.
     Verb(Verb),
     /// A key of the context the menu was opened from, named by its label, run as the key runs.
     Key(&'static str),
-    /// Choose the named bot and show it on the Chat tab.
-    Bot,
-    /// Keep the opening list's rows whose bot id contains the argument.
-    Filter,
+    /// Open the list of the shown bot's conversations, to read another one on its page.
+    Conversations,
+    /// Open the health page: what each bot needs from the operator.
+    Health,
     /// Write the shown conversation to the shell as plain text once the screen exits.
     Print,
-    /// Open the prompt of the waiting item with this id on the Inbox tab, as the next-waiting key
-    /// lands on an item, sending nothing.
+    /// Show the waiting item with this id on its bot's card, as the next-waiting key lands on an
+    /// item, sending nothing.
     Answer(ItemId),
 }
 
@@ -74,42 +74,18 @@ impl Command {
         match self {
             Command::Verb(verb) => verb.word(),
             Command::Key(label) => label,
-            Command::Bot => "bot",
-            Command::Filter => "filter",
+            Command::Conversations => "conversations",
+            Command::Health => "health",
             Command::Print => "print",
             Command::Answer(_) => "answer",
         }
     }
 }
 
-/// The bot the opening tab names: its selected row on Activity, Inbox and Routines and the chosen bot on Chat.
+/// The bot the menu acts on: the bot the page shows.
 pub fn menu_bot(state: &State) -> Option<BotId> {
-    let bot = match state.active_tab {
-        Tab::Activity => state.activity.rows.iter().find_map(|group| {
-            group
-                .rows
-                .iter()
-                .find(|row| {
-                    state.activity_view.selected.as_ref() == Some(&activity_key(group, row))
-                })
-                .map(|row| BotId(row.bot_id.clone()))
-        }),
-        Tab::Inbox => state
-            .inbox
-            .rows
-            .iter()
-            .find(|item| state.inbox_view.selected.as_ref() == Some(&item.id))
-            .map(|item| BotId(item.bot_id.clone())),
-        Tab::Routines => state
-            .routines
-            .rows
-            .iter()
-            .find(|routine| state.routines_view.selected.as_ref() == Some(&routine.bot_id))
-            .map(|routine| routine.bot_id.clone()),
-        Tab::Chat => state.chat_view.bot.clone(),
-    };
     // An empty id names no bot, so no command can act on it.
-    bot.filter(|bot| !bot.0.is_empty())
+    state.chat_view.bot.clone().filter(|bot| !bot.0.is_empty())
 }
 
 /// The commands the menu lists where it was opened: the word-start matches in table order, then the matches
@@ -131,30 +107,23 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
                 detail: format!("bots {} -- {}", verb.word(), bot.0),
             });
         }
-        // The Chat tab shows one conversation, so the command that prints it follows the verbs.
-        if state.active_tab == Tab::Chat {
-            entries.push(MenuEntry {
-                command: Command::Print,
-                detail: "write this conversation to the shell on exit".to_string(),
-            });
-        }
-    }
-    if let Some(bot) = &bot {
+        // The page shows one conversation, so the command that prints it follows the verbs.
+        entries.push(MenuEntry {
+            command: Command::Print,
+            detail: "write this conversation to the shell on exit".to_string(),
+        });
         if chat_bots(state).contains(bot) {
             entries.push(MenuEntry {
-                command: Command::Bot,
-                detail: format!("go to {} on the Chat tab", bot.0),
+                command: Command::Conversations,
+                detail: format!("read another of {}'s conversations", bot.0),
             });
         }
     }
-    // A list tab narrows its own rows, so the command is offered wherever a list draws.
-    if matches!(state.active_tab, Tab::Activity | Tab::Inbox | Tab::Routines) {
-        entries.push(MenuEntry {
-            command: Command::Filter,
-            detail: "rows whose bot id contains <text>".to_string(),
-        });
-    }
-    // A waiting question is a command on any tab, so its entries close the commands and the keys
+    entries.push(MenuEntry {
+        command: Command::Health,
+        detail: "what each bot needs from you".to_string(),
+    });
+    // A waiting question is a command wherever the palette opens, so its entries close the commands and the keys
     // follow them. The questions keep the order the next-waiting key walks, oldest first, and a
     // verb a needle also names still ranks first because it stands earlier in the table.
     for item in waiting_items(state) {
@@ -197,13 +166,13 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
 
 /// The keys the menu lists where it was opened, each label with the action its key runs there.
 ///
-/// Only the main, inbox and list rows count, so a prompt row such as approve or deny is never one.
+/// Only the rows of the panel, the page and the screen at rest count, so a prompt row such as approve or deny is never one.
 /// A label that names several keys with different actions is left out, because one Enter cannot
 /// press them all, and so are the keys that open the menu itself.
 pub(crate) fn palette_keys(state: &State) -> Vec<(&'static str, Action)> {
     let stack: Vec<Context> = stack_of(state, false, false)
         .into_iter()
-        .filter(|context| matches!(context, Context::Main | Context::Inbox | Context::List))
+        .filter(|context| matches!(context, Context::Main | Context::Panel | Context::Page))
         .collect();
     let facts = cond_with(state, false);
     let mut found: Vec<(&'static str, Option<Action>)> = Vec::new();

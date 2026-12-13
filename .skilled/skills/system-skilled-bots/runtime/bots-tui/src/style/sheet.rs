@@ -18,7 +18,7 @@ pub const SHEET: Sheet = Sheet {
     // the operator's palette draws as purple.
     colors: Inks {
         text: tiers(DEFAULT, idx(255), hex("#f0f0f0")),
-        // Secondary text: inactive tabs, an unfocused pane's title, group headings and previews.
+        // Secondary text: an unfocused pane's title, group headings and previews.
         dim: tiers(DEFAULT, idx(145), hex("#acacac")),
         // The accent points somewhere: a link, the new-items divider, a prompt's rule and title.
         accent: tiers(BLUE, idx(33), hex("#4493f8")),
@@ -72,7 +72,6 @@ pub const SHEET: Sheet = Sheet {
         // A group heading is secondary and regular, so the names under it lead.
         group_heading: role(Dim),
         row: role(Text),
-        row_closed: role(Dim).dim(),
         row_meta: role(Faint),
         tile: role(Dim),
         row_selected: on_top().bold().reversed16(), // no ink: it patches the row it lies on
@@ -83,7 +82,6 @@ pub const SHEET: Sheet = Sheet {
         mark_working: role(Working),
         mark_scheduled: role(Scheduled),
         mark_done: role(Done),
-        mark_done_unseen: role(Done).bold(),
         mark_stopped: role(Stopped),
         mark_failed: role(FailedDot),
         mark_recurring: role(Recurring),
@@ -103,8 +101,6 @@ pub const SHEET: Sheet = Sheet {
         footer: role(Faint),
         panel: role(Text),
         panel_rule: role(Accent).bold(),
-        panel_sending: role(Dim).dim16(),
-        panel_refused: role(Error),
         md_bold: role(Text).bold(),
         md_italic: role(Text).italic(),
         md_code: role(Code).on(Hover),
@@ -158,11 +154,6 @@ pub const SHEET: Sheet = Sheet {
         idle: glyph("○", "."),
         fold_closed: glyph("▸", "+"),
         fold_open: glyph("▾", "-"),
-        // A Nerd Font icon, drawn only under --nerd-font. It is an icon alone, so a terminal
-        // without the font and every ASCII frame draw nothing in its place. The set holds no bot
-        // icon: the faces draw the robot two cells wide in a one-cell slot, so its right half
-        // was cut off in front of the bot's name.
-        branch: icon("\u{e0a0}"),
         turn_mark: glyph("❯", ">"),
         dash: glyph("╌", "-"),
     },
@@ -201,7 +192,7 @@ pub const SHEET: Sheet = Sheet {
             tiers(DEFAULT, idx(220), hex("#facc15")),
             tiers(DEFAULT, idx(203), hex("#ff6568")),
         ),
-        // The picked row stands on a soft warm grey, darker than the active tab's pill so the
+        // The picked row stands on a soft warm grey, darker than the header's pill so the
         // two never read alike. Every state ink clears it as it stands.
         selection: pair(
             tiers(DEFAULT, idx(235), hex("#2a2726")),
@@ -229,7 +220,7 @@ mod tests {
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 28] {
+    fn every_glyph() -> [(&'static str, Glyph); 27] {
         let Glyphs {
             needs_you,
             working,
@@ -256,7 +247,6 @@ mod tests {
             idle,
             fold_closed,
             fold_open,
-            branch,
             turn_mark,
             dash,
         } = SHEET.glyphs;
@@ -286,14 +276,13 @@ mod tests {
             ("idle", idle),
             ("fold_closed", fold_closed),
             ("fold_open", fold_open),
-            ("branch", branch),
             ("turn_mark", turn_mark),
             ("dash", dash),
         ]
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 59] {
+    fn every_role() -> [(&'static str, Role); 55] {
         let Roles {
             app_title,
             flag_failed,
@@ -306,7 +295,6 @@ mod tests {
             divider,
             group_heading,
             row,
-            row_closed,
             row_meta,
             tile,
             row_selected,
@@ -317,7 +305,6 @@ mod tests {
             mark_working,
             mark_scheduled,
             mark_done,
-            mark_done_unseen,
             mark_stopped,
             mark_failed,
             mark_recurring,
@@ -336,8 +323,6 @@ mod tests {
             footer,
             panel,
             panel_rule,
-            panel_sending,
-            panel_refused,
             md_bold,
             md_italic,
             md_code,
@@ -367,7 +352,6 @@ mod tests {
             ("divider", divider),
             ("group_heading", group_heading),
             ("row", row),
-            ("row_closed", row_closed),
             ("row_meta", row_meta),
             ("tile", tile),
             ("row_selected", row_selected),
@@ -378,7 +362,6 @@ mod tests {
             ("mark_working", mark_working),
             ("mark_scheduled", mark_scheduled),
             ("mark_done", mark_done),
-            ("mark_done_unseen", mark_done_unseen),
             ("mark_stopped", mark_stopped),
             ("mark_failed", mark_failed),
             ("mark_recurring", mark_recurring),
@@ -397,8 +380,6 @@ mod tests {
             ("footer", footer),
             ("panel", panel),
             ("panel_rule", panel_rule),
-            ("panel_sending", panel_sending),
-            ("panel_refused", panel_refused),
             ("md_bold", md_bold),
             ("md_italic", md_italic),
             ("md_code", md_code),

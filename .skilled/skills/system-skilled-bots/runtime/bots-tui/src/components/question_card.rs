@@ -131,7 +131,7 @@ pub fn card_line(
             }
             let arrow = look.glyph(|glyphs| glyphs.arrow_to);
             let right = vec![Span::styled(
-                format!("{} {arrow} inbox", crate::keys::inbox_key()),
+                format!("{} {arrow} answer", crate::keys::next_waiting_key()),
                 look.role(|roles| roles.hint),
             )];
             split_line(left, right, width, ellipsis)
@@ -287,7 +287,7 @@ mod tests {
         assert!(drawn[0].ends_with("expires in 40m"), "{drawn:?}");
         assert_eq!(drawn[1], "  Ship the release?");
         assert!(drawn[2].starts_with("  approve once · deny"), "{drawn:?}");
-        assert!(drawn[2].ends_with("inbox"), "{drawn:?}");
+        assert!(drawn[2].ends_with("Alt+N \u{2192} answer"), "{drawn:?}");
     }
 
     /// A choice numbers its options, and a question past its expiry says it expired.

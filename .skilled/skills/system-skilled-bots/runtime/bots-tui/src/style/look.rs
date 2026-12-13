@@ -267,8 +267,6 @@ pub struct Roles {
     pub group_heading: Role,
     /// A row of a list.
     pub row: Role,
-    /// A row for a run that has ended.
-    pub row_closed: Role,
     /// A row's age and the muted second lines under it.
     pub row_meta: Role,
     /// The initial tile a bot is named by, one letter on its band.
@@ -291,9 +289,6 @@ pub struct Roles {
     pub mark_scheduled: Role,
     /// The mark for a run that finished.
     pub mark_done: Role,
-    /// The mark for a run that finished and the operator has not looked at yet: the done ink with
-    /// a weight, so a fresh result reads apart from last week's, and Mono keeps it.
-    pub mark_done_unseen: Role,
     /// The mark for a run that was stopped.
     pub mark_stopped: Role,
     /// The mark for a run that failed.
@@ -330,10 +325,6 @@ pub struct Roles {
     pub panel: Role,
     /// The rule a docked panel draws across its top, which sets it apart from the pane above.
     pub panel_rule: Role,
-    /// A panel while its line is on its way.
-    pub panel_sending: Role,
-    /// A panel whose line was refused.
-    pub panel_refused: Role,
     /// A reply's bold run.
     pub md_bold: Role,
     /// A reply's italic run.
@@ -435,9 +426,6 @@ pub struct Glyphs {
     pub fold_closed: Glyph,
     /// The mark before a folded group's heading while the group is open.
     pub fold_open: Glyph,
-    /// The mark in front of the checkout's branch on the chat's status line. It is an icon alone,
-    /// so without the Nerd Font it draws nothing.
-    pub branch: Glyph,
     /// The mark in front of each line of the operator's own turn.
     pub turn_mark: Glyph,
     /// The dashed rule a prompt draws above and below the text it asks about.
@@ -1429,17 +1417,21 @@ mod tests {
     /// terminal without the font never shows a missing-glyph box.
     #[test]
     fn an_icon_draws_only_under_the_nerd_font() {
-        let plain = Look::new(&SHEET, Tier::C16, false, false);
+        // The shipped sheet carries no icon today, so a copy gives one mark an icon alone.
+        let mut sheet = SHEET;
+        sheet.glyphs.turn_mark = icon("\u{e0a0}");
+        let sheet: &'static Sheet = Box::leak(Box::new(sheet));
+        let plain = Look::new(sheet, Tier::C16, false, false);
         let font = plain.with_nerd_font(true);
-        let ascii = Look::new(&SHEET, Tier::C16, false, true).with_nerd_font(true);
+        let ascii = Look::new(sheet, Tier::C16, false, true).with_nerd_font(true);
         assert_eq!(
-            font.glyph(|glyphs| glyphs.branch),
+            font.glyph(|glyphs| glyphs.turn_mark),
             "\u{e0a0}",
-            "the branch icon"
+            "the icon"
         );
-        // The branch carries no mark of its own, so without the font it draws none.
-        assert_eq!(plain.glyph(|glyphs| glyphs.branch), "");
-        assert_eq!(ascii.glyph(|glyphs| glyphs.branch), "");
+        // An icon alone carries no mark of its own, so without the font it draws none.
+        assert_eq!(plain.glyph(|glyphs| glyphs.turn_mark), "");
+        assert_eq!(ascii.glyph(|glyphs| glyphs.turn_mark), "");
         // A glyph with no icon draws its own mark under the font.
         assert_eq!(font.glyph(|glyphs| glyphs.needs_you), "?");
         assert_eq!(ascii.glyph(|glyphs| glyphs.needs_you), "!");

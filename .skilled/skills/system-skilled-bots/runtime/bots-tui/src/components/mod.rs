@@ -8,7 +8,6 @@
 pub mod activity_row;
 /// The sentence counting the items waiting on an answer.
 /// The status line under the chat input: the branch, the message count, the keys and what waits.
-pub mod chat_status;
 /// The draft box under the transcript: its frame, prompt, hint and caret.
 pub mod composer;
 /// The detail column every pane draws for its selected row.
@@ -31,14 +30,10 @@ pub mod health_page;
 pub mod help_panel;
 /// One highlighted line of a fenced block.
 pub mod highlight;
-/// One inbox row: the focus mark, the needs-you gutter and the four columns.
-pub mod inbox_row;
 /// The body a pane draws before its first read lands.
 pub mod loading;
 /// One rendered line of a reply's markdown.
 pub mod markdown;
-/// The answer panel: its frame, its scrolling view, the cursor mark and its status row.
-pub mod overlay_panel;
 /// The confirm line a panel cannot hold whole, drawn alone over the view it covers.
 pub mod palette_confirm;
 /// The command menu panel, its rows, the position its border names and its confirm text.
@@ -55,7 +50,7 @@ pub mod picker_row;
 pub mod question_card;
 /// One routine's four display lines, the first carrying the focus mark.
 pub mod routine_row;
-/// The rule under the tab bar.
+/// The rule under the header line.
 pub mod rule;
 /// The first line of a bot's page: what starts the bot and when it runs next.
 pub mod schedule_line;
