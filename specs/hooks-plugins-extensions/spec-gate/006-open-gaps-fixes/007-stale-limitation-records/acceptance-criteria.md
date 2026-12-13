@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/007-stale-limitation-records"
+    packet_pointer: "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records"
     last_updated_at: "2026-12-13T14:01:22Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"
@@ -35,11 +35,10 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
-<!-- FILL: Fill the packet id, the level, the status and the date. GOOD: `004-rotate-logs-keep`. Level 1. Draft. 2026-10-24. WEAK: Packet TBD. -->
 
-**Packet:** [YOUR_VALUE_HERE: PACKET-ID]
+**Packet:** 006-open-gaps-fixes/007-stale-limitation-records
 **Level:** [2/3/3+]
-**Status:** [YOUR_VALUE_HERE: Draft/In Progress/Complete]
+**Status:** Complete
 **Date:** 2026-12-13
 <!-- /ANCHOR:metadata -->
 
@@ -47,13 +46,14 @@ _memory:
 
 <!-- ANCHOR:criteria -->
 ## 2. CRITERIA
-<!-- FILL: Write one row per requirement. The Then clause names a command. GOOD: AC-001: When `--keep 3` runs, Then `ls logs/archive | wc -l` prints 3. WEAK: The feature works. When a row repeats a review until no P0 or P1 is left, name a round cap and the exit for a round that makes no progress in the same row. GOOD: review again after each fix, at most 3 rounds, and a round whose P1 count does not fall stops with its findings kept as follow-ups. WEAK: review again until a round reports 0 active P1. -->
 
 One row per criterion. `AC-ID` is stable once written: supersede a criterion, never renumber it. A new row takes the highest AC-ID plus one.
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given [YOUR_VALUE_HERE: context], When [YOUR_VALUE_HERE: action], Then [YOUR_VALUE_HERE: observable outcome] | [YOUR_VALUE_HERE: command, file:line, or artifact that proves it] | Unmet | - |
+| AC-001 | REQ-001 | Given the final branch, When both registration tests run, Then they pass and packet 002 limitation 12 names 124 bindings and 10 SessionStart entries | `hook-registration-sync.vitest.ts` 12/12 and `settings-driven-invocation-parity.vitest.ts` 41/41 on 2026-12-13; packet 002 limitation 12 names 124 and 10 | Met | - |
+| AC-002 | REQ-002 | Given packet 002 limitations 5, 8 and 13 and packet 004 limitation 1, When a reader opens them, Then each names the resolving child, its commit and what still holds | Packet 002 limitations 5, 8 and 13 and packet 004 limitation 1 each name the child, its commit and what still holds | Met | - |
+| AC-003 | REQ-003 | Given the edits, When `validate.sh --strict` runs on packets 002 and 004, Then each prints `RESULT: PASSED` | `validate.sh --strict` prints `RESULT: PASSED` on packet 002 and on packet 004 | Met | - |
 
 ### Status values
 
@@ -77,9 +77,8 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
-<!-- FILL: Write Yes or No and one sentence. Name a criterion by its id only when it blocks closure. Never write a count of criteria or an id range, because every added row makes it wrong. GOOD: No. AC-002 is unmet. WEAK: All eight criteria AC-001 to AC-008 are met. -->
 
-**Closeable:** [YOUR_VALUE_HERE: Yes/No]
+**Closeable:** Yes
 
-[One sentence: what decides closure now. Name a criterion by id only when it blocks closure.]
+Every criterion is Met with observed evidence.
 <!-- /ANCHOR:closure -->

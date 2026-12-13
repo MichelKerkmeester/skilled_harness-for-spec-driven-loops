@@ -124,7 +124,7 @@ The binding was traced first. The session's gate state changed at 17:04:12 UTC, 
 ## Known Limitations
 <!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **The filter knows one wrapper.** If Claude renames `<task-notification>`, reports reach the gate again. The same-turn binding rule from `../003-quoted-path-self-binding/` still stops a report that quotes several paths, or a folder that does not exist, from binding a fresh session.
+1. **The filter knows one wrapper.** If Claude renames `<task-notification>`, reports reach the gate again. The same-turn binding rule from `../003-quoted-path-self-binding/` still stops a report that quotes several paths, or a folder that does not exist, from binding a fresh session. **Resolved in part** by `006-open-gaps-fixes/005-report-provenance-adapters` (`f82aa35ee9e`): the shared core no longer holds the name, and the Claude classify adapter passes it as `CLAUDE_REPORT_WRAPPERS`. Still holds: a rename by Claude lets reports through until that list is updated.
 2. **Other runtimes are not covered.** None is confirmed to deliver an agent's output as a prompt, so no other wrapper is filtered.
 3. **The filter trusts Claude's layout.** Two reports joined on one line, an indented report and a report that quotes the closing tag on a line of its own would slip through or end early, and an operator line that starts with the raw tag loses what follows it. None of these shapes appears in recent transcripts. If one does, the same-turn binding rule still keeps a report that quotes several folders from binding a fresh session.
 <!-- /ANCHOR:limitations -->

@@ -35,7 +35,7 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -43,7 +43,9 @@
       "acceptance-criteria.md",
       "implementation-summary.md",
       "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/implementation-summary.md",
-      "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md"
+      "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md",
+      "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/graph-metadata.json",
+      "cli/tests/hook-registration-sync.vitest.ts"
     ],
     "entities": [
       {
@@ -77,6 +79,18 @@
         "source": "derived"
       },
       {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/graph-metadata.json",
+        "source": "derived"
+      },
+      {
+        "name": "hook-registration-sync.vitest.ts",
+        "kind": "test",
+        "path": "cli/tests/hook-registration-sync.vitest.ts",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -84,12 +98,6 @@
       },
       {
         "name": "Known Limitations",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -113,6 +121,12 @@
         "source": "derived"
       },
       {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -125,25 +139,19 @@
         "source": "derived"
       },
       {
-        "name": "Clean Architecture",
+        "name": "Overview Rerun",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Append",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
       },
       {
         "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Current Role",
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
@@ -183,18 +191,12 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Packet 002 limitation 12 says `hook-registration-sync.vitest.ts` pins 119 bindings and the advisor settings parity test expects 9 SessionStart entries, and that both fail",
     "created_at": "2026-12-13T14:01:15Z",
-    "last_save_at": "2026-12-13T15:27:07.637Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-13T16:35:12.891Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -203,13 +205,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:810cb48f221626ada0af78904b2c5b408f8fe81ec11159975b61d8f9006a5a98",
+    "source_fingerprint": "sha256:482eb33bf00404f1f75bb6dc04dae6f1664a0f584c32ccacc1f127410b02caea",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c48fa3c61200fb20041d0068fce97bad7dc41c7c4cd331a138fb7da18f7e6aeb",
-      "plan.md": "3903333e9bbeb82f89aad1c76451c962cc5a88025701f1c9138adae5dc86f3f6",
-      "tasks.md": "c5083276a9ac9c8ab647371df0a53f2ac0738e600e32b662c73739301bec11e4",
-      "implementation-summary.md": "0f3249e5ccee19ea9abab5fe5a39184733d0ec29b434c390f0cfea80ff0dbf83"
+      "spec.md": "7e7c0ace385c28b9834e6b88c0cdc22de5c1abe49732c53818bb435fc220fcc2",
+      "plan.md": "02261d271aaadf7daf53843c3f6dcd5744d3ce38becb0e37de5e19e62c500d05",
+      "tasks.md": "b5b1a1701d0c3972bd766f3375a149aea147c78844418f594f040f97a78c1925",
+      "implementation-summary.md": "05db7155c403ceefd754f1e70dfa3e47095e1dfa8905b7e75827011004680ec5"
     },
     "last_active_at": null
   }
