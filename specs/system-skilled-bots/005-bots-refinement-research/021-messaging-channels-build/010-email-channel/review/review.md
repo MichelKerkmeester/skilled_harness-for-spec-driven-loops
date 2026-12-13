@@ -173,4 +173,46 @@ None.
 - `npm run typecheck`: exit 0.
 - A comment-hygiene grep on the lines added since `43363e20082` in `channel-email.ts`, `channel-setup.ts`, `channel-email.vitest.ts`, `channel-setup.vitest.ts` and `cli-channel-setup.vitest.ts` found no match (exit 1).
 
+## Final confirm after the degradation ladder
+
+Re-checked the merge `202d02e3fc7` (the degradation ladder, run cost and the Omega research) in worktree 720. Probes and runs used fakes only, under `SKILLED_BOTS_STATE_ROOT` and `HOME` pointed at a scratchpad folder, with recording fake `security` and `secret-tool` first on `PATH`. The fakes recorded no call.
+
+### Counts
+
+- **Library matrix: 25 declared of 60.** A probe recounted `CAPABILITY_MATRIX` cell by cell over the five conformance operations and the 12 channels: terminal 1, telegram 4, slack 4, signal 1, whatsapp 1, ntfy 2, discord 3, teams 3, webpush 2, imessage 1, sms 1, email 2. That gives 25 declared and 35 undeclared. The builder's recount is right. Telegram and Slack each gained their `file` cell from the ladder, and the 23 the declared line had auto-merged at was stale.
+- **The test's own matrix agrees.** `capabilityMatrix()` in `channel-support.ts` differs from the library's matrix in 0 cells.
+- **The case lists agree.** `channel-conformance.vitest.ts` lists 60 `runCase` cases, 35 under R1 R2 and 25 under R3 R4 R5. None is duplicated, each case's title matches its `runCase` argument, and the set equals `conformanceCases()` exactly, with nothing missing and nothing extra. The two Telegram and Slack `file` cases moved from the undeclared list to the declared list.
+
+### The email ladder
+
+| Rule | Right? | Does the `ladder` case fail when the rule is broken? |
+| --- | --- | --- |
+| A prompt always takes the buttons rung | Yes. Email declares buttons and sets no count or label cap, so `promptRung('email', ...)` is `buttons` for any list, the empty list included. | Yes. Capping email at 10 buttons in a scratch copy failed `expected 'numbered' to be 'buttons'` (`channel-email.vitest.ts:448`). |
+| An SMTP 550 ends `failed` with no fallback mail | Yes. The email transport never sets `formRefused`, so `refusedOutright` is never true and the drain sends no second mail. A fallback mail would carry no reference anyway. | Yes. Marking the 5xx `formRefused` in a scratch copy failed `expected [ {...} ] to deeply equal []` (`:469`). |
+| A resent file part goes out as its link text | Yes. `resendDeadLetter` requeues a file entry's fallback as plain text, and the test pins `[link]`. | For the resend, yes: the builder's own mutation (resending the caption) covers it. For the first send, no: see F-018. |
+| `threadModel: 'none'` keeps `ops#oncall@example.com` whole | Yes. `chatTarget` and `splitChatThread` leave the address unsplit, and the conformance thread case pins it. | Not mutated. The assertion is direct. |
+
+### The builder's flagged gap: a buttons prompt with no choices
+
+This was a probe through `drainQueue` with the email transport over a fake client.
+
+- **With the production hook.** Both an item with two options and a yes or no item go out on the buttons rung with a reference.
+- **With no `beforeSend` hook.** The drain sees `choices === null`, falls to `numbered` and sends the fallback text with no reference (`channel-queue.ts:1332-1334`). The mail is delivered, and a reply to it is refused "no reference": it fails closed and answers nothing.
+- **When the hook refuses.** The entry is held, still `queued`, and not sent.
+- **Every production drain passes the hook.** The three channel-queue drains in `bots.cjs` (lines 2190, 2245 and 2691) each pass `drainHooks`, whose `beforeSend` returns `writePromptEntry`'s choices, a `string[]` that is never null. The other `drainQueue` calls in `bots.cjs` belong to the request queue.
+- **Verdict.** No production path reaches the gap, so it is not a finding. If a future caller drains without the hook, an email prompt would arrive unanswerable by mail. That fails closed, but the operator would not be told. Optional hardening: have the email transport refuse, or add a reference to, a `text` intent that carries an `itemId`.
+
+### New finding
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| F-018 | P2 | `runtime/tests/channel-email.vitest.ts:485-494` | The `ladder` case never sees the text of a file part's first send on email. That send fails with a 550 before the fake records it. The case checks only the recorded form `link` and then the text of the resend. In a scratch copy I made the shared `link` rung send the caption instead of the fallback (`planFor`, `channel-queue.ts:1089-1090`). `ladder` still passed, and so did `channel-queue` and `channel-format` (106 passed). `channel-transports` and `cli-channel` did not load in the scratch copy, so whether they catch it is UNKNOWN. | The message's claim that "a file part goes out as its link text" has no email test on the first send, and a regression in the shared rung could send the bare caption, which loses the file. The behaviour at HEAD is right. | In `ladder`, send one file part that succeeds and assert `mail.sent[0].text` is the link. The shared rung's own test belongs to the ladder child. |
+
+### Checks
+
+- The 18 files ran in a throwaway root with the recording fake keychain programs first on `PATH`: `channel-email`, `channel-link`, `channel-conformance`, `channel-webpush`, `cli-channel-setup`, `channel-setup`, `channel-approval`, `channel-discord`, `channel-teams`, `channel-transports`, `cli-channel`, `channel-imessage`, `channel-ntfy`, `channel-sms`, `channel-queue`, `command-assets`, `bot-check` and `channel-format`. All 18 files passed, 763 tests passed, exit 0, and the fakes recorded no keychain call.
+- `npm run typecheck`: exit 0.
+- A comment-hygiene grep on the lines the merge added to `channel.ts`, `channel-email.ts`, `channel-email.vitest.ts`, `channel-conformance.vitest.ts` and `channel-support.ts` found no match (exit 1).
+- Mutation runs took place in a scratchpad copy of the runtime only. The worktree's code was not edited.
+
 COUNTS p0=0 p1=0
