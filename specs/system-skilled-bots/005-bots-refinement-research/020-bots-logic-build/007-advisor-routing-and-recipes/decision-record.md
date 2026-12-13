@@ -74,6 +74,7 @@ REQ-001 asks the three research probe prompts to rank system-skilled-bots first.
 | Option | Pros | Cons | Score |
 |--------|------|------|-------|
 | **Waive top 1 and pin at top 3** | Stays in scope. The gap stays visible in the fixture, and a regression below third place still fails | The prompt still opens with `/deep:review` | 7/10 |
+| Hub vocabulary: give the system-skilled-bots hub row (its `graph-metadata.json`) the scheduled-bot phrasing, since a hub row also has the graph and derived lanes a command row lacks (rejected) | Stays in vocabulary | Measured on the nearest phrasing the hub already holds: "schedule a bot to run the deep review" gives the hub 0.6915 and system-deep-loop 0.7296, so even a hub phrase match stays under the loop hub on a deep review prompt, and editing `graph-metadata.json` changes a routing CI input | 3/10 |
 | A scorer rule in `lib/scorer/fusion.ts` or `lib/scorer/lanes/explicit.ts` (deferred) | Would put `/bots:schedule` first | Changes the shared scorer every skill routes through, outside this phase's frozen scope | Proposed follow-up |
 | Leave the case at top 1 and failing | Honest about the gap | Fails the advisor gate on every merge | 2/10 |
 | Drop the case | Green suite | Hides the gap | 1/10 |
@@ -103,7 +104,7 @@ REQ-001 asks the three research probe prompts to rank system-skilled-bots first.
 | # | Check | Result | Evidence |
 |---|-------|--------|----------|
 | 1 | **Necessary?** | PASS | AC-001 and AC-002 cannot be met for this prompt within scope |
-| 2 | **Beyond Local Maxima?** | PASS | Vocabulary, phrase boosts and a scorer rule were each measured or weighed |
+| 2 | **Beyond Local Maxima?** | PASS | Command vocabulary, hub vocabulary and phrase boosts were measured, and a scorer rule was weighed |
 | 3 | **Sufficient?** | PASS | One fixture tier and one waiver, with no code change |
 | 4 | **Fits Goal?** | PASS | Bots requests reach bots for two of three probes, and the third offers bots second |
 | 5 | **Open Horizons?** | PASS | The proposed scorer rule can restore top 1 without undoing anything here |

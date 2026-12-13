@@ -22,7 +22,7 @@
         "make a workflow",
         "bot recipe",
         "post to slack",
-        "on every commit",
+        "bot on every commit",
         "when a commit lands"
       ],
       "standalone": false,
@@ -44,7 +44,7 @@
             "make a workflow",
             "bot recipe",
             "post to slack",
-            "on every commit",
+            "bot on every commit",
             "when a commit lands"
           ],
           "domains": [
@@ -59,7 +59,7 @@
             "make a workflow",
             "bot recipe",
             "post to slack",
-            "on every commit",
+            "bot on every commit",
             "when a commit lands"
           ]
         },
@@ -162,7 +162,7 @@
         "bot schedule",
         "preview a bot schedule",
         "pause the bot",
-        "nightly bot"
+        "schedule a nightly bot"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -181,7 +181,7 @@
             "bot schedule",
             "preview a bot schedule",
             "pause the bot",
-            "nightly bot"
+            "schedule a nightly bot"
           ],
           "domains": [
             "bots",
@@ -193,7 +193,7 @@
             "bot schedule",
             "preview a bot schedule",
             "pause the bot",
-            "nightly bot"
+            "schedule a nightly bot"
           ]
         },
         "python": {

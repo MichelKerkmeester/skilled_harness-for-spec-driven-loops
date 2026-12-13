@@ -496,6 +496,9 @@ describe('command-bridges drift guard', () => {
     // A standalone skill is generated already, so naming one is a mistake.
     expect(() => metadataBridgedHubs(['sk-prompt'], metadata))
       .toThrow('metadataBridgedHubs names sk-prompt');
+    // A name with no command metadata has nothing to generate from.
+    expect(() => metadataBridgedHubs(['no-such-hub'], metadata))
+      .toThrow('metadataBridgedHubs names no-such-hub');
   });
 
   it('preserves the Python bridge records, order, and owner normalization byte-for-byte', () => {

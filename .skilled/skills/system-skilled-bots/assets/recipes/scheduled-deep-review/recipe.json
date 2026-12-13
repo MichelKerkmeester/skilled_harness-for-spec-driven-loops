@@ -1,11 +1,16 @@
 {
   "name": "scheduled-deep-review",
   "version": "1.0.0.0",
-  "summary": "A cron bot that runs one bounded /deep:review loop on a folder every night, in a worktree of its own, and finishes inside the one-hour executor ceiling.",
+  "summary": "A cron bot that runs one bounded /deep:review loop every night into a spec folder you name, in a worktree of its own, and finishes inside the one-hour executor ceiling.",
   "parameters": [
     {
       "name": "bot_id",
       "prompt": "Bot id: lowercase letters, digits and hyphens",
+      "required": true
+    },
+    {
+      "name": "spec_folder",
+      "prompt": "The spec folder that owns the review's state, relative to the repository root, under specs/ and holding spec.md",
       "required": true
     },
     {
@@ -31,6 +36,7 @@
   },
   "samples": {
     "bot_id": "scheduled-deep-review",
+    "spec_folder": "specs/nightly-review",
     "review_target": "src",
     "max_iterations": "3",
     "schedule": "0 3 * * *"

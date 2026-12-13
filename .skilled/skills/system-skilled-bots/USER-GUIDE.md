@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.92.0
+version: 1.2.93.0
 ---
 
 # Skilled Bots User Guide
@@ -584,9 +584,9 @@ Seven recipes ship with the runtime, each a complete bot definition in `bot.txt`
 | `commit-reviewer` | cron `0 * * * *` | writes one review file per new commit on a branch |
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
-| `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder, inside the 3,600 s executor ceiling |
+| `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
 
-Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default.
+Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default, apart from `scheduled-deep-review`'s `spec_folder`: the review keeps its state in a spec folder you already have, so the copy refuses `parameter-missing` without one.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses its defaults.
 

@@ -32,6 +32,21 @@ interface Run {
   stdout: string;
 }
 
+// The deep-loop commands keep their state in a bound spec folder and run
+// iterations through their own workflow, which starts agents or CLIs.
+const SPEC_FOLDER_WORKFLOW = /\.skilled\/commands\/deep\/|\/deep:(review|research|loop)\b/;
+const DISPATCH_BAN = /\b(dispatch|start|spawn|launch) (no|nothing)( other)? (agent|agents|subagent|sub-agent)\b|\bdo not (dispatch|spawn|start) (an|any|another|other) agents?\b/i;
+
+/** The orders in a filled BOT.md that the workflow its body names cannot follow. */
+function workflowContradictions(bot: string): string[] {
+  if (!SPEC_FOLDER_WORKFLOW.test(bot)) return [];
+  const found: string[] = [];
+  const bound = /^spec_folder:\s*(\S+)\s*$/m.exec(bot);
+  if (bound === null || bound[1] === 'null' || bound[1] === '~') found.push('spec-folder-unbound');
+  if (DISPATCH_BAN.test(bot)) found.push('dispatch-banned');
+  return found;
+}
+
 /** Run the helper as an operator would, with an environment that hides this checkout's own git settings. */
 function run(...args: string[]): Run {
   const result = spawnSync(process.execPath, [HELPER, ...args], { encoding: 'utf8', env: isolatedEnv() });
@@ -69,7 +84,11 @@ describe('WF-13 every shipped recipe passes the checker', () => {
 
   it('keeps the scheduled deep review inside the one-hour executor ceiling and says so', () => {
     const checkout = tempDir();
-    const result = run('scheduled-deep-review', checkout, '--param', 'bot_id=nightly-review');
+    const result = run(
+      'scheduled-deep-review', checkout,
+      '--param', 'bot_id=nightly-review',
+      '--param', 'spec_folder=specs/nightly-review',
+    );
     expect(result.status).toBe(0);
 
     const bot = readFileSync(join(checkout, 'bots', 'nightly-review', 'BOT.md'), 'utf8');
@@ -77,9 +96,46 @@ describe('WF-13 every shipped recipe passes the checker', () => {
     expect(bot).toContain('3,600 s');
     expect(bot).toContain('.skilled/commands/deep/review.md');
     expect(bot).toContain('--max-iterations=3');
+    expect(bot).toMatch(/^spec_folder: specs\/nightly-review$/m);
+    expect(bot).toContain('--spec-folder=specs/nightly-review');
+    expect(bot).toContain('--executor=cli-codex');
     expect(bot).toContain('expression: "0 3 * * *"');
     expect(bot).not.toContain('{{');
     expect(result.lines).toContain('COMMAND: bots schedule install nightly-review');
+  });
+
+  it('refuses a scheduled deep review with no spec folder', () => {
+    const checkout = tempDir();
+    const result = run('scheduled-deep-review', checkout, '--param', 'bot_id=nightly-review');
+    expect(result.status).not.toBe(0);
+    expect(result.stdout).toContain('parameter-missing');
+    expect(existsSync(join(checkout, 'bots', 'nightly-review', 'BOT.md'))).toBe(false);
+  });
+
+  // A workflow that keeps its state in a spec folder cannot run in a bot told it
+  // has none, and one that starts its own agents cannot run in a bot told to
+  // start none. Each filled recipe is read for both pairs of orders.
+  it('never pairs a workflow with an order the workflow cannot follow', () => {
+    for (const name of SHIPPED) {
+      const checkout = tempDir();
+      const result = run(name, checkout, '--samples');
+      expect(result.status, name).toBe(0);
+      const botId = readdirSync(join(checkout, 'bots'), { withFileTypes: true })
+        .find((entry) => entry.isDirectory())?.name as string;
+      const bot = readFileSync(join(checkout, 'bots', botId, 'BOT.md'), 'utf8');
+      expect(workflowContradictions(bot), name).toEqual([]);
+    }
+  });
+
+  it('catches both contradictions in a deep review recipe that binds no folder and bans dispatch', () => {
+    const contradictory = [
+      '---',
+      'id: nightly-review',
+      'spec_folder: null',
+      '---',
+      'Read .skilled/commands/deep/review.md and follow its :auto route. Dispatch no other agent.',
+    ].join('\n');
+    expect(workflowContradictions(contradictory)).toEqual(['spec-folder-unbound', 'dispatch-banned']);
   });
 
   it('writes a copy that keeps the origin comment and prints the operator commands', () => {

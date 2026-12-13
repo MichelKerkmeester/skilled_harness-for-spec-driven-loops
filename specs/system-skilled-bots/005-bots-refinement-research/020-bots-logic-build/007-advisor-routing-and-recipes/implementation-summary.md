@@ -47,9 +47,9 @@ _memory:
 
 The four `/bots:*` hand rows are gone. `scoring-compatibility.json` gains `metadataBridgedHubs: ["system-skilled-bots"]`, and the deriver builds a listed hub's rows from its `command-metadata.json` the way it already builds a standalone skill's. A listed hub's TypeScript row leads with its own slash command, because without it the four typed `/bots:*` cases in the command routing slice fell to the hub row or to another skill. The deriver refuses a hand row for a listed hub and a listed name that is a standalone skill or has no metadata. `/doctor:bots` stays a doctor bridge, as `_routes.yaml` declares it.
 
-The bots metadata gains `post to slack`, `on every commit` and `when a commit lands` on `/bots:create`, `standing approval` plus the two old hand-row phrases `start the bot` and `launch the bot` on `/bots:run`, and `nightly bot` on `/bots:schedule`. The three probe prompts are golden fixtures. "make my bot post to slack when the commit lands" now leads with `/bots:create`, and "grant the bot standing approval to send" leads with `/bots:run`.
+The bots metadata gains `post to slack`, `bot on every commit` and `when a commit lands` on `/bots:create`, `standing approval` plus the two old hand-row phrases `start the bot` and `launch the bot` on `/bots:run`, and `schedule a nightly bot` on `/bots:schedule`. The three probe prompts are golden fixtures. "make my bot post to slack when the commit lands" now leads with `/bots:create`, and "grant the bot standing approval to send" leads with `/bots:run`.
 
-`clickup-code-review` and `review-then-fix` declare `isolation: worktree`. The new `scheduled-deep-review` recipe is a cron bot on `cli-codex` with `timeoutSeconds: 3600` and `isolation: worktree`. It follows `.skilled/commands/deep/review.md` on its `:auto` route with a small iteration cap, and its body states the 3,600 s ceiling and what to do when time runs short. The deep-review README points to `/bots:create --recipe scheduled-deep-review`.
+`clickup-code-review` and `review-then-fix` declare `isolation: worktree`. The new `scheduled-deep-review` recipe is a cron bot on `cli-codex` with `timeoutSeconds: 3600` and `isolation: worktree`. It requires a `spec_folder` parameter, binds it as the bot's `spec_folder` and passes it as `--spec-folder`, because `/deep:review` keeps its state under `<spec_folder>/review/`. It follows `.skilled/commands/deep/review.md` on its `:auto` route with `--executor=cli-codex` and a small iteration cap: the bot is already the codex executor, so the workflow's cli-codex branch runs each iteration in that same process. Its body states the 3,600 s ceiling and what to do when time runs short. The deep-review README points to `/bots:create --recipe scheduled-deep-review`.
 
 ### Files Changed
 
@@ -65,7 +65,8 @@ The bots metadata gains `post to slack`, `on every commit` and `when a commit la
 | `.skilled/skills/system-skilled-bots/command-metadata.json` | Modified | Wider signals |
 | `.skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt`, `review-then-fix/bot.txt`, `README.md` | Modified | Worktree isolation and the gallery row |
 | `.skilled/skills/system-skilled-bots/assets/recipes/scheduled-deep-review/` | Created | `bot.txt` and `recipe.json` |
-| `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | Modified | Seventh recipe, the worktree case, the ceiling case |
+| `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | Modified | Seventh recipe, the worktree case, the ceiling and spec folder case, the missing spec folder refusal, and the check that no filled recipe pairs a deep-loop workflow with no spec folder or a dispatch ban |
+| `.skilled/skills/system-skilled-bots/scripts/recipe-instantiate.cjs` | Modified | The gate makes a recipe's sample spec folder in its temp checkout, so the checker can pass a recipe that binds one |
 | `decision-record.md` (this folder) | Created | ADR-001, the nightly probe waiver and the proposed scorer rule |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md`, `feature-catalog/feature-catalog.md`, `skilled-bot-creation/references/bot-definition.md` | Modified | Recipe count, the new row and the clickup example's isolation line, which the change made false |
 | `.skilled/skills/system-deep-loop/deep-review/README.md` | Modified | The pointer to `/bots:create` |
@@ -79,6 +80,20 @@ No screen file changed, so no screenshot was retaken.
 ## How It Was Delivered
 
 In worktree `717-r020-007`, fast-forwarded to `4507185e285`. The golden cases came first and failed on two probes. The worktree recipe case fails when `clickup-code-review` is put back on `isolation: shared`. The advisor was rebuilt with `npm run build` before the live probes and the routing slice.
+
+The review (`review/review.md`) raised two P1s and six P2s, fixed as follows.
+
+| Finding | Fix |
+|---------|-----|
+| F1, no spec folder | `scheduled-deep-review` takes a required `spec_folder`, written as the bot's `spec_folder` and passed as `--spec-folder`. The copy refuses `parameter-missing` without it, and the checker refuses a folder that holds no `spec.md` |
+| F2, dispatch ban | The ban is gone. `/deep:review` has a supported in-process mode for this case: its cli-codex branch tells a run that is itself a codex lineage (`SPECKIT_CLI_DISPATCH_STACK` holds `cli-codex`, which the bots dispatch sets through `buildExecutorDispatchEnv`) to run each iteration in-process and write the record through the append gateway. The recipe passes `--executor=cli-codex` to select it. Nothing in the bots dispatch or runner forbids a child from dispatching, but deep-loop's recursion guard refuses a codex started inside a codex run, which is why the in-process mode is the one that works |
+| Contradiction test | `recipe-gate.vitest.ts` reads every filled recipe and fails when a body naming a deep-loop workflow binds no spec folder or bans dispatch. A synthetic copy of the old recipe trips both, and the committed old recipe fails it too |
+| F3, wrong offers | `nightly bot` became `schedule a nightly bot` and `on every commit` became `bot on every commit`. "run my nightly bot" now ranks only the hub, and "make a github actions workflow that runs on every commit" offers no bots command. `make a workflow` is the bots owner's own signal from before this phase, and the routing slice gain depends on it, so it stays: "make a workflow for the onboarding docs" still offers `/bots:create` second |
+| F4 | The standing-approval golden case expects `command-bots-run` only |
+| F5 | ADR-001 adds the hub-vocabulary option with the measured 0.6915 against 0.7296 |
+| F6 | The T012 evidence names the one `LEVEL_MATCH` warning |
+| F7 | The routing baseline is re-captured after the fix commit, so `capturedAtSha` names a commit that reproduces it |
+| F8 | The drift guard asserts the refusal for a listed name with no metadata |
 <!-- /ANCHOR:how-delivered -->
 ---
 
@@ -102,9 +117,9 @@ In worktree `717-r020-007`, fast-forwarded to `4507185e285`. The golden cases ca
 | Check | Result |
 |-------|--------|
 | Bots baseline: recipe-gate, first-run-setup | 2 files, 119 passed |
-| Bots after: recipe-gate, first-run-setup, capability-report (it reads the feature catalog) | 3 files, 125 passed, 0 failed (+2 recipe-gate cases, capability-report 4) |
+| Bots after: recipe-gate, first-run-setup, capability-report (it reads the feature catalog) | 3 files, 128 passed, 0 failed (recipe-gate 29, +5 cases; capability-report 4) |
 | Advisor baseline: 14 routing and bridge files | 651 passed, 0 failed |
-| `routing-golden-prompts` plus drift guard after | 50 passed, 0 failed (golden 42, drift guard 8) |
+| `routing-golden-prompts`, drift guard and `command-routing-slice` after the review fixes and a rebuild | 62 passed, 0 failed (golden 42, drift guard 8, slice 12) |
 | `command-routing-slice` after the rebuild | 12 passed, 0 failed, with the re-captured baseline |
 | Whole advisor suite, final state | 3595 passed, 3 failed, 4 skipped (195 files). The settings-driven hook parity case also fails on `4507185e285`. `command-behaviour-guards` (a 30 s timeout) and `directive-lifecycle` (a temp-file assertion) failed only in the full run and pass rerun alone on this commit (3 files, 90 passed with `command-routing-slice`). Both are flaky on `4507185e285` too: with every changed file put back to its base content, `command-behaviour-guards` alone gave 52 passed then 1 failed of 52, and `directive-lifecycle` alone gave 26 passed four times and 1 failed of 26 once. Baseline with only the bridge change: 3580 passed, 8 failed, 6 of those also failing on `4507185e285`, 5 of them from a stale dist that the rebuild fixed |
 | `test_skill_advisor.py` (pytest) | 25 passed, before and after |
