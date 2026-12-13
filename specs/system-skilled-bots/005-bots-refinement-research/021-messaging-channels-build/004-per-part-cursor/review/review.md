@@ -49,4 +49,28 @@ Verdict: the at-most-once rule holds on every failure kind I traced, and every a
   - `npm run typecheck`: exit 0, no diagnostics.
 - **Not run:** the whole suite, which is kept for the integration branch per the task, and no mutation runs, because the review is read-only on code. The claim that the listed-copy test fails without the sync line is my reading of the code, not an observed run.
 
+## Re-check
+
+Reviewed the fix commit `b50cc581c35` (`git diff 4b90ee78c0c..b50cc581c35`) and the merge `ad7628cb5b3` of the integration branch `bf660fbff54`.
+
+| ID | Status | Evidence |
+| --- | --- | --- |
+| F1 | Fixed | `channel-queue.ts` now checks the part the resume would start from. If that part is not `queued`, the entry moves `sending` then `unknown` with error `part-uncertain` (`sentBeforeError` true), the part is marked `unknown`, `attempts` is unchanged, and no transport is called. No legitimate `queued` entry reaches this branch: the outcome path resets the stopping part to `queued` in the same write that re-queues the entry, and a v1 `queued` entry reads as a `queued` part. So this cannot block a resumable message. The new test plants `unknown` and `sending` openings and observes no send. |
+| F2 | Fixed | The platform-failed branch now closes the part the send stopped at. An ok result marks every part `delivered` and runs `receiptToParts` when no part reported itself. A failed result sets the open `sending` part to `unknown` or `queued` by `sentBeforeError`. Only the part states change; the platform's `failed` outcome still wins. The new test covers all three results. |
+| F3 | Fixed | `plan.md` section 7 now matches the reverted reader, which refuses schema 2. `messaging-channels.md` Long Messages gained the restart-after-upgrade and the stop-before-revert notes, with the rule that a file whose parts are all `queued` may be resent and one with any `delivered` part may not. |
+| F4 | Fixed | New example test: a 400 on part 3 ends the entry `failed`, records parts `[delivered, delivered, queued, queued, queued]` and ids `101`, `102`, calls `afterFailed` once and posts nothing on the next drain. The property now draws passes that may run two drains at once and may die at a given post: the file is restored to its state at that post, and every later post of that pass is refused. The no-duplicate law is unchanged. The recorded-equals-landed law became a containment law, which a crash requires, because a part in flight may land unrecorded. The model removes a dead drain's claim instead of leaving a dead-pid claim, so the property does not exercise the stale-claim takeover. Phase 003's claim tests cover that path. |
+| F5 | Fixed | `spec.md` NFR-R01 now states the `unknown` ending, backed by new planning decision P007 in the parent `decision-record.md`. |
+| F6 | Fixed | The sweep loop syncs the listed copy when the re-read shows the entry no longer `sending`. Such an entry can now be sent in the same pass. That path is safe because the main path takes the claim again and re-reads the file before it resumes. |
+| F7 | Fixed | The `failed` troubleshooting row now names a message cut short by a later refusal, and says that a rate-limited try spends one of the five attempts even when it posted parts. The attempt rule itself was left as it was, which the original finding allowed. |
+
+**Regressions to at-most-once:** none found. Each new branch either posts nothing (F1), changes only part states inside an entry already terminal (F2), or hands the entry back to the existing claim-and-re-read path (F6). No new path calls the transport.
+
+**The merge conflict** (the troubleshooting table in `messaging-channels.md`): the result keeps both sides. It has the integration side's ntfy wording ("Telegram, Slack, WhatsApp or ntfy" in the `unknown` and `channel-offline` rows, the new section 8 NTFY, the old section 8 renumbered to 9) and this child's part wording (the `channel-offline` row's "before the part it was posting left the host", the extended `failed` row). The diff against each parent shows only the other side's changes. The version is 1.0.17.0, above both parents' 1.0.16.0. The merge leaves `channel-queue.ts` untouched. The ntfy transport's `send` takes no cursor, so its notices keep the whole-message rule and stay one part.
+
+**Checks run on `ad7628cb5b3`**, from `.skilled/skills/system-skilled-bots/runtime`:
+- `npx vitest run --no-coverage tests/channel-queue.vitest.ts tests/queue-property.vitest.ts tests/channel-transports.vitest.ts`: `Test Files 3 passed (3)`, `Tests 154 passed (154)`, vitest exit 0.
+- `npm run typecheck`: exit 0.
+
+Open findings: none.
+
 COUNTS p0=0 p1=0
