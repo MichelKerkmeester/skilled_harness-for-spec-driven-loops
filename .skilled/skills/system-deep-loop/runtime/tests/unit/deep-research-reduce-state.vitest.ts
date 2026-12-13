@@ -73,12 +73,15 @@ const {
     requireExistingState?: boolean;
     artifactDir?: string;
   }) => {
+    registryPath: string;
     registry: {
       status?: string;
       metrics?: {
         iterationsCompleted: number;
         openQuestions: number;
         resolvedQuestions: number;
+        carriedForwardOpenQuestions: number;
+        convergenceScore: number;
         coverageBySources: Record<string, number>;
       };
       keyQuestions?: Array<{
@@ -109,6 +112,11 @@ const {
         promotedQuestionId?: string | null;
         operatorDecision?: string;
         conflictId?: string;
+      }>;
+      carriedForwardOpenQuestions?: Array<{
+        text: string;
+        addedAtIteration: number;
+        source: string;
       }>;
       questionConflicts?: Array<{
         conflictId: string;
@@ -577,8 +585,8 @@ describe('deep-research reduce-state recovery gate', () => {
 
     const result = reduceResearchState(specFolder, { write: false });
 
-    expect(result.registry.metrics.iterationsCompleted).toBe(2);
-    expect(result.registry.metrics.convergenceScore).toBe(0.6);
+    expect(result.registry.metrics?.iterationsCompleted).toBe(2);
+    expect(result.registry.metrics?.convergenceScore).toBe(0.6);
     expect(result.dashboard).toContain('| 2 | highest run | - | 0.60 | 0 | complete |');
     expect(result.dashboard).not.toContain('first attempt');
     expect(result.dashboard).toContain('redispatched attempt');
@@ -596,8 +604,8 @@ describe('deep-research reduce-state recovery gate', () => {
 
     const result = reduceResearchState(specFolder, { write: false });
 
-    expect(result.registry.metrics.iterationsCompleted).toBe(2);
-    expect(result.registry.metrics.convergenceScore).toBe(0);
+    expect(result.registry.metrics?.iterationsCompleted).toBe(2);
+    expect(result.registry.metrics?.convergenceScore).toBe(0);
     expect(result.dashboard).toContain('| 2 | landed focus | - | 0.00 | 0 | error |');
     expect(result.dashboard).toContain('Latest iteration reported error status.');
   });
@@ -1978,6 +1986,7 @@ describe('deep-research reduce-state expansive frontier', () => {
     inboxId?: string | null;
     origin?: string;
     frontierStatus?: string;
+    resolvedAtIteration?: number | null;
   };
 
   // The registry shape is declared narrow above, so the frontier projection is

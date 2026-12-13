@@ -1053,7 +1053,9 @@ describe('deep-review typed ledger schema', () => {
         reproductionTail: 'expected exit 1, observed 0',
       },
     }, registry);
-    expect(selfChecked.envelope.payload.data).toMatchObject({
+    const selfCheckedData = selfChecked.envelope.payload
+      .data as DeepReviewPayloadMap['deep_review.claim_adjudication'];
+    expect(selfCheckedData).toMatchObject({
       checkStatus: 'refuted',
       verifierRelation: 'cross-executor',
       adjudicationEvidenceId: 'verdict-evidence-1',
@@ -1063,11 +1065,11 @@ describe('deep-review typed ledger schema', () => {
     });
     // Each identity stays the same `{executor, model}` object shape the review
     // row uses, so one identity vocabulary covers both records.
-    expect(selfChecked.envelope.payload.data.producer).toEqual({
+    expect(selfCheckedData.producer).toEqual({
       executor: 'codex',
       model: 'gpt-5.5',
     });
-    expect(selfChecked.envelope.payload.data.verifier).toEqual({
+    expect(selfCheckedData.verifier).toEqual({
       executor: 'claude',
       model: 'opus-5',
     });
@@ -1098,10 +1100,9 @@ describe('deep-review typed ledger schema', () => {
       { verifierRelation: 'other' },
       { reproductionStatus: 'skipped' },
     ] as const) {
-      expect(() => prepareDeepReviewEvent({
-        ...flat,
-        data: { ...flat.data, ...outOfVocabulary },
-      }, registry)).toThrow();
+      const data = { ...flat.data, ...outOfVocabulary } as unknown as
+        DeepReviewPayloadMap['deep_review.claim_adjudication'];
+      expect(() => prepareDeepReviewEvent({ ...flat, data }, registry)).toThrow();
     }
   });
 
@@ -1157,10 +1158,9 @@ describe('deep-review typed ledger schema', () => {
       { dimension: '' },
       { reason: '   ' },
     ] as const) {
-      expect(() => prepareDeepReviewEvent({
-        ...input,
-        data: { ...input.data, ...outOfVocabulary },
-      }, registry)).toThrow();
+      const data = { ...input.data, ...outOfVocabulary } as unknown as
+        DeepReviewPayloadMap['deep_review.refutation_pass'];
+      expect(() => prepareDeepReviewEvent({ ...input, data }, registry)).toThrow();
     }
   });
 

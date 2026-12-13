@@ -10,6 +10,16 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+// The pool hands each worker the item it queued, unchanged, so the item shape is part of
+// the worker contract rather than an opaque value the test has to re-narrow.
+type PoolItem = { label: string };
+type PoolWorkerContext = {
+  index: number;
+  signal?: AbortSignal;
+  attempt?: number;
+  reportProgress?: () => void;
+};
+
 const require = createRequire(import.meta.url);
 const {
   runCappedPool,
@@ -24,9 +34,9 @@ const {
   writeOrchestrationSummary,
 } = require('../../scripts/fanout-pool.cjs') as {
   runCappedPool: (options: {
-    items: Array<{ label?: string } | unknown>;
+    items: PoolItem[];
     concurrency?: number;
-    worker: (item: unknown, ctx: { index: number; signal?: AbortSignal; attempt?: number; reportProgress?: () => void }) => Promise<unknown>;
+    worker: (item: PoolItem, ctx: PoolWorkerContext) => Promise<unknown>;
     onEvent?: (event: Record<string, unknown>) => void;
     priorityOf?: (item: unknown, index: number) => number | null;
     ageUpMs?: number;
@@ -88,7 +98,10 @@ const {
     capConcurrentGroups: () => never;
     planWave: () => never;
   };
-  detectOrphanedLineages: (records: Array<Record<string, unknown>>) => Array<{ label: string }>;
+  detectOrphanedLineages: (
+    records: Array<Record<string, unknown>>,
+    options?: { isAlive?: (pid: number) => boolean },
+  ) => Array<{ label: string }>;
   detectLiveLineages: (
     records: Array<Record<string, unknown>>,
     options?: { isAlive?: (pid: number) => boolean },

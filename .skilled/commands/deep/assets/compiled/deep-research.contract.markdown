@@ -42,7 +42,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
-      "sha256": "acdd6491cd33f6f5ce66a961fbf378569505941d2f0209faaacc778315c1352c",
+      "sha256": "42ee383dd63a116026ae82a7084917598d79142f8a4a36ee4c7adca446d6b091",
       "section": "full"
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/state/state-format.md",
-      "sha256": "cbf779d7527d0b179d14146bb34e7f589d262a939ead5f2d32f64add4059d910",
+      "sha256": "963a1634266e08ccc0f8ea23fc534e1b6968991b0c6200905b529cab8cb618b3",
       "section": "full"
     },
     {
