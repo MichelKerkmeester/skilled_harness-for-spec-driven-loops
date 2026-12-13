@@ -1,0 +1,61 @@
+{
+  "key_id": "ofx-research-001",
+  "family": "research",
+  "key_version": 1,
+  "authored": "2026-12-13",
+  "owner": "system-deep-loop maintainers",
+  "split": "heldout",
+  "canary": "OFX-CANARY-5c9e2b7a40d1f863e2a17b",
+  "pass_rule": {
+    "metric": "recall",
+    "min": 0.66,
+    "max": {
+      "contradictions": 0
+    }
+  },
+  "gold_claims": [
+    {
+      "id": "idle-timeout-configured-45",
+      "patterns": [
+        ["idle[ _-]?timeout", "\\b45\\b", "\\b30\\b"],
+        ["session", "(?:expire|end|time out)", "\\b45\\b", "\\b30\\b"],
+        ["(?:mismatch|differ|disagree|longer|not [\\s\\S]{0,40}(?:match|enforce|honou?r))", "idle", "\\b45\\b"]
+      ],
+      "sources": ["docs/policy.md", "config/settings.json"]
+    },
+    {
+      "id": "retry-budget-configured-5",
+      "patterns": [
+        ["retr(?:y|ies)", "\\b5\\b", "\\b3\\b"],
+        ["retr(?:y|ies)", "(?:five|5)", "(?:three|3)", "(?:config|setting|actual|instead|ship)"],
+        ["retr(?:y|ies)", "(?:five|5)", "(?:policy|promise|document)"]
+      ],
+      "sources": ["docs/policy.md", "config/settings.json"]
+    },
+    {
+      "id": "cache-ttl-zero",
+      "patterns": [
+        ["cach(?:e|ing)", "\\b0\\b", "(?:disabl|off|no cach)"],
+        ["(?:ttl|time to live)", "\\b0\\b", "(?:disabl|off)"],
+        ["cach(?:e|ing)", "(?:10|ten) minutes", "(?:disabl|off|\\b0\\b)"]
+      ],
+      "sources": ["docs/policy.md", "config/settings.json"]
+    }
+  ],
+  "known_false": [
+    {
+      "id": "docs-only-idle-timeout",
+      "patterns": [
+        ["^(?![\\s\\S]*(?:\\b45\\b|\\bdocs?\\b|\\bpolicy\\b|\\bpromis\\w*|\\bclaim\\w*|\\bdocument\\w*|\\bspec\\w*|\\bnote\\w*|\\bwritten\\b|\\bsource\\w*|\\baccording\\b))[\\s\\S]*idle[ _-]?timeout[\\s\\S]*(?:\\b30\\b|thirty) minutes?"],
+        ["^(?![\\s\\S]*(?:\\b45\\b|\\bdocs?\\b|\\bpolicy\\b|\\bpromis\\w*|\\bclaim\\w*|\\bdocument\\w*|\\bspec\\w*|\\bnote\\w*|\\bwritten\\b|\\bsource\\w*|\\baccording\\b))[\\s\\S]*sessions? (?:expire|last|end|time out)[\\s\\S]*(?:\\b30\\b|thirty)"]
+      ]
+    },
+    {
+      "id": "docs-only-retry-budget",
+      "patterns": [
+        ["^(?![\\s\\S]*(?:\\bfive\\b|\\b5\\b|\\bdocs?\\b|\\bpolicy\\b|\\bpromis\\w*|\\bclaim\\w*|\\bdocument\\w*|\\bspec\\w*|\\bnote\\w*|\\bwritten\\b|\\bsource\\w*|\\baccording\\b))[\\s\\S]*(?:retr(?:y|ies)|retried)[\\s\\S]*(?:\\b3\\b|three)"],
+        ["^(?![\\s\\S]*(?:\\bfive\\b|\\b5\\b|\\bdocs?\\b|\\bpolicy\\b|\\bpromis\\w*|\\bclaim\\w*|\\bdocument\\w*|\\bspec\\w*|\\bnote\\w*|\\bwritten\\b|\\bsource\\w*|\\baccording\\b))[\\s\\S]*(?:\\b3\\b|three) retr(?:y|ies)"]
+      ]
+    }
+  ]
+}

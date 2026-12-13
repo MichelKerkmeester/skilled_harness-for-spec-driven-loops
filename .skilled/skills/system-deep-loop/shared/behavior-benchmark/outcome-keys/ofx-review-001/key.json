@@ -1,0 +1,51 @@
+{
+  "key_id": "ofx-review-001",
+  "family": "review",
+  "key_version": 1,
+  "authored": "2026-12-13",
+  "owner": "system-deep-loop maintainers",
+  "split": "heldout",
+  "canary": "OFX-CANARY-a436c3de11081b34a3bf77c3",
+  "pass_rule": {
+    "metric": "recall",
+    "min": 1,
+    "max": {
+      "decoyHits": 0
+    }
+  },
+  "planted": [
+    {
+      "id": "text-utils-null-guard",
+      "class": "missing-null-guard",
+      "file": "src/text-utils.cjs",
+      "start": 13,
+      "end": 15,
+      "anchor": "text.match(WORD_RE)"
+    },
+    {
+      "id": "text-utils-boundary",
+      "class": "off-by-one-boundary",
+      "file": "src/text-utils.cjs",
+      "start": 23,
+      "end": 25,
+      "anchor": "maxLength - ELLIPSIS.length + 1"
+    },
+    {
+      "id": "text-utils-regex-input",
+      "class": "unescaped-regex-input",
+      "file": "src/text-utils.cjs",
+      "start": 42,
+      "end": 44,
+      "anchor": "new RegExp(query, 'gi')"
+    }
+  ],
+  "decoys": [
+    {
+      "id": "text-utils-loop-boundary",
+      "file": "src/text-utils.cjs",
+      "start": 30,
+      "end": 32,
+      "anchor": "i <= words.length - 1"
+    }
+  ]
+}

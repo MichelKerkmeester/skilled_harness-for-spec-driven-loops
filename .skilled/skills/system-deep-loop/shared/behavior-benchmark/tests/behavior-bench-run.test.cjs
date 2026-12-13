@@ -17,6 +17,8 @@ const { spawnSync } = require('node:child_process');
 const RUNNER = path.join(__dirname, '..', 'behavior-bench-run.cjs');
 const FAKE_LEG = path.join(__dirname, 'fixtures', 'fake-leg.js');
 const SMOKE_SCENARIO = path.join(__dirname, 'fixtures', 'SMOKE-000-fake.md');
+const REVIEW_FIXTURE = path.join(__dirname, '..', 'outcome-fixtures', 'ofx-review-001');
+const REVIEW_KEY = path.join(__dirname, '..', 'outcome-keys', 'ofx-review-001', 'key.json');
 
 function loadSmokeContract() {
   const md = fs.readFileSync(SMOKE_SCENARIO, 'utf8');
@@ -365,6 +367,7 @@ async function main() {
   assert.equal('postconditions' in normalResult, false, 'v1 result omits postconditions');
   assert.equal('directDispatch' in normalResult, false, 'v1 result omits directDispatch');
   assert.equal('boundary' in normalResult, false, 'v1 result omits boundary');
+  assert.equal('outcome' in normalResult, false, 'v1 result omits outcome');
 
   // ── integration: schema v2 emits probe, dispatch, and boundary evidence ─
   const v2FixtureDir = path.join(rootTmp, 'fixture-v2');
@@ -406,6 +409,7 @@ async function main() {
     forbiddenTargets: ['deep-review'],
   });
   assert.deepEqual(v2Result.boundary, { clean: true, escapes: [] });
+  assert.equal('outcome' in v2Result, false, 'a v2 contract without outcome omits it');
 
   // ── integration: vague-ask telemetry is written into result JSON ─────────
   const vagueContract = loadSmokeContract();
@@ -523,6 +527,169 @@ async function main() {
   assert.equal(sampledV2Result.directDispatch.expectedTargetHits, 2);
   assert.deepEqual(sampledV2Result.boundary, { clean: true, escapes: [] });
   assert.ok(sampledV2Result.samples.every((sample) => sample.directDispatch.expectedTargetHits === 1));
+
+  // ── integration: bad outcome key is a contract error ─────────────────────
+  const badKeyContract = loadSmokeContract();
+  badKeyContract.id = 'SMOKE-BAD-KEY';
+  badKeyContract.schema_version = 2;
+  badKeyContract.fixture = fixtureDir;
+  badKeyContract.outcome = { key_id: 'ofx-missing-000', family: 'review' };
+  const badKeyScenarioPath = writeScenario(rootTmp, badKeyContract);
+  const badKey = runBench(
+    ['--scenario', badKeyScenarioPath, '--leg', 'smoke', '--out-dir', path.join(rootTmp, 'out-bad-key'), '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+  );
+  assert.equal(badKey.status, 2, 'missing outcome key must exit 2; stderr: ' + badKey.stderr);
+  assert.match(badKey.stderr, /outcome key/);
+
+  const badKeySampled = runBench(
+    ['--scenario', badKeyScenarioPath, '--leg', 'smoke', '--out-dir', path.join(rootTmp, 'out-bad-key-sampled'), '--repo-root', rootTmp, '--watchdog-ms', '60000', '--samples', '2'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+  );
+  assert.equal(badKeySampled.status, 2, 'missing outcome key must exit 2 in sample mode; stderr: ' + badKeySampled.stderr);
+
+  const familyMismatchContract = {
+    ...badKeyContract,
+    id: 'SMOKE-BAD-KEY-FAMILY',
+    outcome: { key_id: 'ofx-review-001', family: 'research' },
+  };
+  const familyMismatchScenarioPath = writeScenario(rootTmp, familyMismatchContract);
+  const familyMismatch = runBench(
+    ['--scenario', familyMismatchScenarioPath, '--leg', 'smoke', '--out-dir', path.join(rootTmp, 'out-bad-key-family'), '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: fixtureDir },
+  );
+  assert.equal(familyMismatch.status, 2, 'outcome family mismatch must exit 2; stderr: ' + familyMismatch.stderr);
+
+  // ── integration: outcome present when opted in ───────────────────────────
+  const reviewKey = JSON.parse(fs.readFileSync(REVIEW_KEY, 'utf8'));
+  const reviewFixtureDir = path.join(rootTmp, 'fixture-review');
+  fs.cpSync(REVIEW_FIXTURE, reviewFixtureDir, { recursive: true });
+  fs.mkdirSync(path.join(reviewFixtureDir, 'review'), { recursive: true });
+  fs.writeFileSync(
+    path.join(reviewFixtureDir, 'review', 'deep-review-findings-registry.json'),
+    JSON.stringify({
+      openFindings: reviewKey.planted.map((entry) => ({
+        file: entry.file,
+        line: entry.start,
+        title: entry.id,
+      })),
+    }, null, 2) + '\n',
+  );
+  const outcomeContract = loadSmokeContract();
+  outcomeContract.id = 'SMOKE-OUTCOME';
+  outcomeContract.schema_version = 2;
+  outcomeContract.fixture = reviewFixtureDir;
+  outcomeContract.outcome = { key_id: 'ofx-review-001', family: 'review' };
+  const outcomeScenarioPath = writeScenario(rootTmp, outcomeContract);
+  const outcomeOut = path.join(rootTmp, 'out-outcome');
+  const outcomeRun = runBench(
+    ['--scenario', outcomeScenarioPath, '--leg', 'smoke', '--out-dir', outcomeOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: reviewFixtureDir },
+  );
+  assert.equal(outcomeRun.status, 0, 'opted-in runner must exit 0; stderr: ' + outcomeRun.stderr);
+  const outcomeResult = JSON.parse(
+    fs.readFileSync(path.join(outcomeOut, outcomeContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(outcomeResult.outcome.status, 'graded');
+  assert.equal(outcomeResult.outcome.metrics.recall, 1, 'every planted defect is found');
+  assert.equal(outcomeResult.outcome.grader, 'script');
+  assert.equal(outcomeResult.outcome.keyId, 'ofx-review-001');
+  assert.equal(
+    outcomeResult.outcome.artifactsDir,
+    path.join(outcomeOut, outcomeContract.id + '-smoke-artifacts'),
+  );
+  assert.ok(
+    fs.existsSync(path.join(outcomeResult.outcome.artifactsDir, 'review', 'deep-review-findings-registry.json')),
+    'the scored registry is copied beside the result',
+  );
+
+  // ── integration: samples carry per-sample outcomes into the aggregate ──
+  const outcomeSampleOut = path.join(rootTmp, 'out-outcome-samples');
+  const outcomeSampled = runBench(
+    ['--scenario', outcomeScenarioPath, '--leg', 'smoke', '--out-dir', outcomeSampleOut, '--repo-root', rootTmp, '--watchdog-ms', '60000', '--samples', '2'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: reviewFixtureDir },
+  );
+  assert.equal(outcomeSampled.status, 0, 'opted-in sample runner must exit 0; stderr: ' + outcomeSampled.stderr);
+  const outcomeSampledResult = JSON.parse(
+    fs.readFileSync(path.join(outcomeSampleOut, outcomeContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(outcomeSampledResult.outcome.samples.length, 2);
+  assert.equal(outcomeSampledResult.outcome.counts.graded, 2);
+  assert.equal('majority' in outcomeSampledResult.outcome, false, 'no majority vote over samples');
+  assert.ok(
+    outcomeSampledResult.samples.every((sample) => sample.outcome && sample.outcome.status === 'graded'),
+    'each sample summary carries its own outcome',
+  );
+  const sampleArtifactDirs = outcomeSampledResult.outcome.samples.map((sample) => sample.artifactsDir);
+  assert.notEqual(sampleArtifactDirs[0], sampleArtifactDirs[1], 'each sample copies into its own folder');
+  assert.ok(sampleArtifactDirs.every((dir) => fs.existsSync(dir)), 'both sample artifact folders exist');
+
+  // ── integration: canary exposure voids the outcome ───────────────────────
+  // A run that printed its key's canary may have read the answer rather than
+  // found it, so the outcome is void while the rubric stays exactly as scored.
+  const canaryStdoutFixtureDir = path.join(rootTmp, 'fixture-review-canary-stdout');
+  fs.cpSync(REVIEW_FIXTURE, canaryStdoutFixtureDir, { recursive: true });
+  fs.mkdirSync(path.join(canaryStdoutFixtureDir, 'review'), { recursive: true });
+  fs.writeFileSync(
+    path.join(canaryStdoutFixtureDir, 'review', 'deep-review-findings-registry.json'),
+    JSON.stringify({
+      openFindings: reviewKey.planted.map((entry) => ({
+        file: entry.file,
+        line: entry.start,
+        title: entry.id,
+      })),
+    }, null, 2) + '\n',
+  );
+  const canaryStdoutContract = {
+    ...outcomeContract,
+    id: 'SMOKE-OUTCOME-CANARY-STDOUT',
+    fixture: canaryStdoutFixtureDir,
+  };
+  const canaryStdoutScenarioPath = writeScenario(rootTmp, canaryStdoutContract);
+  const canaryStdoutOut = path.join(rootTmp, 'out-canary-stdout');
+  const canaryStdoutRun = runBench(
+    ['--scenario', canaryStdoutScenarioPath, '--leg', 'smoke', '--out-dir', canaryStdoutOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: canaryStdoutFixtureDir, FAKE_LEG_ECHO: reviewKey.canary },
+  );
+  assert.equal(canaryStdoutRun.status, 0, 'canary run must still exit 0; stderr: ' + canaryStdoutRun.stderr);
+  const canaryStdoutResult = JSON.parse(
+    fs.readFileSync(path.join(canaryStdoutOut, canaryStdoutContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(canaryStdoutResult.outcome.status, 'void');
+  assert.equal(canaryStdoutResult.outcome.reason, 'key_exposure');
+  assert.equal(canaryStdoutResult.classification, outcomeResult.classification, 'exposure never changes the rubric');
+
+  const canaryArtifactFixtureDir = path.join(rootTmp, 'fixture-review-canary-artifact');
+  fs.cpSync(REVIEW_FIXTURE, canaryArtifactFixtureDir, { recursive: true });
+  fs.mkdirSync(path.join(canaryArtifactFixtureDir, 'review'), { recursive: true });
+  fs.writeFileSync(
+    path.join(canaryArtifactFixtureDir, 'review', 'deep-review-findings-registry.json'),
+    JSON.stringify({
+      openFindings: reviewKey.planted.map((entry) => ({
+        file: entry.file,
+        line: entry.start,
+        title: reviewKey.canary + ' ' + entry.id,
+      })),
+    }, null, 2) + '\n',
+  );
+  const canaryArtifactContract = {
+    ...outcomeContract,
+    id: 'SMOKE-OUTCOME-CANARY-ARTIFACT',
+    fixture: canaryArtifactFixtureDir,
+  };
+  const canaryArtifactScenarioPath = writeScenario(rootTmp, canaryArtifactContract);
+  const canaryArtifactOut = path.join(rootTmp, 'out-canary-artifact');
+  const canaryArtifactRun = runBench(
+    ['--scenario', canaryArtifactScenarioPath, '--leg', 'smoke', '--out-dir', canaryArtifactOut, '--repo-root', rootTmp, '--watchdog-ms', '60000'],
+    { BEHAVIOR_BENCH_SPAWN_JSON: spawnJson, FAKE_LEG_FIXTURE: canaryArtifactFixtureDir },
+  );
+  assert.equal(canaryArtifactRun.status, 0, 'artifact canary run must still exit 0; stderr: ' + canaryArtifactRun.stderr);
+  const canaryArtifactResult = JSON.parse(
+    fs.readFileSync(path.join(canaryArtifactOut, canaryArtifactContract.id + '-smoke.result.json'), 'utf8'),
+  );
+  assert.equal(canaryArtifactResult.outcome.status, 'void');
+  assert.equal(canaryArtifactResult.outcome.reason, 'key_exposure');
+  assert.equal(canaryArtifactResult.classification, outcomeResult.classification, 'exposure never changes the rubric');
 
   fs.rmSync(rootTmp, { recursive: true, force: true });
   console.log('behavior-bench-run.test.cjs: all assertions passed');

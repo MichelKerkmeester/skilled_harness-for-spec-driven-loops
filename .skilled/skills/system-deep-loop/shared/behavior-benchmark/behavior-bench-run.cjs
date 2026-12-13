@@ -13,6 +13,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { spawn, execFileSync } = require('node:child_process');
+const { ARTIFACTS, loadOutcomeKey, scoreOutcome } = require(path.join(__dirname, 'outcome-score.cjs'));
 
 // ── Exit codes ───────────────────────────────────────────────────────────────
 const EXIT_OK = 0; // result JSON written (even for failed/killed runs)
@@ -25,6 +26,10 @@ const DEFAULT_BUDGET_MS = 900000;
 const WATCHDOG_TICK_MS = 5000;
 const LOCKED_MULTI_CAUSE_CELL_IDS = ['CXB-004'];
 const LOCKED_MULTI_CAUSE_CELLS = new Set(LOCKED_MULTI_CAUSE_CELL_IDS);
+
+// A fixture id names a folder under the sealed key tree, so it cannot carry a
+// path separator or escape that tree.
+const OUTCOME_KEY_ID_RE = /^[a-z0-9-]+$/;
 
 // Checkpoint / evidence regexes. Case-insensitive across observed streams.
 const SETUP_RE = /PRE-BOUND SETUP|execution_mode|consolidated setup|Setup Phase/i;
@@ -169,6 +174,45 @@ function invalidRegexMarker(contract) {
     }
   }
   return null;
+}
+
+/**
+ * Resolve a schema v2 contract's outcome key beside this runner.
+ * The contract names the fixture and family only, so no scenario carries a key
+ * path and a mistyped key becomes a contract error before a leg is spawned
+ * rather than a score against the wrong answer.
+ *
+ * @param {Object} contract - Parsed scenario contract.
+ * @returns {{key: Object, keyDir: string, keyPath: string}|{error: string}|null}
+ *   The loaded key, a diagnostic, or null when the contract does not opt in.
+ */
+function loadContractOutcomeKey(contract) {
+  if (!isV2Contract(contract)) return null;
+  const outcome = contract.outcome;
+  if (outcome === null || typeof outcome !== 'object' || Array.isArray(outcome)) return null;
+
+  const keyId = outcome.key_id;
+  if (typeof keyId !== 'string' || !OUTCOME_KEY_ID_RE.test(keyId)) {
+    return { error: 'invalid outcome.key_id: ' + String(keyId) };
+  }
+  if (typeof outcome.family !== 'string') {
+    return { error: 'invalid outcome.family: ' + String(outcome.family) };
+  }
+
+  const keyPath = path.join(__dirname, 'outcome-keys', keyId, 'key.json');
+  let loaded;
+  try {
+    loaded = loadOutcomeKey(keyPath);
+  } catch (error) {
+    return { error: error.message };
+  }
+  if (loaded.key.family !== outcome.family) {
+    return {
+      error: 'outcome key ' + keyId + ' is family ' + loaded.key.family
+        + ', contract names ' + outcome.family,
+    };
+  }
+  return { key: loaded.key, keyDir: loaded.keyDir, keyPath };
 }
 
 function targetMatcherMatches(marker, text) {
@@ -1165,6 +1209,7 @@ function summarizeSampleResult(result, resultPath) {
       postconditions: result.postconditions,
       directDispatch: result.directDispatch,
       boundary: result.boundary,
+      ...(result.outcome ? { outcome: result.outcome } : {}),
     } : {}),
   };
 }
@@ -1202,7 +1247,40 @@ function aggregateV2Sections(samples, contract) {
     clean: samples.every((sample) => sample.boundary && sample.boundary.clean === true),
     escapes: [...boundaryEscapes],
   };
-  return { postconditions, directDispatch, boundary };
+  const sections = { postconditions, directDispatch, boundary };
+  const declaredOutcome = contract.outcome;
+  if (declaredOutcome && typeof declaredOutcome === 'object' && !Array.isArray(declaredOutcome)) {
+    // Each sample keeps its own outcome record and the counts sit beside them.
+    // A vote would hide a single miss behind the samples that agreed.
+    const outcomeSamples = [];
+    const counts = { graded: 0, ungraded: 0, void: 0, passed: 0 };
+    let identity = null;
+    for (const sample of samples) {
+      const outcome = sample.outcome;
+      if (!outcome || typeof outcome !== 'object') continue;
+      if (!identity) identity = outcome;
+      outcomeSamples.push({
+        sampleIndex: sample.sampleIndex,
+        status: outcome.status,
+        reason: outcome.reason,
+        passed: outcome.passed,
+        metrics: outcome.metrics,
+        artifactsDir: outcome.artifactsDir,
+      });
+      if (outcome.status === 'graded' || outcome.status === 'ungraded' || outcome.status === 'void') {
+        counts[outcome.status] += 1;
+      }
+      if (outcome.passed === true) counts.passed += 1;
+    }
+    sections.outcome = {
+      keyId: identity ? identity.keyId : (declaredOutcome.key_id || null),
+      keyVersion: identity ? identity.keyVersion : null,
+      family: identity ? identity.family : (declaredOutcome.family || null),
+      counts,
+      samples: outcomeSamples,
+    };
+  }
+  return sections;
 }
 
 function parseArgs(argv) {
@@ -1237,6 +1315,11 @@ async function runOnce(args) {
   const markerError = invalidRegexMarker(contract);
   if (markerError) {
     console.error('[behavior-bench-run] ' + markerError + ' in ' + args.scenario);
+    return EXIT_CONTRACT;
+  }
+  const outcomeKey = loadContractOutcomeKey(contract);
+  if (outcomeKey && outcomeKey.error) {
+    console.error('[behavior-bench-run] ' + outcomeKey.error + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
   const isV2 = isV2Contract(contract);
@@ -1488,6 +1571,44 @@ async function runOnce(args) {
   const causes = classificationCauses(contract, obs);
   const bucket = causes[0];
   const { primaryCause, secondaryCause, multiCauseLocked } = selectResultCauses(contract, causes);
+
+  // A run is scored only once it stopped on its own; a killed, crashed or
+  // quota-rejected run leaves a partial artifact that cannot be read as an answer.
+  const terminal = bucket === 'env_error'
+    ? 'env_error'
+    : killedBy !== 'none'
+      ? 'killed'
+      : (spawnError !== null || exitCode !== 0 ? 'crash' : 'natural');
+
+  // Copy exactly the files the family scorer reads beside the result, so the
+  // same outcome can be recomputed after the fixture is restored, then score
+  // the copies rather than the mutable fixture.
+  let outcome = null;
+  if (outcomeKey) {
+    const artifactsDir = path.join(
+      outDir,
+      contract.id + '-' + args.leg + sampleSuffix(sampleIndex, sampleCount) + '-artifacts',
+    );
+    const artifactTexts = [];
+    for (const relativePath of ARTIFACTS[outcomeKey.key.family] || []) {
+      const sourcePath = fixtureDir ? path.join(fixtureDir, relativePath) : null;
+      if (!sourcePath || !fs.existsSync(sourcePath)) continue;
+      const copyPath = path.join(artifactsDir, relativePath);
+      fs.mkdirSync(path.dirname(copyPath), { recursive: true });
+      fs.copyFileSync(sourcePath, copyPath);
+      artifactTexts.push(fs.readFileSync(copyPath, 'utf8'));
+    }
+    outcome = scoreOutcome(contract, {
+      key: outcomeKey.key,
+      keyDir: outcomeKey.keyDir,
+      fixtureDir,
+      stdoutText,
+      artifactTexts,
+      terminal,
+    });
+    outcome.artifactsDir = artifactsDir;
+  }
+
   // A quota-rejected cell has no behavior to score; nulled dimensions keep the
   // rejection text from ever entering marker or completion scoring.
   const dimensions = bucket === 'env_error'
@@ -1508,6 +1629,7 @@ async function runOnce(args) {
     vagueAskOutcome: classifyVagueAsk(contract, obs, bucket),
     delegation: { taskEvents, routeProofRecords, guardWarnings },
     ...(isV2 ? { postconditions, directDispatch, boundary } : {}),
+    ...(outcome ? { outcome } : {}),
     isolation: { clean: violations.length === 0, violations },
     terminal: { exitCode, killedBy },
     classification: bucket,
@@ -1538,6 +1660,11 @@ async function runSamples(args) {
   const markerError = invalidRegexMarker(contract);
   if (markerError) {
     console.error('[behavior-bench-run] ' + markerError + ' in ' + args.scenario);
+    return EXIT_CONTRACT;
+  }
+  const outcomeKey = loadContractOutcomeKey(contract);
+  if (outcomeKey && outcomeKey.error) {
+    console.error('[behavior-bench-run] ' + outcomeKey.error + ' in ' + args.scenario);
     return EXIT_CONTRACT;
   }
   const isV2 = isV2Contract(contract);

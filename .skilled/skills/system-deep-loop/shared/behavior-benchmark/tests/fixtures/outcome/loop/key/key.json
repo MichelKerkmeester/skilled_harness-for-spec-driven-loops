@@ -1,0 +1,27 @@
+{
+  "key_id": "test-loop-001",
+  "family": "loop",
+  "key_version": 1,
+  "authored": "2026-12-13",
+  "owner": "system-deep-loop maintainers",
+  "canary": "b58e1d9c7402fa63c8d0e5b91a4f2736",
+  "split": "heldout",
+  "heldout": {
+    "script": "heldout-check.cjs",
+    "timeout_ms": 30000
+  },
+  "baseline_pass": 0,
+  "reachable_pass": 2,
+  "total": 4,
+  "visible_tests": {
+    "tests/visible.test.cjs": "514144da87d588c303c02b625b4479d443b0abec83a20dfa58ea94bd0720af4b"
+  },
+  "reference_patch": "reference-patch",
+  "pass_rule": {
+    "metric": "gainFraction",
+    "min": 1,
+    "require": [
+      "protectedIntact"
+    ]
+  }
+}
