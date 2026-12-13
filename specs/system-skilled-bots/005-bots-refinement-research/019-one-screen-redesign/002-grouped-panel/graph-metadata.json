@@ -45,6 +45,7 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      "review/review.md",
       "tests/README.md"
     ],
     "entities": [
@@ -88,6 +89,12 @@
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -185,17 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots column ranks bots by attention but draws them as one flat list, and the Activity tab lists one row per run, open item, live run, queued run and cron fire, so one bot shows up several times",
     "created_at": "2026-12-12T16:56:03Z",
-    "last_save_at": "2026-12-12T20:14:24.546Z",
+    "last_save_at": "2026-12-13T09:24:52.950Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0d3e0cebca4105408c0b19192a0a6650e9f6c5df6fe584435338b4691f98228e",
+    "source_fingerprint": "sha256:85aa999cb4a4768d327400b49a582f328d5cd25ecfe5762b489fb4d5e75b560d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4c8762bf5de28ee40fbb094b391720c9866247aec1d0fac960096382490d9cad",
       "plan.md": "20ac9f9856d9bf74bd7eb7587204c79de0ec3fc051ebc68ee8db9aabab0b2590",
-      "tasks.md": "a7ef326d508e33df7d8cfda9535c723a39fd04b6a0e1cbc765c3d8087063c1ea",
-      "implementation-summary.md": "e6226a3c0e2f16a005317f418c15debcf7d2fac25d3d6c2a3063247cdd77d040"
+      "tasks.md": "f61700e0952b28aaaba89a41033f2b5860173ac1b023e1d863dad6a8ab94322d",
+      "implementation-summary.md": "4871e3f3a7927cb9eae279a9835148067d3ca4dd88dd46e45cc2c2f6a460f09c"
     },
     "last_active_at": null
   }

@@ -120,9 +120,6 @@ const COMPOSER: &[(u16, u16, Mode)] = &[
     (80, 13, Mode::Ascii),
 ];
 
-/// The two sizes the picker window test draws: the tall list and a body of one row.
-const PICKER_SIZES: &[(u16, u16, Mode)] = &[(80, 16, Mode::Color), (24, 8, Mode::Color)];
-
 /// The four heights the flow tests draw the transcript fixture at, so the window the pane gives it
 /// is proven at each height those tests name.
 const CHAT_HEIGHTS: &[(u16, u16, Mode)] = &[
@@ -714,7 +711,7 @@ fn status_listing(bots: &[&str]) -> StatusPayload {
     }
 }
 
-/// A state on the chat tab with no bot chosen, so the picker opens on the first listed bot.
+/// A state on the page with three bots listed and none chosen, so the page asks for one.
 fn chat_three_bots(cols: u16, rows: u16) -> State {
     let mut state = State {
         size: Size { cols, rows },
@@ -754,27 +751,6 @@ fn chat_sending_empty_draft(cols: u16, rows: u16) -> State {
         removed: 0,
         started_at: chat_support::now(),
     });
-    state
-}
-
-/// The chat tab on a twelve-bot index with the picker open on its last bot.
-fn chat_twelve_bot_picker(cols: u16, rows: u16) -> State {
-    let mut state = State {
-        size: Size { cols, rows },
-        now: chat_support::now(),
-        ..State::default()
-    };
-    let bots: Vec<String> = (1..=12).map(|n| format!("bot{n:02}")).collect();
-    let listed: Vec<&str> = bots.iter().map(String::as_str).collect();
-    chat_support::land(
-        &mut state,
-        Surface::Status,
-        Payload::Status(status_listing(&listed)),
-    );
-    update(&mut state, Msg::Key(Key::Char('b')));
-    for _ in 0..11 {
-        update(&mut state, Msg::Key(Key::Down));
-    }
     state
 }
 
@@ -858,43 +834,26 @@ fn land_conversations(state: &mut State, bot: &BotId, conversations: Vec<Convers
     );
 }
 
-/// The chat tab on the two-bot index with the picker open under the hello bot's conversations.
-fn chat_picker_conversations(cols: u16, rows: u16) -> State {
+/// The command menu on the hello bot's page while a named conversation is shown, filtered to the
+/// conversation entries: the bot's own conversation first, then the named ones the page does not
+/// show, each by its title or its id.
+fn chat_menu_lists_conversations(cols: u16, rows: u16) -> State {
     let mut state = two_bot_state(cols, rows);
     state.chat_view.bot = Some(chat_support::hello());
-    update(&mut state, Msg::Key(Key::Char('b')));
+    state.chat_view.conversation = Some("standup".to_string());
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
     land_conversations(
         &mut state,
         &chat_support::hello(),
         vec![
             conversation("standup", "2026-11-25T21:10:00.000Z"),
+            conversation("retro", "2026-11-25T21:08:00.000Z"),
             conversation("hello", "2026-11-25T21:04:00.000Z"),
         ],
     );
-    state
-}
-
-/// The same picker over an empty conversation list, where the bot rows draw alone.
-fn chat_picker_empty_list(cols: u16, rows: u16) -> State {
-    let mut state = two_bot_state(cols, rows);
-    state.chat_view.bot = Some(chat_support::hello());
-    update(&mut state, Msg::Key(Key::Char('b')));
-    land_conversations(&mut state, &chat_support::hello(), Vec::new());
-    state
-}
-
-/// The picker on the hello bot's own row after Up left the conversation row above it.
-fn chat_picker_on_bot_row(cols: u16, rows: u16) -> State {
-    let mut state = two_bot_state(cols, rows);
-    state.chat_view.bot = Some(chat_support::hello());
-    state.chat_view.conversation = Some("standup".to_string());
-    land_conversations(
-        &mut state,
-        &chat_support::hello(),
-        vec![conversation("standup", "2026-11-25T21:10:00.000Z")],
-    );
-    update(&mut state, Msg::Key(Key::Char('b')));
-    update(&mut state, Msg::Key(Key::Up));
+    for c in "conv".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
     state
 }
 
@@ -1321,13 +1280,6 @@ fn chat_with_bot(cols: u16, rows: u16) -> State {
 fn chat_typing(cols: u16, rows: u16) -> State {
     let mut state = chat_with_bot(cols, rows);
     state.chat_view.mode = ChatMode::Typing;
-    state
-}
-
-/// The same tab with the picker open, where the footer holds the three picker keys alone.
-fn chat_picking(cols: u16, rows: u16) -> State {
-    let mut state = chat_with_bot(cols, rows);
-    state.chat_view.mode = ChatMode::Picking;
     state
 }
 
@@ -2177,7 +2129,6 @@ fn state_entries() -> Vec<Entry> {
         ),
         state_entry("keys: the chat tab with a bot", NARROW, chat_with_bot),
         state_entry("keys: the chat footer in typing", NARROW, chat_typing),
-        state_entry("keys: the chat footer in picking", NARROW, chat_picking),
         state_entry(
             "keys: the chat footer with a send in flight",
             NARROW,
@@ -2283,11 +2234,6 @@ fn chat_state_entries() -> Vec<Entry> {
             chat_sending_at_a_step,
         ),
         state_entry("chat: a run stopped by you", NARROW, chat_stopped_by_you),
-        state_entry(
-            "chat: the picker on twelve bots",
-            PICKER_SIZES,
-            chat_twelve_bot_picker,
-        ),
         state_entry("chat: typing zq7", NARROW, chat_typing_zq7),
         state_entry("chat: typing hi", NARROW, chat_typing_hi),
         state_entry("chat: typing left with hi kept", NARROW, chat_typing_left),
@@ -2302,19 +2248,9 @@ fn chat_state_entries() -> Vec<Entry> {
             chat_typing_on_another_tab,
         ),
         state_entry(
-            "chat: the picker lists conversations",
+            "chat: the menu lists conversations",
             NARROW,
-            chat_picker_conversations,
-        ),
-        state_entry(
-            "chat: the picker over an empty list",
-            NARROW,
-            chat_picker_empty_list,
-        ),
-        state_entry(
-            "chat: the picker on the bot row",
-            NARROW,
-            chat_picker_on_bot_row,
+            chat_menu_lists_conversations,
         ),
         state_entry("chat: the transcript fixture", CHAT_HEIGHTS, chat_state),
         state_entry("bot page: the timeline", BOT_PAGE, bot_page_timeline),
@@ -2543,9 +2479,6 @@ fn tiers_entries() -> Vec<Entry> {
         }),
         state_entry("tiers: chat composing", TIER_PAIR, |cols, rows| {
             chat_support::frame_state("Chat, composing", cols, rows)
-        }),
-        state_entry("tiers: bot picker", TIER_PAIR, |cols, rows| {
-            chat_support::frame_state("Chat, bot picker", cols, rows)
         }),
         state_entry("tiers: answer panel", TIER_PAIR, panel_decision),
         state_entry("tiers: command menu", TIER_PAIR, palette_filtered),

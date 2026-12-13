@@ -44,6 +44,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "review/review.md",
       ".skilled/bin/bots.cjs",
       "scratch/.gitkeep"
     ],
@@ -82,6 +83,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -185,17 +192,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Verification Summary",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "An open question is answered in a panel docked over the list, reached by jumping to the Inbox tab, so the operator leaves the bot's page to answer it",
     "created_at": "2026-12-12T16:56:06Z",
-    "last_save_at": "2026-12-13T07:36:08.449Z",
+    "last_save_at": "2026-12-13T09:25:10.337Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:59bda6b922dd65a868a4d930fd199afad1b9ee847cbfc73a17aa302ea446cb6c",
+    "source_fingerprint": "sha256:995cd6a4bd9abbc41c43aa2fe005dee9fc59cd8964a1f37f12a774a187bb7faf",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "883190dafbd57444fc8539c90d35022df852df8fa73b77a3786fe92a2daa480e",
       "plan.md": "ca432426f27e9cf2bbf67668f1b275a7b9025298f7dbbe271a59386460f3ffe1",
-      "tasks.md": "c077fd893d001f6931cffb9aac78d38dd71930c0f2ecfff32a8a6325cc3ca730",
-      "implementation-summary.md": "9e72ab199e1be0c6762b398545f2ddec51492ba5375378218ce72a627ee3184a"
+      "tasks.md": "6a7ee9bd140e9a640386d50a369c755c7c363fbd9e30822d1ebc6789af19b428",
+      "implementation-summary.md": "03977ed9f11ac9d8d491ed1954d99edb274bde015d2025e58445c65a9c513a95"
     },
     "last_active_at": null
   }

@@ -18,7 +18,7 @@ use bots_tui::components::timeline_event::{day_line, event_line};
 use bots_tui::ids::ItemId;
 use bots_tui::layout::chat::CARD_LINES;
 use bots_tui::model::{InboxItem, ItemEntry, ItemState, RunEntry, ScheduleEntry};
-use bots_tui::state::{utc_day, Overlay, OverlayView, Phase, State, Unread};
+use bots_tui::state::{local_day, Overlay, OverlayView, Phase, State, Unread};
 
 use crate::chat_support::now;
 use crate::Entry;
@@ -151,7 +151,7 @@ pub fn entries() -> Vec<Entry> {
         event_entry("failed", "failed", Some("git push rejected")),
         event_entry("stopped", "stopped", Some("stopped by ada")),
         entry("timeline_event", "day line", 1, |state, look, width| {
-            vec![day_line(state, look, utc_day(state.now), width)]
+            vec![day_line(state, look, local_day(state, state.now), width)]
         }),
         card_entry("decision", &[]),
         card_entry("choice", &["email", "chat"]),

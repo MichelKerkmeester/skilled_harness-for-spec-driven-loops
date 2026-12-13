@@ -173,3 +173,12 @@ The panel drives the page through the existing path: on the Chat tab a panel cli
 | Failed while unseen | Failed until a later run | A seen failure would otherwise draw under Done |
 | `tab_bar` stops drawing | `tab_bar.rs` and its four inks and four roles deleted | Undrawn keys fail the gallery |
 | Spec files named for the panel | Also `src/style/ascii.rs`, `src/screens/mod.rs`, `src/ids.rs`, the cli and update read files, crate READMEs and the pty tests | The new glyphs need ASCII stand-ins, the board read touches every surface match, and the pty reader read the tab word and the old mark |
+
+## Post-Merge Fix
+
+The post-merge UI review (`review/review.md`) found one P1 here, F1: at 16 colours and in mono the page title drew the shown bot's name in the highlighted-row style, so a focused panel showed two reverse-video names. Commit `618c5ce3bfe` gives the title the bold title role, `pane_title_focus`, and the bot's welcome heading the band's weight, `row_band`, which is the selected weight without its reverse video. At truecolor and 256 colours both draw as before.
+
+- **Test:** `tests/panes/panel.rs::one_reverse_video_name_at_low_colour` draws 140x40, 80x24 and 60x14, with and without a conversation, at 16 colours and in mono, and counts the reversed words: exactly one, the panel's, while the panel holds the keys, and none naming the bot while the page holds them. It fails on the base `978bdedb803`.
+- **F2** is fixed in the same commit: the screenshot index no longer says "the light theme is removed", so the AC-003 and AC-012 sweeps print nothing again.
+- **Pictures retaken** with `capture.sh --no-window` from the release build of `618c5ce3bfe`: `desktop/81-no-color.png` and `desktop/82-term-dumb.png`, which no longer reverse the page title's name or the welcome heading. Each picture under 100 columns or at a short height was compared against the build before the fix; the run record is in `assets/screenshots/terminal-screen/index.md`.
+- **Left for the docs phase:** F8, the acceptance criteria's closure line and `completion_pct: 0`. The other P2s (F3 age cut, F4 header fit, F5 folded group keys, F6 wrap, F7 late board read) are open.

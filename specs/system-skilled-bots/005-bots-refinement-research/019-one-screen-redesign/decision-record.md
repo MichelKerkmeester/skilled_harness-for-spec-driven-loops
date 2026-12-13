@@ -8,9 +8,9 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign"
-    last_updated_at: "2026-12-12T18:00:00Z"
+    last_updated_at: "2026-12-13T16:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Recorded D012, moving 004 AC-001 to 005"
+    recent_action: "Recorded D013, removing the b key and the bot picker"
     next_safe_action: "Build phase 001-runtime-reads"
     blockers: []
     key_files: []
@@ -32,7 +32,7 @@ _memory:
 <!-- ANCHOR:operator-decisions -->
 ## Operator Decisions
 
-D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. D012 is a coordinator sequencing decision from the same day that moves one 004 criterion to 005. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
+D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-screen hi-fi mockups, and reached this packet through the coordinator's planning brief. D009 and D010 are two later answers from the same day that amend D007 and D005, and D011 is a third that amends D006. D012 is a coordinator sequencing decision from the same day that moves one 004 criterion to 005. D013 is an operator answer from 2026-12-13 that removes the `b` key and the bot picker 005 had kept. The amended rows keep their first wording and carry an amendment note, so the history stays readable.
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
@@ -48,6 +48,7 @@ D001 to D008 were decided on 2026-12-12, after the operator reviewed the one-scr
 | D010 | The palette opens with Ctrl+P everywhere, the message box included, and with `/` while the panel or the page has focus. Inside the message box and any other field that takes text, `/` types a slash. There is no Ctrl+K palette; Ctrl+K cuts to the end of the line while typing. Digits pick answers. | The operator answered "/ opens commands too". `/` is the key many operators reach for first, and keeping it a character where text is typed means no slash is ever lost. | D005's "Ctrl+P is the only palette key" and its supersession of `/` | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/spec.md |
 | D011 | An old verb name keeps its own output: `status`, `activity`, `routines`, `inbox`, `activity --explain` and `runs show` print what they printed before, plus one stderr line, after that output, naming the new verb. Its stdout and exit status equal the same call's without the notice. `channel setup` and `setup channel` are one command, so their output is the same. | The operator answered "Keep own output". The screen calls the old reads with `--json`, and the text views carry rows `bots list` does not, such as listener lines, quarantine lines and failure streaks, so printing the board instead would remove a view. | D006's "old verbs kept as aliases", where an alias could be read as running the new form | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/007-cli-commands/spec.md |
 | D012 | AC-001 of 004 deferred to 005: the 46 answer_flow tests move to the card when the docked panel is removed, so they are rewritten once. Decided 2026-12-12. 004 keeps the 46 passing unchanged on the docked panel and pins the card path with its own tests; 005 migrates the 46 onto the question card when it deletes the panel. | The 46 assert the docked panel's own frames and rows, so moving them in 004 and again in 005 would rewrite them twice. | 004's AC-001 as written (the 46 run with the card as the open path in 004) | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/acceptance-criteria.md, specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/acceptance-criteria.md |
+| D013 | The `b` key and the old bot picker are removed, with every footer, help row, menu entry, doc line and test that named them. The bots list behind Tab and the Ctrl+P command menu are the only ways to pick a bot, and `b` on the bot page does nothing. Decided 2026-12-13. The picker was the one home of named conversations, so under D008 that home moves into the command menu: opening the menu reads the shown bot's conversation list, and each named conversation is a `conversation` entry reading `<name>: <title>`, with the bot's own conversation first while a named one is shown. A first visit with several bots chooses none and says to press Tab and pick one in the bots list. | The operator answered "Yes both" when asked whether to remove `b bot` and the old bot picker. Two ways to choose a bot, one of them an overlay that took the page over, was one way too many once the bots list held every bot. | 005's recorded deviation that kept the picker and its `b` key | specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap/implementation-summary.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -126,5 +127,13 @@ Keep own output
 
 ```text
 AC-001 of 004 deferred to 005: the 46 answer_flow tests move to the card when the docked panel is removed, so they are rewritten once.
+```
+
+### D013
+
+The question, from the coordinating session on 2026-12-13, was whether to remove `b bot` and the old bot picker. The operator's answer, as the coordinator quoted it:
+
+```text
+Yes both
 ```
 <!-- /ANCHOR:operator-answers-verbatim -->

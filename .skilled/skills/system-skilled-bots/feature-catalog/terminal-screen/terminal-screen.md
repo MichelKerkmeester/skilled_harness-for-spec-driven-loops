@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots ui"
   - "bots ui tabs"
   - "answer a bot from the terminal screen"
-version: 1.0.35.0
+version: 1.0.36.0
 ---
 
 # Terminal screen
@@ -49,7 +49,7 @@ The answer panel keeps typed draft text per item when it closes or moves to anot
 
 ### Names and titles
 
-A bot reads by its alias wherever the screen names it, taken from `alias` on its status row or else `checkout.aliases`, and only when the alias is one the runtime could have written, 1 to 32 lowercase letters, digits and dashes. An alias that is a listed bot's id, or that two listed bots carry, is never drawn and never offered, so the bot reads by its id, as the CLI resolves an id first. The id stays beside it, `<alias> (<id>)`, in the picker's bot row, the detail heads and docks, the answer panel's head, its grant row and grant question, the command menu's confirm line, which reads `Send bots <verb> to <alias> (<id>)?`, and the Chat fields. A conversation's title from `chat --list --json` draws in the Chat pane's title, the picker's conversation row and the Chat fields, cleaned again before it draws and cut by display cells. `t` on the Chat tab opens a rename prompt above the composer that runs `<program> chat --rename <title> [--conversation <name>] --repo <repo> -- <bot>` on the read worker with the 30-second write bound, and a refusal's first stderr line shows on the notice row. The at-sign list offers each bot's alias and id as `@<name>` rows ahead of the files once a letter follows the `@`; typed text no bot name starts with lists the files alone. The rename prompt takes a paste as one line, keeps the end of the typed text in view on a narrow pane, and closes when the conversation on screen changes, so a rename always names the conversation shown when `Enter` is pressed.
+A bot reads by its alias wherever the screen names it, taken from `alias` on its status row or else `checkout.aliases`, and only when the alias is one the runtime could have written, 1 to 32 lowercase letters, digits and dashes. An alias that is a listed bot's id, or that two listed bots carry, is never drawn and never offered, so the bot reads by its id, as the CLI resolves an id first. The id stays beside it, `<alias> (<id>)`, in the detail heads and docks, the answer panel's head, its grant row and grant question, the command menu's confirm line, which reads `Send bots <verb> to <alias> (<id>)?`, and the Chat fields. A conversation's title from `chat --list --json` draws in the Chat pane's title, the command menu's conversation entry and the Chat fields, cleaned again before it draws and cut by display cells. `t` on the Chat tab opens a rename prompt above the composer that runs `<program> chat --rename <title> [--conversation <name>] --repo <repo> -- <bot>` on the read worker with the 30-second write bound, and a refusal's first stderr line shows on the notice row. The at-sign list offers each bot's alias and id as `@<name>` rows ahead of the files once a letter follows the `@`; typed text no bot name starts with lists the files alone. The rename prompt takes a paste as one line, keeps the end of the typed text in view on a narrow pane, and closes when the conversation on screen changes, so a rename always names the conversation shown when `Enter` is pressed.
 
 ### The answer path
 

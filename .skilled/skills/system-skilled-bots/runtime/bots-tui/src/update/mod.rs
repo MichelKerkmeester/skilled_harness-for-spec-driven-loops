@@ -40,7 +40,7 @@ use crate::layout::chat::{chat_max_scroll, viewer_max};
 use crate::screens::bot_panel::Hit;
 use crate::state::{
     cond, context_stack, detail_open, history_preview, ChatMode, Effect, ExitHint, HistorySearch,
-    Msg, NoticeKey, PickerRow, Size, State, Toast, TranscriptSearch, Zone, EXIT_HINT_MS, TOAST_MS,
+    Msg, NoticeKey, Size, State, Toast, TranscriptSearch, Zone, EXIT_HINT_MS, TOAST_MS,
 };
 use crate::text::draft::{byte_at, draft_byte, line_end};
 
@@ -475,11 +475,8 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
     if state.overlay.is_some() {
         return on_overlay_action(state, step);
     }
-    // The picker is a list, so the wheel walks it. Otherwise the wheel scrolls the timeline, also
-    // while a draft is typed, where the arrows walk the draft and the history instead.
-    if state.chat_view.mode == ChatMode::Picking {
-        return on_chat_action(state, step);
-    }
+    // The wheel scrolls the timeline, also while a draft is typed, where the arrows walk the draft
+    // and the history instead.
     chat::scroll_lines(state, up);
     Vec::new()
 }
@@ -536,7 +533,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
         }
     }
     // The Chat pane's own rows take a click while no panel, prompt or fields panel is open, also
-    // while the picker or a draft holds the keys.
+    // while a draft holds the keys.
     let bare = state.palette.is_none()
         && state.help.is_none()
         && state.health.is_none()
@@ -740,21 +737,11 @@ fn click_panel(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> 
     None
 }
 
-/// A click on the page's own rows: a picker row picks that bot or conversation as `Enter`
-/// does, a welcome key line runs its key's action, and a transcript marker jumps to the end it
-/// names.
+/// A click on the page's own rows: a welcome key line runs its key's action, and a transcript
+/// marker jumps to the end it names.
 fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
     let area = crate::layout::frame::body_rect(state);
     let look = plain_look();
-    if let Some(picked) = crate::screens::bot_page::picker_row_at(state, &look, area, column, row) {
-        let (bot, conversation) = match picked {
-            PickerRow::Bot(bot) => (bot, None),
-            PickerRow::Conversation(bot, conversation) => (bot, Some(conversation)),
-        };
-        state.chat_view.picker_selected = Some(bot);
-        state.chat_view.picker_conversation = conversation;
-        return Some(update(state, Msg::Key(Key::Enter)));
-    }
     if let Some(target) = crate::screens::bot_page::welcome_at(state, &look, area, column, row) {
         use crate::components::welcome::Target;
         return Some(match target {
@@ -993,9 +980,7 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             state.chat_detail = false;
             Vec::new()
         }
-        Action::ChatPick
-        | Action::ChatChoose
-        | Action::ChatHistoryUp
+        Action::ChatHistoryUp
         | Action::ChatHistoryDown
         | Action::ChatClear
         | Action::ChatStash

@@ -55,3 +55,19 @@ Scope:
 Not checked: a live resize from 120 to 80 columns while expanded. The harness has no resize step.
 
 COUNTS p0=0 p1=1
+
+## Re-check after the UI fixes
+
+Range checked: `git diff worktrees/679-bots-claude-code-dark-match...HEAD` (618c5ce3bfe, 8261f784ec0, 12facef2960, 6dc30b1047d).
+
+| ID | Sev | Status at HEAD | Evidence |
+|----|-----|----------------|----------|
+| F1 | P1 | Fixed | A Panel row `[Expanded] Esc → CollapsePage` labelled `Esc list` was added (`$C/src/keys/shell.rs:491-501`). The strip names `Esc all bots` only when Esc resolves to `CollapsePage` in the live context stack (`$C/src/screens/mod.rs:464-472`). The panel's Enter reads `Enter page` while the page is expanded (`shell.rs:447-466`). Headless capture at 80x24: Esc, Tab, Enter, Tab (shot 99) draws the strip with `Esc all bots` and the footer `Enter page   Tab page   ↑↓ bot   Esc list`; one more Esc (shot 89) gives the list its rows back (`Bots 4`, `▾ Done 1`) with `Enter expand`. Test: `panes::panel::esc_on_the_focused_strip_gives_the_list_back`. With the new Esc row removed in a copy of the crate, it fails (1 failed). |
+| F2 | P2 | Fixed | The title in a rule is laid out one column narrower (`$C/src/screens/bot_page.rs:676-690`). At 60x14 (shots 95 to 98) the title reads `── hello  Needs you · asked 17d ago   Alt+N next waiting ───` whole. Test: `the_title_on_a_rule_keeps_its_key_whole`. |
+| F5 | P2 | Fixed | Same line as 002 F2; the sweep no longer prints it. |
+| F3 | P2 | Not fixed | At 80x24 (shot 94) the stacked panel still opens on `↑ 2 more` with Needs you scrolled out of view. |
+| F4, F6 | P2 | Not fixed or not checked | Untouched by this range. |
+
+What I ran: `cargo test --locked --no-fail-fast` (1140 passed, 1 failed: the known `pty_smoke` paste flake, which passed alone), `cargo clippy --locked --all-targets -- -D warnings` (exit 0), the mutation above, and `capture.sh --no-window` with the release build of HEAD and a fresh `$TMPDIR` state root and home.
+
+COUNTS p0=0 p1=0

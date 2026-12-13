@@ -266,6 +266,13 @@ pub fn utc_day(at: EpochMs) -> i64 {
     at.div_euclid(86_400_000)
 }
 
+/// The day number of an instant in the operator's own zone, read through the offset the state
+/// holds at that instant, so "today" turns at the operator's midnight rather than at UTC's.
+pub fn local_day(state: &State, at: EpochMs) -> i64 {
+    let offset = (state.local_offset)(at).saturating_mul(1_000);
+    utc_day(at.saturating_add(offset))
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. TESTS
 // ───────────────────────────────────────────────────────────────────
