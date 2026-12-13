@@ -128,6 +128,7 @@ The targeted baseline ran on the clean base before the first change to an existi
 | `npm run typecheck` | exit 0 |
 | After the port move to 8789: 10 port, setup and transport files | 366 passed, exit 0; typecheck exit 0 |
 | After the review fixes: 12 files (`channel-webpush`, `channel-conformance`, `channel-setup`, `cli-channel-setup`, `delivery`, `event-intake`, `import-closure`, `channel`, `channel-link`, `installer`, `cli-channel`, `channel-approval`) | 449 passed, exit 0; `channel-webpush.vitest.ts` holds 19 cases; typecheck exit 0 |
+| After merging the integration branch (`c236a8f2da6`, which changes `answer.ts`): 16 channel and answer files | 676 passed, exit 0; typecheck exit 0 |
 | Encrypt and sign one push | 0.293 ms on average over 200 pushes (NFR-P01 asks under 20 ms) |
 | Comment hygiene and hardcoded-secret searches on the diff from the base | both print nothing, exit 1 |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED |
