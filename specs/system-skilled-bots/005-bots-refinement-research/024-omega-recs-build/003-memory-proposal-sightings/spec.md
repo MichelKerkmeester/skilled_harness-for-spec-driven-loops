@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Implemented |
 | **Created** | 2026-12-13 |
 | **Branch** | `worktrees/679-bots-claude-code-dark-match` |
 | **Parent Spec** | ../spec.md |
@@ -148,7 +148,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-005 | `bots inbox --json` prints `sightings`, `lastSightingRunId` and `lastSightingSource` on a row whose item carries them and omits all three otherwise, so the frozen payload shape and every existing inbox golden stay unchanged. The text form prints `\tproposed <n> times, last by run <run-id> from <source>` after the question line of such an item. |
-| REQ-006 | The repeat run's `memory-proposal` `skipped` event keeps `reason: fact-proposed` and adds `itemId` and the new `sightings`, or a `sighting` skip reason (`item-busy`, `item-closed` or `already-counted`) when no count was written. The fact text appears in no field this phase adds to an event, an item or a run record. |
+| REQ-006 | The repeat run's `memory-proposal` `skipped` event keeps `reason: fact-proposed` and carries the matched item id as `detail` with the new count as `count`, or, when no count was written, the word that stopped it (`item-busy`, `item-closed` or `already-counted`) as `reason` beside that same `detail`. Every field is a key the shared observability sink already keeps, so the phase changes no sink it does not own. The fact text appears in no field this phase adds to an event, an item or a run record. |
 | REQ-007 | A second call of `recordProposalSighting` for the run id the item already names in `lastSightingRunId` leaves `sightings` unchanged and reports `already-counted`. |
 | REQ-008 | `USER-GUIDE.md` and the `needs-you.ts` row of `runtime/lib/README.md` say that a repeated proposal raises the count on the open item and that only an operator's confirm writes the fact. |
 
@@ -204,7 +204,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - Empty input: an item written before this phase carries none of the three fields. It validates, reads as one sighting, prints no count line and no new JSON key.
 - Maximum input: a bot on a one-minute schedule repeats the fact for the 30-day default expiry, about 43,200 sightings. The count is a plain integer with no ceiling, and the validator accepts any safe integer of 2 or more.
-- Failure path: the item lock is held past the wait. The runner writes no count, raises no second item, completes the run with its own exit, and the skip event reads `reason: fact-proposed` with the sighting skip `item-busy`.
+- Failure path: the item lock is held past the wait. The runner writes no count, raises no second item, completes the run with its own exit, and the skip event carries the item id as `detail` with `item-busy` as its `reason`, because the word that stopped the count is the more specific of the two.
 - Closed between check and count: the item is answered or expires after `memoryProposalBlock` saw it open. The count is skipped as `item-closed` and the answer is untouched. The next repeat follows today's rule for a closed item.
 - Same run twice: a re-entry for the run already named last is refused `already-counted` and the count stays.
 - Different bots: the same fact from another bot matches no open item, because the check keys on `proposalBotId`, and raises that bot's own item as today.

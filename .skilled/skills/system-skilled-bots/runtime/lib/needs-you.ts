@@ -64,6 +64,10 @@ export type ItemKind = (typeof ITEM_KINDS)[number];
 export const PROPOSAL_TYPES = ['user', 'general', 'feedback', 'reference'] as const;
 /** The longest fact a memory proposal may carry, the memory entry's own text bound. */
 export const PROPOSAL_FACT_MAX = 400;
+/** The longest source a sighting may record, so request text cannot reach the item through it. */
+const SIGHTING_SOURCE_MAX = 64;
+/** A lower-case word, the shape a queued request's source is held to. */
+const SIGHTING_SOURCE_PATTERN = /^[a-z][a-z0-9-]*$/;
 
 /** An operator's answer to an item, with who gave it and the scope it carries. */
 export interface NeedsYouAnswer {
@@ -126,6 +130,12 @@ export interface NeedsYouItem {
   proposalFact?: string | null;
   /** The bot whose memory file a confirmed proposal appends to. Null or absent on every other kind. */
   proposalBotId?: string | null;
+  /** How many runs have named this fact, the run that raised the item included. Absent until the first repeat, then 2 or more, so an absent count reads as one. */
+  sightings?: number | null;
+  /** The last run whose repeat raised the count. Null or absent while no repeat has counted. */
+  lastSightingRunId?: string | null;
+  /** The last counting run's requesting source, so a reader learns what kind of run keeps asking. Null or absent while no repeat has counted. */
+  lastSightingSource?: string | null;
   /** What the item asks approval for. Absent or null on an item written before items carried one. */
   grants?: NeedsYouGrant | null;
   /** The conversation the parked run came from, so its resumed answer is appended there. Absent or null on a run from no conversation. */
@@ -157,6 +167,9 @@ const ITEM_KEYS = [
   'proposalType',
   'proposalFact',
   'proposalBotId',
+  'sightings',
+  'lastSightingRunId',
+  'lastSightingSource',
   'grants',
   'conversationId',
   'replyTarget',
@@ -286,6 +299,30 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
       if (raw[key] === undefined || raw[key] === null) {
         return { ok: false, reason: 'item-field-invalid', detail: key };
       }
+    }
+  }
+  const sightings = raw.sightings ?? null;
+  const lastSightingRunId = raw.lastSightingRunId ?? null;
+  const lastSightingSource = raw.lastSightingSource ?? null;
+  if (sightings !== null || lastSightingRunId !== null || lastSightingSource !== null) {
+    // A count is a fact of what may be counted, so no other kind carries one at all.
+    if (raw.kind !== 'memory-proposal') {
+      const named = sightings !== null ? 'sightings' : lastSightingRunId !== null ? 'lastSightingRunId' : 'lastSightingSource';
+      return { ok: false, reason: 'item-field-invalid', detail: named };
+    }
+    // The three travel together: a count with no run, or a run with no source, reads as half a sighting.
+    for (const [key, value] of [['sightings', sightings], ['lastSightingRunId', lastSightingRunId], ['lastSightingSource', lastSightingSource]] as const) {
+      if (value === null) return { ok: false, reason: 'item-field-invalid', detail: key };
+    }
+    // The first proposal is the item itself, so a stored count is always the second sighting or later.
+    if (typeof sightings !== 'number' || !Number.isSafeInteger(sightings) || sightings < 2) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'sightings' };
+    }
+    if (typeof lastSightingRunId !== 'string' || !isSafeSegment(lastSightingRunId)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'lastSightingRunId' };
+    }
+    if (typeof lastSightingSource !== 'string' || lastSightingSource.length > SIGHTING_SOURCE_MAX || !SIGHTING_SOURCE_PATTERN.test(lastSightingSource)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'lastSightingSource' };
     }
   }
   if (raw.conversationId !== undefined && raw.conversationId !== null && !(typeof raw.conversationId === 'string' && isSafeSegment(raw.conversationId))) {
@@ -862,7 +899,48 @@ export function releaseItemLock(lock: ItemLock): void {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. LISTENER CREDENTIAL NOTICE
+// 6. MEMORY PROPOSAL SIGHTINGS
+// ───────────────────────────────────────────────────────────────────
+
+/**
+ * Count one repeat of a memory proposal on its open item.
+ *
+ * A repeat is a sighting, never an answer: the count, the run that raised it and that run's
+ * requesting source are the only fields written, so the question, the options, the grant and the
+ * expiry stay exactly as they were and nothing is ever promoted. The item is re-read under the
+ * item lock every answer takes, because an operator may have answered it between the caller's
+ * check and this write, and a count must never overwrite their answer.
+ *
+ * @returns The new count, or the lock (`item-busy`), read or state refusal that stopped it.
+ */
+export function recordProposalSighting(
+  stateRoot: string,
+  identity: string,
+  itemId: string,
+  runId: string,
+  source: string,
+): Result<number> {
+  const lock = acquireItemLock(stateRoot, identity, itemId);
+  if (!lock.ok) return lock;
+  try {
+    const read = readNeedsYouItem(stateRoot, identity, itemId);
+    if (!read.ok) return read;
+    const item = read.value;
+    if (needsYouState(item) !== 'open') return { ok: false, reason: 'item-closed' };
+    if (itemKind(item) !== 'memory-proposal') return { ok: false, reason: 'not-a-proposal' };
+    // The same run counted twice would inflate the count on a re-entry that proposed nothing new.
+    if (item.lastSightingRunId === runId) return { ok: false, reason: 'already-counted' };
+    const sightings = (item.sightings ?? 1) + 1;
+    const written = writeNeedsYouItem(stateRoot, { ...item, sightings, lastSightingRunId: runId, lastSightingSource: source });
+    if (!written.ok) return written;
+    return { ok: true, value: sightings };
+  } finally {
+    releaseItemLock(lock.value);
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. LISTENER CREDENTIAL NOTICE
 // ───────────────────────────────────────────────────────────────────
 
 /**

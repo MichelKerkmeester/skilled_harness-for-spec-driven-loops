@@ -92,7 +92,7 @@ import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
 import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
+import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, recordProposalSighting, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
 import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
@@ -568,7 +568,8 @@ function buildRecord(
  * Why a remembered fact raises no review item, or null when it may. Memory with no room for the
  * fact would make the operator review what confirm refuses, and a fact already stored, in the
  * shared file or the bot's own, or already waiting in an open proposal of the same bot, would ask
- * twice. A file that cannot be read blocks nothing, so the item is raised as before.
+ * twice. A file that cannot be read blocks nothing, so the item is raised as before. A fact that
+ * already waits names that item, so the repeat can be counted where the operator answers it.
  */
 function memoryProposalBlock(
   stateRoot: string,
@@ -578,24 +579,24 @@ function memoryProposalBlock(
   type: MemoryType,
   fact: string,
   actor: string | null,
-): { reason: 'memory-full' | 'fact-stored' | 'fact-proposed'; detail: string | null } | null {
+): { reason: 'memory-full' | 'fact-stored' | 'fact-proposed'; detail: string | null; itemId: string | null } | null {
   const own = botMemoryFile(stateRoot, identity, botId);
   if (!own.ok) return null;
   const wanted = fact.toLowerCase();
   const same = (text: string | null | undefined): boolean => typeof text === 'string' && collapseText(text).toLowerCase() === wanted;
   try {
     for (const path of [sharedMemoryFile(stateRoot), own.value]) {
-      if (readMemoryFile(path).entries.some((entry) => same(entry.text))) return { reason: 'fact-stored', detail: null };
+      if (readMemoryFile(path).entries.some((entry) => same(entry.text))) return { reason: 'fact-stored', detail: null, itemId: null };
     }
-    const waiting = listNeedsYouItems(stateRoot, identity).items.some(
+    const waiting = listNeedsYouItems(stateRoot, identity).items.find(
       ({ item, state }) => state === 'open' && item.kind === 'memory-proposal' && item.proposalBotId === botId && same(item.proposalFact),
     );
-    if (waiting) return { reason: 'fact-proposed', detail: null };
+    if (waiting !== undefined) return { reason: 'fact-proposed', detail: null, itemId: waiting.item.id };
     // The entry is drafted the way confirm writes it, under the actor confirm resolves the same way
     // for this run's operator, so the room check here is the one confirm runs.
     const draft = { type, date: new Date().toISOString().slice(0, 10), actor: actor ?? 'unknown', source: `bot:${botId} (run ${runId})`, text: fact, runId };
     const room = checkMemoryAppend(own.value, draft, { botId });
-    if (!room.ok && room.reason === 'memory-full') return { reason: 'memory-full', detail: room.detail ?? null };
+    if (!room.ok && room.reason === 'memory-full') return { reason: 'memory-full', detail: room.detail ?? null, itemId: null };
   } catch {
     return null;
   }
@@ -2644,7 +2645,21 @@ async function runSeeded(
           // Confirm would refuse a fact memory has no room for, and a repeated fact is already known or
           // already waits, so no review item is raised and the reason is kept where status reads it.
           skippedProposal = blocked.reason;
-          observe(seed, 'memory-proposal', 'skipped', { reason: blocked.reason });
+          // A repeat counts on the item the operator already has, so a fact every run keeps naming is
+          // visible as one question asked often rather than one question asked once.
+          const sighting =
+            blocked.reason === 'fact-proposed' && blocked.itemId !== null
+              ? recordProposalSighting(context.stateRoot, context.identity, blocked.itemId, runId, seed.source)
+              : null;
+          // The sink keeps a fixed key set owned by the loop that writes it, so the repeat rides the
+          // keys that sink already has: the count it reached, the word that stopped the count when
+          // one did, and the item it belongs to. A count with no word beside it is the count that
+          // landed, and the reason the run raised no item is the one this event's name carries.
+          observe(seed, 'memory-proposal', 'skipped', {
+            reason: sighting !== null && !sighting.ok ? sighting.reason : blocked.reason,
+            ...(blocked.itemId === null ? {} : { detail: blocked.itemId }),
+            ...(sighting !== null && sighting.ok ? { count: sighting.value } : {}),
+          });
           if (blocked.reason === 'memory-full') postRunCauses.push({ cause: 'memory-proposal-full', names: [], detail: blocked.detail });
         } else {
           const created = new Date();

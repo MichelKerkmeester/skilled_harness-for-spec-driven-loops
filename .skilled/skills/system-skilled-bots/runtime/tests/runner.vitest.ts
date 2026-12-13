@@ -28,8 +28,8 @@ import {
   WORKING_PLACE_PREFIX,
   workingPlaceLine,
 } from '../lib/dispatch.js';
-import { appendMemoryEntry, botMemoryFile, MEMORY_LIMITS, serializeEntry } from '../lib/memory.js';
-import { listNeedsYouItems, needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { appendMemoryEntry, botMemoryFile, MEMORY_LIMITS, readMemoryFile, serializeEntry } from '../lib/memory.js';
+import { acquireItemLock, listNeedsYouItems, needsYouExpiry, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from '../lib/needs-you.js';
 import {
   CURSOR_ENV,
   EXIT_CODES,
@@ -1579,6 +1579,97 @@ describe('memory in a run', () => {
     expect(readFileSync(record(world, again).evidence.observabilityStream as string, 'utf8')).toContain('"reason":"fact-proposed"');
     // A skipped proposal is no fault of the run, so it leaves no post-run cause behind.
     expect(record(world, again).postRunCauses).toEqual([]);
+  }, 120_000);
+
+  it('memory proposal: a repeated fact raises the count on the open item and stores nothing', async () => {
+    const world = botWorld();
+    const fact = 'Prefers ISO dates.';
+    const first = await runBot(world.input('manual-ok', { buildCommand: speak(`done\n[REMEMBER] user ${fact}\n`) }));
+    const born = listNeedsYouItems(world.stateRoot, IDENTITY).items[0]?.item;
+    const second = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers  ISO dates.\n') }));
+    const third = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user prefers ISO dates.\n') }));
+    expect([first.kind, second.kind, third.kind]).toEqual(['completed', 'completed', 'completed']);
+
+    // Three runs, one item, keyed by the first run, and each repeat moved only the count and its last run.
+    const items = listNeedsYouItems(world.stateRoot, IDENTITY).items;
+    expect(items).toHaveLength(1);
+    expect(items[0]?.item).toMatchObject({
+      id: first.runId,
+      runId: first.runId,
+      kind: 'memory-proposal',
+      question: `Remember this fact for manual-ok: ${fact}`,
+      options: ['confirm', 'reject'],
+      answer: null,
+      sightings: 3,
+      lastSightingRunId: third.runId,
+      lastSightingSource: 'manual',
+    });
+    // The count is the only field a sighting writes: the first run still owns the item and its expiry.
+    expect(items[0]?.item.createdAt).toBe(born?.createdAt);
+    expect(items[0]?.item.expiresAt).toBe(born?.expiresAt);
+    expect(items[0]?.item.grants).toEqual(born?.grants);
+    expect(born).not.toHaveProperty('sightings');
+
+    // A sighting never writes memory, so neither file holds the fact until the operator confirms.
+    const own = botMemoryFile(world.stateRoot, IDENTITY, 'manual-ok');
+    if (!own.ok) throw new Error(own.reason);
+    expect(existsSync(own.value)).toBe(false);
+    expect(readMemoryFile(sharedMemoryFile(world.stateRoot)).entries.some((entry) => entry.text.includes(fact))).toBe(false);
+
+    // The repeat's event names the item it counted and the new count, and never the fact.
+    const counted = readFileSync(record(world, second).evidence.observabilityStream as string, 'utf8');
+    expect(counted).toContain('"reason":"fact-proposed"');
+    expect(counted).toContain(`"detail":"${first.runId}"`);
+    expect(counted).toContain('"count":2');
+    expect(counted).not.toContain(fact);
+    const last = readFileSync(record(world, third).evidence.observabilityStream as string, 'utf8');
+    expect(last).toContain('"count":3');
+    expect(last).not.toContain(fact);
+  }, 120_000);
+
+  it('memory proposal: a locked item skips the count and the run still completes', async () => {
+    const world = botWorld();
+    const first = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers ISO dates.\n') }));
+    const held = acquireItemLock(world.stateRoot, IDENTITY, first.runId as string);
+    if (!held.ok) throw new Error(held.reason);
+    try {
+      const again = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers  ISO dates.\n') }));
+      expect(again.kind).toBe('completed');
+      // A busy lock raises no second item and leaves the count absent.
+      const items = listNeedsYouItems(world.stateRoot, IDENTITY).items;
+      expect(items).toHaveLength(1);
+      expect(items[0]?.item).not.toHaveProperty('sightings');
+      const stream = readFileSync(record(world, again).evidence.observabilityStream as string, 'utf8');
+      // The word that stopped the count names the item it could not reach, and carries no count.
+      expect(stream).toContain('"reason":"item-busy"');
+      expect(stream).toContain(`"detail":"${first.runId}"`);
+      expect(stream).not.toContain('"count":');
+      // The run is no fault of its own, so the skip leaves no post-run cause behind.
+      expect(record(world, again).postRunCauses).toEqual([]);
+    } finally {
+      releaseItemLock(held.value);
+    }
+  }, 120_000);
+
+  it('memory proposal: the same fact from another bot counts on that bot own item', async () => {
+    const world = botWorld();
+    writeBot(world, 'other-ok', ['---', 'id: other-ok', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', '---', 'Tidy the notes folder.', ''].join('\n'));
+    const first = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers ISO dates.\n') }));
+    const other = await runBot(world.input('other-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers ISO dates.\n') }));
+    const otherAgain = await runBot(world.input('other-ok', { buildCommand: speak('done\n[REMEMBER] user Prefers  ISO dates.\n') }));
+    expect([first.kind, other.kind, otherAgain.kind]).toEqual(['completed', 'completed', 'completed']);
+    const items = listNeedsYouItems(world.stateRoot, IDENTITY).items;
+    expect(items).toHaveLength(2);
+    // The check keys on the proposing bot, so the other bot's repeat counts on its own item and never on the first.
+    const mine = items.find((entry) => entry.item.proposalBotId === 'manual-ok')?.item;
+    expect(mine).toMatchObject({ id: first.runId });
+    expect(mine).not.toHaveProperty('sightings');
+    expect(items.find((entry) => entry.item.proposalBotId === 'other-ok')?.item).toMatchObject({
+      id: other.runId,
+      sightings: 2,
+      lastSightingRunId: otherAgain.runId,
+      lastSightingSource: 'manual',
+    });
   }, 120_000);
 
   it('remember type', async () => {
