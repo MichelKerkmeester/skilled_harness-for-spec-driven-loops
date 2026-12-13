@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 50,
-    "missing-frontmatter": 7860,
+    "missing-frontmatter": 7862,
     "ok": 21464,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 30957,
+  "documentsScanned": 30959,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "44d2615ee4b1a7b17e52074e411444af59cb2df9f6c0a92c74a69c2affc59d20",
+  "manifestHash": "874ee0157dc38430d162f50b2a8e938560b0584218acca58f11e8c29516559f8",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -31584,6 +31584,18 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-deep-loop/benchmark/reports/2026-11-28--manual-testing-playbook--executor-audit/source.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-final-runner/README.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-final-runner/source.md",
       "reason": "no opening frontmatter delimiter"
     },
     {

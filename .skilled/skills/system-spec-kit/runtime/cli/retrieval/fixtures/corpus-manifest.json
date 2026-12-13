@@ -1,5 +1,5 @@
 {
-  "corpusHash": "b272edb429694be885a9b1b9de87a8766439158998286e56a176888ee5d18ce5",
+  "corpusHash": "19ed2bd9404da77a9686c578b56c484499c6be48c4edca8cdbe3aea43542b0f6",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30957,
+  "includedPathCount": 30959,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7636,6 +7636,8 @@
     ".skilled/skills/system-deep-loop/benchmark/README.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-11-28--manual-testing-playbook--executor-audit/README.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-11-28--manual-testing-playbook--executor-audit/source.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-final-runner/README.md",
+    ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-final-runner/source.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-1/README.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-1/source.md",
     ".skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-round-2/README.md",
@@ -30981,7 +30983,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "44d2615ee4b1a7b17e52074e411444af59cb2df9f6c0a92c74a69c2affc59d20",
+  "manifestHash": "874ee0157dc38430d162f50b2a8e938560b0584218acca58f11e8c29516559f8",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
