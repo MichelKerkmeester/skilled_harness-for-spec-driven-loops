@@ -99,4 +99,48 @@ This pass reviewed the fix commit `f460fe4fa26` and the merge `fe9a9b62585`, whi
   - `git status --short` was clean before this edit. I did not run the whole suite.
 - **Static only.** N1 is from reading the code: I did not create any path or symlink that points at the real database.
 
-COUNTS p0=0 p1=1
+## Second re-check
+
+This pass covers the fix commit `67e62afea35` and the merge `f6778fc1e77` (integration parent `4507185e285`). I read the code diff in full and the new test additions.
+
+### Status of the re-check findings
+
+| id | status | evidence |
+| --- | --- | --- |
+| N1 | Fixed for the class it was raised on; residual edges in N6 and N7 (P2) | The opener now calls `assertTestDatabasePath(path)` before every open (`lib/channel-imessage.ts:492`). Under any marker, that function makes the path absolute, resolves the parent folder through every symlink (`realpathSync.native`), resolves the file too when it exists (`lstat`, then `realpath`), and requires the result to be the real temp folder or inside it (`:446-469`). A missing parent folder throws, so it is refused. A dangling file symlink passes `lstat` and then fails `realpath`, so it is refused. A missing file whose parent is a symlink resolves through the parent, so it is judged by where the parent really points. A relative path, `/./`, `//` and a symlinked spelling all resolve before the compare. A different letter case can only ever fail the temp-prefix test (it cannot widen the allowed set), so it is refused. A refusal is rethrown from `databaseFailure` (`:725`), not turned into a health flag, and tests cover each of these spellings. With no marker the function returns before touching the file system (`:448`), so production is unaffected; `assertTestDatabasePath(outside, {})` covers that. |
+| N2 | Fixed for `isolatedEnv`; residual in N8 (P2) | `tests/support.ts:36` adds `SKILLED_BOTS_TEST: '1'`. |
+| N3 | Fixed | `spendPendingCode` (`lib/channel-link.ts:634`) takes the links lock, returns `none` for anything that is not six digits or when no code is pending, compares in constant time (both strings are six digits: codes are checked against their shape when read, and the attempt against `^[0-9]{6}$`, so `timingSafeEqual` cannot throw), and on a wrong guess raises the code's own `failures`, dropping the code at `MAX_PAIR_ATTEMPTS` (5). Nothing is written per stranger: no lockout, no seen record, no reply. |
+| N4 | Fixed | `sendTransports` wraps `messagesIo` in try/catch and skips only the failing channel (`.skilled/bin/bots.cjs:2184-2192`). A test drains with the CLI's own table under the marker: `imessage` is skipped, its entry stays queued, and the exit is 0. |
+| N5 | Fixed | The `delivered` predicate is now per item. It requires the prompt holder for this handle, `sentAt - 60 s <= row date`, and a delivered queue entry (`:623-631`). A test shows a late `1` from between two prompts answers neither. |
+
+### N3 trade-off
+
+I judge it the right trade. Before this fix, a wrong guess cost nothing, so guessing was unlimited. Now one pending code allows at most 5 guesses in total, across every handle, so a stranger's chance of linking is at most 5 in a million per code, and no stranger leaves a per-handle record. The cost is a nuisance denial of service: someone who knows the operator's handle and texts five six-digit numbers inside the 5-minute window burns the code, and the operator starts a new link. That is visible, cheap to recover from, and needs both the handle and the timing. One optional polish: when the code disappears early, `bots channel link imessage` (or the setup link step) could say "the code was spent by wrong guesses; start a new link", so the operator does not just see it expire.
+
+### New findings
+
+| id | severity | file:line | what is wrong | why it matters | suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| N6 | P2 | `lib/channel-imessage.ts:492-494` | There is a time-of-check to time-of-use gap. The check resolves the path, then `better-sqlite3` opens the original `path` string, which follows whatever symlinks exist at open time. A symlink swapped into the folder between the two calls, or created at a file name that did not exist at check time, redirects the open. The check also covers only the main file: SQLite reads `<path>-wal` and `<path>-shm` beside it by name, and nothing checks whether those are symlinks. | It needs a second process deliberately changing the fixture folder during the microseconds between check and open, or a sidecar symlink deliberately planted beside a fixture. No test does either, and the first barrier (no default path; `realIMessageDatabasePath()` throws under a marker) still stands. So this is hardening, not a reachable hole. | Open the resolved path, not `path`. After the open and before any read, re-check the path SQLite actually opened: `PRAGMA database_list` returns the file name, which SQLite's unix VFS expands through symlinks as far as I know; verify that before relying on it. Refuse when it leaves the temp folder. Under a marker, also `lstat` the `-wal`, `-shm` and `-journal` sidecars and refuse if any is a symlink. `better-sqlite3` exposes no `O_NOFOLLOW` or `SQLITE_OPEN_NOFOLLOW` flag, so a post-open check is the practical form. |
+| N7 | P2 | `lib/channel-imessage.ts:466` | The allowed root is `realpathSync.native(tmpdir())`, and `tmpdir()` reads `TMPDIR` from the environment. A test process or child whose `TMPDIR` points at a broad folder (for example the home folder, or `/Users`) widens the allowed set to include `~/Library/Messages`. | It needs a marker together with a deliberately broad `TMPDIR` and a real path handed in. Every `TMPDIR` that tests set today is a `tempDir(...)` folder. | Under a marker, also refuse any resolved path under `join(os.userInfo().homedir, 'Library')`; `userInfo` ignores `HOME` and `TMPDIR`. Or refuse a temp root that is the home folder or one of its ancestors. |
+| N8 | P2 | for example `tests/cli-ui.vitest.ts`, `tests/setup-bootstrap.vitest.ts`, `tests/secrets.vitest.ts` | Several test files spawn the `bots` CLI with an env they build by hand (`env: { PATH: ... }`), not through `isolatedEnv` or the channel world. Those children carry no marker. | None of them configures iMessage, so the gate (a Mac plus `termsReviewed: true`) is what stands there, and their `HOME` is a temp folder. This is residual from N2, not a live path. | Set `SKILLED_BOTS_TEST` once for the whole suite in a vitest setup file (`process.env`), and spread `process.env` markers into hand-built child envs. Or add a test that scans `tests/` for `spawnSync(process.execPath, [<bots cli>` calls whose env lacks the marker. |
+
+### Merge check
+
+- `git diff 4507185e285 f6778fc1e77` leaves `channel-teams.ts`, `channel-webpush.ts` and `webpush-crypto.ts` untouched. Every line the merge replaced in shared files keeps Teams and web push and adds iMessage: the usage line (`teams, webpush, imessage or terminal`), the lib README list, `ProbeAnswer` (`... WebPushProbeResult | IMessageProbeResult`), the `channelSteps` guard, `CHANNEL_NAMES` (`... 'discord', 'teams', 'webpush', 'imessage'`), the tier test and its filter (still tier d excluded, now tier e too, so Teams is still covered), the import-closure list and the reference doc.
+- Conformance expects 50 cases, 31 undeclared and 19 declared (`tests/channel-conformance.vitest.ts:105-107`), and passes.
+
+### Second re-check verification
+
+- **Injection check, read before any run.**
+  - The new drain test runs the CLI in process with the CLI's own table and no fakes. `realIMessageDatabasePath()` reads `process.env`, where `VITEST` is set, so it throws before naming a path, and `imessage` is skipped.
+  - The guard test's `outside` path is a non-existent sibling of the real temp folder, and the test asserts it is absent. Its symlinks point at the fixture or at that non-existent sibling, never toward Messages.
+  - Every transport still gets a temp fixture and a recorder.
+- **Tests I ran,** under a throwaway `SKILLED_BOTS_STATE_ROOT` that I deleted afterwards:
+  - `vitest run --no-coverage tests/channel-imessage.vitest.ts tests/channel-conformance.vitest.ts tests/channel.vitest.ts tests/channel-link.vitest.ts tests/cli-channel.vitest.ts`: 5 files, 172 passed, exit 0.
+  - `tests/channel-imessage.vitest.ts` alone: 27 passed, exit 0.
+  - `npm run typecheck`: exit 0.
+  - `git status --short` was clean before this edit. I did not run the whole suite.
+- **Static only.** N6 and N7 are from reading the code. I created no path or symlink toward the real database and ran no race probe.
+
+COUNTS p0=0 p1=0

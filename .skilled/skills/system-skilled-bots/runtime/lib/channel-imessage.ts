@@ -29,14 +29,16 @@
 // osascript sender, through the two `real...` calls below, and each of those
 // throws when a test runner's marker is in the environment. Under a marker
 // the opener also refuses, before any open, every database path that does
-// not resolve inside the system temp folder, so a test can only ever read a
-// fixture it built there.
+// not resolve inside the system temp folder or that lands in the account's
+// home folder or its Library. It opens the path it resolved, then checks the
+// file SQLite actually opened is that same file before anything is read, so
+// a test can only ever read a fixture it built in the temp folder.
 
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { homedir, tmpdir } from 'node:os';
+import { homedir, tmpdir, userInfo } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 
 import { answerItem } from './answer.js';
@@ -431,24 +433,87 @@ function testRunnerMarker(env: NodeJS.ProcessEnv): string | null {
   return TEST_RUNNER_MARKERS.find((name) => (env[name] ?? '') !== '') ?? (env.NODE_ENV === 'test' ? 'NODE_ENV=test' : null);
 }
 
+/** The files SQLite reads beside a database by name, which a symlink could point anywhere. */
+const SQLITE_SIDECARS: readonly string[] = Object.freeze(['-wal', '-shm', '-journal']);
+
+/** A database path the test runner check resolved, and the file it found there, if any. */
+export interface TestDatabaseTarget {
+  /** The path with every symlink in it resolved: the path the opener opens. */
+  resolved: string;
+  /** The device and inode of the file at that path when it was checked, or null when there was none. */
+  identity: { dev: bigint; ino: bigint } | null;
+}
+
+/** Whether a path is a folder or sits inside it, ignoring letter case, as a case-insensitive volume would. */
+function within(path: string, folder: string): boolean {
+  const left = path.toLowerCase();
+  const right = folder.toLowerCase();
+  return left === right || left.startsWith(`${right}${sep}`);
+}
+
+/** A folder with every symlink resolved, or the folder made absolute when it does not resolve. */
+function realFolder(folder: string): string {
+  try {
+    return realpathSync.native(folder);
+  } catch {
+    return resolve(folder);
+  }
+}
+
 /**
- * Refuse, under a test runner, a database path that does not resolve inside
- * the system temp folder. Nothing is opened: the path is made absolute, its
- * parent folder is resolved through every symlink, and a file that already
- * exists at the name is resolved too, so a symlink, a relative path, `/./`,
- * `//` or a different letter case cannot point the open anywhere else. A
- * parent folder or a symlink target that does not exist is refused.
+ * Why a resolved path may not be opened under a test runner, or null when it
+ * may. The temp folder is read from TMPDIR, so the account's home folder is
+ * named twice, from the account record and from HOME, and its Library is
+ * refused whatever the temp folder says.
+ */
+function testLocationProblem(resolved: string): string | null {
+  const root = realpathSync.native(tmpdir());
+  const homes = [...new Set([userInfo().homedir, homedir()].map(realFolder))];
+  for (const home of homes) {
+    const library = join(home, 'Library');
+    if (within(root, library)) return `the temp folder ${root} is itself inside ${library}`;
+    if (within(resolved, library)) return 'this path is inside the home folder\'s Library';
+    if (within(resolved, home) && !within(home, root)) return 'this path is inside the home folder';
+  }
+  return within(resolved, root) ? null : 'this path resolves outside it';
+}
+
+/** The refusal a test runner check throws. */
+function testRunnerRefusal(marker: string, why: string): Error {
+  return new Error(`${IMESSAGE_REAL_IO_REFUSED}: under a test runner (${marker} is set) a database must be a fixture inside the system temp folder, and ${why}; inject a fixture`);
+}
+
+/** Refuse a sidecar beside a database that is a symlink, because SQLite opens it by name. */
+function refuseSidecarLinks(marker: string, resolved: string): void {
+  for (const suffix of SQLITE_SIDECARS) {
+    let linked = false;
+    try {
+      linked = lstatSync(`${resolved}${suffix}`).isSymbolicLink();
+    } catch {
+      // No sidecar is there, which is the usual case.
+    }
+    if (linked) throw testRunnerRefusal(marker, `its ${suffix} file is a symlink`);
+  }
+}
+
+/**
+ * Check, under a test runner, a database path before it is opened. Nothing
+ * is opened: the path is made absolute, its parent folder is resolved through
+ * every symlink, and a file that already exists at the name is resolved too,
+ * so a symlink, a relative path, `/./`, `//` or a different letter case
+ * cannot point the open anywhere else. The resolved path must sit inside the
+ * system temp folder and outside the account's home folder and its Library,
+ * a temp folder inside that Library is refused, and so is a `-wal`, `-shm`
+ * or `-journal` file beside it that is a symlink.
  *
  * @param path - The database path the opener was handed.
  * @param env - The environment to read the markers from. Defaults to the process's own.
- * @throws When a marker is set and the path does not resolve inside the temp folder.
+ * @returns The path to open and the file found there, or null when no marker is set and the path is used as given.
+ * @throws When a marker is set and the path may not be opened.
  */
-export function assertTestDatabasePath(path: string, env: NodeJS.ProcessEnv = process.env): void {
+export function assertTestDatabasePath(path: string, env: NodeJS.ProcessEnv = process.env): TestDatabaseTarget | null {
   const marker = testRunnerMarker(env);
-  if (marker === null) return;
-  const refuse = (why: string): never => {
-    throw new Error(`${IMESSAGE_REAL_IO_REFUSED}: under a test runner (${marker} is set) a database must be a fixture inside the system temp folder, and ${why}; inject a fixture`);
-  };
+  if (marker === null) return null;
   let resolved: string;
   try {
     const absolute = resolve(path);
@@ -461,10 +526,44 @@ export function assertTestDatabasePath(path: string, env: NodeJS.ProcessEnv = pr
     }
     resolved = exists ? realpathSync.native(inParent) : inParent;
   } catch {
-    return refuse('this path does not resolve to a real folder or file');
+    throw testRunnerRefusal(marker, 'this path does not resolve to a real folder or file');
   }
-  const root = realpathSync.native(tmpdir());
-  if (resolved !== root && !resolved.startsWith(`${root}${sep}`)) refuse('this path resolves outside it');
+  const problem = testLocationProblem(resolved);
+  if (problem !== null) throw testRunnerRefusal(marker, problem);
+  refuseSidecarLinks(marker, resolved);
+  let identity: TestDatabaseTarget['identity'] = null;
+  try {
+    const found = statSync(resolved, { bigint: true });
+    identity = { dev: found.dev, ino: found.ino };
+  } catch {
+    // No file yet: the open fails as a missing database, and a file that appears before it fails the check after it.
+  }
+  return { resolved, identity };
+}
+
+/**
+ * Check, under a test runner, that the file SQLite opened is the one the
+ * check before the open resolved, before anything is read from it. SQLite
+ * reports the file it opened with every symlink resolved, so a symlink
+ * swapped in between the check and the open is caught here.
+ *
+ * @param db - The database just opened.
+ * @param target - What the check before the open found.
+ * @param env - The environment to read the markers from. Defaults to the process's own.
+ * @throws When the opened file is not the checked file, sits where a test may not read, or has a sidecar that is a symlink.
+ */
+export function assertOpenedTestDatabase(db: IMessageDatabase, target: TestDatabaseTarget, env: NodeJS.ProcessEnv = process.env): void {
+  const marker = testRunnerMarker(env) ?? 'a test marker';
+  const main = (db.prepare('PRAGMA database_list').all() as Array<{ name?: unknown; file?: unknown }>).find((row) => row.name === 'main');
+  const file = typeof main?.file === 'string' ? main.file : '';
+  if (file === '') throw testRunnerRefusal(marker, 'SQLite names no file for the database it opened');
+  const problem = testLocationProblem(realpathSync.native(file));
+  if (problem !== null) throw testRunnerRefusal(marker, `the file SQLite opened is not the checked one: ${problem}`);
+  const opened = statSync(file, { bigint: true });
+  if (target.identity === null || opened.dev !== target.identity.dev || opened.ino !== target.identity.ino) {
+    throw testRunnerRefusal(marker, 'the file SQLite opened is not the file the check found');
+  }
+  refuseSidecarLinks(marker, target.resolved);
 }
 
 /** The account's own Messages database path, the one the CLI hands the transport. Refused under a test runner. */
@@ -488,10 +587,19 @@ function accountMessagesDatabase(): string {
 function defaultOpener(): IMessageDatabaseOpener {
   const requireCjs = createRequire(import.meta.url);
   return (path, busyTimeoutMs) => {
-    // Under a test runner only a fixture inside the system temp folder opens; every other path is refused before the open.
-    assertTestDatabasePath(path);
+    // Under a test runner only a fixture inside the system temp folder opens, by its resolved path, and the opened file is checked before any read.
+    const target = assertTestDatabasePath(path);
     const Database = requireCjs('better-sqlite3') as new (file: string, options: { readonly: boolean; fileMustExist: boolean; timeout: number }) => IMessageDatabase;
-    return new Database(path, { readonly: true, fileMustExist: true, timeout: busyTimeoutMs });
+    const db = new Database(target?.resolved ?? path, { readonly: true, fileMustExist: true, timeout: busyTimeoutMs });
+    if (target !== null) {
+      try {
+        assertOpenedTestDatabase(db, target);
+      } catch (error: unknown) {
+        db.close();
+        throw error;
+      }
+    }
+    return db;
   };
 }
 

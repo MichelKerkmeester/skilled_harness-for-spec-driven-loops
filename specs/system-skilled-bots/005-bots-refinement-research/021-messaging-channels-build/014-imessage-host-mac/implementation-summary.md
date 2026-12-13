@@ -127,7 +127,7 @@ Built in worktree `715-r021-014` on branch `worktrees/715-r021-014`, fast-forwar
 | Check | Result |
 |-------|--------|
 | Baseline on `c236a8f2da6` | 14 files, 639 tests. The first run overlapped the first edit (3 failures naming `imessage`); a clean copy of `BASE` reran those two files at 40 passed, exit 0 |
-| `tests/channel-imessage.vitest.ts` | PASS, 27 passed after the re-check fixes (19 at build, 23 after the first review) |
+| `tests/channel-imessage.vitest.ts` | PASS, 29 passed after the second re-check (19 at build, 23 after the first review, 27 after the first re-check) |
 | `tests/channel-imessage.vitest.ts -t gate` | PASS, 4 passed |
 | `tests/channel-imessage.vitest.ts -t "no start"` | PASS, 1 passed |
 | `tests/channel-imessage.vitest.ts -t answer` | PASS, 3 passed |
@@ -176,6 +176,19 @@ The re-check found one P1 and four P2 items, all closed:
 | The 13 files that call `isolatedEnv` directly | PASS, 589 passed, exit 0 |
 | `npm run typecheck` | PASS, exit 0 |
 
+### Second re-check fixes
+
+The second re-check was clean of P0 and P1 and named three P2 items, all closed because keeping the account's Messages out of every test is this child's point:
+
+- **The open is the checked file.** Under a test marker the opener opens the path it resolved, not the string it was handed, then reads the file SQLite reports for the main database and refuses it unless its device and inode match the file the check found, before any other read. A `-wal`, `-shm` or `-journal` file beside the fixture that is a symlink is refused before and after the open.
+- **The Library is out whatever TMPDIR says.** Under a test marker a path in the home folder's Library is refused, the home folder itself is refused unless it sits inside the temp folder, and a temp folder inside that Library is refused. The home folder is read from the account record and from HOME.
+- **One marker for every spawned child.** `TEST_MARKER_ENV` in `tests/support.ts` is spread into `isolatedEnv`, the runner and channel worlds, and every hand-built CLI environment in `status`, `cli-ui`, `secrets` and `workflow`.
+
+| Check | Result |
+|-------|--------|
+| iMessage, conformance, channel, link, cli-channel, status, cli-ui, secrets, workflow, installer, cli-run, cli-chat, import-closure | PASS, 592 passed, exit 0 |
+| `npm run typecheck` | PASS, exit 0 |
+
 ## Known Limitations
 
 1. **No live check ran, by design.** Operator action OA-5 holds it: read Apple's terms, sign in to Messages on the Mac, grant Full Disk Access to the node binary, run `bots channel setup imessage`, link a second handle and answer a parked prompt with `1`. Four facts wait on that run and are INFERRED until then: the AppleScript `send ... to participant ... of account whose service type = iMessage` form; the archived attributed string layout the text fallback reads; chat style 43 meaning a group; and macOS asking once for permission to control Messages.
@@ -183,7 +196,7 @@ The re-check found one P1 and four P2 items, all closed:
 3. **NFR-P01 is measured on an idle poll.** An idle poll over 10,000 rows takes under 100 ms. A poll that takes 10,000 new rows from strangers runs in the same test with no time bound, because it writes nothing per row.
 4. **The receipt id is the transport's own.** Messages returns no id for a post, so a receipt carries `imessage-<16 hex>`. Nothing reads it back.
 5. **Strangers can spend a pending link code.** Five wrong guesses from anyone drop the code, so the operator starts a new link. That is a nuisance, and it is the price of a bounded guess count with no record kept per stranger.
-6. **The temp-folder check stats before it decides.** Under a test marker it resolves the folder of whatever path it is handed, so a test naming a path elsewhere has that folder looked up, never a database opened there. Every test in this child names only paths under the temp folder or a missing folder beside it.
+6. **The temp-folder check stats before it decides.** Under a test marker it resolves the folder of whatever path it is handed and stats the account's home folder, so a test naming a path elsewhere has that folder looked up, never a database opened there. `better-sqlite3` has no flag to refuse a symlink at open, so the swap check runs just after the open, before any read. Every test in this child names only paths under the temp folder or a missing folder beside it.
 
 ### Seams for the merge
 

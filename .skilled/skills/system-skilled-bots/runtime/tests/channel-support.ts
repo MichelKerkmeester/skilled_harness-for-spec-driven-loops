@@ -33,7 +33,7 @@ import { linkKey, linksFile } from '../lib/channel-link.js';
 import { setSecret } from '../lib/secrets.js';
 import { userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { decryptPushPayload, fromBase64Url } from '../lib/webpush-crypto.js';
-import { tempDir, writeConfig } from './support.js';
+import { tempDir, TEST_MARKER_ENV, writeConfig } from './support.js';
 
 import type {
   ChannelAdapter,
@@ -103,8 +103,7 @@ export function temporaryStateRoot(): TemporaryStateRoot {
     XDG_STATE_HOME: stateHome,
     SKILLED_BOTS_IDENTITY: CHANNEL_IDENTITY,
     GIT_CONFIG_NOSYSTEM: '1',
-    // A CLI child run from this world refuses the real Messages database and osascript, as the test runner itself does.
-    SKILLED_BOTS_TEST: '1',
+    ...TEST_MARKER_ENV,
   };
   const stateRoot = userStateRoot({ stateRoot: null }, env);
   return { root, checkoutRoot, stateHome, stateRoot, identity: CHANNEL_IDENTITY, env };

@@ -9,7 +9,7 @@
 // path and a recorder, the CLI run is handed the same fakes, and the guard
 // that refuses the real ones under a test runner is checked on its own.
 
-import { existsSync, readdirSync, realpathSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, realpathSync, symlinkSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
@@ -18,6 +18,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { writePromptEntry } from '../lib/channel-approval.js';
 import {
+  assertOpenedTestDatabase,
   assertRealMessagesIoAllowed,
   assertTestDatabasePath,
   createIMessageTransport,
@@ -42,9 +43,10 @@ import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/need
 import { queuePaths } from '../lib/request-queue.js';
 import { newRunId } from '../lib/runner.js';
 import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { botWorld } from './runner-support.js';
+import { cleanupTemp, isolatedEnv, tempDir, TEST_MARKER_ENV } from './support.js';
 
-import type { ExecFileLike, IMessageSender, IMessageSendOutcome, IMessageTransport, IMessageTransportOptions } from '../lib/channel-imessage.js';
+import type { ExecFileLike, IMessageDatabase, IMessageSender, IMessageSendOutcome, IMessageTransport, IMessageTransportOptions } from '../lib/channel-imessage.js';
 import type { ChannelSetupOptions } from '../lib/channel-setup.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { TemporaryStateRoot } from './channel-support.js';
@@ -372,9 +374,11 @@ describe('the real Messages I/O guard', () => {
     }
     // With no marker the guard lets a caller through, which is the production CLI's path.
     expect(() => assertRealMessagesIoAllowed('osascript', {})).not.toThrow();
-    // A channel test world carries the marker, so a CLI child run from it is refused the same way.
-    const worldEnv = temporaryStateRoot().env;
-    expect(worldEnv['SKILLED_BOTS_TEST']).toBe('1');
+    // Every environment a test builds for a spawned bots child carries the marker, so the child is refused the same way.
+    expect(TEST_MARKER_ENV).toEqual({ SKILLED_BOTS_TEST: '1' });
+    expect(temporaryStateRoot().env['SKILLED_BOTS_TEST']).toBe('1');
+    expect(isolatedEnv()['SKILLED_BOTS_TEST']).toBe('1');
+    expect(botWorld().env['SKILLED_BOTS_TEST']).toBe('1');
   });
 
   it('opens only a database inside the system temp folder under a test runner, refusing every other path before the open', async () => {
@@ -410,6 +414,78 @@ describe('the real Messages I/O guard', () => {
     expect((await transportFor(world, { ...fixture, path: inside }).probe()).ok).toBe(true);
     await expect(transportFor(world, { ...fixture, path: leaving }).probe()).rejects.toThrow(IMESSAGE_REAL_IO_REFUSED);
     expect(() => transportFor(world, { ...fixture, path: outside }).pollOnce()).toThrow(IMESSAGE_REAL_IO_REFUSED);
+  });
+
+  it('opens the resolved file and refuses one SQLite opened that is not it, or a sidecar that is a symlink', async () => {
+    const first = fixtureDatabase();
+    const second = fixtureDatabase();
+    const link = join(tempDir('bots-imessage-link-'), 'link.db');
+    symlinkSync(first.path, link);
+    const target = assertTestDatabasePath(link);
+    if (target === null) throw new Error('the runner marker is missing');
+    // The check hands the opener the file the link points at, never the link.
+    expect(target.resolved).toBe(realpathSync(first.path));
+
+    const sqlite = createRequire(import.meta.url)('better-sqlite3') as new (path: string, options: { readonly: boolean }) => IMessageDatabase;
+    const right = new sqlite(first.path, { readonly: true });
+    const wrong = new sqlite(second.path, { readonly: true });
+    try {
+      expect(() => assertOpenedTestDatabase(right, target)).not.toThrow();
+      // As if the link had been swapped between the check and the open.
+      expect(() => assertOpenedTestDatabase(wrong, target)).toThrow('the file SQLite opened is not the file the check found');
+    } finally {
+      right.close();
+      wrong.close();
+    }
+
+    // A -wal or -shm beside the fixture that is a symlink is refused before the open, even when it points inside the temp folder.
+    const world = temporaryStateRoot();
+    configure(world, true);
+    for (const suffix of ['-wal', '-shm']) {
+      const fixture = fixtureDatabase();
+      symlinkSync(join(tempDir('bots-imessage-side-'), 'elsewhere'), `${fixture.path}${suffix}`);
+      expect(() => assertTestDatabasePath(fixture.path)).toThrow(`its ${suffix} file is a symlink`);
+      await expect(transportFor(world, fixture).probe()).rejects.toThrow(IMESSAGE_REAL_IO_REFUSED);
+    }
+  });
+
+  it('refuses the home folder\'s Library whatever TMPDIR says, and a temp folder inside it', () => {
+    const saved = { HOME: process.env['HOME'], TMPDIR: process.env['TMPDIR'] };
+    const restore = (): void => {
+      for (const [name, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    };
+    try {
+      // A narrower temp folder: a fixture made under it passes, and one in the wider temp folder no longer does.
+      const wider = fixtureDatabase();
+      process.env['TMPDIR'] = tempDir('bots-imessage-root-');
+      const narrower = fixtureDatabase();
+      expect(() => assertTestDatabasePath(narrower.path)).not.toThrow();
+      expect(() => assertTestDatabasePath(wider.path)).toThrow('this path resolves outside it');
+
+      // A stand-in home folder inside the temp folder, with its own Library, so nothing points at the account's.
+      restore();
+      const home = tempDir('bots-imessage-home-');
+      const messages = join(home, 'Library', 'Messages');
+      mkdirSync(messages, { recursive: true });
+      new Database(join(messages, 'chat.db')).close();
+      new Database(join(home, 'loose.db')).close();
+      process.env['HOME'] = home;
+      expect(() => assertTestDatabasePath(join(messages, 'chat.db'))).toThrow("this path is inside the home folder's Library");
+      // The home folder itself sits inside the temp folder here, so a file in it outside Library passes.
+      expect(() => assertTestDatabasePath(join(home, 'loose.db'))).not.toThrow();
+
+      // A temp folder inside that Library is refused outright.
+      const insideLibrary = join(home, 'Library', 'tmp');
+      mkdirSync(insideLibrary);
+      new Database(join(insideLibrary, 'chat.db')).close();
+      process.env['TMPDIR'] = insideLibrary;
+      expect(() => assertTestDatabasePath(join(insideLibrary, 'chat.db'))).toThrow('is itself inside');
+    } finally {
+      restore();
+    }
   });
 });
 
