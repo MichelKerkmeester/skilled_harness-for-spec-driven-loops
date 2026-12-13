@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -230,8 +230,8 @@ ntfy reaches the phone with no chat-platform account. It is send-only: a notice 
 | Item | Detail |
 |------|--------|
 | Credentials | An access token for a user on the ntfy server, the server address and the deep link a notice opens |
-| The server | Must refuse anonymous reads. On your own server set `auth-default-access: deny-all`. ntfy's own default lets anyone read and write any topic, so setup and `listen ntfy` probe an unused topic without a credential and refuse a server that answers it. An ntfy.sh account keeps the open default for any topic it has not reserved, so the probe refuses it too |
-| The address | https, or plain http only for a server on this machine, because the token travels in a header |
+| The server | Must be deny-all. On your own server set `auth-default-access: deny-all`. ntfy's own default lets anyone read and write any topic, so the transport reads and publishes to an unused topic without a credential and refuses a server that answers either, then checks the token. The anonymous publish asks the server to keep and forward nothing. Setup runs this check before it saves the channel, `listen ntfy` runs it at start, and every process that sends, `bots channel drain` included, runs it once before its first post, so an open server is never posted to. Each notice topic is also read once without a credential, and a topic with an anonymous read grant of its own is refused `ntfy-server-open`. An ntfy.sh account keeps the open default for any topic it has not reserved, so the check refuses it too |
+| The address | https, or plain http only to `127.0.0.1` or `[::1]`, because the token travels in a header. The name localhost is refused, because the resolver could point it elsewhere. No call follows a redirect, so a notice never reaches an address you did not store |
 | What a notice carries | A title and the deep link, never the prompt, the question, its options or the run's text. The title is the first line of the queued notice, for example `Skilled bot nightly-review: needs your decision`, cut to 80 characters. The body and the tap target are the deep link, which must be https |
 | The token | Only in the `Authorization: Bearer` header of each call. Never in a URL, a body, a queue entry, an error or a log line |
 | iOS | A self-hosted server reaches an iPhone through the ntfy.sh upstream, and what passes through it carries only "New message", not the notice. See `https://docs.ntfy.sh/config/` |
@@ -245,12 +245,12 @@ $ bots channel listen ntfy
 bots: ntfy ready as ada at ntfy.example.com
 ```
 
-`bots channel setup ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel link ntfy` is refused `channel-send-only`.
+`bots channel setup ntfy` does the same and installs the `listen:ntfy` job, whose tick sends the queued notices. A bot names the topic in its delivery targets, for example `delivery.targets: ["ntfy:skilled-alerts"]`. A topic holds 1 to 64 letters, digits, hyphens or underscores, and any other is `failed` with `ntfy-topic-invalid` before a call. `bots channel link ntfy` and `bots channel send ntfy` are refused `channel-send-only`.
 
 | Check | How | Pass |
 |-------|-----|------|
 | Preflight | `bots secret list` | `ntfy`, `ntfy-server` and `ntfy-link` are listed |
-| Health | `listen ntfy` reads an unused topic without a credential, then calls `/v1/account` with the token | The first stderr line reads `bots: ntfy ready as <user> at <host>`. An open server prints `the ntfy server at <address> lets anyone read a topic` and the listener exits 1 |
+| Health | `listen ntfy` reads and publishes to an unused topic without a credential, then calls `/v1/account` with the token | The first stderr line reads `bots: ntfy ready as <user> at <host>`. An open server prints `the ntfy server at <address> lets anyone read a topic` or `lets anyone publish to a topic` and the listener exits 1 |
 | Rotation | Create a new token with ntfy token add, then set `ntfy` again | The token is read at every send, so the next notice uses the new one |
 
 ---
@@ -262,8 +262,8 @@ bots: ntfy ready as ada at ntfy.example.com
 | `bots: channel-roster-missing` on `link` | stderr, exit 4 | Section 2 step 1 |
 | `bots: secret-unknown: <name>` on `listen` | stderr, exit 4 | Set the named secret. A derived name is listed in section 3 of this page |
 | `bots: channel-listening` | stderr, exit 4 | Another `listen` holds `channels/listen-<channel>.lease`. Stop it first |
-| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack or WhatsApp send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
-| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack or WhatsApp API before any chunk of the entry landed. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. Nothing was sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
+| A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack, WhatsApp or ntfy send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
+| `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack, WhatsApp or ntfy API before any chunk of the entry landed. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. Nothing was sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
 | A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |

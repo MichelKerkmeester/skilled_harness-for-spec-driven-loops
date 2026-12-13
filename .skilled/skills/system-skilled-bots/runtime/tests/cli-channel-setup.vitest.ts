@@ -19,6 +19,7 @@ import { join, relative } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { readChannelConfig } from '../lib/channel.js';
 import { channelSteps } from '../lib/channel-setup.js';
 import { setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
@@ -484,8 +485,8 @@ const NTFY_TOKEN = 'tk_clisetupntfytoken0123456789';
 
 /**
  * A fake ntfy server on a loopback port. A deny-all one refuses an anonymous
- * read with 403 and an open one answers it, and the account check names a
- * user only for the stored token.
+ * read and an anonymous publish with 403 and an open one answers the read,
+ * and the account check names a user only for the stored token.
  */
 async function ntfyServer(open: boolean): Promise<{ url: string; close(): Promise<void> }> {
   const server = createServer((request, response) => {
@@ -497,6 +498,7 @@ async function ntfyServer(open: boolean): Promise<{ url: string; close(): Promis
     };
     if (path === '/v1/account') return reply(authorised ? 200 : 401, authorised ? { username: 'ada' } : { code: 40101 });
     if (path.endsWith('/json')) return reply(open || authorised ? 200 : 403, {});
+    if (request.method === 'POST') return reply(authorised ? 200 : 403, {});
     return reply(404, {});
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
@@ -546,20 +548,27 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
       // The probe fails before the job step, so no yes is ever asked and no job is installed.
       expect(run.stderr).not.toContain('Type yes to run them');
       expect(`${run.stdout}${run.stderr}`).not.toContain(NTFY_TOKEN);
+      // The probe runs before the config step, so a refused server is never saved as a configured channel.
+      const config = readChannelConfig(world.stateRoot, world.identity);
+      expect(config.ok && config.value.channels.ntfy).toBeFalsy();
     } finally {
       await server.close();
     }
   }, 120_000);
 
-  it('refuses a link code on ntfy, because nothing comes back on it', async () => {
+  it('refuses a link code on ntfy, and a test send that would name that refused link', async () => {
     const world = temporaryStateRoot();
     const before = snapshot(world.root);
 
-    const run = await channelRun(world, ['channel', 'link', 'ntfy']);
+    const linked = await channelRun(world, ['channel', 'link', 'ntfy']);
+    const sent = await channelRun(world, ['channel', 'send', 'ntfy', 'skilled-alerts', 'hello']);
 
-    expect(run.code).toBe(4);
-    expect(run.stderr).toBe('bots: channel-send-only: ntfy takes no link, because nothing comes back on it\n');
-    expect(run.stdout).toBe('');
+    expect(linked.code).toBe(4);
+    expect(linked.stderr).toBe('bots: channel-send-only: ntfy takes no link, because nothing comes back on it\n');
+    expect(linked.stdout).toBe('');
+    expect(sent.code).toBe(4);
+    expect(sent.stderr).toBe("bots: channel-send-only: ntfy takes no link, so bots channel send cannot reach it; a bot's delivery target does\n");
+    expect(sent.stderr).not.toContain('bots channel link');
     expect(snapshot(world.root)).toEqual(before);
   }, 120_000);
 });

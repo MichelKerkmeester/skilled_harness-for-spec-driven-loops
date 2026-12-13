@@ -63,11 +63,16 @@ afterEach(async () => {
 /**
  * Start a fake ntfy server on a loopback port.
  *
- * A deny-all server refuses an anonymous read with 403, an open one answers
- * it. The account check names the user only for the stored token, and a post
- * is taken only with that token, the way a deny-all ntfy server behaves.
+ * A deny-all server refuses an anonymous read and an anonymous publish with
+ * 403. `open` answers the read, `anonymousWrite` takes the publish and
+ * `readableTopic` names one topic with an anonymous read grant of its own.
+ * The account check names the user only for the stored token, and a post to
+ * the root is taken only with that token. `redirectTo` answers every post to
+ * the root with a 307 to another address.
  */
-async function fakeNtfy(options: { open?: boolean; publishStatus?: number } = {}): Promise<FakeNtfy> {
+async function fakeNtfy(
+  options: { open?: boolean; anonymousWrite?: boolean; readableTopic?: string; publishStatus?: number; redirectTo?: string } = {},
+): Promise<FakeNtfy> {
   const requests: SeenRequest[] = [];
   let published = 0;
   const server = createServer((request, response) => {
@@ -88,10 +93,19 @@ async function fakeNtfy(options: { open?: boolean; publishStatus?: number } = {}
         return reply(200, { username: 'ada', role: 'user' });
       }
       if (request.method === 'GET' && path.endsWith('/json')) {
-        if (options.open === true || authorised) return reply(200, {});
+        if (options.open === true || authorised || path === `/${options.readableTopic ?? ''}/json`) return reply(200, {});
+        return reply(403, { code: 40301, http: 403, error: 'forbidden' });
+      }
+      if (request.method === 'POST' && path !== '/') {
+        if (options.anonymousWrite === true || authorised) return reply(200, { id: 'probe1', event: 'message' });
         return reply(403, { code: 40301, http: 403, error: 'forbidden' });
       }
       if (request.method === 'POST' && path === '/') {
+        if (options.redirectTo !== undefined) {
+          response.writeHead(307, { location: `${options.redirectTo}/` });
+          response.end();
+          return;
+        }
         if (!authorised) return reply(403, { code: 40301, http: 403, error: 'forbidden' });
         if (options.publishStatus !== undefined) return reply(options.publishStatus, { code: options.publishStatus, error: 'refused' });
         published += 1;
@@ -132,6 +146,11 @@ function textIntent(text: string): ChannelOutboundIntent {
   return { kind: 'text', idempotencyKey: 'ntfy-case-1', conversationId: TOPIC, text, itemId: null, choices: null };
 }
 
+/** The notice posts a server received: posts to the root with a credential, never the anonymous check. */
+function noticePosts(server: FakeNtfy): SeenRequest[] {
+  return server.requests.filter((request) => request.method === 'POST' && request.url === '/' && request.headers.authorization !== undefined);
+}
+
 /** Everything one request carried, so a single search covers the URL, every header and the body. */
 function wire(request: SeenRequest): string {
   return [request.url, ...Object.values(request.headers).flat(), request.body].join('\n');
@@ -162,7 +181,7 @@ describe('an ntfy notice carries a title and the deep link and no prompt text', 
     const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { ntfy: transportFor(world) } });
 
     expect(report.lines.map((line) => line.state)).toEqual(['delivered']);
-    const posts = server.requests.filter((request) => request.method === 'POST');
+    const posts = noticePosts(server);
     expect(posts).toHaveLength(1);
     const post = posts[0] as SeenRequest;
     const notice = JSON.parse(post.body) as Record<string, unknown>;
@@ -188,11 +207,12 @@ describe('an ntfy notice carries a title and the deep link and no prompt text', 
     const sent = await transport.send(textIntent(`${long}\nNeeds-you item ny-1: Rotate the production database password tonight?\n\nReply YES or NO.`));
 
     expect(sent).toEqual({ ok: true, receipt: { platformMessageIds: ['msg1'], primaryPlatformMessageId: 'msg1' } });
-    const notice = JSON.parse(server.requests[0]?.body ?? '') as { title: string };
+    const [post] = noticePosts(server);
+    const notice = JSON.parse(post?.body ?? '') as { title: string };
     expect([...notice.title]).toHaveLength(NTFY_TITLE_MAX);
     expect(notice.title.startsWith('Skilled bot xxx')).toBe(true);
     expect(notice.title.endsWith('…')).toBe(true);
-    expect(wire(server.requests[0] as SeenRequest)).not.toContain('Rotate the production');
+    for (const request of server.requests) expect(wire(request)).not.toContain('Rotate the production');
   }, 120_000);
 });
 
@@ -210,9 +230,11 @@ describe('the access token rides the Authorization header only', () => {
     expect(await transport.probe()).toEqual({ ok: true, name: `ada at ${new URL(server.url).host}` });
     expect((await transport.send(textIntent('Skilled bot ask: completed'))).ok).toBe(true);
 
-    const [anonymous, account, post] = server.requests;
-    // The read that tests the server's default goes without any credential.
-    expect(anonymous?.headers.authorization).toBeUndefined();
+    // The probe reads and publishes anonymously, checks the token, and the send reads its topic anonymously before the one post.
+    const [anonymousRead, anonymousWrite, account, topicRead, post] = server.requests;
+    expect(server.requests).toHaveLength(5);
+    for (const anonymous of [anonymousRead, anonymousWrite, topicRead]) expect(anonymous?.headers.authorization).toBeUndefined();
+    expect(topicRead?.url).toBe(`/${TOPIC}/json?poll=1`);
     expect(account?.headers.authorization).toBe(`Bearer ${TOKEN}`);
     expect(post?.headers.authorization).toBe(`Bearer ${TOKEN}`);
     for (const request of server.requests) {
@@ -257,17 +279,100 @@ describe('the probe refuses a server anonymous callers can read', () => {
     expect(server.requests[0]?.headers.authorization).toBeUndefined();
   }, 120_000);
 
-  it('refuses a plain http server away from this machine before any call', async () => {
+  it('refuses a plain http server away from this machine, or one named rather than a loopback address, before any call', async () => {
     const world = botWorld();
     const server = await fakeNtfy();
-    storeNtfySecrets(world, 'http://ntfy.example.com');
+    for (const address of ['http://ntfy.example.com', `http://localhost:${new URL(server.url).port}`]) {
+      storeNtfySecrets(world, address);
+
+      const probed = await transportFor(world).probe();
+      const sent = await transportFor(world).send(textIntent('Skilled bot ask: completed'));
+
+      expect(probed, address).toMatchObject({ ok: false, kind: 'failed', detail: expect.stringContaining('ntfy-server-invalid') });
+      expect(sent, address).toMatchObject({ ok: false, error: { kind: 'ntfy-server-invalid', sentBeforeError: false } });
+    }
+    expect(server.requests).toEqual([]);
+  }, 120_000);
+
+  it('refuses a deep link that is not https before any call', async () => {
+    const world = botWorld();
+    const server = await fakeNtfy();
+    for (const link of ['http://bots.example.com/open', 'javascript:alert(1)']) {
+      storeNtfySecrets(world, server.url, link);
+
+      const probed = await transportFor(world).probe();
+      const sent = await transportFor(world).send(textIntent('Skilled bot ask: completed'));
+
+      expect(probed, link).toMatchObject({ ok: false, kind: 'failed', detail: expect.stringContaining('ntfy-link-invalid') });
+      expect(sent, link).toMatchObject({ ok: false, error: { kind: 'ntfy-link-invalid', sentBeforeError: false } });
+    }
+    expect(server.requests).toEqual([]);
+  }, 120_000);
+
+  it('refuses a server that takes an anonymous publish though it refuses an anonymous read', async () => {
+    const world = botWorld();
+    const server = await fakeNtfy({ anonymousWrite: true });
+    storeNtfySecrets(world, server.url);
 
     const probed = await transportFor(world).probe();
     const sent = await transportFor(world).send(textIntent('Skilled bot ask: completed'));
 
-    expect(probed).toMatchObject({ ok: false, kind: 'failed', detail: expect.stringContaining('ntfy-server-invalid') });
-    expect(sent).toMatchObject({ ok: false, error: { kind: 'ntfy-server-invalid', sentBeforeError: false } });
-    expect(server.requests).toEqual([]);
+    expect(probed).toMatchObject({ ok: false, kind: 'open', detail: expect.stringContaining('lets anyone publish') });
+    expect(sent).toMatchObject({ ok: false, error: { kind: 'ntfy-server-open', sentBeforeError: false } });
+    // The publish that tests the default goes to an unused topic with no credential, and no notice is ever posted.
+    const anonymous = server.requests.filter((request) => request.method === 'POST');
+    expect(anonymous.length).toBeGreaterThan(0);
+    for (const request of anonymous) {
+      expect(request.url).toMatch(/^\/skilled-probe-[0-9a-f]{16}$/);
+      expect(request.headers.authorization).toBeUndefined();
+      expect(request.headers.cache).toBe('no');
+      expect(request.headers.firebase).toBe('no');
+    }
+    expect(noticePosts(server)).toEqual([]);
+  }, 120_000);
+
+  it('refuses a notice topic anonymous callers can read on an otherwise closed server', async () => {
+    const world = botWorld();
+    const server = await fakeNtfy({ readableTopic: TOPIC });
+    storeNtfySecrets(world, server.url);
+    const transport = transportFor(world);
+
+    expect((await transport.probe()).ok).toBe(true);
+    const sent = await transport.send(textIntent('Skilled bot ask: completed'));
+
+    expect(sent).toMatchObject({ ok: false, error: { kind: 'ntfy-server-open', sentBeforeError: false } });
+    expect(sent.ok ? '' : sent.error.message).toContain(`the ntfy topic ${TOPIC}`);
+    expect(noticePosts(server)).toEqual([]);
+  }, 120_000);
+
+  it('follows no redirect, so a notice never reaches an address the operator did not store', async () => {
+    const world = botWorld();
+    const elsewhere = await fakeNtfy();
+    const server = await fakeNtfy({ redirectTo: elsewhere.url });
+    storeNtfySecrets(world, server.url);
+
+    const sent = await transportFor(world).send(textIntent('Skilled bot ask: completed'));
+
+    expect(sent).toMatchObject({ ok: false, error: { kind: 'rejected', sentBeforeError: false } });
+    expect(elsewhere.requests).toEqual([]);
+  }, 120_000);
+});
+
+describe('a drain the listener did not start', () => {
+  it('posts nothing to a server that fails its check, whatever setup found before', async () => {
+    const world = botWorld();
+    // Anonymous reads are refused here, so only the server check, not the topic read, can stop the post.
+    const server = await fakeNtfy({ anonymousWrite: true });
+    storeNtfySecrets(world, server.url);
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: IDENTITY, key: 'ntfy-open-1', channel: 'ntfy', conversationId: TOPIC, text: 'Skilled bot ask: completed' });
+    if (!queued.ok) throw new Error(queued.reason);
+
+    // A fresh transport, as bots channel drain builds one, with no probe run beforehand.
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: IDENTITY, transports: { ntfy: transportFor(world) } });
+
+    expect(report.lines.map((line) => line.state)).toEqual(['failed']);
+    expect(noticePosts(server)).toEqual([]);
+    expect(readQueueEntry(world.stateRoot, IDENTITY, 'ntfy-open-1')).toMatchObject({ ok: true, value: { state: 'failed', error: { kind: 'ntfy-server-open' } } });
   }, 120_000);
 });
 

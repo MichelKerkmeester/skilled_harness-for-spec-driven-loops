@@ -1985,6 +1985,11 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
   }
   if (sub === 'send') {
     const [name, conversation, text] = parsed.args.slice(1);
+    // A send-only channel can hold no link, so the unlinked refusal below would name a command that is refused too.
+    if (channel.CAPABILITY_MATRIX[name]?.receiveText !== true) {
+      io.stderr.write(`bots: channel-send-only: ${name} takes no link, so bots channel send cannot reach it; a bot's delivery target does\n`);
+      return refused;
+    }
     const links = link.readLinks(stateRoot, identity);
     if (!links.ok) {
       io.stderr.write(`${describeRefusal(links)}\n`);

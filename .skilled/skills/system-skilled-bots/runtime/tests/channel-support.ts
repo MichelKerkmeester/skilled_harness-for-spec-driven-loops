@@ -399,7 +399,13 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
     const body = typeof init?.body === 'string' ? init.body : '';
     requests.push({ channel, url, body });
     const path = new URL(url).pathname;
-    const payload = body === '' ? {} : (JSON.parse(body) as Record<string, unknown>);
+    // The ntfy check publishes plain text, so a body that is not JSON reads as an empty payload.
+    let payload: Record<string, unknown> = {};
+    try {
+      if (body !== '') payload = JSON.parse(body) as Record<string, unknown>;
+    } catch {
+      payload = {};
+    }
     if (channel === 'telegram') {
       if (path.endsWith('/sendMessage')) {
         observe(payload.reply_markup !== undefined ? 'buttons' : 'sendText', String(payload.chat_id));
@@ -449,6 +455,10 @@ export function fakePlatform(channel: ChannelName): FakePlatform {
       return json(404, {});
     }
     if (channel === 'ntfy') {
+      // The transport checks the server before its first post: anonymous calls are refused, as on a deny-all server, and the token names a user.
+      const authorised = new Headers(init?.headers).get('authorization') !== null;
+      if (!authorised) return json(403, { code: 40301, http: 403, error: 'forbidden' });
+      if (path === '/v1/account') return json(200, { username: 'conformance' });
       if (init?.method === 'POST' && path === '/') {
         observe('sendText', String(payload.topic));
         sent += 1;

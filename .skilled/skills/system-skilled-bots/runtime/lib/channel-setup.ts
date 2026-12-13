@@ -921,8 +921,8 @@ export function channelScope(channel: ConfiguredChannel): string {
  * together. A run that names no tunnel flag reads the kind and the host back
  * from the record, so a rerun and a check walk the tunnel the first run
  * installed. ntfy is send-only, so it stores its three values, probes the
- * server and installs the listener that drains its queue, and has no roster
- * step and no link step.
+ * server before it writes the config and installs the listener that drains
+ * its queue, and has no roster step and no link step.
  *
  * @param options - The channel, the identity and the state every step reads.
  * @returns The steps in table order, and an empty table for a channel whose
@@ -969,8 +969,9 @@ export function channelSteps(options: ChannelSetupOptions): SetupStep[] {
       secretStep(filled, base),
       secretStep(filled, `${base}${NTFY_SERVER_SUFFIX}`),
       secretStep(filled, `${base}${NTFY_LINK_SUFFIX}`),
-      configStep(filled, base),
+      // The probe reads only the vault, so it runs before the config and a refused server is never saved as a channel.
       probeStep(filled, base, probed),
+      configStep(filled, base),
       jobStep(filled, 'listen:ntfy'),
     ];
   }

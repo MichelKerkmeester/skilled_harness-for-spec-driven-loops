@@ -57,7 +57,7 @@ _memory:
 
 The new `lib/channel-ntfy.ts` posts one JSON publish per notice to `<server>/` with `topic`, `title`, `message` and `click`. The title is the first line of the queued text with its whitespace collapsed and cut to 80 code points, and the message and tap target are the stored deep link. Nothing after the first line is read. Delivery queues a notify-only channel one line, `Skilled bot <id>: <outcome>`, and no item id, so the prompt's text never reaches the ntfy queue entry and a chat target beside it still holds the prompt. The token, the server address and the link are read from the vault inside each call: `<secret>`, `<secret>-server` and `<secret>-link`. The token goes only in `Authorization: Bearer`, and every error passes through `redactToken`. Plain http is taken only for a loopback server, and the link must be https.
 
-The probe reads an unused random topic with no credential and refuses the server with kind `open` when the read is answered, then checks the token on `/v1/account` and refuses a 401 or 403 as `rejected` and an anonymous `*` user as failed. `bots channel setup ntfy` walks three secret steps, the config, the probe and the `listen:ntfy` job, with no roster and no link step. `bots channel listen ntfy` runs the transport: its start only holds the lease, so the listener's tick drains the ntfy queue. A pre-connect failure returns `channel-offline`, which the drain keeps `queued` with its attempt count. `bots channel link ntfy` is refused `channel-send-only`.
+The server check reads and publishes to an unused random topic with no credential and refuses the server with kind `open` when either is answered, then checks the token on `/v1/account` and refuses a 401 or 403 as `rejected` and an anonymous `*` user as failed. The transport owns the check: setup's probe runs it before the config step, so a refused server is never saved as a channel, `bots channel listen ntfy` runs it at start, and `send` runs it once per process before its first post and then reads each notice topic once without a credential, so `bots channel drain` against a server opened since setup posts nothing (`ntfy-server-open`, failed). No call follows a redirect: a 3xx answer is a refusal. Plain http is taken only to the loopback literals `127.0.0.1` and `[::1]`. `bots channel setup ntfy` walks three secret steps, the probe, the config and the `listen:ntfy` job, with no roster and no link step. `bots channel listen ntfy` runs the transport: its start only holds the lease, so the listener's tick drains the ntfy queue. A pre-connect failure, in the check or the post, returns `channel-offline`, which the drain keeps `queued` with its attempt count. `bots channel link ntfy` and `bots channel send ntfy` are refused `channel-send-only`.
 
 ### Files Changed
 
@@ -67,7 +67,7 @@ The probe reads an unused random topic with no credential and refuses the server
 | `runtime/lib/channel.ts` | Modified | `ntfy` in the name list, its capability row and its descriptor |
 | `runtime/lib/delivery.ts` | Modified | A notify-only channel is queued one title line and no item, and `ntfy` acknowledges |
 | `runtime/lib/channel-setup.ts` | Modified | The ntfy step table, its probe, its failure lines and its removal line |
-| `.skilled/bin/bots.cjs` | Modified | The `listen` transport row, the usage line and the `channel-send-only` refusal on `link` |
+| `.skilled/bin/bots.cjs` | Modified | The `listen` transport row, the usage line and the `channel-send-only` refusal on `link` and `send` |
 | `runtime/lib/README.md` | Modified | A module row for `channel-ntfy.ts` and the setup edges |
 | `assets/channels/ntfy.md`, `assets/channels/README.md` | Created, Modified | The sheet setup prints and its row |
 | `skilled-bot-execution/references/messaging-channels.md` | Modified | Section 8 for ntfy with the deny-all rule and the iOS upstream note, and the listen channel list |
@@ -122,6 +122,8 @@ The baseline ran on the clean base before the first change to an existing file. 
 | Gate batch A: `channel-ntfy`, `channel`, `channel-conformance`, `channel-setup`, `cli-channel-setup`, `cli-setup`, `first-run-setup`, `delivery`, `import-closure` | 9 files, 302 passed, exit 0 |
 | Gate batch B: `channel-queue`, `channel-transports`, `channel-approval`, `channel-link`, `cli-channel`, `cli-chat`, `answer`, `installer`, `conversation` | 9 files, 441 passed, exit 0 |
 | Delta on the gated files | 726 base tests in the 17 existing files (all passing in the base run) became 736, plus 7 in the new file: +17 tests (conformance +5, cli-channel-setup +3, delivery +1, import-closure +1, channel-ntfy +7), 0 failed |
+| After the review fixes: `npm run typecheck` | exit 0 |
+| After the review fixes: 11 affected files (`channel-ntfy`, `channel`, `channel-conformance`, `channel-setup`, `cli-channel-setup`, `cli-setup`, `first-run-setup`, `delivery`, `import-closure`, `cli-channel`, `channel-queue`) | 362 passed, exit 0. `channel-ntfy.vitest.ts` now holds 12 cases (+5: anonymous publish, notice topic grant, non-https link, redirect, drain gate). With the send-time gate switched off, the drain-gate case fails |
 | Final `npm run typecheck` | exit 0 |
 | Whole suite | Not the gate here. Two whole runs from the final state hit a full disk shared with the sibling builders: 2034 passed and 37 failed, then 1967 passed and 104 failed, nearly every failure `ENOSPC` or a `git` command that could not write. The first run's only real failures were three `first-run-setup` cases and one `cli-setup` case that count the channel offers, fixed since and passing in batch A. The coordinator then ruled that builders gate on the affected files and the whole suite runs once on the integration branch at merge |
 | Comment hygiene on the diff from the base, untracked runtime files included | no match, exit 1 |
@@ -133,10 +135,14 @@ The baseline ran on the clean base before the first change to an existing file. 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **ntfy.sh is refused.** Its default lets anyone read an unreserved topic, so the deny-all probe refuses it even with an account and a reserved topic. The parent's operator action OA-2 offers an ntfy.sh account as an option, and the frozen decision that the server must be deny-all rules it out. The operator decides whether a reserved-topic check should replace the default check.
-2. **Anonymous write is not checked.** A server whose default is write-only passes the probe, and on it anyone who learns the topic could post a notice with a link of their own. Checking it would mean publishing a test message, which the probe avoids.
-3. **No live check.** Every case runs against a fake server. The live notice waits for OA-2.
-4. **An open server stops the listener with exit 1.** The kept-alive job then restarts every 60 seconds and fails the same way until the server is closed. The line names the fix.
+1. **Open operator question (OA-2): ntfy.sh is refused by design.** Its default lets anyone read and publish to an unreserved topic, so the deny-all check refuses it even with an account and a reserved topic. The parent's operator action OA-2 offers an ntfy.sh account as an option, and the frozen decision D2 that the server must be deny-all rules it out. The operator decides whether a reserved-topic check should ever replace the default check for ntfy.sh.
+2. **No live check.** Every case runs against a fake server. The live notice waits for OA-2.
+3. **An open server stops the listener with exit 1.** The kept-alive job then restarts every 60 seconds and fails the same way until the server is closed. The line names the fix.
+4. **The check runs once per process.** A server opened while one listener keeps running is not seen until that listener restarts. Each topic's anonymous read is cached the same way.
+
+### Review fixes
+
+The review found two P1 and six P2 findings, all fixed: the transport now gates every first post on the server check and setup probes before it saves the config (F1), the check also publishes anonymously to the unused topic and requires a refusal (F2), each notice topic is read anonymously before its first notice (F3), plain http takes only loopback address literals (F4), every call passes `redirect: 'manual'` and a 3xx is a refusal (F5), `bots channel send ntfy` is refused `channel-send-only` instead of naming the refused link verb (F6), the reference's `unknown` and `channel-offline` rows name ntfy (F7), and a non-https deep link has a test (F8).
 
 ### Seams for the merge
 
