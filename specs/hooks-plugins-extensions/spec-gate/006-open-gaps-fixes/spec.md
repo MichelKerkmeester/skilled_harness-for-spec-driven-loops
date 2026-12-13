@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "scaffold/006-open-gaps-fixes"
+    packet_pointer: "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes"
     last_updated_at: "2026-04-11T00:00:00Z"
     last_updated_by: "template-author"
     recent_action: "Phase parent created, child phases own continuity"

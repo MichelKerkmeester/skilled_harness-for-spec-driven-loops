@@ -53,11 +53,40 @@ const SPEC_FOLDER_SEGMENT_RE = /^\d{2,3}(?:--|-)[\w-]+$/;
 const SPEC_FOLDER_NAMESPACE_SEGMENT_RE = /^[a-z][\w-]+$/i;
 const HOOK_DIR = dirname(fileURLToPath(import.meta.url));
 const AUTOSAVE_TIMEOUT_MS = 4000;
+const STOP_PROJECT_DIR_GIT_TIMEOUT_MS = 1_000;
 const IS_CLI_ENTRY = isMainModule(import.meta.url);
 
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
 // ───────────────────────────────────────────────────────────────────
+
+/** Resolve the checkout Stop must read because the spec-gate hooks wrote state there. */
+export function resolveStopProjectDir(
+  input: HookInput,
+  env: NodeJS.ProcessEnv | Record<string, string> = process.env,
+): string {
+  if (typeof input.cwd === 'string' && input.cwd.length > 0) {
+    try {
+      const result = spawnSync(
+        'git',
+        ['-c', 'core.fsmonitor=false', 'rev-parse', '--show-toplevel'],
+        {
+          cwd: input.cwd,
+          encoding: 'utf-8',
+          timeout: STOP_PROJECT_DIR_GIT_TIMEOUT_MS,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        },
+      );
+      const gitRoot = result.stdout.trim();
+      if (result.status === 0 && gitRoot.length > 0) return gitRoot;
+    } catch {}
+    return input.cwd;
+  }
+
+  const projectDir = env.CLAUDE_PROJECT_DIR;
+  if (typeof projectDir === 'string' && projectDir.length > 0) return projectDir;
+  return process.cwd();
+}
 
 function resolveGenerateContextScriptPath(): string | null {
   // Test-only env override: SPECKIT_GENERATE_CONTEXT_SCRIPT is honored only when
@@ -875,9 +904,7 @@ async function main(): Promise<void> {
   await processStopHook(input);
 
   if (typeof input.session_id === 'string' && input.session_id.length > 0) {
-    const projectDir = process.env.CLAUDE_PROJECT_DIR
-      || (typeof input.cwd === 'string' ? input.cwd : '')
-      || process.cwd();
+    const projectDir = resolveStopProjectDir(input);
     const transcriptPath = typeof input.transcript_path === 'string' ? input.transcript_path : null;
     const recorded = await autoRecordDecisions(projectDir, input.session_id, transcriptPath);
     const nudge = await decisionCaptureNudge(projectDir, input.session_id);
