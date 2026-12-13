@@ -15,6 +15,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { answeredPromptLine, listenHealthFile, listenLeaseFile, readChannelConfig, recordLastInbound, writeChannelConfig } from '../lib/channel.js';
 import { countNotApprover, readApprovalIndex, writeEscalation, writePromptEntry } from '../lib/channel-approval.js';
 import { pairChat, readLinks, resolveLink, rosterAdd, startLink } from '../lib/channel-link.js';
+import { slackNoMetadataFile } from '../lib/channel-slack.js';
 import { enqueueChannel, listQueueEntries, noticeKey, queueEntryFile, readQueueEntry, sendKey } from '../lib/channel-queue.js';
 import { listNeedsYouItems, needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { setSecret } from '../lib/secrets.js';
@@ -1074,7 +1075,7 @@ describe('bots channel dead, resend and dismiss', () => {
   }
 
   /** One channel verb with a typed answer for its confirmation line. */
-  async function answered(world: TemporaryStateRoot, args: string[], typed: string): Promise<VerbRun & { asked: number }> {
+  async function answered(world: TemporaryStateRoot, args: string[], typed: string, whileAsked?: () => void): Promise<VerbRun & { asked: number }> {
     let stdout = '';
     let stderr = '';
     let asked = 0;
@@ -1083,7 +1084,7 @@ describe('bots channel dead, resend and dismiss', () => {
       env: world.env,
       stdout: { write: (text: string): void => { stdout += text; } },
       stderr: { write: (text: string): void => { stderr += text; } },
-      readLine: () => { asked += 1; return typed; },
+      readLine: () => { asked += 1; whileAsked?.(); return typed; },
     });
     return { code, stdout, stderr, asked };
   }
@@ -1177,6 +1178,29 @@ describe('bots channel dead, resend and dismiss', () => {
 
     const bad = await verb(world, ['dismiss', '--older-than', 'soon']);
     expect(bad.code).toBe(2);
+  });
+
+  it('dismiss --older-than closes only the entries its prompt counted', async () => {
+    const world = temporaryStateRoot();
+    deadEntry(world, 'send-dead-s1', 'unknown');
+    // An entry that becomes a dead letter of that age while the operator reads the prompt.
+    const closed = await answered(world, ['dismiss', '--older-than', '1h'], 'yes', () => deadEntry(world, 'send-dead-s2', 'failed', ['queued']));
+
+    expect(closed.stdout).toContain('bots: 1 dead letter(s) older than 1h');
+    expect(closed.stdout).toContain('bots: dismissed 1\n');
+    expect((JSON.parse((await verb(world, ['dead', '--json'])).stdout) as { deadLetters: Array<{ key: string }> }).deadLetters.map((dead) => dead.key)).toEqual(['send-dead-s2']);
+  });
+
+  it('channel list names a Slack workspace that refused message metadata and the file to delete', async () => {
+    const world = temporaryStateRoot();
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { slack: { secret: 'slack', enabled: true } } });
+    const flag = slackNoMetadataFile(world.stateRoot, world.identity, 'slack');
+    writeStateFile(flag, { schemaVersion: 1, error: 'invalid_metadata_format', at: '2026-12-13T08:00:00.000Z' });
+
+    const text = await verb(world, ['list']);
+    expect(text.stdout).toContain(`slack-no-metadata slack since 2026-12-13T08:00:00.000Z: unknown Slack sends cannot be looked up; once the Slack app accepts message metadata, delete ${flag}\n`);
+    const json = JSON.parse((await verb(world, ['list', '--json'])).stdout) as { slackNoMetadata?: unknown };
+    expect(json.slackNoMetadata).toEqual([{ secret: 'slack', since: '2026-12-13T08:00:00.000Z', error: 'invalid_metadata_format', file: flag }]);
   });
 
   it('dead prints the oldest 50 and says how many newer ones it left out', async () => {

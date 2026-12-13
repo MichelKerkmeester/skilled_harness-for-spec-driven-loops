@@ -196,7 +196,7 @@
     ],
     "causal_summary": "An entry that ends `unknown` or `failed` stays in the queue with no view and no action, so the operator finds it only by reading files",
     "created_at": "2026-12-12T19:16:57Z",
-    "last_save_at": "2026-12-13T06:11:26.927Z",
+    "last_save_at": "2026-12-13T06:41:57.981Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,13 +206,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9ee12055c582a10998cf85d24458b3f3e5b9e6f7965371dcda41319c050793ac",
+    "source_fingerprint": "sha256:a37f57e0610906df444268b47ed99b39bd7a863a55a1fe54a7074cb44e5d23d3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "644fc53fa2e71d0a25d8c8758720416761ff16e7c05f8d2a4c51c5303631b7ae",
       "plan.md": "ba1124a6b8f0da773e6df4a44191aafe24480d423f05438b80dc1fa6a8028b82",
       "tasks.md": "fa93b899f95093af9a35efcd5e4940356f88fde9bdb027dc8fd5aad823879bb1",
-      "implementation-summary.md": "ac9cee8b9e3f77d7406ccc60f6d7afbd0611e15a28bc0ec25ad5cb7ec49b9c60"
+      "implementation-summary.md": "0ce09fd9e0d33f210310066115db5511d7fa34c33f064bbb476d61a8970e1acc"
     },
     "last_active_at": null
   }

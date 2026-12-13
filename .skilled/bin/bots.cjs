@@ -2008,9 +2008,13 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
     const deadByChannel = new Map();
     for (const dead of queue.listDeadLetters(stateRoot, identity, now)) deadByChannel.set(dead.channel, (deadByChannel.get(dead.channel) ?? 0) + 1);
     const dead = [...deadByChannel.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)).map(([name, count]) => ({ channel: name, count }));
+    // A Slack workspace that refused message metadata posts without it and can settle no unknown send, so it is named, with the file whose removal turns lookups back on.
+    const noMetadata = (await runtimeModule('channel-slack')).readSlackNoMetadata(stateRoot, identity)
+      .map((flag) => ({ secret: flag.secret, since: flag.since, error: flag.error, file: flag.file }));
     if (parsed.options.json === true) {
       const document = { version: 1, channels: rows, notApprover: refusedActors.map((actor) => ({ actor, failures: notApprover[actor].failures, lastAttemptAt: notApprover[actor].lastAt })), windows };
       if (dead.length > 0) document.dead = dead;
+      if (noMetadata.length > 0) document.slackNoMetadata = noMetadata;
       io.stdout.write(`${JSON.stringify(document)}\n`);
       return 0;
     }
@@ -2049,6 +2053,9 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       io.stdout.write(`notApprover ${actor} ${notApprover[actor].failures}\n`);
     }
     for (const row of dead) io.stdout.write(`dead ${row.channel} ${row.count}\n`);
+    for (const flag of noMetadata) {
+      io.stdout.write(`slack-no-metadata ${flag.secret} since ${flag.since ?? 'unknown'}: unknown Slack sends cannot be looked up; once the Slack app accepts message metadata, delete ${flag.file}\n`);
+    }
     return 0;
   }
   if (sub === 'dead') return deadVerb(queue, { stateRoot, identity }, parsed, io);
@@ -2382,7 +2389,8 @@ function closeDeadVerb(rt, queue, ctx, io) {
       io.stderr.write('bots: nothing dismissed\n');
       return refused;
     }
-    const report = queue.dismissDeadLettersOlderThan({ stateRoot, identity, olderThanMs, now });
+    // Only the entries the prompt counted are closed, so the typed yes never covers one it did not name.
+    const report = queue.dismissDeadLettersOlderThan({ stateRoot, identity, olderThanMs, now, keys: pile.map((dead) => dead.key) });
     io.stdout.write(`bots: dismissed ${report.dismissed.length}\n`);
     for (const busy of report.busy) io.stderr.write(`bots: ${busy} is held by a drain or a reconcile and stays open\n`);
     return report.busy.length > 0 ? 1 : 0;

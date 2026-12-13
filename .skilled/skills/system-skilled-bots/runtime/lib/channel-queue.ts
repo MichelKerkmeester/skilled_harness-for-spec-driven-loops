@@ -1678,12 +1678,22 @@ export interface BulkDismissReport {
  * Only the operator calls it, after a typed yes. An entry held by a drain or
  * a reconcile is left open and named.
  */
-export function dismissDeadLettersOlderThan(input: { stateRoot: string; identity: string; olderThanMs: number; channel?: ChannelName; now?: Date; wallClock?: () => Date }): BulkDismissReport {
+export function dismissDeadLettersOlderThan(input: {
+  stateRoot: string;
+  identity: string;
+  olderThanMs: number;
+  channel?: ChannelName;
+  /** Close only these keys, the ones the operator was shown, so an entry that crossed the age while the prompt waited stays open. */
+  keys?: readonly string[];
+  now?: Date;
+  wallClock?: () => Date;
+}): BulkDismissReport {
   const now = input.now ?? new Date();
   const report: BulkDismissReport = { dismissed: [], busy: [] };
   for (const dead of listDeadLetters(input.stateRoot, input.identity, now)) {
     if (input.channel !== undefined && dead.channel !== input.channel) continue;
     if (dead.ageSeconds * 1000 < input.olderThanMs) continue;
+    if (input.keys !== undefined && !input.keys.includes(dead.key)) continue;
     const closed = dismissDeadLetter({ stateRoot: input.stateRoot, identity: input.identity, key: dead.key, now, ...(input.wallClock !== undefined ? { wallClock: input.wallClock } : {}) });
     if (closed.ok) report.dismissed.push(dead.key);
     else if (closed.reason === 'queue-entry-busy') report.busy.push(dead.key);

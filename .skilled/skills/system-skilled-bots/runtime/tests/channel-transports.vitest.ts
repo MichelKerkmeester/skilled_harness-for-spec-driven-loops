@@ -10,11 +10,11 @@
 // the stub executor is the fixture that gives a transport a prompt to answer.
 
 import { createHmac } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { userInfo } from 'node:os';
-import { join, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -5120,6 +5120,24 @@ describe('slack reconcile looks a part up by the metadata it was posted with', (
       kind: 'unresolved',
       detail: 'conversations.history answered with no message list',
     });
+  });
+
+  it('slack reports a metadata-refused post as not posted when the record of the refusal cannot be written', async () => {
+    const world = tokenWorld();
+    const folder = dirname(slackNoMetadataFile(world.stateRoot, world.identity, 'slack'));
+    mkdirSync(folder, { recursive: true });
+    const wire = recordedFetch({ 'chat.postMessage': { body: { ok: false, error: 'invalid_metadata_format' } } });
+    chmodSync(folder, 0o500);
+    let sent: Awaited<ReturnType<SlackTransport['send']>>;
+    try {
+      sent = await slackTransport(world, world.identity, wire, fakeSockets().factory).send({ kind: 'text', idempotencyKey: 'send-meta3', conversationId: 'C0SLACK', text: 'one', itemId: null, choices: null });
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+
+    expect(sent.ok ? null : [sent.error.kind, sent.error.sentBeforeError]).toEqual(['slack-metadata-flag-unwritable', false]);
+    expect(wire.calls).toHaveLength(1);
+    expect(existsSync(slackNoMetadataFile(world.stateRoot, world.identity, 'slack'))).toBe(false);
   });
 
   it('slack posts again without metadata once a workspace refuses it, remembers that, and stops looking posts up', async () => {

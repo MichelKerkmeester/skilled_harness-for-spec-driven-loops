@@ -28,7 +28,7 @@
 // An answered prompt is rewritten in place with chat.update, so the chat
 // shows who answered and how and the buttons are gone.
 
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { answerItem } from './answer.js';
@@ -94,6 +94,47 @@ export const SLACK_SEND_EVENT = 'skilled_bots_send';
  */
 export function slackNoMetadataFile(stateRoot: string, identity: string, secretName: string): string {
   return join(channelFolder(stateRoot, identity), `slack-no-metadata-${secretName}.json`);
+}
+
+/** One workspace recorded as refusing message metadata, as `bots channel list` and the doctor show it. */
+export interface SlackNoMetadata {
+  secret: string;
+  since: string | null;
+  error: string | null;
+  file: string;
+}
+
+/**
+ * Every workspace this identity recorded as refusing message metadata. Posts
+ * there go without it and no lookup can settle an unknown send, so the
+ * operator is told, and told that deleting the file once the Slack app
+ * accepts metadata turns lookups back on. Reads only.
+ */
+export function readSlackNoMetadata(stateRoot: string, identity: string): SlackNoMetadata[] {
+  const folder = channelFolder(stateRoot, identity);
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return [];
+  }
+  const found: SlackNoMetadata[] = [];
+  for (const name of names.sort()) {
+    const match = /^slack-no-metadata-(.+)\.json$/.exec(name);
+    if (match === null) continue;
+    const file = join(folder, name);
+    let since: string | null = null;
+    let error: string | null = null;
+    try {
+      const parsed = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+      since = typeof parsed.at === 'string' ? parsed.at : null;
+      error = typeof parsed.error === 'string' ? parsed.error : null;
+    } catch {
+      // A torn flag still turns metadata off, so it is shown with what could be read.
+    }
+    found.push({ secret: match[1], since, error, file });
+  }
+  return found;
 }
 
 /** Whether a Slack refusal names message metadata: nothing was posted, and the same post without metadata may go. */
@@ -1170,8 +1211,23 @@ export function createSlackTransport(options: SlackTransportOptions): SlackTrans
       if (result.kind === 'refused' && result.status === 200 && payload.metadata !== undefined && isMetadataRefusal(result.body.error)) {
         // A refusal of the metadata is a definite answer that nothing was posted. The workspace is recorded first,
         // so no post ever goes without metadata while a lookup could still read its absence as proof, then the
-        // same post goes once more without it.
-        refuseMetadata(String(result.body.error));
+        // same post goes once more without it. A record that cannot be written stops here: this post was refused,
+        // so it is reported as not posted rather than as one that may have landed.
+        try {
+          refuseMetadata(String(result.body.error));
+        } catch (error: unknown) {
+          const why = error instanceof Error ? error.message : String(error);
+          return {
+            ok: false,
+            error: {
+              kind: 'slack-metadata-flag-unwritable',
+              message: `Slack refused message metadata (${String(result.body.error)}) and the record of that could not be written: ${why}`,
+              unsupported: false,
+              retryable: false,
+              sentBeforeError: landedUnrecorded(cursor, platformMessageIds.length),
+            },
+          };
+        }
         delete payload.metadata;
         await pacer.wait(intent.conversationId, false);
         result = await call('chat.postMessage', bot, payload, AbortSignal.timeout(sendTimeoutMs));

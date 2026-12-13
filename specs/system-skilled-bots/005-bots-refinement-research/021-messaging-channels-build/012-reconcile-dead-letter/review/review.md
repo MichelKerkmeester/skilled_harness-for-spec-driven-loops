@@ -38,4 +38,42 @@ Reviewed `git diff 14e1815945d..HEAD` (one commit, `7f30d26bb38`, 18 files) in w
 - **Typecheck.** `npm run typecheck`: exit 0, no output.
 - **Not checked:** a live Slack call (no credential may be used), so the real shape of `metadata`, `include_all_metadata` and a metadata refusal is read from code and Slack's documented error names, not observed. The whole suite was not run (it is the coordinator's merge gate).
 
-COUNTS p0=1 p1=1
+## Re-check after the fixes
+
+Re-read `git diff 7f30d26bb38 a73d0aef699` (the fixes) and the merge `0524125756a` (integration `66e511a86bb` into this build). Probes ran through `tsx` with a throwaway state root and `HOME` from `mktemp -d` under the system temp, deleted afterwards. Scripts lived only in my scratchpad subfolder, also deleted afterwards. Every provider was a fake.
+
+### Status of each finding
+
+| id | status | evidence |
+|----|--------|----------|
+| F1 (P0) | fixed | The drain now writes `postedIn` (chat, and thread by the transport's own rule: chat thread first, then the run's thread) onto the part in the same write that marks it `sending`. It also writes it in `plan()` and on each next part in `landed()`. `recordParts` and the race path copy it. Reconcile asks only `postedIn` and never calls `threadOf`. I reran the thread `111.000` probe: the part with no `postedIn` printed `unresolved: the part has no recorded target`, no lookup was made, and the entry stayed `unknown` with its `updatedAt` unchanged. A part with `postedIn {C1, null}` was asked in `C1` with thread `null` and `notBefore` 10 minutes before queueing, even though entry A (`111.000`) was delivered beside it. |
+| F2 (P1) | fixed | Fake-wire probe. The first post carried metadata and was refused with `invalid_metadata_format`. The second post carried no metadata, and the flag file already existed when it was made (`flagAtCall: true`). A transport built afterwards, as a second process would be, reads the file, and its lookup of a post that is present answers `unresolved: this workspace refuses message metadata`. With the channel folder made read-only, the flag write threw `EACCES`, the send threw, and no post went without metadata. The flag is per secret name (`slack-no-metadata-<secret>.json`), read with `existsSync` on every post and lookup until set. |
+| F3 | fixed | `channel-slack.ts` no longer returns `not-sent` anywhere. A full read with no match, a body with no `messages` array, a missing cursor and the page cap are all `unresolved`. The skew allowance is `RECONCILE_SKEW_MS`, 10 minutes. Probe: before any refusal, a missing key answered `unresolved` and a present key answered `sent` with its ts. |
+| F4 | fixed (bulk close and list cap) | `dismiss --older-than <age>` (accepts `30m`, `12h`, `7d`) asks a typed `yes` and closes each entry through `dismissDeadLetter`, so each entry's claim is held. A held entry is named and left open, and the verb then exits 1. The text list prints the oldest 50 plus a count line; `--json` lists every entry. Rating for an automatic hard cap on files: not needed for disk. 5000 failed entries with 2 KB of text each took 39 MB. The cost that does grow is the scan: `listQueueEntries` over those 5000 took 3.6 s, measured while the test run was loading the machine, and the drain lists the whole queue on every pass. See R2. |
+| F5 | fixed | `failedMessageId` is kept on the entry. The view leaves out any part holding that id, and the drain's race path names the part with `resolveFailedPart` once the receipt is written. Tested. |
+| F6 | fixed, one window accepted | Dismiss and resend re-read the entry just before writing. Reconcile re-reads after its lookup and settles only when `updatedAt` did not move. The webhook still takes no claim, so a report written between that re-read and the write is lost. That window is synchronous code with no await, and reconcile (Slack only) and failure reports (WhatsApp only) never touch the same entry today. The only reach is a WhatsApp report landing within that sub-millisecond gap of a dismiss or resend, and the loss is cosmetic on an entry being closed. Rated P2, accepted, and named in limitation 6. |
+| F7 | fixed | Reconcile now runs on its own `reconciling` chain. The reply drain and the sweep stay on `draining`, so a slow lookup never holds a reply. The 60 s budget is checked before each lookup starts, so one pass can run over it by up to one lookup (5 pages of the send timeout). That is harmless off the drain chain. See R3 for shutdown. |
+| F8 | fixed | The listener comment sits directly above `listenVerb` again, and the dead-letter helpers sit above it with their own comments. |
+| F9 | fixed | New tests cover the held claim (`queue-entry-busy`), the resend rerun after it was cut short, the drain's `postedIn` write, a report that arrives during a lookup, the budget, the early report and the bulk close. |
+| F10 | fixed | Limitation 3 now says a part with no recorded target is never looked up. Limitations 5 and 6 are new and match the code. |
+
+### New findings
+
+| id | severity | file:line | what is wrong | why it matters | suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| R1 | P2 | `runtime/lib/channel-slack.ts:91`, `:1002` | The no-metadata flag never clears. It is keyed by secret name, not by workspace. Nothing in `channel setup slack`, `channel list` or the doctor shows it or removes it. The only trace is one log line when it is written. If a token is replaced under the same name, or the workspace later accepts metadata, reconcile stays off for good without anyone being told. Separately, when the flag write itself fails, the send throws and the drain records `unknown` although nothing was posted (probe: `EACCES`, one post). That is safe for at-most-once but says "may have landed". | The operator cannot tell why Slack unknowns never settle. | Clear the flag when `channel setup slack` stores a new bot token, and name it in `channel list --json` or the doctor's listener leg. Catching a failed flag write as a definite not-posted error, instead of a throw, would avoid the false `unknown`. |
+| R2 | P2 | `runtime/lib/channel-queue.ts` (`listQueueEntries`, called by every drain pass) | Open dead letters are never deleted, and every drain pass parses every queue file. At 5000 dead letters one list took 3.6 s under load. | Each inbound reply's drain slows on a host where nobody closes the pile. The count is visible in the doctor, but no threshold makes it a warning. | No automatic deletion. Have the doctor's listener leg warn past a threshold such as 500 dead letters on a channel and name `dismiss --older-than`. |
+| R3 | P2 | `.skilled/bin/bots.cjs` (listener exit awaits `reconciling`) | A lookup in flight takes no abort signal. Listener shutdown therefore waits for it, up to 5 history calls of the send timeout. | A stop request can take minutes. A service manager that kills the process meanwhile leaves a claim that the next take treats as stale, so the cost is delay, not state damage. | Pass the listener's stop signal into the lookup and abort it on stop. |
+| R4 | P2 | `.skilled/bin/bots.cjs` (`closeDeadVerb` bulk branch) | The confirmation counts the pile once. `dismissDeadLettersOlderThan` then lists again at its own `now`, so an entry that crossed the age while the operator read the prompt is closed too, beyond the count they typed `yes` to. | Small and only while the prompt waits, but the typed yes then covers more than it named. | Pass the keys shown in the prompt to the bulk close and close only those. |
+
+### Merge check
+
+`git diff 66e511a86bb 0524125756a -- runtime/lib/channel-approval.ts` shows exactly this build's two changes: the `ITEM_ANSWERED_KIND` import and its use in `ANSWERED_FIRST`. The integration branch's `readChannelConfig` import stays in the same import list. Measured against the integration head, the merge touches only this child's 20 files.
+
+### Re-check runs
+
+- 23 targeted files from `runtime`, with a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME`. They were my earlier 22 plus `pull-request`, the file the builder's summary names; the builder lists no full set, so this is my selection. Result: `Test Files 23 passed (23)`, `Tests 843 passed (843)`, exit 0.
+- `npm run typecheck`: exit 0.
+- Comment hygiene on this child's own changes (`git diff -U0 66e511a86bb..HEAD` over `.skilled/bin` and the runtime, searched for spec ids, phase and task numbers, `specs/`, `F<n>` and `D<n>`): no match, exit 1. The same search from `14e1815945d` matches only test data brought in from the integration branch.
+
+COUNTS p0=0 p1=0

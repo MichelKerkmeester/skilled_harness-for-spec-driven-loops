@@ -138,11 +138,12 @@ Built in worktree `723-r021-012` on branch `worktrees/723-r021-012`, fast-forwar
 ## Known Limitations
 
 1. **The whole suite was not run here.** The builder brief keeps it for the coordinator's merge gate, so T008 ran the 22 files that touch or import the changed modules.
-2. **The Slack lookup's API shape is read from Slack's documentation, not from a live call.** No real credential may be used, so `metadata` on `chat.postMessage` and `include_all_metadata` on the history reads are pinned by fakes only. A workspace that rejects metadata would fail every Slack send, so the first real send after the merge is the check.
+2. **The Slack lookup's API shape is read from Slack's documentation, not from a live call.** No real credential may be used, so `metadata` on `chat.postMessage` and `include_all_metadata` on the history reads are pinned by fakes only. A workspace that rejects metadata falls back to posts without it, so the first real send after the merge is the check of whether Slack's refusal carries a metadata-named error as documented.
 3. **A part sent before its target was recorded is never looked up.** Reconcile searches only the chat and thread the drain wrote on the part when it went out, so an `unknown` entry from an older build stays unresolved for the operator.
 4. **Open dead letters are bounded by the operator, not by the sweep.** The text list caps at 50 and `dismiss --older-than` closes a pile, but a host where nobody closes them keeps every file.
 5. **Slack settles an unknown send only when it finds it.** An unknown Slack send whose post is not found stays unknown until the operator acts.
 6. **A failure report can still race a close by a moment.** Dismiss, resend and reconcile read the entry again just before they write and keep a report found there, but a report written between that read and the write is lost, because the webhook takes no claim.
+7. **A listener stop waits for a lookup in flight.** A Slack lookup takes no stop signal, so stopping the listener can wait up to 5 history calls of the send timeout. A process killed meanwhile leaves a claim the next take treats as stale, so the cost is delay, not state.
 
 ### Review fixes
 
@@ -158,6 +159,15 @@ The review found one P0, one P1 and eight P2s. Each is fixed in the follow-up co
 - **F8:** the dead-letter helpers sit above the listener's comment again.
 - **F9:** tests for a held claim and for a resend rerun after it was cut short.
 - **F10:** limitation 3 now matches the code.
+
+### Re-check fixes
+
+The re-check found no P0 or P1. Three of its P2s are closed in a third commit, and the fourth stays as limitation 7:
+
+- **R1:** `bots channel list` prints a `slack-no-metadata` line, and `--json` a `slackNoMetadata` list, for each workspace recorded as refusing metadata, naming the file to delete once the app accepts it; the doctor shows it. A refusal whose record cannot be written ends the entry `failed` with `slack-metadata-flag-unwritable`, not `unknown`, because nothing was posted.
+- **R2:** the doctor warns when one channel holds 500 or more dead letters, naming the scan cost and `bots channel dismiss --older-than`.
+- **R4:** the bulk close receives the keys its prompt counted and closes only those.
+- **R3:** recorded as limitation 7.
 
 ### Seams for the merge
 
