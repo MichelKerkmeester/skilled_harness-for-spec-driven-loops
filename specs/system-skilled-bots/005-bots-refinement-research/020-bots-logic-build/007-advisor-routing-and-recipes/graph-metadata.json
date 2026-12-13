@@ -18,7 +18,10 @@
       "advisor routing and recipes plan",
       "advisor routing and recipes tasks",
       "advisor routing and recipes acceptance criteria",
-      "advisor routing and recipes goal"
+      "advisor routing and recipes goal",
+      "nightly deep review probe waiver",
+      "bots command top3 decision",
+      "advisor routing and recipes summary"
     ],
     "key_topics": [
       "advisor",
@@ -35,17 +38,28 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
-      ".skilled/bin/bots.cjs",
-      ".skilled/bin/skill-advisor.cjs",
-      ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/commands/deep/review.md",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/scoring-compatibility.json",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/command-bridges.generated.json",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/README.md",
+      ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/fixtures/gate2-golden-prompts.jsonl",
+      ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-routing-baseline.json",
+      ".skilled/skills/system-skilled-bots/command-metadata.json",
+      ".skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt",
+      ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
+      "scripts/README.md"
     ],
     "entities": [
       {
@@ -79,21 +93,87 @@
         "source": "derived"
       },
       {
-        "name": "SKILL.md",
+        "name": "decision-record.md",
         "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "skill-advisor.cjs",
+        "name": "review.md",
+        "kind": "doc",
+        "path": ".skilled/commands/deep/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "derive-command-bridges.cjs",
         "kind": "file",
-        "path": ".skilled/bin/skill-advisor.cjs",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "scoring-compatibility.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/scoring-compatibility.json",
+        "source": "derived"
+      },
+      {
+        "name": "command-bridges.generated.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/command-bridges.generated.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "command-bridges-drift-guard.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "gate2-golden-prompts.jsonl",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/fixtures/gate2-golden-prompts.jsonl",
+        "source": "derived"
+      },
+      {
+        "name": "command-routing-baseline.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-routing-baseline.json",
+        "source": "derived"
+      },
+      {
+        "name": "command-metadata.json",
+        "kind": "config",
+        "path": ".skilled/skills/system-skilled-bots/command-metadata.json",
+        "source": "derived"
+      },
+      {
+        "name": "bot.txt",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt",
+        "source": "derived"
+      },
+      {
+        "name": "recipe-gate.vitest.ts",
+        "kind": "test",
+        "path": ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
+        "source": "derived"
+      },
+      {
+        "name": "posture.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts",
         "source": "derived"
       },
       {
@@ -125,77 +205,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Problem Statement On",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Metadata",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "On `5bd376a5991`, \"schedule a nightly bot to run the deep review\" ranks `/deep:review` at 0.95 and `sk-code` at 0.8463 above `/bots:schedule` at 0.82; \"make my bot post to slack when the commit lands\" returns only `sk-git`; \"grant the bot standing approval to send\" returns bots with no command",
     "created_at": "2026-12-12T19:15:53Z",
-    "last_save_at": "2026-12-12T19:36:59.446Z",
+    "last_save_at": "2026-12-13T05:21:57.408Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,14 +217,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7f4055f3d294a05d5a20770e7e30a9cbe0b51871c56d6c884c305fffc69591be",
+    "source_fingerprint": "sha256:d4975126e344890119254cc59eca7de2fbc8082be541a0caa0da0fde79816c8e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e58d70335b3374291e5ba77d79e6e638913869ca52c78815ecdcdcc64de39131",
+      "spec.md": "ea3e1fdce56b38093766d4a296111aaf0e5adebb1a8c4edbf4c2be6a5e59524f",
       "plan.md": "51117dea98916ae586be3f299b9bb28641d0efe085b4305856bf15a4eeea81d9",
-      "tasks.md": "6cc3ea5d4828beab7e04d31dc9ccd26c4c91b879196bba4936faa7f3a83839be"
+      "tasks.md": "fc5f34241b2abf2a48dece89c65ac4de33d45f73fa31fb6d85c516b8f131a5b1",
+      "decision-record.md": "08379f85236a0f171ddffb4e977e8e9bf2dac19194126300c3ad379798f88277",
+      "implementation-summary.md": "6fabcd8d7ea6466c536b8d062f423f68591c09561ff8211d8d9b829937ecfe80"
     },
     "last_active_at": null
   }

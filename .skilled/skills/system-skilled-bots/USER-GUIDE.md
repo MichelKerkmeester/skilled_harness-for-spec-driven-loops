@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.97.0
+version: 1.2.98.0
 ---
 
 # Skilled Bots User Guide
@@ -574,7 +574,7 @@ FAIL: definition.cursor-invalid: bots/digest/BOT.md: cursor-invalid (expected tr
 
 ### 3.9 Start from a recipe
 
-Six recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
+Seven recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
 
 | Recipe | Starts | What it is for |
 |---|---|---|
@@ -584,8 +584,9 @@ Six recipes ship with the runtime, each a complete bot definition in `bot.txt` w
 | `commit-reviewer` | cron `0 * * * *` | writes one review file per new commit on a branch |
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
+| `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
 
-Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default.
+Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default, apart from `scheduled-deep-review`'s `spec_folder`: the review keeps its state in a spec folder you already have, so the copy refuses `parameter-missing` without one.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses its defaults.
 
@@ -2403,7 +2404,7 @@ The bare line is for `answer`, `enable`, `skill`, `run`, `disable`, `pause`, `re
 
 **Uses:** The shipped recipe `clickup-code-review`, an event start on ClickUp, the secret `clickup-webhook`, the intake listener with its health check and the drain job.
 
-The recipe writes one file, `bots/clickup-code-review/BOT.md`. Each completed run writes one review to `reviews/clickup-<task-id>.md` and changes nothing outside `reviews/`.
+The recipe writes one file, `bots/clickup-code-review/BOT.md`. Each completed run works in a numbered worktree of its own, because the event text is not yours, writes one review to `reviews/clickup-<task-id>.md` in that tree and changes nothing outside `reviews/`.
 
 **The BOT.md:**
 
@@ -2414,7 +2415,7 @@ id: clickup-code-review
 trigger: {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}
 runtime: {kind: cli-codex}
 budget: {maxIterations: 6, timeoutSeconds: 900}
-isolation: shared
+isolation: worktree
 delivery: local-only
 version: 1.0.0.0
 ---
@@ -2445,7 +2446,7 @@ PASS: config: bots/config.json reads cleanly
 PASS: identity: local/bots-guide (from config)
 PASS: definition: bots/clickup-code-review/BOT.md parses as clickup-code-review
 PASS: executor-bounds: bots/clickup-code-review/BOT.md: runtime cli-codex within the executor's bounds
-PASS: isolation: bots/clickup-code-review/BOT.md: shared
+PASS: isolation: bots/clickup-code-review/BOT.md: worktree
 PASS: posture: bots/clickup-code-review/BOT.md: cli-codex honors sandbox workspace-write
 ```
 
@@ -2973,7 +2974,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the runtime up, builds the terminal screen and checks the install.
 - [README.md](./README.md) is the folder's front door and names the four modes.
 - [assets/bot-template.txt](./assets/bot-template.txt) is the `BOT.md` template with every key and its default.
-- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery: six recipes, each with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
+- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery: seven recipes, each with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
 - [skilled-bot-creation/references/bot-definition.md](./skilled-bot-creation/references/bot-definition.md) is every field a `BOT.md` may carry and what the runtime does with it.
 - [skilled-bot-creation/SKILL.md](./skilled-bot-creation/SKILL.md) writes or edits a `BOT.md` from that template.
 - [skilled-bot-execution/SKILL.md](./skilled-bot-execution/SKILL.md) starts a run, queues or drains a request and answers a needs-you item.

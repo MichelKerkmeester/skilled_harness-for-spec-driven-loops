@@ -20,7 +20,10 @@
         "write a bot",
         "new bot.md",
         "make a workflow",
-        "bot recipe"
+        "bot recipe",
+        "post to slack",
+        "bot on every commit",
+        "when a commit lands"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -31,13 +34,18 @@
           "inventoryId": "command-bots-create",
           "order": 41,
           "id": "command-bots-create",
-          "name": "/bots:create",
-          "description": "",
+          "name": "command-bots-create",
+          "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
           "keywords": [
             "/bots:create",
             "author a bot",
             "write a bot",
-            "new bot.md"
+            "new bot.md",
+            "make a workflow",
+            "bot recipe",
+            "post to slack",
+            "bot on every commit",
+            "when a commit lands"
           ],
           "domains": [
             "bots",
@@ -47,7 +55,12 @@
             "/bots:create",
             "author a bot",
             "write a bot",
-            "new bot.md"
+            "new bot.md",
+            "make a workflow",
+            "bot recipe",
+            "post to slack",
+            "bot on every commit",
+            "when a commit lands"
           ]
         },
         "python": {
@@ -55,7 +68,7 @@
           "inventoryId": "command-bots-create",
           "order": 52,
           "id": "command-bots-create",
-          "description": "",
+          "description": "Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.",
           "slashMarkers": [
             "/bots:create",
             "bots:create"
@@ -77,7 +90,10 @@
         "chat with the bot",
         "manage bot channels",
         "remember for the bot",
-        "propose a bot skill"
+        "propose a bot skill",
+        "start the bot",
+        "launch the bot",
+        "standing approval"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -88,15 +104,20 @@
           "inventoryId": "command-bots-run",
           "order": 42,
           "id": "command-bots-run",
-          "name": "/bots:run",
-          "description": "",
+          "name": "command-bots-run",
+          "description": "Run, queue or drain runs, answer an item, chat, manage channels, remember or propose a skill. :auto/:confirm.",
           "keywords": [
             "/bots:run",
             "run the bot",
             "drain the bot queue",
             "answer the bot",
+            "chat with the bot",
+            "manage bot channels",
+            "remember for the bot",
+            "propose a bot skill",
             "start the bot",
-            "launch the bot"
+            "launch the bot",
+            "standing approval"
           ],
           "domains": [
             "bots",
@@ -107,8 +128,13 @@
             "run the bot",
             "drain the bot queue",
             "answer the bot",
+            "chat with the bot",
+            "manage bot channels",
+            "remember for the bot",
+            "propose a bot skill",
             "start the bot",
-            "launch the bot"
+            "launch the bot",
+            "standing approval"
           ]
         },
         "python": {
@@ -116,7 +142,7 @@
           "inventoryId": "command-bots-run",
           "order": 53,
           "id": "command-bots-run",
-          "description": "",
+          "description": "Run, queue or drain runs, answer an item, chat, manage channels, remember or propose a skill. :auto/:confirm.",
           "slashMarkers": [
             "/bots:run",
             "bots:run"
@@ -135,7 +161,8 @@
         "schedule a bot",
         "bot schedule",
         "preview a bot schedule",
-        "pause the bot"
+        "pause the bot",
+        "schedule a nightly bot"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -146,13 +173,15 @@
           "inventoryId": "command-bots-schedule",
           "order": 43,
           "id": "command-bots-schedule",
-          "name": "/bots:schedule",
-          "description": "",
+          "name": "command-bots-schedule",
+          "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
           "keywords": [
             "/bots:schedule",
             "schedule a bot",
             "bot schedule",
-            "pause the bot"
+            "preview a bot schedule",
+            "pause the bot",
+            "schedule a nightly bot"
           ],
           "domains": [
             "bots",
@@ -162,7 +191,9 @@
             "/bots:schedule",
             "schedule a bot",
             "bot schedule",
-            "pause the bot"
+            "preview a bot schedule",
+            "pause the bot",
+            "schedule a nightly bot"
           ]
         },
         "python": {
@@ -170,7 +201,7 @@
           "inventoryId": "command-bots-schedule",
           "order": 54,
           "id": "command-bots-schedule",
-          "description": "",
+          "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
           "slashMarkers": [
             "/bots:schedule",
             "bots:schedule"
@@ -201,13 +232,15 @@
           "inventoryId": "command-bots-status",
           "order": 44,
           "id": "command-bots-status",
-          "name": "/bots:status",
-          "description": "",
+          "name": "command-bots-status",
+          "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
           "keywords": [
             "/bots:status",
             "bot status",
             "bot inbox",
-            "which bots are installed"
+            "which bots are installed",
+            "bot activity",
+            "bot routines"
           ],
           "domains": [
             "bots",
@@ -217,7 +250,9 @@
             "/bots:status",
             "bot status",
             "bot inbox",
-            "which bots are installed"
+            "which bots are installed",
+            "bot activity",
+            "bot routines"
           ],
           "readOnly": true
         },
@@ -226,7 +261,7 @@
           "inventoryId": "command-bots-status",
           "order": 55,
           "id": "command-bots-status",
-          "description": "",
+          "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
           "slashMarkers": [
             "/bots:status",
             "bots:status"

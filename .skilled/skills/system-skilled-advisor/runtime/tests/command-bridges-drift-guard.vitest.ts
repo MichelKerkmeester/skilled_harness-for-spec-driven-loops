@@ -55,6 +55,7 @@ interface CompatibilityRow {
 }
 
 interface CompatibilitySnapshot {
+  readonly metadataBridgedHubs?: readonly string[];
   readonly typescript: readonly CompatibilityRow[];
   readonly python: readonly CompatibilityRow[];
   readonly pythonOwnerNormalization: Readonly<Record<string, string>>;
@@ -69,6 +70,7 @@ interface StandaloneCommand {
   readonly ownedSignals: readonly string[];
   readonly mutating: string;
   readonly recordSkillId: string;
+  readonly standalone: boolean;
 }
 
 interface TypescriptEvidence {
@@ -245,13 +247,14 @@ function handRows(platform: Runtime): CompatibilityRow[] {
     .sort((left, right) => left.order - right.order);
 }
 
-// A standalone skill's command is the one bridge its metadata declares, matched by
-// command rather than by id because a command can enter the inventory under a row
-// carrying its own historical id.
+// A standalone skill's command, or a metadata-bridged hub's, is the one bridge its
+// metadata declares, matched by command rather than by id because a command can
+// enter the inventory under a row carrying its own historical id.
 function standaloneCommands(): StandaloneCommand[] {
+  const bridgedHubs = new Set(compatibilitySnapshot().metadataBridgedHubs ?? []);
   const records = new Map(
     metadataProjection()
-      .filter((entry) => entry.standalone === true)
+      .filter((entry) => entry.standalone === true || bridgedHubs.has(entry.skillId))
       .map((entry) => [entry.command, entry] as const),
   );
   return inventoryProjection()
@@ -266,6 +269,7 @@ function standaloneCommands(): StandaloneCommand[] {
         ownedSignals: [...(record.ownedSignals ?? [])],
         mutating: record.mutating ?? '',
         recordSkillId: record.skillId,
+        standalone: record.standalone === true,
       };
     });
 }
@@ -313,9 +317,10 @@ function typescriptEvidence(): TypescriptEvidence[] {
       id: command.inventoryId,
       name: command.inventoryId,
       description: command.description,
-      keywords: [...command.ownedSignals],
+      // A metadata-bridged hub's row leads with its typed slash string.
+      keywords: [...(command.standalone ? [] : [command.command]), ...command.ownedSignals],
       domains: [commandNamespace(command.command), 'command'],
-      intentSignals: [...command.ownedSignals],
+      intentSignals: [...(command.standalone ? [] : [command.command]), ...command.ownedSignals],
       readOnly: command.mutating === 'read-only',
     })),
   ];
@@ -442,6 +447,58 @@ describe('command-bridges drift guard', () => {
       (entry) => entry.routingEnabled !== false,
     ).length;
     expect([typescriptActiveAll, inventoryIds.length]).toContain(COMMAND_BRIDGES.length);
+  });
+
+  it('keeps no hand row for a hub that bridges its commands from metadata', () => {
+    const bridgedHubs = compatibilitySnapshot().metadataBridgedHubs ?? [];
+    expect(bridgedHubs).toContain('system-skilled-bots');
+    const owner = new Map(inventoryProjection().map((entry) => [entry.id, entry.skillId] as const));
+    for (const platform of ['typescript', 'python'] as const) {
+      const handOwned = handRows(platform)
+        .filter((row) => bridgedHubs.includes(owner.get(row.inventoryId) ?? ''))
+        .map((row) => row.inventoryId);
+      expect(handOwned, `${platform} hand rows for a metadata-bridged hub`).toEqual([]);
+    }
+    const bots = GENERATED_COMMAND_BRIDGES.filter(
+      (entry) => entry.ownerSkill === 'system-skilled-bots' && !entry.id.startsWith(DOCTOR_PREFIX),
+    );
+    expect(bots.map((entry) => entry.id).sort()).toEqual([
+      'command-bots-create',
+      'command-bots-run',
+      'command-bots-schedule',
+      'command-bots-status',
+    ]);
+    for (const entry of bots) {
+      expect(entry.routingEnabled, entry.id).toBe(true);
+      expect(entry.name, entry.id).toBe(entry.id);
+    }
+  });
+
+  it('refuses a hand row for a metadata-bridged hub and a bridged name that is not a hub', () => {
+    const { metadataEntries, metadataBridgedHubs, assertNoBridgedHandRows } = createRequire(
+      import.meta.url,
+    )(join(COMMAND_BRIDGES_DIR, 'derive-command-bridges.cjs')) as {
+      metadataEntries: () => Array<{ id: string; skillId: string; standalone: boolean }>;
+      metadataBridgedHubs: (value: unknown, metadata: unknown[]) => Set<string>;
+      assertNoBridgedHandRows: (
+        entries: unknown[],
+        rows: Array<{ inventoryId: string }>,
+        bridgedHubs: Set<string>,
+      ) => void;
+    };
+    const metadata = metadataEntries();
+    const bridged = metadataBridgedHubs(['system-skilled-bots'], metadata);
+
+    expect(() => assertNoBridgedHandRows(metadata, [{ inventoryId: 'command-bots-run' }], bridged))
+      .toThrow('command-bots-run has a hand row');
+    expect(() => assertNoBridgedHandRows(metadata, [{ inventoryId: 'command-create-agent' }], bridged))
+      .not.toThrow();
+    // A standalone skill is generated already, so naming one is a mistake.
+    expect(() => metadataBridgedHubs(['sk-prompt'], metadata))
+      .toThrow('metadataBridgedHubs names sk-prompt');
+    // A name with no command metadata has nothing to generate from.
+    expect(() => metadataBridgedHubs(['no-such-hub'], metadata))
+      .toThrow('metadataBridgedHubs names no-such-hub');
   });
 
   it('preserves the Python bridge records, order, and owner normalization byte-for-byte', () => {
