@@ -323,7 +323,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  type answer  Bksp delete  Esc replies  Ctrl+C close  Ctrl+D exit
+ Enter arm  type answer  Esc replies  Tab bots  Ctrl+C close  Ctrl+D exit
 ```
 
 **120x40**
@@ -475,7 +475,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  Esc close  Ctrl+D exit         ✗ bots: answer-not-approver
+ Enter arm  Esc close  Tab bots  Ctrl+D exit        ✗ bots: answer-not-approver
 ```
 
 **120x40**
@@ -520,7 +520,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
                               │   ── hello ──────────────────────────────────────────────────────────────────────────
                               │     ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- Enter arm  ↑↓ move  1-9 pick  t type  n deny  y approve once  Esc close  Ctrl+D exit       ✗ bots: answer-not-approver
+ Enter arm  ↑↓ move  1-9 pick  t type  n deny  Esc close  Tab bots  Ctrl+D exit             ✗ bots: answer-not-approver
 ```
 
 ### Decision overlay, gone

@@ -82,6 +82,7 @@ and findings belong here.
 | Final gates | Done | cargo 1131 passed, 0 failed, 0 ignored; fmt and clippy exit 0; typecheck exit 0; 29 merged vitest files 1054 passed |
 | UI review fixes | Done | Both P1s, card reply clicks and the P2s closed; cargo 1140 passed, 0 failed, 0 ignored |
 | Pictures after the review | Done | 27, 115, 118 to 125 retaken and 126 added from `b37f3dd5421`, headless, each read by eye |
+| UI re-check fixes | Done | F13 to F18 closed; cargo 1141 passed, 0 failed, 0 ignored |
 
 ### Deviations and findings
 

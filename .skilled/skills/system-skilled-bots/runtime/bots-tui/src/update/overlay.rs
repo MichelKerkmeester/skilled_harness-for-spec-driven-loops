@@ -351,6 +351,12 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     .top
                     .max(layout.lines.len().saturating_sub(layout.room));
             }
+            // While the card takes a typed answer the window ends on the typed line, the card's
+            // last, so on a short screen the words being written stay in view rather than the
+            // earlier-lines marker and the card's head.
+            if on_card && overlay.phase == Phase::Typing {
+                reveal = true;
+            }
             let effects = match answer {
                 Some((text, scope)) => {
                     state.overlay_view.armed = None;

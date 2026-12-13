@@ -131,6 +131,8 @@ A third run after the UI review, from the release build of `b37f3dd5421` (sha256
 | The folded ask row draws at every width from 16 body rows | The status row that once said the ask under 100 columns is gone, so the narrow page had nowhere to name it |
 | Ctrl+P from a sheet closes the sheet | The menu lists the page's commands, which a sheet hides |
 | A command matched by its own name ranks above one matched by its detail | A bot whose id starts with `ask` made `run` outrank `ask` for the ask line |
+| A card taking a typed answer keeps the window on its typed line | At 60x14 under the stacked panel and the earlier-lines marker, the at-rest cut showed the card's head and hid the words being typed |
+| `Tab bots` ranks above the plain keys, and `Ctrl+C close` with it | The mockup keeps Tab among the first typing hints; every surface Ctrl+C closes also closes on Esc, so it gives way first, and `Esc stop` keeps its place as a way out |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -140,8 +142,10 @@ A third run after the UI review, from the release build of `b37f3dd5421` (sha256
 
 | Check | Before (`303919a79f0`) | After |
 |-------|--------|-------|
-| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1140 passed, 0 failed, 0 ignored, exit 0, after the UI review fixes (nine new tests). Before them: 1131 passed, 0 failed, 0 ignored on the tree after the second merge. Step by step: 1154 passed and 2 ignored after the tab removal; 1128 after the closing work (the lib lost 34 tests with the deleted modules, answer_flow gained the 2 unignored, render_keys 6); 1129 with the ranking test; 1131 with 2 tests the integration branch brought |
-| Per binary after | - | lib 590, answer_flow 55, architecture 6, chat 221, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 108 |
+| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1141 passed, 0 failed, 0 ignored, exit 0, after the UI re-check fixes (one new test; the short-screen typing test was rewritten in place). 1140 after the first UI review fixes (nine new tests). Before them: 1131 passed, 0 failed, 0 ignored on the tree after the second merge. Step by step: 1154 passed and 2 ignored after the tab removal; 1128 after the closing work (the lib lost 34 tests with the deleted modules, answer_flow gained the 2 unignored, render_keys 6); 1129 with the ranking test; 1131 with 2 tests the integration branch brought |
+| Per binary after | - | lib 590, answer_flow 55, architecture 6, chat 221, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 109 |
+| The rewritten short-screen typing test against the committed code | - | `a_short_screen_keeps_the_typed_answer_in_view` now settles the page's reads, so the card stands under the conversation and the stacked panel; it fails on `5c70a7d663c` and passes with the fix |
+| Resting card sanitize | - | dropping `printable` from the resting card's question fails `hostile_text_never_reaches_the_frame_raw` |
 | Mutation checks on the rewritten sanitize test | - | dropping `printable` from the panel line, the card content, the menu's answer detail or the folded ask row each fails `hostile_text_never_reaches_the_frame_raw`; reversing the name-first ranking fails `the_ask_line_outranks_a_verb_on_a_bot_named_ask` |
 | pty_smoke under load | - | One earlier full run failed `interposer_passes_a_paste_with_escapes_whole`; rerun alone 34 passed, 0 failed; every later full run passed 34 |
 | `cargo fmt --check` | - | exit 0 |
@@ -164,9 +168,9 @@ A third run after the UI review, from the release build of `b37f3dd5421` (sha256
 2. **The non-card prompt path stays in the reducer.** `open_prompt` still takes an on-card flag, and eleven reducer tests in `update/overlay.rs` open the prompt off the card to drive the answer keys without a page. No screen opens it and nothing draws it; moving those tests onto the card is a change of its own.
 3. **Spinner frames in `tests/golden/chat.txt`** (9 lines) predate this phase.
 4. **Cold start (CHK-110)** was not measured.
-5. **README drift outside the source READMEs.** The source and gallery READMEs no longer name deleted files. The bots-tui README's key table still describes the list tabs, and `manual-testing-playbook/terminal-screen/mouse-click-targets.md` still names `list_row_at`, `tab_bar.rs` and the deleted screens; docs are the docs-and-pictures phase's scope.
+5. **Docs outside the crate.** The crate README's key table, its conversation section and its look section, `tests/panes/README.md` and `manual-testing-playbook/terminal-screen/mouse-click-targets.md` now describe the one screen. The playbook was rewritten from the code and has not been run live, because it needs a real terminal outside an AI session. `skilled-bot-status/references/terminal-screen.md` and `tabs-and-navigation.md` still describe the tabs.
 6. **`column_rule` kept.** The UI review counted it dead, but the bots column's divider calls it from `screens/mod.rs`.
-7. **AC-006's order.** On an armed typed answer Esc runs five steps, nearest first: disarm, leave the typing, close the card, take the filter off, move the keys. The criterion's wording lists four, typing before arming.
+7. **AC-006's order.** On an armed typed answer Esc runs five steps, nearest first: disarm, leave the typing, close the card, take the filter off, move the keys. The criterion's wording was amended to that order after the reviewer and the coordinator accepted it.
 <!-- /ANCHOR:limitations -->
 
 ---

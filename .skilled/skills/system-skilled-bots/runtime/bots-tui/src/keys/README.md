@@ -92,7 +92,7 @@ keys/
 
 `description_of` returns the description of the first row with a label anywhere in the table. `description_in` returns the description of the first row with that label that is bound in one stack and one set of facts, and falls back to the first row with the label anywhere. The stack-aware form exists because one label can name two keys that do different things where each binds, as `d detail` does in a list and on the Chat tab.
 
-`label_priority` orders the labels of one footer line. The exit key comes first and the help key next. The ways out, such as a back, a close, a quit and an exit, come before everything else.
+`label_priority` orders the labels of one footer line. The exit key comes first and the help key next. The ways out, such as a back, a close, a quit and an exit, come next, then Tab, which leaves a typed answer or draft in place, and then everything else.
 
 ### The mouse labels
 

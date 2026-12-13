@@ -3978,6 +3978,41 @@ fn hostile_screen(cols: u16, rows: u16) -> State {
     state
 }
 
+/// Lands the hostile bot's timeline, whose one question is the hostile item, so the page draws it as
+/// the resting card in the timeline.
+fn land_hostile_timeline(state: &mut State) {
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    update(
+        state,
+        Msg::Shown {
+            bot: BotId(EVIL_BOT.to_string()),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(bots_tui::model::TimelinePayload {
+                    version: 1,
+                    bot_id: EVIL_BOT.to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    truncated: false,
+                    entries: vec![bots_tui::model::TimelineEntry::Item(
+                        bots_tui::model::ItemEntry {
+                            id: ItemId("i1".to_string()),
+                            at: "2026-11-25T21:10:00.000Z".to_string(),
+                            question: EVIL_QUESTION.to_string(),
+                            state: ItemState::Open,
+                            expires_at: "2099-01-01T00:00:00.000Z".to_string(),
+                            ..bots_tui::model::ItemEntry::default()
+                        },
+                    )],
+                }),
+                warning: None,
+            }),
+        },
+    );
+}
+
 /// Asserts no drawn cell holds a control character or a bidi override, and no surface drew the
 /// hostile text unreplaced. The terminal buffer skips a zero-width character, so text that skipped
 /// `printable` shows as its letters run together (`Shipitnow`, `evil[2J`) rather than as a raw
@@ -4021,6 +4056,16 @@ fn hostile_text_never_reaches_the_frame_raw() {
             page.iter()
                 .any(|row| row.contains("asks: ") && row.contains(CLEAN_QUESTION)),
             "{cols}x{rows}: no folded ask row names the question: {text}"
+        );
+
+        // With the bot's timeline read, the question draws as the resting card in the timeline.
+        land_hostile_timeline(&mut state);
+        let resting = draw(&state, cols, rows);
+        assert_no_raw_control(&resting, &format!("the resting card at {cols}x{rows}"));
+        let text = resting.join("\n");
+        assert!(
+            text.contains("evil?[2J asks") && text.contains(CLEAN_QUESTION),
+            "{cols}x{rows}: no resting card names the question: {text}"
         );
 
         // The card opens on the waiting question.
@@ -4216,6 +4261,31 @@ fn ctrl_p_opens_the_page_menu_from_every_sheet() {
             bots_tui::state::palette_listed(&state),
             page_menu,
             "the menu from {sheet} lists other commands than the page's"
+        );
+    }
+}
+
+/// Typing on the card keeps `Tab bots` on a narrow bar, the way off the card that leaves the words
+/// in place, ahead of `type answer`, which names no key, and the universal `Bksp delete`.
+#[test]
+fn the_typing_footer_keeps_tab_bots_on_a_narrow_bar() {
+    for cols in [80u16, 60] {
+        let mut state = inbox_with_item();
+        state.size = Size { cols, rows: 24 };
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        press(&mut state, Key::Alt('n'));
+        let typed_row = bots_tui::state::list_rows(state.overlay.as_ref().expect("the card opens"))
+            .iter()
+            .position(|row| *row == bots_tui::state::ListRow::Type)
+            .expect("the card offers a typed answer");
+        let digit = char::from_digit(u32::try_from(typed_row + 1).unwrap_or(1), 10).unwrap_or('1');
+        press(&mut state, Key::Char(digit));
+        press(&mut state, Key::Char('o'));
+        let drawn = draw(&state, cols, 24);
+        let footer = &drawn[23];
+        assert!(
+            footer.contains("Tab bots") && footer.contains("Esc replies"),
+            "{cols} columns: {footer:?}"
         );
     }
 }

@@ -3804,7 +3804,7 @@ cursor 5,9
 
    ❯ zq7
 ────────────────────────────────────────────────────────────
- Enter send  Ctrl+J new line  Esc leave  Ctrl+D exit
+ Enter send  Esc leave  Tab bots  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:7-18 fg=Red bg=Reset mod=BOLD
 style 0:19-21 fg=DarkGray bg=Reset mod=NONE
@@ -3833,12 +3833,12 @@ style 13:3-3 fg=Reset bg=Reset mod=BOLD
 style 14:0-59 fg=DarkGray bg=Reset mod=DIM
 style 15:1-5 fg=Reset bg=Reset mod=DIM
 style 15:6-10 fg=DarkGray bg=Reset mod=NONE
-style 15:13-18 fg=Reset bg=Reset mod=DIM
-style 15:19-27 fg=DarkGray bg=Reset mod=NONE
-style 15:30-32 fg=Reset bg=Reset mod=DIM
-style 15:33-38 fg=DarkGray bg=Reset mod=NONE
-style 15:41-46 fg=Reset bg=Reset mod=DIM
-style 15:47-51 fg=DarkGray bg=Reset mod=NONE
+style 15:13-15 fg=Reset bg=Reset mod=DIM
+style 15:16-21 fg=DarkGray bg=Reset mod=NONE
+style 15:24-26 fg=Reset bg=Reset mod=DIM
+style 15:27-31 fg=DarkGray bg=Reset mod=NONE
+style 15:34-39 fg=Reset bg=Reset mod=DIM
+style 15:40-44 fg=DarkGray bg=Reset mod=NONE
 cursor 5,13
 
 === sizes: the chat composer 80x24 color
@@ -4915,7 +4915,7 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  type answer  Bksp delete  Esc replies  Ctrl+C close  Ctrl+D exit
+ Enter arm  type answer  Esc replies  Tab bots  Ctrl+C close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
@@ -4938,14 +4938,14 @@ style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM
 style 23:16-22 fg=DarkGray bg=Reset mod=NONE
-style 23:25-28 fg=Reset bg=Reset mod=DIM
-style 23:29-35 fg=DarkGray bg=Reset mod=NONE
+style 23:25-27 fg=Reset bg=Reset mod=DIM
+style 23:28-35 fg=DarkGray bg=Reset mod=NONE
 style 23:38-40 fg=Reset bg=Reset mod=DIM
-style 23:41-48 fg=DarkGray bg=Reset mod=NONE
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-style 23:57-62 fg=DarkGray bg=Reset mod=NONE
-style 23:65-70 fg=Reset bg=Reset mod=DIM
-style 23:71-75 fg=DarkGray bg=Reset mod=NONE
+style 23:41-45 fg=DarkGray bg=Reset mod=NONE
+style 23:48-53 fg=Reset bg=Reset mod=DIM
+style 23:54-59 fg=DarkGray bg=Reset mod=NONE
+style 23:62-67 fg=Reset bg=Reset mod=DIM
+style 23:68-72 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the prompt typing over choices 80x24 color
  bots
@@ -4971,7 +4971,7 @@ style 23:71-75 fg=DarkGray bg=Reset mod=NONE
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
 ────────────────────────────────────────────────────────────────────────────────
- Enter arm  type answer  Bksp delete  Esc replies  Ctrl+C close  Ctrl+D exit
+ Enter arm  type answer  Esc replies  Tab bots  Ctrl+C close  Ctrl+D exit
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
@@ -4994,14 +4994,14 @@ style 23:1-5 fg=Reset bg=Reset mod=DIM
 style 23:6-9 fg=DarkGray bg=Reset mod=NONE
 style 23:12-15 fg=Reset bg=Reset mod=DIM
 style 23:16-22 fg=DarkGray bg=Reset mod=NONE
-style 23:25-28 fg=Reset bg=Reset mod=DIM
-style 23:29-35 fg=DarkGray bg=Reset mod=NONE
+style 23:25-27 fg=Reset bg=Reset mod=DIM
+style 23:28-35 fg=DarkGray bg=Reset mod=NONE
 style 23:38-40 fg=Reset bg=Reset mod=DIM
-style 23:41-48 fg=DarkGray bg=Reset mod=NONE
-style 23:51-56 fg=Reset bg=Reset mod=DIM
-style 23:57-62 fg=DarkGray bg=Reset mod=NONE
-style 23:65-70 fg=Reset bg=Reset mod=DIM
-style 23:71-75 fg=DarkGray bg=Reset mod=NONE
+style 23:41-45 fg=DarkGray bg=Reset mod=NONE
+style 23:48-53 fg=Reset bg=Reset mod=DIM
+style 23:54-59 fg=DarkGray bg=Reset mod=NONE
+style 23:62-67 fg=Reset bg=Reset mod=DIM
+style 23:68-72 fg=DarkGray bg=Reset mod=NONE
 
 === keys: header bot count 80x24 color
  bots

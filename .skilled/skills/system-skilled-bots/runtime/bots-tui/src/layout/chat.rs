@@ -895,6 +895,42 @@ fn rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
     tail
 }
 
+/// Whether the open card takes a typed answer and is the page's last entry, so the window at rest
+/// ends on its typed line.
+fn typing_card_ends_page(state: &State, lines: &[ChatLine]) -> bool {
+    let Some(overlay) = state.overlay.as_ref() else {
+        return false;
+    };
+    if !state.overlay_view.on_card || overlay.phase != crate::state::Phase::Typing {
+        return false;
+    }
+    let items = page_items(state);
+    let Some(at) = items
+        .iter()
+        .position(|item| matches!(item, PageItem::Card(card) if card.id == overlay.item_id))
+    else {
+        return false;
+    };
+    lines
+        .iter()
+        .rposition(|line| matches!(line, ChatLine::Card(item, _) if *item == at))
+        .is_some_and(|last| last + 1 == lines.len())
+}
+
+/// The window that ends on the page's last line under one marker row, which the open card's typed
+/// line takes over the at-rest cut at an entry's start: the words being written are what the
+/// operator must see, and the card's head and question come back once the typing ends.
+fn typing_tail(lines: &[ChatLine], rows: usize) -> Vec<ChatLine> {
+    let start = lines.len().saturating_sub(rows - 1);
+    let above = lines[..start]
+        .iter()
+        .filter(|line| matches!(line, ChatLine::Meta(_)))
+        .count();
+    let mut window = vec![earlier_row(above, start)];
+    window.extend(lines[start..].iter().cloned());
+    window
+}
+
 /// The lines the transcript window draws at rest, top first.
 fn rest_lines(lines: &[ChatLine], rows: usize) -> Vec<ChatLine> {
     let rest = rest_window(lines, rows);
@@ -948,6 +984,9 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
         .scroll_from_bottom
         .min(scroll_limit(rows, len));
     if rows > 3 {
+        if scroll == 0 && len > rows && typing_card_ends_page(state, &lines) {
+            return typing_tail(&lines, rows);
+        }
         return if scroll > 0 {
             scrolled_window(&lines, rows, scroll)
         } else {

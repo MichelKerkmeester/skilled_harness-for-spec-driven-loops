@@ -107,7 +107,7 @@ fn kept_rows(state: &State, line: FooterLine, width: usize) -> Vec<&'static Row>
     let gap = separator(&plain_look());
     let rows = label_rows(state, line);
     let mut kept: Vec<&'static str> = Vec::new();
-    for priority in 1..=4u8 {
+    for priority in 1..=crate::keys::LOWEST_PRIORITY {
         for row in &rows {
             if crate::keys::label_priority(row) != priority {
                 continue;
@@ -174,7 +174,7 @@ fn bar_rows(state: &State, width: usize) -> Vec<&'static Row> {
     let rows = bar_candidates(state);
     let gap = bar_gap(state, width);
     let mut kept: Vec<&'static str> = Vec::new();
-    for priority in 1..=4u8 {
+    for priority in 1..=crate::keys::LOWEST_PRIORITY {
         for row in &rows {
             if crate::keys::label_priority(row) != priority {
                 continue;

@@ -618,8 +618,11 @@ pub fn leads(row: &Row) -> bool {
     ) && row.key == KeyMatch::Exact(Key::Enter)
 }
 
+/// The lowest rank `label_priority` gives, the plain keys a narrow footer drops first.
+pub const LOWEST_PRIORITY: u8 = 5;
+
 /// The order a footer line keeps a label in: the exit key first, the help key and the selected
-/// row's own action next, the other ways out, then the rest.
+/// row's own action next, the other ways out, then Tab, then the rest.
 pub fn label_priority(row: &Row) -> u8 {
     if leads(row) {
         return 2;
@@ -627,6 +630,9 @@ pub fn label_priority(row: &Row) -> u8 {
     match row.label {
         "Ctrl+D exit" => 1,
         "? help" => 2,
+        // Every surface Ctrl+C closes also closes on Esc, at most one Esc further away, so it is a
+        // second way out that ranks with Tab rather than ahead of it.
+        "Ctrl+C close" => 4,
         _ => match row.action {
             Action::OpenHelp
             | Action::SendText
@@ -639,11 +645,15 @@ pub fn label_priority(row: &Row) -> u8 {
             | Action::GrantBack
             | Action::Disarm
             | Action::StopTyping
+            | Action::StopSend
             | Action::ClearFilter
             | Action::Close
             | Action::Quit
             | Action::Exit(_) => 3,
-            _ => 4,
+            // Tab leaves a typed answer or draft in place, so it ranks above the plain keys and
+            // below every way out, which a narrow bar must never drop for it.
+            Action::ToggleFocus => 4,
+            _ => LOWEST_PRIORITY,
         },
     }
 }

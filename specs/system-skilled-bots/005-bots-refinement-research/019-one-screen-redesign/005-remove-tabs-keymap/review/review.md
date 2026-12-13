@@ -84,5 +84,76 @@ Punch items checked against the shots:
 
 Not checked: the vitest suite, which the phase changed no TypeScript for; cold-start timing (CHK-110); and the `e` editor round trip with a real editor.
 
-Review status: changes requested (two P1).
-COUNTS p0=0 p1=2
+First pass status: changes requested (two P1), first-pass counts p0=0 p1=2. The re-check below replaces these counts.
+
+## Re-check after b37f3dd5421 and 5c70a7d663c
+
+Scope: the fix commit `b37f3dd5421` and the picture retake `5c70a7d663c` on `worktrees/703-bots-redesign-005-tabs`.
+
+Evidence sources:
+- **Probes:** `capture.sh --no-window` only, with my own shot lists and output folders in the scratchpad. The binary was a release build of HEAD's `src`, built in a scratch copy of the crate; that copy's `src` is byte-identical to the worktree's (`diff -rq`). Each run used a throwaway `SKILLED_BOTS_STATE_ROOT` and the harness's own temporary `HOME`. I deleted both afterwards. I captured no real window and took no focus.
+- **Mutation runs:** in the scratch copy only, never in the worktree.
+
+### Gates (from HEAD)
+
+- `cargo fmt --check`: exit 0.
+- `cargo clippy --locked --all-targets -- -D warnings`: exit 0.
+- `cargo test --locked --no-fail-fast`: exit 0. 1140 passed, 0 failed, 0 ignored, up from 1131. Per binary:
+  - lib 590, answer_flow 55, architecture 6, chat 221, cli_client 19
+  - conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8
+  - interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 108
+
+### Status of the first-pass findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F1 | Fixed | Probe 801 (80x24, panel focused): the footer reads `Enter expand   Tab page   ↑↓ bot   / commands   ? help   Ctrl+D exit`, with no `Enter open`. Probe 802 (140x40): `Enter open   Tab page …`. `label_rows` now keeps a row only when `resolving_row` returns that same row. Test: `the_panel_footer_names_only_the_enter_that_runs`. |
+| F2 | Fixed, with one path uncovered (new F14) | `hostile_text_never_reaches_the_frame_raw` passes. For each drawing path I removed the `printable` cleanup in a scratch copy and reran the test. It **fails** without the cleanup on: the panel's question (`sidebar.rs:111`), the panel's bot name (`:473`), the page title's name (`:580`), the folded row's question (`bot_page.rs:170`), the folded row's name (`:169`), the open card's question (`layout/overlay.rs:628`) and the card head's name (`question_card.rs:85`). The menu cleans twice (`state/palette.rs:164` and `palette_panel.rs:187`): the test fails only when both are removed; either layer alone covers the other. It **passes** without the cleanup on the resting timeline card's question (`question_card.rs:105`), see F14, and on `layout/overlay.rs:283`, which feeds only the docked measure and draws nothing on the card. `two_thousand_bots_draw_the_panel_under_16ms` and `a_wide_bot_name_is_cut_on_a_cell_boundary` replace the budget and clip tests. |
+| F3 | Fixed | Probe 801: the title and the schedule line both end at column 76. Retaken shots 121 and 126 line up by eye. |
+| F4 | Fixed | Retaken shot 121: the expired card draws `approve once · deny` with no `Alt+N → answer`. |
+| F5 | Fixed | Probe 822 (80x24): a typed answer, then Esc on the unarmed card, returns to the replies with `> later please` still shown and the footer back to `Enter arm … Esc close`. Probe 823: Enter on the typed row resumes typing with the words intact. Test: `esc_walks_back_from_an_armed_typed_answer_with_a_filter_on` covers five presses: disarm, leave typing, close the card, clear the filter, move the focus. |
+| F6 | Open (P2, recorded limitation 2) | `open_prompt(.., false)` is still called only from the test module (`update/overlay.rs:711`). The `[Typing, NotOnCard]` row and the docked measure (`layout/overlay.rs:502`, `:598`, `:756`) remain. `list_row_at` is gone. |
+| F7 | Fixed; one item withdrawn | `state_word`, `done_unseen`, `PaneKind` and the vestigial parameters are removed. I withdraw `column_rule`: `screens/mod.rs:497` calls it, so I miscounted it as dead. |
+| F8 | Mostly fixed; residue in F15 and F16 | The closure statement, frontmatter, CHK-020/021, the test-map open-item rows and the `src` READMEs are reconciled. |
+| F9 | Fixed | `vr_09_folded_ask_draws_from_16_body_rows`. Shot 126 (80x24) shows the folded ask row above the composer. |
+| F10 | Fixed | Ctrl+P rows added in the Help, Health and Detail contexts. Test: `ctrl_p_opens_the_page_menu_from_every_sheet`. |
+| F11 | Fixed | `the_ask_line_outranks_a_verb_on_a_bot_named_ask`. |
+| F12 | Fixed | See the mouse section below. |
+
+### Mouse arm-then-send
+
+`on_click` (`update/mod.rs`) maps a card reply through `card_reply_at`, which reads the drawn transcript window:
+- A first click runs `Pick`, which arms the reply. Only a click on the reply that is already armed, with the cursor on it, runs `SendArmed`.
+- A click on the question, or on any card while the confirm line is open, takes nothing.
+- Without `--mouse` a click acts on nothing.
+
+Test: `a_click_on_a_card_reply_arms_it_and_a_second_click_sends_it` asserts at 140x40 and 80x24 that one click sends nothing and the second click sends.
+
+One single click does send: a click that lands on a reply the keyboard already armed. That click is the deliberate second step of arm-then-send, so I accept it. A stray click on any other reply only moves the arming. The harness cannot send mouse events, so this rests on the code and the test, not a probe.
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| F13 | P1 | `$C/src/layout/overlay.rs:613-623`, `$C/src/layout/chat.rs` (card window) | On the real screen at 60x14, a typed answer is written blind. Probe 831: page opened with Alt+N, `3`, then typed `later please`. The other replies fold, but the window still ends at `❯ 3. Type an answer…` and `↓ 2 more lines · Ctrl+O read all`. Neither the `typing · Enter arms your answer` line nor the typed `> later please` line is in view, while the footer (`Enter arm  Esc replies …`) shows the card is in typing mode. `a_short_screen_keeps_the_typed_answer_in_view` passes, but its `flow` state carries no transcript. On the real page the `↑ 7 lines above` marker and the stacked panel rows take the rows the folded card needed. The release binary the builder used for the retake behaves the same (probe 841). | The phase's own stated case, a typed answer at 60x14, fails on the real screen path while its test passes. The operator types without seeing the words. | While the card is typing, scroll the window to end on the typed line, as `ask_scroll` does for the question. Rewrite the test on a page that holds the fixture transcript and the stacked panel, and assert that `> hold` is drawn. |
+| F14 | P2 | `$C/tests/render_keys.rs` (`hostile_screen`) | The hostile screen lands no `show` timeline, so the resting card in the timeline never draws. Removing `printable` from `question_card.rs:105` leaves the sanitize test green. | That card draws untrusted question text on every page whose bot waits. | Land a `show` payload in `hostile_screen` that carries the hostile item, and assert on the resting card before Alt+N. |
+| F15 | P2 | `$C/README.md:17-19, 57, 152-215, 246-263`; `manual-testing-playbook/terminal-screen/mouse-click-targets.md:3-35, 125, 170-213, 330`; `$C/tests/panes/README.md:41` | Docs outside the source folder still describe the removed model. The crate README's key table still names `Alt+1` to `Alt+4`, the `[` and `]` tab cycle, Activity, Inbox and Routines rows, list `Enter` and `d`, and "the Chat tab". The mouse playbook drives a tab strip, an Inbox row and the docked answer panel, and its anchors table names the deleted `list_row_at`. `tests/panes/README.md` lists the deleted `inbox.rs`. | Someone working from the README or running the playbook is steered to keys and targets that no longer exist. | Rewrite them in the docs phase, or now if this phase is meant to leave no tab text. Either way, record the decision in the summary's seams list; it already names `terminal-screen.md` and `tabs-and-navigation.md`. |
+| F16 | P2 | `acceptance-criteria.md` AC-006 | The row is marked Met, and its evidence admits the order is five presses, nearest first. Its Given/When/Then still says four presses, typing before arming. | A Met row whose Then contradicts what was observed. | Amend the wording, or supersede the row with a new AC that states the five-press nearest-first order. See ruling (1). |
+| F17 | P2 | `$C/src/keys/mod.rs` (`label_priority`), `$C/src/keys/overlay.rs` | At 80x24, typing on the card shows `Enter arm  type answer  Bksp delete  Esc replies  Ctrl+C close  Ctrl+D exit` (probe 821) and drops `Tab bots`. At 140x40 it is kept (probe 824). | See ruling (2). | Rank `Tab bots` above `type answer`, which names no key, and `Bksp delete`, which is universal. |
+| F18 | P2 | `$C/tests/fixtures/payloads/show-hello.json:88`; the harness scenario for shot 121 | Retaken shot 121 shows the card `expired`, because the timeline fixture's `expiresAt` is `2026-11-26T21:12:04.000Z`. `fresh-expiry` moves only the inbox read's expiry, not the `show` payload's. So the picture shows no answer key, and the panel and title say `Needs you` beside an expired card. | The coordinator wants 121 to show a live card. As it stands the picture shows the expired state. | Give the capture a `show` payload with a far-future or capture-relative `expiresAt` (a `fresh-expiry` twin for `show`), then retake 121. |
+
+### Rulings
+
+1. **Five-press Esc ladder against AC-006's four.** I agree with the coordinator: accept the behaviour and amend AC-006's wording. Nearest step first is the correct undo order. In AC-006's own Given, the arming happened after the typing, so the arming is the nearest thing. Each press undoes exactly one layer, and the typed words survive the second press (probes 822 and 823). REQ-006's list ("typing, an armed card, a filter, focus back to the panel") reads as the kinds of step, not a fixed sequence for every stack. The AC's Then should say: "Esc undoes one layer per press, nearest first: the arming, the typing (the words kept), the card, the filter, then the page's focus; no press quits." Until that wording lands, F16 stays open.
+2. **`Tab bots` dropped from the 80x24 typing footer.** I disagree with keeping it as is. The mockup keeps `tab bots` in the typing hints even under 70 columns (`oneshot.js:192`, `['tab', 'bots']` among the first three, which survive `slice(0, 3)`). Tab is the way off the card that leaves the words in place. The footer instead spends room on `type answer`, which is no key, and on `Bksp delete`. This is F17, P2.
+
+### Other checks
+
+- **Pictures:**
+  - Shot 121: the stagger is gone; it shows the expired card (F18).
+  - Shot 126: shows the folded ask row at 80x24.
+  - I read 121 and 126 by eye. The other retakes changed by a few bytes each, from the alignment and footer.
+- **Comment hygiene:** added lines in `b37f3dd5421` carry no spec path, phase number or task id.
+
+Review status: changes requested (one P1: F13).
+COUNTS p0=0 p1=1

@@ -94,19 +94,33 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
     );
 }
 
-/// On a short screen the card keeps the row the operator types on in view, so a typed answer is
-/// never written blind.
+/// On a short screen, under the bot's conversation and the stacked panel, the card keeps the row the
+/// operator types on and the question in view, so a typed answer is never written blind.
 #[test]
 fn a_short_screen_keeps_the_typed_answer_in_view() {
     flow("ui_20-short-screen-typed-line", "ok", |app, _fx| {
         app.handle(bots_tui::state::Msg::Resize { cols: 60, rows: 14 });
         open(app, HELLO);
+        // The page's own reads land, so the card stands under hello's conversation and timeline
+        // with the stacked panel above it, as on the real screen, not alone on an empty page.
+        assert!(app.settle(SETTLE), "the page's reads land");
+        assert!(
+            !app.state.chat.rows.messages.is_empty(),
+            "the page holds no conversation"
+        );
         press(app, Key::Char('t'));
         type_text(app, "hold");
         let drawn = draw_at(app, 60, 14);
         assert!(
-            drawn.iter().any(|row| row.contains("> hold")),
-            "the typed line draws at 60x14: {drawn:#?}"
+            drawn.iter().any(|row| row.contains("> hold"))
+                && drawn.iter().any(|row| row.contains("Ship the release?")),
+            "the typed line and the question draw at 60x14: {drawn:#?}"
+        );
+        // With the question in view the arming Enter takes the typed answer.
+        assert_eq!(press(app, Key::Enter), None);
+        assert!(
+            app.state.overlay_view.armed.is_some(),
+            "Enter armed nothing"
         );
     });
 }
