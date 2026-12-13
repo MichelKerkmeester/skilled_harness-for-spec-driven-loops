@@ -109,7 +109,7 @@ Built in worktree `705-r021-004` on branch `worktrees/705-r021-004`, fast-forwar
 | Check | Result |
 |-------|--------|
 | Baseline on `f8cef094476` | 9 channel files: 294 passed. 5 more files that import the changed modules: 275 passed. Both exit 0 |
-| `tests/channel-queue.vitest.ts -t "part cursor"` | PASS, 7 passed |
+| `tests/channel-queue.vitest.ts -t "part cursor"` | PASS, 10 passed |
 | `tests/channel-queue.vitest.ts -t migration` | PASS, 3 passed |
 | `tests/channel-queue.vitest.ts -t "offline part"` | PASS, 1 passed |
 | `tests/channel-queue.vitest.ts -t thread` | PASS, 5 passed |
@@ -117,6 +117,7 @@ Built in worktree `705-r021-004` on branch `worktrees/705-r021-004`, fast-forwar
 | `tests/channel-transports.vitest.ts -t "from part"` | PASS, 3 passed |
 | `tests/queue-property.vitest.ts` | PASS, 2 passed |
 | The 14 targeted files, final state | PASS, 583 passed (baseline 569 plus 14 new), exit 0 |
+| The 14 targeted files, after the review fixes | PASS, 586 passed (plus 3 new), exit 0 |
 | `npm run typecheck` | PASS, exit 0 |
 | Comment hygiene and secrets greps on the diff | Both print nothing |
 | `validate.sh --strict` on this folder | RESULT: PASSED |
@@ -132,10 +133,24 @@ Built in worktree `705-r021-004` on branch `worktrees/705-r021-004`, fast-forwar
 3. **A rollback hides schema 2 entries.** The code before this change refuses any `schemaVersion` other than 1, so after a revert every entry written in schema 2 reads as invalid and is skipped, neither sent nor pruned. Stop the drain jobs before a revert, as the plan's rollback says, and decide on those files by hand.
 4. **The whole suite was not run here.** The builder brief keeps the whole vitest suite for the coordinator's merge gate, so this build ran the 14 files that touch or import the changed modules.
 
+5. **NFR-P01 is open.** The 500-entry drain time could not be settled within 10% on a machine loaded by parallel builders (`goal.md`). It is carried to the integration-branch run.
+
+### Review fixes
+
+The review found no P0 or P1. Its seven P2 findings were closed in the follow-up commit:
+
+- **F1:** a queued entry whose first open part is `unknown` or `sending` now ends `unknown` without a send, error kind `part-uncertain`. A test plants both cases and fails without the check.
+- **F2:** when a platform failure report races the send, the part the send stopped at is closed as the normal outcome would close it, and a receipt from a transport that reports no parts is kept. A test covers the uncertain, refused and successful sends and fails without the fix.
+- **F3:** the plan's rollback now says the old reader refuses schema 2, with its side effects. The channel reference says to restart listeners after upgrading and how to treat leftover files before a revert.
+- **F4:** a drain test pins a refusal on part 3 as `failed`, with parts 1 and 2 recorded and `afterFailed` called once. The property test now injects a crash at a random post and runs two drains at once. It also queues its entry at the sequence's own start. Before, the entry was stamped with the wall clock while the passes ran on a fixed clock, so it fell due only once the passes caught up with the real time of day, and how much the law checked depended on when the suite ran.
+- **F5:** NFR-R01 now states the at-most-once ending, backed by decision P007 in the parent decision record.
+- **F6:** the sweep loop takes the entry from the file when it is no longer `sending`, as the main path does.
+- **F7:** the `failed` troubleshooting row now covers a long message refused part way and the attempt rule for rate limits.
+
 ### Seams for the merge
 
 - **Sibling 001 (offline classification)** is merged in. Its pre-connect allowlist is untouched. The cursor only changes the `landed` flag the four transports pass to it.
 - **Sibling 003 (pacing)** is merged in. The pacing wait still sits on its own line before each call that carries the 30 s timeout, inside the part loop.
 - **Phase 011 (degradation ladder) and phase 012 (reconcile)** start from this schema. Phase 012 can match a `failDeliveredEntry` report to a part through the sent records, which WhatsApp writes before `landed` fires.
-- **Files likely to conflict with siblings:** `lib/channel-queue.ts` (the drain loop, the read path) and the four transport send loops.
+- **Files likely to conflict with siblings:** `lib/channel-queue.ts` (the drain loop, the read path), the four transport send loops and the parent `decision-record.md` (row P007).
 <!-- /ANCHOR:limitations -->

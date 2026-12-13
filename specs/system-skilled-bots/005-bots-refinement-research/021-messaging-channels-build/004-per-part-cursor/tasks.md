@@ -45,7 +45,7 @@ contextType: "general"
 
 - [x] T004 Add schema v2 with `parts[]` and the read-time migration (`$L/channel-queue.ts`). Verify: `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t migration` exits 0. Evidence: `-t migration` 3 passed, exit 0.
 - [x] T005 Change the transport send contract to start at a part and report each landed part (`$L/channel.ts`, the four network transports). Verify: `npx vitest run --no-coverage tests/channel-transports.vitest.ts -t "from part"` exits 0. Evidence: `-t "from part"` 3 passed, exit 0.
-- [x] T006 Resume from the first unsent part and apply the offline refusal to unsent parts (`$L/channel-queue.ts`). Verify: `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "part cursor"` exits 0. Evidence: `-t "part cursor"` 7 passed, exit 0.
+- [x] T006 Resume from the first unsent part and apply the offline refusal to unsent parts (`$L/channel-queue.ts`). Verify: `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t "part cursor"` exits 0. Evidence: `-t "part cursor"` 10 passed, exit 0.
 - [x] T007 Derive `platformMessageIds` from the part receipts (`$L/channel-queue.ts`). Verify: `npx vitest run --no-coverage tests/channel-queue.vitest.ts -t thread` exits 0. Evidence: `-t thread` 5 passed, exit 0.
 <!-- /ANCHOR:phase-2 -->
 

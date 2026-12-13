@@ -10,7 +10,7 @@ trigger_phrases:
   - "whatsapp webhook channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.15.0
+version: 1.0.16.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -75,6 +75,8 @@ How a failure on part 3 of a five-part message ends depends on what failed:
 A drain that stops between two parts leaves the landed parts recorded and the next part marked `sending`. The next drain ends that part and the entry `unknown`, because the part may have gone out, and posts nothing again. An edit is always one part.
 
 An entry written before parts existed is read as one part holding the whole text, and its file is left as it is until its state next moves. Such an entry still `queued` has never had a chunk land, so its first send cuts it into parts as usual.
+
+A listener loads the runtime once when it starts, so restart every `bots channel listen` job after upgrading to this format, or it keeps reading the new entries with the old code. Before reverting to a version without parts, stop the drain and listener jobs. The older code refuses an entry in this format, so such an entry is neither sent nor pruned, a later message of its chat can overtake it and its run's thread can break. Decide each leftover file by hand: one whose parts are all `queued` can be sent again, and one with any `delivered` part must not be, because those parts already arrived.
 
 ### What the State Keeps
 
@@ -270,7 +272,7 @@ Then set the webhook URL in the Meta app to the tunnel's public HTTPS URL with t
 | A notice reads `unknown` in `bots status` | the run's delivery entry | The send may have landed. It is never retried. Check the chat by hand. A Telegram, Slack or WhatsApp send or edit call that gets no answer within 30 seconds also ends here, the limit applying to each call, so a long message cut into several messages may take 30 seconds per part, because the provider may have taken the message before it went quiet |
 | `bots: channel-offline: <detail>` on `drain` or `send` | stderr, exit 4, and the entry stays `queued` | The host could not reach the Telegram, Slack or WhatsApp API before the part it was posting left the host. Parts that landed earlier stay recorded, and the retry starts at the first part that did not land. Only a pre-connect cause code counts: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, `ENETUNREACH` or `EHOSTUNREACH`. That part was not sent, so the entry keeps its attempt count and the pass stops. The listener's next tick, or `bots channel drain` once the network is back, sends it. Any other network error, a dropped socket or a TLS failure included, ends `unknown` |
 | `rate-limited` or `pair-rate-limited` on a WhatsApp entry | the queue entry's `error.kind` | Meta throttled the account (codes `130429`, `80007` and `4`) or the one recipient (code `131056`). The kind is read from the body's error code, whatever HTTP status carried it, and the entry waits out the back-off before the next drain retries it |
-| A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
+| A notice reads `failed` in `bots status` | the run's delivery entry | The provider accepted the send and then could not deliver it, as a WhatsApp send outside the 24-hour window does. Or a later part of a long message was refused after the first parts arrived, so the chat shows the start of the message and not the rest. Each try that ends in a rate limit also spends one of the five attempts, even when it posted parts first, so a long message rate-limited five times ends `failed` part way. The prompt's index entry is gone, so a reply cannot answer it. Answer on the host with `bots answer` |
 | `whatsapp-window-closed` on a WhatsApp entry, or `window whatsapp <chatId> closed since <instant>` in `bots channel list` | the queue entry's `error.kind`, or the window line | The chat has not written in 24 hours, so the send ended before any call and is never retried. Ask the person to send any message in the chat, then send again, or answer on the host with `bots answer` |
 | `queueDepth` grows in `bots channel list` | the channel row | The transport is down or rate limited. `bots channel drain` retries due entries and exits 1 when any due entry ended `failed` or `unknown` in that pass, else 0 |
 | `waits for <key> in its chat` on `bots channel drain`, or `bots channel send` prints `queued` | the drain line, the queue entry | An earlier message to the same chat is in back-off or in flight, so this one keeps its place behind it. It goes once the earlier one is delivered, failed or unknown. With no listener running, run `bots channel drain` after the wait. Section 1 under Pacing and Order |

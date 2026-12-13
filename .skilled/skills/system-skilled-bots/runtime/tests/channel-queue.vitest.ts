@@ -1061,7 +1061,7 @@ describe('the part cursor', () => {
     return [...letters].map((letter) => letter.repeat(TELEGRAM_CHUNK_BYTES)).join('');
   }
 
-  type Outcome = 'ok' | 'offline' | 'limited' | 'uncertain';
+  type Outcome = 'ok' | 'offline' | 'limited' | 'uncertain' | 'refused';
 
   /**
    * A Telegram wire that answers each post from a script, the last answer
@@ -1082,6 +1082,7 @@ describe('the part cursor', () => {
         return { status: 429, headers: { get: () => null }, text: async () => JSON.stringify({ ok: false, error_code: 429, description: 'Too Many Requests', parameters: { retry_after: 1 } }) };
       }
       if (outcome === 'uncertain') return { status: 502, headers: { get: () => null }, text: async () => 'bad gateway' };
+      if (outcome === 'refused') return { status: 400, headers: { get: () => null }, text: async () => JSON.stringify({ ok: false, error_code: 400, description: 'Bad Request' }) };
       landed.push(part);
       return { status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ ok: true, result: { message_id: 100 + landed.length } }) };
     };
@@ -1224,6 +1225,87 @@ describe('the part cursor', () => {
     await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { slack, telegram: telegramOver(world, wire.fetch) } });
     expect(wire.reached).toEqual(['c']);
     expect(partEntry(world, key)).toMatchObject({ state: 'delivered', platformMessageIds: ['201', '202', '101'] });
+  });
+
+  it('ends a refusal on part 3 failed, with parts 1 and 2 recorded and the prompt index entry removed once', async () => {
+    const world = partWorld();
+    const key = `send-${'b'.repeat(32)}`;
+    const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel: 'telegram', conversationId: '81234567', text: partsText('abcde'), itemId: 'item-parts-1' });
+    if (!queued.ok) throw new Error(queued.reason);
+
+    const failedFor: string[] = [];
+    const wire = scriptedWire(['ok', 'ok', 'refused', 'ok']);
+    const report = await drainQueue({
+      stateRoot: world.stateRoot,
+      identity: world.identity,
+      transports: { telegram: telegramOver(world, wire.fetch) },
+      hooks: { beforeSend: () => ({ ok: true, value: { choices: ['YES', 'NO'] } }), afterFailed: (entry) => failedFor.push(entry.idempotencyKey) },
+    });
+    expect(report.failed).toBe(1);
+    expect(report.unknown).toEqual([]);
+    const entry = partEntry(world, key);
+    expect(entry.state).toBe('failed');
+    expect(entry.error?.sentBeforeError).toBe(false);
+    expect(entry.parts.map((part) => part.state)).toEqual(['delivered', 'delivered', 'queued', 'queued', 'queued']);
+    expect(entry.platformMessageIds).toEqual(['101', '102']);
+    expect(failedFor).toEqual([key]);
+
+    await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: telegramOver(world, wire.fetch) }, now: new Date(Date.now() + 60_000) });
+    expect(wire.reached).toEqual(['a', 'b', 'c']);
+  });
+
+  it('ends a queued entry unknown without a send when the part it would resume from may have landed', async () => {
+    const world = partWorld();
+    for (const [at, open] of [['c', 'unknown'], ['d', 'sending']] as const) {
+      const key = `send-${at.repeat(32)}`;
+      queue(world, key, 'abc');
+      const entry = partEntry(world, key);
+      writeStateFile(queueEntryFile(world.stateRoot, world.identity, key), {
+        ...entry,
+        parts: [
+          { text: 'a', state: 'delivered', platformMessageIds: ['1'] },
+          { text: 'b', state: open, platformMessageIds: [] },
+          { text: 'c', state: 'queued', platformMessageIds: [] },
+        ],
+      });
+    }
+
+    const fake = fakeTransport();
+    const report = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: fake } });
+    expect(sends(fake)).toEqual([]);
+    expect(report.unknown).toHaveLength(2);
+    for (const at of ['c', 'd']) {
+      const entry = partEntry(world, `send-${at.repeat(32)}`);
+      expect(entry.state).toBe('unknown');
+      expect(entry.attempts).toBe(0);
+      expect(entry.parts.map((part) => part.state)).toEqual(['delivered', 'unknown', 'queued']);
+    }
+  });
+
+  it('closes the part a send stopped at when a platform failure report raced the send', async () => {
+    const world = partWorld();
+    const outcomes: Array<{ result: ChannelSendResult; parts: string[] }> = [
+      { result: err({ sentBeforeError: true }), parts: ['unknown'] },
+      { result: err({ kind: 'rejected', sentBeforeError: false }), parts: ['queued'] },
+      { result: { ok: true, receipt: { platformMessageIds: ['race-ok'], primaryPlatformMessageId: 'race-ok' } }, parts: ['delivered'] },
+    ];
+    for (const [index, outcome] of outcomes.entries()) {
+      const key = `send-${String(index + 1).repeat(32)}`;
+      queue(world, key, 'hello');
+      const racing: Pick<ChannelAdapter, 'send'> = {
+        send: async (intent) => {
+          writeSentRecord({ stateRoot: world.stateRoot, identity: world.identity, channel: 'telegram', platformMessageId: `race-${index}`, key: intent.idempotencyKey });
+          failDeliveredEntry({ stateRoot: world.stateRoot, identity: world.identity, channel: 'telegram', platformMessageId: `race-${index}`, detail: 'the platform reported the message failed' });
+          return outcome.result;
+        },
+      };
+      await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { telegram: racing }, only: key });
+      const entry = partEntry(world, key);
+      expect(entry.state, key).toBe('failed');
+      expect(entry.error?.kind).toBe('platform-failed');
+      expect(entry.parts.map((part) => part.state), key).toEqual(outcome.parts);
+    }
+    expect(partEntry(world, `send-${'3'.repeat(32)}`).platformMessageIds).toEqual(['race-ok']);
   });
 
   it('delivers a queued entry whose every part already landed without posting anything', async () => {

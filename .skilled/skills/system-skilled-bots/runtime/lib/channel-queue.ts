@@ -945,7 +945,11 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
     if (!takeClaim(input.stateRoot, input.identity, entry.idempotencyKey, wallClock)) continue;
     try {
       const swept = readQueueEntry(input.stateRoot, input.identity, entry.idempotencyKey);
-      if (!swept.ok || swept.value.state !== 'sending') continue;
+      if (!swept.ok || swept.value.state !== 'sending') {
+        // The listed copy follows the file, so a chat this entry no longer holds is not left waiting behind it.
+        if (swept.ok) Object.assign(entry, swept.value);
+        continue;
+      }
       const stopped = swept.value;
       advance(stopped, 'unknown');
       stopped.nextAttemptAt = null;
@@ -1025,6 +1029,26 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
 
       // The send starts at the first part that has not landed. A part recorded as landed is never posted again.
       const from = entry.parts.findIndex((part) => part.state !== 'delivered');
+      const opening = from === -1 ? null : entry.parts[from];
+      if (opening !== null && opening.state !== 'queued') {
+        // A part that may already have gone out is never posted again, so the entry ends unknown without a send.
+        advance(entry, 'sending');
+        advance(entry, 'unknown');
+        opening.state = 'unknown';
+        entry.nextAttemptAt = null;
+        entry.error = {
+          kind: 'part-uncertain',
+          message: `part ${from + 1} of ${entry.parts.length} may have landed, so it is not posted again`,
+          unsupported: false,
+          retryable: false,
+          sentBeforeError: true,
+        };
+        write(entry);
+        if (recordOutcome(input.stateRoot, input.identity, entry)) recorded = true;
+        report.unknown.push(entry);
+        report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: entry.error.message });
+        continue;
+      }
       const before = entry.attempts;
       advance(entry, 'sending');
       entry.attempts = before + 1;
@@ -1108,6 +1132,14 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
       const onDisk = settled.ok ? settled.value : null;
       if (onDisk !== null && onDisk.state === 'failed' && onDisk.error?.kind === 'platform-failed') {
         // The platform's own report is the outcome, so the send's result never overwrites it, while the parts that landed stay on record.
+        // The part the send stopped at is closed as the normal outcome would close it, so no part reads as still posting.
+        if (result.ok) {
+          if (landedInSend === 0 && from !== -1) receiptToParts(entry.parts.slice(from), result.receipt.platformMessageIds);
+          for (const part of entry.parts) part.state = 'delivered';
+        } else {
+          const open = entry.parts.find((part) => part.state === 'sending');
+          if (open !== undefined) open.state = result.error.sentBeforeError ? 'unknown' : 'queued';
+        }
         onDisk.parts = entry.parts;
         write(onDisk);
         Object.assign(entry, onDisk);

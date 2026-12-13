@@ -164,7 +164,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-S01**: Part text is stored with the same file mode as today's entries (`STATE_FILE_MODE`); no new readers.
 
 ### Reliability
-- **NFR-R01**: A crash between two parts leaves the landed parts recorded, so the next drain resumes without a duplicate.
+- **NFR-R01**: A crash between two parts leaves the landed parts recorded and posts no part twice. The part in flight ends `unknown` with the entry, because it may have gone out (decision P007 in the parent decision record).
 
 ---
 
