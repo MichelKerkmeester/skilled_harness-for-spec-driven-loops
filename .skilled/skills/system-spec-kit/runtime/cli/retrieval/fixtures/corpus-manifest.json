@@ -1,5 +1,5 @@
 {
-  "corpusHash": "c7b690508af6b6820d0f2a95fbce792e49b240d72369d2a1406068723e92aa73",
+  "corpusHash": "4e11b450263aeb54fdb40215ce90e65c79b8b5e57bac306c02dbd60e19b15273",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31529,
+  "includedPathCount": 31534,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -10662,10 +10662,15 @@
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/plan.md",
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/spec.md",
     "specs/hooks-plugins-extensions/cli-dispatch/001-dispatch-adapter-test-repair/tasks.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/decision-record.md",
     "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/implementation-summary.md",
     "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/plan.md",
     "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/spec.md",
     "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/tasks.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/implementation-summary.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/plan.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/spec.md",
+    "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/acceptance-criteria.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/001-decision-capture-build/goal.md",
@@ -31553,7 +31558,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "6f953ce7b967da056dcb944c1178d11491e7b051b073dcb02044a55cfcee7598",
+  "manifestHash": "ab117cebe3b970874c80991f713982d0d52e2754ad0f6996e913d778f3fadbf5",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33265,6 +33270,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/cli-dispatch/002-dispatch-line-continuation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/cli-dispatch/003-dispatch-split-cli-name/scratch",
       "reason": "excluded directory"
     },
     {

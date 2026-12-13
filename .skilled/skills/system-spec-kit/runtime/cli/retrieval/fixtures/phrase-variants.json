@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6f953ce7b967da056dcb944c1178d11491e7b051b073dcb02044a55cfcee7598",
+  "manifestHash": "ab117cebe3b970874c80991f713982d0d52e2754ad0f6996e913d778f3fadbf5",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -550,6 +550,9 @@
     ],
     "002 devin lane operator decisions": [
       "002-devin-lane operator decisions"
+    ],
+    "002 dispatch line continuation operator decisions": [
+      "002-dispatch-line-continuation operator decisions"
     ],
     "002 doctor update orchestrator changelog index": [
       "002-doctor-update-orchestrator changelog index"
@@ -45301,6 +45304,18 @@
     "dispatch shapes deny": [
       "dispatch shapes deny"
     ],
+    "dispatch split cli name": [
+      "dispatch split cli name"
+    ],
+    "dispatch split cli name implementation summary": [
+      "dispatch split cli name implementation summary"
+    ],
+    "dispatch split cli name plan": [
+      "dispatch split cli name plan"
+    ],
+    "dispatch split cli name tasks": [
+      "dispatch split cli name tasks"
+    ],
     "dispatch test stub dsh path": [
       "dispatch test stub dsh path"
     ],
@@ -69436,6 +69451,9 @@
     ],
     "let read only git history questions route": [
       "let read only git history questions route"
+    ],
+    "let stdin redirect required catch a missing redirect": [
+      "let stdin redirect required catch a missing redirect"
     ],
     "let the continuity writer save into a research": [
       "let the continuity writer save into a research"
