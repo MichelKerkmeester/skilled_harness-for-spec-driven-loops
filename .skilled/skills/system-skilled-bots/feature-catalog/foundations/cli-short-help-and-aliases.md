@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots verb aliases"
   - "bots setup channel"
   - "bare bots command"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CLI short help and verb aliases
@@ -22,7 +22,7 @@ The full help was one flat list of every verb, so the ten an operator reaches fo
 
 ## 2. HOW IT WORKS
 
-`bots --help` and `bots help` print the short help: `list`, `show`, `run`, `stop`, `chat`, `answer`, `schedule`, the switches `enable`, `disable`, `pause` and `resume` as one line, `setup` and `ui`, in under 40 lines. `bots help all` prints the full list with every verb's options and the exit codes, and `bots <verb> --help` prints the full list too. A usage refusal, such as an unknown verb, exits 2 with the short help on stderr.
+`bots --help` and `bots help` print the short help: `list`, `show`, `run`, `stop`, `chat`, `answer`, `schedule`, the switches `enable`, `disable`, `pause` and `resume` as one line, `setup` and `ui`, in under 40 lines. `bots help all` prints the full list with every verb's options and the exit codes. `bots help <verb>` and `bots <verb> --help` print only that verb's lines of the full list, and `bots help <word>` for a word that is no verb exits 2. A usage refusal, such as an unknown verb, exits 2 with the short help on stderr.
 
 An old name runs its own read and prints the same stdout with the same exit code as before. When a person types it, one line on stderr, after the verb's own output, names the new verb, for example `bots: 'activity' is now 'bots list'; the old name keeps working`. `status`, `activity`, `routines` and `inbox` point at `bots list`, `activity --explain` and `runs show` at `bots show <bot>`, and `channel setup` at `setup channel`. No notice prints under `--json` or `--with`, so the screen's reads and every JSON consumer stay clean, and none prints when `SKILLED_BOTS_SCHEDULED_FIRE` is set. The forms installed jobs and the git hook run, `run --schedule-index`, `drain --scheduled`, `channel listen`, `intake listen` and `enqueue --git-commit`, are current names and never print one.
 
@@ -44,6 +44,7 @@ Bare `bots` opens the screen, as `bots ui` does, when both stdin and stdout are 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/runtime/tests/cli-verb-aliases.vitest.ts` | Vitest | The short help and help all, the one notice and its silences, the job forms, bare `bots` and `setup channel` |
+| `.skilled/skills/system-skilled-bots/runtime/tests/cli-logic.vitest.ts` | Vitest | `bots help <verb>` and `bots <verb> --help` print that verb's lines |
 | `.skilled/skills/system-skilled-bots/runtime/tests/cli-ui.vitest.ts` | Vitest | A screen binary of another contract is refused |
 | `.skilled/skills/system-skilled-bots/runtime/tests/ui-release.vitest.ts` | Vitest | A release manifest of another contract is refused |
 | `.skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/short-help-and-help-all.md` | Manual playbook | The short help and help all from a terminal |

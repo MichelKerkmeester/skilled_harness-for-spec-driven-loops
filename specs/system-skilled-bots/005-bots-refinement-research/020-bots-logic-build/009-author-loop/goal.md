@@ -51,9 +51,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t 'every refusal'` prints 0 failed with a three-defect fixture reporting three.
-- [ ] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t json` prints 0 failed.
-- [ ] `npx vitest run --no-coverage tests/definition.vitest.ts -t runtime-undeclared` prints 0 failed.
+- [x] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t 'every refusal'` prints 0 failed with a three-defect fixture reporting three.
+- [x] `npx vitest run --no-coverage tests/bot-check.vitest.ts -t json` prints 0 failed.
+- [x] `npx vitest run --no-coverage tests/definition.vitest.ts -t runtime-undeclared` prints 0 failed.
 - [ ] `npx vitest run --no-coverage` in the bots runtime prints 0 failed.
 <!-- /ANCHOR:completion -->
 
@@ -70,11 +70,16 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991`; nothing built yet |
+| Phase planned | Done | Spec docs written 2026-12-12 on `5bd376a5991` |
+| Baseline | Done | 17 affected files on `14e1815945d`: 571 passed, 0 failed; `npm run typecheck` exit 0 |
+| Built | Done | 17 affected files: 585 passed, 0 failed (+14); typecheck exit 0 |
+| Review fixes | Done | One P1 and seven P2 closed; 17 affected files: 591 passed, 0 failed; typecheck exit 0 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None yet | The phase has not started |
+| Whole suite | Not run in the build worktree; the build brief makes it the coordinator's gate at merge |
+| runtime-undeclared | Raised by the posture check, not as a parse refusal, so status and list reads still show a bot with no runtime block |
+| Queue name test | Instantiation now checks what it wrote, so a queue name with a comma is refused by name at fill time |
 <!-- /ANCHOR:log -->

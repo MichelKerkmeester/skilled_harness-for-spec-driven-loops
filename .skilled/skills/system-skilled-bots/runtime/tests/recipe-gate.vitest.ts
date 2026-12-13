@@ -19,17 +19,33 @@ import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
 
 const SCRIPTS = resolve(import.meta.dirname, '..', '..', 'scripts');
 const HELPER = join(SCRIPTS, 'recipe-instantiate.cjs');
+const CHECKER = join(SCRIPTS, 'bot-check.cjs');
 const RECIPES = resolve(import.meta.dirname, '..', '..', 'assets', 'recipes');
 // A recipe's definition ships as plain text, not markdown: the skill doc checks
 // read every markdown file under assets/ as a skill doc, and a definition's
 // {{token}} placeholders are not valid YAML until they are filled.
 const RECIPE_DEFINITION = 'bot.txt';
-const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'nightly-report', 'review-then-fix'];
+const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'nightly-report', 'review-then-fix', 'scheduled-deep-review'];
 
 interface Run {
   lines: string[];
   status: number | null;
   stdout: string;
+}
+
+// The deep-loop commands keep their state in a bound spec folder and run
+// iterations through their own workflow, which starts agents or CLIs.
+const SPEC_FOLDER_WORKFLOW = /\.skilled\/commands\/deep\/|\/deep:(review|research|loop)\b/;
+const DISPATCH_BAN = /\b(dispatch|start|spawn|launch) (no|nothing)( other)? (agent|agents|subagent|sub-agent)\b|\bdo not (dispatch|spawn|start) (an|any|another|other) agents?\b/i;
+
+/** The orders in a filled BOT.md that the workflow its body names cannot follow. */
+function workflowContradictions(bot: string): string[] {
+  if (!SPEC_FOLDER_WORKFLOW.test(bot)) return [];
+  const found: string[] = [];
+  const bound = /^spec_folder:\s*(\S+)\s*$/m.exec(bot);
+  if (bound === null || bound[1] === 'null' || bound[1] === '~') found.push('spec-folder-unbound');
+  if (DISPATCH_BAN.test(bot)) found.push('dispatch-banned');
+  return found;
 }
 
 /** Run the helper as an operator would, with an environment that hides this checkout's own git settings. */
@@ -38,10 +54,28 @@ function run(...args: string[]): Run {
   return { lines: result.stdout.split('\n').filter((line) => line !== ''), status: result.status, stdout: result.stdout };
 }
 
+/** A checkout whose bots folder declares an identity, the one repository setting the written bot's check needs. */
+function identifiedCheckout(): string {
+  const checkout = tempDir();
+  mkdirSync(join(checkout, 'bots'));
+  writeFileSync(join(checkout, 'bots', 'config.json'), JSON.stringify({ identity: 'local/recipes' }));
+  return checkout;
+}
+
+/** An identified checkout holding the spec folder a recipe binds, so the check after a fill can pass, as the gate does. */
+function specCheckout(specFolder: string | undefined): string {
+  const checkout = identifiedCheckout();
+  if (specFolder !== undefined) {
+    mkdirSync(join(checkout, specFolder), { recursive: true });
+    writeFileSync(join(checkout, specFolder, 'spec.md'), '# Spec folder for the recipe test\n');
+  }
+  return checkout;
+}
+
 afterEach(() => cleanupTemp());
 
 describe('WF-13 every shipped recipe passes the checker', () => {
-  it('ships the six recipes, each with its plain-text definition and recipe.json and no markdown', () => {
+  it('ships the seven recipes, each with its plain-text definition and recipe.json and no markdown', () => {
     for (const name of SHIPPED) {
       expect(existsSync(join(RECIPES, name, RECIPE_DEFINITION)), name).toBe(true);
       expect(existsSync(join(RECIPES, name, 'recipe.json')), name).toBe(true);
@@ -56,8 +90,107 @@ describe('WF-13 every shipped recipe passes the checker', () => {
     expect(result.lines.filter((line) => line.startsWith('FAIL: '))).toEqual([]);
   }, 120_000);
 
-  it('writes a copy that keeps the origin comment and prints the operator commands', () => {
+  // A run fed by untrusted event text, or one that edits code, must never work in
+  // the operator's live checkout, and the scheduled deep review writes a whole
+  // review packet, so each of these three gets a tree of its own.
+  it('runs the untrusted-input, code-editing and deep review recipes in a worktree', () => {
+    for (const name of ['clickup-code-review', 'review-then-fix', 'scheduled-deep-review']) {
+      const definition = readFileSync(join(RECIPES, name, RECIPE_DEFINITION), 'utf8');
+      expect(definition, name).toMatch(/^isolation: worktree$/m);
+      expect(definition, name).not.toMatch(/^isolation: shared$/m);
+    }
+  });
+
+  it('keeps the scheduled deep review inside the one-hour executor ceiling and says so', () => {
+    const checkout = specCheckout('specs/nightly-review');
+    const result = run(
+      'scheduled-deep-review', checkout,
+      '--param', 'bot_id=nightly-review',
+      '--param', 'spec_folder=specs/nightly-review',
+    );
+    expect(result.status).toBe(0);
+
+    const bot = readFileSync(join(checkout, 'bots', 'nightly-review', 'BOT.md'), 'utf8');
+    expect(bot).toContain('timeoutSeconds: 3600');
+    expect(bot).toContain('3,600 s');
+    expect(bot).toContain('.skilled/commands/deep/review.md');
+    expect(bot).toContain('--max-iterations=3');
+    expect(bot).toMatch(/^spec_folder: specs\/nightly-review$/m);
+    expect(bot).toContain('--spec-folder=specs/nightly-review');
+    expect(bot).toContain('--executor=cli-codex');
+    expect(bot).toContain('expression: "0 3 * * *"');
+    expect(bot).not.toContain('{{');
+    expect(result.lines).toContain('COMMAND: bots schedule install nightly-review');
+  });
+
+  // The body hands the workflow cli-codex as its executor, so a bot moved to another
+  // runtime would have that workflow start codex from inside a different CLI.
+  it('refuses a scheduled deep review whose runtime no longer matches its executor flag', () => {
+    const checkout = specCheckout('specs/nightly-review');
+    const filled = run(
+      'scheduled-deep-review', checkout,
+      '--param', 'bot_id=nightly-review',
+      '--param', 'spec_folder=specs/nightly-review',
+    );
+    expect(filled.status).toBe(0);
+    mkdirSync(join(checkout, 'specs', 'nightly-review'), { recursive: true });
+    writeFileSync(join(checkout, 'specs', 'nightly-review', 'spec.md'), '# Nightly review\n');
+    writeFileSync(join(checkout, 'bots', 'config.json'), '{"identity": "local/recipes"}');
+    const definition = join(checkout, 'bots', 'nightly-review', 'BOT.md');
+    const codex = readFileSync(definition, 'utf8');
+    expect(codex).toContain('runtime: {kind: cli-codex}');
+
+    const check = (): { status: number | null; stdout: string } => {
+      const result = spawnSync(process.execPath, [CHECKER, checkout], { encoding: 'utf8', env: isolatedEnv() });
+      return { status: result.status, stdout: result.stdout };
+    };
+    const passing = check();
+    expect(passing.stdout).not.toContain('executor-runtime-mismatch');
+    expect(passing.status).toBe(0);
+
+    writeFileSync(definition, codex.replace('runtime: {kind: cli-codex}', 'runtime: {kind: cli-claude-code}'));
+    const refused = check();
+    expect(refused.status).toBe(1);
+    expect(refused.stdout).toMatch(/^FAIL: executor-runtime-mismatch: .*--executor=cli-codex.*cli-claude-code/m);
+  });
+
+  it('refuses a scheduled deep review with no spec folder', () => {
     const checkout = tempDir();
+    const result = run('scheduled-deep-review', checkout, '--param', 'bot_id=nightly-review');
+    expect(result.status).not.toBe(0);
+    expect(result.stdout).toContain('parameter-missing');
+    expect(existsSync(join(checkout, 'bots', 'nightly-review', 'BOT.md'))).toBe(false);
+  });
+
+  // A workflow that keeps its state in a spec folder cannot run in a bot told it
+  // has none, and one that starts its own agents cannot run in a bot told to
+  // start none. Each filled recipe is read for both pairs of orders.
+  it('never pairs a workflow with an order the workflow cannot follow', () => {
+    for (const name of SHIPPED) {
+      const samples = (JSON.parse(readFileSync(join(RECIPES, name, 'recipe.json'), 'utf8')) as { samples: Record<string, string> }).samples;
+      const checkout = specCheckout(samples.spec_folder);
+      const result = run(name, checkout, '--samples');
+      expect(result.status, name).toBe(0);
+      const botId = readdirSync(join(checkout, 'bots'), { withFileTypes: true })
+        .find((entry) => entry.isDirectory())?.name as string;
+      const bot = readFileSync(join(checkout, 'bots', botId, 'BOT.md'), 'utf8');
+      expect(workflowContradictions(bot), name).toEqual([]);
+    }
+  });
+
+  it('catches both contradictions in a deep review recipe that binds no folder and bans dispatch', () => {
+    const contradictory = [
+      '---',
+      'id: nightly-review',
+      'spec_folder: null',
+      '---',
+      'Read .skilled/commands/deep/review.md and follow its :auto route. Dispatch no other agent.',
+    ].join('\n');
+    expect(workflowContradictions(contradictory)).toEqual(['spec-folder-unbound', 'dispatch-banned']);
+  });
+
+  it('writes a copy that keeps the origin comment and prints the operator commands', () => {
+    const checkout = identifiedCheckout();
     const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
     expect(result.status).toBe(0);
 
@@ -73,13 +206,74 @@ describe('WF-13 every shipped recipe passes the checker', () => {
 
   it('pins sk-code-review by reference in both review recipes, so neither inlines a body over the cap', () => {
     for (const name of ['commit-reviewer', 'review-then-fix']) {
-      const checkout = tempDir();
+      const checkout = identifiedCheckout();
       const result = run(name, checkout, '--param', 'bot_id=review-bot');
       expect(result.status, name).toBe(0);
       const bot = readFileSync(join(checkout, 'bots', 'review-bot', 'BOT.md'), 'utf8');
       const frontmatter = parseYaml(bot.split('\n---\n')[0].replace(/^---\n/, '')) as { skills?: unknown };
       expect(frontmatter.skills, name).toEqual([{ ref: 'sk-code/sk-code-review' }]);
     }
+  }, 120_000);
+
+  it('instantiate: prints the scoped check of the file it wrote, then the operator commands', () => {
+    const checkout = identifiedCheckout();
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(0);
+    const wrote = result.lines.findIndex((line) => line.startsWith('WROTE: '));
+    const firstCommand = result.lines.findIndex((line) => line.startsWith('COMMAND: '));
+    const checked = result.lines.slice(wrote + 1, firstCommand);
+    expect(checked).toContain('PASS: definition: bots/review-bot/BOT.md parses as review-bot');
+    expect(checked.every((line) => /^(PASS|INFO|WARN): /.test(line))).toBe(true);
+  }, 120_000);
+
+  it('instantiate: exits nonzero with the failed invariant and no operator commands when the written bot fails its check', () => {
+    // No identity and no remote: the bot is written, but nothing could install it, and the author is told so now.
+    const checkout = tempDir();
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(1);
+    expect(existsSync(join(checkout, 'bots', 'review-bot', 'BOT.md'))).toBe(true);
+    expect(result.lines[0]).toMatch(/^WROTE: /);
+    expect(result.lines).toContainEqual(expect.stringMatching(/^FAIL: identity-missing: /));
+    expect(result.lines.some((line) => line.startsWith('COMMAND: '))).toBe(false);
+    expect(result.lines.at(-1)).toMatch(/^INFO: kept: .*review-bot\/BOT\.md was written and kept; fix it and rerun .* --bot review-bot, or remove /);
+
+    const again = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(again.status).toBe(2);
+    expect(again.stdout).toMatch(/FAIL: commit-reviewer: bot-exists: .*is already there; fix it and rerun .* --bot review-bot, or remove /);
+  }, 120_000);
+
+  it('instantiate: quotes every path in the kept-file advice so it runs when pasted from a path with a space and a quote', () => {
+    const checkout = join(tempDir(), "my bots's checkout");
+    mkdirSync(checkout);
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(1);
+    const kept = /^INFO: kept: .* was written and kept; fix it and rerun (node .* --bot review-bot), or remove (.*) to fill the recipe again$/.exec(result.lines.at(-1) ?? '');
+    if (kept === null) throw new Error(`no kept line in ${result.stdout}`);
+    const [, rerun, folder] = kept;
+
+    // Pasted into a shell, the rerun checks the kept file and the folder names the one that holds it.
+    const pasted = spawnSync('/bin/sh', ['-c', rerun], { encoding: 'utf8', env: isolatedEnv() });
+    expect(pasted.status).toBe(1);
+    expect(pasted.stdout).toMatch(/^FAIL: identity-missing: /m);
+    expect(pasted.stdout).toContain('PASS: definition: bots/review-bot/BOT.md parses as review-bot');
+    expect(spawnSync('/bin/sh', ['-c', `test -f ${folder}/BOT.md`]).status).toBe(0);
+
+    const again = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(again.status).toBe(2);
+    expect(again.stdout).toContain(`fix it and rerun ${rerun}, or remove ${folder} to fill`);
+  }, 120_000);
+
+  it('instantiate: fails a fill whose id an existing bot already uses as its alias', () => {
+    const checkout = identifiedCheckout();
+    const first = run('commit-reviewer', checkout, '--param', 'bot_id=old-bot');
+    expect(first.status).toBe(0);
+    const old = join(checkout, 'bots', 'old-bot', 'BOT.md');
+    writeFileSync(old, readFileSync(old, 'utf8').replace('id: old-bot', 'id: old-bot\nalias: review-bot'));
+
+    const result = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
+    expect(result.status).toBe(1);
+    expect(result.lines).toContainEqual(expect.stringMatching(/^FAIL: alias-id-clash: bots\/old-bot\/BOT\.md: alias review-bot is the id of another bot$/));
+    expect(result.lines.some((line) => line.startsWith('COMMAND: '))).toBe(false);
   }, 120_000);
 
   it('refuses to fill a recipe when a required value is missing', () => {
@@ -203,9 +397,11 @@ describe('WF-13 refuses a value that could change the frontmatter', () => {
   }, 120_000);
 
   it('keeps a queue name with a comma inside the trigger name', () => {
-    const checkout = tempDir();
+    const checkout = identifiedCheckout();
     const result = run('ci-queue-worker', checkout, '--param', 'bot_id=q-bot', '--param', 'queue_name=ci, extra');
-    expect(result.status).toBe(0);
+    // The comma stays inside the one scalar, and the check run on the written file names the queue name the runtime refuses.
+    expect(result.status).toBe(1);
+    expect(result.lines).toContain('FAIL: definition.trigger-name-invalid: bots/q-bot/BOT.md: trigger-name-invalid');
 
     const bot = readFileSync(join(checkout, 'bots', 'q-bot', 'BOT.md'), 'utf8');
     const frontmatter = parseYaml(bot.split('\n---\n')[0].replace(/^---\n/, '')) as { trigger: Record<string, unknown> };
@@ -214,7 +410,7 @@ describe('WF-13 refuses a value that could change the frontmatter', () => {
   }, 120_000);
 
   it('quotes an artifact path that holds a space in the precheck', () => {
-    const checkout = tempDir();
+    const checkout = identifiedCheckout();
     const result = run('artifact-hand-off', checkout, '--param', 'bot_id=hand-bot', '--param', 'artifact_path=notes/a b.md');
     expect(result.status).toBe(0);
 
@@ -225,7 +421,7 @@ describe('WF-13 refuses a value that could change the frontmatter', () => {
 
 describe('WF-13 guards refuse a bad fill or a broken recipe', () => {
   it('refuses a second fill of the same bot id and leaves the first file as it was', () => {
-    const checkout = tempDir();
+    const checkout = identifiedCheckout();
     const first = run('commit-reviewer', checkout, '--param', 'bot_id=review-bot');
     expect(first.status).toBe(0);
     const bot = join(checkout, 'bots', 'review-bot', 'BOT.md');
