@@ -2005,7 +2005,8 @@ export function resendDeadLetter(input: DeadLetterInput): ChannelResult<{ entry:
       key: resendKey(old.idempotencyKey),
       channel: old.channel,
       conversationId: old.conversationId,
-      text: old.text,
+      // A file part is resent as its fallback, the text naming its link, and never as a second upload: the first may have landed, and its caption alone would lose the file.
+      text: old.rich?.kind === 'file' ? old.rich.fallback : old.text,
       itemId: old.itemId,
       runId: old.runId,
       threadRunId: old.threadRunId,

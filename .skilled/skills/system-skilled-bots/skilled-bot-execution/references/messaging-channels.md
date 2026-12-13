@@ -13,7 +13,7 @@ trigger_phrases:
   - "microsoft teams channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.32.0
+version: 1.0.33.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -162,7 +162,7 @@ bots: channel telegram: send-77b0... dismissed
 | Verb | What it does |
 |------|--------------|
 | `bots channel dead [--json]` | Lists every dead letter, oldest first, with its key, channel, chat, state, age since its last move, the parts on record as landed out of all parts, and why it stopped. `--json` prints `{ "version": 1, "deadLetters": [...] }`, each with `key`, `channel`, `conversationId`, `chatThreadId`, `state`, `enqueuedAt`, `updatedAt`, `ageSeconds`, `partCount`, `landedParts`, `runId`, `itemId` and `error`. It writes nothing, so a bot run may call it |
-| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A prompt whose item is no longer open is refused with `queue-item-closed` |
+| `bots channel resend <key>` | Shows what landed and asks a typed yes. On yes it queues the whole message again under a new key, `resend-` plus a hash of the old key, and closes the old entry with `resentAs` naming the new one. The new entry goes out on the listener's next tick or the next `bots channel drain`. A file part is resent as its fallback text, the one that names the link, and is never uploaded again. A prompt whose item is no longer open is refused with `queue-item-closed` |
 | `bots channel dismiss <key>` | Closes the entry without sending anything, so it leaves the list |
 | `bots channel dismiss --older-than <age>` | Closes every dead letter that last moved at least that long ago (`30m`, `12h`, `7d`), after a typed yes that names how many and the oldest. Only the entries that prompt counted are closed, so one that crosses the age while you read it stays open. One a drain or a reconcile holds at that moment stays open and is named, and the verb then exits 1 |
 
