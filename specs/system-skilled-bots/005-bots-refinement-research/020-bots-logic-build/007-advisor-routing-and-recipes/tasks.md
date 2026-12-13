@@ -56,9 +56,9 @@ The live probe output is the before picture; the same probe after the change is 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [B] T008 Rebuild the advisor in the worktree and rerun the three live probes (`.skilled/bin/skill-advisor.cjs`). Verify: each probe prints system-skilled-bots as its first skill. Evidence: rebuilt with `npm run build`. Probes 2 and 3 lead with the bots command; probe 1 still leads with system-deep-loop and puts `/bots:schedule` second. Not met for probe 1, see `implementation-summary.md`.
+- [x] T008 Rebuild the advisor in the worktree and rerun the three live probes (`.skilled/bin/skill-advisor.cjs`). Verify: each probe prints system-skilled-bots as its first skill. Evidence: rebuilt with `npm run build`. Probes 2 and 3 lead with the bots command; probe 1 still leads with system-deep-loop and puts `/bots:schedule` second. Top 1 for probe 1 is waived by `decision-record.md` ADR-001; it ranks `/bots:schedule` second.
 - [x] T009 Run the whole gates for the suites this phase touches (`$R`). Verify: `npx vitest run --no-coverage` prints 0 failed and `npm run typecheck` exits 0. Evidence: targeted bots files (recipe-gate, first-run-setup, capability-report) 125 passed, 0 failed; `npm run typecheck` exit 0 in the bots and advisor runtimes. The whole bots suite is run by the coordinator at merge.
-- [x] T010 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing. Evidence: rows marked; AC-001 and AC-002 stay Unmet for the nightly probe, by design of this report.
+- [x] T010 Mark each acceptance row Met with the evidence observed (`$P/acceptance-criteria.md`). Verify: `rg -c '\| Unmet \|' $P/acceptance-criteria.md` prints nothing. Evidence: `rg -c '\| Unmet \|' acceptance-criteria.md` prints nothing. AC-001 is superseded and AC-002 and AC-008 are waived by ADR-001.
 - [x] T011 Write `implementation-summary.md` in the shape of `.skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md`, naming every changed file and the commands that proved it (`$P/implementation-summary.md`). Verify: `rg -c '0 failed' $P/implementation-summary.md` prints a number above 0. Evidence: `implementation-summary.md` written.
 - [x] T012 Validate this phase folder (`$P`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh $P --strict --quiet` prints `RESULT: PASSED`. Evidence: `validate.sh --strict` prints `RESULT: PASSED`, Errors 0, Warnings 0.
 <!-- /ANCHOR:phase-3 -->
@@ -68,10 +68,10 @@ The live probe output is the before picture; the same probe after the change is 
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` (T008 blocked on the nightly probe)
-- [ ] No `[B]` blocked tasks remaining (T008)
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed (live probes recorded)
-- [ ] The three probes route to bots and both recipes run in a worktree (two of three probes; both recipes done)
+- [x] The three probes route to bots and both recipes run in a worktree (the nightly probe in the top 3, per ADR-001)
 <!-- /ANCHOR:completion -->
 
 ---

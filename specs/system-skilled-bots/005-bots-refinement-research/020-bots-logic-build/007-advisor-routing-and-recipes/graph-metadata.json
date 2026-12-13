@@ -19,6 +19,8 @@
       "advisor routing and recipes tasks",
       "advisor routing and recipes acceptance criteria",
       "advisor routing and recipes goal",
+      "nightly deep review probe waiver",
+      "bots command top3 decision",
       "advisor routing and recipes summary"
     ],
     "key_topics": [
@@ -36,13 +38,14 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/commands/deep/review.md",
       ".skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs",
@@ -56,8 +59,7 @@
       ".skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt",
       ".skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-      "feature-catalog/feature-catalog.md",
-      ".skilled/skills/system-deep-loop/deep-review/README.md"
+      "feature-catalog/feature-catalog.md"
     ],
     "entities": [
       {
@@ -88,6 +90,12 @@
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
@@ -197,17 +205,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "On `5bd376a5991`, \"schedule a nightly bot to run the deep review\" ranks `/deep:review` at 0.95 and `sk-code` at 0.8463 above `/bots:schedule` at 0.82; \"make my bot post to slack when the commit lands\" returns only `sk-git`; \"grant the bot standing approval to send\" returns bots with no command",
     "created_at": "2026-12-12T19:15:53Z",
-    "last_save_at": "2026-12-13T04:35:24.509Z",
+    "last_save_at": "2026-12-13T04:41:04.510Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,15 +218,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:be396afe78185e52063ab552b7b30755b7f4dc1e70f50e184debe47ac7663a1b",
+    "source_fingerprint": "sha256:d6c019b56e74f1c977c02659ef6b4d1f31cfb66a7ee7db2e33c071456acc29d7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e58d70335b3374291e5ba77d79e6e638913869ca52c78815ecdcdcc64de39131",
+      "spec.md": "ea3e1fdce56b38093766d4a296111aaf0e5adebb1a8c4edbf4c2be6a5e59524f",
       "plan.md": "51117dea98916ae586be3f299b9bb28641d0efe085b4305856bf15a4eeea81d9",
-      "tasks.md": "ae7ee01a5b9d1af397194ef1ea1da2d57c5b29607c46b9c2a7efa29ada027625",
-      "implementation-summary.md": "d5f0ac7de55eedfd5e7ff90810f75b7c93f96c5d73df1367ef56276e3317f8c4"
+      "tasks.md": "03db8be1872eb0e7f178c1e3cc000392238b14e11028f33ee0434f27025139c5",
+      "decision-record.md": "6b84990d447d6b6486c3a8f88d9e1ab6b0f4b7544b70c0827dbd6aef73e93243",
+      "implementation-summary.md": "8b42ff839cde595a4d7b878c91b458226923be5a8bd219a89deea67aa5fc410c"
     },
     "last_active_at": null
   }

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 7: advisor-routing-and-recipes"
-description: "The bots command bridges are generated from command-metadata.json with wider signals, two probe prompts now lead with a bots command, the two risky recipes run in a worktree and a scheduled-deep-review recipe ships. The nightly deep review probe still ranks system-deep-loop first."
+description: "The bots command bridges are generated from command-metadata.json with wider signals, two probe prompts now lead with a bots command, the two risky recipes run in a worktree and a scheduled-deep-review recipe ships. The nightly deep review probe ranks a bots command second, waived to top 3 by ADR-001."
 trigger_phrases:
   - "advisor routing and recipes summary"
 importance_tier: "normal"
@@ -10,19 +10,18 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes"
     last_updated_at: "2026-12-13T06:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built the phase; the nightly probe stays open"
-    next_safe_action: "Decide the nightly probe: a scorer rule or a waiver"
-    blockers:
-      - "The nightly deep review probe cannot lead through vocabulary alone"
+    recent_action: "Waived top 1 for the nightly probe under ADR-001"
+    next_safe_action: "Review and merge the phase"
+    blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "build-020-007"
       parent_session_id: null
-    completion_pct: 85
-    open_questions:
-      - "Close the nightly probe with a scorer rule, or waive top1 for it in a decision record?"
-    answered_questions: []
+    completion_pct: 100
+    open_questions: []
+    answered_questions:
+      - "The nightly probe: waived to top 3 by the coordinator, scorer rule proposed as follow-up (ADR-001)"
 ---
 # Implementation Summary
 
@@ -37,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-advisor-routing-and-recipes |
-| **Completed** | 2026-12-13, except the nightly probe |
+| **Completed** | 2026-12-13 |
 | **Level** | 1 |
 
 <!-- /ANCHOR:metadata -->
@@ -67,6 +66,7 @@ The bots metadata gains `post to slack`, `on every commit` and `when a commit la
 | `.skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt`, `review-then-fix/bot.txt`, `README.md` | Modified | Worktree isolation and the gallery row |
 | `.skilled/skills/system-skilled-bots/assets/recipes/scheduled-deep-review/` | Created | `bot.txt` and `recipe.json` |
 | `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | Modified | Seventh recipe, the worktree case, the ceiling case |
+| `decision-record.md` (this folder) | Created | ADR-001, the nightly probe waiver and the proposed scorer rule |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md`, `feature-catalog/feature-catalog.md`, `skilled-bot-creation/references/bot-definition.md` | Modified | Recipe count, the new row and the clickup example's isolation line, which the change made false |
 | `.skilled/skills/system-deep-loop/deep-review/README.md` | Modified | The pointer to `/bots:create` |
 
@@ -90,7 +90,7 @@ In worktree `717-r020-007`, fast-forwarded to `4507185e285`. The golden cases ca
 | The hub opts in through `metadataBridgedHubs` | Activating every hub's metadata would turn on inactive sk-doc, deep-loop and sk-design rows. Those hubs reach their commands through mode attachment, so that change would have reached far outside this phase |
 | A bridged hub keeps no hand row, enforced by the deriver | A hand row wins over metadata, so one left behind would quietly undo the move |
 | A bridged hub's row leads with its slash command | Without it the routing slice lost all four typed `/bots:*` cases. A standalone skill's rows are unchanged |
-| The nightly probe is pinned at top3, not top1 | See Known Limitations 1. A failing top1 case would block every merge, and a silent drop would hide the gap |
+| The nightly probe is pinned at top3, not top1 (ADR-001) | The coordinator kept scorer changes out of scope. A failing top1 case would block every merge, and a silent drop would hide the gap |
 | `scheduled-deep-review` runs in a worktree | It writes a whole review packet, which should not land in the operator's checkout |
 
 <!-- /ANCHOR:decisions -->
@@ -106,7 +106,7 @@ In worktree `717-r020-007`, fast-forwarded to `4507185e285`. The golden cases ca
 | Advisor baseline: 14 routing and bridge files | 651 passed, 0 failed |
 | `routing-golden-prompts` plus drift guard after | 50 passed, 0 failed (golden 42, drift guard 8) |
 | `command-routing-slice` after the rebuild | 12 passed, 0 failed, with the re-captured baseline |
-| Whole advisor suite, final state | 3595 passed, 3 failed, 4 skipped (195 files). The settings-driven hook parity case also fails on `4507185e285`. `command-behaviour-guards` and `directive-lifecycle` failed only in the full run (it was sharing the machine with another vitest run) and pass rerun alone: 3 files, 90 passed with `command-routing-slice`. Baseline with only the bridge change: 3580 passed, 8 failed, 6 of those also failing on `4507185e285`, 5 of them from a stale dist that the rebuild fixed |
+| Whole advisor suite, final state | 3595 passed, 3 failed, 4 skipped (195 files). The settings-driven hook parity case also fails on `4507185e285`. `command-behaviour-guards` (a 30 s timeout) and `directive-lifecycle` (a temp-file assertion) failed only in the full run and pass rerun alone on this commit (3 files, 90 passed with `command-routing-slice`). Both are flaky on `4507185e285` too: with every changed file put back to its base content, `command-behaviour-guards` alone gave 52 passed then 1 failed of 52, and `directive-lifecycle` alone gave 26 passed four times and 1 failed of 26 once. Baseline with only the bridge change: 3580 passed, 8 failed, 6 of those also failing on `4507185e285`, 5 of them from a stale dist that the rebuild fixed |
 | `test_skill_advisor.py` (pytest) | 25 passed, before and after |
 | `derive-command-bridges.cjs --check` | `fresh` |
 | `npm run typecheck`, bots and advisor runtimes | exit 0 |
@@ -120,7 +120,7 @@ In worktree `717-r020-007`, fast-forwarded to `4507185e285`. The golden cases ca
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The nightly probe still misroutes (AC-001, AC-002 Unmet).** "schedule a nightly bot to run the deep review" gives system-deep-loop its whole explicit lane on the phrase deep review (raw sum near 2.8, clamped to 1) and its whole lexical lane (score 0.728). A command row gets no graph or derived lane, so `/bots:schedule` tops out at 0.42 + 0.28 = 0.70 before the 0.08 command handicap, which leaves 0.62 at best. It scores 0.56 now. A `PHRASE_BOOSTS` demotion is capped at -1.0 and cannot bring a 2.8 sum below the clamp. The spec's premise that vocabulary alone fixes this does not hold for this probe. The fix is a scorer rule in `lib/scorer/fusion.ts` or `lanes/explicit.ts` that reads a scheduled bot's job as the bot's work, and the spec puts scorer changes out of scope. That makes it LOGIC-SYNC: the coordinator either approves the rule or waives top1 for this probe in a decision record.
+1. **The nightly probe ranks bots second (ADR-001).** "schedule a nightly bot to run the deep review" gives system-deep-loop its whole explicit lane on the phrase deep review (raw sum near 2.8, clamped to 1) and its whole lexical lane, 0.728 in all. A command row gets no graph or derived lane, so `/bots:schedule` tops out at 0.70 minus the 0.08 command penalty, 0.62, and scores 0.56 now. A `PHRASE_BOOSTS` demotion is capped at -1.0 and cannot bring a 2.8 sum below the clamp. The coordinator kept the scorer out of scope, so ADR-001 waives top 1 (AC-002, AC-008) and proposes a scorer rule in `lib/scorer/fusion.ts` or `lib/scorer/lanes/explicit.ts` that reads a scheduled bot's job as the bot's work.
 2. **Out-of-scope files.** Besides the scope table: the deriver and its README, the compatibility file, the routing baseline, and three bots docs whose recipe lines the change made false. `projection.ts` and `skill_advisor.py` changed only through the deriver.
 3. **Can a full loop fit in one bot run?** Still UNKNOWN. One manual run of a `scheduled-deep-review` bot settles it, and that is an operator action because it spends a run.
 4. **Seams for the merge.** Regenerate with `node .skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs` after merging any other metadata change, then `npm run build`. Re-capture the command routing baseline if a sibling also moves command routing.
