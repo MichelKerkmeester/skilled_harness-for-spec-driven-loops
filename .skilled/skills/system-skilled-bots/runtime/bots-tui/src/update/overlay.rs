@@ -65,6 +65,15 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                 }
                 return Vec::new();
             }
+            // A card the window draws none of takes no answer key: the key brings the card back,
+            // so nothing is armed, picked or sent while the operator cannot see what it answers.
+            if on_card
+                && crate::layout::chat::card_lines_shown(state).is_empty()
+                && !crate::keys::acts_off_card(&action)
+            {
+                reveal_card(state);
+                return Vec::new();
+            }
             let mut reveal = false;
             let Some(mut overlay) = state.overlay.take() else {
                 return Vec::new();
@@ -436,6 +445,14 @@ pub(super) fn reveal_card(state: &mut State) {
         let most = crate::layout::chat::chat_max_scroll(state);
         state.chat_view.scroll_from_bottom = scroll.min(most);
     }
+    state.overlay_view.revealed_at = Some(state.chat_view.scroll_from_bottom);
+}
+
+/// Whether the page still stands where it last moved to show the open card, so the operator has
+/// not scrolled away from it since.
+pub(super) fn follows_card(state: &State) -> bool {
+    crate::layout::chat::page_holds_card(state)
+        && state.overlay_view.revealed_at == Some(state.chat_view.scroll_from_bottom)
 }
 
 /// Picks one row of the prompt's list: the answer it sends, or the typed line it opens.

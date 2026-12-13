@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-ui terminal screen"
   - "bots ui build and run"
   - "terminal screen keys and glyphs"
-version: 1.3.0.0
+version: 1.3.1.0
 ---
 
 # bots-ui: the terminal screen for skilled bots
@@ -207,7 +207,8 @@ The screen is one view: the bots panel and the shown bot's page. From 100 column
 | Question card | `Esc` | Step back one thing at a time: disarm an armed reply, leave a typed answer for the replies with the words kept, then close the card |
 | Question card | `Tab` | Take back anything armed and give the keys to the panel |
 | Question card | `Ctrl+C` | Close the card, keeping a typed answer for the next time it opens |
-| Question card, typing | Any printable character | Add it to the typed answer; the window keeps the typed line in view |
+| Question card, out of the window | Any answer key | Bring the card back into view, sending and arming nothing. While no line of the card is drawn the footer offers only the keys that act without it. A conversation or timeline read that lands while the page still stands where it moved to show the card keeps the card in view |
+| Question card, typing | Any printable character | Add it to the typed answer; the window keeps the typed line in view, with the question above it where both fit |
 | Question card, typing | `Enter` | Arm the typed answer; a second `Enter` sends it |
 | Question card, typing | `Left`, `Right`, `Home`, `End`, `Backspace`, `Ctrl+A`, `Ctrl+E`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Alt+B`, `Alt+F` and `Alt+D` | Edit the typed answer as the chat keys edit a message |
 | Question card, a grant | `Enter` or `Esc`, on the confirm line | Grant, or go back to the replies, sending nothing |

@@ -1381,7 +1381,10 @@ fn prompt_state(cols: u16, rows: u16, options: Vec<String>, phase: Phase) -> Sta
     state.overlay = Some(Overlay {
         item_id: ItemId("x".to_string()),
         options,
+        // The item carries the overlay's own id, as every prompt the screen opens does, so the
+        // page finds the card it draws.
         item: InboxItem {
+            id: ItemId("x".to_string()),
             bot_id: "hello".to_string(),
             ..InboxItem::default()
         },

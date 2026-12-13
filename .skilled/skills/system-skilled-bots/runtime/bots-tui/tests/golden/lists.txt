@@ -4785,12 +4785,12 @@ cursor 7,21
 ────────────────────────────────────────────────────────────────────────────────
    hello
 
-
-
-
    ? hello asks · Decision
 
-     approve once · deny                                     Alt+N → answer
+       1. Approve once
+       2. Deny
+       3. Type an answer…
+     Enter arms Approve once
 
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -4801,12 +4801,14 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:3-3 fg=Red bg=Reset mod=BOLD
-style 16:5-14 fg=Reset bg=Reset mod=BOLD
-style 16:15-17 fg=DarkGray bg=Reset mod=NONE
-style 16:18-25 fg=Red bg=Reset mod=BOLD
-style 18:5-23 fg=Reset bg=Reset mod=DIM
-style 18:61-74 fg=Reset bg=Reset mod=DIM
+style 13:3-3 fg=Red bg=Reset mod=BOLD
+style 13:5-14 fg=Reset bg=Reset mod=BOLD
+style 13:15-17 fg=DarkGray bg=Reset mod=NONE
+style 13:18-25 fg=Red bg=Reset mod=BOLD
+style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 16:7-9 fg=Reset bg=Reset mod=DIM
+style 17:7-9 fg=Reset bg=Reset mod=DIM
+style 18:5-27 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-11 fg=Reset bg=Reset mod=BOLD
 style 20:12-76 fg=DarkGray bg=Reset mod=DIM
@@ -4844,13 +4846,13 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
    hello
-
-
-
-
    ? hello asks · Decision
 
-     approve once · deny                                     Alt+N → answer
+       1. a
+       2. b
+       3. Deny
+       4. Type an answer…
+     1-4 picks a reply · Enter sends it
 
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -4861,12 +4863,15 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:3-3 fg=Red bg=Reset mod=BOLD
-style 16:5-14 fg=Reset bg=Reset mod=BOLD
-style 16:15-17 fg=DarkGray bg=Reset mod=NONE
-style 16:18-25 fg=Red bg=Reset mod=BOLD
-style 18:5-23 fg=Reset bg=Reset mod=DIM
-style 18:61-74 fg=Reset bg=Reset mod=DIM
+style 12:3-3 fg=Red bg=Reset mod=BOLD
+style 12:5-14 fg=Reset bg=Reset mod=BOLD
+style 12:15-17 fg=DarkGray bg=Reset mod=NONE
+style 12:18-25 fg=Red bg=Reset mod=BOLD
+style 14:7-9 fg=Reset bg=Reset mod=DIM
+style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 16:7-9 fg=Reset bg=Reset mod=DIM
+style 17:7-9 fg=Reset bg=Reset mod=DIM
+style 18:5-38 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-11 fg=Reset bg=Reset mod=BOLD
 style 20:12-76 fg=DarkGray bg=Reset mod=DIM
@@ -4904,13 +4909,13 @@ style 23:74-78 fg=DarkGray bg=Reset mod=NONE
 
 ────────────────────────────────────────────────────────────────────────────────
    hello
-
-
-
-
    ? hello asks · Decision
 
-     approve once · deny                                     Alt+N → answer
+       1. Approve once
+       2. Deny
+       3. Type an answer…
+     typing · Enter arms your answer
+     >
 
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -4921,12 +4926,14 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:3-3 fg=Red bg=Reset mod=BOLD
-style 16:5-14 fg=Reset bg=Reset mod=BOLD
-style 16:15-17 fg=DarkGray bg=Reset mod=NONE
-style 16:18-25 fg=Red bg=Reset mod=BOLD
-style 18:5-23 fg=Reset bg=Reset mod=DIM
-style 18:61-74 fg=Reset bg=Reset mod=DIM
+style 12:3-3 fg=Red bg=Reset mod=BOLD
+style 12:5-14 fg=Reset bg=Reset mod=BOLD
+style 12:15-17 fg=DarkGray bg=Reset mod=NONE
+style 12:18-25 fg=Red bg=Reset mod=BOLD
+style 14:7-9 fg=Reset bg=Reset mod=DIM
+style 15:7-9 fg=Reset bg=Reset mod=DIM
+style 16:7-9 fg=Reset bg=Reset mod=DIM
+style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-11 fg=Reset bg=Reset mod=BOLD
 style 20:12-76 fg=DarkGray bg=Reset mod=DIM
@@ -4962,11 +4969,11 @@ style 23:68-72 fg=DarkGray bg=Reset mod=NONE
    hello
 
 
-
-
    ? hello asks · Decision
 
-     approve once · deny                                     Alt+N → answer
+       4. Type an answer…
+     typing · Enter arms your answer
+     >
 
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ Enter to type
@@ -4977,12 +4984,12 @@ style 1:0-79 fg=DarkGray bg=Reset mod=DIM
 style 3:9-10 fg=DarkGray bg=Reset mod=NONE
 style 10:0-79 fg=DarkGray bg=Reset mod=DIM
 style 11:3-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 16:3-3 fg=Red bg=Reset mod=BOLD
-style 16:5-14 fg=Reset bg=Reset mod=BOLD
-style 16:15-17 fg=DarkGray bg=Reset mod=NONE
-style 16:18-25 fg=Red bg=Reset mod=BOLD
-style 18:5-23 fg=Reset bg=Reset mod=DIM
-style 18:61-74 fg=Reset bg=Reset mod=DIM
+style 14:3-3 fg=Red bg=Reset mod=BOLD
+style 14:5-14 fg=Reset bg=Reset mod=BOLD
+style 14:15-17 fg=DarkGray bg=Reset mod=NONE
+style 14:18-25 fg=Red bg=Reset mod=BOLD
+style 16:7-9 fg=Reset bg=Reset mod=DIM
+style 17:5-35 fg=Reset bg=Reset mod=DIM
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-11 fg=Reset bg=Reset mod=BOLD
 style 20:12-76 fg=DarkGray bg=Reset mod=DIM

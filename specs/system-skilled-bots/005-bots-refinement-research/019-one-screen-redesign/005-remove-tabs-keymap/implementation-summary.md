@@ -8,7 +8,7 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/005-remove-tabs-keymap"
-    last_updated_at: "2026-12-13T04:20:00Z"
+    last_updated_at: "2026-12-13T06:40:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Built the palette homes, page keys and card fixes; retook the pictures"
     next_safe_action: "Merge into the integration branch"
@@ -135,6 +135,9 @@ A fourth run after the UI re-check, from the release build of `1412b1b006a` (sha
 | A command matched by its own name ranks above one matched by its detail | A bot whose id starts with `ask` made `run` outrank `ask` for the ask line |
 | A card taking a typed answer keeps the window on its typed line | At 60x14 under the stacked panel and the earlier-lines marker, the at-rest cut showed the card's head and hid the words being typed |
 | `Tab bots` ranks above the plain keys, and `Ctrl+C close` with it | The mockup keeps Tab among the first typing hints; every surface Ctrl+C closes also closes on Esc, so it gives way first, and `Esc stop` keeps its place as a way out |
+| A read that lands while the page still stands where it moved to show the card moves it back to the card | Alt+N from another bot's page opens the card before that bot's conversation loads; turns newer than the question then pushed the card off. Once the operator scrolls away, a read leaves the window where they put it |
+| A card the window draws none of offers no card keys, and its answer keys bring it back | The footer named `Enter arm` for a card that was off the screen, and Enter armed it blind. Paging, Tab, the menu, Alt+N and exit still act; Esc still closes, since closing answers nothing, but is not offered for a card the operator cannot see |
+| While typing, the window ends on the typed line under one marker row and over one, with no blanks | With turns newer than the question, the scrolled window spent four of seven rows at 60x14 on markers and blanks, so the question fell off; the tighter window keeps it above the typed line at 60x14, 60x12 and 70x16 |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -144,8 +147,10 @@ A fourth run after the UI re-check, from the release build of `1412b1b006a` (sha
 
 | Check | Before (`303919a79f0`) | After |
 |-------|--------|-------|
-| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1141 passed, 0 failed, 0 ignored, exit 0, after the UI re-check fixes (one new test; the short-screen typing test was rewritten in place). 1140 after the first UI review fixes (nine new tests). Before them: 1131 passed, 0 failed, 0 ignored on the tree after the second merge. Step by step: 1154 passed and 2 ignored after the tab removal; 1128 after the closing work (the lib lost 34 tests with the deleted modules, answer_flow gained the 2 unignored, render_keys 6); 1129 with the ranking test; 1131 with 2 tests the integration branch brought |
-| Per binary after | - | lib 590, answer_flow 55, architecture 6, chat 221, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 109 |
+| `cargo test --locked --no-fail-fast` | 1309 passed, 0 failed, 1 ignored | 1143 passed, 0 failed, 0 ignored, exit 0, after the second UI re-check fixes (two new card tests; the short-screen typing test was rewritten in place to use a long conversation at three sizes). One run before that showed 3 failures that were not captured by name; the two full runs after it passed with 0 failed. 1141 after the UI re-check fixes (one new test; the short-screen typing test was rewritten in place). 1140 after the first UI review fixes (nine new tests). Before them: 1131 passed, 0 failed, 0 ignored on the tree after the second merge. Step by step: 1154 passed and 2 ignored after the tab removal; 1128 after the closing work (the lib lost 34 tests with the deleted modules, answer_flow gained the 2 unignored, render_keys 6); 1129 with the ranking test; 1131 with 2 tests the integration branch brought |
+| Per binary after | - | lib 590, answer_flow 57, architecture 6, chat 221, cli_client 19, conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8, interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 109 |
+| The second re-check's tests against `1412b1b006a` | - | with the six changed source files put back to `1412b1b006a`, `the_card_outlasts_a_newer_conversation_on_a_short_screen`, `..._at_the_reference_size` and `a_short_screen_keeps_the_typed_answer_in_view` all fail; with the fix all pass. Turning off the read-landing follow fails both card tests, and so does turning off the footer gate |
+| `keys: the prompt ...` goldens | - | their fixture gave the item an empty id beside the prompt's `x`, so the page could not find the card it drew; with the ids matched the four frames draw the open card's replies and every footer row is unchanged |
 | The rewritten short-screen typing test against the committed code | - | `a_short_screen_keeps_the_typed_answer_in_view` now settles the page's reads, so the card stands under the conversation and the stacked panel; it fails on `5c70a7d663c` and passes with the fix |
 | Resting card sanitize | - | dropping `printable` from the resting card's question fails `hostile_text_never_reaches_the_frame_raw` |
 | Mutation checks on the rewritten sanitize test | - | dropping `printable` from the panel line, the card content, the menu's answer detail or the folded ask row each fails `hostile_text_never_reaches_the_frame_raw`; reversing the name-first ranking fails `the_ask_line_outranks_a_verb_on_a_bot_named_ask` |
@@ -153,7 +158,7 @@ A fourth run after the UI re-check, from the release build of `1412b1b006a` (sha
 | `cargo fmt --check` | - | exit 0 |
 | `cargo clippy --locked --all-targets -- -D warnings` | - | exit 0 |
 | `Tab::` uses in `src` and `tests` | 631 (`git grep -o` at the base) | none: `rg -c 'Tab::' src tests` prints nothing, exit 1 |
-| `cargo test --locked --test answer_flow` | 53 passed | 55 passed, 0 failed, 0 ignored |
+| `cargo test --locked --test answer_flow` | 53 passed | 57 passed, 0 failed, 0 ignored |
 | `cargo test --locked --lib an_answered_ask` | - | fails without the folded-ask fix, passes with it |
 | `bash design/write-frames.sh` | - | exit 0, the screen frame copy refreshed, no test still failing |
 | `validate_document.py` on the screenshot index and five source READMEs | - | 0 issues each |
@@ -170,7 +175,7 @@ A fourth run after the UI re-check, from the release build of `1412b1b006a` (sha
 2. **The non-card prompt path stays in the reducer.** `open_prompt` still takes an on-card flag, and eleven reducer tests in `update/overlay.rs` open the prompt off the card to drive the answer keys without a page. No screen opens it and nothing draws it; moving those tests onto the card is a change of its own.
 3. **Spinner frames in `tests/golden/chat.txt`** (9 lines) predate this phase.
 4. **Cold start (CHK-110)** was not measured.
-5. **Docs outside the crate.** The crate README's key table, its conversation section and its look section, `tests/panes/README.md` and `manual-testing-playbook/terminal-screen/mouse-click-targets.md` now describe the one screen. The playbook was rewritten from the code and has not been run live, because it needs a real terminal outside an AI session. `skilled-bot-status/references/terminal-screen.md` and `tabs-and-navigation.md` still describe the tabs.
+5. **Docs outside the crate.** The crate README's key table, its conversation section and its look section, `tests/panes/README.md` and `manual-testing-playbook/terminal-screen/mouse-click-targets.md` now describe the one screen. The playbook was rewritten from the code and has not been run live, because it needs a real terminal outside an AI session. `skilled-bot-status/references/terminal-screen.md`, `tabs-and-navigation.md` and `feature-catalog/terminal-screen/terminal-screen.md` still describe the tabs, and `tabs-and-navigation.md` and the root `manual-testing-playbook.md` still name the deleted test `the_label_reads_the_shown_tabs_own_read`.
 6. **`column_rule` kept.** The UI review counted it dead, but the bots column's divider calls it from `screens/mod.rs`.
 7. **AC-006's order.** On an armed typed answer Esc runs five steps, nearest first: disarm, leave the typing, close the card, take the filter off, move the keys. The criterion's wording was amended to that order after the reviewer and the coordinator accepted it.
 <!-- /ANCHOR:limitations -->
@@ -189,7 +194,7 @@ A fourth run after the UI re-check, from the release build of `1412b1b006a` (sha
 
 ## Seams for the Merge
 
-- **Docs outside the crate** still describe tabs: `skilled-bot-status/references/terminal-screen.md` and `manual-testing-playbook/terminal-screen/tabs-and-navigation.md`. Docs-and-pictures phase.
+- **Docs outside the crate** still describe tabs: `skilled-bot-status/references/terminal-screen.md`, `manual-testing-playbook/terminal-screen/tabs-and-navigation.md` and `feature-catalog/terminal-screen/terminal-screen.md`. `tabs-and-navigation.md` (its expected signals, its command and its pass line) and the root `manual-testing-playbook.md` (line 1276) also point at the deleted test `the_label_reads_the_shown_tabs_own_read`, which no longer exists to run. Phase 008, docs and pictures.
 - **Published pictures** other than the ten above, and the component gallery pictures (the header flag-overflow state is now two rows).
 - **Phone rail tab buttons** in the web or phone surface, if any read the removed tab ids.
 - **Files most likely to conflict:** `keys/mod.rs`, `keys/shell.rs`, `keys/chat.rs`, `state/context.rs`, `state/mod.rs`, `screens/mod.rs`, `screens/bot_page.rs`, `components/sidebar.rs`, `layout/chat.rs`, `update/mod.rs`, `tests/render_keys.rs`, `tests/chat*.rs`, `tests/pty_smoke.rs`, the five goldens, both frame documents and their packet copies, and the screenshot index. The closing work adds `state/palette.rs`, `state/attention.rs`, `state/health.rs`, `update/lists.rs`, `update/shell.rs`, `components/header.rs`, `components/schedule_line.rs`, `layout/pane.rs` and `components/pane_frame.rs`; `components/header.rs` and `state/health.rs` already met integration work in the second merge.

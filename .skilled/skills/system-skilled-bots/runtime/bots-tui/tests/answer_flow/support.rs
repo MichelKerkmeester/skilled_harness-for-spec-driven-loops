@@ -17,7 +17,7 @@ use super::common::frames;
 use bots_tui::app::App;
 use bots_tui::ids::{ItemId, Surface};
 use bots_tui::keys::Key;
-use bots_tui::model::{InboxItem, ItemState};
+use bots_tui::model::{InboxItem, ItemState, Message, Role, Transcript};
 use bots_tui::screens;
 use bots_tui::state::{Msg, Payload, Phase, Read};
 use bots_tui::Options;
@@ -197,6 +197,48 @@ pub fn review_item() -> InboxItem {
         expires_at: "2026-11-26T21:13:04.000Z".to_string(),
         ..InboxItem::default()
     }
+}
+
+/// Forty turns of hello's conversation, all of them after its question was asked, so the card
+/// stands above the newest turns as it does once the operator keeps chatting after a bot asks.
+fn conversation_past_the_question() -> Transcript {
+    Transcript {
+        version: 1,
+        conversation_id: "hello".to_string(),
+        messages: (0..40)
+            .map(|turn| {
+                let human = turn % 2 == 0;
+                Message {
+                    id: format!("m{turn}"),
+                    bot_id: "hello".to_string(),
+                    role: if human { Role::Human } else { Role::Bot },
+                    text: format!("turn {turn} after the question"),
+                    at: format!("2026-11-25T21:12:{:02}.000Z", 10 + turn),
+                    run_id: None,
+                    by: if human { "ada" } else { "bot" }.to_string(),
+                }
+            })
+            .collect(),
+    }
+}
+
+/// Lands hello's conversation that runs on past its question at the current transcript generation,
+/// as the shown page's own read would, so the card stands above the forty newer turns.
+pub fn land_conversation_past_the_question(app: &mut App<'_, TestBackend>) {
+    let generation = app.state.chat.generation;
+    app.handle(Msg::Fetched {
+        surface: Surface::Chat,
+        generation,
+        outcome: Ok(Read {
+            payload: Payload::Chat(conversation_past_the_question()),
+            warning: None,
+        }),
+    });
+    assert_eq!(
+        app.state.chat.rows.messages.len(),
+        40,
+        "the conversation landed"
+    );
 }
 
 /// Draws the whole shell at one size and returns each row's cells, so a case reads the frame the

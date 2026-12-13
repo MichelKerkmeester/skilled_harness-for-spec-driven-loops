@@ -155,5 +155,57 @@ One single click does send: a click that lands on a reply the keyboard already a
   - I read 121 and 126 by eye. The other retakes changed by a few bytes each, from the alignment and footer.
 - **Comment hygiene:** added lines in `b37f3dd5421` carry no spec path, phase number or task id.
 
-Review status: changes requested (one P1: F13).
+First re-check status: changes requested (one P1: F13), first re-check counts p0=0 p1=1. The second re-check below replaces these counts.
+
+## Second re-check after 1412b1b006a and 7be8473bf0a
+
+Scope: the fix commit `1412b1b006a` and the retake of picture 121 in `7be8473bf0a`.
+
+Method:
+- **Probes:** `capture.sh --no-window` only. The binary was a release build of HEAD's `src` in a scratch copy, byte-identical to the worktree's (`diff -rq`). Each run used a throwaway `SKILLED_BOTS_STATE_ROOT` and the harness's own temporary `HOME`, deleted afterwards. No real window was captured and focus was never taken.
+- **Long conversation:** the 40-message `conv-long-wrapped.json`, re-addressed to `hello` in a scratch file and served as `chat-transcript`. Alongside it: `show=file:show-hello-live.json` and `inbox=fresh-expiry`.
+- **Mutation runs:** in the scratch copy only.
+
+### Gates (from HEAD)
+
+- `cargo fmt --check`: exit 0.
+- `cargo clippy --locked --all-targets -- -D warnings`: exit 0.
+- `cargo test --locked --no-fail-fast`: exit 0. 1141 passed, 0 failed, 0 ignored. Per binary:
+  - lib 590, answer_flow 55, architecture 6, chat 221, cli_client 19
+  - conversations 11, design_md 2, end_to_end 21, gallery 5, golden 8
+  - interposer 5, notices 1, panes 54, pty_smoke 34, render_keys 109
+
+### Status of the re-check findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F13 | Fixed for typing; a nearby gap remains (new F19) | The window now ends on the typed line when the card is the page's last entry (`typing_tail`), and every keystroke on a typing card reveals it. Opened from the page with the long conversation loaded, `3` then typing, the typed line and the latest words stay in view at every size probed. 60x14 (961) and 60x12 (964) show `typing · Enter arms your answer` and `> hold it`. 70x16 (963) shows the tail of a 70-character answer (`> ase until the changelog lands and the cache bump is verified`), so the caret's end is what draws. 80x24 (962) shows the whole card with the typed line. Two caveats: at 60x14, 60x12 and 70x16 the question line itself scrolls off while typing, so only the typed rows show (F20); and the rewritten `a_short_screen_keeps_the_typed_answer_in_view` asserts the question too, which holds only for the short fixture. |
+| F14 | Fixed | In the scratch copy, removing `printable` from the resting card's question (`question_card.rs:105`) now fails `hostile_text_never_reaches_the_frame_raw` with "the resting card at 140x40 drew hostile text". So does removing it from the card head's name (`:85`). The restored copy passes. |
+| F15 | Partly fixed; residue in F21 | The crate README, `tests/panes/README.md` and `mouse-click-targets.md` are rewritten. |
+| F16 | Fixed | AC-006 now reads "Esc is pressed five times … the nearest step undoes first, one per press: the arming, the typing (the words kept), the card, the filter, then the keys move". |
+| F17 | Fixed | Typing on the card keeps `Tab bots` at 80x24, 70x16, 60x14 and 60x12 (shots 96014, 96012, 97016, 98024, 961 and 964). `Esc stop` with a send out keeps its place at 80 columns (971: `Enter queue  Ctrl+J new line  Esc stop  ? every key  Tab bots  Ctrl+D exit`) and at 60 (972: `Enter queue  Esc stop  ? every key  Tab bots  Ctrl+D exit`). Test: `the_typing_footer_keeps_tab_bots_on_a_narrow_bar`. |
+| F18 | Fixed as asked; the new wording is rated below | Picture 121 now shows a live card: `expires in 26646d`, `approve once · deny`, `Alt+N → answer`. |
+| F6 | Open (P2, recorded limitation) | Unchanged. |
+
+**Earlier fixes still holding (checked on HEAD):**
+- **F1:** the 80x24 panel footer still reads `Enter expand   Tab page …` (953).
+- **F5:** Esc on an unarmed typed answer still returns to the replies with the words kept. Probe 954 reached the replies with the footer back to `Esc replies … Tab bots`; the card there was out of view, see F19.
+- **F3:** title and schedule line still end on one column (953).
+- The full suite passes.
+
+### New findings
+
+| ID | Sev | File:line | What is wrong | Why it matters | Suggested fix |
+|----|-----|-----------|---------------|----------------|---------------|
+| F19 | P1 | `$C/src/update/lists.rs:82-86` (`open_card`), `$C/src/update/overlay.rs:434-439` (`reveal_card`), the transcript and timeline read reducers | Alt+N to a question on another bot's page reveals the card before that bot's conversation has loaded. When the conversation lands, the window falls back to the newest turn and the card leaves the screen. Probe 950: from archive at 60x14, Alt+N, then the 40-message transcript lands. The screen shows only the newest bot turn and `↑ 437 lines above`, while the footer reads `Enter arm  ↑↓ move  Esc close  Tab bots`: the keys of a card that is not drawn. The same happens at 80x24 and 70x16 (98024, 97016: typed answer and card both off screen until the next key). It happens whenever the question is older than the conversation's newest turn, the normal case once the operator keeps chatting after a bot asks. The next keystroke on a typing card reveals it again (962). From a page whose conversation had already loaded, Alt+N shows the card correctly (960). A blind send cannot happen: `SendArmed` refuses while the reply is out of view and pages to it first. But Enter arms blind, and the answer path the phase made the only one shows nothing to answer. | The tests miss it because every card fixture puts the question last on the page. | Re-run `reveal_card` when a transcript or timeline read lands while a card is open on that page and the operator has not scrolled since opening. Add a test that opens the card with Alt+N from another bot, then lands a long transcript whose turns postdate the question, and asserts the card's head and replies are in view. |
+| F20 | P2 | `$C/src/layout/chat.rs` (`typing_tail`, reveal) | With a long conversation, a typed answer at 60x14, 60x12 or 70x16 shows the typing line and the words but not the question. The window opens on `↑ 10 lines above` (961, 963, 964). The rewritten test asserts `Ship the release?` stays in view, which holds only for the short fixture. | The words are no longer written blind, which was F13's point. Seeing what is being answered on a short screen is secondary. | Optionally keep the question row as the window's first row while typing, or narrow the test's comment to the fixture it covers. |
+| F21 | P2 | `skilled-bot-status/references/terminal-screen.md` (84 tab mentions), `manual-testing-playbook/terminal-screen/tabs-and-navigation.md` (48), `feature-catalog/terminal-screen/terminal-screen.md` (17) | These still describe tabs. `tabs-and-navigation.md` also anchors the deleted test `the_label_reads_the_shown_tabs_own_read`. The summary's seams list names the first two but not the feature-catalog page. | Ruling below: this is the docs phase's work. A seams list that misses a file lets it slip through that phase too. | Add `feature-catalog/terminal-screen/terminal-screen.md` and the dead playbook anchor to the summary's seams list for 008. |
+
+### Rulings
+
+**Picture 121's `expires in 26646d` (P2, pictures only, no code defect).** The deadline reads as broken in a published picture: a 73-year countdown no real item has, next to `asked 17d ago`. Use a capture-relative deadline (now + 2h, so it reads `expires in 2h`, or now + 40m to match the mockup's `expires in 40m`). The shim serves static files, so that needs a `fresh-expiry`-style scenario for `show` that rewrites `expiresAt` at serve time, as the inbox's already does. It is best done with punch item 4, which makes every fixture time capture-relative so the same picture stops reading `17d ago` everywhere; that item belongs to phase 008. If 121 must publish before 008, the two-hour deadline alone is still better than 2099. The screen itself draws far deadlines correctly, so nothing changes in code.
+
+**The two status reference docs.** They belong to phase 008, not this one. This phase's spec lists "Docs and pictures - phase 008" under Out of Scope, and the summary already names both files in its seams list. This phase already rewrote the crate README and the mouse playbook, which go beyond its scope, but that does not move the remaining docs into it. Carry them to 008 with the additions in F21.
+
+Review status: changes requested (one P1: F19).
 COUNTS p0=0 p1=1

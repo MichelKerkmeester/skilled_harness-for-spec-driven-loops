@@ -44,9 +44,16 @@ fn separator(look: &Look) -> String {
 fn label_rows(state: &State, line: FooterLine) -> Vec<&'static Row> {
     let stack = crate::state::context_stack(state);
     let facts = crate::state::cond(state);
+    // A card the window draws none of answers nothing, so the footer offers only the keys that
+    // act without it.
+    let card_off = stack.contains(&crate::keys::Context::Card)
+        && crate::layout::chat::card_lines_shown(state).is_empty();
     let mut found: Vec<&'static Row> = Vec::new();
     for row in crate::keys::rows() {
         if !stack.contains(&row.context) {
+            continue;
+        }
+        if card_off && !crate::keys::acts_off_card(&row.action) {
             continue;
         }
         if row.line != line {

@@ -142,6 +142,9 @@ pub(super) fn on_read(
     generation: u64,
     outcome: Result<Read, ReadError>,
 ) {
+    // A card the page moved to show stays in view when the conversation lands under it, so a
+    // question opened before its bot's turns had loaded is not pushed off by the newer ones.
+    let follow = surface == Surface::Chat && super::overlay::follows_card(state);
     // A transcript read that lands while the window is scrolled keeps the window where it was, so
     // the lines the read added above it do not move it.
     let before =
@@ -224,6 +227,9 @@ pub(super) fn on_read(
         // The lines the read added can leave the kept place among the ones under the window at
         // rest, which the whole-transcript viewer owns.
         off_rest_lines(state);
+    }
+    if follow {
+        super::overlay::reveal_card(state);
     }
     if surface == Surface::Inbox {
         reconcile_overlay(state);
@@ -571,6 +577,9 @@ pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<
         return;
     }
     state.timelines.in_flight = false;
+    // The timeline's entries stand on the page beside the card, so a card the page moved to show
+    // stays in view when they land.
+    let follow = super::overlay::follows_card(state);
     let shown = state.timelines.by_bot.entry(bot.0).or_default();
     match outcome {
         Ok(Read {
@@ -582,6 +591,9 @@ pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<
         }
         Ok(_) => {}
         Err(error) => shown.error = Some(error.line),
+    }
+    if follow {
+        super::overlay::reveal_card(state);
     }
 }
 

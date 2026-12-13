@@ -94,33 +94,43 @@ fn ui_20_the_answer_cursor_follows_the_caret() {
     );
 }
 
-/// On a short screen, under the bot's conversation and the stacked panel, the card keeps the row the
-/// operator types on and the question in view, so a typed answer is never written blind.
+/// On a short screen, under the stacked panel and a conversation that runs on past the question,
+/// the card keeps the row the operator types on and, above it, the question being answered, so a
+/// typed answer is never written blind or without what it answers.
+fn a_short_screen_keeps_the_question_above_the_typed_line(cols: u16, rows: u16) {
+    flow(
+        &format!("ui_20-short-screen-typed-line-{cols}x{rows}"),
+        "ok",
+        |app, _fx| {
+            app.handle(bots_tui::state::Msg::Resize { cols, rows });
+            open(app, HELLO);
+            assert!(app.settle(SETTLE), "the page's reads land");
+            land_conversation_past_the_question(app);
+            press(app, Key::Char('t'));
+            type_text(app, "hold");
+            let drawn = draw_at(app, cols, rows);
+            let typed = drawn.iter().position(|row| row.contains("> hold"));
+            // The panel's own line names the question too, so only a card row counts.
+            let question = drawn
+                .iter()
+                .position(|row| row.contains("Ship the release?") && !row.contains("Needs you"));
+            assert!(
+                matches!((question, typed), (Some(question), Some(typed)) if question < typed),
+                "the question draws above the typed line at {cols}x{rows}: {drawn:#?}"
+            );
+            // With the question in view the arming Enter takes the typed answer.
+            assert_eq!(press(app, Key::Enter), None);
+            assert!(
+                app.state.overlay_view.armed.is_some(),
+                "Enter armed nothing at {cols}x{rows}"
+            );
+        },
+    );
+}
+
 #[test]
 fn a_short_screen_keeps_the_typed_answer_in_view() {
-    flow("ui_20-short-screen-typed-line", "ok", |app, _fx| {
-        app.handle(bots_tui::state::Msg::Resize { cols: 60, rows: 14 });
-        open(app, HELLO);
-        // The page's own reads land, so the card stands under hello's conversation and timeline
-        // with the stacked panel above it, as on the real screen, not alone on an empty page.
-        assert!(app.settle(SETTLE), "the page's reads land");
-        assert!(
-            !app.state.chat.rows.messages.is_empty(),
-            "the page holds no conversation"
-        );
-        press(app, Key::Char('t'));
-        type_text(app, "hold");
-        let drawn = draw_at(app, 60, 14);
-        assert!(
-            drawn.iter().any(|row| row.contains("> hold"))
-                && drawn.iter().any(|row| row.contains("Ship the release?")),
-            "the typed line and the question draw at 60x14: {drawn:#?}"
-        );
-        // With the question in view the arming Enter takes the typed answer.
-        assert_eq!(press(app, Key::Enter), None);
-        assert!(
-            app.state.overlay_view.armed.is_some(),
-            "Enter armed nothing"
-        );
-    });
+    for (cols, rows) in [(60, 14), (60, 12), (70, 16)] {
+        a_short_screen_keeps_the_question_above_the_typed_line(cols, rows);
+    }
 }

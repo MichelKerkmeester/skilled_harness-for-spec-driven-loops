@@ -621,6 +621,25 @@ pub fn leads(row: &Row) -> bool {
 /// The lowest rank `label_priority` gives, the plain keys a narrow footer drops first.
 pub const LOWEST_PRIORITY: u8 = 5;
 
+/// Whether a key's action still does what its label says while the open card is out of the
+/// window: paging, and the keys that leave the card or act on the whole screen. Every other card
+/// key answers the card, so off the window it brings the card back instead, and the footer does
+/// not offer it. Closing answers nothing, so it still closes, but a card the operator cannot see
+/// is not offered as one to close.
+pub fn acts_off_card(action: &Action) -> bool {
+    matches!(
+        action,
+        Action::PageUp
+            | Action::PageDown
+            | Action::Redraw
+            | Action::Suspend
+            | Action::Exit(_)
+            | Action::NextNeedsYou
+            | Action::ToggleFocus
+            | Action::OpenPalette
+    )
+}
+
 /// The order a footer line keeps a label in: the exit key first, the help key and the selected
 /// row's own action next, the other ways out, then Tab, then the rest.
 pub fn label_priority(row: &Row) -> u8 {
