@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/009-ntfy-answers"
     last_updated_at: "2026-12-13T06:30:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Built ntfy answer buttons, the reply-topic reader and the host link"
+    recent_action: "Fixed the seven review findings"
     next_safe_action: "Review, then merge into the integration branch"
     blockers: []
     key_files:
@@ -62,6 +62,18 @@ The listener, given a checkout, holds one outbound JSON stream on the reply topi
 
 The HMAC issue and verify moved into `channel-approval.ts` with the purpose label, and web push now calls them with its old label `webpush-answer`, so web push tokens are byte for byte what they were and the two channels share one token design.
 
+### Review fixes
+
+The review in `review/review.md` found one P1 and six P2 issues. All seven are fixed in a second commit:
+
+- **The stream position is written only after a verified press (F1).** The reader keeps the id of the last message in memory and saves `reply-cursor.json` only after a press whose token verified. A forged or malformed post moves the position in memory and writes nothing, and after a restart it is reread at the cost of the HMAC check alone. The `forged` and `malformed` cases assert that the saved file is byte for byte unchanged, and the `drop` case asserts that it names the verified press, not the stranger's post before it.
+- **A refused press is answered (F2).** A press clears its notification from the phone, so a press that verified but was refused by the roster, the tier, the lock or an expired item gets a short notice on the notice topic, `Answer to <item id> not taken: <reason>`, with the deep link and no token or question.
+- **No push gateway sees a notice (F3).** The notice post carries `Firebase: no`, as each button's post already did.
+- **The actor is in the token (F4).** The HMAC covers the actor the reply topic was linked to when the notice went out, so after a relink to someone else the old buttons refuse `ntfy-token-forged`. The shared helpers take the actor as an optional last argument, and with none the HMAC input is what it was, so web push tokens are unchanged: a probe against the old formula matched 400 of 400.
+- **Stream edges (F5).** A line over 64 KB is skipped and logged once, and the stream reads on. The reconnect wait drops back to one second only after a stream stayed open for 30 seconds, not on any HTTP 200.
+- **The link changes no config (F6).** `bots channel link ntfy` refuses `ntfy-not-set-up` when setup never ran and `secret-name-mismatch` when `--secret` names another vault name than the channel reads its token from. It never writes the channel config.
+- **Linked means ready (F7).** `replyPathState` in `channel-approval.ts` reports a reply path as ready only when the vault still holds the reply topic the link names and a usable answer key. A link that lost either holds no prompt, is sent notices only, and `bots channel list` prints `answers ntfy off: <reason>; link again with bots channel link ntfy`.
+
 ### Files Changed
 
 | File | Action | Purpose |
@@ -71,7 +83,7 @@ The HMAC issue and verify moved into `channel-approval.ts` with the purpose labe
 | `runtime/lib/channel-webpush.ts` | Modified | Its two token helpers call the shared ones with its own label; no behavior change |
 | `runtime/lib/channel.ts` | Modified | ntfy declares `buttons` |
 | `runtime/lib/delivery.ts` | Modified | The notify-only test asks `chatOnlyNotifies`, so an unlinked ntfy topic still gets one title line and a linked one gets the prompt |
-| `.skilled/bin/bots.cjs` | Modified | `channel link ntfy` links the reply topic with no code; `channel send ntfy` names the reply topic in its refusal |
+| `.skilled/bin/bots.cjs` | Modified | `channel link ntfy` links the reply topic with no code; `channel send ntfy` names the reply topic in its refusal; `channel list` reports a linked reply path that cannot answer |
 | `runtime/tests/channel-ntfy.vitest.ts` | Modified | A fake reply topic that streams; the notice, answer, replay, forged and lapsed, roster, malformed, store failure, readable reply topic and drop cases |
 | `runtime/tests/channel-approval.vitest.ts` | Modified | The token case and three holder cases; one assertion now pins an unlinked ntfy chat |
 | `runtime/tests/installer.vitest.ts` | Modified | `listen:ntfy` installs as a kept-alive job under launchd and systemd |
@@ -104,7 +116,10 @@ The worktree was brought to the integration head `4507185e285` by fast-forward, 
 | A guess writes nothing and locks nobody out | Posts from someone who learned the reply topic cannot grow a file or stop the operator answering; the HMAC check needs no file |
 | The token helpers are shared with web push | One token design for both phone channels, with a purpose label so a token from one never verifies on the other |
 | No installer, plist or systemd change | `listen:ntfy` already installs as a kept-alive job restarted after a failed exit; the listener it runs now reads the reply topic |
-| The reply cursor moves after the press is handled | A crash between the two rereads the press, which then finds its token burned. Moving it first could lose a press |
+| The reply cursor moves after the press is handled, and reaches the disk only after a verified press | A crash between the two rereads the press, which then finds its token burned. Moving it first could lose a press. Saving it on every message would let a stranger's posts cost a write each |
+| A refused verified press is answered with a notice, and `clear` stays on the buttons | A notification that stays after a press invites the same press again; a notice naming the reason tells the operator the item is still open without one |
+| The actor is an optional last argument of the shared token helpers | Web push passes none and keeps its byte-identical tokens; ntfy binds the linked actor so a relink cannot re-attribute buttons already sent |
+| The link refuses rather than rewrites the config | Setup owns the vault name the access token is read from and whether the channel is on; a link that changed either could point every send at a token that is not there |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -123,6 +138,9 @@ The worktree was brought to the integration head `4507185e285` by fast-forward, 
 | Comment hygiene and hardcoded-secret searches on the diff from `4507185e285` | no match, exit 1 each |
 | Whole runtime suite | Not run by the builder: the build brief gates on the affected files and the coordinator runs the whole suite once at merge |
 | `validate.sh --strict` on this folder | Errors 0, Warnings 0, RESULT: PASSED after `repair-derived.cjs --apply` re-derived the graph metadata |
+| Review fixes: the 18 files the review ran (the 15 above plus `suite-shape`, `cli-verb-aliases`, `listener-credentials`; `channel-webpush` is among them) | 18 files, 727 passed, 0 failed, exit 0. Against the review's 723 on the same files, +4: `channel-ntfy` +2 (relink, long line), `channel-approval` +2 (actor-bound token, answer key gone) |
+| Review fixes: `npm run typecheck` | exit 0, no diagnostics |
+| Review fixes: web push token bytes, a tsx probe of 200 tokens made with the old formula and 200 issued by the new code | matched 400 of 400, exit 0, under a throwaway state root that was then deleted |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -134,7 +152,8 @@ The worktree was brought to the integration head `4507185e285` by fast-forward, 
 2. **ntfy.sh is still refused by phase 8's deny-all check.** This phase does not change that, so the reply-topic design is only usable on a self-hosted deny-all server until the operator settles phase 8's open question.
 3. **Which side sends an `http` action is unknown.** If the ntfy server rather than the phone sends it, the design still holds, because the token is checked and not the sender.
 4. **The first stream reads every message the server still keeps.** Old presses there find their tokens gone and are refused, logged by reason within the 20-a-minute budget.
-5. **One reply topic per channel.** A second `bots channel link ntfy` keeps the stored topic and replaces the actor; `bots channel unlink ntfy` removes the link and, as for any channel, turns the channel off.
+5. **One reply topic per channel.** A second `bots channel link ntfy` keeps the stored topic and replaces the actor, and buttons already sent then refuse; `bots channel unlink ntfy` removes the link and, as for any channel, turns the channel off.
+6. **`bots doctor` does not report a reply path that cannot answer.** `bots channel list` does; the doctor's channel section was left as it is to keep the shared-file edit narrow.
 
 ### Seams for the merge
 

@@ -44,6 +44,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "review/review.md",
       ".skilled/bin/bots.cjs",
       "runtime/lib/README.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/messaging-channels.md"
@@ -83,6 +84,12 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "review/review.md",
         "source": "derived"
       },
       {
@@ -186,17 +193,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "An ntfy notice can carry up to three action buttons, but an action that publishes needs write access, and ntfy access tokens grant full account access",
     "created_at": "2026-12-12T19:16:49Z",
-    "last_save_at": "2026-12-13T04:46:32.754Z",
+    "last_save_at": "2026-12-13T05:22:53.764Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,13 +208,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d8829902f365a734ac9eb51789189924f75d48d38eedf163c341f9bc300bad47",
+    "source_fingerprint": "sha256:9f5224d367431ba025b23e84cad56ef7a635d723ced675d13f1e969d34798884",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "737a7737ec4241cfb0299f28879f9e88c42c661c96257b2b392f0c5a2b514a78",
       "plan.md": "23df5f724503014bc1b64dafe06868930ecc40b25124ee6d493a3911f3a23729",
-      "tasks.md": "50c71fc5fcb995340c1c12d8e64aeda034b2d3bd67b4180596f0ee72e1363955",
-      "implementation-summary.md": "9167c689d5ccc0067e12e8c363174f6b93046876eb381cc7406696ae6597d2b2"
+      "tasks.md": "5163395b069055d1041d3f34a0e5428e88e77c983866f61e589dfd7784627ddc",
+      "implementation-summary.md": "497c715b8246ba8f91ea3c8ff60a6fe615c1b4a0a91bfd870683391aecece20e"
     },
     "last_active_at": null
   }

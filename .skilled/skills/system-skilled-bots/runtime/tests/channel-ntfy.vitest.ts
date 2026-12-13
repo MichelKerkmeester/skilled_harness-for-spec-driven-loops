@@ -9,7 +9,7 @@
 // makes it: the case reads the action off the posted notice and posts its
 // body to the fake's reply topic with no credential.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createServer } from 'node:http';
 
@@ -29,7 +29,9 @@ import {
   NTFY_SERVER_SUFFIX,
   NTFY_TITLE_MAX,
   readAnswerTokens,
+  replyCursorFile,
 } from '../lib/channel-ntfy.js';
+import { writeChannelConfig } from '../lib/channel.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
@@ -72,6 +74,8 @@ interface FakeNtfy {
   streams(): number;
   /** Drop every open reply stream, as a network change does. */
   dropStreams(): void;
+  /** Write raw bytes to every open reply stream, as a broken proxy might. */
+  writeStreams(text: string): void;
   close(): Promise<void>;
 }
 
@@ -179,6 +183,9 @@ async function fakeNtfy(
     dropStreams: () => {
       for (const stream of open) stream.destroy();
       open.clear();
+    },
+    writeStreams: (text) => {
+      for (const stream of open) stream.write(text);
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
@@ -491,9 +498,21 @@ function linkReply(world: BotWorld, actor = 'ada'): void {
     const stored = setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name, value, store: 'file', setBy: null });
     if (!stored.ok) throw new Error(`${name}: ${stored.reason}`);
   }
+  writeChannelConfig(world.stateRoot, IDENTITY, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: true } } });
+  relink(world, actor);
+}
+
+/** Link the reply topic, already set up, to one actor on the roster. */
+function relink(world: BotWorld, actor: string): void {
   const linked = linkNtfyReplyTopic({ stateRoot: world.stateRoot, identity: IDENTITY, actor, store: 'file', secretOptions: { env: { PATH: '' } } });
   if (!linked.ok) throw new Error(linked.reason);
   expect(linked.value.replyTopic).toBe(REPLY);
+}
+
+/** The bytes of the saved reply cursor, or null when none is saved, so a case can prove a post wrote nothing. */
+function savedCursor(world: BotWorld): string | null {
+  const path = replyCursorFile(world.stateRoot, IDENTITY);
+  return existsSync(path) ? readFileSync(path, 'utf8') : null;
 }
 
 /** The hooks the CLI's drain runs, so a prompt's holder is written before it is sent. */
@@ -595,6 +614,8 @@ describe('an ntfy prompt notice', () => {
     for (const secret of [TOKEN, ANSWER_KEY, 'authorization', 'Bearer']) expect(actionWire.toLowerCase()).not.toContain(secret.toLowerCase());
     expect(post.body).not.toContain(TOKEN);
     expect(post.body).not.toContain(ANSWER_KEY);
+    // The notice itself asks the server never to hand it, buttons and tokens included, to a push gateway.
+    expect(post.headers.firebase).toBe('no');
     for (const request of server.requests) {
       expect(request.url).not.toContain(TOKEN);
       expect(wire(request)).not.toContain(ANSWER_KEY);
@@ -683,6 +704,7 @@ describe('the reply-topic reader', () => {
     const logs: string[] = [];
     const { transport, running } = await listen(world, server, logs);
     const storeBefore = readFileSync(answerTokensFile(world.stateRoot, IDENTITY), 'utf8');
+    const cursorBefore = savedCursor(world);
     const [, , token] = (actions[0] as PostedAction).body.split(':') as [string, string, string];
     const [nonce, mac] = token.split('.') as [string, string];
 
@@ -693,8 +715,9 @@ describe('the reply-topic reader', () => {
 
     expect(logs.filter((line) => line === 'bots: ntfy answer refused: ntfy-token-forged')).toHaveLength(3);
     expect(answerOf(world, itemId)).toBeNull();
-    // A guess writes nothing: the token store is byte for byte what the send left.
+    // A guess writes nothing: the token store is byte for byte what the send left, and the saved cursor did not move.
     expect(readFileSync(answerTokensFile(world.stateRoot, IDENTITY), 'utf8')).toBe(storeBefore);
+    expect(savedCursor(world)).toBe(cursorBefore);
 
     // A token past its expiry, as the store reads once its item's time is up, is refused as expired and answers nothing.
     const store = readAnswerTokens(world.stateRoot, IDENTITY);
@@ -721,6 +744,13 @@ describe('the reply-topic reader', () => {
 
     expect(logs).toContain('bots: ntfy answer refused: answer-not-approver');
     expect(answerOf(world, itemId)).toBeNull();
+    // The button is gone from the phone, so the notice topic is told why, by reason and item alone.
+    await until(() => noticePosts(server).length === 2, 5_000, 'the refusal notice');
+    const told = noticePosts(server)[1] as SeenRequest;
+    expect(JSON.parse(told.body)).toEqual({ topic: TOPIC, title: `Answer to ${itemId} not taken: answer-not-approver`, message: LINK, click: LINK });
+    expect(told.body).not.toContain(QUESTION);
+    expect(told.body).not.toMatch(/[-_A-Za-z0-9]{22}\.[-_A-Za-z0-9]{43}/);
+    expect(told.headers.firebase).toBe('no');
     expect(Object.values(readAnswerTokens(world.stateRoot, IDENTITY).tokens).filter((token) => token.itemId === itemId)).toHaveLength(2);
 
     // Back on the roster, the same token answers: a refusal spent nothing.
@@ -739,11 +769,13 @@ describe('the reply-topic reader', () => {
     const logs: string[] = [];
     const { transport, running } = await listen(world, server, logs);
 
+    const cursorBefore = savedCursor(world);
     const junk = ['hello from a stranger', `${itemId}:1`, `${itemId}:x:secretlooking-value`, `../../etc:1:${'A'.repeat(22)}.${'B'.repeat(43)}`];
     for (const body of junk) await press({ url: `${server.url}/${REPLY}`, body });
     await until(() => taken(logs) === junk.length, 2_000, 'every junk post to be taken');
 
     expect(logs.filter((line) => line === 'bots: ntfy answer refused: ntfy-answer-malformed')).toHaveLength(junk.length);
+    expect(savedCursor(world)).toBe(cursorBefore);
     for (const line of logs) {
       expect(line).not.toContain('stranger');
       expect(line).not.toContain('secretlooking');
@@ -779,6 +811,41 @@ describe('the reply-topic reader', () => {
     expect(plain.requests).toEqual([]);
   }, 120_000);
 
+  it('relink: a button issued before the reply topic was linked to someone else refuses instead of answering as them', async () => {
+    const { world, server } = await answeringWorld();
+    const { itemId, actions } = await parkAndNotify(world, server);
+    relink(world, 'bob');
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+
+    await press(actions[0] as PostedAction);
+    await until(() => taken(logs) === 1, 2_000, 'the press to be taken');
+
+    expect(logs).toContain('bots: ntfy answer refused: ntfy-token-forged');
+    expect(answerOf(world, itemId)).toBeNull();
+
+    await transport.stop();
+    await running;
+  }, 120_000);
+
+  it('skips a stream line past its limit, logs it once, and still takes the press after it', async () => {
+    const { world, server } = await answeringWorld();
+    const { itemId, actions } = await parkAndNotify(world, server);
+    const logs: string[] = [];
+    const { transport, running } = await listen(world, server, logs);
+
+    server.writeStreams(`${'x'.repeat(70 * 1024)}`);
+    server.writeStreams(`${'y'.repeat(10)}\n`);
+    await press(actions[0] as PostedAction);
+    await until(() => answerOf(world, itemId) !== null, 2_000, 'the press after the long line');
+
+    expect(logs.filter((line) => line === 'bots: ntfy reply stream sent a line past its limit; skipping it')).toHaveLength(1);
+    expect(answerOf(world, itemId)).toMatchObject({ text: 'rotate' });
+
+    await transport.stop();
+    await running;
+  }, 120_000);
+
   it('drop: a press posted while the stream is down is read on the reconnect and resolves once', async () => {
     const { world, server } = await answeringWorld();
     const { itemId, actions } = await parkAndNotify(world, server);
@@ -795,6 +862,8 @@ describe('the reply-topic reader', () => {
     expect(answerOf(world, itemId)).toMatchObject({ text: 'postpone' });
     const reads = server.requests.filter((request) => request.method === 'GET' && request.url.startsWith(`/${REPLY}/json?since=`));
     expect(reads.map((request) => request.url)).toEqual([`/${REPLY}/json?since=all`, `/${REPLY}/json?since=reply0000001`]);
+    // Only the verified press reached the disk: the saved cursor names it, not the stranger's post before it.
+    expect(JSON.parse(savedCursor(world) ?? '{}')).toEqual({ schemaVersion: 1, topic: REPLY, id: 'reply0000002' });
     expect(logs.filter((line) => line === `bots: ntfy answer recorded for ${itemId}`)).toHaveLength(1);
 
     await transport.stop();

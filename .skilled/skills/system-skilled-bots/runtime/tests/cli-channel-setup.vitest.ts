@@ -20,11 +20,11 @@ import { dirname, join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { osActor } from '../lib/actor.js';
-import { readChannelConfig } from '../lib/channel.js';
+import { readChannelConfig, writeChannelConfig } from '../lib/channel.js';
 import { discordHealthFile, readDiscordHealth } from '../lib/channel-discord.js';
 import { readLinks, rosterAdd } from '../lib/channel-link.js';
 import { channelSteps } from '../lib/channel-setup.js';
-import { setSecret } from '../lib/secrets.js';
+import { forgetSecret, setSecret } from '../lib/secrets.js';
 import { STEP_STATES } from '../lib/setup-steps.js';
 import { setupFile } from '../lib/state-root.js';
 import { CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
@@ -584,6 +584,15 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
       expect(setSecret({ stateRoot: world.stateRoot, identity: world.identity, name, value, store: 'file', setBy: null, env: { PATH: '' } }).ok).toBe(true);
     }
 
+    // A channel never set up is refused, because a link must not choose the vault name sends read or turn the channel on.
+    const early = await channelRun(world, ['channel', 'link', 'ntfy']);
+    expect(early.code).toBe(4);
+    expect(early.stderr).toBe('bots: ntfy-not-set-up: set up the channel first with bots channel setup ntfy\n');
+    writeChannelConfig(world.stateRoot, world.identity, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: false } } });
+    const renamed = await channelRun(world, ['channel', 'link', 'ntfy', '--secret', 'other']);
+    expect(renamed.code).toBe(4);
+    expect(renamed.stderr).toBe('bots: secret-name-mismatch: ntfy reads its access token from secret ntfy; link without --secret, or set the channel up again with bots channel setup ntfy --secret other\n');
+
     const linked = await channelRun(world, ['channel', 'link', 'ntfy']);
 
     expect(linked.stderr).toBe('');
@@ -598,8 +607,15 @@ describe('ntfy setup refuses a server anonymous callers can read', () => {
     expect(links.ok && links.value.links[`ntfy:${reply}`]).toMatchObject({ channel: 'ntfy', chatId: reply, actor: operator });
     // No code is minted, because nothing carries one back.
     expect(links.ok && links.value.codes.ntfy).toBeUndefined();
+    // The link left the config as setup made it: still the same vault name, still off.
     const config = readChannelConfig(world.stateRoot, world.identity);
-    expect(config.ok && config.value.channels.ntfy).toEqual({ secret: 'ntfy', enabled: true });
+    expect(config.ok && config.value.channels.ntfy).toEqual({ secret: 'ntfy', enabled: false });
+
+    // With the answer key gone the link stays but cannot answer, and the channel list says so.
+    expect(forgetSecret({ stateRoot: world.stateRoot, identity: world.identity, name: 'ntfy-answer-key', env: { PATH: '' } }).ok).toBe(true);
+    const listed = await channelRun(world, ['channel', 'list']);
+    expect(listed.code).toBe(0);
+    expect(lines(listed.stdout)).toContain('answers ntfy off: ntfy-answer-key-unset; link again with bots channel link ntfy');
   }, 120_000);
 });
 

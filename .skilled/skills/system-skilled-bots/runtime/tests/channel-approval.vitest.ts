@@ -19,6 +19,7 @@ import {
   answerFromChat,
   approvalsFile,
   countNotApprover,
+  chatOnlyNotifies,
   escalatePrompts,
   issueAnswerToken,
   mayHoldPrompt,
@@ -27,6 +28,7 @@ import {
   readApprovalIndex,
   removePromptEntry,
   replyAmbiguous,
+  replyPathState,
   verifyAnswerToken,
   writeEscalation,
   writePromptEntry,
@@ -34,9 +36,10 @@ import {
 import { rosterAdd } from '../lib/channel-link.js';
 import { linkNtfyReplyTopic } from '../lib/channel-ntfy.js';
 import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
-import { promptOpenElsewhereReply, REPLIES } from '../lib/channel.js';
+import { promptOpenElsewhereReply, REPLIES, writeChannelConfig } from '../lib/channel.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
+import { forgetSecret } from '../lib/secrets.js';
 import { ensureChannelState, needsYouFile, writeStateFile } from '../lib/state-root.js';
 import { fakeTransport } from './channel-support.js';
 import { entries, queueOf } from './queue-support.js';
@@ -1384,10 +1387,22 @@ describe('ntfy token', () => {
     // Every token is new: two issues for the same pair never share a nonce.
     expect(issueAnswerToken(TOKEN_KEY, 'ntfy-answer', 'ny-item-1', 2).nonce).not.toBe(issued.nonce);
   });
+
+  it('ntfy token: a token bound to an actor verifies only for that actor', () => {
+    const bound = issueAnswerToken(TOKEN_KEY, 'ntfy-answer', 'ny-item-1', 1, 'ada');
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', bound.token, 'ny-item-1', 1, 'ada')).toBe(bound.nonce);
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', bound.token, 'ny-item-1', 1, 'bob')).toBeNull();
+    expect(verifyAnswerToken(TOKEN_KEY, 'ntfy-answer', bound.token, 'ny-item-1', 1)).toBeNull();
+    // A token issued with no actor keeps its old HMAC input, which is how web push tokens stay byte for byte the same.
+    const unbound = issueAnswerToken(TOKEN_KEY, 'webpush-answer', 'ny-item-1', 1);
+    expect(verifyAnswerToken(TOKEN_KEY, 'webpush-answer', unbound.token, 'ny-item-1', 1)).toBe(unbound.nonce);
+    expect(verifyAnswerToken(TOKEN_KEY, 'webpush-answer', unbound.token, 'ny-item-1', 1, 'ada')).toBeNull();
+  });
 });
 
-/** Link the world's ntfy reply topic to ada, storing the made values in the file store only. */
+/** Set ntfy up and link its reply topic to ada, storing the made values in the file store only. */
 function linkNtfy(made: BotWorld): string {
+  writeChannelConfig(made.stateRoot, IDENTITY, { schemaVersion: 1, channels: { ntfy: { secret: 'ntfy', enabled: true } } });
   const linked = linkNtfyReplyTopic({ stateRoot: made.stateRoot, identity: IDENTITY, actor: 'ada', store: 'file', secretOptions: { env: { PATH: '' } } });
   if (!linked.ok) throw new Error(linked.reason);
   return linked.value.replyTopic;
@@ -1418,6 +1433,20 @@ describe('ntfy as a prompt holder', () => {
     const after = item(made, ['merge', 'open a PR']);
     await signalThenNtfy(made, after);
     expect(holdersOf(made, after.id)).toEqual(['signal:99887766', 'ntfy:skilled-alerts']);
+  });
+
+  it('ntfy: a link whose answer key is gone is reported, holds nothing and is sent notices only', () => {
+    const made = world();
+    linkNtfy(made);
+    expect(replyPathState(made.stateRoot, IDENTITY, 'ntfy')).toEqual({ linked: true, ready: true, reason: null });
+    expect(forgetSecret({ stateRoot: made.stateRoot, identity: IDENTITY, name: 'ntfy-answer-key', env: { PATH: '' } }).ok).toBe(true);
+
+    expect(replyPathState(made.stateRoot, IDENTITY, 'ntfy')).toEqual({ linked: true, ready: false, reason: 'ntfy-answer-key-unset' });
+    expect(chatOnlyNotifies(made.stateRoot, IDENTITY, { channel: 'ntfy', conversation: 'skilled-alerts' })).toBe(true);
+    const asked = item(made, ['merge', 'open a PR']);
+    prompt(made, asked.id, 'signal', '99887766');
+    prompt(made, asked.id, 'ntfy', 'skilled-alerts');
+    expect(holdersOf(made, asked.id)).toEqual(['signal:99887766']);
   });
 
   it('ntfy: an answer in the chat sends the ntfy topic the answered-via note', async () => {

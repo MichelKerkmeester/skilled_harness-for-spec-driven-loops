@@ -1980,6 +1980,11 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       const listened = row.listenerSince !== null ? `${row.listener} since ${row.listenerSince}` : row.listener;
       const why = row.listenerReason !== null ? ` (${row.listenerReason})` : row.listenerResumesAt !== null ? ` (resumes at ${row.listenerResumesAt})` : '';
       io.stdout.write(`listener ${row.name} ${listened}${why}\n`);
+      // A reply path that is linked but cannot answer is reported, because its chats are sent notices and never prompts until it is fixed.
+      if (approval.REPLY_PATH_CHANNELS.includes(row.name)) {
+        const path = approval.replyPathState(stateRoot, identity, row.name);
+        if (path.linked && !path.ready) io.stdout.write(`answers ${row.name} off: ${path.reason}; link again with bots channel link ${row.name}\n`);
+      }
     }
     const heldByChat = new Map();
     // A prompt several chats hold counts once in each of them.

@@ -391,6 +391,19 @@ export function seedWebPushDevice(world: ConformanceWorld, actor = 'ada', endpoi
   return deviceId;
 }
 
+/** Link the conformance ntfy reply topic to one actor, written straight to the links file, because a button's token is bound to that actor. */
+export function seedNtfyReplyLink(world: ConformanceWorld, actor = 'ada'): void {
+  const topic = 'skilled-reply-conformance';
+  let links: { schemaVersion: 1; links: Record<string, unknown>; codes: Record<string, unknown>; lockouts: Record<string, unknown> } = { schemaVersion: 1, links: {}, codes: {}, lockouts: {} };
+  try {
+    links = JSON.parse(readFileSync(linksFile(world.stateRoot, world.identity), 'utf8')) as typeof links;
+  } catch {
+    // No links file yet, so the reply topic's link is the first.
+  }
+  links.links[linkKey('ntfy', topic)] = { channel: 'ntfy', chatId: topic, senderId: topic, actor, linkedAt: new Date().toISOString() };
+  writeStateFile(linksFile(world.stateRoot, world.identity), links);
+}
+
 /** The four things a transport reads from its caller, so a case builds one world and every channel shares it. */
 export interface ConformanceWorld {
   stateRoot: string;
@@ -665,6 +678,7 @@ export function conformanceTransport(world: ConformanceWorld, channel: ChannelNa
         log: () => {},
       });
     case 'ntfy':
+      seedNtfyReplyLink(world);
       // The server address is a stored value here, so the dead port is in the conformance secrets.
       return createNtfyTransport({ ...shared, secretName: 'ntfy', fetch: platform.fetch });
     case 'discord':

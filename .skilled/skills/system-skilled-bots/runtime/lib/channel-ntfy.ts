@@ -19,15 +19,21 @@
 // the whole account, so none may ride a notification. Instead each of up to
 // three buttons posts `itemId:choice:token` to a reply topic the operator
 // opens to anonymous writes and closes to anonymous reads, and the token is a
-// single-use HMAC over that one item and choice, keyed by a value only the
-// host holds. Whoever learns the reply topic can post to it but can answer
-// nothing the host did not send. The bot reads the reply topic over one
-// outbound JSON stream with its own credential and passes each press through
-// the same tier, roster and per-item lock check as a chat press, as the
-// roster actor the host linked to the reply topic. A token burns only once
-// the answer it carried is recorded, so a refused press costs nothing, and a
-// recorded one never answers twice. A press that does not verify writes
-// nothing, so posts from strangers cannot grow a file or lock anyone out.
+// single-use HMAC over that one item, that choice and the actor the reply
+// topic is linked to, keyed by a value only the host holds. Whoever learns
+// the reply topic can post to it but can answer nothing the host did not
+// send, and a relink makes buttons already sent refuse rather than answer as
+// someone else. The bot reads the reply topic over one outbound JSON stream
+// with its own credential and passes each press through the same tier,
+// roster and per-item lock check as a chat press, as the linked actor. A
+// token burns only once the answer it carried is recorded, so a refused press
+// costs nothing, and a recorded one never answers twice. The button clears
+// itself from the phone on a press, so a verified press the bot refuses is
+// answered with a short notice naming the item and the reason. A press that
+// does not verify writes nothing, not even the stream position, so posts
+// from strangers cannot grow a file, cost a write or lock anyone out. A
+// notice asks the server never to hand it to a push gateway, because its
+// buttons carry tokens.
 //
 // The access token, the server address and the link are read from the vault
 // inside each call that needs them and held in a local of that call only.
@@ -49,10 +55,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { answerItem } from './answer.js';
-import { actionIdFor, answerFromChat, issueAnswerToken, verifyAnswerToken } from './channel-approval.js';
+import { ANSWER_KEY_MIN, ANSWER_KEY_SUFFIX, actionIdFor, answerFromChat, issueAnswerToken, REPLY_TOPIC_SUFFIX, verifyAnswerToken } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { isApprover, linkKey, linksFile, readLinks } from './channel-link.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, drawnButtonLabels, readChannelConfig, redactToken, withStateLock, writeChannelConfig } from './channel.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, channelLockFile, checkDeclared, drawnButtonLabels, readChannelConfig, redactToken, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { resolveSecret, setSecret } from './secrets.js';
 import { channelFolder, writeStateFile } from './state-root.js';
@@ -91,13 +97,13 @@ export const NTFY_FALLBACK_TITLE = 'Skilled bots';
 export const NTFY_TOPIC_PATTERN = /^[-_A-Za-z0-9]{1,64}$/;
 
 /** The suffix the reply topic a press posts to is stored under. */
-export const NTFY_REPLY_SUFFIX = '-reply';
+export const NTFY_REPLY_SUFFIX = REPLY_TOPIC_SUFFIX;
 
 /** The suffix the key that signs answer tokens is stored under. */
-export const NTFY_ANSWER_KEY_SUFFIX = '-answer-key';
+export const NTFY_ANSWER_KEY_SUFFIX = ANSWER_KEY_SUFFIX;
 
 /** The fewest characters a stored answer key may hold, so a short typed value never signs a token. */
-export const NTFY_ANSWER_KEY_MIN = 32;
+export const NTFY_ANSWER_KEY_MIN = ANSWER_KEY_MIN;
 
 /** The most buttons ntfy draws on one notice. A prompt with more choices shows three and the deep link for the rest. */
 export const NTFY_ACTION_MAX = 3;
@@ -117,6 +123,9 @@ export const NTFY_STREAM_IDLE_MS = 120_000;
 /** The first and the longest wait before the reply stream is opened again. */
 export const NTFY_RECONNECT_MIN_MS = 1_000;
 export const NTFY_RECONNECT_MAX_MS = 60_000;
+
+/** How long a stream must stay open before the wait drops back to the first one, so a server that answers and hangs up at once is not called every second. */
+export const NTFY_STREAM_HEALTHY_MS = 30_000;
 
 /** How many refused presses are logged in one minute before the rest are only counted, so a flood of posts cannot fill the log. */
 export const NTFY_REFUSAL_LOG_LIMIT = 20;
@@ -379,6 +388,12 @@ export interface NtfyReplyLink {
  * topic the server already allows. One reply topic serves the channel, so a
  * new link replaces any earlier ntfy link.
  *
+ * The link never touches the channel config: the vault name the access token
+ * is read from and whether the channel is on stay what setup made them. A
+ * channel never set up is refused, and so is a `--secret` that names another
+ * vault name than the one the channel reads, because a link with it would
+ * make values no send ever reads.
+ *
  * @param input - The identity, the actor the host resolved, and the vault options a made value is stored with.
  * @returns The reply topic the server must open to anonymous writes, or a named refusal.
  */
@@ -399,20 +414,15 @@ export function linkNtfyReplyTopic(input: {
   const actor = input.actor.trim();
   const now = input.now ?? new Date();
 
+  const config = readChannelConfig(input.stateRoot, input.identity);
+  if (!config.ok) return config;
+  const entry = config.value.channels.ntfy;
+  if (entry === undefined) return { ok: false, reason: 'ntfy-not-set-up', detail: 'set up the channel first with bots channel setup ntfy' };
+  const secretName = entry.secret;
   const given = input.secret === undefined || input.secret === null ? null : input.secret.trim();
-  const longest = 64 - NTFY_ANSWER_KEY_SUFFIX.length;
-  if (given !== null && (!/^[a-z0-9][a-z0-9-]*$/.test(given) || given.length > longest)) {
-    return { ok: false, reason: 'secret-name-invalid', detail: `an ntfy secret name takes lowercase letters, digits and hyphens, at most ${longest} characters` };
+  if (given !== null && given !== secretName) {
+    return { ok: false, reason: 'secret-name-mismatch', detail: `ntfy reads its access token from secret ${secretName}; link without --secret, or set the channel up again with bots channel setup ntfy --secret ${given}` };
   }
-  const configured = withStateLock<ChannelResult<string>>(channelLockFile(input.stateRoot, input.identity, 'config'), () => {
-    const read = readChannelConfig(input.stateRoot, input.identity);
-    if (!read.ok) return read;
-    const name = given ?? read.value.channels.ntfy?.secret ?? 'ntfy';
-    writeChannelConfig(input.stateRoot, input.identity, { schemaVersion: 1, channels: { ...read.value.channels, ntfy: { secret: name, enabled: true } } });
-    return { ok: true, value: name };
-  });
-  if (!configured.ok) return configured;
-  const secretName = configured.value;
 
   // A value already stored is kept, so the topic the server allows and the tokens already issued stay good.
   const ensure = (name: string, make: () => string, usable: (value: string) => boolean): ChannelResult<string> => {
@@ -654,13 +664,17 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
    * else: no header carries a credential, and the server is asked not to
    * forward the post through a push gateway.
    */
-  const issueActions = (intent: ChannelOutboundIntent, reply: { topic: string; key: string }, server: string): NtfyAction[] => {
+  const issueActions = (intent: ChannelOutboundIntent, reply: { topic: string; key: string }, server: string): NtfyAction[] | null => {
     const itemId = intent.itemId as string;
     const at = now();
+    // Each token is bound to the actor the reply topic is linked to now, so a later relink makes these buttons refuse rather than answer as someone else.
+    const links = readLinks(options.stateRoot, options.identity);
+    const linked = links.ok ? links.value.links[linkKey('ntfy', reply.topic)] : undefined;
+    if (linked === undefined || linked.channel !== 'ntfy') return null;
     const item = readNeedsYouItem(options.stateRoot, options.identity, itemId);
     const expiresAt = item.ok ? item.value.expiresAt : new Date(at.getTime() + NTFY_TOKEN_LIFETIME_MS).toISOString();
     const labels = drawnButtonLabels(intent.choices ?? []).slice(0, NTFY_ACTION_MAX);
-    const issued = labels.map((label, index) => ({ label, choice: index + 1, ...issueAnswerToken(reply.key, TOKEN_PURPOSE, itemId, index + 1) }));
+    const issued = labels.map((label, index) => ({ label, choice: index + 1, ...issueAnswerToken(reply.key, TOKEN_PURPOSE, itemId, index + 1, linked.actor) }));
     withStateLock(answerTokensLock(options.stateRoot, options.identity), () => {
       const tokens: Record<string, NtfyAnswerToken> = {};
       for (const [nonce, record] of Object.entries(readAnswerTokens(options.stateRoot, options.identity).tokens)) {
@@ -744,7 +758,8 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
     };
     const result = await call(`${server}/`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      // A notice may carry answer tokens, so the server is asked never to hand it to a push gateway.
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, firebase: 'no' },
       body: JSON.stringify(notice),
     });
     if (result.kind === 'transport' || result.status !== 200) return { ok: false, error: postError(result, server, token) };
@@ -783,58 +798,54 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
     log(`bots: ntfy answer refused: ${reason}`);
   };
 
+  /** What one press came to: whether its token verified, and the refusal the operator is told about, if any. */
+  type PressResult = { verified: boolean; notice: { conversation: string; itemId: string; reason: string } | null };
+
   /**
    * Take one press. The body must name an item, a choice and a token whose
-   * HMAC verifies for that pair, which needs no file at all, so a guess is
-   * refused before anything is read or written. The token must then still be
-   * open in the store, and the reply topic linked to a roster actor. The
+   * HMAC verifies for that pair and for the actor the reply topic is linked
+   * to now. That check reads the links file and writes nothing, so a guess
+   * costs no write. The token must then still be open in the store. The
    * press goes to the chat answer path, which applies the tier check, the
    * roster check and the per-item lock. Presses are taken one at a time and
    * the answer path runs to its end without yielding, so a second post of a
    * token is checked after the first burned it, and the per-item lock
    * settles the item once even across processes. Only a recorded answer
-   * burns the token, with every other token of its item.
+   * burns the token, with every other token of its item. A verified press
+   * that is refused names the notice topic its prompt went to, so the
+   * operator, whose button is already gone from the phone, is told why.
    */
-  const takePress = (text: string, reply: { topic: string; key: string }): void => {
+  const takePress = (text: string, reply: { topic: string; key: string }): PressResult => {
+    const refused = (reason: string, verified: boolean): PressResult => {
+      refuse(reason);
+      return { verified, notice: null };
+    };
     const body = REPLY_BODY_PATTERN.exec(text.trim());
-    if (body === null) {
-      refuse('ntfy-answer-malformed');
-      return;
-    }
+    if (body === null) return refused('ntfy-answer-malformed', false);
     const itemId = body[1];
     const choice = Number(body[2]);
-    const nonce = verifyAnswerToken(reply.key, TOKEN_PURPOSE, body[3], itemId, choice);
-    if (nonce === null) {
-      refuse('ntfy-token-forged');
-      return;
-    }
+    const links = readLinks(options.stateRoot, options.identity);
+    const link = links.ok ? links.value.links[linkKey('ntfy', reply.topic)] : undefined;
+    if (link === undefined || link.channel !== 'ntfy') return refused('channel-unlinked', false);
+    const actor = link.actor;
+    // The actor is in the HMAC, so a token issued before a relink to someone else fails here too.
+    const nonce = verifyAnswerToken(reply.key, TOKEN_PURPOSE, body[3], itemId, choice, actor);
+    if (nonce === null) return refused('ntfy-token-forged', false);
+
     let record: NtfyAnswerToken | undefined;
     try {
       record = readAnswerTokens(options.stateRoot, options.identity).tokens[nonce];
     } catch (error: unknown) {
-      refuse(error instanceof Error ? error.message : String(error));
-      return;
+      return refused(error instanceof Error ? error.message : String(error), true);
     }
     // A burned token is gone from the store, so a replay reads as no token at all.
-    if (record === undefined) {
-      refuse('ntfy-token-unknown');
-      return;
-    }
-    if (record.itemId !== itemId || record.choice !== choice) {
-      refuse('ntfy-token-forged');
-      return;
-    }
-    if (Date.parse(record.expiresAt) <= now().getTime()) {
-      refuse('ntfy-token-expired');
-      return;
-    }
-    const links = readLinks(options.stateRoot, options.identity);
-    const link = links.ok ? links.value.links[linkKey('ntfy', reply.topic)] : undefined;
-    if (link === undefined || link.channel !== 'ntfy') {
-      refuse('channel-unlinked');
-      return;
-    }
-    const actor = link.actor;
+    if (record === undefined) return refused('ntfy-token-unknown', true);
+    if (record.itemId !== itemId || record.choice !== choice) return refused('ntfy-token-forged', true);
+    const tell = (reason: string): PressResult => {
+      refuse(reason);
+      return { verified: true, notice: { conversation: (record as NtfyAnswerToken).conversation, itemId, reason } };
+    };
+    if (Date.parse(record.expiresAt) <= now().getTime()) return tell('ntfy-token-expired');
     const outcome = answerFromChat({
       stateRoot: options.stateRoot,
       identity: options.identity,
@@ -862,13 +873,9 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       },
       now: now(),
     });
-    if (!outcome.ok) {
-      refuse(outcome.reason);
-      return;
-    }
+    if (!outcome.ok) return tell(outcome.reason);
     if (outcome.value.kind !== 'reply' || outcome.value.reason !== null || outcome.value.text === null) {
-      refuse(outcome.value.kind === 'reply' ? outcome.value.reason ?? 'ntfy-answer-not-taken' : 'ntfy-answer-not-taken');
-      return;
+      return tell(outcome.value.kind === 'reply' ? outcome.value.reason ?? 'ntfy-answer-not-taken' : 'ntfy-answer-not-taken');
     }
     // Only a recorded answer, new or the same one again, spends its token, and its item's other tokens with it.
     try {
@@ -882,10 +889,44 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       log(`bots: ntfy answer tokens of ${itemId} not burned: ${error instanceof Error ? error.message : String(error)}`);
     }
     log(`bots: ntfy answer recorded for ${itemId}`);
+    return { verified: true, notice: null };
+  };
+
+  /**
+   * Tell the notice topic a verified press was refused, by its reason code
+   * and its item alone. It goes out as any notice does, through the server
+   * and topic checks, and carries no token and no prompt text. A notice that
+   * fails is logged and dropped: the press is refused either way.
+   */
+  const tellRefused = async (notice: { conversation: string; itemId: string; reason: string }): Promise<void> => {
+    const sent = await send({
+      kind: 'text',
+      idempotencyKey: `ntfy-refused-${randomBytes(8).toString('hex')}`,
+      conversationId: notice.conversation,
+      text: `Answer to ${notice.itemId} not taken: ${notice.reason}`,
+      itemId: null,
+      choices: null,
+    });
+    if (!sent.ok) log(`bots: ntfy refusal notice not sent: ${sent.error.kind}`);
+  };
+
+  // The id of the last stream message taken, in memory, so a reconnect asks only for what came after it. It reaches the
+  // disk only when a press verified, so a stranger's posts move it without a write and are reread for free after a restart.
+  let cursor: { topic: string; id: string } | null = null;
+
+  /** Keep the cursor on disk, which happens only after a verified press. */
+  const saveCursor = (): void => {
+    if (cursor === null) return;
+    try {
+      writeStateFile(replyCursorFile(options.stateRoot, options.identity), { schemaVersion: 1, topic: cursor.topic, id: cursor.id });
+    } catch (error: unknown) {
+      // The token store, not the cursor, keeps a press from answering twice, so a cursor left behind only rereads it.
+      log(`bots: ntfy reply cursor not written: ${error instanceof Error ? error.message : String(error)}`);
+    }
   };
 
   /** Take one stream line, then move the cursor past it, so a line taken before a drop is never taken again on purpose. */
-  const takeLine = (line: string, reply: { topic: string; key: string }): void => {
+  const takeLine = async (line: string, reply: { topic: string; key: string }): Promise<void> => {
     if (line.trim() === '') return;
     let event: Record<string, unknown> | null;
     try {
@@ -898,20 +939,19 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       return;
     }
     if (event.event !== 'message' || (event.topic !== undefined && event.topic !== reply.topic)) return;
+    let result: PressResult = { verified: false, notice: null };
     try {
-      takePress(typeof event.message === 'string' ? event.message : '', reply);
+      result = takePress(typeof event.message === 'string' ? event.message : '', reply);
     } catch (error: unknown) {
       // A press that throws is refused like any other, and the cursor still moves past it so it is not taken again.
       refuse(`ntfy-answer-failed: ${error instanceof Error ? error.message : String(error)}`);
     }
     const id = event.id;
-    if (typeof id !== 'string' || !MESSAGE_ID_PATTERN.test(id)) return;
-    try {
-      writeStateFile(replyCursorFile(options.stateRoot, options.identity), { schemaVersion: 1, topic: reply.topic, id });
-    } catch (error: unknown) {
-      // The token store, not the cursor, keeps a press from answering twice, so a cursor left behind only rereads it.
-      log(`bots: ntfy reply cursor not written: ${error instanceof Error ? error.message : String(error)}`);
+    if (typeof id === 'string' && MESSAGE_ID_PATTERN.test(id)) {
+      cursor = { topic: reply.topic, id };
+      if (result.verified) saveCursor();
     }
+    if (result.notice !== null) await tellRefused(result.notice);
   };
 
   /** Wait, or return at once on a stop. */
@@ -930,17 +970,25 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       wake = done;
     });
 
+  // A line over the limit is logged once per process, so a server that keeps sending one cannot fill the log.
+  let oversizeLogged = false;
+  const noteOversize = (): void => {
+    if (!oversizeLogged) log('bots: ntfy reply stream sent a line past its limit; skipping it');
+    oversizeLogged = true;
+  };
+
   /**
-   * Hold one stream open on the reply topic from the stored cursor, every
-   * message after the last one taken, or every message the server still
-   * keeps when none was taken yet, so a press made while the stream was down
-   * is read on the next one. A stream silent for longer than the idle time is
-   * dropped, because a connection a network change left half open never
-   * ends on its own.
+   * Hold one stream open on the reply topic from the cursor, every message
+   * after the last one taken, or every message the server still keeps when
+   * none was taken yet, so a press made while the stream was down is read on
+   * the next one. A stream silent for longer than the idle time is dropped,
+   * because a connection a network change left half open never ends on its
+   * own. A line longer than any ntfy message is skipped up to its end and
+   * the stream reads on, so it can never stall the reader.
    *
-   * @returns Whether the server opened the stream.
+   * @returns How long the stream stayed open, or null when the server did not open it.
    */
-  const streamOnce = async (server: string, token: string, reply: { topic: string; key: string }): Promise<boolean> => {
+  const streamOnce = async (server: string, token: string, reply: { topic: string; key: string }): Promise<number | null> => {
     const controller = new AbortController();
     streamAbort = controller;
     let idle: ReturnType<typeof setTimeout> | null = null;
@@ -949,7 +997,11 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
       idle = setTimeout(() => controller.abort(), idleMs);
     };
     try {
-      const since = readReplyCursor(options.stateRoot, options.identity, reply.topic) ?? 'all';
+      if (cursor === null || cursor.topic !== reply.topic) {
+        const stored = readReplyCursor(options.stateRoot, options.identity, reply.topic);
+        cursor = stored === null ? null : { topic: reply.topic, id: stored };
+      }
+      const since = cursor?.id ?? 'all';
       arm();
       let response: NtfyResponseLike;
       try {
@@ -961,15 +1013,17 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
         });
       } catch (error: unknown) {
         if (!stopRequested) log(redactToken(`bots: ntfy reply stream failed at ${server}: ${error instanceof Error ? error.message : String(error)}`, token));
-        return false;
+        return null;
       }
       if (response.status !== 200 || response.body === undefined || response.body === null) {
         log(`bots: ntfy reply stream answered HTTP ${response.status} at ${server}`);
-        return false;
+        return null;
       }
+      const openedAt = Date.now();
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffered = '';
+      let skipping = false;
       try {
         for (;;) {
           const { done, value } = await reader.read();
@@ -979,17 +1033,26 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
           for (let cut = buffered.indexOf('\n'); cut >= 0; cut = buffered.indexOf('\n')) {
             const line = buffered.slice(0, cut);
             buffered = buffered.slice(cut + 1);
-            takeLine(line, reply);
+            if (skipping) {
+              skipping = false;
+              continue;
+            }
+            if (line.length > STREAM_LINE_MAX) {
+              noteOversize();
+              continue;
+            }
+            await takeLine(line, reply);
           }
           if (buffered.length > STREAM_LINE_MAX) {
-            log('bots: ntfy reply stream sent a line past its limit; opening it again');
-            break;
+            noteOversize();
+            skipping = true;
+            buffered = '';
           }
         }
       } catch (error: unknown) {
         if (!stopRequested) log(redactToken(`bots: ntfy reply stream dropped at ${server}: ${error instanceof Error ? error.message : String(error)}`, token));
       }
-      return true;
+      return Date.now() - openedAt;
     } finally {
       if (idle !== null) clearTimeout(idle);
       streamAbort = null;
@@ -1003,7 +1066,8 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
    * made while it runs is picked up. The reply topic must refuse an anonymous
    * read before it is streamed, because presses on a readable topic would be
    * shown to anyone. A stream that fails or drops is opened again after a
-   * wait that doubles up to a minute, and starts over once a stream opens.
+   * wait that doubles up to a minute, and the wait starts over only after a
+   * stream stayed open for NTFY_STREAM_HEALTHY_MS.
    */
   const readReplies = async (): Promise<void> => {
     let delay = NTFY_RECONNECT_MIN_MS;
@@ -1036,7 +1100,8 @@ export function createNtfyTransport(options: NtfyTransportOptions): NtfyTranspor
           continue;
         }
       }
-      if (await streamOnce(read.server, read.token, reply)) delay = NTFY_RECONNECT_MIN_MS;
+      const lasted = await streamOnce(read.server, read.token, reply);
+      if (lasted !== null && lasted >= NTFY_STREAM_HEALTHY_MS) delay = NTFY_RECONNECT_MIN_MS;
       if (stopRequested) break;
       await pause(delay);
       delay = Math.min(delay * 2, NTFY_RECONNECT_MAX_MS);

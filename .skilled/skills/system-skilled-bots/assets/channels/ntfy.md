@@ -7,7 +7,7 @@ trigger_phrases:
   - "ntfy deny-all server"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # ntfy channel setup
@@ -22,7 +22,7 @@ This is the sheet `bots channel setup ntfy` prints, and it lists the steps only 
 4. Pick the deep link a notice opens, an https address such as your bot's chat link. Setup asks for it with echo off.
 5. Install the ntfy app on your phone, sign in to the server as that user and subscribe to the topic.
 6. Name the topic in a bot's delivery targets, for example `ntfy:skilled-alerts`.
-7. To answer prompts from the phone, run `bots channel link ntfy` on the host. It makes a reply topic and prints it. On the server let everyone publish to that topic and nobody read it with `ntfy access everyone <reply topic> write-only`, and give the user from step 2 read access to it. A prompt notice then carries up to three buttons, each a single-use answer for one choice.
+7. To answer prompts from the phone, run `bots channel link ntfy` on the host once setup has run. It changes nothing setup made. It makes a reply topic and prints it. On the server let everyone publish to that topic and nobody read it with `ntfy access everyone <reply topic> write-only`, and give the user from step 2 read access to it. A prompt notice then carries up to three buttons, each a single-use answer for one choice.
 
 ## What setup does
 

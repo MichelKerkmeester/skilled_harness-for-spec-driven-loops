@@ -30,9 +30,10 @@ import { join } from 'node:path';
 
 import { readLinks } from './channel-link.js';
 import { chatTarget, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry } from './channel-queue.js';
-import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, verbRefusedReply, withStateLock } from './channel.js';
+import { BUTTON_COUNT_MAX, BUTTON_LABEL_MAX, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, drawnButtonLabels, narrowTier, promptOpenElsewhereReply, readChannelConfig, verbRefusedReply, withStateLock } from './channel.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
+import { resolveSecret } from './secrets.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
 import type { QueueEntry } from './channel-queue.js';
@@ -64,6 +65,15 @@ export const YES_NO_CHOICES: readonly string[] = Object.freeze(['YES', 'NO']);
  * only while that link exists.
  */
 export const REPLY_PATH_CHANNELS: readonly ChannelName[] = Object.freeze(['ntfy']);
+
+/** The suffix a reply-path channel's reply topic is stored under, after the channel's base secret name. */
+export const REPLY_TOPIC_SUFFIX = '-reply';
+
+/** The suffix the key that signs a reply-path channel's answer tokens is stored under. */
+export const ANSWER_KEY_SUFFIX = '-answer-key';
+
+/** The fewest characters a stored answer key may hold, so a short typed value never signs a token. */
+export const ANSWER_KEY_MIN = 32;
 
 /** An answer token: a 16-byte nonce and a 32-byte HMAC, both base64url. */
 export const ANSWER_TOKEN_PATTERN = /^([-_A-Za-z0-9]{22})\.([-_A-Za-z0-9]{43})$/;
@@ -554,13 +564,41 @@ export function chatMayHoldPrompt(stateRoot: string, identity: string, chat: Pro
   return mayHoldPrompt(chat.channel, linked);
 }
 
+/** What the host knows about one channel's reply path: whether a link exists, and whether a press on it could be answered now. */
+export interface ReplyPathState {
+  linked: boolean;
+  ready: boolean;
+  /** Why a linked path cannot answer, or null when it can or when nothing is linked. */
+  reason: string | null;
+}
+
 /**
- * Whether a channel whose presses come back on a reply path holds a link for
- * that path. A links file that cannot be read proves no link.
+ * The state of one channel's reply path. It is ready only when a link names
+ * the reply topic the vault holds and the vault holds a usable answer key,
+ * so a chat whose buttons could not be drawn or verified is never offered a
+ * prompt. A links file, a config or a vault value that cannot be read proves
+ * nothing, so the path is not ready.
  */
-export function replyPathLinked(stateRoot: string, identity: string, channel: ChannelName): boolean {
+export function replyPathState(stateRoot: string, identity: string, channel: ChannelName): ReplyPathState {
   const links = readLinks(stateRoot, identity);
-  return links.ok && Object.values(links.value.links).some((record) => record.channel === channel);
+  const linked = links.ok && Object.values(links.value.links).some((record) => record.channel === channel);
+  if (!links.ok || !linked) return { linked: false, ready: false, reason: null };
+  const notReady = (reason: string): ReplyPathState => ({ linked: true, ready: false, reason });
+  const config = readChannelConfig(stateRoot, identity);
+  const entry = config.ok ? config.value.channels[channel as keyof typeof config.value.channels] : undefined;
+  if (entry === undefined) return notReady(`${channel}-not-set-up`);
+  const topic = resolveSecret(stateRoot, identity, `${entry.secret}${REPLY_TOPIC_SUFFIX}`);
+  if (!topic.ok) return notReady(`${channel}-reply-unset`);
+  if (links.value.links[`${channel}:${topic.value.trim()}`] === undefined) return notReady(`${channel}-reply-unlinked`);
+  const key = resolveSecret(stateRoot, identity, `${entry.secret}${ANSWER_KEY_SUFFIX}`);
+  if (!key.ok) return notReady(`${channel}-answer-key-unset`);
+  if (key.value.trim().length < ANSWER_KEY_MIN) return notReady(`${channel}-answer-key-invalid`);
+  return { linked: true, ready: true, reason: null };
+}
+
+/** Whether a channel whose presses come back on a reply path can answer one now. */
+export function replyPathLinked(stateRoot: string, identity: string, channel: ChannelName): boolean {
+  return replyPathState(stateRoot, identity, channel).ready;
 }
 
 /**
@@ -1450,8 +1488,10 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
  * the choice, so a token answers only the pair it was issued for and a token
  * one channel issued never verifies on another.
  */
-function answerTokenMac(key: string, purpose: string, nonce: string, itemId: string, choice: number): Buffer {
-  return createHmac('sha256', key).update(`${purpose}\n${nonce}\n${itemId}\n${choice}`).digest();
+function answerTokenMac(key: string, purpose: string, nonce: string, itemId: string, choice: number, actor?: string): Buffer {
+  // A token issued with no actor keeps the input it always had, so tokens already issued without one still verify.
+  const bound = actor === undefined ? '' : `\n${actor}`;
+  return createHmac('sha256', key).update(`${purpose}\n${nonce}\n${itemId}\n${choice}${bound}`).digest();
 }
 
 /**
@@ -1465,11 +1505,12 @@ function answerTokenMac(key: string, purpose: string, nonce: string, itemId: str
  * @param purpose - The channel's own label, so tokens never cross channels.
  * @param itemId - The needs-you item the token answers.
  * @param choice - The 1-based choice it answers.
+ * @param actor - The actor the answer is made as, bound into the HMAC when given, so a token issued for one actor never answers as another.
  * @returns The nonce the caller stores and the token text a press posts.
  */
-export function issueAnswerToken(key: string, purpose: string, itemId: string, choice: number): { nonce: string; token: string } {
+export function issueAnswerToken(key: string, purpose: string, itemId: string, choice: number, actor?: string): { nonce: string; token: string } {
   const nonce = randomBytes(16).toString('base64url');
-  return { nonce, token: `${nonce}.${answerTokenMac(key, purpose, nonce, itemId, choice).toString('base64url')}` };
+  return { nonce, token: `${nonce}.${answerTokenMac(key, purpose, nonce, itemId, choice, actor).toString('base64url')}` };
 }
 
 /**
@@ -1480,11 +1521,11 @@ export function issueAnswerToken(key: string, purpose: string, itemId: string, c
  *
  * @returns The nonce, or null for a token that does not verify.
  */
-export function verifyAnswerToken(key: string, purpose: string, token: string, itemId: string, choice: number): string | null {
+export function verifyAnswerToken(key: string, purpose: string, token: string, itemId: string, choice: number, actor?: string): string | null {
   const match = ANSWER_TOKEN_PATTERN.exec(token);
   if (match === null) return null;
   const given = Buffer.from(match[2], 'base64url');
-  const expected = answerTokenMac(key, purpose, match[1], itemId, choice);
+  const expected = answerTokenMac(key, purpose, match[1], itemId, choice, actor);
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   return match[1];
 }
