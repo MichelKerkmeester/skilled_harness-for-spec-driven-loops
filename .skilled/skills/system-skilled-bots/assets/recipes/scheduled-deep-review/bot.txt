@@ -1,0 +1,11 @@
+---
+# Origin: recipe scheduled-deep-review 1.0.0.0 from the system-skilled-bots recipe gallery. This file is a copy made when the bot was created, so a later change to the recipe never reaches it.
+id: {{bot_id}}
+trigger: {kind: cron, expression: "{{schedule}}"}
+runtime: {kind: cli-codex}
+budget: {maxIterations: 10, maxDurationMinutes: 60, timeoutSeconds: 3600}
+isolation: worktree
+delivery: local-only
+version: 1.0.0.0
+---
+Run one deep review of {{review_target}}. Read .skilled/commands/deep/review.md in full and follow its :auto route with --max-iterations={{max_iterations}}, so the review runs as that workflow defines it, with its own state files, iterations and review report. This whole run is one executor call, and 3,600 s (one hour) is the hard ceiling deep-loop puts on one executor call, so the loop, its synthesis and its report must all finish inside it. Keep to the iteration count you were given. When less than ten minutes remain, start no new iteration: write the synthesis and the report from the iterations already done and say in the report that time ended the loop. Dispatch no other agent and change no file outside the review folder the workflow creates. End with one line that names the report's path and its verdict.

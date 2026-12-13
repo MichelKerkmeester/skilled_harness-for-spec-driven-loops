@@ -8,7 +8,7 @@ trigger_phrases:
   - "release readiness"
   - "convergence detection"
   - "/deep:review"
-version: 1.11.31.0
+version: 1.11.32.0
 ---
 
 # deep-review
@@ -219,6 +219,7 @@ The `system-deep-loop` hub routes a review-mode request to this packet, and its 
 | `sk-code` | Its code-review mode runs a single-pass review. This skill runs the multi-iteration loop with convergence gating |
 | `deep-research` | Investigates outward knowledge with web access. `deep-review` audits code with no web access |
 | `system-spec-kit` | Owns the spec folder, its validation, its continuity save and the `/speckit:resume` path |
+| `system-skilled-bots` | Runs a review on a schedule. `/bots:create <bot-id> --recipe scheduled-deep-review` writes a cron bot that runs one bounded loop each night in its own worktree, inside the 3,600 s ceiling on one executor call |
 
 For a one-shot retrieval pass before the review, reach for the `@context` agent rather than this skill.
 

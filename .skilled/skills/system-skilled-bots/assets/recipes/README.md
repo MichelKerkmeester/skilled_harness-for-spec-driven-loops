@@ -1,11 +1,12 @@
 ---
 title: "system-skilled-bots recipe gallery"
-description: "Six BOT.md recipes that run on today's runtime, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
+description: "Seven BOT.md recipes that run on today's runtime, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
 trigger_phrases:
   - "recipe gallery"
   - "bot recipes"
   - "bots create --recipe"
-version: 1.0.3.0
+  - "scheduled deep review recipe"
+version: 1.0.4.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -30,8 +31,13 @@ A recipe is copied when a bot is created. The copy replaces every `{{token}}` wi
 | `commit-reviewer` | cron `0 * * * *` | Writes one review file per new commit on a branch. | `bots secret set github-token`, `bots schedule install <bot-id>`, `bots enable <bot-id>` |
 | `nightly-report` | cron `0 2 * * *` | Writes a nightly report of merged commits, open pull requests and failing checks. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `review-then-fix` | manual | Reviews a folder, asks before it fixes anything and applies the fixes after your answer. | `bots run <bot-id>`, `bots inbox`, `bots answer <item-id> yes --scope once`, `bots drain` |
+| `scheduled-deep-review` | cron `0 3 * * *` | Runs one `/deep:review` loop on a folder, capped at a few iterations so it ends inside the 3,600 s executor ceiling. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 
 Each cron expression is that recipe's default. A create run that supplies its own `schedule` value replaces it.
+
+`clickup-code-review`, `review-then-fix` and `scheduled-deep-review` declare `isolation: worktree`, and the others declare `isolation: shared`. The first acts on ClickUp text it does not control, the second edits code and the third writes a whole review packet, so each runs in a numbered worktree of its own instead of your checkout. What such a run writes stays in that tree, and the run record names the tree's path and branch when the run keeps it.
+
+A `scheduled-deep-review` run is one executor call, and deep-loop caps one executor call at 3,600 s. The loop, its synthesis and its report all have to finish inside that hour, so keep `max_iterations` small. Whether a full loop fits in one bot run has not been measured yet: one manual run of the bot settles it.
 
 ---
 

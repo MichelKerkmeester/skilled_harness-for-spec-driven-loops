@@ -4,7 +4,7 @@ id: {{bot_id}}
 trigger: {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "{{review_status}}"}}
 runtime: {kind: cli-codex}
 budget: {maxIterations: 6, timeoutSeconds: 900}
-isolation: shared
+isolation: worktree
 delivery: local-only
 version: 1.0.0.0
 ---

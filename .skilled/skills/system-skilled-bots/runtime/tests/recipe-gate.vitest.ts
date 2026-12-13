@@ -24,7 +24,7 @@ const RECIPES = resolve(import.meta.dirname, '..', '..', 'assets', 'recipes');
 // read every markdown file under assets/ as a skill doc, and a definition's
 // {{token}} placeholders are not valid YAML until they are filled.
 const RECIPE_DEFINITION = 'bot.txt';
-const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'nightly-report', 'review-then-fix'];
+const SHIPPED = ['artifact-hand-off', 'ci-queue-worker', 'clickup-code-review', 'commit-reviewer', 'nightly-report', 'review-then-fix', 'scheduled-deep-review'];
 
 interface Run {
   lines: string[];
@@ -41,7 +41,7 @@ function run(...args: string[]): Run {
 afterEach(() => cleanupTemp());
 
 describe('WF-13 every shipped recipe passes the checker', () => {
-  it('ships the six recipes, each with its plain-text definition and recipe.json and no markdown', () => {
+  it('ships the seven recipes, each with its plain-text definition and recipe.json and no markdown', () => {
     for (const name of SHIPPED) {
       expect(existsSync(join(RECIPES, name, RECIPE_DEFINITION)), name).toBe(true);
       expect(existsSync(join(RECIPES, name, 'recipe.json')), name).toBe(true);
@@ -55,6 +55,32 @@ describe('WF-13 every shipped recipe passes the checker', () => {
     for (const name of SHIPPED) expect(result.lines, name).toContain(`PASS: ${name}`);
     expect(result.lines.filter((line) => line.startsWith('FAIL: '))).toEqual([]);
   }, 120_000);
+
+  // A run fed by untrusted event text, or one that edits code, must never work in
+  // the operator's live checkout, and the scheduled deep review writes a whole
+  // review packet, so each of these three gets a tree of its own.
+  it('runs the untrusted-input, code-editing and deep review recipes in a worktree', () => {
+    for (const name of ['clickup-code-review', 'review-then-fix', 'scheduled-deep-review']) {
+      const definition = readFileSync(join(RECIPES, name, RECIPE_DEFINITION), 'utf8');
+      expect(definition, name).toMatch(/^isolation: worktree$/m);
+      expect(definition, name).not.toMatch(/^isolation: shared$/m);
+    }
+  });
+
+  it('keeps the scheduled deep review inside the one-hour executor ceiling and says so', () => {
+    const checkout = tempDir();
+    const result = run('scheduled-deep-review', checkout, '--param', 'bot_id=nightly-review');
+    expect(result.status).toBe(0);
+
+    const bot = readFileSync(join(checkout, 'bots', 'nightly-review', 'BOT.md'), 'utf8');
+    expect(bot).toContain('timeoutSeconds: 3600');
+    expect(bot).toContain('3,600 s');
+    expect(bot).toContain('.skilled/commands/deep/review.md');
+    expect(bot).toContain('--max-iterations=3');
+    expect(bot).toContain('expression: "0 3 * * *"');
+    expect(bot).not.toContain('{{');
+    expect(result.lines).toContain('COMMAND: bots schedule install nightly-review');
+  });
 
   it('writes a copy that keeps the origin comment and prints the operator commands', () => {
     const checkout = tempDir();

@@ -1,0 +1,129 @@
+---
+title: "Implementation Summary: Phase 7: advisor-routing-and-recipes"
+description: "The bots command bridges are generated from command-metadata.json with wider signals, two probe prompts now lead with a bots command, the two risky recipes run in a worktree and a scheduled-deep-review recipe ships. The nightly deep review probe still ranks system-deep-loop first."
+trigger_phrases:
+  - "advisor routing and recipes summary"
+importance_tier: "normal"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/007-advisor-routing-and-recipes"
+    last_updated_at: "2026-12-13T06:00:00Z"
+    last_updated_by: "claude-opus-5-5"
+    recent_action: "Built the phase; the nightly probe stays open"
+    next_safe_action: "Decide the nightly probe: a scorer rule or a waiver"
+    blockers:
+      - "The nightly deep review probe cannot lead through vocabulary alone"
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "build-020-007"
+      parent_session_id: null
+    completion_pct: 85
+    open_questions:
+      - "Close the nightly probe with a scorer rule, or waive top1 for it in a decision record?"
+    answered_questions: []
+---
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 1 -->
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.2 -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 007-advisor-routing-and-recipes |
+| **Completed** | 2026-12-13, except the nightly probe |
+| **Level** | 1 |
+
+<!-- /ANCHOR:metadata -->
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+The four `/bots:*` hand rows are gone. `scoring-compatibility.json` gains `metadataBridgedHubs: ["system-skilled-bots"]`, and the deriver builds a listed hub's rows from its `command-metadata.json` the way it already builds a standalone skill's. A listed hub's TypeScript row leads with its own slash command, because without it the four typed `/bots:*` cases in the command routing slice fell to the hub row or to another skill. The deriver refuses a hand row for a listed hub and a listed name that is a standalone skill or has no metadata. `/doctor:bots` stays a doctor bridge, as `_routes.yaml` declares it.
+
+The bots metadata gains `post to slack`, `on every commit` and `when a commit lands` on `/bots:create`, `standing approval` plus the two old hand-row phrases `start the bot` and `launch the bot` on `/bots:run`, and `nightly bot` on `/bots:schedule`. The three probe prompts are golden fixtures. "make my bot post to slack when the commit lands" now leads with `/bots:create`, and "grant the bot standing approval to send" leads with `/bots:run`.
+
+`clickup-code-review` and `review-then-fix` declare `isolation: worktree`. The new `scheduled-deep-review` recipe is a cron bot on `cli-codex` with `timeoutSeconds: 3600` and `isolation: worktree`. It follows `.skilled/commands/deep/review.md` on its `:auto` route with a small iteration cap, and its body states the 3,600 s ceiling and what to do when time runs short. The deep-review README points to `/bots:create --recipe scheduled-deep-review`.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `.skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs` | Modified | `metadataBridgedHubs`, `assertNoBridgedHandRows`, the slash command on a bridged hub's row |
+| `.skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/scoring-compatibility.json` | Modified | The four bots rows removed from both lists, `metadataBridgedHubs` added |
+| `.skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/command-bridges.generated.json`, `lib/scorer/projection.ts`, `scripts/skill_advisor.py` | Regenerated | Deriver output, never hand-edited |
+| `.skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/README.md` | Modified | Section 5 names the bridged-hub rule |
+| `.skilled/skills/system-skilled-advisor/runtime/tests/command-bridges-drift-guard.vitest.ts` | Modified | Bridged hubs in the expectation, no bots hand row, the two refusals |
+| `.skilled/skills/system-skilled-advisor/runtime/scripts/fixtures/gate2-golden-prompts.jsonl` | Modified | The three probe prompts |
+| `.skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/command-routing-baseline.json` | Re-captured | One plain bots prompt now reaches `/bots:create` in the top 3; no row lost |
+| `.skilled/skills/system-skilled-bots/command-metadata.json` | Modified | Wider signals |
+| `.skilled/skills/system-skilled-bots/assets/recipes/clickup-code-review/bot.txt`, `review-then-fix/bot.txt`, `README.md` | Modified | Worktree isolation and the gallery row |
+| `.skilled/skills/system-skilled-bots/assets/recipes/scheduled-deep-review/` | Created | `bot.txt` and `recipe.json` |
+| `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | Modified | Seventh recipe, the worktree case, the ceiling case |
+| `.skilled/skills/system-skilled-bots/USER-GUIDE.md`, `feature-catalog/feature-catalog.md`, `skilled-bot-creation/references/bot-definition.md` | Modified | Recipe count, the new row and the clickup example's isolation line, which the change made false |
+| `.skilled/skills/system-deep-loop/deep-review/README.md` | Modified | The pointer to `/bots:create` |
+
+No screen file changed, so no screenshot was retaken.
+
+<!-- /ANCHOR:what-built -->
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+In worktree `717-r020-007`, fast-forwarded to `4507185e285`. The golden cases came first and failed on two probes. The worktree recipe case fails when `clickup-code-review` is put back on `isolation: shared`. The advisor was rebuilt with `npm run build` before the live probes and the routing slice.
+<!-- /ANCHOR:how-delivered -->
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Rationale |
+|----------|-----------|
+| The hub opts in through `metadataBridgedHubs` | Activating every hub's metadata would turn on inactive sk-doc, deep-loop and sk-design rows. Those hubs reach their commands through mode attachment, so that change would have reached far outside this phase |
+| A bridged hub keeps no hand row, enforced by the deriver | A hand row wins over metadata, so one left behind would quietly undo the move |
+| A bridged hub's row leads with its slash command | Without it the routing slice lost all four typed `/bots:*` cases. A standalone skill's rows are unchanged |
+| The nightly probe is pinned at top3, not top1 | See Known Limitations 1. A failing top1 case would block every merge, and a silent drop would hide the gap |
+| `scheduled-deep-review` runs in a worktree | It writes a whole review packet, which should not land in the operator's checkout |
+
+<!-- /ANCHOR:decisions -->
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Check | Result |
+|-------|--------|
+| Bots baseline: recipe-gate, first-run-setup | 2 files, 119 passed |
+| Bots after: recipe-gate, first-run-setup, capability-report (it reads the feature catalog) | 3 files, 125 passed, 0 failed (+2 recipe-gate cases, capability-report 4) |
+| Advisor baseline: 14 routing and bridge files | 651 passed, 0 failed |
+| `routing-golden-prompts` plus drift guard after | 50 passed, 0 failed (golden 42, drift guard 8) |
+| `command-routing-slice` after the rebuild | 12 passed, 0 failed, with the re-captured baseline |
+| Whole advisor suite, final state | 3595 passed, 3 failed, 4 skipped (195 files). The settings-driven hook parity case also fails on `4507185e285`. `command-behaviour-guards` and `directive-lifecycle` failed only in the full run (it was sharing the machine with another vitest run) and pass rerun alone: 3 files, 90 passed with `command-routing-slice`. Baseline with only the bridge change: 3580 passed, 8 failed, 6 of those also failing on `4507185e285`, 5 of them from a stale dist that the rebuild fixed |
+| `test_skill_advisor.py` (pytest) | 25 passed, before and after |
+| `derive-command-bridges.cjs --check` | `fresh` |
+| `npm run typecheck`, bots and advisor runtimes | exit 0 |
+| `verify_alignment_drift.py` on `command-bridges/` and the bots tests | 0 findings |
+| Live probes after `npm run build` | "post to slack": `command-bots-create /bots:create 0.9161` first. "standing approval": `command-bots-run /bots:run 0.8527` first. `/bots:run nightly-report`: `command-bots-run` first. Nightly: `system-deep-loop /deep:review 0.95` first, `command-bots-schedule /bots:schedule 0.8368` second |
+| Whole bots suite | Not run here. The build brief bars it, and the coordinator runs it once at merge |
+
+<!-- /ANCHOR:verification -->
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. **The nightly probe still misroutes (AC-001, AC-002 Unmet).** "schedule a nightly bot to run the deep review" gives system-deep-loop its whole explicit lane on the phrase deep review (raw sum near 2.8, clamped to 1) and its whole lexical lane (score 0.728). A command row gets no graph or derived lane, so `/bots:schedule` tops out at 0.42 + 0.28 = 0.70 before the 0.08 command handicap, which leaves 0.62 at best. It scores 0.56 now. A `PHRASE_BOOSTS` demotion is capped at -1.0 and cannot bring a 2.8 sum below the clamp. The spec's premise that vocabulary alone fixes this does not hold for this probe. The fix is a scorer rule in `lib/scorer/fusion.ts` or `lanes/explicit.ts` that reads a scheduled bot's job as the bot's work, and the spec puts scorer changes out of scope. That makes it LOGIC-SYNC: the coordinator either approves the rule or waives top1 for this probe in a decision record.
+2. **Out-of-scope files.** Besides the scope table: the deriver and its README, the compatibility file, the routing baseline, and three bots docs whose recipe lines the change made false. `projection.ts` and `skill_advisor.py` changed only through the deriver.
+3. **Can a full loop fit in one bot run?** Still UNKNOWN. One manual run of a `scheduled-deep-review` bot settles it, and that is an operator action because it spends a run.
+4. **Seams for the merge.** Regenerate with `node .skilled/skills/system-skilled-advisor/runtime/scripts/command-bridges/derive-command-bridges.cjs` after merging any other metadata change, then `npm run build`. Re-capture the command routing baseline if a sibling also moves command routing.
+5. **Likely conflicts.** `command-metadata.json` (bots), `projection.ts` and `skill_advisor.py` generated blocks, `command-routing-baseline.json`, `USER-GUIDE.md` recipe table and clickup example, `feature-catalog.md` recipe entry, `recipe-gate.vitest.ts`.
+
+<!-- /ANCHOR:limitations -->

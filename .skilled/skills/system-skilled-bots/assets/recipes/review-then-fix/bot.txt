@@ -4,7 +4,7 @@ id: {{bot_id}}
 trigger: {kind: manual}
 runtime: {kind: cli-codex}
 budget: {maxIterations: 8, timeoutSeconds: 900}
-isolation: shared
+isolation: worktree
 delivery: local-only
 version: 1.0.0.0
 ---
