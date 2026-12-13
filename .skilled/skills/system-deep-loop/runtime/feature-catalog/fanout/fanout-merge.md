@@ -7,7 +7,7 @@ trigger_phrases:
   - "merge fanout lineages"
   - "strongest-restriction review merge"
   - "cross-model finding attribution"
-version: 1.4.11.0
+version: 1.4.12.0
 ---
 
 # Fan-out cross-lineage merge
@@ -125,10 +125,13 @@ Both modes write `{artifact_dir}/fanout-attribution.md`: a per-lineage Markdown 
 label, kind, model, iterations, convergence score, salvaged event count, and verdict, followed
 by a provider cost table (USD per lineage, `unknown` for a missing log or one with no cost
 record, so a native lineage reads `unknown`) and a run total that reads `unknown` while any
-lineage is unknown. A merge handed the merged registry also prints a corroboration section
-listing each cluster and its lineage count, and, for a review merge, a severity disagreement
-section with the kept severity and every lineage's call. A caller that passes no registry keeps
-the per-lineage and cost tables alone.
+lineage is unknown. A merge handed the merged registry also prints a corroboration section with
+the cluster count, the finding count with its corroborated count, the uncorroborated count,
+and the five clusters holding the most lineages, each printing its key, count and lineages. That
+five-cluster list appears only when a cluster exists. The section then lists the near-miss
+candidates the rule left apart, reading `none recorded` when there are none. For a review merge
+it adds a severity disagreement section with the kept severity and every lineage's call. A
+caller that passes no registry keeps the per-lineage and cost tables alone.
 
 ### Why This Matters
 

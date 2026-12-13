@@ -1721,6 +1721,41 @@ function latestPauseRecordAtMs(loopType, records) {
 }
 
 /**
+ * The index of the preempt request this attempt has still to answer, or -1 when none stands.
+ *
+ * A request written before the attempt's own `started` row belongs to an earlier attempt,
+ * which is why the scan restarts there, and a `preempted` or `preempt_expired` row after the
+ * request consumes it. Both the settle path and the dispatch that inherits a ledger ask this
+ * question, so the answer is defined once instead of restated at each caller.
+ *
+ * @param {Array<Object>} records - Rows read from the run's orchestration-status.log.
+ * @param {string} label - The lineage's label.
+ * @returns {number} The request row's index, or -1.
+ */
+function openPreemptRequestIndex(records, label) {
+  let startedIndex = -1;
+  let requestIndex = -1;
+  records.forEach((record, index) => {
+    if (!isRecord(record) || record.label !== label) return;
+    if (record.event === 'started') {
+      startedIndex = index;
+      requestIndex = -1;
+      return;
+    }
+    if (record.event === 'preempt_requested' && startedIndex !== -1) requestIndex = index;
+  });
+  if (requestIndex === -1) return -1;
+  for (let index = requestIndex + 1; index < records.length; index += 1) {
+    const record = records[index];
+    if (!isRecord(record) || record.label !== label) continue;
+    // A settle or expiry consumes the request, so the resumed lineage's later exit is its
+    // own verdict; an expiry says the pause never landed, which is also not a preempt.
+    if (record.event === 'preempted' || record.event === 'preempt_expired') return -1;
+  }
+  return requestIndex;
+}
+
+/**
  * Settle a lineage that stopped at its own pause record as a preempted attempt.
  *
  * Only an unconsumed request makes the halt a preempt: the request must follow this
@@ -1740,25 +1775,8 @@ function latestPauseRecordAtMs(loopType, records) {
  */
 function settlePreemptedLineage({ loopType, label, stateRecords, ledgerPath, attempt, runId }) {
   const records = readLedgerRecords(ledgerPath);
-  let startedIndex = -1;
-  let requestIndex = -1;
-  records.forEach((record, index) => {
-    if (!isRecord(record) || record.label !== label) return;
-    if (record.event === 'started') {
-      startedIndex = index;
-      requestIndex = -1;
-      return;
-    }
-    if (record.event === 'preempt_requested' && startedIndex !== -1) requestIndex = index;
-  });
-  if (startedIndex === -1 || requestIndex === -1) return null;
-  for (let index = requestIndex + 1; index < records.length; index += 1) {
-    const record = records[index];
-    if (!isRecord(record) || record.label !== label) continue;
-    // A settle or expiry consumes the request, so the resumed lineage's later exit is its
-    // own verdict; an expiry says the pause never landed, which is also not a preempt.
-    if (record.event === 'preempted' || record.event === 'preempt_expired') return null;
-  }
+  const requestIndex = openPreemptRequestIndex(records, label);
+  if (requestIndex === -1) return null;
   const requestAtMs = Date.parse(records[requestIndex].at);
   if (!Number.isFinite(requestAtMs)) return null;
   const pausedAtMs = latestPauseRecordAtMs(loopType, stateRecords);
@@ -1848,6 +1866,41 @@ function resumePreemptedLineage({ loopType, label, lineageDir, ledgerPath, attem
     });
   }
   return { resumed: true, sessionId };
+}
+
+/**
+ * Remove a lineage's pause sentinel, reporting whether one was there.
+ *
+ * @param {string} loopType - `research` or `review`, which picks the sentinel name.
+ * @param {string} lineageDir - The lineage's artifact directory.
+ * @returns {boolean} Whether a sentinel was removed.
+ */
+function removeLineagePauseSentinel(loopType, lineageDir) {
+  const sentinelPath = path.join(lineageDir, PAUSE_SENTINEL_BY_LOOP_TYPE[loopType]);
+  if (!fs.existsSync(sentinelPath)) return false;
+  fs.rmSync(sentinelPath, { force: true });
+  return true;
+}
+
+/**
+ * Clear the pause sentinel a finished preempt left behind when no request still stands.
+ *
+ * A cooperative pause leaves the file in place and the resume or the expiry is what removes
+ * it. A stop or a crash between those two writes its own row instead, so both skip the
+ * lineage and the file survives. The attempt that followed would then stop at its first
+ * boundary with no request it could answer, and the settle path would fail it having done no
+ * work, so a sentinel no open request explains must not outlive the dispatch.
+ *
+ * @param {Object} params - The cleanup inputs.
+ * @param {string} params.loopType - `research` or `review`, which picks the sentinel name.
+ * @param {string} params.label - The lineage's label.
+ * @param {string} params.lineageDir - The lineage's artifact directory.
+ * @param {string} params.ledgerPath - The run's orchestration-status.log.
+ * @returns {boolean} Whether a sentinel was removed.
+ */
+function clearPreemptSentinelWithNoRequest({ loopType, label, lineageDir, ledgerPath }) {
+  if (openPreemptRequestIndex(readLedgerRecords(ledgerPath), label) !== -1) return false;
+  return removeLineagePauseSentinel(loopType, lineageDir);
 }
 
 function expectedLineageArtifactPaths(loopType, lineageDir) {
@@ -5909,6 +5962,15 @@ async function main() {
         pid: spawnedRow ? Number(spawnedRow.pid) : null,
         signal,
       }));
+      // A preempt's sentinel outlives its attempt by design, because the dispatch that resumes
+      // the lineage is what removes it. A stop ends that dispatch, so the pause file of this
+      // run's preempt goes with the row that closes the lineage: left behind, it would pause a
+      // later attempt at its first boundary without a request that attempt could answer.
+      if (ledgerRecords.some((record) => record
+        && record.label === lineage.label
+        && record.event === 'preempt_requested')) {
+        removeLineagePauseSentinel(loopType, path.join(lineagesDir, lineage.label));
+      }
       redactTerminalLineageLogs(path.join(lineagesDir, lineage.label));
       lineageSnapshots.set(lineage.label, { ...snapshot, label: lineage.label, status: 'stopped', stopped_at_iso: stoppedAtIso });
     }
@@ -6002,7 +6064,12 @@ async function main() {
         process.stderr.write(`[fanout-run] lineage ${lineage.label} skipped: ${skipReason}\n`);
         return { label: lineage.label, exitCode: 0, timedOut: false, skipped: true, skipReason };
       }
-      resumePreemptedLineage({ loopType, label: lineage.label, lineageDir, ledgerPath, attempt, runId });
+      const resumed = resumePreemptedLineage({ loopType, label: lineage.label, lineageDir, ledgerPath, attempt, runId });
+      // The resume above answers a settled preempt; a stop or a crash ends one before it can,
+      // and that path leaves the sentinel with no request this attempt could answer.
+      if (!resumed.resumed) {
+        clearPreemptSentinelWithNoRequest({ loopType, label: lineage.label, lineageDir, ledgerPath });
+      }
       if (frontierPartition) writeLineageFrontierStore(lineageDir, frontierPartition[lineage.label] || [], { inbox: loopType !== 'review' });
       const frontierScope = frontierPartition ? (frontierPartition[lineage.label] || []).map((node) => node.nodeId) : [];
 

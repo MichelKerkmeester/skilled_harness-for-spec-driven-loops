@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.34.0
+version: 1.4.35.0
 ---
 
 # Fan-out CLI lineage driver
@@ -171,7 +171,11 @@ lineage, so its rerun is not requeued as an orphan or charged a retry.
 ### Preempt
 
 `--preempt <label>` pauses one live lineage at its next iteration boundary. A label that is
-not live is refused. The verb writes that lineage's own pause sentinel
+not live is refused. Pass it with the run's own arguments, because it is handled after the
+run's inputs are validated, so `--spec-folder`, `--loop-type`, `--fanout-config-json` and
+`--base-artifact-dir` must each be present and valid; a call that carries only
+`--base-artifact-dir` exits as an input error and writes nothing. `--preempt` takes one label.
+The verb writes that lineage's own pause sentinel
 (`lineages/<label>/.deep-research-pause` for research, `.deep-review-pause` for review) and
 appends a `preempt_requested` row naming the label. No preempt path sends a signal: the
 lineage checks the sentinel at each iteration boundary and stops itself there.
@@ -276,6 +280,8 @@ A lineage counts as fulfilled only when its state log holds at least one iterati
 A fatally failed lineage prints one stderr line at once with its label and failure class. Provider ids, URLs and emails are masked in the ledger, stderr, a rotated log and every kept lineage log, which is masked once its lineage settles as succeeded, failed or stopped. A rerun rotates the previous raw log to `logs/fanout-lineage.N.out` instead of overwriting it. The runner has no settle-time metadata refresh, so a research or review fan-out never rewrites the packet's `description.json` or `graph-metadata.json`, and `--no-metadata-refresh` is refused as an unknown option.
 
 The stdout summary and `orchestration-summary.json` carry `lineages`, one `{label, status, failure_class, exit_code, rerun_command}` row per lineage. `status` is `succeeded`, `skipped_complete` or `failed`. A failed lineage's `failure_class` is its class, or `exit` when the failure names none, and its `rerun_command` is the run's own argv, with any earlier `--only-lineage` pair dropped, plus `--only-lineage LABEL`, so the lineage keeps its share of the matrix. The runner path in it is absolute, and so are the values of `--base-artifact-dir` and the `*-file` flags (`--research-topic-file`, `--review-focus-file`, `--review-target-file`, `--fanout-config-json-file`); the other arguments stay as given, so run it from the original working directory. A succeeded or `skipped_complete` lineage has a null `failure_class` and no rerun command, because a rerun would skip it as finished. A failed lineage whose config is `complete` cannot be rerun in place either, so its `rerun_command` is null and a `rerun_note` says to archive its `lineages/<label>/` folder first and names the command to run after.
+
+Those two carriers also hold `concurrency`, the width block `{configured, observed_peak, mean_in_flight}` the pool builds, and a top-level `preempted` count. `preempted` counts preemption events rather than lineages, so a lineage preempted twice in one run counts twice. A stopped run's summary carries `concurrency: {configured}` alone.
 
 `orchestration-summary.json` carries `provider_cost_usd: {total, by_lineage}`, each CLI lineage's provider cost in USD over its live and rotated logs: the sum of an opencode log's `step_finish` costs, or, for a cli-claude-code stream-json log, the last `result` event's `total_cost_usd`, which is already the attempt's whole spend. A log with no cost record, such as a cli-cursor lineage's text log, makes that lineage's cost null (unknown), and the total stays null while any lineage is unknown.
 

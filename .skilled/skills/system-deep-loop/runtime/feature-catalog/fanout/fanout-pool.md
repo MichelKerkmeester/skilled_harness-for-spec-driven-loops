@@ -7,7 +7,7 @@ trigger_phrases:
   - "run capped pool"
   - "concurrency-capped fanout"
   - "orchestration status ledger"
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # Fan-out worker pool
@@ -80,7 +80,8 @@ carrying `metric: 'time_since_last_completion'`. The committed `lagCeilingMs` de
 
 | File | Role |
 |---|---|
-| `tests/unit/fanout-pool.vitest.ts` | 10 tests: concurrency cap respected under gated workers, single-failure isolation, all-fail summary flag, ordered results, `onEvent` ledger emission, empty pool |
+| `tests/unit/fanout-pool.vitest.ts` | Concurrency cap respected under gated workers, single-failure isolation, all-fail summary flag, ordered results, `onEvent` ledger emission, empty pool |
+| `tests/unit/fanout-pool.vitest.ts` | Refusal, width, priority and preempt: a `TypeError` naming `concurrency` before any worker runs, one item at a time when the width is unset, the configured width and the peak slots held and the mean in flight for a serial worker under a wider width, index order when no queued priority is set, the most urgent lineage starting first with its rank on the `started` event, an unset priority ranking 5, every aged rank flooring to 0 after nine age-up windows, a retried entry keeping its first enqueue time, an equal-rank tie broken by item index, a preempted attempt requeued with no retry spent and succeeding on its next turn, one lineage preempted twice counted once, a lineage rejected once its preempt requeues pass the cap, and a `preempted` row closing the attempt with no orphan and no retry charge |
 
 ---
 

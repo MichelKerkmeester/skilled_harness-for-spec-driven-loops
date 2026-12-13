@@ -283,6 +283,74 @@ describe('fanout-run.cjs — a signal stop closes its lineages in the ledger', (
       expect.objectContaining({ label: 'beta', status: 'stopped' }),
     ]));
   }, 60_000);
+
+  it('removes the pause sentinel of a preempt request the stop abandons', async () => {
+    const hermetic = createHermeticEnv('fanout-signal-stop-preempt-sentinel');
+    hermeticEnvs.push(hermetic);
+    const binDir = join(hermetic.tmpDir, 'bin');
+    mkdirSync(binDir, { recursive: true });
+    // A lineage that never reaches its pause boundary leaves the request unanswered at the
+    // stop, so no settle will ever remove the sentinel the request wrote.
+    writeFileSync(
+      join(binDir, 'opencode'),
+      [
+        '#!/bin/sh',
+        'if [ "$1" = "--version" ]; then echo 2.3.2; exit 0; fi',
+        'sleep 60',
+        'exit 0',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    const baseDir = join(hermetic.tmpDir, RELATIVE_BASE_DIR);
+    mkdirSync(baseDir, { recursive: true });
+    const args = [
+      '--spec-folder', SPEC_FOLDER,
+      '--loop-type', 'research',
+      '--fanout-config-json', JSON.stringify({
+        executors: [
+          { label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+          { label: 'beta', kind: 'cli-opencode', model: 'opencode-go/glm-5.1' },
+        ],
+        concurrency: 1,
+        maxRetries: 0,
+      }),
+      '--base-artifact-dir', RELATIVE_BASE_DIR,
+    ];
+    const env = { ...hermetic.env, PATH: `${binDir}:${hermetic.env['PATH'] ?? ''}` };
+    const child = spawn(process.execPath, [fanoutRunScript, ...args], {
+      cwd: hermetic.tmpDir,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    child.stdout?.resume();
+    child.stderr?.resume();
+    const closed = new Promise<number | null>((resolvePromise) => child.on('close', (code) => resolvePromise(code)));
+
+    const running = await waitFor(() => readLedger(baseDir).find((row) => row.event === 'spawned' && row.label));
+    ownedGroups.push(running.pid as number);
+    // The operator's own verb runs in a second process against the live run, as it does from
+    // a console.
+    const preempt = spawnSync(process.execPath, [fanoutRunScript, ...args, '--preempt', running.label as string], {
+      cwd: hermetic.tmpDir,
+      env,
+      encoding: 'utf8',
+    });
+    expect(preempt.status, preempt.stdout).toBe(0);
+    const sentinel = join(baseDir, 'lineages', running.label as string, '.deep-research-pause');
+    expect(existsSync(sentinel)).toBe(true);
+
+    child.kill('SIGTERM');
+    await closed;
+
+    const ledger = readLedger(baseDir);
+    expect(ledger.some((row) => row.event === 'preempt_requested' && row.label === running.label)).toBe(true);
+    expect(ledger.some((row) => row.event === 'preempted')).toBe(false);
+    expect(ledger.some((row) => row.event === 'stopped' && row.label === running.label)).toBe(true);
+    // The stop ends the only dispatch that could have answered the request, so the file goes
+    // with the row that closes the lineage.
+    expect(existsSync(sentinel)).toBe(false);
+  }, 60_000);
 });
 
 describe('fanout-run.cjs — the bootstrap forwards every signal until its child closes', () => {

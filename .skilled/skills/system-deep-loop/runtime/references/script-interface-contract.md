@@ -8,7 +8,7 @@ trigger_phrases:
   - "coverage graph script exit codes"
 importance_tier: important
 contextType: implementation
-version: 1.4.7.0
+version: 1.4.8.0
 ---
 
 # Deep Loop Runtime Script Interface Contract
@@ -83,7 +83,7 @@ The matrix above is the `classifyExitCode` set in `scripts/lib/cli-guards.cjs`, 
 | Script | Exit codes |
 |---|---|
 | `convergence.cjs`, `query.cjs`, `status.cjs`, `upsert.cjs` | The 0/1/2/3 matrix. A failed `convergence.cjs --record-blocked-stop` exits with the append gateway's code, or 1 when the record step throws, after the decision is printed. |
-| `fanout-run.cjs` | 0 when every lineage succeeded, 2 when some failed and 3 when all failed. `--stop` exits 2 when a lineage survived or a stop was refused. A thrown error goes through the 0/1/2/3 matrix, so 3 means either input validation or all lineages failed. A forwarded signal exits 130 for `SIGINT`, 129 for `SIGHUP` and 143 for `SIGTERM`. |
+| `fanout-run.cjs` | 0 when every lineage succeeded, 2 when some failed and 3 when all failed. `--stop` exits 2 when a lineage survived or a stop was refused. `--preempt` exits 3 for a missing label, a label that fails the lineage label pattern or a label that is not live, and writes nothing in each case. A thrown error goes through the 0/1/2/3 matrix, so 3 means either input validation or all lineages failed. A forwarded signal exits 130 for `SIGINT`, 129 for `SIGHUP` and 143 for `SIGTERM`. |
 | `fanout-merge.cjs`, `loop-lock.cjs` | 3 on input validation, 1 on any other error. Neither uses the classifier, so neither exits 2. |
 | `append-mode-event.cjs` | 2 when authority is denied, the cutover binding cannot be resolved or the gateway refuses the append, such as a reused key with other content. 1 when the event JSON cannot be read or on a runtime error, 3 on input validation. A signal ends the re-exec with 130 for `SIGINT` and 143 for `SIGTERM`. |
 | `append-state-record.cjs` | 2 for a missing, flag-shaped or surplus target. 1 for an escaping target, an empty record, invalid JSON or a refused iteration record. |

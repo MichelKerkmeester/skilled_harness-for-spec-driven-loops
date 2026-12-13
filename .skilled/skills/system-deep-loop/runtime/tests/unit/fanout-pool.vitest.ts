@@ -1216,6 +1216,59 @@ describe('runCappedPool', () => {
     expect(result.summary).toMatchObject({ total: 1, succeeded: 1, failed: 0, preempted: 1 });
   });
 
+  it('counts one lineage preempted twice as one preempted lineage', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    let calls = 0;
+    const result = await runCappedPool({
+      items: [{ label: 'paused-twice' }],
+      concurrency: 1,
+      worker: async () => {
+        calls += 1;
+        return calls <= 2 ? { preempted: true } : { ok: true };
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    expect(calls).toBe(3);
+    expect(events.filter((event) => event.event === 'preempted')).toHaveLength(2);
+    expect(result.summary).toMatchObject({ total: 1, succeeded: 1, failed: 0, preempted: 1 });
+  });
+
+  it('settles a lineage rejected once its preempt requeues pass the cap', async () => {
+    const events: Array<Record<string, unknown>> = [];
+    let calls = 0;
+    const result = await runCappedPool({
+      items: [{ label: 'always-paused' }],
+      concurrency: 1,
+      maxRetries: 5,
+      worker: async () => {
+        calls += 1;
+        return { preempted: true };
+      },
+      onEvent: (event) => events.push(event),
+    });
+
+    // Three requeues then a rejected settlement: a worker that never stops preempting has
+    // made no progress, so the run has to end rather than requeue it for the rest of the day.
+    expect(calls).toBe(4);
+    expect(events.filter((event) => event.event === 'preempted')).toHaveLength(3);
+    expect(result.results[0]).toMatchObject({
+      status: 'rejected',
+      retry_attempts: 0,
+      error: { message: expect.stringContaining('requeue cap'), failure_class: 'exit' },
+    });
+    expect(result.summary).toMatchObject({
+      total: 1,
+      succeeded: 0,
+      failed: 1,
+      all_failed: true,
+      // The lineage was preempted and requeued three times before the cap rejected it, so it
+      // counts once as preempted and once as the failure it ended on.
+      preempted: 1,
+    });
+    expect(result.summary.failure_classes.exit).toBe(1);
+  });
+
   it('does not retry unknown or fatal exit failures', async () => {
     let calls = 0;
     const result = await runCappedPool({

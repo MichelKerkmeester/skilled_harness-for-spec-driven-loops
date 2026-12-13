@@ -235,7 +235,9 @@ function groupFindingIdentities(findings, options = {}) {
 }
 
 /**
- * Group findings across lineages into clusters. Two rows join when the Jaccard
+ * Group findings across lineages into clusters. Rows carrying one finding key are
+ * the same merged finding reported by several lineages, so they join whether or
+ * not the finding cites a usable anchor. Any other two rows join when the Jaccard
  * overlap of their content tokens is at or above the threshold and they cite one
  * common anchor, and the grouping is transitive. Each cluster's key hashes its
  * sorted member keys, so it is independent of arrival order and never shares the
@@ -275,6 +277,13 @@ function groupFindingClusters(findings, options = {}) {
   const candidates = [];
   for (let i = 0; i < rows.length; i += 1) {
     for (let j = i + 1; j < rows.length; j += 1) {
+      // One merged finding arrives as one row per lineage under one key, so those
+      // rows are known to be the same finding and never a near miss for each
+      // other. A blank key names no finding, so it still needs both signals.
+      if (rows[i].key !== '' && rows[i].key === rows[j].key) {
+        parent[find(j)] = find(i);
+        continue;
+      }
       const overlap = tokenOverlap(rows[i].tokens, rows[j].tokens);
       const sharedAnchors = [...rows[i].anchors].filter((anchor) => rows[j].anchors.has(anchor)).sort(compareText);
       const textSignal = overlap >= threshold;

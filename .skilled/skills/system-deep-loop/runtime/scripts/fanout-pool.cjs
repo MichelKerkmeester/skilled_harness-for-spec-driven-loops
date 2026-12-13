@@ -26,6 +26,10 @@ const CONTAINMENT_ADVISORY_STATUS = 'completed_with_containment_advisory';
 const DEFAULT_PRIORITY_AGE_UP_MS = 600000;
 const UNSET_PRIORITY_RANK = 5;
 const MAX_PRIORITY = 9;
+// A worker that answers every attempt with `preempted` never advances, and each requeue
+// resets the stall clock, so without a cap neither the queue nor the stall detector would
+// ever end its turn. Past this many requeues the attempt settles rejected instead.
+const MAX_PREEMPT_REQUEUES = 3;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -234,6 +238,36 @@ function buildLagCeilingTimeoutError({ label, lagMs, lagCeilingMs }) {
   error.timedOut = true;
   error.exitCode = null;
   return error;
+}
+
+/**
+ * Build the rejected settlement for an item whose worker keeps answering `preempted`.
+ *
+ * The attempt stopped at its own safe point rather than crashing, so the error names the
+ * requeue cap that ended it, and the item settles instead of holding a slot forever.
+ *
+ * @param {Object} activeAttempt - The attempt being settled.
+ * @param {Object} result - The worker's fulfilled result that reported the preempt.
+ * @param {number} requeues - Preempt requeues this label has now spent.
+ * @returns {Object} A rejected settlement result.
+ */
+function buildPreemptLimitResult(activeAttempt, result, requeues) {
+  const error = new Error(
+    `lineage ${activeAttempt.label} reported preempted ${requeues} times, over the ${MAX_PREEMPT_REQUEUES}-requeue cap`,
+  );
+  error.name = 'PreemptLimitError';
+  error.exitCode = null;
+  return {
+    label: activeAttempt.label,
+    status: 'rejected',
+    index: activeAttempt.index,
+    attempt: activeAttempt.attempt,
+    started_at_iso: activeAttempt.startedAtIso,
+    completed_at_iso: result.completed_at_iso,
+    duration_ms: result.duration_ms,
+    retry_attempts: activeAttempt.retryCount,
+    error: normalizeError(error),
+  };
 }
 
 function throwDormantWavePlannerError() {
@@ -569,7 +603,8 @@ async function settleItem({
  * @param {number} [options.concurrency] - Max items in flight; unset runs one at a
  *   time, and a set value is refused unless it is a positive integer.
  * @param {Function} options.worker - Async worker: (item, { index, signal? }) => output.
- *   An output `{ preempted: true }` requeues the item with no retry charge.
+ *   An output `{ preempted: true }` requeues the item with no retry charge, at most
+ *   three times; past that the item settles rejected so the pool always ends.
  * @param {Function} [options.now] - Callable returning a Date/ISO timestamp.
  * @param {Function} [options.onEvent] - Optional ledger-event callback; a `started` event
  *   carries `priority` and `effective_rank` while a queued priority orders the pick.
@@ -636,8 +671,13 @@ function runCappedPool(options) {
   let postExitWatchdogTimer = null;
   let lagCeilingExceeded = false;
   let nextAttemptId = 1;
-  // Preempted lineages settle outside `failed`, so the summary reports them separately.
-  let preemptedCount = 0;
+  // A preempt is not a failure, so preempted lineages settle outside `failed`. The count is
+  // per lineage: one lineage preempted twice is still one preempted lineage, which a Set of
+  // labels keeps true and a per-settlement counter would not.
+  const preemptedLabels = new Set();
+  // Requeues each label has already spent on a preempt, so a worker stuck on that answer
+  // cannot requeue itself forever.
+  const preemptRequeues = new Map();
 
   // STALL DETECTOR (not queue backpressure). The lag metric is the time since the pool
   // last made progress — i.e. since the last item settled (or pool start if nothing has
@@ -703,7 +743,7 @@ function runCappedPool(options) {
         peakActive: 0,
         occupancyMs: 0,
         wallMs: 0,
-      }, preemptedCount));
+      }, preemptedLabels.size));
       return;
     }
 
@@ -851,10 +891,21 @@ function runCappedPool(options) {
       const { index, label, retryCount } = activeAttempt;
       result.index = index;
       // A preempted attempt stopped at the lineage's own pause point with its work kept, so
-      // it returns to the queue without spending a retry and the summary counts it outside
-      // `failed`. Requeuing leaves the entry's original wait intact for priority aging.
+      // it returns to the queue without spending a retry and is counted as a preempt rather
+      // than a failure. Requeuing leaves the entry's original wait intact for priority aging.
       if (result.status === 'fulfilled' && isRecord(result.output) && result.output.preempted === true) {
-        preemptedCount += 1;
+        const requeues = (preemptRequeues.get(label) || 0) + 1;
+        preemptRequeues.set(label, requeues);
+        if (requeues > MAX_PREEMPT_REQUEUES) {
+          // Past the cap the item settles rejected. A worker that preempts instead of
+          // working makes no progress, and requeuing it again would keep the pool open
+          // forever because every requeue resets the stall clock.
+          const exhausted = buildPreemptLimitResult(activeAttempt, result, requeues);
+          results[index] = exhausted;
+          emitSettledResult(exhausted, true);
+          return;
+        }
+        preemptedLabels.add(label);
         if (emitEvent) {
           emitEvent({
             event: 'preempted',
@@ -1042,7 +1093,7 @@ function runCappedPool(options) {
           peakActive,
           occupancyMs,
           wallMs: Date.now() - poolStartedAtMs,
-        }, preemptedCount));
+        }, preemptedLabels.size));
         return;
       }
       while (active < concurrency && queue.length > 0) {
@@ -1123,7 +1174,8 @@ function runCappedPool(options) {
  * @param {Object} [widthRecord] - The width the pool ran at: the `configured` width,
  *   the `peakActive` slots actually held, the slot-time integral `occupancyMs` and the
  *   pool `wallMs`.
- * @param {number} [preempted] - Lineages that settled preempted, outside `failed`.
+ * @param {number} [preempted] - Distinct lineages the pool requeued after a preempt, so a
+ *   lineage preempted twice counts once and one that later settles failed still counts.
  * @returns {Object} { results, summary: { total, succeeded, failed, all_failed,
  *   completed_with_containment_advisory, concurrency, preempted, gauges,
  *   failure_classes } }.

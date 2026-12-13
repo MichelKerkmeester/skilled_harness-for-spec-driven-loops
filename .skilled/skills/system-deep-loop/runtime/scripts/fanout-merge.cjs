@@ -1707,34 +1707,45 @@ function labelUntrustedFindings(mergedFindings, lineageData, untrustByLineage, i
 // one record per finding. A lineage whose own report of a member carries an untrust reason
 // still joins the cluster but does not count toward corroboration, and a cluster holding one
 // lineage is marked uncorroborated.
+//
+// One row per finding, not one row per lineage. Dedupe folds the same wording from several
+// lineages into one record that keeps one text and one anchor set, so rows split by lineage
+// answer the pair rule identically and join only through an anchor the record may not cite: a
+// record citing a line range, or a hub file's first line, would split into one cluster per
+// lineage, read as uncorroborated, and raise a near-miss candidate against itself.
 function annotateFindingClusters(findings, lineageData, untrustByLineage, idKey) {
   const lineageByLabel = new Map(lineageData.map((lineage) => [lineage.label, lineage]));
   const rows = [];
   const findingIndexByRow = [];
   findings.forEach((finding, findingIndex) => {
     const key = finding._conflictOf || finding[idKey] || finding.title;
-    if (!key) return;
-    for (const label of finding._lineages || []) {
-      rows.push({ key, lineage: label, record: finding });
-      findingIndexByRow.push(findingIndex);
-    }
+    const lineages = [...new Set(finding._lineages || [])].sort(compareText);
+    if (!key || lineages.length === 0) return;
+    rows.push({ key, lineage: lineages[0], lineages, record: finding });
+    findingIndexByRow.push(findingIndex);
   });
 
   const { clusters, candidates } = groupFindingClusters(rows);
   const annotations = new Map();
   const findingClusters = clusters.map((cluster) => {
+    // A cluster's lineages come from the records it holds, since one record can carry several.
+    const lineages = new Set();
     const trustedLineages = new Set();
     for (const rowIndex of cluster.members) {
-      const label = rows[rowIndex].lineage;
-      const reason = lineageReportUntrustReason(
-        findings[findingIndexByRow[rowIndex]], label, idKey, untrustByLineage, lineageByLabel,
-      );
-      if (reason === null) trustedLineages.add(label);
+      const row = rows[rowIndex];
+      const finding = findings[findingIndexByRow[rowIndex]];
+      for (const label of row.lineages) {
+        lineages.add(label);
+        const reason = lineageReportUntrustReason(
+          finding, label, idKey, untrustByLineage, lineageByLabel,
+        );
+        if (reason === null) trustedLineages.add(label);
+      }
     }
     const annotation = {
       clusterId: cluster.clusterKey,
       corroboration: trustedLineages.size,
-      uncorroborated: cluster.lineages.length === 1,
+      uncorroborated: lineages.size === 1,
     };
     for (const rowIndex of cluster.members) {
       const findingIndex = findingIndexByRow[rowIndex];
@@ -1742,11 +1753,12 @@ function annotateFindingClusters(findings, lineageData, untrustByLineage, idKey)
     }
     return {
       clusterKey: cluster.clusterKey,
-      lineageCount: cluster.lineageCount,
-      lineages: cluster.lineages,
+      lineageCount: lineages.size,
+      lineages: [...lineages].sort(compareText),
       findingKeys: cluster.findingKeys,
     };
   });
+  findingClusters.sort((a, b) => b.lineageCount - a.lineageCount || compareText(a.clusterKey, b.clusterKey));
 
   for (const [findingIndex, annotation] of annotations) {
     const finding = findings[findingIndex];
@@ -2012,8 +2024,9 @@ function mergeReviewRegistries(lineageData, options = {}) {
  * when the payload reports it refused.
  *
  * `options.mergedRegistry` lets a merge print what the registry already records: the
- * cross-lineage clusters with their lineage counts, and, for a review merge, the severity
- * splits, so the losing call reads beside the one the merge kept.
+ * cross-lineage clusters with their lineage counts and the near-miss candidates the rule
+ * left unjoined, plus, for a review merge, the severity splits, so the losing call reads
+ * beside the one the merge kept.
  */
 function buildAttributionMd(lineageData, loopType, options = {}) {
   const refusedLineages = new Set(options.refusedLineages ?? []);
@@ -2085,6 +2098,23 @@ function buildAttributionMd(lineageData, loopType, options = {}) {
       for (const cluster of topClusters) {
         const lineages = Array.isArray(cluster.lineages) ? cluster.lineages.join(', ') : '';
         lines.push(`- ${cluster.clusterKey}: ${cluster.lineageCount} lineages (${lineages})`);
+      }
+    }
+    // The rule joins only on both signals, so the pairs that met one land in the registry as
+    // candidates. Printing them beside the clusters keeps the near misses a reader must judge
+    // in the report, not only in the JSON.
+    const candidates = Array.isArray(options.mergedRegistry.clusterCandidates)
+      ? options.mergedRegistry.clusterCandidates
+      : [];
+    lines.push('', 'Near-miss candidates (one signal, not both):', '');
+    if (candidates.length === 0) {
+      lines.push('- none recorded');
+    } else {
+      for (const candidate of candidates) {
+        const keys = Array.isArray(candidate?.findingKeys) ? candidate.findingKeys.join(' / ') : '';
+        const lineages = Array.isArray(candidate?.lineages) ? candidate.lineages.join(', ') : '';
+        const overlap = typeof candidate?.overlap === 'number' ? candidate.overlap.toFixed(2) : 'n/a';
+        lines.push(`- ${keys}: overlap ${overlap} (${lineages})`);
       }
     }
   }

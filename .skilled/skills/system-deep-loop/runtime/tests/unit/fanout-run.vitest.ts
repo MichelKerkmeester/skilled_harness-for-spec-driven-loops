@@ -36,7 +36,6 @@ import {
   type SpawnCjsResult,
 } from '../helpers/spawn-cjs';
 import { detectSameKindFromStack } from '../../lib/deep-loop/executor-audit.js';
-import { VIBE_ROSTER_ALIASES } from '../../../../../hooks/cli-dispatch/lib/dispatch-rule-checks.mjs';
 import { gatewayAppendShell } from '../helpers/gateway-backed-lineage';
 import {
   CURSOR_DEFAULT_MODEL as TS_CURSOR_DEFAULT_MODEL,
@@ -743,7 +742,7 @@ describe('fanout-run.cjs — max-iterations stop-reason tolerance', () => {
       writeFileSync(join(dir, 'iterations', `iteration-${String(i).padStart(3, '0')}.md`), 'x');
     }
     if (withReport) writeFileSync(join(dir, 'research.md'), 'synthesis');
-    const records = [
+    const records: Array<Record<string, unknown>> = [
       ...Array.from({ length: iterations }, (_, index) => ({ type: 'iteration', iteration: index + 1 })),
       { type: 'event', event: 'maxIterationsReached', stopReason: 'maxIterationsReached' },
     ];
@@ -975,6 +974,7 @@ describe('fanout-run.cjs — per-lineage budget guard helpers', () => {
     evaluateLineageBudgetCap: (input: {
       lineage?: { iterations?: number | null };
       guards?: Record<string, unknown>;
+      maxRetries?: number;
     }) => { continue_allowed: boolean; stop_reasons: string[]; upper_bound: Record<string, number> };
   };
 
@@ -2168,6 +2168,11 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     validateVibeCompletion: (exitCode: number, lineageDir: string) => string | null;
     VIBE_ALLOWED_MODELS: ReadonlySet<string>;
     VIBE_VERSION: string;
+  };
+  // Read from the dispatch hook engine's own module so a drift between the runner's allowed
+  // models and the roster the hook enforces fails here rather than in a duplicated list.
+  const { VIBE_ROSTER_ALIASES } = requireCjs('../../../../../hooks/cli-dispatch/lib/dispatch-rule-checks.mjs') as {
+    VIBE_ROSTER_ALIASES: ReadonlySet<string>;
   };
 
   function writeVibeStub(binDir: string, version = '3.2.1'): string {
@@ -3439,7 +3444,12 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
       sessionId: string,
       lineage: { kind: 'cli-opencode'; label: string; model?: string },
       researchTopic?: string,
-      options?: { stopPolicy?: string; convergenceThreshold?: number },
+      options?: {
+        stopPolicy?: string;
+        convergenceThreshold?: number;
+        reviewTarget?: string;
+        reviewTargetType?: string;
+      },
     ) => string;
   };
 
@@ -3470,7 +3480,7 @@ describe('fanout-run.cjs — buildLoopPrompt identity wording', () => {
 
   it('binds a review lineage to the named target and keeps the spec folder as the default', () => {
     const lineageDir = 'specs/test-fanout-target/review/lineages/seat';
-    const seat = { kind: 'cli-opencode', label: 'seat', model: 'opencode-go/glm-5.1' };
+    const seat = { kind: 'cli-opencode' as const, label: 'seat', model: 'opencode-go/glm-5.1' };
     const named = buildLoopPrompt(
       'review', 'specs/test-fanout-target', lineageDir, 'fanout-review-run-123', seat, undefined,
       { reviewTarget: '.skilled/skills/sk-git', reviewTargetType: 'skill' },
@@ -3996,6 +4006,13 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
         effectiveConfig: Record<string, unknown>;
       };
     };
+    // An unconfined lineage returns no env at all, so a missing config here means the merge
+    // never ran rather than that the assertion is comparing against an empty config.
+    const configOf = (env: Record<string, string> | undefined): string => {
+      const config = env?.OPENCODE_CONFIG_CONTENT;
+      if (config === undefined) throw new Error('buildLineageCommand returned no OPENCODE_CONFIG_CONTENT');
+      return config;
+    };
     const binDir = makeTempDir('fanout-run-opencode-config-merge-');
     writeStubBinary(binDir, 'opencode');
     const build = (sandbox: string, extraEnv: NodeJS.ProcessEnv = {}) => buildLineageCommand(
@@ -4030,7 +4047,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
       }),
     });
     expect(merged.args).toContain('--auto');
-    expect(JSON.parse(merged.env.OPENCODE_CONFIG_CONTENT)).toEqual({
+    expect(JSON.parse(configOf(merged.env))).toEqual({
       model: 'kept/model',
       permission: { bash: 'allow', external_directory: 'deny' },
     });
@@ -4058,7 +4075,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
     expect(readOnly.args).toContain('--auto');
     expect(readOnly.args.slice(-3, -1)).toEqual(['--agent', 'build']);
     const allowlist = { '*': 'deny', read: 'allow', grep: 'allow', glob: 'allow', list: 'allow', external_directory: 'deny' };
-    const readOnlyConfig = JSON.parse(readOnly.env.OPENCODE_CONFIG_CONTENT);
+    const readOnlyConfig = JSON.parse(configOf(readOnly.env));
     expect(readOnlyConfig).toEqual({
       model: 'kept/model',
       permission: { bash: 'allow', ...allowlist },
@@ -4095,7 +4112,7 @@ describe('fanout-run.cjs — pool integration with stub binaries', () => {
 
     // workspace-write is unchanged: the one external_directory deny, nothing more.
     const workspace = build('workspace-write');
-    expect(JSON.parse(workspace.env.OPENCODE_CONFIG_CONTENT)).toEqual({ permission: { external_directory: 'deny' } });
+    expect(JSON.parse(configOf(workspace.env))).toEqual({ permission: { external_directory: 'deny' } });
     expect(workspace.effectiveConfig).toMatchObject({ sandboxMode: 'workspace-write', sandboxEnforcement: 'compensating' });
   });
 
@@ -8502,6 +8519,88 @@ describe('fanout-run.cjs — a preempt request expires when its grace passes una
 
     // No signal reached the lineage: the expiry only cancelled the request.
     expect(existsSync(join(baseDir, 'lineages', 'alpha', '.signalled'))).toBe(false);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A sentinel outlives the attempt it paused by design, and the resume or the expiry
+// removes it. A stop between those two writes its own row instead, so neither runs,
+// and the file must not pause a dispatch that has no request it could answer.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('fanout-run.cjs — a sentinel a stop left behind never pauses the next dispatch', () => {
+  it('clears the sentinel and runs the lineage to completion', async () => {
+    const binDir = makeTempDir('fanout-run-preempt-leftover-bin-');
+    // The stub pauses before its work whenever the sentinel stands, as the loop's workflow
+    // does, and finishes the way a live lineage does once none does.
+    writeFileSync(
+      join(binDir, 'opencode'),
+      [
+        '#!/usr/bin/env node',
+        OPENCODE_NODE_VERSION_PROBE,
+        'const fs = require("node:fs");',
+        'const path = require("node:path");',
+        'const lineageDir = path.dirname(process.env.SPECKIT_OPENCODE_STATE_DIR);',
+        'if (fs.existsSync(path.join(lineageDir, ".deep-research-pause"))) {',
+        '  console.log("paused");',
+        '  process.exit(0);',
+        '}',
+        'fs.writeFileSync(path.join(lineageDir, "research.md"), "ok\\n");',
+        `require(${JSON.stringify(completedLineageStateHelper)}).writeCompletedLineageState(lineageDir, ["research"]);`,
+        'console.log("finished");',
+        'process.exit(0);',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    const specFolder = 'specs/test-fanout-run-preempt-leftover';
+    const hermetic = useHermeticEnv('preempt-leftover');
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+    const lineageDir = join(baseDir, 'lineages', 'alpha');
+    mkdirSync(lineageDir, { recursive: true });
+    const at = new Date().toISOString();
+    // The ledger a stopped run leaves: the request was answered by the preempt, the stop
+    // closed the lineage, and the sentinel the pause left is still on disk.
+    writeFileSync(join(baseDir, 'orchestration-status.log'), [
+      { event: 'started', status: 'running', label: 'alpha', attempt: 1, at },
+      { event: 'preempt_requested', label: 'alpha', at },
+      { event: 'preempted', status: 'preempted', label: 'alpha', attempt: 1, at },
+      { event: 'stopped', status: 'stopped', label: 'alpha', at },
+    ].map((row) => `${JSON.stringify(row)}\n`).join(''));
+    writeFileSync(join(lineageDir, '.deep-research-pause'), '');
+
+    const result = await spawnCjs(fanoutRunScript, [
+      '--spec-folder', specFolder,
+      '--loop-type', 'research',
+      '--fanout-config-json', JSON.stringify({
+        executors: [{ label: 'alpha', kind: 'cli-opencode', model: 'opencode-go/glm-5.1', count: 1 }],
+        concurrency: 1,
+        maxRetries: 0,
+      }),
+      '--base-artifact-dir', baseDir,
+    ], {
+      cwd: hermetic.tmpDir,
+      env: envWithBin(hermetic, binDir),
+      timeoutMs: 20_000,
+    });
+
+    expect(result.exitCode, result.stderr).toBe(0);
+    const rows = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .split('\n').filter(Boolean).map((line) => JSON.parse(line) as Record<string, unknown>);
+    // The stop wrote the row the ledger ends on, so the resume path never fires and only the
+    // dispatch cleaning up a sentinel it cannot answer lets this attempt do its work.
+    expect(rows.some((row) => row.event === 'resumed_after_preempt')).toBe(false);
+    expect(rows.some((row) => row.event === 'preempted' && row.attempt === 2)).toBe(false);
+    expect(existsSync(join(lineageDir, '.deep-research-pause'))).toBe(false);
+
+    const payload = JSON.parse(result.stdout.split('\n').filter(Boolean).at(-1) ?? '{}') as {
+      results?: Array<{ status?: string }>;
+    };
+    expect(payload.results?.[0]).toMatchObject({ status: 'fulfilled' });
+    const summary = parseJsonFile<{ preempted?: number; failed?: number; succeeded?: number }>(
+      join(baseDir, 'orchestration-summary.json'),
+    );
+    expect(summary).toMatchObject({ preempted: 0, failed: 0, succeeded: 1 });
   });
 });
 

@@ -1192,6 +1192,7 @@ describe('merge registries — cross-lineage clusters', () => {
   type ClusteredFinding = {
     id?: string;
     findingId?: string;
+    _lineages?: string[];
     _cluster_id?: string;
     _corroboration?: number;
     _uncorroborated?: boolean;
@@ -1237,6 +1238,36 @@ describe('merge registries — cross-lineage clusters', () => {
       expect(finding._corroboration).toBe(2);
       expect(finding._uncorroborated).toBeUndefined();
     }
+  });
+
+  it('counts a record two lineages filed as one corroborated cluster and raises no candidate against it', () => {
+    // A line range is no anchor, so the pair rule cannot join the record to itself.
+    const rangeAnchor = 'scripts/fanout-pool.cjs:45-51';
+    const result = mergeResearchRegistries([
+      researchRestatement('alpha', 'F1', 'The pool clamps a bad width to one without a word', {
+        sources: [rangeAnchor],
+      }),
+      researchRestatement('beta', 'F1', 'The pool clamps a bad width to one without a word', {
+        sources: [rangeAnchor],
+      }),
+    ]);
+
+    const findings = result.keyFindings as ClusteredFinding[];
+    const clusters = result.findingClusters as Array<{
+      lineageCount: number;
+      lineages: string[];
+      findingKeys: string[];
+    }>;
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]._lineages).toEqual(['alpha', 'beta']);
+    expect(clusters).toHaveLength(1);
+    expect(clusters[0].lineageCount).toBe(2);
+    expect(clusters[0].lineages).toEqual(['alpha', 'beta']);
+    expect(clusters[0].findingKeys).toEqual(['F1']);
+    expect(findings[0]._corroboration).toBe(2);
+    expect(findings[0]._uncorroborated).toBeUndefined();
+    expect(result.clusterCandidates).toEqual([]);
   });
 
   it('marks a finding only one lineage raised as uncorroborated', () => {
@@ -1744,11 +1775,37 @@ describe('buildAttributionMd — corroboration', () => {
     expect(md).toContain('2 lineages (alpha, beta)');
   });
 
+  it('prints the near-miss candidates the rule left unjoined', () => {
+    const mergedRegistry = mergeResearchRegistries([
+      researchFinding('alpha', 'F1', 'The merge counts a repeated finding from four reviewers as four'),
+      researchFinding('beta', 'F2', 'Cache invalidation is missing from the merge writer'),
+    ]);
+
+    expect(mergedRegistry.clusterCandidates).toHaveLength(1);
+    const md = buildAttributionMd(researchAttribution(['alpha', 'beta']), 'research', { mergedRegistry });
+
+    expect(md).toContain('Near-miss candidates (one signal, not both):');
+    expect(md).toContain('- F1 / F2: overlap 0.11 (alpha, beta)');
+  });
+
+  it('prints the none line when no near-miss candidate is left', () => {
+    const mergedRegistry = mergeResearchRegistries([
+      researchFinding('alpha', 'F1', 'The pool clamps a bad width to one without a word'),
+      researchFinding('beta', 'F1', 'The pool clamps a bad width to one without a word'),
+    ]);
+
+    expect(mergedRegistry.clusterCandidates).toEqual([]);
+    const md = buildAttributionMd(researchAttribution(['alpha', 'beta']), 'research', { mergedRegistry });
+
+    expect(md).toContain('Near-miss candidates (one signal, not both):\n\n- none recorded');
+  });
+
   it('prints no corroboration section for a two-argument caller', () => {
     const md = buildAttributionMd(researchAttribution(['alpha', 'beta']), 'research');
 
     expect(md).not.toContain('Corroboration');
     expect(md).not.toContain('not corroborated by this rule');
+    expect(md).not.toContain('Near-miss candidates');
   });
 });
 

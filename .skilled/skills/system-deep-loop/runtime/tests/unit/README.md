@@ -139,7 +139,7 @@ The FILES table lists every direct file in this folder. Test names are the publi
 | `fanout-stop.vitest.ts` | Checks the kill semantics of `fanout-run.cjs`. |
 | `frontier-admit-review.vitest.ts` | Executable checks for review frontier admission: target relevance, seeding, the review block and the dimension-scaled budget. |
 | `frontier-admit.vitest.ts` | Executable checks for the frontier node store: check order, prune reasons, seeding, close, graph projection and the seed budget. |
-| `finding-identity.vitest.ts` | Checks `groupFindingIdentities` and `countDistinctFindings`: repeated rows count once, distinct findings stay apart and keys do not depend on row order. |
+| `finding-identity.vitest.ts` | Checks `groupFindingIdentities` and `countDistinctFindings`: repeated rows count once, distinct findings stay apart and keys do not depend on row order. Also checks `groupFindingClusters`: a shared-anchor restatement joins two lineages, a hub anchor alone and the same words with no shared line stay apart as candidates, a merged finding filed by two lineages joins without an anchor, cluster keys and the first 50 candidates hold for two arrival orders, the recorded fixture joins exactly three cross-lineage duplicates and 500 findings cluster in under a second. |
 | `fs-durability.vitest.ts` | Checks that fsyncPath flushes a file and a directory and throws on a missing path, and that makeTempPath builds distinct sibling temp paths. |
 | `graph-read-only.vitest.ts` | Checks the read-only mode of the graph scripts. |
 | `health-degeneration-harness.vitest.ts` | Executable checks for the health degeneration runtime contract. |

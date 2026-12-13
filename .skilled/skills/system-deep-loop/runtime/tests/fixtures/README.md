@@ -12,7 +12,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-This folder contains reusable inputs and child-process workers for runtime tests. The fixtures build validated event envelopes and authorized-ledger requests without changing production state. Two golden folders hold the byte-for-byte default-run output that the depth-mode golden suites compare against, and a third folder holds two recorded research lineages whose closeout rows serve as stop evidence.
+This folder contains reusable inputs and child-process workers for runtime tests. The fixtures build validated event envelopes and authorized-ledger requests without changing production state. Two golden folders hold the byte-for-byte default-run output that the depth-mode golden suites compare against, a third folder holds two recorded research lineages whose closeout rows serve as stop evidence, and a fourth holds real findings the cluster rule is measured on.
 
 The fixture surface is test-only. Each consumer suite owns the assertion that gives a fixture meaning.
 
@@ -26,6 +26,8 @@ fixtures/
 ├── authorized-ledger-test-helper.ts
 ├── authorized-ledger-worker.ts
 ├── event-envelope-producers.ts
+├── finding-clusters/
+│   └── findings.json
 ├── golden-research-default/
 │   ├── dashboard.md
 │   ├── lineage-prompt.txt
@@ -60,6 +62,7 @@ fixtures/
 | `authorized-ledger-test-helper.ts` | Shared test helper for authorized-ledger setup and assertions. |
 | `authorized-ledger-worker.ts` | Child-process worker that appends a fixture event and prints its receipt. |
 | `event-envelope-producers.ts` | Provides representative payloads for real event-producer families. |
+| `finding-clusters/` | Holds eight findings taken from the `009-omega-study` research findings registry, each with the `_lineages` that reported it: the three cross-lineage restatements the cluster rule joins and the findings that share only a hub anchor. Read by `finding-identity.vitest.ts` as the cluster threshold regression. |
 | `golden-research-default/` | Holds the six baseline artifacts a default research run renders, compared by `research-depth-mode-golden.vitest.ts`. |
 | `golden-review-default/` | Holds the seven baseline artifacts a default review run renders, compared by `review-depth-mode-golden.vitest.ts`. |
 | `research-stop-evidence/` | Holds the config and state log of two live research lineages, `opus` converged after five iterations and `deepseek` stopped on `maxIterationsReached` at its cap of ten, read by `lineage-timestamp-window.vitest.ts` and `fanout-run.vitest.ts` to check the closeout stop-reason evidence. |

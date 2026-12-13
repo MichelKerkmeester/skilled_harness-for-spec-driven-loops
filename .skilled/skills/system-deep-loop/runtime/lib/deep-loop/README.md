@@ -42,7 +42,7 @@ deep-loop/
 | `executor-config.ts` | Parses executor configuration, kinds and sandbox mappings. |
 | `fallback-router.ts` | Routes execution to the configured fallback executor. |
 | `fanout-effect-dispatch.ts` | Routes each fan-out executor spawn through the effect gateway, recording an intent before the subprocess runs and a confirmation after. A resumed lineage gets a fresh `:redispatch-<n>` effect id, so it never collides with the first dispatch. |
-| `finding-identity.cjs` | Groups review findings that name the same file with largely the same title into one identity, so a defect several lineages filed under their own ids counts once. |
+| `finding-identity.cjs` | Groups findings into identities and cross-lineage clusters. `groupFindingIdentities` joins findings on one file whose stopword-stripped titles overlap at 0.5 or more into one keyed identity, so a defect several lineages filed under their own ids counts once. `groupFindingClusters` joins rows carrying one finding key as that merged finding, and any other pair when its 5-character-or-longer content tokens overlap at 0.15 or more and both cite one shared normalized anchor, transitively, under an `fcl-` key that ignores arrival order. A cross-lineage pair meeting only one of those signals returns as a synthesis candidate, the first 50 by overlap. |
 | `fs-durability.ts` | Holds `fsyncPath` and `makeTempPath` for the atomic writers in `atomic-state.ts` and `jsonl-repair.ts`. `loop-lock.ts` keeps its own copies because it also loads under native type stripping. |
 | `iteration-findings.cjs` | Extracts Markdown findings from iteration files so iteration verification and registry rebuild count the same entries. |
 | `jsonl-repair.ts` | Repairs recoverable trailing corruption in state logs. |

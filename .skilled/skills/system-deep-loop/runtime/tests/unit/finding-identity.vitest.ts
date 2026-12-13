@@ -219,6 +219,25 @@ describe('finding identity', () => {
     expect(result.candidates[0].sharedAnchors).toEqual([]);
   });
 
+  it('joins one merged finding filed by two lineages even when it cites no anchor', () => {
+    // A range cite is no anchor, and the merge hands every lineage the one merged
+    // record, so the two rows hold the same identity without a shared line.
+    const record: ClusterRecord = {
+      title: 'The merge cannot see two lineages naming one gap',
+      sources: ['specs/demo/report.md:10-12'],
+    };
+    const result = groupFindingClusters([
+      { key: 'F1', lineage: 'alpha', record },
+      { key: 'F1', lineage: 'beta', record },
+    ]);
+
+    expect(result.clusters).toHaveLength(1);
+    expect(result.clusters[0].lineageCount).toBe(2);
+    expect(result.clusters[0].lineages).toEqual(['alpha', 'beta']);
+    expect(result.clusters[0].findingKeys).toEqual(['F1']);
+    expect(result.candidates).toEqual([]);
+  });
+
   it('returns the same cluster keys and first 50 candidates for two arrival orders', () => {
     const candidateText = (index: number) => {
       const suffix = String(index).padStart(2, '0');
