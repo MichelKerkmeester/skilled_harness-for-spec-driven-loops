@@ -12,12 +12,17 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { parseDefinition } from '../lib/definition.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
+import { routeOutcome } from '../lib/request-drain.js';
 import { exitCodeFor, EXIT_CODES, leaseFile, leaseKey, runBot } from '../lib/runner.js';
-import { readRunRecord } from '../lib/run-record.js';
+import { readRunRecord, STUCK_REPEATING_ERROR } from '../lib/run-record.js';
 import { identityStatePaths } from '../lib/state-root.js';
+import { createStuckJudge, errorText } from '../lib/stuck-judge.js';
 import { cleanupTemp } from './support.js';
-import { botWorld, IDENTITY, stubRunCount } from './runner-support.js';
+import { botWorld, IDENTITY, stubRunCount, writeBot } from './runner-support.js';
+
+import type { CommandBuilder } from '../lib/dispatch.js';
 
 import type { BotWorld } from './runner-support.js';
 
@@ -156,5 +161,58 @@ describe('runner hardening', () => {
     expect(read.value.record.request.resultEventId).toBeNull();
     expect(leaseFiles(world)).toEqual([]);
     expect(stubRunCount(world)).toBe(1);
+  });
+});
+
+describe('the stuck judge', () => {
+  /** A child that writes `line(n)` every 40 ms for 60 lines, then answers. */
+  function looping(line: string): CommandBuilder {
+    return () => ({
+      command: process.execPath,
+      args: ['-e', `let n = 0; const t = setInterval(() => { process.stdout.write(${line} + '\\n'); if (++n >= 60) { clearInterval(t); process.stdout.write('done'); } }, 40)`],
+    });
+  }
+
+  function stuckBot(world: BotWorld, extra = 'stuck_repeats: 3'): void {
+    writeBot(world, 'looper', ['---', 'id: looper', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', extra, '---', 'Read the config.', ''].join('\n'));
+  }
+
+  it('ends a run repeating one tool error as stuck-repeating-error, a reason the drain quarantines', async () => {
+    const world = botWorld();
+    stuckBot(world);
+    const outcome = await runBot(world.input('looper', { buildCommand: looping("'Error: ENOENT: no such file or directory, open config.yml'"), controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'failed', reason: STUCK_REPEATING_ERROR, class: 'author' });
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.exit.reason).toBe(STUCK_REPEATING_ERROR);
+    expect(routeOutcome(outcome)).toEqual({ kind: 'quarantine', reason: STUCK_REPEATING_ERROR, detail: null });
+    expect(leaseFiles(world)).toEqual([]);
+  }, 60_000);
+
+  it('leaves a run alone whose varying error changes text between repeats', async () => {
+    const world = botWorld();
+    stuckBot(world);
+    const outcome = await runBot(world.input('looper', { buildCommand: looping("'Error: attempt ' + n + ' timed out'"), controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed' });
+  }, 60_000);
+
+  it('stays off for a bot that does not set stuck_repeats', async () => {
+    const world = botWorld();
+    stuckBot(world, 'memory: true');
+    const outcome = await runBot(world.input('looper', { buildCommand: looping("'Error: ENOENT: no such file or directory, open config.yml'"), controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed' });
+  }, 60_000);
+
+  it('reads stuck errors from JSON tool results, holds a cut line for its end, and refuses a key it cannot judge', () => {
+    expect(errorText('{"type":"user","message":{"content":[{"type":"tool_result","is_error":true,"content":"exit 1: no such file"}]}}')).toBe('exit 1: no such file');
+    expect(errorText('{"type":"user","message":{"content":[{"type":"tool_result","is_error":false,"content":"ok"}]}}')).toBeNull();
+    expect(errorText('all tests passed')).toBeNull();
+    const judge = createStuckJudge(3);
+    expect(judge.feed('Error: denied\nError: den')).toBeNull();
+    expect(judge.feed('ied\nError: denied\n')).toContain('3 times in a row: Error: denied');
+    const body = (kind: string, value: string) => ['---', 'id: x', 'trigger: {kind: manual}', `runtime: {kind: ${kind}}`, 'sandbox: read-only', `stuck_repeats: ${value}`, '---', 'Work.', ''].join('\n');
+    expect(parseDefinition(body('cli-codex', '5'))).toMatchObject({ ok: true, value: { stuckRepeats: 5 } });
+    expect(parseDefinition(body('cli-codex', '2'))).toMatchObject({ ok: false, reason: 'stuck_repeats-invalid' });
+    expect(parseDefinition(body('cli-pi', '5'))).toMatchObject({ ok: false, reason: 'stuck_repeats-unsupported' });
   });
 });
