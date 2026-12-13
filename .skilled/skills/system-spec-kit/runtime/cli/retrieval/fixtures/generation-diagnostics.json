@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 50,
     "missing-frontmatter": 7862,
-    "ok": 21464,
+    "ok": 21468,
     "valid-empty-list": 1583
   },
-  "documentsScanned": 30959,
+  "documentsScanned": 30963,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "874ee0157dc38430d162f50b2a8e938560b0584218acca58f11e8c29516559f8",
+  "manifestHash": "303ad645646443551b609173d67bce5a5cf53ef447bdf7e89129f9efb3ce3abb",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 31,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 47553,
+      "ok": 47559,
       "prose-sentence": 23,
       "single-token": 154,
       "stop-word-only": 1,
@@ -61610,6 +61610,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/057-ignore-harness-git-daemon/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks/scratch",
       "reason": "excluded directory"
     },
     {

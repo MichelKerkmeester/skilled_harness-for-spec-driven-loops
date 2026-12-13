@@ -1,5 +1,5 @@
 {
-  "manifestHash": "874ee0157dc38430d162f50b2a8e938560b0584218acca58f11e8c29516559f8",
+  "manifestHash": "303ad645646443551b609173d67bce5a5cf53ef447bdf7e89129f9efb3ce3abb",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -13821,6 +13821,9 @@
     ],
     "artifact certificate binding implementation": [
       "artifact certificate binding implementation"
+    ],
+    "artifact comment watch blocks handover": [
+      "artifact comment watch blocks handover"
     ],
     "artifact producer mode playbooks": [
       "artifact-producer mode playbooks"
@@ -61354,6 +61357,9 @@
     "handover trigger review tasks": [
       "handover trigger review tasks"
     ],
+    "handover waiting on background task": [
+      "handover waiting on background task"
+    ],
     "hanging process reporter": [
       "hanging process reporter",
       "hanging-process reporter"
@@ -64346,6 +64352,18 @@
     ],
     "ignore and commit guard tasks": [
       "ignore and commit guard tasks"
+    ],
+    "ignore artifact watch tasks": [
+      "ignore artifact watch tasks"
+    ],
+    "ignore artifact watch tasks implementation summary": [
+      "ignore artifact watch tasks implementation summary"
+    ],
+    "ignore artifact watch tasks plan": [
+      "ignore artifact watch tasks plan"
+    ],
+    "ignore artifact watch tasks tasks": [
+      "ignore artifact watch tasks tasks"
     ],
     "ignore aware command mirrors": [
       "ignore-aware command mirrors"
