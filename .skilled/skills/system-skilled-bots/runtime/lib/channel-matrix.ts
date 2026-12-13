@@ -42,15 +42,15 @@
 // network call, clock and pause is injected, so a test runs the whole loop
 // against a local fake homeserver and no test reaches a real one.
 
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { answerItem } from './answer.js';
 import { answerFromChat, parseReply } from './channel-approval.js';
 import { CHANNEL_OFFLINE, errorCodeOf, isPreConnectCode, SEND_TIMEOUT_MS } from './channel-errors.js';
 import { LINK_CODE_TTL_MS, linkKey, mayStartFromChat, pairChat, readLinks, resolveLink } from './channel-link.js';
-import { chatTarget, enqueueChannel, listQueueEntries, replyKey } from './channel-queue.js';
+import { chatTarget, enqueueChannel, listQueueEntries, readQueueEntry, replyKey } from './channel-queue.js';
 import { fitUtf8Head, splitUtf8Bytes } from './channel-telegram.js';
 import { ATTACHMENTS_REPLY, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, claimAttachmentNotice, createChatPacer, cursorParts, landedUnrecorded, readSeenRecord, redactToken, REPLIES, RUN_RECEIPT_REPLY, verbRefusedReply, writeSeenRecord } from './channel.js';
 import { addressedBot, channelConversationId, CHAT_SOURCE, cleanMessageText, removeConversation, RESET_REPLY, resetCommand, storeChannelMessage } from './conversation.js';
@@ -60,7 +60,7 @@ import { enqueueFromCheckout } from './request-queue.js';
 import { resolveSecret } from './secrets.js';
 import { channelFolder, ensureChannelState, STATE_DIR_MODE, STATE_FILE_MODE, writeStateFile } from './state-root.js';
 
-import type { SendErrorWithWait } from './channel-queue.js';
+import type { QueueEntry, SendErrorWithWait } from './channel-queue.js';
 import type { ListenerRejection } from './needs-you.js';
 import type { SecretStoreOptions } from './secrets.js';
 import type {
@@ -125,7 +125,11 @@ export const MATRIX_BACKFILL_PAGES = 5;
  */
 export const MATRIX_INVITE_LEAD_MS = 15 * 60_000;
 
-/** The most unanswered invites kept for a later check, newest first, so a burst of invites cannot grow the file. */
+/**
+ * The most unanswered invites kept for a later check, newest first, so a burst
+ * of invites cannot grow the file. Each inviter holds one slot, so one sender
+ * cannot fill the list and push anyone else's invite out.
+ */
 const MATRIX_INVITES_KEPT = 20;
 
 /** The most people a room the bot reads and sends in may hold: the linked person and the bot. */
@@ -147,11 +151,15 @@ const DEFINITE_REFUSALS: readonly string[] = Object.freeze(['M_FORBIDDEN', 'M_UN
 /** The message types that carry a file rather than text, answered once per room. */
 const MATRIX_ATTACHMENT_TYPES: readonly string[] = Object.freeze(['m.image', 'm.file', 'm.audio', 'm.video', 'm.location']);
 
-/** The sync filter: room timelines and state only, with no presence, typing or account data the transport never reads. */
+/**
+ * The sync filter: room timelines and state only, with no presence, typing or
+ * account data the transport never reads. Lazy-loaded members make a
+ * homeserver send the room summary, the member count the transport reads.
+ */
 const SYNC_FILTER = JSON.stringify({
   presence: { types: [] },
   account_data: { types: [] },
-  room: { timeline: { limit: MATRIX_TIMELINE_LIMIT }, ephemeral: { types: [] }, account_data: { types: [] } },
+  room: { timeline: { limit: MATRIX_TIMELINE_LIMIT }, state: { lazy_load_members: true }, ephemeral: { types: [] }, account_data: { types: [] } },
 });
 
 /**
@@ -273,6 +281,8 @@ interface UncertainTry {
   firstAt: string;
   /** A hash of the access token the try was made under, never the token. */
   token: string;
+  /** The queue entry the part belongs to, so the record is removed once that entry ends. */
+  key: string | null;
 }
 
 /** The saved sync position of one identity's Matrix listener. */
@@ -483,18 +493,98 @@ function readUncertainTry(stateRoot: string, identity: string, txnId: string): U
   }
   const file = asRecord(parsed);
   if (file === null || typeof file.firstAt !== 'string' || typeof file.token !== 'string') return null;
-  return { schemaVersion: 1, firstAt: file.firstAt, token: file.token };
+  return { schemaVersion: 1, firstAt: file.firstAt, token: file.token, key: typeof file.key === 'string' ? file.key : null };
 }
 
 /** Record the first uncertain try of one transaction id. A later try keeps the first record, because the window runs from the first. */
-function recordUncertainTry(stateRoot: string, identity: string, txnId: string, token: string, now: Date): void {
+function recordUncertainTry(stateRoot: string, identity: string, txnId: string, key: string, token: string, now: Date): void {
   ensureChannelState(stateRoot, identity);
-  createMarker(uncertainFile(stateRoot, identity, txnId), { schemaVersion: 1, firstAt: now.toISOString(), token: matrixTokenFingerprint(token) });
+  createMarker(uncertainFile(stateRoot, identity, txnId), { schemaVersion: 1, firstAt: now.toISOString(), token: matrixTokenFingerprint(token), key });
+}
+
+/** How long a record whose entry cannot be named is kept, well past any retry it could still guard. */
+const UNCERTAIN_ORPHAN_MS = 24 * 3_600_000;
+
+/**
+ * Remove the records of uncertain tries whose queue entry has ended or is
+ * gone. A record of an entry still queued is kept whatever its age, because a
+ * retry after a long offline wait must still meet it and stop.
+ *
+ * @returns How many records were removed.
+ */
+export function sweepMatrixUncertainTries(stateRoot: string, identity: string, now: Date = new Date()): number {
+  const folder = join(matrixStateFolder(stateRoot, identity), 'uncertain');
+  let names: string[];
+  try {
+    names = readdirSync(folder);
+  } catch {
+    return 0;
+  }
+  let removed = 0;
+  for (const name of names) {
+    if (!name.endsWith('.json')) continue;
+    const file = join(folder, name);
+    let record: Record<string, unknown> | null = null;
+    try {
+      record = asRecord(JSON.parse(readFileSync(file, 'utf8')));
+    } catch {
+      record = null;
+    }
+    const key = typeof record?.key === 'string' ? record.key : null;
+    let ended: boolean;
+    if (key === null) {
+      const firstAt = typeof record?.firstAt === 'string' ? Date.parse(record.firstAt) : Number.NaN;
+      ended = !(now.getTime() - firstAt <= UNCERTAIN_ORPHAN_MS);
+    } else {
+      const entry = readQueueEntry(stateRoot, identity, key);
+      ended = entry.ok ? entry.value.state === 'delivered' || entry.value.state === 'failed' || entry.value.state === 'unknown' : entry.reason === 'queue-entry-unknown';
+    }
+    if (!ended) continue;
+    rmSync(file, { force: true });
+    removed += 1;
+  }
+  return removed;
 }
 
 /** Remove the record of a part that landed, so the folder holds only parts still in doubt. */
 function clearUncertainTry(stateRoot: string, identity: string, txnId: string): void {
   rmSync(uncertainFile(stateRoot, identity, txnId), { force: true });
+}
+
+/** The rooms joined under one link code's window, so those still unlinked are left when the window closes. */
+interface CodeWindow {
+  schemaVersion: 1;
+  /** The expiry of the code the window belongs to, which names it. */
+  expiresAt: string;
+  rooms: string[];
+}
+
+/** The file the open code window is kept in. Creates nothing. */
+function windowFile(stateRoot: string, identity: string): string {
+  return join(matrixStateFolder(stateRoot, identity), 'code-window.json');
+}
+
+/** Read the open code window, or null when none was recorded or the file does not read. */
+function readCodeWindow(stateRoot: string, identity: string): CodeWindow | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(windowFile(stateRoot, identity), 'utf8'));
+  } catch {
+    return null;
+  }
+  const file = asRecord(parsed);
+  if (typeof file?.expiresAt !== 'string' || !Array.isArray(file.rooms)) return null;
+  return { schemaVersion: 1, expiresAt: file.expiresAt, rooms: file.rooms.filter((room): room is string => typeof room === 'string') };
+}
+
+/** Save the code window, or remove it once it closed. */
+function writeCodeWindow(stateRoot: string, identity: string, window: CodeWindow | null): void {
+  if (window === null) {
+    rmSync(windowFile(stateRoot, identity), { force: true });
+    return;
+  }
+  ensureChannelState(stateRoot, identity);
+  writeStateFile(windowFile(stateRoot, identity), window);
 }
 
 /** The file the unanswered invites are kept in. Creates nothing. */
@@ -519,10 +609,16 @@ function readPendingInvites(stateRoot: string, identity: string): Record<string,
   return invites;
 }
 
-/** Save the unanswered invites, the newest few only. */
+/** Save the unanswered invites: the newest one of each inviter, and the newest few of those. */
 function writePendingInvites(stateRoot: string, identity: string, invites: Record<string, PendingInvite>): void {
+  const inviters = new Set<string>();
   const kept = Object.entries(invites)
     .sort(([, left], [, right]) => (left.at < right.at ? 1 : left.at > right.at ? -1 : 0))
+    .filter(([, invite]) => {
+      if (inviters.has(invite.inviter)) return false;
+      inviters.add(invite.inviter);
+      return true;
+    })
     .slice(0, MATRIX_INVITES_KEPT);
   ensureChannelState(stateRoot, identity);
   writeStateFile(invitesFile(stateRoot, identity), { schemaVersion: 1, invites: Object.fromEntries(kept) });
@@ -593,6 +689,8 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
   let ownUserId: string | null = null;
   // Only a stop sets this, and it is never cleared, so a transport instance runs one loop and no second one.
   let stopped = false;
+  // When the records of uncertain tries were last swept, so a sync sweeps them at most every few minutes.
+  let sweptAt: number | null = null;
   // The rooms this process already logged as shared, so a busy shared room writes one line and not one per message.
   const sharedLogged = new Set<string>();
   // A stop that lands during a pause resolves this gate, so the loop wakes at once instead of waiting the delay out.
@@ -832,6 +930,17 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
         return { emitted: false, runStarted: false };
       }
 
+      // A room joined only for the code window never spends the pending code: a six-digit line that is not the code is dropped without a reply.
+      if (windowRoom(event.chatId) && /^[0-9]{6}$/.test(event.text.trim())) {
+        const links = readLinks(options.stateRoot, options.identity);
+        const pending = links.ok ? links.value.codes[CHANNEL] : undefined;
+        const attempt = Buffer.from(event.text.trim());
+        if (pending === undefined || pending.code.length !== attempt.length || !timingSafeEqual(Buffer.from(pending.code), attempt)) {
+          markSeen(event.messageId, null);
+          return { emitted: false, runStarted: false };
+        }
+      }
+
       // A room with no link pairs by the code it sends back.
       const pair = pairChat({
         stateRoot: options.stateRoot,
@@ -872,7 +981,12 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
 
     // P4. A linked room reaches the answer path, which owns the numbered reply grammar and the per-item lock.
     const actor = link.value.actor;
-    const roomEntries = listQueueEntries(options.stateRoot, options.identity).filter((entry) => entry.channel === CHANNEL && entry.conversationId === event.chatId);
+    // The queue is listed only when a prompt or a reply target needs it, so a plain message costs no read that grows with the queue.
+    let listedEntries: QueueEntry[] | null = null;
+    const roomEntries = (): QueueEntry[] => {
+      listedEntries ??= listQueueEntries(options.stateRoot, options.identity).filter((entry) => entry.channel === CHANNEL && entry.conversationId === event.chatId);
+      return listedEntries;
+    };
     // A reply names the message it answers, so a typed choice that replies to one prompt never answers another.
     const replyTarget = event.replyToId;
     const outcome = answerFromChat({
@@ -884,7 +998,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
       actionId: event.actionId,
       text: event.text,
       delivered: (itemId) =>
-        roomEntries.some(
+        roomEntries().some(
           (entry) =>
             entry.itemId === itemId &&
             entry.state === 'delivered' &&
@@ -918,7 +1032,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
     } else if (
       replyTarget !== null &&
       parseReply(event.text).kind !== 'chat' &&
-      roomEntries.some((entry) => entry.itemId !== null && entry.platformMessageIds.includes(replyTarget))
+      roomEntries().some((entry) => entry.itemId !== null && entry.platformMessageIds.includes(replyTarget))
     ) {
       // A choice that replies to a prompt no longer open answers nothing, and the room is told so instead of hearing that no bot was named.
       replyText = MATRIX_REPLY_TARGET_REPLY;
@@ -1111,32 +1225,56 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
     return { inviter, direct: asRecord(own?.content)?.is_direct === true, crowded, at: at.toISOString() };
   };
 
+  /** Whether a person a Matrix room is already linked to sent one invite, which the bot always takes. */
+  const fromLinked = (invite: PendingInvite, links: ReturnType<typeof readLinks>): boolean =>
+    links.ok && !invite.crowded && Object.values(links.value.links).some((link) => link.channel === CHANNEL && link.senderId === invite.inviter);
+
   /**
-   * Whether one invite may be joined.
-   *
-   * Only a person a Matrix room is already linked to, or anyone sending a
-   * direct-chat invite close to a link code that still waits, brings the bot
-   * into a room, and never into a room that already holds a third person.
-   * Anyone else's invite is left unanswered, so a stranger cannot pull the bot
-   * into a room to burn the link code or spend the homeserver's rate limit.
+   * Whether one invite qualifies under the waiting link code: a direct chat
+   * that shows no third person, sent close to the code. The caller joins one
+   * such invite per code, and only when it is the only one, so a stranger's
+   * invites cannot win the window over the operator's or pull the bot into
+   * many rooms whose wrong codes would cancel the one pending code.
    */
-  const mayJoin = (invite: PendingInvite, links: ReturnType<typeof readLinks>): boolean => {
-    if (!links.ok || invite.crowded) return false;
-    if (Object.values(links.value.links).some((link) => link.channel === CHANNEL && link.senderId === invite.inviter)) return true;
+  const fromWindow = (invite: PendingInvite, links: ReturnType<typeof readLinks>): boolean => {
+    if (!links.ok || invite.crowded || !invite.direct) return false;
     const pending = links.value.codes[CHANNEL];
-    if (pending === undefined || !invite.direct) return false;
+    if (pending === undefined) return false;
     const expiresAt = Date.parse(pending.expiresAt);
     if (!(expiresAt > now().getTime())) return false;
     return Date.parse(invite.at) >= expiresAt - LINK_CODE_TTL_MS - MATRIX_INVITE_LEAD_MS;
   };
 
+  /**
+   * Close a code window that ended: once its code was used or ran out, every
+   * room joined under it that no link names is left, so a stranger who won
+   * the window keeps no room with the bot in it.
+   */
+  const closeCodeWindow = async (base: string, token: string, links: ReturnType<typeof readLinks>): Promise<void> => {
+    const window = readCodeWindow(options.stateRoot, options.identity);
+    if (window === null || !links.ok) return;
+    const pending = links.value.codes[CHANNEL];
+    const open = pending !== undefined && pending.expiresAt === window.expiresAt && Date.parse(pending.expiresAt) > now().getTime();
+    if (open) return;
+    for (const roomId of window.rooms) {
+      if (links.value.links[linkKey(CHANNEL, roomId)] !== undefined) continue;
+      const left = await call('POST', `${roomPath(base, roomId)}/leave`, token, {}, AbortSignal.timeout(sendTimeoutMs));
+      const shown = left.kind === 'transport' ? left.message : `HTTP ${left.status}`;
+      log(redactToken(`bots: ${CHANNEL} left a room joined for a link code that closed with no link (leave answered ${shown})`, token));
+    }
+    writeCodeWindow(options.stateRoot, options.identity, null);
+  };
+
+  /** Whether one room was joined under the open code window and is not linked yet. */
+  const windowRoom = (roomId: string): boolean => readCodeWindow(options.stateRoot, options.identity)?.rooms.includes(roomId) === true;
+
   /** Join one invited room, then read who it holds and leave at once when it holds a third person. */
-  const joinInvited = async (base: string, token: string, roomId: string): Promise<void> => {
+  const joinInvited = async (base: string, token: string, roomId: string): Promise<boolean> => {
     const joined = await call('POST', `${roomPath(base, roomId)}/join`, token, {}, AbortSignal.timeout(sendTimeoutMs));
     if (joined.kind === 'transport' || joined.status !== 200) {
       const shown = joined.kind === 'transport' ? joined.message : `HTTP ${joined.status}`;
       log(redactToken(`bots: ${CHANNEL} could not join an invited room: ${shown}`, token));
-      return;
+      return false;
     }
     // The invite shows only part of the room, so the member list is read once joined.
     forgetRoomMembers(options.stateRoot, options.identity, roomId);
@@ -1146,6 +1284,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
       const shown = left.kind === 'transport' ? left.message : `HTTP ${left.status}`;
       log(redactToken(`bots: ${CHANNEL} left a room it was invited to, because it holds ${members.count} people (leave answered ${shown})`, token));
     }
+    return true;
   };
 
   /**
@@ -1250,6 +1389,15 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
       let events = 0;
       let emitted = 0;
 
+      // The record of an uncertain try outlives its use once the entry ended, so it is removed then.
+      if (sweptAt === null || now().getTime() - sweptAt >= 5 * 60_000) {
+        sweptAt = now().getTime();
+        sweepMatrixUncertainTries(options.stateRoot, options.identity, now());
+      }
+
+      // A window whose code was used or ran out leaves the rooms it joined that never linked.
+      await closeCodeWindow(base, token, links);
+
       // A sync shows an invite once, so every invite the bot has not answered is kept and checked again on each sync, because a link code issued later may admit it.
       const waiting = readPendingInvites(options.stateRoot, options.identity);
       const before = JSON.stringify(waiting);
@@ -1258,22 +1406,35 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
         // A room that says it is encrypted is marked before any join.
         if (state.some((entry) => asRecord(entry)?.type === 'm.room.encryption')) markRoomEncrypted(options.stateRoot, options.identity, roomId, now());
         const seen = inviteOf(state, now());
-        if (seen !== null && waiting[roomId] === undefined) waiting[roomId] = seen;
+        if (seen === null || waiting[roomId] !== undefined) continue;
+        // One slot per inviter: a newer invite from the same person replaces the older one.
+        for (const [other, held] of Object.entries(waiting)) if (held.inviter === seen.inviter) delete waiting[other];
+        waiting[roomId] = seen;
       }
       // A room the bot is in or has left is no longer an invite.
       for (const roomId of [...Object.keys(asRecord(rooms?.join) ?? {}), ...Object.keys(asRecord(rooms?.leave) ?? {})]) delete waiting[roomId];
-      let unanswered = 0;
       for (const [roomId, invite] of Object.entries(waiting)) {
-        if (!mayJoin(invite, links)) {
-          unanswered += 1;
-          continue;
-        }
+        if (!fromLinked(invite, links)) continue;
         delete waiting[roomId];
         await joinInvited(base, token, roomId);
       }
+      // The code window admits one direct chat, and only when one alone qualifies, so a flood of invites wins nothing.
+      const qualifying = Object.entries(waiting).filter(([, invite]) => fromWindow(invite, links));
+      const pendingCode = links.ok ? links.value.codes[CHANNEL] : undefined;
+      const window = readCodeWindow(options.stateRoot, options.identity);
+      const windowUsed = window !== null && pendingCode !== undefined && window.expiresAt === pendingCode.expiresAt && window.rooms.length > 0;
+      if (qualifying.length > 1 && !windowUsed) {
+        log(`bots: ${CHANNEL} joined no invite for the link code, because ${qualifying.length} direct chats qualify, from ${qualifying.map(([, invite]) => invite.inviter).join(', ')}`);
+      } else if (qualifying.length === 1 && !windowUsed && pendingCode !== undefined) {
+        const [roomId] = qualifying[0];
+        delete waiting[roomId];
+        if (await joinInvited(base, token, roomId)) {
+          writeCodeWindow(options.stateRoot, options.identity, { schemaVersion: 1, expiresAt: pendingCode.expiresAt, rooms: [roomId] });
+        }
+      }
       if (JSON.stringify(waiting) !== before) {
         writePendingInvites(options.stateRoot, options.identity, waiting);
-        if (unanswered > 0) log(`bots: ${CHANNEL} left an invite unanswered: the bot joins only a direct chat from a linked person, or one opened close to a waiting link code`);
+        if (Object.keys(waiting).length > 0) log(`bots: ${CHANNEL} left an invite unanswered: the bot joins only a direct chat from a linked person, or the one direct chat opened close to a waiting link code`);
       }
 
       for (const [roomId, room] of Object.entries(asRecord(rooms?.join) ?? {})) {
@@ -1312,6 +1473,12 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
               queueGapNotice(roomId, prevBatch);
             }
           }
+        }
+
+        // A room whose count is unknown, after a membership change with no summary, is counted before any of its messages is read, so a third person who just joined never reads a reply.
+        if (!first && gap.length + timeline.length > 0 && readRoomMembers(options.stateRoot, options.identity, roomId) === null) {
+          const members = await membersOf(base, token, roomId);
+          if (!members.ok) return { ok: false, reason: 'sync-failed', detail: members.error.message, retryAfterMs: members.error.retryAfterMs ?? null };
         }
 
         // The encryption state is read before any message of the room, so a message is never answered into a room that turned encrypted in the same batch.
@@ -1417,11 +1584,13 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
     base: string,
     token: string,
     roomId: string,
-    txnId: string,
+    key: string,
+    part: number,
     content: Record<string, unknown>,
     what: string,
     landed: boolean,
   ): Promise<{ ok: true; eventId: string } | { ok: false; error: SendErrorWithWait }> => {
+    const txnId = matrixTxnId(key, part);
     const earlier = readUncertainTry(options.stateRoot, options.identity, txnId);
     if (earlier !== null) {
       const age = now().getTime() - Date.parse(earlier.firstAt);
@@ -1450,7 +1619,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
       return { ok: true, eventId };
     }
     const error = sendError(result, token, base, what, landed);
-    if (error.idempotentRetry === true) recordUncertainTry(options.stateRoot, options.identity, txnId, token, now());
+    if (error.idempotentRetry === true) recordUncertainTry(options.stateRoot, options.identity, txnId, key, token, now());
     return { ok: false, error };
   };
 
@@ -1523,7 +1692,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
         'm.new_content': { msgtype: 'm.text', body: text },
         'm.relates_to': { rel_type: 'm.replace', event_id: target },
       };
-      const posted = await put(base, token, roomId, matrixTxnId(intent.idempotencyKey, 0), content, 'edit', false);
+      const posted = await put(base, token, roomId, intent.idempotencyKey, 0, content, 'edit', false);
       if (!posted.ok) return { ok: false, error: posted.error };
       return { ok: true, receipt: { platformMessageIds: [target], primaryPlatformMessageId: target } };
     }
@@ -1532,7 +1701,7 @@ export function createMatrixTransport(options: MatrixTransportOptions): MatrixTr
     const { parts, fromPart } = cursorParts(() => splitUtf8Bytes(intent.text, MATRIX_CHUNK_BYTES), cursor);
     const platformMessageIds: string[] = [];
     for (let index = fromPart; index < parts.length; index += 1) {
-      const posted = await put(base, token, roomId, matrixTxnId(intent.idempotencyKey, index), { msgtype: 'm.text', body: parts[index] }, 'send', landedUnrecorded(cursor, platformMessageIds.length));
+      const posted = await put(base, token, roomId, intent.idempotencyKey, index, { msgtype: 'm.text', body: parts[index] }, 'send', landedUnrecorded(cursor, platformMessageIds.length));
       if (!posted.ok) return { ok: false, error: posted.error };
       platformMessageIds.push(posted.eventId);
       cursor?.landed(index, posted.eventId);

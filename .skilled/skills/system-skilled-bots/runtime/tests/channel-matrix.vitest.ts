@@ -16,8 +16,9 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { pairChat, rosterAdd, startLink } from '../lib/channel-link.js';
+import { pairChat, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
 import {
+  BOT_UNKNOWN_REPLY,
   createMatrixTransport,
   MATRIX_CHUNK_BYTES,
   MATRIX_ENCRYPTED_REPLY,
@@ -31,6 +32,7 @@ import {
   readRoomMembers,
   readSyncToken,
   roomEncrypted,
+  sweepMatrixUncertainTries,
 } from '../lib/channel-matrix.js';
 import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
@@ -225,7 +227,7 @@ function matrixWorld(homeserver: string): TemporaryStateRoot {
 }
 
 /** The transport over one world, with a short send timeout so an uncertain send ends quickly, and every log line kept. */
-function transportFor(world: TemporaryStateRoot, logs: string[] = [], extra: { sleep?: (ms: number) => Promise<void>; now?: () => Date } = {}): MatrixTransport {
+function transportFor(world: TemporaryStateRoot, logs: string[] = [], extra: { sleep?: (ms: number) => Promise<void>; now?: () => Date; sendTimeoutMs?: number } = {}): MatrixTransport {
   return createMatrixTransport({
     ...(extra.now !== undefined ? { now: extra.now } : {}),
     stateRoot: world.stateRoot,
@@ -234,7 +236,7 @@ function transportFor(world: TemporaryStateRoot, logs: string[] = [], extra: { s
     secretName: 'matrix',
     env: world.env,
     resolveEnv: world.env,
-    sendTimeoutMs: 300,
+    sendTimeoutMs: extra.sendTimeoutMs ?? 300,
     syncTimeoutMs: 0,
     sleep: extra.sleep ?? (async () => {}),
     log: (line) => { logs.push(line); },
@@ -510,7 +512,8 @@ describe('txnId: a repeated uncertain send posts one message', () => {
     fake.behaviour.set(matrixTxnId(key, 0), 'forbid-403');
     const second = await drainQueue({ stateRoot: world.stateRoot, identity: world.identity, transports: { matrix: transport }, hooks, now: new Date(start.getTime() + 60_000) });
     expect(second.failed).toBe(0);
-    expect(readQueueEntry(world.stateRoot, world.identity, key)).toMatchObject({ ok: true, value: { state: 'unknown', error: { kind: 'rejected' } } });
+    // The stored error keeps the refusal's kind but never says nothing landed.
+    expect(readQueueEntry(world.stateRoot, world.identity, key)).toMatchObject({ ok: true, value: { state: 'unknown', mayHaveLanded: true, error: { kind: 'rejected', sentBeforeError: true } } });
     expect(failedHook).toEqual([]);
     expect(fake.posted).toHaveLength(1);
     const index = readApprovalIndex(world.stateRoot, world.identity);
@@ -538,6 +541,9 @@ describe('window: a part in doubt is repeated only while its transaction id stil
     expect(late.unknown.map((entry) => entry.idempotencyKey)).toEqual([key]);
     expect(readQueueEntry(world.stateRoot, world.identity, key)).toMatchObject({ ok: true, value: { state: 'unknown', error: { kind: 'retry-window-passed', sentBeforeError: true } } });
     expect(putTxns(fake)).toHaveLength(1);
+    // The entry ended, so the record of its uncertain try is swept.
+    expect(sweepMatrixUncertainTries(world.stateRoot, world.identity)).toBe(1);
+    expect(readdirSync(join(matrixStateFolder(world.stateRoot, world.identity), 'uncertain'))).toEqual([]);
   });
 
   it('does not repeat a part under a new access token, and keeps only a hash of the token', async () => {
@@ -552,6 +558,9 @@ describe('window: a part in doubt is repeated only while its transaction id stil
 
     const folder = join(matrixStateFolder(world.stateRoot, world.identity), 'uncertain');
     for (const name of readdirSync(folder)) expect(readFileSync(join(folder, name), 'utf8')).not.toContain(TOKEN);
+    // The entry is still queued, so the sweep keeps its record, whatever its age, for the retry to meet.
+    expect(sweepMatrixUncertainTries(world.stateRoot, world.identity, new Date(Date.now() + 7 * 24 * 3_600_000))).toBe(0);
+    expect(readdirSync(folder)).toHaveLength(1);
 
     // The operator replaced the token, whose transaction ids the new one does not share.
     const rotated = 'syt_rotatedtoken9876543210fedcba';
@@ -825,12 +834,13 @@ describe('events the pipeline passes over', () => {
     const world = matrixWorld(fake.url);
     const rooms = ['!r1:fake.test', '!r2:fake.test', '!r3:fake.test', '!r4:fake.test', '!r5:fake.test'];
     for (const room of rooms) linkAda(world, room);
-    const transport = transportFor(world);
+    // The loop's fake hands each batch out once, so a call that times out under a loaded machine would lose it; the volume case uses the real send limit.
+    const transport = transportFor(world, [], { sendTimeoutMs: 30_000 });
     await learnPosition(transport, fake);
 
     const hundred = Array.from({ length: 100 }, (_, at) => textEvent(`$t${at}`, `note ${at}`));
     fake.syncs.push(batch('s-100', { [rooms[0] as string]: hundred }));
-    const timed = transportFor(world);
+    const timed = transportFor(world, [], { sendTimeoutMs: 30_000 });
     const began = performance.now();
     expect(await timed.syncOnce()).toMatchObject({ ok: true, events: 100, emitted: 100 });
     // About a third of a second on an idle machine. The bound is wide, because parallel suites slow every file write, and it still catches a pass that grows with the queue.
@@ -894,7 +904,7 @@ describe('invite: the bot joins only a room a linked person or a waiting link co
     expect(fake.requests.some((request) => request.path.includes(encodeURIComponent(strangers)) && request.method !== 'GET' && !request.path.endsWith('/join'))).toBe(false);
   });
 
-  it('joins a direct invite close to a waiting link code, kept from before the code, but never an old one or a room that holds a third person', async () => {
+  it('joins the one direct chat close to a waiting code, kept from before it, never an old one, a crowded one or a second one, and keeps it once linked', async () => {
     const fake = await fakeHomeserver();
     const world = matrixWorld(fake.url);
     rosterAdd(world.stateRoot, world.identity, 'ada', 'owner');
@@ -904,40 +914,106 @@ describe('invite: the bot joins only a room a linked person or a waiting link co
 
     const old = '!old:fake.test';
     const direct = '!direct-new:fake.test';
-    const plain = '!plain:fake.test';
     const crowded = '!crowded:fake.test';
-    const hidden = '!hidden-crowd:fake.test';
+    const late = '!late:fake.test';
     fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [old]: inviteFrom('@mallory:fake.test', { direct: true }) } } });
     await transport.syncOnce();
     clock += 30 * 60_000;
     // The operator opens the direct chat before setup issues the code, so no code waits yet and nothing is joined.
-    fake.syncs.push({ next_batch: 's-3', rooms: { invite: { [direct]: inviteFrom(ADA, { direct: true }) } } });
+    fake.syncs.push({ next_batch: 's-3', rooms: { invite: { [direct]: inviteFrom(ADA, { direct: true }), [crowded]: inviteFrom('@eve:fake.test', { direct: true, others: ['@grace:fake.test'] }) } } });
     await transport.syncOnce();
     expect(joinedRoom(fake, old)).toBe(false);
     expect(joinedRoom(fake, direct)).toBe(false);
 
-    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada', now: new Date(clock) }).ok).toBe(true);
-    fake.members.set(hidden, [BOT, ADA, '@grace:fake.test']);
-    // The kept invite is checked again though this sync does not show it.
-    fake.syncs.push({
-      next_batch: 's-4',
-      rooms: {
-        invite: {
-          [plain]: inviteFrom(ADA),
-          [crowded]: inviteFrom(ADA, { direct: true, others: ['@grace:fake.test'] }),
-          [hidden]: inviteFrom(ADA, { direct: true }),
-        },
-      },
-    });
+    const code = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada', now: new Date(clock) });
+    if (!code.ok) throw new Error(code.reason);
+    // The kept invite is checked again though this sync does not show it, and it is the only one that qualifies.
     await transport.syncOnce();
     expect(joinedRoom(fake, direct)).toBe(true);
     expect(joinedRoom(fake, old)).toBe(false);
-    expect(joinedRoom(fake, plain)).toBe(false);
     expect(joinedRoom(fake, crowded)).toBe(false);
-    // The invite hid the third person, so the bot left once the member list showed them.
+
+    // The window admits one room per code, so a later direct invite is not joined.
+    fake.syncs.push({ next_batch: 's-5', rooms: { invite: { [late]: inviteFrom('@grace:fake.test', { direct: true }) } } });
+    await transport.syncOnce();
+    expect(joinedRoom(fake, late)).toBe(false);
+
+    // The operator sends the code from the joined room, which links it and closes the window with the room kept.
+    fake.syncs.push(batch('s-6', { [direct]: [textEvent('$code', code.value.code)] }));
+    await transport.syncOnce();
+    const links = readLinks(world.stateRoot, world.identity);
+    expect(links.ok && links.value.links[`matrix:${direct}`]?.senderId).toBe(ADA);
+    await transport.syncOnce();
+    expect(fake.requests.some((request) => request.path.endsWith('/leave'))).toBe(false);
+  });
+
+  it('joins a lone invite whose member list shows a third person and leaves it at once', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    rosterAdd(world.stateRoot, world.identity, 'ada', 'owner');
+    const transport = transportFor(world);
+    await learnPosition(transport, fake);
+    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada' }).ok).toBe(true);
+    const hidden = '!hidden-crowd:fake.test';
+    fake.members.set(hidden, [BOT, ADA, '@grace:fake.test']);
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [hidden]: inviteFrom(ADA, { direct: true }) } } });
+    await transport.syncOnce();
     expect(joinedRoom(fake, hidden)).toBe(true);
     expect(fake.requests.some((request) => request.method === 'POST' && request.path.endsWith(`${encodeURIComponent(hidden)}/leave`))).toBe(true);
     expect(readRoomMembers(world.stateRoot, world.identity, hidden)).toBe(3);
+  });
+
+  it('joins nothing when a flood of one stranger\'s invites meets the operator\'s, and keeps one slot per inviter', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    rosterAdd(world.stateRoot, world.identity, 'ada', 'owner');
+    const logs: string[] = [];
+    const transport = transportFor(world, logs);
+    await learnPosition(transport, fake);
+
+    const operators = '!operator:fake.test';
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [operators]: inviteFrom(ADA, { direct: true }) } } });
+    await transport.syncOnce();
+    const flood: Record<string, unknown> = {};
+    for (let at = 0; at < 25; at += 1) flood[`!flood${at}:fake.test`] = inviteFrom('@mallory:fake.test', { direct: true });
+    fake.syncs.push({ next_batch: 's-3', rooms: { invite: flood } });
+    await transport.syncOnce();
+    expect(startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada' }).ok).toBe(true);
+    await transport.syncOnce();
+
+    expect(fake.requests.filter((request) => request.path.endsWith('/join'))).toEqual([]);
+    const kept = JSON.parse(readFileSync(join(matrixStateFolder(world.stateRoot, world.identity), 'invites.json'), 'utf8')) as { invites: Record<string, { inviter: string }> };
+    expect(Object.values(kept.invites).map((invite) => invite.inviter).sort()).toEqual([ADA, '@mallory:fake.test']);
+    expect(Object.keys(kept.invites)).toContain(operators);
+    expect(logs.some((line) => line.includes('joined no invite for the link code') && line.includes(ADA) && line.includes('@mallory:fake.test'))).toBe(true);
+  });
+
+  it('never lets wrong codes from a room joined for the window spend the pending code, and leaves that room when the code runs out unused', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    rosterAdd(world.stateRoot, world.identity, 'ada', 'owner');
+    let clock = Date.now();
+    const transport = transportFor(world, [], { now: () => new Date(clock) });
+    await learnPosition(transport, fake);
+    const strangers = '!won-window:fake.test';
+    const mallory = '@mallory:fake.test';
+    fake.members.set(strangers, [BOT, mallory]);
+    const code = startLink({ stateRoot: world.stateRoot, identity: world.identity, channel: 'matrix', actor: 'ada', now: new Date(clock) });
+    if (!code.ok) throw new Error(code.reason);
+    fake.syncs.push({ next_batch: 's-2', rooms: { invite: { [strangers]: inviteFrom(mallory, { direct: true }) } } });
+    await transport.syncOnce();
+    expect(joinedRoom(fake, strangers)).toBe(true);
+
+    const wrong = code.value.code === '000000' ? '111111' : '000000';
+    fake.syncs.push(batch('s-3', { [strangers]: Array.from({ length: 6 }, (_, at) => textEvent(`$wrong${at}`, wrong, mallory)) }));
+    await transport.syncOnce();
+    const links = readLinks(world.stateRoot, world.identity);
+    expect(links.ok && links.value.codes.matrix).toMatchObject({ code: code.value.code, failures: 0 });
+    expect(roomLines(world, strangers)).toEqual([]);
+
+    clock += 6 * 60_000;
+    await transport.syncOnce();
+    expect(fake.requests.some((request) => request.method === 'POST' && request.path.endsWith(`${encodeURIComponent(strangers)}/leave`))).toBe(true);
   });
 });
 
@@ -964,6 +1040,23 @@ describe('shared: a room with anyone beyond the linked person and the bot is nei
     fake.syncs.push({ next_batch: 's-3', rooms: { join: { [ROOM]: room(2, [textEvent('$alone', 'hello')]) } } });
     expect(await transport.syncOnce()).toMatchObject({ ok: true, emitted: 1 });
   });
+
+  it('counts the members before reading when a third person joins in a batch with no summary', async () => {
+    const fake = await fakeHomeserver();
+    const world = matrixWorld(fake.url);
+    linkAda(world);
+    const transport = transportFor(world);
+    await learnPosition(transport, fake);
+    fake.syncs.push(batch('s-2', { [ROOM]: [textEvent('$before', 'hello')] }));
+    expect(await transport.syncOnce()).toMatchObject({ ok: true, emitted: 1 });
+
+    fake.members.set(ROOM, [BOT, ADA, '@grace:fake.test']);
+    const joins = { type: 'm.room.member', event_id: '$grace-join', sender: '@grace:fake.test', state_key: '@grace:fake.test', origin_server_ts: 1, content: { membership: 'join' } };
+    fake.syncs.push(batch('s-3', { [ROOM]: [joins, textEvent('$after', 'answer this')] }));
+    expect(await transport.syncOnce()).toMatchObject({ ok: true, emitted: 0 });
+    expect(readRoomMembers(world.stateRoot, world.identity, ROOM)).toBe(3);
+    expect(roomLines(world)).toEqual([BOT_UNKNOWN_REPLY]);
+  });
 });
 
 describe('gap: a limited sync in a linked room is read back, or the room is told', () => {
@@ -974,7 +1067,7 @@ describe('gap: a limited sync in a linked room is read back, or the room is told
     linkAda(world);
     linkAda(world, far);
     const logs: string[] = [];
-    const transport = transportFor(world, logs);
+    const transport = transportFor(world, logs, { sendTimeoutMs: 30_000 });
     await learnPosition(transport, fake);
 
     fake.messages.set(ROOM, [{ chunk: [textEvent('$g2', 'two'), textEvent('$g1', 'one')], end: 'p-0' }]);

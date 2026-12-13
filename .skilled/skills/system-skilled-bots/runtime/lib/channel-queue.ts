@@ -1213,6 +1213,8 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
         } else if (entry.mayHaveLanded === true) {
           // An earlier try of this part may have landed, so neither running out of attempts nor a later refusal can say it did not go out.
           if (stoppedAt !== undefined) stoppedAt.state = 'unknown';
+          // The stored error says so too, so no reader that keys on it takes the entry for one that is safe to send again.
+          entry.error = { ...entry.error, message: `${entry.error.message}; an earlier try may have landed`, retryable: false, sentBeforeError: true };
           advance(entry, 'unknown');
           entry.nextAttemptAt = null;
           report.unknown.push(entry);

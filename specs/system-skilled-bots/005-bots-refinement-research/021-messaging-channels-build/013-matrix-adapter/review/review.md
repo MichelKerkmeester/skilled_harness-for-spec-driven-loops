@@ -41,4 +41,52 @@ Reviewed `git diff 8a897d1341d..HEAD` (one commit, `b418cec82b1`) in the build w
 - **Single list and conformance.** `matrix` is appended to `CHANNEL_NAMES`, with one capability row, one descriptor (tier a), `CHANNEL_ACKNOWLEDGES` and the listen row. The conformance driver covers 35 cases, and Matrix was added to IO-02, IO-14, IO-19, IO-20 and IO-38.
 - **Comment hygiene.** A grep of the added `.ts` and `.cjs` lines for spec paths, packet or phase numbers and REQ, AC, T, CHK or ADR ids found no match. The worktree status was clean before this file was written.
 
-COUNTS p0=0 p1=3
+## Re-check after 65079962d66 and the merge e63b8ec675b
+
+I re-read the fix diff (`b418cec82b1..65079962d66`) and the merge of the integration head `f09cda52a7b`. Then I probed the fixes against a local fake homeserver on 127.0.0.1, with a fake token and a throwaway `SKILLED_BOTS_STATE_ROOT` and `HOME` under my scratchpad. No real Matrix server or token was used.
+
+### Status of the first-round findings
+
+| id | status | evidence |
+| --- | --- | --- |
+| F1 | Partly fixed, residual open as R1 | With no code waiting, a stranger's invite is not joined, and neither is an invite whose stripped state shows a third person (probe). A room that turns out crowded after joining is left once `joined_members` reads more than two (builder test). A linked person's invite is joined. The open door is the code window, R1 below. |
+| F2 | Fixed | The probe ended the five-try entry `unknown` with `mayHaveLanded: true`, and the uncertain-then-403 entry `unknown`, never `failed`. Prompts stay in the answer index (builder test). |
+| F3 | Fixed | A retry 11 minutes after the first uncertain try made no PUT and ended `unknown` with `retry-window-passed`. A retry under a replaced token made no PUT and ended `unknown` with `token-changed`. The four `uncertain/*.json` records hold neither token, and the only state file that holds a token is the vault's own `secrets/matrix.value`. |
+| F4 | Fixed | A limited sync in a linked room reads the gap back through `/messages` (`dir=b`, from `prev_batch` to the saved `since`, at most 5 pages). A read that may heal fails the sync, so the position does not move. A gap it cannot close queues one notice, keyed by the gap token. Checked by code read and the builder's test. |
+| F5 | Fixed | A 404 with an HTML body is `unconfirmed-refusal`, `sentBeforeError: true`, `idempotentRetry: true` (probe). Only the six Matrix codes that prove nothing was stored are final. |
+| F6 | Partly fixed, residual open as R2 | A send into a room of three is refused `room-shared`, and a sync carrying `summary` with three members passes the room over. Inbound reading still has the gap described in R2. |
+| F7 | Fixed | A typed choice that replies to a prompt answers only that prompt. A reply to a closed prompt gets `MATRIX_REPLY_TARGET_REPLY` and leaves the other open prompt untouched (builder test, which I ran). |
+
+### New findings
+
+| id | severity | file:line | what is wrong | why it matters | suggested fix |
+| --- | --- | --- | --- | --- | --- |
+| R1 | P1 | `lib/channel-matrix.ts` `mayJoin`, `writePendingInvites` (newest 20 kept) | Inside the code window, a direct invite from anyone is admitted, and the 20-slot buffer keeps the newest invites regardless of who sent them. The stranger cannot grow the buffer, but can fill it. The probe ran this sequence: the operator's direct invite, then 25 direct invites from one stranger, then `startLink`. Result: buffer 20, the operator's invite evicted and never joined, and all 20 of the stranger's rooms joined. | Anyone who knows the bot's id can keep a rolling set of direct invites open, so the moment setup issues a code the bot joins up to 20 of their rooms and not the operator's. Wrong codes from those rooms count against the one pending code (`PendingCode.failures` counts every chat of the channel), so five of them cancel it. The joined rooms stay joined after the window and get M11 on every message, which is the harm F1 named. | Key the buffer by inviter, so one user id holds at most one slot and cannot evict others. Within the window, join only when exactly one direct invite qualifies, and join none (logging the inviter ids) when several do. A stronger alternative is to take the operator's Matrix id at setup and admit only that inviter. Leave every room joined under the window that is not linked when the code is used or expires. Test the flood case. |
+| R2 | P2 | `lib/channel-matrix.ts` `handleEvent` (`members !== null && members > 2`) and `SYNC_FILTER` | A membership change without a `summary` forgets the room's count, and `handleEvent` reads a null count as "may read". The probe sent a linked room a batch holding a third person's `m.room.member` join and then ada's message, with no summary. The message was taken (`events 2, emitted 1`, a reply queued) and the count stayed null. The send gate still refuses the reply. The filter sets no `lazy_load_members`, and I infer that Synapse sends `summary` only when lazy-loading is on (not checked against Synapse's source). If that holds, this is the common path on a real server, not the edge. | "Neither read nor sent to" is not held on the read side. The linked person's message in a room that just gained a member can start a run or answer a prompt delivered there earlier. | Add `"state": {"lazy_load_members": true}` to the room filter. When a batch changes a room's membership and carries no summary, read `joined_members` before handling that room's events (`syncOnce` is async), and treat an unknown count as shared. |
+| R3 | P2 | `lib/channel-queue.ts` the `else if (entry.mayHaveLanded === true)` branch | An entry ended `unknown` through `mayHaveLanded` keeps the last try's error as stored. After an uncertain try and then a 403 (probe), the entry reads `state: unknown, error: rejected, sentBeforeError: false`. | The state is right today, but the stored error says nothing landed. Any later code that keys on `error.sentBeforeError` instead of `state` or `mayHaveLanded` will read the entry as safe to resend. That is the main trap for the reconcile and dead-letter child. | In that branch, set the stored error to the uncertain one (for example kind `part-uncertain` with `sentBeforeError: true`), or keep the first uncertain error beside it. |
+| R4 | P2 | `lib/channel-matrix.ts` `recordUncertainTry` and `clearUncertainTry` | A record is cleared only when its part lands. An entry that ends `unknown` leaves its `uncertain/<hash>.json` forever, and `sweepChannelState` does not walk `channels/matrix/`. | The folder grows slowly, without bound. This is safe, because a stale record only blocks a later resend under the same key. | Sweep records older than the window plus a margin together with the channel sweep. |
+| R5 | P2 | `implementation-summary.md:168` | The seam note still says reconcile "could use Matrix's idempotent send to resolve an `unknown` entry by sending it again". After 10 minutes, `put` refuses exactly that, and a resend under a new key gets a new txnId with no dedupe. | Whoever builds reconcile will act on this line. | Replace it with: resending a Matrix `unknown` entry is safe only under the same key and inside the window, and is otherwise refused. |
+
+### Merge check
+
+- **The one list.** `CHANNEL_NAMES` is terminal, telegram, slack, signal, whatsapp, ntfy, discord, teams, webpush, imessage, sms, matrix. `CAPABILITY_MATRIX`, `CHANNEL_DESCRIPTORS`, `CHANNEL_ACKNOWLEDGES` (plus desktop), `LISTEN_TRANSPORTS` and both usage lines in `bots.cjs` each hold all twelve where they apply. `channel-setup.ts` branches on all eleven non-terminal channels. No conflict markers are left in the merged files.
+- **Conformance 60/37/23.** This is correct. Twelve channels times five operations is 60. The declared operations add up to 23 in both `lib/channel.ts` and the test copy in `channel-support.ts` (1+3+3+1+1+2+3+3+2+1+1+2), which leaves 37 undeclared.
+- **Other channels.** `idempotentRetry` is spread only when it is true, and `mayHaveLanded` is set only when `sentBeforeError` and `idempotentRetry` are both set. With a stub telegram transport, an exhausted retryable error still ends `failed`, and a `sentBeforeError` error still ends `unknown`. Neither file gains a `mayHaveLanded` key, and the stored error keeps its five fields.
+
+### Note for the reconcile and dead-letter child (not yet merged)
+
+- **The terminal state is right.** A Matrix entry that may have landed ends `state: unknown`, and that should be the key.
+- **A queued entry can already carry the flag.** While it is being retried, the entry is `queued` with `mayHaveLanded: true`. A dead-letter or age-out pass over `queued` entries must check that flag and end the entry `unknown`, never `failed` or resendable.
+- **The stored error can say the opposite (R3).** On an `unknown` entry, `error.sentBeforeError` may be `false`, so the child must never decide on that field.
+- **Copying an entry can lose the flag.** The flag lives on the entry, not on the error. Code that copies an entry field by field, for example into a dead-letter folder, must carry `mayHaveLanded`.
+- **A resend cannot rely on the transaction id (R5).** It is not idempotent once 10 minutes have passed or under a new key.
+- **The ordering is easy.** All of the new queue logic sits in one `else if` chain that the child edits anyway.
+
+### What I ran
+
+- **Tests.** I ran `channel-matrix`, `channel-conformance`, `channel-queue`, `channel-transports`, `channel-setup`, `cli-channel-setup`, `channel-link`, `first-run-setup` and `cli-setup` with a throwaway state root and HOME. Result: 9 files passed, 481 tests passed, exit 0, in 398 s. I did not run the whole suite, which happens on the integration branch.
+- **Type check.** `npm run typecheck` exited 0.
+- **Probe.** A tsx script ran against the fake homeserver, as described at the top of this section. It covered F2, F3, F5, the other-channel stub, the F1 flood and window, and the F6 no-summary path. Its output is quoted in the tables above.
+- **Comment hygiene.** The added comment lines of the fix commit carry no spec paths or ids.
+
+COUNTS p0=0 p1=1

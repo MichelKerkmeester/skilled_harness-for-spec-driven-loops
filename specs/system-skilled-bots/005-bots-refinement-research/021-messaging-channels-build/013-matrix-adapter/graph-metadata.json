@@ -197,7 +197,7 @@
     ],
     "causal_summary": "There is no Matrix transport",
     "created_at": "2026-12-12T19:16:59Z",
-    "last_save_at": "2026-12-13T07:08:07.929Z",
+    "last_save_at": "2026-12-13T08:21:20.499Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +208,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:02b222f3222663fdc61f3d2de164ed2c9ee5e8dd1e2dc354857bee87dfdefae8",
+    "source_fingerprint": "sha256:991b9e0bac362d38c6a8cf2899824f592dc54fff8eb55b5e250b6adf77be6e23",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c2c5c173e68b4067996633e016faa848b72a7d1424bf8649cca3ae2e1c5816a3",
       "plan.md": "93678fc2eb8afd9e6695276116a4a57078fb86bcb9259aeb714517590de6da6a",
       "tasks.md": "dcc47d3f3f6ba1a40e44d1ba95971bf7d4a7f075ff957c4dffc7eefae89ae247",
-      "implementation-summary.md": "8b7d66439e51859116f0e3018cafef0411a8f649b4653db6c0d094526401851d"
+      "implementation-summary.md": "3d3ec27d2a19a39f60335ef379f3d6607e8d69a1451a832101b7ec3bf8aedb49"
     },
     "last_active_at": null
   }

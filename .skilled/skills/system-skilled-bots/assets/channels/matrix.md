@@ -7,7 +7,7 @@ trigger_phrases:
   - "matrix access token"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Matrix channel setup
@@ -19,7 +19,7 @@ This is the sheet `bots channel setup matrix` prints, and it lists the steps onl
 1. Create a separate account for the bot on a Matrix homeserver you trust, your own or a public one.
 2. Sign the bot account in once and copy its access token. Signing that session out revokes the token, so leave it signed in. Setup asks for the token with echo off.
 3. Keep the homeserver address ready, an https address, or http only to 127.0.0.1 or [::1] on this machine. Setup asks for it with echo off.
-4. From your own account, start a direct chat with the bot with encryption off. The bot joins it once setup prints a link code, if the chat was opened no more than 15 minutes before the code. It never joins an invite from anyone else, or a room with a third person in it.
+4. From your own account, start a direct chat with the bot with encryption off. The bot joins it once setup prints a link code, if the chat was opened no more than 15 minutes before the code and no other direct chat waits for the bot. It never joins an invite from anyone else, or a room with a third person in it. If the log says several direct chats qualified, decline the others and run the link again.
 5. When setup prints a link code, send it to the bot in that room. Keep the room to the two of you: the bot neither reads nor sends in a room that holds anyone else.
 
 ## What setup does
