@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  botSkillFile,
   loadSkills,
   parseSkillList,
   renderSkillsPrompt,
@@ -150,6 +151,24 @@ describe('loadSkills', () => {
     expect(both.value[1].digest).toBe(skillDigest(Buffer.from(second)));
     expect(both.value[0].digest).toMatch(/^[0-9a-f]{64}$/);
     expect(both.value[1].digest).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('reads an installed proposal from the bots-owned folder, and a Skilled skill of the same name wins', () => {
+    const tree = tempDir();
+    const installed = botSkillFile(tree, 'notes');
+    mkdirSync(dirname(installed), { recursive: true });
+    writeFileSync(installed, 'the proposal body\n');
+
+    const fromProposal = loadSkills({ skilledTree: tree, names: ['notes'], pins: null });
+    if (!fromProposal.ok) throw new Error(fromProposal.reason);
+    expect(fromProposal.value[0]).toMatchObject({ name: 'notes', body: 'the proposal body\n', folder: dirname(installed) });
+    // The folder line names the folder the body came from, so its relative links resolve there.
+    expect(renderSkillsPrompt(tree, fromProposal.value)[0]).toContain(`The skill's folder is ${dirname(installed)}.`);
+
+    writeSkill(tree, 'notes', 'the skilled body\n');
+    const fromSkilled = loadSkills({ skilledTree: tree, names: ['notes'], pins: null });
+    if (!fromSkilled.ok) throw new Error(fromSkilled.reason);
+    expect(fromSkilled.value[0]).toMatchObject({ body: 'the skilled body\n', folder: join(tree, '.skilled', 'skills', 'notes') });
   });
 
   it('refuses a body that differs from the pinned digest', () => {

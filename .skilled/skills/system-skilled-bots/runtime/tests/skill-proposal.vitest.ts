@@ -22,6 +22,7 @@ import {
   checkProposalDraft,
   claimProposalAnswer,
   installProposalDraft,
+  PROPOSAL_PLACEHOLDER,
   proposalFile,
   proposalFolder,
   readRunSteps,
@@ -131,9 +132,14 @@ function proposalInput(world: World, overrides: Partial<WriteProposalInput> = {}
   };
 }
 
-/** Write one target skill into a temp Skilled tree, making its folder first, and return its path. */
+/** Where a confirmed proposal of one name installs: the bots-owned folder, never the skills tree. */
+function botSkillTarget(tree: string, name: string): string {
+  return join(tree, '.skilled', 'bot-skills', name, 'SKILL.md');
+}
+
+/** Write one target skill into the bots-owned folder of a temp Skilled tree, making its folder first, and return its path. */
 function writeTarget(tree: string, name: string, body: string): string {
-  const path = join(tree, '.skilled', 'skills', name, 'SKILL.md');
+  const path = botSkillTarget(tree, name);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, body);
   return path;
@@ -141,7 +147,13 @@ function writeTarget(tree: string, name: string, body: string): string {
 
 /** The draft one run produces, written out so a test can compare bytes. */
 function draftOf(world: World, name: string, exitReason = 'completed'): string {
-  return buildDraft({ name, runId: RUN_ID, botId: BOT_ID, runFolder: world.runFolder, exitReason });
+  return buildDraft({ name, runId: RUN_ID, botId: BOT_ID, exitReason });
+}
+
+/** Rewrite the draft's placeholder description, the edit an operator makes before a confirm can install it. */
+function rewriteDescription(draftPath: string): void {
+  const text = readFileSync(draftPath, 'utf8');
+  writeFileSync(draftPath, text.replace(/^description: .*$/m, 'description: "Writes the weekly report the way the hello bot did."'));
 }
 
 /** The review item of the run, read back, or a thrown reason when it does not read. */
@@ -168,7 +180,7 @@ describe('writeProposal', () => {
     const proposal = JSON.parse(readFileSync(written.value.proposalPath, 'utf8')) as Record<string, unknown>;
     expect(proposal).toEqual({
       schemaVersion: 1,
-      targetPath: '.skilled/skills/report/SKILL.md',
+      targetPath: '.skilled/bot-skills/report/SKILL.md',
       revisionRead: null,
       runId: RUN_ID,
       botId: BOT_ID,
@@ -214,7 +226,7 @@ describe('writeProposal', () => {
     if (!written.ok) throw new Error(written.reason);
 
     expect(written.value.name).toBe(BOT_ID);
-    expect(written.value.targetPath).toBe('.skilled/skills/hello/SKILL.md');
+    expect(written.value.targetPath).toBe('.skilled/bot-skills/hello/SKILL.md');
     const proposal = JSON.parse(readFileSync(written.value.proposalPath, 'utf8')) as Record<string, unknown>;
     expect(proposal.botId).toBe(BOT_ID);
     expect(readFileSync(written.value.draftPath, 'utf8').split('\n')).toContain('name: hello');
@@ -422,18 +434,19 @@ describe('IO-29 an approved proposal lands as a skill', () => {
     const written = writeProposal(proposalInput(world, { name: 'report' }));
     if (!written.ok) throw new Error(written.reason);
 
-    const draft = readFileSync(written.value.draftPath);
-    const lines = draft.toString('utf8').split('\n');
+    const lines = readFileSync(written.value.draftPath, 'utf8').split('\n');
     expect(lines).toContain('1. started (running)');
     expect(lines).toContain('2. dispatching (running)');
     expect(lines).toContain('3. terminal (completed)');
-    expect(draft.toString('utf8')).not.toContain("Follow the steps the run's ledger records");
+    expect(lines.join('\n')).not.toContain("Follow the steps the run's ledger records");
+    rewriteDescription(written.value.draftPath);
+    const draft = readFileSync(written.value.draftPath);
 
     const item: NeedsYouItem = {
       ...itemOf(world),
       answer: { text: 'confirm', answeredAt: '2026-11-26T09:00:00.000Z', by: 'ada', scope: 'once' },
     };
-    const target = join(world.skilledTree, '.skilled', 'skills', 'report', 'SKILL.md');
+    const target = botSkillTarget(world.skilledTree, 'report');
     const installed = installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item });
     if (!installed.ok) throw new Error(installed.reason);
     expect(installed.value).toEqual({ status: 'installed', name: 'report', path: target, bytes: draft.length });
@@ -485,6 +498,7 @@ describe('IO-29 an approved proposal lands as a skill', () => {
     const world = setup();
     const written = writeProposal(proposalInput(world, { name: 'report' }));
     if (!written.ok) throw new Error(written.reason);
+    rewriteDescription(written.value.draftPath);
     const item = itemOf(world);
 
     expect(installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item })).toEqual({
@@ -492,7 +506,7 @@ describe('IO-29 an approved proposal lands as a skill', () => {
       reason: 'item-unanswered',
       detail: RUN_ID,
     });
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+    expect(existsSync(dirname(botSkillTarget(world.skilledTree, 'report')))).toBe(false);
 
     const answered: NeedsYouItem = {
       ...item,
@@ -537,7 +551,7 @@ describe('IO-29 budget refuses an over-budget draft by name', () => {
       answer: { text: 'confirm', answeredAt: '2026-11-26T09:00:00.000Z', by: 'ada', scope: 'once' },
     };
     expect(installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item: answered })).toEqual(refusal);
-    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+    expect(existsSync(dirname(botSkillTarget(world.skilledTree, 'report')))).toBe(false);
   });
 
   it('accepts a draft within the budget', () => {
@@ -552,7 +566,114 @@ describe('IO-29 budget refuses an over-budget draft by name', () => {
     );
     const written = writeProposal(proposalInput(world, { name: 'report' }));
     if (!written.ok) throw new Error(written.reason);
+    rewriteDescription(written.value.draftPath);
 
     expect(checkProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item: itemOf(world) })).toEqual({ ok: true, value: 'fits' });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 5. HYGIENE
+// ───────────────────────────────────────────────────────────────────
+
+/** The answer a confirm stores, so an install test can hand the installer an answered item. */
+const CONFIRMED = { text: 'confirm', answeredAt: '2026-11-26T09:00:00.000Z', by: 'ada', scope: 'once' } as const;
+
+describe('the placeholder description', () => {
+  it('refuses confirm by name while the placeholder remains, and installs nothing', () => {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    expect(readFileSync(written.value.draftPath, 'utf8')).toContain(PROPOSAL_PLACEHOLDER);
+
+    const refusal = { ok: false, reason: 'proposal-placeholder', detail: 'report' };
+    const item = itemOf(world);
+    const known = new Map<string, string>();
+    expect(checkProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known, skilledTree: world.skilledTree, item })).toEqual(refusal);
+    expect(installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known, skilledTree: world.skilledTree, item: { ...item, answer: CONFIRMED } })).toEqual(refusal);
+    expect(existsSync(join(world.skilledTree, '.skilled', 'bot-skills'))).toBe(false);
+    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+  });
+
+  it('accepts a rewritten description even when the sentence is quoted in the body', () => {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    rewriteDescription(written.value.draftPath);
+    writeFileSync(written.value.draftPath, `${readFileSync(written.value.draftPath, 'utf8')}\nThe first draft said: ${PROPOSAL_PLACEHOLDER}\n`);
+
+    expect(checkProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item: itemOf(world) })).toEqual({ ok: true, value: 'fits' });
+  });
+});
+
+describe('the run reference', () => {
+  it('names bots runs show for the run and holds no absolute path', () => {
+    const world = setup();
+    writeFileSync(join(world.runFolder, 'events.jsonl'), '{"event":"started","status":"running"}');
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+
+    const withSteps = readFileSync(written.value.draftPath, 'utf8');
+    const withoutSteps = buildDraft({ name: 'report', runId: RUN_ID, botId: BOT_ID, exitReason: 'completed' });
+    expect(withSteps).toContain('1. started (running)');
+    expect(withoutSteps).toContain('The run recorded no steps.');
+    for (const draft of [withSteps, withoutSteps]) {
+      expect(draft).toContain(`bots runs show ${RUN_ID}`);
+      expect(draft).not.toContain(world.runFolder);
+      expect(draft).not.toMatch(/(^|[\s`(:])\/[^\s/]/m);
+    }
+  });
+});
+
+describe('the install location', () => {
+  it('installs a confirmed proposal in the bots-owned folder, where the loader reads it and the skills tree never holds it', () => {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    rewriteDescription(written.value.draftPath);
+    const draft = readFileSync(written.value.draftPath);
+
+    const target = botSkillTarget(world.skilledTree, 'report');
+    const item: NeedsYouItem = { ...itemOf(world), answer: CONFIRMED };
+    const installed = installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item });
+    expect(installed).toEqual({ ok: true, value: { status: 'installed', name: 'report', path: target, bytes: draft.length } });
+    expect(readFileSync(target).equals(draft)).toBe(true);
+    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+
+    const loaded = loadSkills({ skilledTree: world.skilledTree, names: ['report'], pins: null });
+    if (!loaded.ok) throw new Error(loaded.reason);
+    expect(loaded.value[0].folder).toBe(dirname(target));
+    expect(loaded.value[0].body).toBe(draft.toString('utf8'));
+  });
+
+  it('refuses a name a Skilled skill holds, because the loader would read that skill instead', () => {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    rewriteDescription(written.value.draftPath);
+    const skilled = join(world.skilledTree, '.skilled', 'skills', 'report', 'SKILL.md');
+    mkdirSync(dirname(skilled), { recursive: true });
+    writeFileSync(skilled, '---\nname: report\n---\n');
+
+    const known = new Map<string, string>();
+    const refusal = { ok: false, reason: 'skill-exists', detail: 'report' };
+    expect(checkProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known, skilledTree: world.skilledTree, item: itemOf(world) })).toEqual(refusal);
+    expect(installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known, skilledTree: world.skilledTree, item: { ...itemOf(world), answer: CONFIRMED } })).toEqual(refusal);
+    expect(existsSync(join(world.skilledTree, '.skilled', 'bot-skills'))).toBe(false);
+  });
+
+  it('installs a proposal recorded against the skills tree in the bots-owned folder', () => {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    rewriteDescription(written.value.draftPath);
+    // A proposal written before the bots-owned folder existed recorded the skills tree as its target.
+    const record = JSON.parse(readFileSync(written.value.proposalPath, 'utf8')) as Record<string, unknown>;
+    writeFileSync(written.value.proposalPath, JSON.stringify({ ...record, targetPath: '.skilled/skills/report/SKILL.md' }));
+
+    const item: NeedsYouItem = { ...itemOf(world), answer: CONFIRMED };
+    const installed = installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item });
+    expect(installed).toMatchObject({ ok: true, value: { status: 'installed', path: botSkillTarget(world.skilledTree, 'report') } });
+    expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
   });
 });

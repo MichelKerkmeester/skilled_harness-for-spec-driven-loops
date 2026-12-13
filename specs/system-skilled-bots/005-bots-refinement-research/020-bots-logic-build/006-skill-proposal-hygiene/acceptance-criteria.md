@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/006-skill-proposal-hygiene"
-    last_updated_at: "2026-12-12T20:00:00Z"
+    last_updated_at: "2026-12-13T00:00:00Z"
     last_updated_by: "claude-opus-5-5"
-    recent_action: "Authored the acceptance criteria for this phase"
-    next_safe_action: "Build the phase, then mark each row with its evidence"
+    recent_action: "Marked every criterion Met with the evidence observed"
+    next_safe_action: "Review and merge the phase"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "plan-020-006"
+      session_id: "build-020-006"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** 006-skill-proposal-hygiene
 **Level:** 1
-**Status:** Draft
-**Date:** 2026-12-12
+**Status:** Complete
+**Date:** 2026-12-13
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given a draft that still holds the placeholder, When the operator confirms it, Then confirm is refused by name and nothing installs | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'placeholder'` prints 0 failed | Unmet | - |
-| AC-002 | REQ-002 | Given a finished run, When a proposal is drafted, Then the draft names bots runs show <runId> and holds no absolute path | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'run reference'` prints 0 failed | Unmet | - |
-| AC-003 | REQ-003 | Given the two location options, When the phase decides, Then ADR-001 records the choice, the reason and the rejected option | `rg -n '^### ADR-001' $P/decision-record.md` prints one line | Unmet | - |
-| AC-004 | REQ-004 | Given a rewritten draft, When the operator confirms it, Then it installs at ADR-001's location and passes its check | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'install'` prints 0 failed | Unmet | - |
+| AC-001 | REQ-001 | Given a draft that still holds the placeholder, When the operator confirms it, Then confirm is refused by name and nothing installs | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'placeholder'` prints 0 failed. Observed: 2 passed, 20 skipped, 0 failed. `checkProposalDraft` and `installProposalDraft` both return `proposal-placeholder` with detail `report`, and neither `.skilled/bot-skills` nor `.skilled/skills/report` exists afterwards. The refusal case failed on the old code. In answer.vitest the answer refuses, `bots answer` prints `bots: proposal-placeholder: report` and exits 4, the item stays open and a reject still closes it | Met | - |
+| AC-002 | REQ-002 | Given a finished run, When a proposal is drafted, Then the draft names bots runs show <runId> and holds no absolute path | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'run reference'` prints 0 failed. Observed: 1 passed, 21 skipped, 0 failed. Drafts with and without steps hold `bots runs show <runId>`, hold no run folder and match no absolute path. The test failed on the old code | Met | - |
+| AC-003 | REQ-003 | Given the two location options, When the phase decides, Then ADR-001 records the choice, the reason and the rejected option | `rg -n '^### ADR-001' $P/decision-record.md` prints one line. Observed: `rg -n '^### ADR-001'` printed one line, line 34. ADR-001 is Accepted, chooses `.skilled/bot-skills/`, gives the reason and names the rejected option, the skills tree with generated `graph-metadata.json` | Met | - |
+| AC-004 | REQ-004 | Given a rewritten draft, When the operator confirms it, Then it installs at ADR-001's location and passes its check | `npx vitest run --no-coverage tests/skill-proposal.vitest.ts -t 'install'` prints 0 failed. Observed: 6 passed, 16 skipped, 0 failed. A rewritten draft installs at `.skilled/bot-skills/report/SKILL.md`, nothing lands under `.skilled/skills/report`, and `loadSkills` reads the body back with `folder` set to the bots-owned folder. A name a Skilled skill holds refuses `skill-exists`. A pending proposal recorded against the skills tree installs in the bots-owned folder | Met | - |
 
 ### Status values
 
@@ -79,7 +79,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is built yet, so every criterion is unmet until the phase lands and its checks run.
+Every criterion is Met with evidence observed in the build worktree on 2026-12-13. The whole runtime suite runs once on the integration branch at merge time, per the coordinator's brief.
 <!-- /ANCHOR:closure -->

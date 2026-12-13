@@ -18,7 +18,9 @@
       "skill proposal hygiene plan",
       "skill proposal hygiene tasks",
       "skill proposal hygiene acceptance criteria",
-      "skill proposal hygiene goal"
+      "skill proposal hygiene goal",
+      "bot-skills folder decision",
+      "skill proposal hygiene summary"
     ],
     "key_topics": [
       "skill",
@@ -35,15 +37,23 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/skills.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
       ".skilled/bin/bots.cjs",
-      ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md"
+      "feature-catalog/feature-catalog.md",
+      "scratch/draft-lines.md",
+      ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md",
+      ".github/workflows/routing-registry-drift.yml"
     ],
     "entities": [
       {
@@ -77,9 +87,57 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "skill-proposal.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/skill-proposal.ts",
+        "source": "derived"
+      },
+      {
+        "name": "skills.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/skills.ts",
+        "source": "derived"
+      },
+      {
+        "name": "answer.ts",
+        "kind": "code",
+        "path": ".skilled/skills/system-skilled-bots/runtime/lib/answer.ts",
+        "source": "derived"
+      },
+      {
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "draft-lines.md",
+        "kind": "doc",
+        "path": "scratch/draft-lines.md",
+        "source": "derived"
+      },
+      {
+        "name": "routing-registry-drift.yml",
+        "kind": "config",
+        "path": ".github/workflows/routing-registry-drift.yml",
         "source": "derived"
       },
       {
@@ -141,59 +199,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Setup The",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "these",
-        "kind": "key_phrase",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The draft embeds the absolute run folder (skill-proposal.ts lines 129, 131 and 165) and the placeholder description \"Proposed from run .",
     "created_at": "2026-12-12T19:15:51Z",
-    "last_save_at": "2026-12-12T19:36:59.446Z",
+    "last_save_at": "2026-12-13T01:56:09.286Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,14 +211,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f68866e99be4777bd6fe7b062ac1370b9d36803eb457745fe4e26ea60b2af541",
+    "source_fingerprint": "sha256:176f0036c1246a9c386b68e1ecbfe381d4262fab0cc562e161274516b6e2b577",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "77e92ea6889aa23b08b2d4084bdf4d2dfb4f8babadfca597ca37d191a7b95d1a",
+      "spec.md": "60a92309b92e845b1f96c40e237a81572ed539b1ededeb5b49df55cd565269ce",
       "plan.md": "f5dea87131409fd1169f2e890e26cc58691af5b1417b2945429d93fd1d53c5aa",
-      "tasks.md": "08d559851d36227c4a0e5f3dacbad3aac432bd04189541315bf8682262c226bf"
+      "tasks.md": "4da716ec5cf7d7401a9caa706b35c7b1b04d1de065bfbf41979cc7c020f6e4ad",
+      "decision-record.md": "0724ec8fe24de8262e513f25d3cf1f33b6d14df2b140f687db34999e03a5df3a",
+      "implementation-summary.md": "8b86d490806e2a085138342d2bd6a1b1e6faaea65bb35d8692b2adcfe9ffb0c7"
     },
     "last_active_at": null
   }
