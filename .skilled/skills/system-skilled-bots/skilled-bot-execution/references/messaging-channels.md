@@ -11,7 +11,7 @@ trigger_phrases:
   - "discord gateway channel"
 importance_tier: normal
 contextType: reference
-version: 1.0.19.0
+version: 1.0.20.0
 ---
 
 # Bot Runs: Messaging Channels
@@ -329,7 +329,7 @@ Then send `482913` to the bot in a direct message. `bots channel setup discord` 
 
 **A silent Gateway.** A heartbeat Discord does not acknowledge before the next one is due closes the socket, and the listener waits at most 5 seconds for the close to be reported before it connects again and resumes. A Gateway that stays connected but answers nothing never holds the listener.
 
-**An event that fails.** An event the listener cannot take, for example because the links file cannot be read, is logged as kept for a replay. No later sequence is kept after it, so the next resume replays it, and the seen records drop the events after it that were already taken.
+**An event that fails.** An event the listener cannot take, for example because the links file cannot be read, is logged as kept for a replay. No later sequence is kept after it, so the next resume replays it, and the seen records drop the events after it that were already taken. Discord replays the missed events before it confirms the resume, so an event that fails again in the replay holds the sequence the same way, and the resume after that replays it once more.
 
 **Pacing.** Discord names no per-chat interval, so the descriptor declares 0. A response whose headers say a route has no calls left makes the next call to that route wait until the reset the headers name, before its 30-second timeout starts. A 429 is retried after the wait the provider named.
 

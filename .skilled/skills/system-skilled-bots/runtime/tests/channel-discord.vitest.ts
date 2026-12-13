@@ -279,7 +279,12 @@ class SilentSocket implements DiscordSocketLike {
 
   /** Deliver one Gateway payload as a message event. */
   deliver(payload: unknown): void {
-    for (const listener of this.listeners.get('message') ?? []) listener({ data: JSON.stringify(payload) });
+    this.emit('message', { data: JSON.stringify(payload) });
+  }
+
+  /** Fire one event on the socket, as a peer that answers late would. */
+  emit(type: string, event: { data?: unknown; code?: number }): void {
+    for (const listener of this.listeners.get(type) ?? []) listener(event);
   }
 }
 
@@ -369,6 +374,8 @@ async function fakeDiscord(): Promise<FakeDiscord> {
   let sessions = 0;
   let posted = 0;
   let port = 0;
+  // Every dispatch of the current session, so a resume replays the ones after the sequence it names, as Discord does.
+  let history: Array<{ t: string; s: number; d: unknown }> = [];
 
   const server = createServer((request, response) => {
     let raw = '';
@@ -432,6 +439,7 @@ async function fakeDiscord(): Promise<FakeDiscord> {
         }
         sessions += 1;
         sequence = 1;
+        history = [];
         connection.send({ op: 0, t: 'READY', s: sequence, d: { v: 10, session_id: `sess-${sessions}`, resume_gateway_url: `ws://127.0.0.1:${port}/resume`, user: { id: BOT_ID, username: 'skilled', bot: true }, application: { id: APP_ID }, guilds: [] } });
       }
       if (payload.op === 6) {
@@ -439,8 +447,10 @@ async function fakeDiscord(): Promise<FakeDiscord> {
           connection.send({ op: 9, d: false });
           return;
         }
-        sequence = Number((payload.d as { seq: unknown }).seq);
-        sequence += 1;
+        // Discord replays every missed event first and sends the resumed event after them.
+        const from = Number((payload.d as { seq: unknown }).seq);
+        for (const missed of history.filter((event) => event.s > from)) connection.send({ op: 0, t: missed.t, s: missed.s, d: missed.d });
+        sequence = Math.max(sequence, from) + 1;
         connection.send({ op: 0, t: 'RESUMED', s: sequence, d: {} });
       }
     };
@@ -497,6 +507,7 @@ async function fakeDiscord(): Promise<FakeDiscord> {
     resumes: () => connections.flatMap((connection) => connection.ops.filter((op) => op.op === 6).map((op) => op.d as { token: unknown; session_id: unknown; seq: unknown })),
     dispatch: (t, d) => {
       sequence += 1;
+      history.push({ t, s: sequence, d });
       connections.at(-1)?.send({ op: 0, t, s: sequence, d });
     },
     current: () => {
@@ -709,6 +720,16 @@ describe('a silent Gateway', () => {
     second.deliver({ op: 10, d: { heartbeat_interval: 60_000 } });
     expect(second.sent.find((payload) => payload.op === 6)?.d).toMatchObject({ session_id: 'sess-silent', seq: 1 });
 
+    // The abandoned socket answers late: a dispatch, then its close and an error. None of it reaches the loop.
+    first.deliver({ op: 0, s: 9, t: 'READY', d: { session_id: 'sess-stale', resume_gateway_url: 'wss://gateway-stale.discord.gg', user: { id: BOT_ID } } });
+    first.emit('close', { code: 4000 });
+    first.emit('error', {});
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(readDiscordSession(world.stateRoot, world.identity)).toMatchObject({ sessionId: 'sess-silent', sequence: 1, resumeUrl: 'wss://gateway-us-east1-b.discord.gg' });
+    expect(opened).toHaveLength(2);
+    expect(second.closes).toEqual([]);
+    expect(transport.status().running).toBe(true);
+
     await transport.stop();
     await vi.advanceTimersByTimeAsync(DISCORD_CLOSE_WAIT_MS);
     await running;
@@ -751,29 +772,40 @@ describe('a silent Gateway', () => {
 });
 
 describe('an event that fails is replayed', () => {
-  it('keeps no later sequence after a failed event, so the next resume replays it, and a resumed event lets the sequence move again', async () => {
+  it('holds the sequence before a failed event through a resume whose replay fails it again, and moves on once the replay takes it', async () => {
     const world = temporaryStateRoot();
     storeToken(world.stateRoot, world.identity);
     linkChat(world.stateRoot, world.identity, DM_CHAT, ADA);
-    const transport = scriptedTransport(world, world.identity, scriptedFetch().fetch);
-    const at = (frame: string, s: number): string => JSON.stringify({ ...(JSON.parse(frame) as Record<string, unknown>), s });
-    await transport.receive(JSON.stringify(READY));
+    const fake = await fakeDiscord();
+    const lines: string[] = [];
+    const transport = liveTransport(world, world.identity, fake, lines);
+    const running = transport.start({ push: () => {} });
+    await waitFor(() => readDiscordSession(world.stateRoot, world.identity).sessionId === 'sess-1');
+    const failures = (): number => lines.filter((line) => line.includes('kept for a replay')).length;
+    const hello = (JSON.parse(messageFrame({ id: '1090000000000000721', chatId: DM_CHAT, senderId: ADA, content: 'hello' })) as { d: unknown }).d;
 
-    // A damaged links file fails the event, and a later event that is taken does not move the kept sequence past it.
+    // A damaged links file fails the event, so the kept sequence stays before it.
     const links = readFileSync(linksFile(world.stateRoot, world.identity), 'utf8');
     writeFileSync(linksFile(world.stateRoot, world.identity), '{ torn');
-    await transport.receive(at(messageFrame({ id: '1090000000000000721', chatId: DM_CHAT, senderId: ADA, content: 'hello' }), 2));
-    await transport.receive(at(messageFrame({ id: '1090000000000000722', chatId: GUILD_CHAT, senderId: EVE, content: 'hello all', guild: true }), 3));
+    fake.dispatch('MESSAGE_CREATE', hello);
+    await waitFor(() => failures() === 1);
     expect(readDiscordSession(world.stateRoot, world.identity).sequence).toBe(1);
-    expect(readSeenRecord(world.stateRoot, world.identity, 'discord', 'message:1090000000000000721')).toBeNull();
 
-    // The resume replays the failed event, which is taken now, and the sequence moves on.
+    // The resume replays the event ahead of the resumed event, and it fails again there.
+    fake.current().send({ op: 7, d: null });
+    await waitFor(() => failures() === 2);
     writeFileSync(linksFile(world.stateRoot, world.identity), links);
-    await transport.receive(JSON.stringify({ op: 0, s: 4, t: 'RESUMED', d: {} }));
-    await transport.receive(at(messageFrame({ id: '1090000000000000721', chatId: DM_CHAT, senderId: ADA, content: 'hello' }), 2));
-    await transport.receive(at(messageFrame({ id: '1090000000000000722', chatId: GUILD_CHAT, senderId: EVE, content: 'hello all', guild: true }), 3));
-    expect(readSeenRecord(world.stateRoot, world.identity, 'discord', 'message:1090000000000000721')).not.toBeNull();
-    expect(readDiscordSession(world.stateRoot, world.identity).sequence).toBe(4);
+    // The reconnect request follows the resumed event on the socket, so the resumed event is taken before the next connect.
+    fake.current().send({ op: 7, d: null });
+    await waitFor(() => fake.resumes().length === 2);
+
+    // The second resume still starts before the failed event, and its replay takes it.
+    expect(fake.resumes().map((resume) => resume.seq)).toEqual([1, 1]);
+    await waitFor(() => readSeenRecord(world.stateRoot, world.identity, 'discord', 'message:1090000000000000721') !== null);
+    await waitFor(() => readDiscordSession(world.stateRoot, world.identity).sequence === 4);
+
+    await transport.stop();
+    await running;
   }, 60_000);
 });
 

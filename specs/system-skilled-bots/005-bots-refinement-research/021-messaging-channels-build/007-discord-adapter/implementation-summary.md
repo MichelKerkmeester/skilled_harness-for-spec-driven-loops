@@ -136,6 +136,8 @@ The worktree was brought to the integration head `bf660fbff54` by a fast-forward
 | After the review fixes, the same 10 files | 379 passed, exit 0: +7, all new Discord cases |
 | After the review fixes, `channel-approval`, `cli-channel`, `cli-setup`, `first-run-setup`, `channel-link` | 180 passed, exit 0, including the new 26-choice case |
 | After the review fixes, `npm run typecheck` | exit 0 |
+| Re-check fixes: `tests/channel-discord.vitest.ts` | 26 passed, exit 0 |
+| Re-check fixes: the 10 channel files plus `channel-approval` | 402 passed in 11 files, exit 0: the 10 files hold 379 as before, since the replay case was rewritten, not added; typecheck exit 0 |
 | Each review fix bites | Undoing each fix in turn fails its case: F1, F3, F4, F5, F6 and F7 one case each, F2 both cursor cases |
 <!-- /ANCHOR:verification -->
 
@@ -161,7 +163,7 @@ The worktree was brought to the integration head `bf660fbff54` by a fast-forward
 
 ### Review fixes
 
-The review found three P1 and five P2 findings, all fixed after the integration branch with the per-part cursor was merged in.
+The review found three P1 and five P2 findings, all fixed after the integration branch with the per-part cursor was merged in. Its re-check found no P0 or P1 and two P2s, F9 and F10, fixed after it.
 
 | Finding | Fix | Test that fails without it |
 |---------|-----|----------------------------|
@@ -173,6 +175,8 @@ The review found three P1 and five P2 findings, all fixed after the integration 
 | F6 (P2) a fatal close spent an identify on every relaunch | A close with 4010 to 4014 writes a `gateway-closed` health flag. A start reads it and stops before connecting, and a passing `bots channel setup discord` probe clears it | `a Gateway closed for good`, plus the setup probe case in `cli-channel-setup.vitest.ts` |
 | F7 (P2) no test between 14 and 15 minutes | A case at 14.5 minutes asserts the bot-message edit | `edit boundary` fails with the edit window set to the full 15 minutes |
 | F8 (P2) the per-process invalid-request count was undocumented | Documented in the channel reference and in limitation 3 | Documentation only |
+| F9 (P2, re-check) the resumed event cleared the hold, but Discord sends it after the replay, so an event that failed again in the replay was saved past | The hold is cleared when a resume is sent, not on the resumed event, so a replayed event that fails again holds the sequence past it. The fake Gateway now replays missed events before the resumed event | `holds the sequence before a failed event through a resume whose replay fails it again` fails with the old handler: the second resume names sequence 3, not 1 |
+| F10 (P2, re-check) the silent-socket case did not show late events are ignored | The abandoned socket delivers a dispatch, a close and an error after the deadline; the session, the socket count and the running state stay unchanged | Fails with the settled-socket guard removed from the message handler |
 <!-- /ANCHOR:limitations -->
 
 ---

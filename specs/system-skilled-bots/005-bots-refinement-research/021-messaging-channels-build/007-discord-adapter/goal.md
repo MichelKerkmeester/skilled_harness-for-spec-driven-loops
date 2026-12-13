@@ -78,6 +78,7 @@ and findings belong here.
 | Build | Done | Transport, name list row, setup table, listen row, halt line, docs and tests; see implementation-summary.md |
 | Final gates | Done | Targeted files and typecheck from the final state; numbers in implementation-summary.md and tasks.md. The whole suite is the coordinator's merge gate by the builder brief |
 | Review fixes | Done | Merged the integration branch (per-part cursor) as `a12bc2ebb51`, then fixed F1 to F8: bounded close wait, the cursor in `send`, the 25-button cap, failed-event replay, early press ack, the gateway-closed flag, the 14.5-minute edit case and the per-process guard note. 10 files 379 passed and 5 files 180 passed, typecheck exit 0 |
+| Re-check fixes | Done | F9: the replay hold survives the resumed event, and the fake Gateway replays before it. F10: late events from an abandoned socket are shown to be ignored |
 
 ### Deviations and findings
 

@@ -1019,7 +1019,9 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
     );
   };
 
-  // Set once an event fails to be taken, so no later sequence is kept and the next resume replays from the failed event. A ready or resumed event clears it.
+  // Set once an event fails to be taken, so no later sequence is kept and the next resume replays from the failed event.
+  // Only a new session or a new resume clears it, never the resumed event: Discord replays the missed events before it,
+  // so an event that fails again in the replay keeps the hold past the resumed event, and the resume after that replays it once more.
   let holdSequence = false;
 
   /** Record the sequence a dispatch carried once it is taken, so a relaunch resumes after it and a replay before it meets a seen record. */
@@ -1066,8 +1068,6 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
         return;
       }
       if (payload.t === 'RESUMED') {
-        // The events replayed after a resume are kept again, the one that failed first among them.
-        holdSequence = false;
         clearHealth();
         live = true;
       } else if (payload.t === 'MESSAGE_CREATE') {
@@ -1230,6 +1230,8 @@ export function createDiscordTransport(options: DiscordTransportOptions): Discor
             const interval = Number(asRecord(payload.d)?.heartbeat_interval);
             if (Number.isFinite(interval) && interval > 0) schedule(interval, true);
             if (resume !== null) {
+              // The replay starts after the kept sequence, so it begins with any event that failed, and each event it applies may be kept again.
+              holdSequence = false;
               send({ op: 6, d: { token, session_id: resume.sessionId, seq: resume.sequence } });
             } else {
               countIdentify();

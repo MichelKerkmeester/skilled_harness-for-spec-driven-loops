@@ -41,4 +41,27 @@ No P0 found.
 - **Comment hygiene.** I grepped the added `.ts` and `.cjs` lines for spec paths, REQ, AC, ADR and phase ids: no match, exit 1.
 - **Not run.** I did not run the whole runtime suite, per the brief, and made no live Discord call.
 
-COUNTS p0=0 p1=3
+## Re-check
+
+Re-read `a12bc2ebb51` (the merge of `8a897d1341d`) and the fix commit `ac598d57659`.
+
+| Id | Status | Evidence |
+| --- | --- | --- |
+| F1 | Fixed | `abandon()` (`channel-discord.ts:1192-1201`) closes the socket and arms a 5 s deadline that settles the connect whether or not a close event comes. Missed heartbeat, op 7, op 9, `stop()` and `stopOnRejection` all go through it. Once settled, the old socket's messages are ignored (`:1219`), and a late close or error is a no-op (`:1177`). `closeSocket` is cleared only while it still points at that socket's own closer, so a late settle cannot clear the next socket's handle. The loop opens the next socket only after `runSocket` resolves, so two live sockets cannot exist. Messages from the old socket are still taken during the 5 s wait, but no other socket exists then. A fake-timer case with a socket that never reports close now resumes on a second socket. |
+| F2 | Fixed | `send(intent, cursor?)` uses `cursorParts`, loops from `fromPart`, calls `cursor?.landed(index, id)` after each post, passes `landedUnrecorded` to `sendError`, and keeps the buttons on the last stored part. This matches the Telegram and Slack pattern. The merge left the cursor intact for the other transports: `git diff 8a897d1341d HEAD` is empty for `channel-telegram.ts`, `channel-slack.ts`, `channel-signal.ts` and `channel-whatsapp.ts`. `channel-queue.ts` changes only by the button-count lines and `channel.ts` only by the Discord rows. |
+| F3 | Fixed | `BUTTON_COUNT_MAX = { discord: 25 }` is read by `promptForm`, which serves both the queue and delivery, and by `takesTypedReply`. A channel with no row reads `Infinity`, so Slack, Telegram, Signal and WhatsApp keep exactly the earlier result. The new `channel-approval` case sends 26 choices as text and accepts a typed 26, while 25 still draw buttons. |
+| F4 | Partly fixed, see F9 | A failed event now sets `holdSequence`, so no later sequence is saved and a resume replays from the failed event. Replays cannot apply anything twice: every effect of a message or press sits behind the seen-record check (`takeEvent` P1, `takeAttachment`, `takeInteraction`, `acknowledgeEarly`). A crash between `answerItem` and the seen write reads back as `duplicate`, as before. |
+| F5 | Fixed | `acknowledgeEarly` sends the type 6 callback from the socket's message handler, ahead of the chain, after a seen-record read only. `takeInteraction` awaits that ack instead of sending a second one. It is still before any write. `readSeenRecord` never throws, so the handler cannot raise out of the event listener. |
+| F6 | Fixed | Closes 4010 to 4014 write a `gateway-closed` health flag. Every later start reads it before connecting and halts with no identify. Only a setup run whose probe passes clears it, and the listen verb's own probe does not. |
+| F7 | Fixed | There is now a 14.5-minute case. |
+| F8 | Fixed (documented) | `messaging-channels.md` now states that each process keeps its own count. |
+| F9 (new) | P2, open | **Code:** `channel-discord.ts:1068-1071` and `:1086`. **What is wrong:** the RESUMED handler clears `holdSequence` and then saves RESUMED's own sequence. Discord's Gateway docs say a resume replays the missed events first and sends RESUMED last, to mark the end of the replay. The fake Gateway (`channel-discord.vitest.ts:444`) and the new replay case (`:754-776`) send RESUMED first, the reverse order. **Effect in production:** the failed event is retried once during the replay. If it fails again, RESUMED clears the hold and saves a sequence past it, so it is dropped after one retry and not kept for the next resume as the comment and log line say. Nothing is applied twice; this only limits how many times an event is retried. **Suggested fix:** clear the hold on RESUMED only if no replayed event failed since the resume began, or reword the comment and log line to say one retry. Make the fake send RESUMED after the replay. |
+| F10 (new) | P2, open | **What is wrong:** the silent-Gateway case does not deliver a message or a close on the first socket after the 5 s deadline. **Effect:** the old-socket guard (`:1219`, `:1177`) is confirmed only by reading the code, not by a test. **Suggested fix:** add `first.deliver(...)` after the second socket opens and assert that nothing is taken. |
+
+**Checks run on `ac598d57659`:**
+- I ran `npx vitest run --no-coverage` over every `tests/channel*.vitest.ts`, `tests/cli-channel*.vitest.ts` and `tests/queue-property.vitest.ts`, with `SKILLED_BOTS_STATE_ROOT` set to a throwaway scratch folder (still empty afterwards, then removed). Result: 12 files, 398 passed, exit 0.
+- `npm run typecheck` exited 0.
+- I grepped the fix diff's added `.ts` lines for spec paths and ids: no match, exit 1.
+- I wrote no separate probe. F9's ordering is read from the code and Discord's documented replay order, not run against a live Gateway.
+
+COUNTS p0=0 p1=0
