@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e8e7e54a49463bb4c6dcb4e20738aae0916a860d6b613f6bb009b5234c56683c",
+  "manifestHash": "06931350e32b60e4157b664dc4bf2a12a2cde5c2913856d39e596a73a16ba092",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -888,6 +888,9 @@
     ],
     "003 post program quality pass rollup": [
       "003-post-program-quality-pass rollup"
+    ],
+    "003 quoted path self binding operator decisions": [
+      "003-quoted-path-self-binding operator decisions"
     ],
     "003 readme cluster update adr": [
       "003 readme cluster update ADR"
@@ -4479,6 +4482,9 @@
     ],
     "018 auto migration plan": [
       "018 auto migration plan"
+    ],
+    "018 auto record bound packet operator decisions": [
+      "018-auto-record-bound-packet operator decisions"
     ],
     "018 code embedder coderank": [
       "018 code embedder coderank"
@@ -11256,6 +11262,9 @@
     "agent mode subagent": [
       "agent mode subagent"
     ],
+    "agent notification binds spec folder": [
+      "agent notification binds spec folder"
+    ],
     "agent parallelization thresholds": [
       "agent parallelization thresholds"
     ],
@@ -11309,6 +11318,24 @@
     ],
     "agent registry step": [
       "agent registry step"
+    ],
+    "agent report binds spec folder": [
+      "agent report binds spec folder"
+    ],
+    "agent report prompt filter": [
+      "agent report prompt filter"
+    ],
+    "agent report prompt filter decision record": [
+      "agent report prompt filter decision record"
+    ],
+    "agent report prompt filter implementation summary": [
+      "agent report prompt filter implementation summary"
+    ],
+    "agent report prompt filter plan": [
+      "agent report prompt filter plan"
+    ],
+    "agent report prompt filter tasks": [
+      "agent report prompt filter tasks"
     ],
     "agent routing documentation": [
       "agent routing documentation"
@@ -15088,6 +15115,18 @@
     "auto rebuild trigger index": [
       "auto rebuild trigger index"
     ],
+    "auto record bound packet": [
+      "auto record bound packet"
+    ],
+    "auto record bound packet implementation summary": [
+      "auto record bound packet implementation summary"
+    ],
+    "auto record bound packet plan": [
+      "auto record bound packet plan"
+    ],
+    "auto record bound packet tasks": [
+      "auto record bound packet tasks"
+    ],
     "auto record operator answers at stop": [
       "auto record operator answers at stop"
     ],
@@ -16485,6 +16524,9 @@
     ],
     "bind if unbound goal": [
       "bind if unbound goal"
+    ],
+    "bind on the same turn only": [
+      "bind on the same turn only"
     ],
     "bind or resend a session goal": [
       "bind or resend a session goal"
@@ -87432,6 +87474,9 @@
     "phase 18 align sk git": [
       "phase 18 align sk git"
     ],
+    "phase 18 auto record bound packet": [
+      "phase 18 auto record bound packet"
+    ],
     "phase 18 benchmark redesign and remeasure": [
       "phase 18 benchmark redesign and remeasure"
     ],
@@ -96526,6 +96571,18 @@
     ],
     "quoted executor verification plan": [
       "quoted executor verification plan"
+    ],
+    "quoted path self binding": [
+      "quoted path self binding"
+    ],
+    "quoted path self binding implementation summary": [
+      "quoted path self binding implementation summary"
+    ],
+    "quoted path self binding plan": [
+      "quoted path self binding plan"
+    ],
+    "quoted path self binding tasks": [
+      "quoted path self binding tasks"
     ],
     "quoted text voice rewrite": [
       "quoted text voice rewrite"
@@ -128490,6 +128547,9 @@
     "stop hook metadata patch": [
       "stop-hook metadata patch"
     ],
+    "stop hook misfiled answers": [
+      "stop hook misfiled answers"
+    ],
     "stop hook option menu": [
       "stop hook option menu"
     ],
@@ -133394,6 +133454,9 @@
     ],
     "task marker stripping": [
       "task marker stripping"
+    ],
+    "task notification spec gate": [
+      "task notification spec gate"
     ],
     "task prefix": [
       "task prefix"

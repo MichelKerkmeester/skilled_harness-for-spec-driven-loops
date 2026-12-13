@@ -1,5 +1,5 @@
 {
-  "corpusHash": "470b08276ff8a0023d173486402180decf1bf28434a4363bd38354523998fcaf",
+  "corpusHash": "91eb254177b58c846a67b737b88b39d79744275f6c526bef5c0f9c60e2f92a87",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 30963,
+  "includedPathCount": 30978,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -10757,6 +10757,11 @@
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/plan.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/spec.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/017-orphan-session-adopt/tasks.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/decision-record.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/plan.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/spec.md",
+    "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/tasks.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/decision-record.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/goal.md",
     "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/handover.md",
@@ -12454,6 +12459,16 @@
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/review/scope-sweep.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/decision-record.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/decision-record.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/tasks.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/plan.md",
@@ -30987,7 +31002,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "e8e7e54a49463bb4c6dcb4e20738aae0916a860d6b613f6bb009b5234c56683c",
+  "manifestHash": "06931350e32b60e4157b664dc4bf2a12a2cde5c2913856d39e596a73a16ba092",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32770,6 +32785,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/research/lineages",
       "reason": "excluded directory"
     },
@@ -34011,6 +34030,14 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/002-spec-gate-ask-reduction/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/003-quoted-path-self-binding/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/004-agent-report-prompt-filter/scratch",
       "reason": "excluded directory"
     },
     {

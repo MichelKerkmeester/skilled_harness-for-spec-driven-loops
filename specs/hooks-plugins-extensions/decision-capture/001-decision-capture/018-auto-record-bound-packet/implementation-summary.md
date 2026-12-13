@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet"
-    last_updated_at: "2026-12-13T08:51:26Z"
+    last_updated_at: "2026-12-13T08:57:49Z"
     last_updated_by: "generate-context"
-    recent_action: "Round 2 review: linked-worktree gap recorded as a known limitation"
-    next_safe_action: "Commit, then merge to main, rebuild and tick T009"
+    recent_action: "Merged to main, rebuilt and verified there, T009 ticked, packet closed"
+    next_safe_action: "None, packet complete"
     packet_purpose: "Purpose: The Stop hook writes queued answers only into the packet the spec gate bound the session to."
     blockers: []
     key_files:
@@ -20,17 +20,17 @@ _memory:
       - ".skilled/hooks/decision-capture/README.md"
       - ".skilled/hooks/session-lifecycle/README.md"
     session_dedup:
-      fingerprint: "sha256:dc4d86444ac65e6ef8f3067ec33a7e122232bd91fd7521fc2a72deb7dd770f2e"
+      fingerprint: "sha256:687bc6a1298b39ccab5183011ec10481796092ec0eea4d75f02ac3e6c4005634"
       session_id: "scaffold-018-auto-record-bound-packet"
       parent_session_id: null
     session_ref:
       runtime: "claude"
       sessionId: "4be10227-6279-47eb-ac53-8332091624a6"
-      workspace: "/Users/michelkerkmeester/worktrees/public/696-answer-binding-provenance"
-      savedAt: "2026-12-13T08:51:26Z"
+      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
+      savedAt: "2026-12-13T08:57:49Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -113,6 +113,7 @@ The three misfiled rows were traced by their source tags to this hook, then remo
 | Symlinked-root case, code that compared unresolved paths | FAIL, `status: 'skipped'` where `recorded` was expected, 1 failed and 34 passed (35) |
 | Stop hook suite, after the review fix | 35 passed (35) |
 | Runtime typecheck, lint and build, after the review fix | Each exit 0, `realPathOrNull` present in `dist/hooks/claude/session-stop.js` |
+| Main after merge `09bf1c78696` | Build exit 0, `realPathOrNull` in the built hook, Stop hook suite 35 passed (35) |
 <!-- /ANCHOR:verification -->
 
 ---
