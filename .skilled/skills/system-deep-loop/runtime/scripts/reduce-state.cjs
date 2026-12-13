@@ -691,6 +691,14 @@ function buildRefutationPass(records) {
   };
 }
 
+// A refutation pass is dispatched to hunt for a reason the presumed-clean verdict
+// is wrong, not to sweep a dimension the scheduled passes still owe. Counting its
+// row as coverage would let one hunt clear a gate no ordinary pass paid for, so
+// every coverage reader leaves it out.
+function isRefutationIterationRecord(record) {
+  return record?.kind === 'refutation';
+}
+
 /**
  * The iteration numbers a refutation pass ran as. A finding raised there is
  * first seen in one of those runs; the `kind` marker is what distinguishes the
@@ -1260,16 +1268,29 @@ function buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords = [
 
   // What the self-check concluded about a claim rides along with the severity it
   // left the finding at, so a reader holding only the registry can still tell a
-  // claim confirmed from one nobody could decide. The fields appear only when a
-  // check concluded something: a run with no second opinion keeps the finding
-  // shape it had before they existed.
+  // claim confirmed from one nobody could decide. A reproduction that ran beside
+  // the check rides on the same entry: its status, the exit it observed and the
+  // tail it captured are the evidence a re-review replays. Every group appears
+  // only when the row carried it, so a run with no second opinion and no
+  // reproduction keeps the finding shape it had before they existed.
   function selfCheckFields(claimAdjudication) {
-    if (!claimAdjudication?.checkStatus) return {};
-    const fields = { checkStatus: claimAdjudication.checkStatus };
-    if (claimAdjudication.producer) fields.producer = claimAdjudication.producer;
-    if (claimAdjudication.verifier) fields.verifier = claimAdjudication.verifier;
-    if (claimAdjudication.verifierRelation) {
-      fields.verifierRelation = claimAdjudication.verifierRelation;
+    if (!claimAdjudication) return {};
+    const fields = {};
+    if (claimAdjudication.checkStatus) {
+      fields.checkStatus = claimAdjudication.checkStatus;
+      if (claimAdjudication.producer) fields.producer = claimAdjudication.producer;
+      if (claimAdjudication.verifier) fields.verifier = claimAdjudication.verifier;
+      if (claimAdjudication.verifierRelation) {
+        fields.verifierRelation = claimAdjudication.verifierRelation;
+      }
+    }
+    // The three travel as one result: a finding whose packet carried no
+    // reproduction has none of them, while a reproduction that observed nothing
+    // still records `not-run` with a null exit rather than reading as absent.
+    if (claimAdjudication.reproductionStatus) {
+      fields.reproductionStatus = claimAdjudication.reproductionStatus;
+      fields.reproductionObservedExit = claimAdjudication.reproductionObservedExit;
+      fields.reproductionTail = claimAdjudication.reproductionTail;
     }
     return fields;
   }
@@ -1352,6 +1373,12 @@ function buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords = [
       return;
     }
     existing.lastSeen = run;
+    // A hunt that restates a finding the review already holds still raised it:
+    // the registry keeps one row, and the marker is how the dimension's yield
+    // learns the pass had to surface the defect again.
+    if (refutationRuns.has(run)) {
+      existing.refutationRaised = true;
+    }
     if (existing.severity !== canonicalSeverity) {
       existing.transitions.push({
         iteration: run,
@@ -1551,6 +1578,21 @@ function buildDimensionUniverse(config) {
   return universe;
 }
 
+// A review can be limited to a subset of dimensions, and a focus outside that list
+// would send the refutation pass into a dimension the review never reads. The
+// canonical order still decides among the configured names, not the order they were
+// written in. 'all' and an absent list keep the whole universe as the candidate set.
+function buildRefutationFocusDimensions(universe, config) {
+  const raw = config && config.reviewDimensions;
+  const configured = Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(',') : []);
+  const names = configured.map((entry) => String(entry).trim().toLowerCase()).filter(Boolean);
+  if (names.length === 0 || names.includes('all')) {
+    return universe;
+  }
+  const focus = universe.filter((dimension) => names.includes(dimension));
+  return focus.length > 0 ? focus : universe;
+}
+
 // A canonical name still matches anywhere in the text, as it always has. A custom name
 // can be as short as 'ui' or 'api', which sit inside common words, so it must stand
 // as a whole word.
@@ -1577,6 +1619,9 @@ function buildDimensionCoverage(iterationRecords, strategyDimensions, universe =
   }
 
   for (const record of iterationRecords) {
+    if (isRefutationIterationRecord(record)) {
+      continue;
+    }
     if (!Array.isArray(record.dimensions)) {
       continue;
     }
@@ -1611,7 +1656,7 @@ function buildDimensionCoverage(iterationRecords, strategyDimensions, universe =
  * advisory: it names where the next refutation pass should hunt, and no
  * convergence weight, gate or verdict reads it.
  */
-function buildDimensionYield(findings, universe = REQUIRED_DIMENSIONS) {
+function buildDimensionYield(findings, universe = REQUIRED_DIMENSIONS, focusDimensions = universe) {
   const yieldByDimension = {};
   for (const dimension of universe) {
     yieldByDimension[dimension] = {
@@ -1641,15 +1686,21 @@ function buildDimensionYield(findings, universe = REQUIRED_DIMENSIONS) {
     if (finding.refutationRaised) entry.refutationRaised += 1;
   }
 
-  // Ties fall to the canonical order, and so does a run with nothing to weigh:
-  // the first configured dimension is the one the review would sweep first. The
-  // focus is a block-level scalar beside the per-dimension entries, so a reader
-  // walks dimensions by name instead of treating every key as a yield entry.
-  let refutationFocus = universe[0] ?? null;
-  let highestShare = -1;
+  // Ties fall to the canonical order, and so does a run with nothing to weigh.
+  // The focus is chosen from the dimensions the review actually reads, so a
+  // configured subset never sends the pass outside it, while a full or absent
+  // list still starts from the first universe entry. The focus is a block-level
+  // scalar beside the per-dimension entries, so a reader walks dimensions by
+  // name instead of treating every key as a yield entry.
   for (const dimension of universe) {
     const entry = yieldByDimension[dimension];
     entry.missRate = entry.refutationRaised / Math.max(1, entry.confirmed + entry.refutationRaised);
+  }
+
+  let refutationFocus = focusDimensions[0] ?? null;
+  let highestShare = -1;
+  for (const dimension of focusDimensions) {
+    const entry = yieldByDimension[dimension];
     const share = (entry.refuted + entry.abstained) / Math.max(1, entry.raised);
     if (share > highestShare) {
       highestShare = share;
@@ -2340,12 +2391,13 @@ function buildReviewFrontier(storeData, iterationRecords, config) {
   const storedNodes = Array.isArray(storeData?.nodes) ? storeData.nodes : [];
   // Only an attempt that produced evidence counts as a visit: an errored or timed
   // out record is retried work and a thought is no review, so neither is depth
-  // the node has already spent nor a dimension it covered.
+  // the node has already spent nor a dimension it covered. A refutation pass is
+  // the same: its hunt spends no scheduled depth and answers no dimension.
   const visits = [];
   const nodes = storedNodes.map((node) => {
     const nodeId = node.nodeId;
     const records = reviewRecordsForNode(nodeId, history, iterationRecords)
-      .filter(isEvidenceBearingIteration);
+      .filter((record) => isEvidenceBearingIteration(record) && !isRefutationIterationRecord(record));
     const runs = records.map((record) => getIterationRun(record)).filter((run) => run !== null);
     visits.push({ spent: records.length, lastIteration: runs.length > 0 ? Math.max(...runs) : null });
     const covered = new Set();
@@ -2529,7 +2581,11 @@ function buildRegistry(strategyDimensions, iterationFiles, iterationRecords, con
   const dimensionUniverse = buildDimensionUniverse(config);
   const { openFindings, resolvedFindings, abstainedP0, abstainedP1 } = buildFindingRegistry(iterationFiles, iterationRecords, deltaRecords, dimensionUniverse);
   const dimensionCoverage = buildDimensionCoverage(iterationRecords, strategyDimensions, dimensionUniverse);
-  const dimensionYield = buildDimensionYield([...openFindings, ...resolvedFindings], dimensionUniverse);
+  const dimensionYield = buildDimensionYield(
+    [...openFindings, ...resolvedFindings],
+    dimensionUniverse,
+    buildRefutationFocusDimensions(dimensionUniverse, config),
+  );
   const findingsBySeverity = buildFindingsBySeverity(openFindings);
   const convergenceScore = computeConvergenceScore(iterationRecords);
   const graphConvergence = buildGraphConvergenceRollup(iterationRecords);

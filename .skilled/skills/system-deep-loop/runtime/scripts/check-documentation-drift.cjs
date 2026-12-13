@@ -359,7 +359,7 @@ function factsGateObjectText(source) {
   return source.slice(start);
 }
 
-/** Reports a doc that calls a present gate spec-only or calls a missing gate live, naming the doc and line. */
+/** Reports a mapped doc that is missing, calls a present gate spec-only or calls a missing gate live, naming the doc and line. */
 function factsGateStatusErrors(root) {
   const mapPath = path.resolve(root, FACTS_GATE_STATUS_MAP);
   const convergencePath = path.resolve(root, FACTS_CONVERGENCE_SCRIPT);
@@ -371,7 +371,12 @@ function factsGateStatusErrors(root) {
     const present = new RegExp(`(?:^|\\n)\\s*${gateId}\\s*:`, 'u').test(gateObject);
     const expectedLive = entry.status === 'live';
     const docPath = path.resolve(root, entry.doc);
-    if (!fs.existsSync(docPath)) continue;
+    // A moved or renamed doc would otherwise retire its own check, so a stale
+    // entry fails until it names a doc that exists.
+    if (!fs.existsSync(docPath)) {
+      errors.push(`facts: ${FACTS_GATE_STATUS_MAP}: ${gateId} names ${entry.doc}, which does not exist`);
+      continue;
+    }
     const marker = new RegExp(`${entry.marker}\\s*:\\s*(SPEC ONLY|LIVE)\\b`, 'iu');
     read(docPath).split(/\r?\n/u).forEach((line, index) => {
       if (!line.includes(gateId)) return;

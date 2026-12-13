@@ -106,11 +106,11 @@ function withFixture(files: Record<string, string>, run: (root: string) => void)
   }
 }
 
-function gateStatusMap(status: 'live' | 'spec-only'): string {
+function gateStatusMap(status: 'live' | 'spec-only', doc = CONVERGENCE_DOC_REL): string {
   return `${JSON.stringify({
     gates: {
       fixCompletenessReplayGate: {
-        doc: CONVERGENCE_DOC_REL,
+        doc,
         marker: 'GATE STATUS',
         status,
       },
@@ -303,6 +303,23 @@ describe('check-documentation-drift.cjs --facts', () => {
         expect(factsErrors(result)).toContain(
           `facts: ${CONVERGENCE_DOC_REL}:3: calls fixCompletenessReplayGate live, `
             + 'but convergence.cjs does not define the gate',
+        );
+      },
+    );
+  });
+
+  it('reports a gate map entry whose doc does not exist and names the entry', () => {
+    const missingDoc = '.skilled/skills/system-deep-loop/deep-review/references/convergence/moved-away.md';
+    withFixture(
+      {
+        [GATE_MAP_REL]: gateStatusMap('live', missingDoc),
+        [CONVERGENCE_SCRIPT_REL]: convergenceScript(['fixCompletenessReplayGate']),
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(1);
+        expect(factsErrors(result)).toContain(
+          `facts: ${GATE_MAP_REL}: fixCompletenessReplayGate names ${missingDoc}, which does not exist`,
         );
       },
     );

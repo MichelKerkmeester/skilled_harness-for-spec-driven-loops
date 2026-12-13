@@ -418,14 +418,12 @@ function judgeSubmission(adjudication, session, slotIndex, answer, assignment) {
   }
   const requestedOutcome = typeof answer.outcome === 'string' ? answer.outcome : '';
   const allowed = new Set(Object.values(adjudication.JudgmentOutcomes));
-  let outcome;
-  if (allowed.has(requestedOutcome)) {
-    outcome = requestedOutcome;
-  } else if (preferred !== undefined && preferred !== null) {
-    outcome = adjudication.JudgmentOutcomes.PREFERENCE;
-  } else {
-    outcome = adjudication.JudgmentOutcomes.TIE;
+  if (!allowed.has(requestedOutcome)) {
+    // An unrecognised outcome is a malformed answer: a label alone never states a
+    // judgment, and guessing one would let a broken answer confirm or refute a claim.
+    throw new Error('Judge gave an outcome outside the known judgment outcomes');
   }
+  const outcome = requestedOutcome;
   const isPreference = outcome === adjudication.JudgmentOutcomes.PREFERENCE;
   if (isPreference && (preferred === undefined || preferred === null)) {
     throw new Error('A preference answer must name one opaque label');
@@ -568,13 +566,33 @@ async function createVerifiedSnapshotReplay(libraries, options) {
       snapshot: options.claim.packet,
     },
   }, registry);
-  const snapshotProof = await authorizeSnapshotAppend(
-    ledger,
-    gateway,
-    policyRegistry,
-    snapshotEvent,
+  // A retry reuses the snapshot this finding already recorded. The ledger binds one
+  // event identity to one digest, and a second authorization for that identity is
+  // refused, so appending again would read as an unavailable check. Reusing the
+  // recorded bytes also keeps the replay fingerprint stable across runs.
+  const existingEvents = await ledger.readVerifiedEvents();
+  const recordedSnapshot = existingEvents.find(
+    (verified) => verified.event.effective.envelope.event_id === snapshotEvent.envelope.event_id,
   );
-  await locksAndFencing.appendAuthorizedThroughFence(ledger, snapshotEvent, snapshotProof);
+  if (recordedSnapshot) {
+    const recordedPacketDigest = eventEnvelope.sha256Bytes(eventEnvelope.canonicalBytes(
+      recordedSnapshot.event.effective.envelope.payload.snapshot,
+    ));
+    const currentPacketDigest = eventEnvelope.sha256Bytes(
+      eventEnvelope.canonicalBytes(options.claim.packet),
+    );
+    if (recordedPacketDigest !== currentPacketDigest) {
+      throw new Error('The snapshot ledger already holds a different claim packet for this finding');
+    }
+  } else {
+    const snapshotProof = await authorizeSnapshotAppend(
+      ledger,
+      gateway,
+      policyRegistry,
+      snapshotEvent,
+    );
+    await locksAndFencing.appendAuthorizedThroughFence(ledger, snapshotEvent, snapshotProof);
+  }
 
   const projection = { findingIds: [] };
   const componentRegistry = new replayFingerprint.ReplayComponentRegistry([{
@@ -613,36 +631,44 @@ async function createVerifiedSnapshotReplay(libraries, options) {
     rangeEndSequence: 1,
     replay,
   });
-  const attestation = replayFingerprint.prepareReplayFingerprintAttestation(
-    derived,
-    registry,
-    versionRegistry,
-    {
-      eventId: `claim-packet-attestation-${findingHash}`,
-      streamId: `claim-packet-attestation-${findingHash}`,
-      streamSequence: 2,
-      occurredAt: timestamp,
-      recordedAt: timestamp,
-      producer: { name: 'adjudicate-claims', version: '1' },
-      authorityEpoch: AUTHORITY.epoch,
-      correlationId: runId,
-      causationId: snapshotEvent.envelope.event_id,
-      idempotencyKey: `claim-packet-attestation-${findingHash}`,
-    },
+  const attestationEventId = `claim-packet-attestation-${findingHash}`;
+  // The attestation is bound to the same prior head, so a retry skips its
+  // authorization too and lets the verification below read the recorded one.
+  const recordedAttestation = existingEvents.some(
+    (verified) => verified.event.effective.envelope.event_id === attestationEventId,
   );
-  const attestationProof = await authorizeSnapshotAppend(
-    ledger,
-    gateway,
-    policyRegistry,
-    attestation,
-  );
-  await replayFingerprint.recordReplayFingerprintAttestation(
-    ledger,
-    attestation,
-    attestationProof,
-    derived,
-    versionRegistry,
-  );
+  if (!recordedAttestation) {
+    const attestation = replayFingerprint.prepareReplayFingerprintAttestation(
+      derived,
+      registry,
+      versionRegistry,
+      {
+        eventId: attestationEventId,
+        streamId: `claim-packet-attestation-${findingHash}`,
+        streamSequence: 2,
+        occurredAt: timestamp,
+        recordedAt: timestamp,
+        producer: { name: 'adjudicate-claims', version: '1' },
+        authorityEpoch: AUTHORITY.epoch,
+        correlationId: runId,
+        causationId: snapshotEvent.envelope.event_id,
+        idempotencyKey: `claim-packet-attestation-${findingHash}`,
+      },
+    );
+    const attestationProof = await authorizeSnapshotAppend(
+      ledger,
+      gateway,
+      policyRegistry,
+      attestation,
+    );
+    await replayFingerprint.recordReplayFingerprintAttestation(
+      ledger,
+      attestation,
+      attestationProof,
+      derived,
+      versionRegistry,
+    );
+  }
   const verification = await replayFingerprint.verifyReplayFingerprint({
     ledger,
     eventRegistry: registry,
@@ -739,10 +765,6 @@ function mapVerdictToCheckStatus(adjudication, adaptedVerdict, session) {
 async function createClaimSession(libraries, options) {
   const { adjudication } = libraries;
   const findingHash = shortHash(options.claim.findingId);
-  const adjudicationId = sanitizeIdentity(
-    `adjudication-${findingHash}`,
-    `adjudication-${findingHash}`,
-  );
   const verifiedReplay = await createVerifiedSnapshotReplay(libraries, options);
   const built = buildClaimCandidates(adjudication, options.claim, options.producer);
   const request = adjudication.createDeepReviewAdjudicationRequest({
@@ -768,6 +790,14 @@ async function createClaimSession(libraries, options) {
     deblindingAuthorizer: () => null,
     now: options.now,
   });
+  // A re-adjudication is a new session: the service ledger refuses a second request
+  // event under an identity it already holds, so the suffix grows with the events the
+  // ledger has already recorded.
+  const attemptSequence = (await service.ledger.getVerifiedHead()).sequence;
+  const adjudicationId = sanitizeIdentity(
+    `adjudication-${findingHash}-${attemptSequence}`,
+    `adjudication-${findingHash}-${attemptSequence}`,
+  );
   await service.acceptRequest(adjudicationId, request, built.candidates, verifiedReplay);
   const judgeProfile = buildJudgeProfile(options.claim, options.verifier);
   const mirrored = await service.planMirroredAssignments(adjudicationId, [judgeProfile]);
@@ -819,6 +849,21 @@ function rowFor(claim, checkStatus, reason, producer, verifier, verifierRelation
     adjudicationEvidenceId: evidenceId,
     reason,
   };
+}
+
+// A service or dispatch failure is not a second opinion. The row names the producer as
+// its own verifier so the workflow runs the same-model referee, rather than claiming a
+// cross-executor check that never concluded.
+function unavailableRow(claim, producer) {
+  return rowFor(
+    claim,
+    'abstained',
+    'adjudication-unavailable',
+    producer,
+    producer,
+    'same-model',
+    null,
+  );
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -901,15 +946,7 @@ async function runBatch(libraries, options) {
   const rows = [];
   for (const session of sessions) {
     if (session.error || !session.service) {
-      rows.push(rowFor(
-        session.claim,
-        'abstained',
-        'adjudication-unavailable',
-        options.producer,
-        options.verifier,
-        'cross-executor',
-        null,
-      ));
+      rows.push(unavailableRow(session.claim, options.producer));
       continue;
     }
     try {
@@ -940,15 +977,7 @@ async function runBatch(libraries, options) {
         verdict.verdictEvidenceId,
       ));
     } catch {
-      rows.push(rowFor(
-        session.claim,
-        'abstained',
-        'adjudication-unavailable',
-        options.producer,
-        options.verifier,
-        'cross-executor',
-        null,
-      ));
+      rows.push(unavailableRow(session.claim, options.producer));
     }
   }
   return { rows, dispatchCount };

@@ -153,6 +153,33 @@ describe('adjudicate claims', () => {
     });
   });
 
+  it('adjudicates the same finding twice in one artifact dir', async () => {
+    const artifactDir = temporaryRoot();
+    const options = {
+      claims: [claimPacket()],
+      producer,
+      verifier,
+      artifactDir,
+      libraries,
+      judge: async (context: JudgeContext) => answersFor(context, () => 'CANDIDATE A:'),
+    };
+
+    const first = await adjudicateClaims(options);
+    const second = await adjudicateClaims(options);
+
+    expect(first.findings[0].checkStatus).toBe('confirmed');
+    expect(second.dispatchCount).toBe(6);
+    expect(second.findings[0]).toMatchObject({
+      findingId: 'F-001',
+      checkStatus: 'confirmed',
+      producer,
+      verifier,
+      verifierRelation: 'cross-executor',
+      reason: 'stable-preference-for-claim',
+    });
+    expect(second.findings[0].adjudicationEvidenceId).toMatch(/^verdict-/);
+  });
+
   it('refutes a claim when the cross-executor judges stably prefer its negation', async () => {
     const artifactDir = temporaryRoot();
     const result = await adjudicateClaims({
@@ -236,7 +263,39 @@ describe('adjudicate claims', () => {
 
     expect(result.findings[0]).toMatchObject({
       checkStatus: 'abstained',
-      verifierRelation: 'cross-executor',
+      verifier: { executor: producer.executor, model: producer.model },
+      verifierRelation: 'same-model',
+      adjudicationEvidenceId: null,
+      reason: 'adjudication-unavailable',
+    });
+  });
+
+  it('treats an unknown judge outcome as malformed and abstains instead of reading the label', async () => {
+    const artifactDir = temporaryRoot();
+    const result = await adjudicateClaims({
+      claims: [claimPacket()],
+      producer,
+      verifier,
+      artifactDir,
+      libraries,
+      judge: async (context: JudgeContext) => JSON.stringify({
+        answers: context.claims.map(({ findingId, assignment }) => ({
+          findingId,
+          outcome: 'strongly-supports',
+          preferredOpaqueLabel: preferredLabel(assignment, 'CANDIDATE A:'),
+          rationale: `judged ${context.slotKind} from the cited excerpt`,
+          evidenceLocators: ['src/retry.ts:40'],
+          uncertainty: 0.1,
+          hardVeto: false,
+        })),
+      }),
+    });
+
+    expect(result.dispatchCount).toBe(1);
+    expect(result.findings[0]).toMatchObject({
+      checkStatus: 'abstained',
+      verifier: { executor: producer.executor, model: producer.model },
+      verifierRelation: 'same-model',
       adjudicationEvidenceId: null,
       reason: 'adjudication-unavailable',
     });

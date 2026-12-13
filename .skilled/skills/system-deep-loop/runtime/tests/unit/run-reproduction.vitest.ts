@@ -3,10 +3,10 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // Proves a reproduction is only ever evidence: the command runs in a copy of the
-// review target under the artifact directory, a matching exit is reproduced and a
-// different one is not reproduced, a command that never exits is not run, a
-// working directory outside the scratch root is refused, and no run changes the
-// live tree it copied from.
+// review target under the artifact directory, even when that directory sits
+// inside the target, a matching exit is reproduced and a different one is not
+// reproduced, a command that never exits is not run, a working directory outside
+// the scratch root is refused, and no run changes the live tree it copied from.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -96,6 +96,26 @@ describe('run-reproduction', () => {
       reproductionObservedExit: 1,
     });
     expect(existsSync(join(fixture.artifactDir, 'repro', 'f1', 'sentinel.txt'))).toBe(true);
+  });
+
+  it('runs a reproduction when the artifact directory sits inside the target', () => {
+    const fixture = makeFixture();
+    const artifactDir = join(fixture.target, 'artifacts');
+
+    const run = runRunner(runArgs({ ...fixture, artifactDir }, {
+      command: 'printf ran > marker.txt; exit 1',
+      expectedExit: '1',
+    }));
+
+    expect(run.status).toBe(0);
+    expect(run.payload).toMatchObject({
+      reproductionStatus: 'reproduced',
+      reproductionObservedExit: 1,
+    });
+    expect(readFileSync(join(artifactDir, 'repro', 'f1', 'marker.txt'), 'utf8')).toBe('ran');
+    expect(existsSync(join(artifactDir, 'repro', 'f1', 'sentinel.txt'))).toBe(true);
+    expect(existsSync(join(artifactDir, 'repro', 'f1', 'artifacts'))).toBe(false);
+    expect(existsSync(join(fixture.target, 'marker.txt'))).toBe(false);
   });
 
   it('records a claim as not reproduced when the observed exit differs', () => {

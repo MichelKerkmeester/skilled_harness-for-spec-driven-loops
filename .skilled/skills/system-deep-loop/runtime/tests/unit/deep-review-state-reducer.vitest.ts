@@ -75,6 +75,9 @@ const { reduceReviewState, parseIterationFile } = nodeRequire('../../scripts/red
         line?: number | null;
         lastSeen?: number;
         refutationRaised?: boolean;
+        reproductionStatus?: string;
+        reproductionObservedExit?: number | null;
+        reproductionTail?: string | null;
       }[];
       refutationPass?: {
         dimension: string | null;
@@ -1577,6 +1580,27 @@ describe('reduceReviewState expansive frontier', () => {
     expect(frontier.budget.depth1).toEqual({ allotted: 5, spent: 1 });
   });
 
+  // A refutation pass hunts inside a dimension the node still owes; it is not the
+  // scheduled pass that covers it, so it adds no visit and leaves the node steering
+  // at that dimension.
+  it('leaves a refutation row out of the node visits and the covered dimensions', () => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeExpansiveConfig(reviewDir);
+    writeStore(reviewDir, [nodeRow({ nodeId: 'F-1-001', iteration: 1 })]);
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${[
+      iterationRecord(1, 'Frontier node F-1-001: correctness', ['correctness'], { frontierNodeId: 'F-1-001' }),
+      iterationRecord(2, 'Frontier node F-1-001: security', ['security'], { frontierNodeId: 'F-1-001', kind: 'refutation' }),
+    ].join('\n')}\n`);
+
+    const frontier = readFrontier(reduceReviewState(specFolder, { write: false, artifactDir: reviewDir }));
+    const [node] = frontier.nodes;
+
+    expect(node.visits).toBe(1);
+    expect(node.coveredDimensions).toEqual(['correctness']);
+    expect(node.nextDimension).toBe('security');
+    expect(frontier.budget.depth1).toEqual({ allotted: 5, spent: 1 });
+  });
+
   // A node owes one pass per configured dimension, so a partly reviewed node must
   // stay open and keep steering until the last of them lands.
   it('keeps a node open with two of four dimensions covered and answers it at four', () => {
@@ -1951,6 +1975,69 @@ describe('reduceReviewState — refutation pass', () => {
     expect(verdictOf(result.registry)).toBe('CONDITIONAL');
   });
 
+  // Per-run finding ids repeat, so a pass can restate a defect the review already
+  // recorded under the same id. The registry keeps one row, and the dimension's
+  // yield must still count the hunt that surfaced it rather than reading the pass
+  // as one that raised nothing there.
+  it('marks an already-known finding the pass restated and counts it in the yield', () => {
+    const result = reduce([
+      {
+        type: 'iteration',
+        iteration: 1,
+        run: 1,
+        status: 'complete',
+        focus: 'correctness',
+        newFindingsRatio: 1,
+        findingsSummary: { P0: 0, P1: 1, P2: 0 },
+      },
+      {
+        type: 'event',
+        event: 'refutation_pass',
+        dimension: 'correctness',
+        outcome: 'finding-raised',
+        findingIds: ['F001'],
+        reason: null,
+      },
+      {
+        type: 'iteration',
+        iteration: 2,
+        run: 2,
+        kind: 'refutation',
+        status: 'complete',
+        focus: 'correctness',
+        newFindingsRatio: 0,
+        findingsSummary: { P0: 0, P1: 1, P2: 0 },
+      },
+    ], [
+      {
+        type: 'finding',
+        id: 'F001',
+        iteration: 1,
+        severity: 'P1',
+        status: 'active',
+        title: 'Guard misses the encoded separator',
+        file: 'scripts/apply.cjs:12',
+      },
+      {
+        type: 'finding',
+        id: 'F001',
+        iteration: 2,
+        severity: 'P1',
+        status: 'active',
+        title: 'Guard misses the encoded separator',
+        file: 'scripts/apply.cjs:12',
+      },
+    ]);
+
+    expect(result.registry.openFindings).toHaveLength(1);
+    expect(result.registry.openFindings[0].refutationRaised).toBe(true);
+    const correctness = result.registry.dimensionYield.correctness;
+    expect(correctness.raised).toBe(1);
+    expect(correctness.refutationRaised).toBe(1);
+    expect(correctness.missRate).toBe(1);
+    expect(verdictOf(result.registry)).toBe('CONDITIONAL');
+  });
+
   it('leaves the verdict PASS when the pass found nothing', () => {
     const result = reduce([
       cleanIteration,
@@ -1973,15 +2060,90 @@ describe('reduceReviewState — refutation pass', () => {
     expect(result.registry.openFindingsCount).toBe(0);
     expect(verdictOf(result.registry)).toBe('PASS');
   });
+
+  // The coverage gate asks whether every dimension got an ordinary pass, so a
+  // dimension only the refutation hunt named is still owed: the strategy update
+  // must keep it on the remaining list, and a later read of that file must not
+  // turn the pass into coverage.
+  it('leaves a dimension uncovered when only the refutation iteration addressed it', () => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'refutation-coverage-proof' }));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${[
+      { ...cleanIteration, dimensions: ['correctness'] },
+      {
+        type: 'iteration',
+        iteration: 2,
+        run: 2,
+        kind: 'refutation',
+        status: 'complete',
+        focus: 'security',
+        dimensions: ['security'],
+        newFindingsRatio: 0,
+        findingsSummary: { P0: 0, P1: 0, P2: 0 },
+      },
+    ].map((record) => JSON.stringify(record)).join('\n')}\n`);
+    // Every machine-owned section is seeded the way a live strategy file carries
+    // them, so a missing anchor cannot leave the file untouched and let the
+    // assertions below pass for the wrong reason.
+    writeFileSync(join(reviewDir, 'deep-review-strategy.md'), [
+      '# Deep Review Strategy',
+      '',
+      '<!-- ANCHOR:review-dimensions -->',
+      '## 3. REVIEW DIMENSIONS (remaining)',
+      '- [ ] correctness',
+      '- [ ] security',
+      '- [ ] traceability',
+      '- [ ] maintainability',
+      '<!-- /ANCHOR:review-dimensions -->',
+      '',
+      '<!-- ANCHOR:completed-dimensions -->',
+      '## 6. COMPLETED DIMENSIONS',
+      '[None yet]',
+      '<!-- /ANCHOR:completed-dimensions -->',
+      '',
+      '<!-- ANCHOR:running-findings -->',
+      '## 7. RUNNING FINDINGS',
+      '- P0 (Blockers): 0',
+      '<!-- /ANCHOR:running-findings -->',
+      '',
+      '<!-- ANCHOR:exhausted-approaches -->',
+      '## 10. EXHAUSTED APPROACHES (do not retry)',
+      '[None yet]',
+      '<!-- /ANCHOR:exhausted-approaches -->',
+      '',
+      '## 11. RULED OUT DIRECTIONS',
+      '[None yet]',
+      '',
+      '<!-- ANCHOR:next-focus -->',
+      '## 12. NEXT FOCUS',
+      '[None yet]',
+      '<!-- /ANCHOR:next-focus -->',
+      '',
+    ].join('\n'));
+
+    const result = reduceReviewState(specFolder, { write: true, artifactDir: reviewDir });
+    const coverage = (result.registry as unknown as { dimensionCoverage: Record<string, boolean> }).dimensionCoverage;
+
+    expect(result.strategyWarning).toBeNull();
+    expect(coverage.correctness).toBe(true);
+    expect(coverage.security).toBe(false);
+    expect(sectionAfter(result.strategy, '## 6. COMPLETED DIMENSIONS', '<!--')).not.toContain('security');
+    expect(sectionAfter(result.strategy, '## 3. REVIEW DIMENSIONS (remaining)', '<!--')).toContain('- [ ] security');
+
+    const reread = reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+    expect((reread.registry as unknown as { dimensionCoverage: Record<string, boolean> }).dimensionCoverage.security)
+      .toBe(false);
+  });
 });
 
 describe('reduceReviewState — dimension yield', () => {
   const reduce = (
     records: Record<string, unknown>[],
     deltaRowsByRun: Record<number, Record<string, unknown>[]> = {},
+    config: Record<string, unknown> = {},
   ) => {
     const { specFolder, reviewDir } = makeReviewDir();
-    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'dimension-yield-proof' }));
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'dimension-yield-proof', ...config }));
     writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
     const runs = Object.keys(deltaRowsByRun).map(Number).sort((left, right) => left - right);
     if (runs.length > 0) {
@@ -2085,6 +2247,157 @@ describe('reduceReviewState — dimension yield', () => {
     const yieldSection = sectionAfter(result.dashboard, '## 13. DIMENSION YIELD', '<!--');
     expect(yieldSection).toContain('- Refutation focus: correctness');
     expect(yieldSection).toContain('| correctness | 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 0 |');
+  });
+
+  // A run limited to two dimensions still owes a focus inside that pair. The
+  // canonical order decides the tie even though the config listed the other name
+  // first, and an excluded dimension never leads even when it is just as under-read.
+  it('keeps the refutation focus inside a configured subset in canonical order', () => {
+    const result = reduce(
+      [
+        {
+          type: 'iteration',
+          iteration: 1,
+          run: 1,
+          status: 'complete',
+          focus: 'correctness',
+          newFindingsRatio: 1,
+          findingsSummary: { P0: 0, P1: 3, P2: 0 },
+        },
+        { type: 'event', event: 'claim_adjudication', findingId: 'F001', finalSeverity: 'none', checkStatus: 'refuted', run: 1 },
+        { type: 'event', event: 'claim_adjudication', findingId: 'F002', finalSeverity: 'none', checkStatus: 'refuted', run: 1 },
+        { type: 'event', event: 'claim_adjudication', findingId: 'F003', finalSeverity: 'none', checkStatus: 'refuted', run: 1 },
+      ],
+      {
+        1: [
+          { type: 'finding', id: 'F001', iteration: 1, severity: 'P1', status: 'active', title: 'correctness: guard misses the separator', file: 'src/apply.cjs:12' },
+          { type: 'finding', id: 'F002', iteration: 1, severity: 'P1', status: 'active', title: 'security: encoded separator bypass', file: 'src/encode.cjs:7' },
+          { type: 'finding', id: 'F003', iteration: 1, severity: 'P1', status: 'active', title: 'maintainability: duplicated branch', file: 'src/branch.cjs:30' },
+        ],
+      },
+      { reviewDimensions: ['maintainability', 'security'] },
+    );
+
+    // All three dimensions tie on an under-read share of one, so only the candidate
+    // set can decide: correctness is excluded, and security precedes the
+    // maintainability the config listed first.
+    expect(result.registry.dimensionYield).toEqual({
+      correctness: { ...zeroYield, raised: 1, refuted: 1, falsePositive: 1, sampleSize: 1 },
+      security: { ...zeroYield, raised: 1, refuted: 1, falsePositive: 1, sampleSize: 1 },
+      maintainability: { ...zeroYield, raised: 1, refuted: 1, falsePositive: 1, sampleSize: 1 },
+      refutationFocus: 'security',
+    });
+
+    const yieldSection = sectionAfter(result.dashboard, '## 13. DIMENSION YIELD', '<!--');
+    expect(yieldSection).toContain('- Refutation focus: security');
+  });
+});
+
+describe('reduceReviewState — reproduction evidence', () => {
+  const reduce = (
+    records: Record<string, unknown>[],
+    deltaRows: Record<string, unknown>[] = [],
+  ) => {
+    const { specFolder, reviewDir } = makeReviewDir();
+    writeFileSync(join(reviewDir, 'deep-review-config.json'), JSON.stringify({ maxIterations: 5, reviewTarget: 'reproduction-row-proof' }));
+    writeFileSync(join(reviewDir, 'deep-review-state.jsonl'), `${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
+    if (deltaRows.length > 0) {
+      mkdirSync(join(reviewDir, 'deltas'), { recursive: true });
+      writeFileSync(join(reviewDir, 'deltas', 'iter-001.jsonl'), `${deltaRows.map((row) => JSON.stringify(row)).join('\n')}\n`);
+    }
+    return reduceReviewState(specFolder, { write: false, artifactDir: reviewDir });
+  };
+
+  // A reproduction is the one piece of evidence a re-review can replay, so it has
+  // to reach the registry on the finding it was run for. A finding whose packet
+  // carried none keeps the shape it had: an absent reproduction is not the same
+  // as one that ran and observed nothing.
+  it('carries a reproduction onto its own finding and omits it from one that had none', () => {
+    const result = reduce(
+      [
+        {
+          type: 'iteration',
+          iteration: 1,
+          run: 1,
+          status: 'complete',
+          focus: 'correctness',
+          newFindingsRatio: 1,
+          findingsSummary: { P0: 4, P1: 0, P2: 0 },
+        },
+        {
+          type: 'event',
+          event: 'claim_adjudication',
+          findingId: 'F001',
+          finalSeverity: 'P0',
+          checkStatus: 'confirmed',
+          reproductionStatus: 'not-reproduced',
+          reproductionObservedExit: 1,
+          reproductionTail: 'AssertionError: expected 2 to be 1',
+        },
+        {
+          type: 'event',
+          event: 'claim_adjudication',
+          findingId: 'F002',
+          finalSeverity: 'P0',
+          checkStatus: 'confirmed',
+          reproductionStatus: 'reproduced',
+          reproductionObservedExit: 0,
+          reproductionTail: 'All checks passed',
+        },
+        {
+          type: 'event',
+          event: 'claim_adjudication',
+          findingId: 'F003',
+          finalSeverity: 'P0',
+          checkStatus: 'confirmed',
+        },
+        {
+          type: 'event',
+          event: 'claim_adjudication',
+          findingId: 'F004',
+          finalSeverity: 'P0',
+          checkStatus: 'confirmed',
+          reproductionStatus: 'not-run',
+          reproductionObservedExit: null,
+          reproductionTail: null,
+        },
+      ],
+      [
+        { type: 'finding', id: 'F001', iteration: 1, severity: 'P0', status: 'active', title: 'correctness: encoded separator bypasses the guard', file: 'src/encode.cjs:7' },
+        { type: 'finding', id: 'F002', iteration: 1, severity: 'P0', status: 'active', title: 'correctness: exit code ignored', file: 'src/apply.cjs:12' },
+        { type: 'finding', id: 'F003', iteration: 1, severity: 'P0', status: 'active', title: 'correctness: guard accepts an empty buffer', file: 'src/guard.cjs:4' },
+        { type: 'finding', id: 'F004', iteration: 1, severity: 'P0', status: 'active', title: 'correctness: timeout never observed', file: 'src/wait.cjs:9' },
+      ],
+    );
+
+    const finding = (id: string) => result.registry.openFindings.find((entry) => entry.findingId === id);
+
+    // The exit and the tail travel with the status, so a reader can tell what the
+    // command observed without rerunning it.
+    expect(finding('F001')).toMatchObject({
+      findingId: 'F001',
+      reproductionStatus: 'not-reproduced',
+      reproductionObservedExit: 1,
+      reproductionTail: 'AssertionError: expected 2 to be 1',
+    });
+    // A passing exit is zero, which must survive as a value rather than read as
+    // an absent observation.
+    expect(finding('F002')).toMatchObject({
+      reproductionStatus: 'reproduced',
+      reproductionObservedExit: 0,
+      reproductionTail: 'All checks passed',
+    });
+    // No packet reproduction means no keys at all on the finding.
+    expect(finding('F003')).not.toHaveProperty('reproductionStatus');
+    expect(finding('F003')).not.toHaveProperty('reproductionObservedExit');
+    expect(finding('F003')).not.toHaveProperty('reproductionTail');
+    // A reproduction that observed no exit records `not-run` with nulls, which
+    // must read as a result rather than vanish into the absent case above.
+    expect(finding('F004')).toMatchObject({
+      reproductionStatus: 'not-run',
+      reproductionObservedExit: null,
+      reproductionTail: null,
+    });
   });
 });
 

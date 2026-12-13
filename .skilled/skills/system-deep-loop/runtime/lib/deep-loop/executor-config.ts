@@ -986,20 +986,32 @@ export function assertExecutorWebSearchCapability(
 interface ExecutorConfigSources {
   cli?: Partial<ExecutorConfig>;
   file?: Partial<ExecutorConfig>;
+  /**
+   * The run config's optional self-check block. It belongs to the same load as the
+   * executor it sits beside, so a verifier the executor rules reject fails the run here
+   * rather than at the first self-check dispatch.
+   */
+  selfCheck?: unknown;
 }
 
 /**
  * Resolve an executor configuration by merging CLI and file sources.
  *
- * @param sources - CLI and file partial configs (CLI takes precedence).
+ * An optional `selfCheck` block is validated with the resolved executor, so a malformed
+ * verifier cannot survive load and strand the self-check midway through a run.
+ *
+ * @param sources - CLI and file partial configs (CLI takes precedence) and the optional self-check block.
  * @returns Validated ExecutorConfig.
+ * @throws {@link ExecutorConfigError} If the executor or a present verifier block is invalid.
  */
 export function resolveExecutorConfig(sources: ExecutorConfigSources): ExecutorConfig {
   const merged = {
     ...(sources.file ?? {}),
     ...(sources.cli ?? {}),
   };
-  return parseExecutorConfig(merged);
+  const config = parseExecutorConfig(merged);
+  parseSelfCheckConfig(sources.selfCheck);
+  return config;
 }
 
 // ───────────────────────────────────────────────────────────────────

@@ -2341,12 +2341,17 @@ workflow:
              row records `same-model` and `abstained` rather than claim a second opinion
              the run did not get.
           Record one `<findingId> <finalSeverity> <checkStatus> <producer> <verifier>
-          <verifierRelation> <adjudicationEvidenceId>` line for every call the Referee made
-          here: the severity it settled on, or `none` when it called the finding a false
-          positive. The two identities are compact JSON objects with no spaces. On a
-          cross-executor check the evidence id is the service verdict's
-          `verdictEvidenceId`; on a same-model check it is `referee-check-<findingId>`. An
-          empty list means the Referee changed nothing.
+          <verifierRelation> <adjudicationEvidenceId> <reproductionFields>` line for
+          every call the Referee made here: the severity it settled on, or `none` when
+          it called the finding a false positive. The two identities are compact JSON
+          objects with no spaces. On a cross-executor check the evidence id is the
+          service verdict's `verdictEvidenceId`; on a same-model check it is
+          `referee-check-<findingId>`. The last column is that finding's entry from
+          `reproduction_results`, written as the compact JSON members
+          `"reproductionStatus":"<status>","reproductionObservedExit":<exit|null>,"reproductionTail":"<tail>"`
+          on the same line with no enclosing braces, and left empty when its packet
+          carried no reproduction, so those three keys stay off the row. An empty list
+          means the Referee changed nothing.
           On a single-executor run, append one deep_review.claim_adjudication row per pair
           through the gateway, then refresh the registry once. The verdict step that
           follows reads the refreshed registry, so a downgrade or a false positive changes
@@ -2354,14 +2359,14 @@ workflow:
           On a fan-out root, record the pairs for the report only: the root has no state
           log before closeout, and the merged lineage counts are what that verdict reads.
         extract:
-          - selfcheck_adjudications: "One `<findingId> <finalSeverity> <checkStatus> <producer> <verifier> <verifierRelation> <adjudicationEvidenceId>` line per Referee call, using the findingId exactly as it appears in openFindings of {state_paths.findings_registry}, with producer and verifier as compact JSON objects with no spaces, verifierRelation of `cross-executor` or `same-model`, and adjudicationEvidenceId set to the service verdict's verdictEvidenceId or `referee-check-<findingId>` on a same-model check; empty when the Referee changed nothing"
+          - selfcheck_adjudications: "One `<findingId> <finalSeverity> <checkStatus> <producer> <verifier> <verifierRelation> <adjudicationEvidenceId> <reproductionFields>` line per Referee call, using the findingId exactly as it appears in openFindings of {state_paths.findings_registry}, with producer and verifier as compact JSON objects with no spaces, verifierRelation of `cross-executor` or `same-model`, adjudicationEvidenceId set to the service verdict's verdictEvidenceId or `referee-check-<findingId>` on a same-model check, and reproductionFields the finding's `reproduction_results` entry as compact JSON members with no enclosing braces `\"reproductionStatus\":...,\"reproductionObservedExit\":...,\"reproductionTail\":...` on the same line, empty when its packet carried no reproduction; empty when the Referee changed nothing"
           - self_check_producer_executor: "`config.executor.kind` in {state_paths.config}, else `native`"
           - self_check_producer_model: "`config.executor.model` in {state_paths.config} when set, else empty"
           - self_check_verifier_executor: "The `verifier_executor` setup value when bound, else `selfCheck.verifierExecutor.kind` in {state_paths.config}, else empty"
           - self_check_verifier_model: "The `verifier_model` setup value when bound, else `selfCheck.verifierExecutor.model` in {state_paths.config}, else empty"
           - self_check_verifier_relation: "`cross-executor` when self_check_verifier_executor is non-empty and differs from self_check_producer_executor, else `same-model`"
-          - self_check_producer_identity: "The config.executor block as a compact JSON object with no spaces holding its kind and model, else the native executor with a null model"
-          - self_check_verifier_identity: "The resolved verifier as a compact JSON object with no spaces holding its executor and model, or the producer identity when no distinct verifier is set"
+          - self_check_producer_identity: "The producer identity as a compact JSON object with no spaces holding `executor`, which is `config.executor.kind` in {state_paths.config} or `native`, and `model`, which is that block's model or null"
+          - self_check_verifier_identity: "The verifier identity as a compact JSON object with no spaces holding `executor`, which is self_check_verifier_executor, and `model`, which is self_check_verifier_model or null, or the producer identity when no distinct verifier is set"
           - adjudication_mode: "`mode` of the latest claim_adjudication gate row (the newest one without a findingId), else \"review\""
           - adjudication_run: "`run` of that gate row, else {highest_run}"
           - adjudication_passed: "`passed` of that gate row, else true"
@@ -2378,16 +2383,20 @@ workflow:
             GATEWAY=".skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs"
             [ -f "$GATEWAY" ] || GATEWAY="scripts/append-mode-event.cjs"
             RUN_DIR="$(dirname "{state_paths.state_log}")"
-            while read -r FINDING_ID FINAL_SEVERITY CHECK_STATUS PRODUCER_JSON VERIFIER_JSON VERIFIER_RELATION EVIDENCE_ID; do
+            while read -r FINDING_ID FINAL_SEVERITY CHECK_STATUS PRODUCER_JSON VERIFIER_JSON VERIFIER_RELATION EVIDENCE_ID REPRODUCTION_FIELDS; do
             [ -n "$FINDING_ID" ] || continue
             if [ -z "$CHECK_STATUS" ]; then CHECK_STATUS="abstained"; fi
             if [ -z "$PRODUCER_JSON" ]; then PRODUCER_JSON="{self_check_producer_identity}"; fi
             if [ -z "$VERIFIER_JSON" ]; then VERIFIER_JSON="{self_check_verifier_identity}"; fi
             if [ -z "$VERIFIER_RELATION" ]; then VERIFIER_RELATION="same-model"; fi
             if [ -z "$EVIDENCE_ID" ]; then EVIDENCE_ID="referee-check-$FINDING_ID"; fi
+            # The reproduction members are appended only when the packet carried a
+            # reproduction, so a finding without one keeps the row it always had.
+            REPRODUCTION_SUFFIX=""
+            if [ -n "$REPRODUCTION_FIELDS" ]; then REPRODUCTION_SUFFIX=",$REPRODUCTION_FIELDS"; fi
             EVENT_FILE="$(mktemp "${TMPDIR:-/tmp}/deep-review-claim-adjudication.XXXXXX")"
             cat <<DEEP_LOOP_STATE_RECORD > "$EVENT_FILE"
-            {"stem":"deep_review.claim_adjudication","scope":{"runId":"{session_id}","sessionId":"{session_id}"},"data":{"mode":"{adjudication_mode}","run":{adjudication_run},"passed":{adjudication_passed},"activeP0P1":{adjudication_active_p0_p1},"missingPackets":{adjudication_missing_packets},"reason":{adjudication_reason},"sessionId":"{session_id}","generation":{generation},"findingId":"$FINDING_ID","finalSeverity":"$FINAL_SEVERITY","checkStatus":"$CHECK_STATUS","producer":$PRODUCER_JSON,"verifier":$VERIFIER_JSON,"verifierRelation":"$VERIFIER_RELATION","adjudicationEvidenceId":"$EVIDENCE_ID"}}
+            {"stem":"deep_review.claim_adjudication","scope":{"runId":"{session_id}","sessionId":"{session_id}"},"data":{"mode":"{adjudication_mode}","run":{adjudication_run},"passed":{adjudication_passed},"activeP0P1":{adjudication_active_p0_p1},"missingPackets":{adjudication_missing_packets},"reason":{adjudication_reason},"sessionId":"{session_id}","generation":{generation},"findingId":"$FINDING_ID","finalSeverity":"$FINAL_SEVERITY","checkStatus":"$CHECK_STATUS","producer":$PRODUCER_JSON,"verifier":$VERIFIER_JSON,"verifierRelation":"$VERIFIER_RELATION","adjudicationEvidenceId":"$EVIDENCE_ID"$REPRODUCTION_SUFFIX}}
             DEEP_LOOP_STATE_RECORD
             node "$GATEWAY" --mode review --run-directory "$RUN_DIR" --event-json "$EVENT_FILE" </dev/null
             RECORD_STATUS=$?
@@ -2436,7 +2445,7 @@ workflow:
               refutation_provisional_verdict: "verdict"
             on_fail: "Halt with STATUS=FAIL through step_release_lock. Without a provisional verdict no branch may run and no iteration may be dispatched on a guess."
           extract:
-            - refutation_enabled: "`false` when the setup bound `no_refutation` true from `--no-refutation`, else `true`"
+            - refutation_enabled: "The `refutation_enabled` setup value, which is `false` when `--no-refutation` was present and `true` otherwise"
             - refutation_iteration_count: "Count of {state_paths.state_log} lines whose type is 'iteration' and whose kind is not 'refutation'; the pass's own row never counts toward its admission"
             - refutation_dimension: "registry.dimensionYield.refutationFocus from {state_paths.findings_registry}, the dimension with the highest share of refuted plus abstained checks among its P0 and P1 claims, with ties broken by the canonical order; when the registry carries no yield or an empty focus, the first canonical dimension present in {review_dimensions}, in the order correctness, security, traceability, maintainability, else `correctness`, so a custom dimension never leads the pass"
             - refutation_finding_ids: "The P0 and P1 finding ids the pass raised as a JSON array, [] when it raised none"

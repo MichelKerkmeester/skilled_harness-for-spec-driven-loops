@@ -120,12 +120,42 @@ function notRun(findingId, reason) {
   };
 }
 
-function copyTargetIntoScratch(target, scratchRoot) {
+// A review run keeps its artifact directory inside the review target, and the
+// scratch root lives under that artifact directory, so the destination is inside
+// the source. Node refuses that copy as a copy into itself before any filter
+// runs, so the walk skips the destination subtree and copies the rest.
+function copyTree(source, destination, skipRoots) {
+  if (skipRoots.some((root) => isInsideRoot(root, source))) return;
+  const stats = fs.lstatSync(source);
+  if (stats.isSymbolicLink()) {
+    fs.symlinkSync(fs.readlinkSync(source), destination);
+    return;
+  }
+  if (stats.isDirectory()) {
+    fs.mkdirSync(destination, { recursive: true });
+    for (const entry of fs.readdirSync(source)) {
+      copyTree(path.join(source, entry), path.join(destination, entry), skipRoots);
+    }
+    return;
+  }
+  // A socket or fifo cannot be copied as a file, so the scratch copy holds the
+  // regular files a reproduction reads and leaves the rest of the tree behind.
+  if (stats.isFile()) fs.copyFileSync(source, destination);
+}
+
+function copyTargetIntoScratch(target, artifactDir, scratchRoot) {
   fs.mkdirSync(path.dirname(scratchRoot), { recursive: true });
   // A copy left by an earlier attempt would let a file the target no longer has
   // answer this run, so every reproduction starts from the target as it stands.
   fs.rmSync(scratchRoot, { recursive: true, force: true });
-  fs.cpSync(target, scratchRoot, { recursive: true });
+  // The artifact directory is skipped unless the target itself lives inside it,
+  // because the whole target would then sit in the skipped subtree. The scratch
+  // folder is always skipped so no reproduction copies another finding's copy.
+  const scratchHome = path.dirname(scratchRoot);
+  const skipRoots = isInsideRoot(artifactDir, target)
+    ? [scratchHome]
+    : [artifactDir, scratchHome];
+  copyTree(target, scratchRoot, skipRoots);
 }
 
 /** Runs a claim reproduction in a scratch copy of the review target and returns the `reproductionStatus`, the observed exit and a short tail. */
@@ -148,7 +178,7 @@ function runReproduction({
   if (!fs.existsSync(target) || !fs.statSync(target).isDirectory()) {
     throw inputError(`--target must be an existing directory: ${target}`);
   }
-  copyTargetIntoScratch(target, scratchRoot);
+  copyTargetIntoScratch(target, artifactDir, scratchRoot);
 
   const result = spawnSync(SHELL, ['-c', command], {
     cwd: workingDir,
