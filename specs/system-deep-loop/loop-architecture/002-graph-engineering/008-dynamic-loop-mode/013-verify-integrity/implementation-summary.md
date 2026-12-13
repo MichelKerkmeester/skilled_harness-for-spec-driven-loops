@@ -127,6 +127,7 @@ The plan named a separate `loop-verify-command.cjs` module and test file. The bu
 | Feature catalog | The strict catalog validator printed `PACKAGE system-deep-loop/deep-loop: PASS tier=fail violations=0` and `PASS: 0 violations (all enforced catalog checks).` |
 | Checklist closeout | `check-completion.sh --strict` reports every P0 and P1 item checked with an evidence marker. |
 | Strict packet validation | `repair-derived.cjs --apply` rewrote the generated metadata, then `validate.sh --strict` printed `Errors: 0  Warnings: 0` and `RESULT: PASSED`. |
+| Live regression on the final runner | One live round of all 15 conversation scenarios on Vibe with deepseek-flash at max thinking passed 15 of 15, recorded at `.skilled/skills/system-deep-loop/benchmark/reports/2026-12-13--manual-testing-playbook--loop-conversations-final-runner/`. The first regression round failed DLM-018 because its check counted the new `baseline` rows as item rows. Its check now drops them, and a replay on that run's evidence turned the failure into a pass. A later DLM-018 round failed because the subject listed an implied dependency in `after`, so `loop-contract.md` now says to list only direct dependencies. Three further DLM-018 rounds then passed, each with `integrate` after `implement, write-tests` only. |
 <!-- /ANCHOR:verification -->
 
 ---

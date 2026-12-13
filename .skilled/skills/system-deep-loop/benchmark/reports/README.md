@@ -24,6 +24,7 @@ Each row below is one run folder. Rows are written by the benchmark harness at t
 
 | Executed | Folder | Runtime | Result | Verdict | Source |
 |---|---|---|---|---|---|
+| 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-final-runner/`](./2026-12-13--manual-testing-playbook--loop-conversations-final-runner/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
 | 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-3/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-3/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
 | 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-2/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-2/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |
 | 2026-12-13 | [`2026-12-13--manual-testing-playbook--loop-conversations-round-1/`](./2026-12-13--manual-testing-playbook--loop-conversations-round-1/README.md) | Mistral Vibe 3.2.1, deepseek-flash at max thinking | 15 PASS | **PASS** | `source.md` in the run folder |

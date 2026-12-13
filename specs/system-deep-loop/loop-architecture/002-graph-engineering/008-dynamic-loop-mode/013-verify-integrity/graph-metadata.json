@@ -210,7 +210,7 @@
     ],
     "causal_summary": "`contractDigests` hashes `goal.md` and `loop.md` only [SOURCE: .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs:387-391], so a self-improvement loop can edit the scorer its verify runs and no row records it",
     "created_at": "2026-12-12T21:31:07Z",
-    "last_save_at": "2026-12-13T01:19:59.452Z",
+    "last_save_at": "2026-12-13T03:21:11.249Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,14 +221,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cc3b6c6225de6c866183139623215ffe1c04859051bb81efe8f5f83a93baae77",
+    "source_fingerprint": "sha256:ecb89add0ea75b40ecf2812c965fe85a77fe8674385ab1c3676a225d972f2950",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a437015da70809e491ae1372f3c8ddc0828f623c8a0708b9ccb59ddea49e1f82",
       "plan.md": "cd8d673141ec827fcb834f89081d23d5bb806cff0f2ed5bc5927ff3aa872c615",
       "tasks.md": "4e8884c7a535debfab0e860e7e82121d1e27b7cc9feb11a129ca7b22513dbc58",
       "decision-record.md": "d25db9d05ac1c9ef60ca5436563cdbc413d143a57fc982f7948a808fa0bb50ef",
-      "implementation-summary.md": "77d35aaf9e7440cfa10a13576c24d2c720295bcdac352208f7a2c0b5f707a8e2"
+      "implementation-summary.md": "8e12e04c4c0437a9abfbd62bce7fdd19aec57a03e7d0a7af3b395e782f74d985"
     },
     "last_active_at": null
   }
