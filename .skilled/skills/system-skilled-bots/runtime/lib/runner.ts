@@ -92,7 +92,7 @@ import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_T
 import { answerByGrant, buildResumedPrompt, checkStandingGrant, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
-import { deliverPullRequest } from './pull-request.js';
+import { configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, writeConfigBaseline } from './pull-request.js';
 import { readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
 import { buildRequest } from './request-record.js';
@@ -1746,6 +1746,8 @@ async function runSeeded(
 
     // The tree is made after every refusal but the executor's own, which finishes it.
     let tree: BotWorktree | null = null;
+    // The checkout config as it stood before the bot ran, which the pull request step leaves to the operator.
+    let prBaseline: string[] | null = null;
     const wantsTree = posture.value.posture.isolation === 'worktree';
     const parkedTree = resumeItem !== null ? parkedTreeFor(context, resumeItem, wantsTree) : null;
     if (parkedTree !== null && !parkedTree.ok) {
@@ -1773,6 +1775,8 @@ async function runSeeded(
         return refusalRecord(context.stateRoot, seed, 'resume-item-invalid', 'the parked prompt does not name the parked tree as its checkout', resumeItem?.id ?? null, nonce);
       }
       tree = parkedHandle;
+      // A resumed tree was in a bot's hands already, so only the baseline its first run kept counts.
+      if (definition.pullRequest !== undefined) prBaseline = readConfigBaseline(context.stateRoot, context.identity, tree);
       seed.evidence = {
         ...seed.evidence,
         worktreePath: tree.path,
@@ -1803,6 +1807,16 @@ async function runSeeded(
         return refusalRecord(context.stateRoot, seed, 'worktree-setup-failed', detail, null, nonce);
       }
       tree = made.value;
+      if (definition.pullRequest !== undefined) {
+        // Taken before the child starts, held in this process, and kept in state for a resumed run.
+        const taken = configBaseline(tree.path, env);
+        prBaseline = taken.ok ? taken.value : null;
+        try {
+          if (prBaseline !== null) writeConfigBaseline(context.stateRoot, context.identity, tree, prBaseline);
+        } catch (error: unknown) {
+          observe(seed, 'pull-request-baseline', 'unwritten', { detail: error instanceof Error ? error.message : String(error) });
+        }
+      }
       seed.evidence = { ...seed.evidence, worktreePath: tree.path, branch: tree.branch, worktree: activeTreeEvidence(tree, postureSource) };
       // A run killed from here on is closed by whoever reclaims the lease, so the side file must name the tree.
       writeStateAtomic(sidePath, { ownerPid: process.pid, acquireNonce: nonce, seed } satisfies LeaseSideFile);
@@ -2280,6 +2294,7 @@ async function runSeeded(
           base,
           github: context.config.github,
           env,
+          configBaseline: prBaseline,
           ...(input.pushUrl !== undefined ? { pushUrl: input.pushUrl } : {}),
         }).catch((error: unknown): PullRequestEvidence => ({
           // A throw inside the step, such as a token file that cannot be written, is the step's failure, never the run's.
@@ -2295,6 +2310,8 @@ async function runSeeded(
       }
       seed.evidence = { ...seed.evidence, pullRequest: pull };
       observe(seed, 'pull-request', pull.state, { reason: pull.reason, number: pull.number });
+      // Only a tree that waits for an answer is worked in again, so only its baseline is kept.
+      if (tree !== null && exit.needsYouItemId === null) removeConfigBaseline(context.stateRoot, context.identity, tree);
     }
     if (tree !== null && seed.evidence.worktree && exit.needsYouItemId !== null) {
       // The answer resumes this run in this same tree, so the tree waits with the item.

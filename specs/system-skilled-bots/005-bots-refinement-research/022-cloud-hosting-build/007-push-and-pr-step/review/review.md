@@ -44,4 +44,43 @@ Reviewed `git diff 9e616da544a..HEAD` (commit `37076e84d7a`) in worktree `706-r0
   - Comment hygiene: no spec paths or ids in the changed code comments (grep over the added lines).
 - **Not verified**: no real GitHub push. Whether GitHub advertises signed-push support, which decides whether `push.gpgSign` alone can run `gpg.program`, is UNKNOWN. F-004 covers it either way.
 
-COUNTS p0=3 p1=1
+## Re-check of b43ed605408
+
+Reviewed `git diff 37076e84d7a..b43ed605408` and read the new `pull-request.ts` in full. I reran my three reproductions against the new code. I also probed the allowlist with a tsx script that imports the real `checkoutConfigProblem`, `commitSubject`, `pushArgs` and `transportEnv`.
+
+### Status of the first-pass findings
+
+| ID | Status | Evidence |
+|----|--------|----------|
+| F-001 | Fixed | The check now returns `submodule.sub.url` for a checkout holding a submodule, before any mint. With the check skipped, the push built by `pushArgs` exited 0, no marker appeared, and the remote held only `refs/heads/bots/fix`. The push carries `--no-recurse-submodules` and pins `submodule.recurse=false` and `push.recurseSubmodules=no`. |
+| F-002 | Fixed | The subject is read by `commitSubject` with `git cat-file commit`, before the mint (`pull-request.ts:371`), and parsed in the step. On a forged-signature tip with `log.showSignature` and `gpg.program` set, the check returns `log.showsignature`. With the check skipped, `commitSubject` returned `work` and created no marker. No porcelain git runs inside `withRunToken` now; the push is the only git command there. |
+| F-003 | Fixed | The check returns `push.followtags`. With the check skipped, the pinned push left the remote with only `refs/heads/bots/fix`. The push passes `--no-follow-tags` and `--no-signed` and pins `push.followTags=false` and `push.gpgSign=false`. |
+| F-004 | Fixed, with F-009 below | A short allowlist replaced the denylist (`pull-request.ts:90-108`, `:241-257`). Probes refused each of these: `include.path`, `includeIf.onbranch:...path`, a key that exists only in `config.worktree` (both through `extensions.worktreeConfig` in the checkout and in a linked worktree), `core.worktree`, `extensions.partialClone`, `remote.origin.url` naming another repository, `remote.Origin.pushurl`, an extra `remote.origin.fetch`, `branch.<b>.pushRemote` and `user.signingkey`. A clean clone-shaped checkout passes. Two hostile values pass but are inert for this push: `branch.<b>.merge` with an odd ref, which a push to an explicit URL with an explicit refspec never reads, and `core.bare=true`. No config source escapes the listing. The env is built from scratch, so no `GIT_CONFIG_PARAMETERS` or `GIT_CONFIG_COUNT` reaches git, and system and global are cut. Worktree config and includes appear in `git config --list` as git reads them. |
+| F-005 | Fixed in part, open as P2 | The postcheck group is now ended too. A group whose start token could not be read is no longer signalled. On Linux, processes that carry the run marker in `/proc/<pid>/environ` are killed. That is best effort: a process that re-execs with a cleaned environment escapes it. The macOS part is untested, and USER-GUIDE 9.5 says so. Since that section also states that any process of the user can read the token file, I accept the macOS gap as a P2 open item. It is not a merge blocker. |
+| F-006 | Fixed | The list query adds `&base=`, and a 200 list holding an entry that fails `pullOf` now records `pr-api-failed` instead of creating a pull request. The new test opens a PR into the configured base while one into another base is open. |
+| F-007 | Fixed | The runner catches a throw and records `failed` / `pr-step-threw` (`runner.ts`). The test makes the token write throw and still sees a completed run. |
+| F-008 | Fixed | `bot-check.cjs` fails `deliver-github-unconfigured` as a hard invariant, with a fixture and a `bot-check.vitest.ts` row. |
+
+### Deviations judged
+
+- **`protocol.file.allow=always` only when `pushUrl` is set: accepted.** `pushUrl` is reachable only from `RunBotInput`. The CLI call in `bin/bots.cjs` never sets it. The request drain's `runOptions` is typed as `Pick<RunBotInput, 'guard' | 'buildCommand' | 'minuteMs'>`, which excludes it. A BOT.md has no key that maps to it. In production the pins are `protocol.allow=never` plus `protocol.https.allow=always`.
+- **The config listing runs without pins: accepted.** `git config --list` reads config and starts no program. Hooks, fsmonitor, pagers, filters and signature programs are not reached by it. Pinned keys would show up in the listing as entries of their own. Every other git command of the step, before and inside the token window, carries the pins.
+- **The `stopping` input: P2 (F-010).** It is checked once, before the mint, and records `pr-skipped: stopping`. But the runner never passes it, so in production it is dead code and the `skipped` state is reachable only from tests.
+
+### New findings
+
+| ID | Severity | File:line | What is wrong | Why it matters | Suggested fix |
+|----|----------|-----------|---------------|----------------|---------------|
+| F-009 | P1 | `runtime/lib/pull-request.ts:90-108`, `:241-257` | A bot tree is a linked worktree, so the config check lists the operator checkout's shared repository config. Any operator key outside the inert list refuses the step, including keys this same skill tells the operator to set. Probe: a checkout with `git config speckit.worktreeBase <dir>`, which `isolation.ts` names as the way to place bot trees, then a linked bot tree. The check returned `speckit.worktreebase`. This repository's own config also holds `core.fsmonitor`, `core.untrackedcache`, `commit.gpgsign`, `push.autosetupremote`, `lfs.repositoryformatversion`, `diff.renames`, `skilled.trustrepohooks`, and `branch.<b>.base` and `branch.<b>.vscode-merge-base`. Each one alone refuses the step. | It fails closed, so it is not a security hole. But an opted-in bot on a typical operator checkout, this repository included, would never open a pull request: every run records `pr-refused: push-config-refused`. The fixture tests pass only because they use fresh temp repositories. The USER-GUIDE advice to keep settings in global config cannot cover `speckit.worktreeBase` or keys that tools write per repository. | Trust what was there before the bot ran. Snapshot the `git config --list -z` output when the runner makes the tree, then refuse only keys the run added or changed, plus anything outside the allowlist that was not in the snapshot. Keep the command-line pins over pre-existing exec-capable keys such as `core.fsmonitor`. Or add an operator allowlist in `bots/config.json`, covered by the config digest. Add a runner-level test whose checkout sets `speckit.worktreeBase` and `core.fsmonitor` before the run. |
+| F-010 | P2 | `runtime/lib/pull-request.ts:72-73`, `:372`; `runtime/lib/runner.ts` (step call) | The `stopping` input is never passed by the runner. | It is an unused seam, and a record state that production cannot reach. | Wire it to the runner's stop signal, or drop it until a caller needs it. |
+
+### Re-check runs
+
+- `npx vitest run --no-coverage tests/pull-request.vitest.ts tests/bot-check.vitest.ts tests/runner.vitest.ts tests/github-app.vitest.ts`: `Test Files 4 passed (4), Tests 204 passed (204)`.
+- `npm run typecheck`: exit 0.
+- Probes ran with tsx from the runtime folder, against the worktree's `lib/pull-request.ts`, with git 2.50.1. Results are quoted in the tables above. The probe folders were removed.
+- Comment hygiene on the new code diff: no spec paths, phase numbers or finding ids in added lines.
+
+Open after re-check: P0 none, P1 F-009, P2 F-005 (macOS part), F-010.
+
+COUNTS p0=0 p1=1

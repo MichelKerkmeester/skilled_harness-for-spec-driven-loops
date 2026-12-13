@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { ensureRunToken, runTokenFile } from '../lib/github-app.js';
-import { commitSubject, deliverPullRequest, gitPins, pushArgs, transportArgs, transportEnv } from '../lib/pull-request.js';
+import { commitSubject, configBaseline, deliverPullRequest, gitPins, pushArgs, transportArgs, transportEnv } from '../lib/pull-request.js';
 import { DEFAULT_GITHUB_KEY_SECRET_NAME } from '../lib/repo-config.js';
 import { pullRequestLine, readRunRecord } from '../lib/run-record.js';
 import { runBot } from '../lib/runner.js';
@@ -275,6 +275,40 @@ describe('pull request step through the runner', () => {
     expect(recordOf(world, outcome.runId as string).evidence.pullRequest).toMatchObject({ state: 'failed', reason: 'pr-step-threw', pushed: false });
   }, 60_000);
 
+  it('leaves config the operator set before the run alone, and refuses what the run added or changed', async () => {
+    const api = await fake();
+    const operator = (world: BotWorld): void => {
+      git(world.checkoutRoot, ['config', 'speckit.worktreeBase', world.env.SPECKIT_WORKTREE_BASE as string]);
+      git(world.checkoutRoot, ['config', 'core.fsmonitor', 'false']);
+      git(world.checkoutRoot, ['config', 'push.autoSetupRemote', 'true']);
+    };
+    const own = prWorld(api);
+    operator(own);
+    writeBot(own, 'fixer', prBot('fixer', 'STUB:commit=fix.txt\n'));
+    const opened = await runBot(own.input('fixer', { senders: {}, pushUrl: bareRemote() }));
+    expect(recordOf(own, opened.runId as string).evidence.pullRequest).toMatchObject({ state: 'opened' });
+    expect(tokenFiles(own.stateRoot)).toEqual([]);
+    expect(existsSync(join(identityStatePaths(own.stateRoot, IDENTITY).base, 'pr-config-baselines'))
+      ? readdirSync(join(identityStatePaths(own.stateRoot, IDENTITY).base, 'pr-config-baselines')) : []).toEqual([]);
+
+    for (const [planted, key] of [
+      ['STUB:git-config=core.fsmonitor=/tmp/run-me', 'core.fsmonitor'],
+      ['STUB:git-config=push.autoSetupRemote=false', 'push.autosetupremote'],
+      ['STUB:git-config=submodule.recurse=true', 'submodule.recurse'],
+      ['STUB:git-config=log.showSignature=true\nSTUB:git-config=gpg.program=/tmp/run-me', 'log.showsignature'],
+      ['STUB:git-config=push.followTags=true', 'push.followtags'],
+    ] as const) {
+      const world = prWorld(api);
+      operator(world);
+      const remote = bareRemote();
+      writeBot(world, 'planter', prBot('planter', `STUB:commit=fix.txt\n${planted}\n`));
+      const outcome = await runBot(world.input('planter', { senders: {}, pushUrl: remote }));
+      expect(outcome.kind, key).toBe('completed');
+      expect(recordOf(world, outcome.runId as string).evidence.pullRequest, key).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: key });
+      expect(remoteHeads(remote), key).toEqual({});
+    }
+  }, 180_000);
+
   it('keeps the record of a bot that does not opt in free of any pull request field', async () => {
     const api = await fake();
     const world = prWorld(api);
@@ -382,6 +416,25 @@ describe('pull request step', () => {
     expect(pullRequestLine(pull)).toBe('pr-skipped: stopping: the process is ending, so no token was minted');
     expect(api.requests).toEqual([]);
     expect(remoteHeads(remote)).toEqual({});
+  }, 60_000);
+
+  it('refuses an include and a worktree-scope key the run added even past a baseline', async () => {
+    const api = await fake();
+    const { repo, baseCommit } = botBranch();
+    git(repo, ['config', 'include.path', '/tmp/operator.gitconfig']);
+    git(repo, ['config', 'extensions.worktreeConfig', 'true']);
+    const tree = join(tempDir('bots-pr-tree-'), 'tree');
+    git(repo, ['worktree', 'add', '-q', tree, '-b', 'bots/tree', 'bots/fix']);
+    const baseline = configBaseline(tree, isolatedEnv());
+    if (!baseline.ok) throw new Error(baseline.reason);
+    const input = { ...stepInput(tree, baseCommit, api, bareRemote()), branch: 'bots/tree', configBaseline: baseline.value };
+    expect(await deliverPullRequest(input)).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'include.path' });
+    git(repo, ['config', '--unset', 'include.path']);
+    const clean = configBaseline(tree, isolatedEnv());
+    if (!clean.ok) throw new Error(clean.reason);
+    git(tree, ['config', '--worktree', 'user.name', 'bot']);
+    expect(await deliverPullRequest({ ...input, configBaseline: clean.value })).toMatchObject({ state: 'refused', reason: 'push-config-refused', detail: 'user.name' });
+    expect(api.requests).toEqual([]);
   }, 60_000);
 
   it('runs git with only the bots helper, pinned transport and no bot-run marker in its environment', async () => {

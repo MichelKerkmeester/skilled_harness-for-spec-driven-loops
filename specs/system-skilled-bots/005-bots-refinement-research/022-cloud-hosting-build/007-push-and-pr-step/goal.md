@@ -74,7 +74,7 @@ and findings belong here.
 |------|-------|----------|
 | Phase planned | Done | Spec docs written 2026-12-12 |
 | Baseline | Done | Baseline before any edit, targeted files only per the builder brief: `definition`, `delivery`, `runner`, `isolation`, `github-app`, `run-record`, `bot-check` and `approval` vitest files 297 passed (297) |
-| Build | Done | Built in worktree `706-r022-007`; `tests/pull-request.vitest.ts` 20 passed (20) after the review fixes |
+| Build | Done | Built in worktree `706-r022-007`; `tests/pull-request.vitest.ts` 22 passed (22) after the second review round |
 
 ### Deviations and findings
 

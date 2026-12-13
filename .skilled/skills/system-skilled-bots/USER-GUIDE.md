@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.89.0
+version: 1.2.90.0
 ---
 
 # Skilled Bots User Guide
@@ -2784,14 +2784,14 @@ After a completed run, bots checks whether the run's branch moved past the commi
 
 The record keeps the number and URL under `evidence.pullRequest`, and the run's message carries the same line, so a chat-linked bot sends you the link. A failed run, or one that parked a question, pushes nothing and records `pr: none (run not completed)`.
 
-The push trusts nothing the bot could have changed in its checkout. Before it mints anything, bots reads the checkout's own git config, its worktree config and anything they include, and refuses the step unless every key is on a short inert list:
+The push trusts nothing the bot could have changed in its checkout. A bot tree is a linked worktree, so it shares your checkout's git config. When bots makes the tree, before the bot runs, it takes a baseline of that config and of the tree's own worktree config. It keeps the baseline in the run's state, outside the tree. Keys you had before the run, such as `speckit.worktreeBase` or `core.fsmonitor`, are yours and pass. Before it mints anything, bots reads the config again and checks every key the run added or changed. A key added to the worktree config is refused. Any other added or changed key must be on a short inert list:
 
 - `core.repositoryformatversion`, `core.filemode`, `core.bare`, `core.logallrefupdates`, `core.ignorecase`, `core.precomposeunicode` and `core.symlinks`, which `git init` writes.
 - `extensions.worktreeconfig` and `extensions.objectformat`.
 - `user.name`, `user.email`, and `branch.<name>.remote` and `branch.<name>.merge`.
 - `remote.origin.url` when it names the run's own repository on GitHub, and `remote.origin.fetch` in the form a clone writes.
 
-Any other key fails the step as `pr-refused: push-config-refused: <key>`, an `include.path` among them. Keep your own settings, such as a hooks path or fsmonitor, in your global config, which the push never reads.
+Any other added or changed key fails the step as `pr-refused: push-config-refused: <key>`. An `include.path` or `includeIf` key fails it even when it was there before the run, because the file it names can change after the baseline. A resumed run uses the baseline its first run kept. Where none was kept, every key must be on the inert list.
 
 Every git command the step runs also fixes the risky keys on its command line, which outranks the checkout. Git reads no system or global config, hooks and fsmonitor are off, no ssh, askpass or signature program runs, and only the https transport is allowed. The push names one refspec, the bot's branch, and passes `--no-recurse-submodules`, `--no-follow-tags` and `--no-signed`, so no submodule, tag or signature rides along. The commit subject that becomes the pull request title is read with `git cat-file` before the token exists. The helper list is cleared before the bots helper is named, and the bot's markers are kept out of git's environment. The URL comes from the run's identity, never from a remote, and the remote config is never written.
 

@@ -123,6 +123,14 @@ if (commitFile !== null) {
   git(['commit', '-q', '--no-verify', '-m', `stub work ${runId}`]);
 }
 
+// STUB:git-config=<key>=<value>, on as many lines as wanted, sets each key in the config of the
+// checkout it works in, the way a bot could plant config for a step that runs after it.
+for (const line of prompt.split('\n').filter((entry) => entry.startsWith('STUB:git-config='))) {
+  const setting = line.slice('STUB:git-config='.length);
+  const at = setting.indexOf('=');
+  require('node:child_process').execFileSync('git', ['config', setting.slice(0, at), setting.slice(at + 1)], { cwd: process.cwd(), stdio: 'ignore' });
+}
+
 // STUB:say=<line> prints one line of its own before the closing line, so a scenario can give the
 // answer a marker such as [NO-UPDATE]. STUB:stderr=<text> writes text to stderr, the way a CLI
 // reports a refused provider call, such as a usage limit.
