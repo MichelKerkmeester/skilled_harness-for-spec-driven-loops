@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -36,7 +36,7 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 
 ## 1. OVERVIEW
 
-This playbook defines 33 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
+This playbook defines 36 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
 
 Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`, `rollback`, `status`, `rebind`, `review-prompt` and `review` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
 
@@ -165,7 +165,7 @@ This section records wave planning for the playbook. It is not a runtime support
 
 ## 7. CONTRACT VALIDATION
 
-This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 5 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-001 | Contract shape acceptance and refusal
 
@@ -219,11 +219,24 @@ Expected signals: `check` exits 1 with `loop.md item "inspect" has an always-tru
 #### Test Execution
 > **Feature File:** [DLM-026](contract-validation/always-true-verify-refused.md)
 
+### DLM-035 | An unlisted scorer import fails closed in pinned mode
+
+#### Description
+Verify that a scorer whose helper is edited passes in live mode and fails in pinned mode, and that a stored copy edited after approval refuses the record.
+
+#### Scenario Contract
+Prompt: `Run a scorer with an unlisted helper in live and pinned mode, then tamper the stored copy and show the refusal.`
+
+Expected signals: The live record is `verified` after the helper edit, while the pinned record is `failed` with `verify.scorer` set to `pinned` and an output tail naming `Cannot find module './helper.cjs'`. After the stored scorer is edited, `record --run` exits 1 with `pinned copy "grader/score.cjs" differs from the approved digest; run rebind to re-approve` and writes no row.
+
+#### Test Execution
+> **Feature File:** [DLM-035](contract-validation/pinned-verify-copy.md)
+
 ---
 
 ## 8. DISPATCH AND RECORDING
 
-This category covers 4 scenario summaries while the linked feature files remain the canonical execution contract.
+This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract.
 
 ### DLM-003 | Next returns at most one mutating item
 
@@ -276,6 +289,32 @@ Expected signals: `record --run` exits 1 with `verified is refused because the b
 
 #### Test Execution
 > **Feature File:** [DLM-027](dispatch-and-recording/passing-baseline-refused.md)
+
+### DLM-034 | A flaky trials verify cannot pass and a real change can
+
+#### Description
+Verify that an item whose verify alternates records `failed` over four runs, and that an item whose verify fails before the change and passes after it records `verified`.
+
+#### Scenario Contract
+Prompt: `Grade one noisy item over repeated runs and one real change, and report which records verified.`
+
+Expected signals: The flaky record carries `"status":"failed"` with `verify.trials` equal to `{"runs":4,"passes":2,"exits":[1,0,1,0]}` though its last run exited 0. The real baseline stores `"passes":0` and its record carries `"status":"verified"` with `{"runs":4,"passes":4,"exits":[0,0,0,0]}`.
+
+#### Test Execution
+> **Feature File:** [DLM-034](dispatch-and-recording/noisy-verify-trials.md)
+
+### DLM-036 | An isolated item applies a pass, discards a failure and refuses after live drift
+
+#### Description
+Verify that an isolated pass lands its diff in the live tree, a failed verify leaves the live tree untouched and a live write after `start` refuses the pass.
+
+#### Scenario Contract
+Prompt: `Run three isolated items: one that passes, one that fails its verify and one whose live tree changes after start, and report where each edit lands.`
+
+Expected signals: The applied record carries `"status":"verified"` with `workspace.applied` true and a 64-character hex `workspace.diff_sha256`, and the live tree gains the file. The failing record carries `workspace.applied` false and the live tree gains nothing. The drift record exits 1 with `isolated item drift-note is refused: the live tree changed since start`, keeps its copy and appends no row.
+
+#### Test Execution
+> **Feature File:** [DLM-036](dispatch-and-recording/isolated-workspace-apply.md)
 
 ---
 
@@ -654,7 +693,7 @@ Expected signals: There are two roots, critique follows both, rewrite follows cr
 
 | Test File | Covered Surface | Playbook Overlap |
 |---|---|---|
-| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind, state-file guards, failure signatures, final verify, scoped staleness, start and rollback | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-033 |
+| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind, state-file guards, failure signatures, trials, pinned mode, isolated workspaces, final verify, scoped staleness, start and rollback | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-036 |
 | `scripts/tests/loop-patterns.test.cjs` | Cap grammar and no-progress exit grammar shared with the goal lint | DLM-002 |
 
 ---
@@ -676,10 +715,13 @@ Related hub files:
 | DLM-002 | Goal lint refuses an uncapped Loop row | Contract Validation | [DLM-002](contract-validation/goal-lint-loop-cap.md) |
 | DLM-024 | A protected file edit requires rebind | Contract Validation | [DLM-024](contract-validation/protected-file-change-refused.md) |
 | DLM-026 | An always-true verify is refused | Contract Validation | [DLM-026](contract-validation/always-true-verify-refused.md) |
+| DLM-035 | An unlisted scorer import fails closed in pinned mode | Contract Validation | [DLM-035](contract-validation/pinned-verify-copy.md) |
 | DLM-003 | Next returns at most one mutating item | Dispatch and Recording | [DLM-003](dispatch-and-recording/next-single-writer.md) |
 | DLM-004 | Record refuses an unverified row | Dispatch and Recording | [DLM-004](dispatch-and-recording/record-verified-guard.md) |
 | DLM-005 | Record refuses an unknown flag | Dispatch and Recording | [DLM-005](dispatch-and-recording/record-unknown-flag.md) |
 | DLM-027 | A passing baseline blocks a verified record | Dispatch and Recording | [DLM-027](dispatch-and-recording/passing-baseline-refused.md) |
+| DLM-034 | A flaky trials verify cannot pass and a real change can | Dispatch and Recording | [DLM-034](dispatch-and-recording/noisy-verify-trials.md) |
+| DLM-036 | An isolated item applies a pass, discards a failure and refuses after live drift | Dispatch and Recording | [DLM-036](dispatch-and-recording/isolated-workspace-apply.md) |
 | DLM-006 | Status reports each stop value | Stop and Status | [DLM-006](stop-and-status/status-stop-values.md) |
 | DLM-028 | The failure cap stops with no_progress | Stop and Status | [DLM-028](stop-and-status/failure-cap-no-progress.md) |
 | DLM-030 | A repeated failure is reported as a stall | Stop and Status | [DLM-030](stop-and-status/repeat-failure-stall.md) |

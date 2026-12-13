@@ -56,10 +56,10 @@ If the request does not establish a loop intent or owner, use its `UNKNOWN_FALLB
 
 After the check passes, run this cycle:
 
-1. Run `next --packet <dir>` and read the returned `round`, `ready` items and `stop` value. Before offering a ready mutating item, the runner executes its `verify` against the untouched state and appends a row with `kind: "baseline"` and `status: "baseline"`. When every item is verified and `loop.md` carries a `final verify:` line, `next` runs that command and appends a `final` row before it reports `done`, so `done` means the whole loop passed rather than each item alone.
+1. Run `next --packet <dir>` and read the returned `round`, `ready` items and `stop` value. Before offering a ready mutating item, the runner executes its `verify` against the untouched state and appends a row with `kind: "baseline"` and `status: "baseline"`. An item on the `trials:` line runs its verify n times, so the baseline row stores the pass count the record is compared against. When every item is verified and `loop.md` carries a `final verify:` line, `next` runs that command and appends a `final` row before it reports `done`, so `done` means the whole loop passed rather than each item alone.
 2. Continue only when `stop` is `continue`. On `blocked`, repair the failed item as step 5 describes, then return to step 1. Any other value leaves the cycle for the close.
-3. Run `start --packet <dir> --item <id>` before dispatching each item, adding `--area <name>` for repeated work; `--owner` and `--lease-ms` are optional. A started unit that is never recorded shows in `status.in_flight`, so an interrupted dispatch does not read as untouched ready work. Then dispatch the ready items to assistants. The script never spawns them. It returns at most one ready mutating item so only one writer changes the worktree at a time.
-4. Record each result with `record --run` from the project root. The runner executes the item's declared `verify` under a 120-second timeout, then appends a `verified` row on exit zero or a `failed` row with the exit code it observed and a short output tail. A repaired row's `new_cmd` must match the declared `verify`. Read the diff for changes before moving on.
+3. Run `start --packet <dir> --item <id>` before dispatching each item, adding `--area <name>` for repeated work; `--owner` and `--lease-ms` are optional. An item on the `isolate:` line also gets a throwaway copy of the live tree, whose printed path is the executor's working directory, so its edits never touch the live tree. A started unit that is never recorded shows in `status.in_flight`, so an interrupted dispatch does not read as untouched ready work. Then dispatch the ready items to assistants. The script never spawns them. It returns at most one ready mutating item so only one writer changes the worktree at a time.
+4. Record each result with `record --run` from the project root. The runner executes the item's declared `verify` under a 120-second timeout, then appends a `verified` row on exit zero or a `failed` row with the exit code it observed and a short output tail. A `trials:` item runs the verify n times and is `verified` only when the Wilson lower bound of its passes clears the Wilson upper bound of the baseline's passes. A `verify from: pinned` run reads the approved copies in `LOOP_PINNED_DIR`, whose digests are checked before every run. An `isolate:` item's verify runs in its copy, and that copy's diff reaches the live tree only after a pass on an unchanged live tree. A repaired row's `new_cmd` must match the declared `verify`. Read the diff for changes before moving on.
 5. Read the row the runner printed. Report it as `Item failed` when its status is `failed`, including a verify that hit the timeout. Repair a `blocked` item with `record --status repaired --old-cmd <command> --reason <text> --new-cmd <command>`, then record the rerun. If the repair needs a different verify command, edit the `verify` cell in `loop.md` and run `rebind` first; the review of the edited contract runs before that re-approval. A mismatch prints `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
 6. Return to step 1.
 7. At the close, run `status` once. It prints `stop`, `reason`, `open_items` and `findings`, and the orchestrator reports them as printed. When a verified row turns out wrong, including after a failed final verify, reopen it with `rollback --packet <dir> --line <n> --reason <text>`. The rollback row supersedes that line, the loop returns to `continue`, and `next` offers the unit again.
@@ -77,6 +77,27 @@ The `failure cap: <n>` line defaults to `3` and counts `failed` rows per item, o
 A mutating verify can exit zero without proving the change, so `step_verify_review` asks a second executor whether each one can fail. `review-prompt` prints the rubric and the exact answer lines, `review` parses the reviewer's own output into a `verify_review` row, and the `:auto` pin runs `rebind --require-review`, which accepts only a passing review of the current contract. The verdict is shown in `:confirm`, and `--no-review` opts out and records `review_opt_out: true` on the pin row.
 
 For every exact integrity refusal from `check`, `record`, `next` or `status`, see [the loop contract](./references/loop-contract.md#integrity-refusal-messages).
+
+The `trials: <id> <n>` line grades a noisy mutating item over repeated runs, with n from 4 to 20. The baseline row and every `record --run` row run the verify n times, a timed-out run counts as a failure, and the record is `verified` only when the Wilson lower bound of its passes is strictly above the Wilson upper bound of the baseline's passes at z 1.96, so one lucky run cannot decide the row and the single-run baseline refusal does not apply to that item.
+
+The `verify from: pinned` line makes every verify read the files the operator approved from the packet's `<packet>/.loop-pinned/` store, handed to the command as `LOOP_PINNED_DIR`, which every mutating verify must name. The runner rehashes the store against the approved digests before every run and refuses with the path named when a copy differs, so an edit to a helper outside the `protected:` line fails closed.
+
+The `isolate: <id>, <id>` line keeps a mutating item's edits off the live tree. `start` makes a throwaway copy of the tracked and untracked files and prints its path, the executor writes there, and `record --run` applies the copy's diff to the live tree only after a pass on an unchanged live tree. A failed verify leaves the live tree untouched.
+
+### Self-Improvement Loops
+
+A loop that improves a scorer, prompt or policy overfits when it grades on the same inputs that prompted the change. Split the scored inputs into a diagnosis set and a held-out set. Let the `diagnose` item read only the diagnosis set, score the `improve` item's result on the held-out set, and list the held-out files and the scorer under `protected:` so an edit to either is refused until `rebind`.
+
+The runner cannot see which files an executor reads, so this rule is guidance plus `protected:`. No check inside `loop.cjs` can prove the split. The example below is a valid list `loop.md`: `diagnose` reads the diagnosis set and `improve` is graded on the held-out set.
+
+```markdown
+| id | after | executor | mutates | evidence bar | verify |
+|---|---|---|---|---|---|
+| diagnose | | local agent | no | each weak case has a named cause | node grade/score.cjs --set diagnosis |
+| improve | diagnose | local agent | yes | the held-out score reaches the bar | node grade/score.cjs --set held-out --min 0.8 |
+
+protected: grade/held-out.jsonl, grade/score.cjs
+```
 
 ---
 

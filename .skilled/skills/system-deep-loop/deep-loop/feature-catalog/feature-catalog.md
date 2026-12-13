@@ -7,7 +7,7 @@ trigger_phrases:
   - "bounded verified loop"
   - "loop contract and runner"
 last_updated: "2026-12-13"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # deep-loop: Feature Catalog
@@ -25,7 +25,7 @@ Use this catalog as the canonical inventory for the live `deep-loop` feature sur
 | Command surface | The `/deep:loop` entry point, its execution modes and its visible setup and result lines | [loop.md command router](../../../../commands/deep/loop.md), [deep-loop workflow](../../../../commands/deep/assets/deep-loop.yaml), [presentation contract](../../../../commands/deep/assets/deep-loop-presentation.txt) |
 | Loop contract | The goal decision, work table and shape rules that define a loop before work starts | [loop contract](./../references/loop-contract.md), [loop runner](./../scripts/loop.cjs) |
 | Runner commands | The nine subcommands that check, select, mark in flight, record, report, reopen, re-approve and review loop work | [loop runner](./../scripts/loop.cjs), [runner tests](./../scripts/tests/loop.test.cjs) |
-| Safety guards | The dispatch, verification, verify-review, protected-file and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
+| Safety guards | The dispatch, verification, verify-review, repeated-trial, pinned-file, isolated-workspace and failure-cap rules that keep closure tied to evidence and location | [mode skill](./../SKILL.md), [loop runner](./../scripts/loop.cjs) |
 | Routing | Advisor and hub routing that reaches the loop mode through the single deep-loop identity | [hub skill](../../SKILL.md), [mode registry](../../mode-registry.json), [hub router](../../hub-router.json) |
 
 ---
@@ -284,7 +284,7 @@ See [`runner-commands/stop-values.md`](runner-commands/stop-values.md) for full 
 
 ## 5. SAFETY GUARDS
 
-These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, require an independent review of a mutating verify before an unattended pin, pin protected files into the approved contract, limit repeated failures and bind state to one packet and checkout.
+These entries cover the rules that keep one writer active, tie verified closure to a meaningful command and runner-observed exit, require a baseline for mutating work, require an independent review of a mutating verify before an unattended pin, grade a noisy verify over repeated runs, pin protected files into the approved contract, run an isolated item in a throwaway copy, limit repeated failures and bind state to one packet and checkout.
 
 ### Single-writer rule
 
@@ -342,11 +342,43 @@ Hashes declared project files into the approved contract and refuses stateful ru
 
 #### How It Works
 
-An optional `protected: <path>, <path>` line lists files relative to the project root. `check` requires each path to name a readable file. The approved contract stores one SHA-256 digest per path in `contract.protected_sha256`. If a protected file changes, stateful runner commands refuse with `protected file "<path>" changed since the loop was approved; run rebind to re-approve`. A `rebind` row pins the new digest after the operator approves the change.
+An optional `protected: <path>, <path>` line lists files relative to the project root. `check` requires each path to name a readable file. The approved contract stores one SHA-256 digest per path in `contract.protected_sha256`. If a protected file changes, stateful runner commands refuse with `protected file "<path>" changed since the loop was approved; run rebind to re-approve`. A `rebind` row pins the new digest after the operator approves the change. With `verify from: pinned`, the runner copies each protected file under `<packet>/.loop-pinned/` after the approved-contract check, rehashes the stored copies before every verify run and runs the verify with `LOOP_PINNED_DIR` set to the store. The row carries `verify.scorer: "pinned"`, and a stored copy that differs refuses the run with the path named.
 
 #### Source Files
 
 See [`safety-guards/protected-files.md`](safety-guards/protected-files.md) for full implementation and validation file listings.
+
+---
+
+### Noisy verify trials guard
+
+#### Description
+
+Grades a noisy mutating item over 4 to 20 runs and requires the record to clear the baseline's Wilson interval.
+
+#### How It Works
+
+An optional `trials: <id> <n>` line names one mutating item and a run count from 4 to 20. The item must exist, appear on one trials line, mutate files and carry no `baseline: skip` line. The baseline row and every `record --run` row for that item run the verify n times and store `verify.trials` with `runs`, `passes` and `exits`; a timed-out run counts as a failure. The record is `verified` only when the Wilson lower bound of the record runs is strictly above the Wilson upper bound of the baseline runs at z 1.96, so the single-run baseline refusal does not apply to that item. `check` refuses an unknown, repeated or read-only item, an item its baseline skip excludes, and a count outside 4 to 20.
+
+#### Source Files
+
+See [`safety-guards/noisy-verify-trials.md`](safety-guards/noisy-verify-trials.md) for full implementation and validation file listings.
+
+---
+
+### Isolated workspace guard
+
+#### Description
+
+Runs a mutating item in a throwaway copy and applies its diff to the live tree only after a pass on an unchanged tree.
+
+#### How It Works
+
+An optional `isolate: <id>, <id>` line names mutating items. `start` removes any earlier copy for the unit, copies the live tree's tracked and untracked files into a `loop-workspace-` directory under the system temp directory, leaves out the packet's `loop-state.jsonl` and `.loop-pinned/`, and stores `workspace.path` and `workspace.live_fingerprint` on the `started` row. `record --run` runs the verify in the copy. A pass on an unchanged live fingerprint applies the copy's binary diff, stores `workspace` with `path`, `diff_sha256`, `files` and `applied: true` and removes the copy; a failure leaves the live tree untouched with `applied: false`. A changed live tree or a diff the live tree will not take refuses the pass and names the item. No branch and no git worktree is created.
+
+#### Source Files
+
+See [`safety-guards/isolated-workspace.md`](safety-guards/isolated-workspace.md) for full implementation and validation file listings.
 
 ---
 

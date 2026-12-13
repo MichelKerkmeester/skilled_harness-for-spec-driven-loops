@@ -50,6 +50,7 @@
       ".claude/commands/deep/loop.md",
       ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
       "specs/system-deep-loop/loop-architecture/002-graph-engineering/009-omega-study/research/research.md",
+      ".skilled/skills/system-deep-loop/deep-loop/scripts/trial-stats.cjs",
       ".skilled/commands/deep/assets/deep-loop.yaml",
       ".skilled/skills/system-deep-loop/deep-loop/SKILL.md",
       ".skilled/skills/system-deep-loop/deep-loop/README.md",
@@ -102,6 +103,12 @@
         "name": "loop.cjs",
         "kind": "file",
         "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "trial-stats.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/deep-loop/scripts/trial-stats.cjs",
         "source": "derived"
       },
       {
@@ -193,17 +200,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Improvement Loops",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The loop runner grades each item with one run of the live scorer in the live project root, so noise, an unlisted scorer import and a failed edit all reach the result unchecked",
     "created_at": "2026-12-13T06:28:07Z",
-    "last_save_at": "2026-12-13T07:33:09.316Z",
+    "last_save_at": "2026-12-13T17:41:10.937Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -214,12 +215,12 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7398a276f5c06bb728d9407ba7f94e79c69ea9d55ab42508e06565c204d5f09c",
+    "source_fingerprint": "sha256:91c558e985b15482b7bd13caf3c0b306d76631bbbd7eb7e2be974c033db93646",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e77c56e7663eedd478571ef203e0fdb6a84943a0eea066d62fb24bf765823f83",
-      "plan.md": "1eb7e864a217e82ea057a2c295b71344e125dac7add8b470efc62ddf603fbed5",
-      "tasks.md": "3a7380800857a3c99c11c3d709f0e36d7df2f4dea2e1c081d42a712983b0e9f6",
+      "plan.md": "e8f929a4a38e6a7c3bc00bb995d6c6c7eb0d1486e6268d283e03dcfa48a2b779",
+      "tasks.md": "576ef2f5c6d5ab6a7115bb0207d92319b5664b8ff08c71f9ee2f6783e9c18caf",
       "decision-record.md": "7fcb52d64ca8274ebbe7f45bae6910e327db7469f1a3b3cb55967f49493c7fd2",
       "implementation-summary.md": "c0fe954b0ef0a24e9fae69f7da9871eefe02e05b0baf007382b80afcc90d25bb"
     },
