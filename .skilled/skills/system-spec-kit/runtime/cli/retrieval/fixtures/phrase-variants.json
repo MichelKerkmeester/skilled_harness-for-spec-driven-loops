@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e70554b5e15129bacbd0283882c4d8ad3a15487f1dbcb01ecee9a199567beeba",
+  "manifestHash": "f0d1b47e084562bff5a3d6d913ffd17a83ce64f0fb565990d173dc8492200f7a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -589,6 +589,9 @@
     ],
     "002 implementation summary": [
       "002 implementation summary"
+    ],
+    "002 known limitations correction": [
+      "002 known limitations correction"
     ],
     "002 listener credentials review": [
       "002-listener-credentials review"
@@ -11486,6 +11489,9 @@
     ],
     "agent report prompt filter tasks": [
       "agent report prompt filter tasks"
+    ],
+    "agent report wrapper renamed": [
+      "agent report wrapper renamed"
     ],
     "agent routing documentation": [
       "agent routing documentation"
@@ -23838,6 +23844,9 @@
     ],
     "classifier verified fixture": [
       "classifier verified fixture"
+    ],
+    "classify deferral blocks auto bind": [
+      "classify-deferral blocks auto-bind"
     ],
     "classify finding severity": [
       "classify finding severity"
@@ -42449,6 +42458,9 @@
     "defer by design bucket": [
       "defer-by-design bucket"
     ],
+    "deferral runtimes skip detection": [
+      "deferral runtimes skip detection"
+    ],
     "deferred candidate record": [
       "deferred candidate record"
     ],
@@ -43707,6 +43719,21 @@
     ],
     "detected pdf extractor": [
       "detected PDF extractor"
+    ],
+    "detection attempt flag": [
+      "detection attempt flag"
+    ],
+    "detection attempt flag acceptance criteria": [
+      "detection attempt flag acceptance criteria"
+    ],
+    "detection attempt flag implementation summary": [
+      "detection attempt flag implementation summary"
+    ],
+    "detection attempt flag plan": [
+      "detection attempt flag plan"
+    ],
+    "detection attempt flag tasks": [
+      "detection attempt flag tasks"
     ],
     "detection baseline capture skip": [
       "detection baseline capture skip"
@@ -67089,6 +67116,9 @@
     "isotonic confidence calibration graduation": [
       "isotonic confidence calibration graduation"
     ],
+    "ispathwithin windows separator": [
+      "isPathWithin windows separator"
+    ],
     "isregenerableruntimestate plan": [
       "isRegenerableRuntimeState plan"
     ],
@@ -81245,6 +81275,9 @@
     "normalizer lint guardrail": [
       "normalizer lint guardrail"
     ],
+    "not bound packet in worktree": [
+      "not_bound_packet in worktree"
+    ],
     "not caused by my change": [
       "not caused by my change"
     ],
@@ -83063,6 +83096,9 @@
     ],
     "open findings follow up tasks": [
       "open findings follow up tasks"
+    ],
+    "open gaps fixes phase parent spec": [
+      "open gaps fixes phase parent spec"
     ],
     "open gaps research": [
       "open gaps research"
@@ -86860,6 +86896,9 @@
       "Pasted Reply Stripping",
       "pasted reply stripping"
     ],
+    "pasted report binds spec gate": [
+      "pasted report binds spec gate"
+    ],
     "patch a notion page s properties": [
       "patch a Notion page's properties"
     ],
@@ -88410,6 +88449,9 @@
     "phase 1 template drift census and baseline": [
       "phase 1 template drift census and baseline"
     ],
+    "phase 1 trigger turn placement cue": [
+      "phase 1 trigger turn placement cue"
+    ],
     "phase 1 trust gates": [
       "phase 1 trust gates"
     ],
@@ -89712,6 +89754,9 @@
     "phase 2 schedule predicates and checker": [
       "phase 2 schedule predicates and checker"
     ],
+    "phase 2 session root resolver": [
+      "phase 2 session root resolver"
+    ],
     "phase 2 sk code ci": [
       "phase 2 sk code ci"
     ],
@@ -90381,6 +90426,9 @@
     "phase 3 quality mode": [
       "phase 3 quality mode"
     ],
+    "phase 3 question destination intent": [
+      "phase 3 question destination intent"
+    ],
     "phase 3 refuse single lineage fanout run": [
       "phase 3 refuse single lineage fanout run"
     ],
@@ -90671,6 +90719,9 @@
     ],
     "phase 4 deep review": [
       "phase 4 deep review"
+    ],
+    "phase 4 detection attempt flag": [
+      "phase 4 detection attempt flag"
     ],
     "phase 4 dispatch guard and vitest": [
       "phase 4 dispatch guard and vitest"
@@ -91137,6 +91188,9 @@
     "phase 5 rendering tasks": [
       "phase 5 rendering tasks"
     ],
+    "phase 5 report provenance adapters": [
+      "phase 5 report provenance adapters"
+    ],
     "phase 5 request pipeline": [
       "phase 5 request pipeline"
     ],
@@ -91563,6 +91617,9 @@
     "phase 6 vibe runtime folder and mirrors": [
       "phase 6 vibe runtime folder and mirrors"
     ],
+    "phase 6 windows path containment": [
+      "phase 6 windows path containment"
+    ],
     "phase 60 v4 0 0 13 changelog rewrite": [
       "phase 60 v4 0 0 13 changelog rewrite"
     ],
@@ -91790,6 +91847,9 @@
     ],
     "phase 7 spec kit hook deadlines": [
       "phase 7 spec kit hook deadlines"
+    ],
+    "phase 7 stale limitation records": [
+      "phase 7 stale limitation records"
     ],
     "phase 7 status index": [
       "phase 7 status index"
@@ -98504,6 +98564,21 @@
     "question coverage convergence": [
       "question coverage convergence"
     ],
+    "question destination intent": [
+      "question destination intent"
+    ],
+    "question destination intent acceptance criteria": [
+      "question destination intent acceptance criteria"
+    ],
+    "question destination intent implementation summary": [
+      "question destination intent implementation summary"
+    ],
+    "question destination intent plan": [
+      "question destination intent plan"
+    ],
+    "question destination intent tasks": [
+      "question destination intent tasks"
+    ],
     "question dialog blocks hop": [
       "question dialog blocks hop"
     ],
@@ -98536,6 +98611,9 @@
     ],
     "question origin provenance": [
       "question origin provenance"
+    ],
+    "question tool answer binds wrong": [
+      "question tool answer binds wrong"
     ],
     "question tool enforcement": [
       "question tool enforcement"
@@ -101433,6 +101511,9 @@
     ],
     "registerhooks is not a function": [
       "registerHooks is not a function"
+    ],
+    "registration count limitation stale": [
+      "registration count limitation stale"
     ],
     "registration count pins": [
       "registration count pins"
@@ -104590,6 +104671,21 @@
     ],
     "report only ticket": [
       "report only ticket"
+    ],
+    "report provenance adapters": [
+      "report provenance adapters"
+    ],
+    "report provenance adapters acceptance criteria": [
+      "report provenance adapters acceptance criteria"
+    ],
+    "report provenance adapters implementation summary": [
+      "report provenance adapters implementation summary"
+    ],
+    "report provenance adapters plan": [
+      "report provenance adapters plan"
+    ],
+    "report provenance adapters tasks": [
+      "report provenance adapters tasks"
     ],
     "report results section": [
       "report results section"
@@ -113672,6 +113768,9 @@
     "self assigned tasks": [
       "self-assigned tasks"
     ],
+    "self bind placement cue": [
+      "self-bind placement cue"
+    ],
     "self check adjudication ledger": [
       "self check adjudication ledger"
     ],
@@ -114470,6 +114569,21 @@
     ],
     "session resume asynclocalstorage auth binding": [
       "session-resume AsyncLocalStorage auth binding"
+    ],
+    "session root resolver": [
+      "session root resolver"
+    ],
+    "session root resolver acceptance criteria": [
+      "session root resolver acceptance criteria"
+    ],
+    "session root resolver implementation summary": [
+      "session root resolver implementation summary"
+    ],
+    "session root resolver plan": [
+      "session root resolver plan"
+    ],
+    "session root resolver tasks": [
+      "session root resolver tasks"
     ],
     "session route receipt": [
       "session route receipt"
@@ -127773,6 +127887,9 @@
     "spec gate ask reduction tasks": [
       "spec gate ask reduction tasks"
     ],
+    "spec gate backslash paths": [
+      "spec gate backslash paths"
+    ],
     "spec gate claude hook": [
       "spec gate claude hook"
     ],
@@ -130281,6 +130398,21 @@
     ],
     "stale lease reclaimers flake": [
       "stale lease reclaimers flake"
+    ],
+    "stale limitation records": [
+      "stale limitation records"
+    ],
+    "stale limitation records acceptance criteria": [
+      "stale limitation records acceptance criteria"
+    ],
+    "stale limitation records implementation summary": [
+      "stale limitation records implementation summary"
+    ],
+    "stale limitation records plan": [
+      "stale limitation records plan"
+    ],
+    "stale limitation records tasks": [
+      "stale limitation records tasks"
     ],
     "stale lock breaking git hook": [
       "stale lock breaking git hook"
@@ -136119,6 +136251,9 @@
     "task notification spec gate": [
       "task notification spec gate"
     ],
+    "task notification wrapper in core": [
+      "task-notification wrapper in core"
+    ],
     "task prefix": [
       "task prefix"
     ],
@@ -139347,6 +139482,21 @@
     ],
     "trigger text normalization": [
       "trigger text normalization"
+    ],
+    "trigger turn placement cue": [
+      "trigger turn placement cue"
+    ],
+    "trigger turn placement cue acceptance criteria": [
+      "trigger turn placement cue acceptance criteria"
+    ],
+    "trigger turn placement cue implementation summary": [
+      "trigger turn placement cue implementation summary"
+    ],
+    "trigger turn placement cue plan": [
+      "trigger turn placement cue plan"
+    ],
+    "trigger turn placement cue tasks": [
+      "trigger turn placement cue tasks"
     ],
     "trigger uri actions": [
       "Trigger URI actions"
@@ -145144,6 +145294,9 @@
     "which skill should handle this": [
       "which skill should handle this"
     ],
+    "which spec folder should i validate binds": [
+      "which spec folder should I validate binds"
+    ],
     "which spec was worked on first": [
       "which spec was worked on first"
     ],
@@ -145257,6 +145410,21 @@
     ],
     "wikilink registry row": [
       "wikilink registry row"
+    ],
+    "windows path containment": [
+      "windows path containment"
+    ],
+    "windows path containment acceptance criteria": [
+      "windows path containment acceptance criteria"
+    ],
+    "windows path containment implementation summary": [
+      "windows path containment implementation summary"
+    ],
+    "windows path containment plan": [
+      "windows path containment plan"
+    ],
+    "windows path containment tasks": [
+      "windows path containment tasks"
     ],
     "winner short slug benchmark": [
       "{{WINNER_SHORT_SLUG}} benchmark"
@@ -145726,6 +145894,9 @@
     ],
     "worktree advisor skill graph database": [
       "worktree advisor skill-graph database"
+    ],
+    "worktree auto record skipped": [
+      "worktree auto-record skipped"
     ],
     "worktree automation plan": [
       "worktree automation plan"

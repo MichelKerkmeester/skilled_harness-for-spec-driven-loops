@@ -1,5 +1,5 @@
 {
-  "corpusHash": "169d1cf43cd20403653366a1895fcecf005cec980a453392fc24a6ec2b0e8cea",
+  "corpusHash": "8f0f38259430983853924b8cf6939143eb5f90d84baf649bf452f8d80725482d",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31539,
+  "includedPathCount": 31575,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -12490,6 +12490,42 @@
     "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/research/research.md",
     "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/spec.md",
     "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/implementation-summary.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/plan.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/spec.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/tasks.md",
+    "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/spec.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/goal.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/implementation-summary.md",
     "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/001-research/plan.md",
@@ -31563,7 +31599,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 2,
-  "manifestHash": "e70554b5e15129bacbd0283882c4d8ad3a15487f1dbcb01ecee9a199567beeba",
+  "manifestHash": "f0d1b47e084562bff5a3d6d913ffd17a83ce64f0fb565990d173dc8492200f7a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -34627,6 +34663,34 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/spec-gate/005-open-gaps-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/001-trigger-turn-placement-cue/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/002-session-root-resolver/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/005-report-provenance-adapters/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/006-windows-path-containment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/007-stale-limitation-records/scratch",
       "reason": "excluded directory"
     },
     {
