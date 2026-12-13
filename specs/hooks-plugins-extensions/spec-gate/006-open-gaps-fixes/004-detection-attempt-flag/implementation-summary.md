@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+description: "On OpenCode, Vibe and headless Pi the first write in a linked worktree with one changed packet now auto-binds that packet, because detection no longer waits on the notice delivery marker those runtimes set on the classify turn."
 trigger_phrases:
   - "detection attempt flag implementation summary"
 importance_tier: "normal"
@@ -8,17 +8,27 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/004-detection-attempt-flag"
-    last_updated_at: "2026-12-13T14:00:58Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-13T15:43:27Z"
+    last_updated_by: "generate-context"
+    recent_action: "Landed the detection attempt field, review APPROVED, suite 169/0"
+    next_safe_action: "Commit the child, then build child 005"
+    packet_purpose: "Purpose: On every runtime, the first eligible write in a linked worktree with exactly one changed packet auto-binds that packet, and a failed attempt never runs again for the same open gate."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs"
+      - ".skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:45c892a3810243cf8d1335cee5988335543721bd19467d110d38d096479b3e8d"
       session_id: "scaffold-004-detection-attempt-flag"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "3e6b4884-da97-4d24-af46-8acd471d6022"
+      workspace: "/Users/michelkerkmeester/worktrees/public/748-spec-gate-open-gaps-fixes"
+      savedAt: "2026-12-13T15:43:26Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -32,7 +42,6 @@ _memory:
 
 <!-- ANCHOR:metadata -->
 ## Metadata
-<!-- FILL: Fill the folder name, the completion date and the level. Use the real date. GOOD: `004-rotate-logs-keep`. Completed 2026-10-24. Level 1. WEAK: Folder: TBD. -->
 
 | Field | Value |
 |-------|-------|
@@ -45,62 +54,61 @@ _memory:
 
 <!-- ANCHOR:what-built -->
 ## What Was Built
-<!-- FILL: Open with the user-visible change in two sentences, then list each changed file. GOOD: `--keep 3` leaves three archives in `logs/archive`. A plain run leaves all ten. WEAK: Implemented the feature. -->
 
-[YOUR_VALUE_HERE: Opening hook: 2-3 sentences on what changed and why it matters. Lead with impact.]
+When you work in a linked worktree on OpenCode, Vibe or headless Pi and the branch has changed exactly one spec packet, your first write now binds that packet instead of leaving the gate open. Before, those runtimes marked the notice delivered on the classify turn, and that marker also switched detection off.
 
 ### Phase 4: detection-attempt-flag
 
-[What this feature does and why it exists. 1-2 paragraphs. Use direct address.
-Explain what the user gains, not what files you touched.]
+`evaluateMutation` now runs detection on a non-bash write when the notice is undelivered or when the new `detectionAttemptedForAskedAtMs` field differs from the gate's `askedAtMs`. It writes the field before detection runs, so a failed attempt never repeats for the same open gate, and a gate that reopens gets one fresh attempt. The delivery marker now only stops the notice from repeating.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
-| [YOUR_VALUE_HERE: path] | [YOUR_VALUE_HERE: Created/Modified/Deleted] | [YOUR_VALUE_HERE: What this change accomplishes] |
+| `.skilled/skills/system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs` | Modified | Separated the detection attempt from the delivery marker |
+| `.skilled/skills/system-spec-kit/runtime/tests/hooks/spec-gate-core.test.mjs` | Modified | A deferral auto-bind test and a no-repeat test |
 <!-- /ANCHOR:what-built -->
 
 ---
 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
-<!-- FILL: Name the commands that proved it and the order they ran. GOOD: Ran `--keep 3` and a plain run, then the suite. All three passed. WEAK: Tested and shipped. -->
 
-[YOUR_VALUE_HERE: How was this tested, verified and shipped? What was the rollout approach?]
+GPT-6 Luna at xhigh on the fast tier wrote the change and tests through cli-codex. The orchestrating session reran the suite, ran both new tests against the pre-change core for the red proof, and dispatched `@review`, which returned APPROVED. Its one P2 was a spec edge-case line that promised detection with no `askedAtMs`. The line was corrected to match the code.
 <!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
-<!-- FILL: Write one decision per row. Give the reason, not the label. GOOD: Option over environment variable: one run can pick a different count without editing config. WEAK: Used the best approach. -->
 
 | Decision | Why |
 |----------|-----|
-| [YOUR_VALUE_HERE: What was decided] | [YOUR_VALUE_HERE: Active-voice rationale with specific reasoning] |
+| Key the attempt to `askedAtMs` instead of a boolean | A gate that reopens for new work gets one fresh attempt with no reset code |
+| Write the attempt before detection runs | A detection that throws still counts as the attempt, so git never runs on every write |
+| Keep the `undelivered` conjunct | Deleting it would run up to about 2.5 seconds of git on every write, per research section 5 |
 <!-- /ANCHOR:decisions -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
-<!-- FILL: Write one check per row with the exact output. GOOD: `ls logs/archive | wc -l` after `--keep 3`: 3. After a plain run: 10. Suite: PASSED. WEAK: All tests pass. -->
 
 | Check | Result |
 |-------|--------|
-| [YOUR_VALUE_HERE: Validation, lint, tests, manual check] | [YOUR_VALUE_HERE: PASS/FAIL with specifics] |
+| `node --test .../spec-gate-core.test.mjs` | PASS: 172 tests, 169 pass, 0 fail, 3 skipped (167 pass, 3 skipped before) |
+| Red proof: both new tests against the pre-change core | FAIL as expected: `autoBound` undefined, expected true |
+| Green: both new tests after the change | PASS: 2/2 |
+| Review: `@review` | APPROVED, no P0 or P1, advisory score 95/100 |
 <!-- /ANCHOR:verification -->
 
 ---
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
 
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **Detection still needs a linked worktree.** A plain branch in the primary checkout never auto-binds. Dropping that condition is a requirement change, outside this gap.
+2. **Each open gate costs one extra state write on its first write.** The attempt is persisted before detection runs. The cost is one small atomic file write per open gate.
 <!-- /ANCHOR:limitations -->
 
 ---
-
-

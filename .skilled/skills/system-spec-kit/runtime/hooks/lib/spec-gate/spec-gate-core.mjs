@@ -2557,7 +2557,10 @@ export function evaluateMutation(request) {
     }
 
     const undelivered = !gate3DeliveryMarker(state) || gate3EmissionAlwaysOn(environment);
-    if (tool !== 'bash' && undelivered) {
+    // The delivery marker stops a notice from repeating; it must not also decide whether detection ran.
+    if (tool !== 'bash' && (undelivered || state.detectionAttemptedForAskedAtMs !== state.askedAtMs)) {
+      state = { ...state, detectionAttemptedForAskedAtMs: state.askedAtMs };
+      writeGateStateAtomic(stateDir, sessionID, state);
       const candidatePath = isLinkedWorktree(dir) ? detectCandidatePacket(dir) : null;
       let candidateSpecMtimeMs = null;
       if (candidatePath && typeof state.askedAtMs === 'number' && Number.isFinite(state.askedAtMs)) {

@@ -3697,6 +3697,68 @@ test('a linked worktree binds one changed packet whose spec marker predates the 
   assert.equal(secondWrite.detail, null);
 });
 
+test('a classify deferral does not prevent first-write detection in a linked worktree', (t) => {
+  const { worktreeRoot, candidateSpecFolderRel } = makeGitWorktreeFixture(t);
+  const changedPath = `${candidateSpecFolderRel}/uncommitted-change`;
+  addUncommittedFile(worktreeRoot, changedPath);
+  stageUncommittedFile(worktreeRoot, changedPath);
+  const specMarkerPath = join(worktreeRoot, candidateSpecFolderRel, 'spec.md');
+  const olderTime = new Date(1000);
+  utimesSync(specMarkerPath, olderTime, olderTime);
+
+  const sessionID = nextSessionID();
+  const opened = core.classifyIntent({
+    prompt: 'implement the changed packet', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(opened.status, 'open');
+  assert.equal(core.recordGate3NoticeDelivered({
+    sessionID, projectDir: worktreeRoot, env: {}, channel: 'classify-deferral',
+  }), true);
+
+  const result = core.evaluateMutation({
+    tool: 'write', filePath: 'src/login.ts', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(result.autoBound, true);
+  assert.deepEqual(core.readGateState(core.resolveGuardPaths(worktreeRoot).stateDir, sessionID).boundSpecFolder, {
+    path: candidateSpecFolderRel,
+    source: 'detected',
+  });
+});
+
+test('a failed classify-deferral detection attempt does not repeat for the same open gate', (t) => {
+  const { worktreeRoot, candidateSpecFolderRel } = makeGitWorktreeFixture(t);
+  const stateDir = core.resolveGuardPaths(worktreeRoot).stateDir;
+  const sessionID = nextSessionID();
+  const opened = core.classifyIntent({
+    prompt: 'implement the changed packet', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(opened.status, 'open');
+  assert.equal(core.recordGate3NoticeDelivered({
+    sessionID, projectDir: worktreeRoot, env: {}, channel: 'classify-deferral',
+  }), true);
+  const deliveredCount = core.readGateState(stateDir, sessionID).questionDeliveredCount;
+
+  const firstWrite = core.evaluateMutation({
+    tool: 'write', filePath: 'src/login.ts', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(firstWrite.autoBound, undefined);
+  const attemptedState = core.readGateState(stateDir, sessionID);
+  assert.equal(attemptedState.detectionAttemptedForAskedAtMs, attemptedState.askedAtMs);
+  assert.equal(attemptedState.status, 'open');
+  assert.equal(attemptedState.questionDeliveredCount, deliveredCount);
+
+  addUncommittedFile(worktreeRoot, `${candidateSpecFolderRel}/uncommitted-change`);
+  stageUncommittedFile(worktreeRoot, `${candidateSpecFolderRel}/uncommitted-change`);
+  const secondWrite = core.evaluateMutation({
+    tool: 'write', filePath: 'src/login.ts', sessionID, projectDir: worktreeRoot, env: {},
+  });
+  assert.equal(secondWrite.autoBound, undefined);
+  const finalState = core.readGateState(stateDir, sessionID);
+  assert.equal(finalState.status, 'open');
+  assert.equal(finalState.boundSpecFolder, undefined);
+  assert.equal(finalState.questionDeliveredCount, deliveredCount);
+});
+
 test('a linked worktree keeps the question when a packet marker changes after it opens', (t) => {
   const { worktreeRoot, candidateSpecFolderRel } = makeGitWorktreeFixture(t);
   assert.equal(core.isLinkedWorktree(worktreeRoot), true);
