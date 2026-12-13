@@ -276,12 +276,16 @@ export interface PullRequestEvidence {
 /**
  * The one line a record's pull request step reads as, in the record's own words, such as
  * `pr: opened #3 <url>`, `pr: none (no commits)` or `pr-failed: push-failed: <git's line>`.
+ * A skipped, refused or failed end whose push already landed says so, as in
+ * `pr-failed (branch pushed): <reason>`, because the branch is then on the remote and
+ * opening the pull request by hand is the whole fix. The marker follows `pushed`, so a
+ * rejected push never claims the branch landed.
  */
 export function pullRequestLine(pull: PullRequestEvidence): string {
   const cause = `${pull.reason ?? 'unknown'}${pull.detail !== null && pull.detail !== '' ? `: ${pull.detail}` : ''}`;
   if (pull.state === 'opened' || pull.state === 'updated') return `pr: ${pull.state} #${pull.number ?? '?'} ${pull.url ?? ''}`.trimEnd();
   if (pull.state === 'none') return `pr: none (${(pull.reason ?? 'nothing to push').replace(/-/g, ' ')})`;
-  return `pr-${pull.state}: ${cause}`;
+  return `pr-${pull.state}${pull.pushed ? ' (branch pushed)' : ''}: ${cause}`;
 }
 
 /** Where a bot worktree stands: still in use by its run, removed, or kept for the operator. */

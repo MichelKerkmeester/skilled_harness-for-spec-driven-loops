@@ -36,7 +36,7 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,8 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      ".skilled/bin/bots.cjs"
+      ".skilled/bin/bots.cjs",
+      "scratch/.gitkeep"
     ],
     "entities": [
       {
@@ -87,6 +88,12 @@
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": ".gitkeep",
+        "kind": "file",
+        "path": "scratch/.gitkeep",
         "source": "derived"
       },
       {
@@ -180,13 +187,7 @@
         "source": "derived"
       },
       {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
+        "name": "Test Files",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -194,7 +195,7 @@
     ],
     "causal_summary": "The pull request step records `pushed: true` once git accepts the push (`runtime/lib/pull-request.ts:601`)",
     "created_at": "2026-12-13T08:27:16Z",
-    "last_save_at": "2026-12-13T08:47:51.055Z",
+    "last_save_at": "2026-12-13T09:48:21.162Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +206,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:210431dd48dc6fdc35bf729078b5a3a7dc0aff01a10c7de4c3656056b99c7058",
+    "source_fingerprint": "sha256:3aa024c8c15c1daeaf2a02c176020ac9a1970a2e852ef05da0ed908e9a6cb035",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c4771a2387f4c58a8bb1a71cbe86ff2bade5d926f2933d47c2553c49e5d6e320",
+      "spec.md": "a8471a6fc0cd54f29893b04f2b83fab801b1aabe4928d8de5f0f46c37021cad0",
       "plan.md": "00b7a110b27734ed71697b5b86eab910e12e2c2fa5300d794cc5ecbf6bbf7753",
-      "tasks.md": "a680501840c22c27874fde7c5f25151c3e4baebe315838a9bcc98484e0daf253",
-      "implementation-summary.md": "35b7502bf25e009785361b7be3f26d71374230a5b3c7a8604d842d9643fa8c80"
+      "tasks.md": "3c553360030a4c777aafdeb82afbd7a8a799cde0c423b95fb16f5fa365b320f3",
+      "implementation-summary.md": "df92281e131af97eccf0eecf4c3f4928d0b673d678c3333a45c7817e7b5d71c0"
     },
     "last_active_at": null
   }
