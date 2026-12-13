@@ -11,7 +11,7 @@ contextType: "general"
 ## Code Review Summary
 
 **Files reviewed**: 31 files, 1534 insertions and 110 deletions (`git diff 753c7b3b39c..HEAD`, build commit `bb5653139e7`)
-**Overall assessment**: REQUESTED_CHANGES
+**Overall assessment**: APPROVED (on re-check of fix `1caecb2cd58`; first pass was REQUESTED_CHANGES)
 **Baseline used**: sk-code (`sk-code-review`)
 **Surface evidence used**: SKILLED
 **Quality gate evidence**: absent
@@ -51,4 +51,24 @@ All runs used the build worktree `/Users/michelkerkmeester/worktrees/public/728-
 
 Not checked: the whole runtime vitest suite (the brief limits workers to the targeted files) and the deep-loop `executor-audit` vitest file (the builder reports 5/0; I checked the regex change by reading the diff).
 
-COUNTS p0=0 p1=1
+## Re-check of fix 1caecb2cd58
+
+Reviewed `git diff bb5653139e7..HEAD` (13 files). Statuses:
+
+| ID | Severity | Status | Evidence |
+|----|----------|--------|----------|
+| F1 | P1 | Fixed | `runner.ts:850-855` now requires validate exit 0, a `^RESULT: PASSED$` line and no other `^RESULT: ` line. Three new stub cases cover the gaps: passed plus failed with exit 2, passed only with exit 1, passed plus failed with exit 0. I ran the same script text against the real `validate.sh`: the child folder exits 0, the whole 020 phase parent exits 0 (every child passes), and a missing folder exits 1. ADR-001 now covers the phase-parent case. |
+| F2 | P2 | Fixed | `request-queue.vitest.ts` adds a replay test that snapshots every queue folder except `tmp` and expects `value: []` with nothing changed. |
+| F3 | P2 | Open (accepted) | ADR-002 records that the count grows without limit. No retention exists in the runtime to reuse. |
+| F4 | P2 | Open (documented) | ADR-003 and the hooks README say the trailer is attribution only. `rg 'Skilled-Bot' .skilled` outside tests and docs finds only the stamper and the constants in `dispatch.ts`, so no code decides anything on the trailer. |
+| F5 | P2 | Fixed | The stamper's id class is now `[a-z0-9][a-z0-9-]*`, the bot id grammar (an 80-character test row covers it). The stamp is now gated on the repository's rules through `mcg_rules_allow_trailer_key`. In a scratch repository whose template lacks the key, a bot commit exits 0, prints `this repository's commit rules do not list the Skilled-Bot trailer key; it was not stamped.` and lands with only `Commit-Id`. ADR-003 records the vendor-name case. |
+| N1 | P2 | New, open | `.skilled/scripts/git-hooks/lib/message-contract-gate.sh:111` finds the key with a one-line grep: `"(strict\|loose)Keys"\s*:\s*\[[^]]*"<key>"`. A rules block that spreads `strictKeys` over several lines, which is valid JSON the validator accepts, reads as "not allowed". The stamp is then skipped with a misleading reason. It fails safe (the commit lands without the line), and the shipped template keeps the array on one line. Suggested fix: parse the JSON block with the validator's own reader, or say in the function comment that a single-line array is assumed. |
+
+**The shared-hook refactor**:
+- **Differential test.** I sourced the `bb5653139e7` lib (via `git show` into my scratch folder) and the new lib side by side and called `mcg_repo_declares_rules` for both templates across eleven scratch repository shapes, plus a command-scope `skgit.contractDir` that must be ignored. The shapes were: no rules dir, an empty `.sk-git`, a `.sk-git` with the real template, a template without `Skilled-Bot`, a malformed JSON rules block under a valid heading, a template with no heading, a configured `contractDir` that does not exist, a configured relative `contractDir`, no config at all, the `.skilled/skills/sk-git/assets` candidate, and a multi-line `strictKeys`. Old and new returned the same code in every case: rules present gives 0, no rules gives 1, a malformed block gives 0, and a missing configured dir gives 0.
+- **Callers.** `commit-msg` (line 94) and `pre-push` (lines 251-252) call only `mcg_repo_declares_rules`. Neither calls `mcg_rules_allow_trailer_key`; only `prepare-commit-msg` does. The coordinator's note says they also call it, which is not what the code shows.
+- **Human commits.** The new call sits inside `if [[ -n "${SKILLED_BOT_COMMIT_TRAILER:-}" ...` and runs in a subshell, so a human commit never reaches it. A human commit through the real prepare-commit-msg and commit-msg hooks in the older-template repository exited 0 in 0.9 s with 0 bytes on stderr. Ten calls of the new function took 0.49 s in total.
+- **Hook tests on the fix.** commit-msg `PASS=50 FAIL=0`, prepare-commit-msg `PASS=107 FAIL=0`, pre-push-message-contract `PASS=19 FAIL=0`, pre-push `PASS=59 FAIL=0`, autostash-orphan-guard 14/0, gate-config 25/0, source-root-selection 74/0, post-rewrite-leg 38/0, post-commit-leg 34/0. message-contract.test.mjs: 41 pass, 0 fail. Every script exited 0.
+- **Runtime.** The 20 targeted vitest files: `Test Files 20 passed (20)`, `Tests 605 passed (605)`, exit 0. `npm run typecheck`: exit 0.
+
+COUNTS p0=0 p1=0
