@@ -5543,12 +5543,12 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
   /
 
     health             what each bot needs from you
+    answer             hello: Ship the release?
     settings           the flags this screen started with
     is:needs           list only the bots that need you
     is:answered        list only the bots with an answered question
     answered today     list only the bots you answered today
     ask                ask @bot @bot <text>: one message to each bot named
-    answer             hello: Ship the release?
     Tab bots           Give the keys to the bots panel
     ? help             Open this list of keys for what you are on
     r refresh          Read the bots and the page again now
@@ -5566,12 +5566,12 @@ style 3:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
 style 7:2-3 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:23-50 fg=DarkGray bg=Reset mod=NONE
-style 8:23-56 fg=DarkGray bg=Reset mod=NONE
-style 9:23-54 fg=DarkGray bg=Reset mod=NONE
-style 10:23-66 fg=DarkGray bg=Reset mod=NONE
-style 11:23-59 fg=DarkGray bg=Reset mod=NONE
-style 12:23-73 fg=DarkGray bg=Reset mod=NONE
-style 13:23-46 fg=DarkGray bg=Reset mod=NONE
+style 8:23-46 fg=DarkGray bg=Reset mod=NONE
+style 9:23-56 fg=DarkGray bg=Reset mod=NONE
+style 10:23-54 fg=DarkGray bg=Reset mod=NONE
+style 11:23-66 fg=DarkGray bg=Reset mod=NONE
+style 12:23-59 fg=DarkGray bg=Reset mod=NONE
+style 13:23-73 fg=DarkGray bg=Reset mod=NONE
 style 14:23-53 fg=DarkGray bg=Reset mod=NONE
 style 15:23-64 fg=DarkGray bg=Reset mod=NONE
 style 16:23-58 fg=DarkGray bg=Reset mod=NONE
@@ -5603,12 +5603,12 @@ style 23:72-76 fg=DarkGray bg=Reset mod=NONE
   /
 
     health             what each bot needs from you
+    answer             hello: Ship the release?
     settings           the flags this screen started with
     is:needs           list only the bots that need you
     is:answered        list only the bots with an answered question
     answered today     list only the bots you answered today
     ask                ask @bot @bot <text>: one message to each bot named
-    answer             hello: Ship the release?
     Tab bots           Give the keys to the bots panel
     ? help             Open this list of keys for what you are on
     r refresh          Read the bots and the page again now
@@ -5640,12 +5640,12 @@ style 23:66-71 fg=Reset bg=Reset mod=DIM
   /
 
     health             what each bot needs from you
+    answer             hello: Ship the release?
     settings           the flags this screen started with
     is:needs           list only the bots that need you
     is:answered        list only the bots with an answered question
     answered today     list only the bots you answered today
     ask                ask @bot @bot <text>: one message to each bot named
-    answer             hello: Ship the release?
     Tab bots           Give the keys to the bots panel
     ? help             Open this list of keys for what you are on
     r refresh          Read the bots and the page again now
@@ -5663,12 +5663,12 @@ style 3:2-9 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 3:71-77 fg=DarkGray bg=Reset mod=NONE
 style 7:2-3 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 7:23-50 fg=DarkGray bg=Reset mod=NONE
-style 8:23-56 fg=DarkGray bg=Reset mod=NONE
-style 9:23-54 fg=DarkGray bg=Reset mod=NONE
-style 10:23-66 fg=DarkGray bg=Reset mod=NONE
-style 11:23-59 fg=DarkGray bg=Reset mod=NONE
-style 12:23-73 fg=DarkGray bg=Reset mod=NONE
-style 13:23-46 fg=DarkGray bg=Reset mod=NONE
+style 8:23-46 fg=DarkGray bg=Reset mod=NONE
+style 9:23-56 fg=DarkGray bg=Reset mod=NONE
+style 10:23-54 fg=DarkGray bg=Reset mod=NONE
+style 11:23-66 fg=DarkGray bg=Reset mod=NONE
+style 12:23-59 fg=DarkGray bg=Reset mod=NONE
+style 13:23-73 fg=DarkGray bg=Reset mod=NONE
 style 14:23-53 fg=DarkGray bg=Reset mod=NONE
 style 15:23-64 fg=DarkGray bg=Reset mod=NONE
 style 16:23-58 fg=DarkGray bg=Reset mod=NONE

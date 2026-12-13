@@ -153,6 +153,20 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         command: Command::Health,
         detail: "what each bot needs from you".to_string(),
     });
+    // A waiting question is a command wherever the palette opens, so its entries follow the health
+    // command, ahead of the screen's own commands whose words also open with `answer`. The
+    // questions keep the order the next-waiting key walks, oldest first, and a verb a needle also
+    // names still ranks first because it stands earlier in the table.
+    for item in waiting_items(state) {
+        entries.push(MenuEntry {
+            command: Command::Answer(item.id.clone()),
+            detail: printable(&format!(
+                "{}: {}",
+                bot_name(state, &item.bot_id),
+                item.question
+            )),
+        });
+    }
     entries.push(MenuEntry {
         command: Command::Settings,
         detail: "the flags this screen started with".to_string(),
@@ -178,19 +192,6 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         command: Command::Ask,
         detail: "ask @bot @bot <text>: one message to each bot named".to_string(),
     });
-    // A waiting question is a command wherever the palette opens, so its entries close the commands and the keys
-    // follow them. The questions keep the order the next-waiting key walks, oldest first, and a
-    // verb a needle also names still ranks first because it stands earlier in the table.
-    for item in waiting_items(state) {
-        entries.push(MenuEntry {
-            command: Command::Answer(item.id.clone()),
-            detail: printable(&format!(
-                "{}: {}",
-                bot_name(state, &item.bot_id),
-                item.question
-            )),
-        });
-    }
     // The keys of the opening context follow the commands, each described as the help panel
     // describes it.
     let (stack, facts) = (help_stack(state), cond_with(state, false));

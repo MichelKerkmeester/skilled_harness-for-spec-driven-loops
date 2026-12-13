@@ -8455,9 +8455,9 @@ style 23:70-74 fg=DarkGray bg=Reset mod=NONE
     print          write this conversation to the shell on exit
     conversations  read another of hello's conversations
     health         what each bot needs from you
+    answer         digest: Which channel?
+    answer         hello: Ship the release?
     settings       the flags this screen started with
-    is:needs       list only the bots that need you
-    is:answered    list only the bots with an answered question
 
    ── hello ─────────────────────────────────────────────────────────────────
      ❯ hi
@@ -8482,9 +8482,9 @@ style 12:19-39 fg=DarkGray bg=Reset mod=NONE
 style 13:19-62 fg=DarkGray bg=Reset mod=NONE
 style 14:19-55 fg=DarkGray bg=Reset mod=NONE
 style 15:19-46 fg=DarkGray bg=Reset mod=NONE
-style 16:19-52 fg=DarkGray bg=Reset mod=NONE
-style 17:19-50 fg=DarkGray bg=Reset mod=NONE
-style 18:19-62 fg=DarkGray bg=Reset mod=NONE
+style 16:19-40 fg=DarkGray bg=Reset mod=NONE
+style 17:19-42 fg=DarkGray bg=Reset mod=NONE
+style 18:19-52 fg=DarkGray bg=Reset mod=NONE
 style 20:3-4 fg=DarkGray bg=Reset mod=DIM
 style 20:5-11 fg=Reset bg=Reset mod=BOLD
 style 20:12-76 fg=DarkGray bg=Reset mod=DIM

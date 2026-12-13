@@ -3859,3 +3859,20 @@ fn e_says_why_it_opens_no_editor() {
         "{effects:?}"
     );
 }
+
+/// Typing `answer` arms the waiting question, not a panel filter whose words also open with it,
+/// so Enter opens the question as it did before the filters joined the menu.
+#[test]
+fn typing_answer_arms_the_waiting_question_before_the_filters() {
+    let mut state = inbox_with_item();
+    type_in_menu(&mut state, "answer");
+    let listed = bots_tui::state::palette_listed(&state);
+    assert!(
+        matches!(
+            listed.first().map(|entry| &entry.command),
+            Some(Command::Answer(_))
+        ),
+        "{listed:?}"
+    );
+    assert!(bots_tui::state::palette_armed(&state));
+}
